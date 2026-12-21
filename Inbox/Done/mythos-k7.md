@@ -1,10 +1,10 @@
 ---
-status: changes
+status: done
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: 
-pr: 2594
+pr: 2620
 text_pass: 
 ---
 
@@ -29,3 +29,4 @@ text_pass:
 - 2026-12-02 12:13 Round 2 pushed (52f888f11a): all 6 review points addressed. CI checks not yet triggered on GitHub (5+ min after push); set in-review once they pass.
 - 2026-12-02 21:16 2026-12-02 Claude (cloud thread 'Build Mythos olives, marble and wine') claimed it on Andy's yes; rebuilding from PR #2594 as a start, new PR to follow.
 - 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as changes.
+- 2026-12-08 16:06 Vault coordinator: done, #2620 merged; #2594 closed as superseded.

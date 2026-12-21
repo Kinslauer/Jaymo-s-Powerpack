@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
@@ -14,3 +14,6 @@ asked: 2026-12-06
 - `res-payout`: Each Flourish tier speeds up Pulse and Shatter cooldowns, and melee hits ring a note that climbs in pitch with your tier.
 - `res-beat`: Blows landed in time with the heartbeat ring's pulse hit harder and fill more Flourish (timed on the server to match the client ring).
 - `res-step`: `Sneak + Z` throws your voice (`ResonanceVoice`); pressing `Z` again steps you to where the voice landed.
+
+## Notes
+- 2026-12-09 11:49 Skipped by Andy 2026-12-09 ("skip resonance."): not built.

@@ -1,2 +1,88 @@
 - 002: Added transitional narrative connecting the previous story's ending ("grinding one on the ground") to the taking back theme of lore piece 002.
 - 002: Reordered and merged facts from lore piece 002 into continuous prose, combining related details (patrons, temples, keepers, pilgrims) for narrative flow without altering core facts.
+- 010: Merged the burning steeds and Last Bell sub-sections into a single continuous prose passage, reordering and combining sentences while retaining all original facts.
+- 010: Added transitional context linking the story's preceding Emberborn/judgment section to the new Nether and Arsenal lore, maintaining the narrator's voice.
+- 011: Added transitional opening linking previous section's hellish wastes to the Lookout/Keeper narrative.
+- 011: Added lineage and charged wave details (Earthling adrenaline, Frostborn cold reserve, Warrior-born comebacks through tail and great ape to Primal Super, and legends of False Super, God Form, Legend).
+- 011: Expanded Chamber-Worn description to note he is spent after gathering his great wave and his back is left open.
+- 017: Merged the "Deep Mother/thing under the wreck" and "sand worm" lore entries into one sentence, combining two separate facts from piece 017.
+- 017: Added the connecting detail "where the breath had worn the world into shape" to the dragon domains description.
+- 017: Omitted the roost detail about a creature descending when someone climbs onto its roof, retaining only the territorial nature.
+- 017: Added "as testament to forgotten hands" to the jungle temples sentence.
+- 019: Added the three-night vigil at graves where the dead wait to be called
+- 019: Introduced limbo ghosts and the unbodied for those without proper burial
+- 019: Described out-of-body experiences and the ki tails visible only to the attuned
+- 019: Wove in doppelgangers as faces returned without memory
+- 019: Detailed how the old dead retain habits that the crowd remembers
+- 019: Included the Skeleton Lord's curse and the role of necromancers, thralls, and Banes
+- 023: Reordered and merged the ten lore entries from piece 023 into a continuous narrative while preserving all stated facts.
+- 023: Added transitional connecting details and contextual framing to integrate the facts into story prose, as permitted by the rules.
+- 023: Compressed and grouped related facts (poisoned sweets and beast parts, fog-wight fear and village fear of fog) into seamless narrative segments without removing any listed details.
+- 025: Added bridging narrative linking the ending's cave charnel vaults to the Maw's suspended planet and Warrior-born ruins.
+- 025: Reordered and merged facts from the ending and lore piece 025 to form a continuous story.
+- 028: Added the raider's tally entries: color-coded world marks (Pale Moon, Rustfall, Glacia, Verdant, Overworld) with specific observations and the final page's dash/"Home: —" implying the Maw's fall.
+- 028: Introduced Warrior-born tyrants as a distinct kin force to raider bands, each subject to a Galactic Patrol warrant, with the dynamic of tyrants targeting patrolmen first and patrolmen hunting them near raided towns.
+- 028: Detailed the aerial combat protocol between patrolmen and tyrants, both trained in the same flight-and-combat art, resolving conflicts in the sky through traded blows and beams until one falls.
+- 029: Condensed the full list of band inhabitants and creature habits into a representative selection for prose flow.
+- 029: Paraphrased the hunter's orders to integrate smoothly, retaining the core directives about finding the band, not bargaining, and the condition of non-return.
+- 029: Merged multiple tablet-recovery locations (fallen stars, fishing treasure, remnants' chests) into a single narrative sentence.
+- 037: Reordered the sequence of lore facts to serve a continuous narrative rather than bullet points.
+- 037: Merged related details (blood measurement, age-related weaknesses, and gift mechanics) into cohesive paragraphs.
+- 037: Cut redundant phrasing present in the original format.
+- 037: Added transitional connective sentences and contextual framing to integrate the lore into the story.
+- 037: Included the "new" turning changes (bottle of Elder's vein, change waits for new moon) and the crypt-digging detail as specified in the piece.
+- 040: Reordered and merged entries from lore piece 040 into continuous prose.
+- 040: Condensed descriptions across entries while retaining all specified facts.
+- 040: Added transitional connective details to bind the narrative together.
+- 045: Narrowed the "any strain does this" rule so that only black and white symbiotes take the host's costume into the big body; the red strain never does, instead tearing costume off with tendrils.
+- 045: Added the red symbiote strain's distinct shape, hunt behavior, and 500-block predatory range, including its preference for climbing/skittering and its effect on hosts and land.
+- 045: Detailed the manifested face of the big suit: the black/anti strain raises its own world face (heavy brow, long muzzle, slanted white eyes, fanged jaw), while the red strain raises its inherent shape, and the plain suit always shows the host's own face.
+- 045: Expanded the web's functional role: hosts without the web settle shallower (no deeper than halfway), cannot fully relinquish the suit, and black/red strains drive hosts at web slingers for testing.
+- 045: Introduced mana spirits as combat auras that awaken on brush with death (~1/18 frequency), leave the host sick for days, are releaseable at a cost, and are visible/fightable by attuned folk.
+- 045: Added the spirit hand ability (Far Hand, Catch) as a floating glow of ki allowing fighters to reach beyond melee range.
+- 046: Added bridging detail connecting previous lore segment: "The ki glow faded slowly, the Far Hand and Catch retreating into the space between breaths"
+- 047: Condensed Frostborn heritage description, omitting "Hail is their home world" and "they love it" while retaining frozen origin and traveler-from-Hail detail.
+- 047: Condensed Rubber-folk heritage, omitting secondary traits (brightness, cake tolerance, swallowing foes, cave origins) and retaining core bendiness, fire/arrow bane, and fair-raised context.
+- 047: Omitted the "die a second time" quote from Divine-born description, keeping warm-to-touch and quick-to-mend attributes.
+- 047: Omitted detailed Goblin scouts description (hooded packs, cackling, mask-laughing, running wild if village gone), retaining general goblin village and war barrel mentions.
+- 047: Reordered and merged twenty-two heritage entries into continuous prose format, condensing individual descriptions into a flowing narrative.
+- 052: Added transitional opening line linking to previous lore segment
+- 052: Merged and reordered creed, castle-town, and governance facts into a continuous narrative flow without altering any facts
+- 057: Added opening transitional sentence linking the previous story's ending to the new lore section.
+- 057: Reordered and grouped multiple lore entries (raft towns, captain's chart, building materials, house interior, village life, steel forging, deep caves, rubber-folk origin) into a continuous narrative flow while preserving all facts.
+- 057: Added closing sentence referencing the availability of blossom captain's charts and the sea's enduring silence beyond known harbours.
+- 061: Added transitional opening linking the deep caves section to the gnome lore, bridging the narrative from underground to the forest floor.
+- 062: Added transitional framing to connect the previous gnome tale to this new section (e.g., traveler emerging from gnome warrens into cultivated lands).
+- 062: Reordered and merged eleven lore categories into continuous prose, preserving all facts but removing list structure.
+- 068: Added transitional connective detail linking the previous section's ending (necromancer maze) to the new lore topics, bridging the narrative flow.
+- 068: Reordered and merged the three sub-topics (wayside inns, cave gardens, harvest shrines) into a continuous prose narrative, altering their sequence from the original discrete entries.
+- 068: Ensured the distinction between old druid gardens and gnomes' household gardens was explicitly woven into the cave gardens description, as required by the piece's facts, which involved a subtle rephrasing of the original text.
+- 073: Merged multiple lore sections (town in doubt, circle of truth, relic-bonding, druid body-rite, seven sworn callings) into a single traveler journey.
+- 073: Added narrative connections: traveler stopped for identity questions about dog, home, and place; hermit's request for a cherry sapling and its planting in the grove.
+- 073: Condensed lore details into flowing prose, omitting some granular mechanics (thrown bones, Deck of Fates specifics, potion interactions) to maintain continuity.
+- 073: Integrated the seven sworn callings as a reflective close rather than a separate list.
+- 077: Condensed the drillmaster's three teachings into a single narrative sequence, preserving each fact (measure, edge, breath) but reordering for flow.
+- 077: Omitted explicit mention of six additional helm types (great helm, barbute, peaked burgonet, spangenhelm, lobster-tailed pot, grotesque visor) from the armourers' wider makes, retaining only armet, sallet, houndskull.
+- 077: Merged fire cannon and field mortar descriptions, omitting details such as the Emberborn tinkerer exception and the practice of counting shells before marching.
+- 077: Combined knight's harness plate order, helm variation, crest rules and tailoring provisions into a continuous passage, omitting specifics like fluted/smooth cuirass distinction and gorget/faulds/tassets/rondels.
+- 077: Streamlined regional armors and buckle gear across land types, merging multiple descriptions into broader passages while retaining core examples (snows, sands, jungle, savanna, blossom lands).
+- 077: Added transitional prose linking the traveler's path to the drillmaster and smithy, creating narrative continuity beyond the source piece's end.
+- 078: Reordered and merged the eleven lore entries 078 into a continuous narrative sequence.
+- 078: Added connective setting and traveler viewpoint to bridge the previous story segment.
+- 078: No facts from the lore piece were altered or removed.
+- 080: Merged the nine lore sub-sections from piece 080 into a continuous narrative following the traveler's path, reordering them thematically rather than by original placement.
+- 080: Relocated the 'Taken, and taken alive' bandit lore to appear mid-journey, ensuring all original facts (masked outlaws, knots, justice, captive responses) are preserved within the story flow.
+- 080: Combined metallurgy details ('Tin and bronze, coke and steel') with 'The forge's dangers' for smoother thematic continuity, retaining every stated fact about tin veins, bronze ratios, coke ovens, and charcoal pits.
+- 080: Added transitional connective prose linking each lore element to the traveler's movement, without introducing any new factual claims about the modpack's world.
+- 080: Reordered the presentation of 'The marked, the mothers and the turned' and 'Mixed seams, float stones and the dowser's fork' to align with the traveler's geographical progression, keeping all original details about marked auras, Punji stakes, float stones, and the dowser's fork pulse.
+- 089: Added transitional sentences describing the traveler’s arrival at a cold valley and subsequent encounters, to bridge the story from the previous ending to the new lore entries.
+- 089: Integrated the lore items into narrative flow rather than presenting them as a list, reordering and merging where needed for continuity.
+- 093: Added transitional opening sentence to bridge the traveler's journey into the new lore.
+- 093: Added closing sentence reflecting the story's established motif for continuity.
+- 094: Integrated the two roads, hunter's dual-blade practice, scent of old blood, and listening still from piece 094 into the traveler's path
+- 094: Added the borrowed signs and born storms distinction, including the honest admission that the old rite never truly woke fire
+- 094: Incorporated the four lodges (Glassmere, Redthorn, Ironbarrow, Greyfell), their manuals, and the guild's succession of silver and contracts
+- 094: Included hunters' graves with sign stones, the dead's kept items, and the held-breath sign mechanic that swells into force, fire, wards, and circles
+- 094: Added the Way of Force empty-hand technique, its accumulated blows, lack of ki, idleness weakness, traveller observations of stance and rush, and the furthest practitioners gathering and loosing in a line
+- 094: Described the force-hands' attire: wrapped cloth, long robe, red-sashed jacket, knuckle bars, and the smith's note that steel bindings are worst and too heavy
+- 094: Merged all eight subsections of piece 094 into a seamless prose narrative without labels, reordering and connecting details for continuous flow while preserving all factual content

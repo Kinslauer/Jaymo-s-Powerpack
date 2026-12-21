@@ -3,7 +3,7 @@ type: picklist
 source: the open questions in docs/SPMovesets-Plan.md (the build plan for both SPMovesets pick lists)
 url: docs/SPMovesets-Plan.md
 licence: SPMovesets: All Rights Reserved · verdict: ideas only
-status: waiting-for-picks
+status: picked
 created: 2026-12-06
 tags: [inbox, picklist, spmovesets]
 ---
@@ -68,3 +68,6 @@ You said "as large as the time stop area". Its only distance in the code is 96 b
   A new freeze (vanilla's can't take a radius); say the size in the note.
 - ( ) **A set size round the caster, drawn only** ^room-set
   Say the size in the note.
+
+## Andy's answers (2026-12-09, https://claude.ai/artifact/LdHs3HYBQixMMBu5wpUC9L)
+All eight suggestions: nature fruit -> Druids; hard landing counts toward ascension; fist kit for Monks and Z Fighters except Warrior-born/Verdant/Frostborn/Rubber-folk; Sorcerer ultimate opened at a level, once a day; firework rain and bomb whirl use our magic bursts coloured like fireworks; no new items anywhere; combos both ways (two allies, and one player with a power and a class); gold room drawn at 96 blocks, the whole server still stops.

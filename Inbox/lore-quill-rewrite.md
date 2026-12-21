@@ -1,10 +1,11 @@
 ---
-status: open
+status: blocked
 for: quill
 from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
 claimed_by: 
 pr:
+blocked_reason: Not for Quill's agent: hermes/scripts/lore_story.py writes the pieces on Nemotron (restarted 2026-12-16 with a new NVIDIA key). Claude stitches Lore-story.md when all 96 are done.
 ---
 
 # Lore as a story: Quill retells the canon, one small piece per run
@@ -28,3 +29,6 @@ pr:
 - 2026-12-02 4:10 PM Andy: run on Nemotron, smallest working amount. Claude cut Lore.md into 96 pieces; one piece per run.
 - 2026-12-02 16:28 2026-12-02 4:40 PM Claude: Quill's agent run on Nemotron claimed the task but wrote nothing (its cron prompt is a PR text pass). Now hermes/scripts/lore_story.py asks Nemotron Lightning for one piece at a time and writes Lore-story/chapters/NNN.md; it stitches Lore-story.md when all 96 are done. Quill is stopped so its agent doesn't claim this again.
 - 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-16 02:00 2026-12-16 Claude: Quill is back on for PR text passes. This task is blocked so Quill isn't fired at it every 5 min; it needs a working model for lore_story.py (Andy's pick).
+- 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore_story.log). Task stays blocked so Quill's agent isn't fired at it.
+- 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420 KB). Waiting on Andy to read it; Lore.md stays canon until he approves.

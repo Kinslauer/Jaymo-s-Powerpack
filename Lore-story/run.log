@@ -15,3 +15,10 @@
 008: 1043 words, 0 changes
 009: asking Nemotron...
   answer cut off, retry 1
+009: asking Nemotron...
+  retry 1: HTTP Error 403: Forbidden
+  retry 2: HTTP Error 403: Forbidden
+  retry 3: HTTP Error 403: Forbidden
+  retry 4: HTTP Error 403: Forbidden
+  retry 5: HTTP Error 403: Forbidden
+009: answer too short (0 words), stopping

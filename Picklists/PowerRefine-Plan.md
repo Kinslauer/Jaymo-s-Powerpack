@@ -1,6 +1,6 @@
 ---
 type: plan
-status: ready
+status: built
 created: 2026-12-05
 tags: [plan, darktide, arsenal, avatar, powers]
 ---
@@ -87,3 +87,6 @@ Rows: `av-fx-air`, `av-air-sniper`, `av-air-spirit`, `av-air-guidance`, `av-fx-f
 - **Air (Wind):** Air FX suite, Air Artillery & Wall Shot, **Projectile Guidance** (Wind, Archer, Air Sorcery), and **Spirit Projection** (unlocked randomly for Wind after mastering everything for 5 days, no warning; uses articulated player model with translucent aura).
 - **Fire & Lightning:** Fire FX suite (**no blue flame**), Lightning FX & moves (Stormborn, Darktide trident lightning, Lightning Sorcery), Combustion Beam, Dragon of the West, and **Fire Boosters / Fire Jump** (Flame Avatars only).
 - **Earth, Metal, Vines & Utility:** Earth/Magma FX suite, Pebble Barrage & Earth Spikes (both Gravity & Earth Sorcery), **Seismic Sense** (Stoneborn ability), **Metal Wire Hook** (Tinkerer / Metal Sorcery — **not Arsenal**), Magma Surge, **Vine Grapple & Vine Hook** (Sylvan, Nature Sorcery, and **Druid**), **Returning Boomerang** (using Balkon models), and Block/Parry Indicator FX.
+
+## 2026-12-09 update
+Fully built and merged: Darktide 1-4, Arsenal 1-2, Avatar 1, Avatar 2a/2b/2c (#2974, #2976, #2981).

@@ -4,73 +4,47 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 01:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:07). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
-- [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
-- [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
-- [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
-- [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
-- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
-- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
-- [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
-- [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
-- [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
-- [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
-- [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
+- [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
 
 
 ## Being built
 
-- [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 
 
 ## In review
 
-- [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
-- [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
 ## Needs Andy
 
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
-- [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
-- [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · stalled
-- [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
+- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/towntopia-worker-actions|towntopia-worker-actions]]
-- [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
-- [x] [[Inbox/Done/towntopia-buildings|towntopia-buildings]]
-- [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
-- [x] [[Inbox/Done/power-parity-0-shared|power-parity-0-shared]]
-- [x] [[Inbox/Done/mythos-p1|mythos-p1]]
-- [x] [[Inbox/Done/mythos-k2|mythos-k2]]
-- [x] [[Inbox/Done/mythos-c1|mythos-c1]]
+- [x] [[Inbox/Done/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]]
+- [x] [[Inbox/Done/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]]
+- [x] [[Inbox/Done/nanite-suit-3-seal-air|nanite-suit-3-seal-air]]
+- [x] [[Inbox/Done/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]]
+- [x] [[Inbox/Done/nanite-suit-2-skin|nanite-suit-2-skin]]
+- [x] [[Inbox/Done/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]]
+- [x] [[Inbox/Done/nanite-suit-1a-legs|nanite-suit-1a-legs]]
+- [x] [[Inbox/Done/old-dead-repaint|old-dead-repaint]]
 
 
 %% kanban:settings

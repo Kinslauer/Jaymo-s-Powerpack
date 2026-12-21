@@ -3,7 +3,7 @@ type: picklist
 source: Andy, after a Minecraft combat video: "every weapon needs a reason to use it and we should add a scythe"
 url: https://claude.ai/artifact/Fw1qZideQ2WSQm6w3EcCxY · docs/Scythe-Plan.md · https://www.youtube.com/watch?v=WaAaS6nL8iY
 licence: a video of suggestions · verdict: ideas only
-status: waiting-for-picks
+status: picked
 created: 2026-12-06
 tags: [inbox, picklist, scythe, combat]
 ---

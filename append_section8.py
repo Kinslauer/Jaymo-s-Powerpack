@@ -1,0 +1,22 @@
+target = r"C:/Users/toopo/Jaymo Vault Live/Lore - Quill rewrite.md"
+new_section = """## The Maw
+
+The Maw is what remains of the Warrior-born's homeworld, the world that was destroyed. The wrecks are not strangers' pods: they are what is left of a murdered planet and of the fleets that died with it.
+
+What a player finds there (Andy's picture, 2026-11-09): the broken planet still hangs in its own gravitational pull, almost static, suspended in the air. Under it there is no void but a war-torn, desolate wasteland, with ruined buildings and broken architecture stretching away in every direction. The Lost Cities made for Los Perrito are so large that they never generate on their own. Under the Maw they can, so the ground beneath the planet is filled instead of left empty. The place reads as a world caught mid-collapse over the country it used to be: the planet above, the wasteland below, and the pull between them.
+
+The salvager's trade stays as it is: deck plates out to the nine wrecks for netherite scrap, echo shards, elytra, enchanted golden apples and Hermit Beans. There is dust on your hands that no water takes, and Maw dust that still shines and makes a lens that sees what lies ahead of a pod. The pull is slow, and the tide at the hole kills.
+
+**The Maw's own metal.** Its stone holds void shards. A salvager knaps them at a field anvil from three of its loose rocks and an iron ingot, and melts them in the smeltery.
+
+**What the wasteland was** (Andy approved, 2026-11-26; Pomkot's World pick). The ruins under the broken world are the Warrior-born's own country, and most of it was built for war. There are foundries and their tank farms, quarries cut in terraces, fields of sun-panels gone grey with dust, and walled bases with watchtowers, gun pits and empty pads where something used to stand. Between them lie the wrecked towns where their people lived, and along the old roads stand fuel stands, garages, lighthouses over a sea that is gone, radio masts and a farm or two. None of it is lit and nothing in it is left. The salvagers say the Warrior-born took everything they could carry onto the pods, and that the pads stand empty because whatever stood there flew first. Nothing in the ruins says whose they were. A Warrior-born who walks them goes quiet.
+
+**The Maw's own holdouts** (new) (Claude's placement for Andy's note on the beat sheet, Andy approved 2026-12-02). The ruins under the broken world are not empty any more. When the androids cross back down the years to the Maw's last days, some of Los Perrito's holdouts have followed them. Some come to stop them, and some just to see the world their dead came from. They came out under the broken planet and stayed. They hold the walled bases of the wasteland with what they carried: the city's old turrets, walking guns, a Cradle or two, and plate carriers mended with Maw scrap. They have none of the future's finer kit, and no way home. They fight the androids, who still come and go through time there, and the Warrior-born dead, who rise in the ruins of their own country.
+
+In one base stands a **prototype walker**: an unfinished frame from before the Omens, built for a parade that never happened. They keep it running on salvage, and only their best pilot takes it out. Like the holdouts in Los Perrito, they keep strangers out of their stores until they have seen them put down the dead or the marching machines near their walls. A salvager's pod pad is safe ground to them, and a Warrior-born is not.
+
+**The Maw's salvage crews** (new) (Z Fighter beat sheet Y4, wave 6; Andy approved 2026-12-09). Salvage crews work the wrecks hung in the Maw's pull. When the pull takes a deck, whoever lives through it may be sealed in a pocket of hull, calling on the pod band. One brought out goes down to the nearest holdout base, and that base trusts whoever brought them.
+
+**How the Maw's bases breathe** (new) (Z Fighter beat sheet wave 6; Andy approved 2026-12-09). Every base under the Maw runs an old scrubber carried down from the city, and its wall holds the air in. Inside the wall anyone can breathe and fill a helm, and outside it the holdouts wear sealed helms like any salvager. They let a stranger in out of the dust to breathe, but not into the shack where the stores are are.
+
+## The far worlds"""
