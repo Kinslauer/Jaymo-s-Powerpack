@@ -88,7 +88,7 @@ import org.jspecify.annotations.Nullable;
  * back, you can't hurt each other until only your side is left, when the alliance breaks with a bell.</li>
  * </ul>
  */
-final class ZFighterTourneyBeats {
+public final class ZFighterTourneyBeats {
 	static final String CROWD_TAG = "jaymospowers_ring_crowd", CRIER_TAG = "jaymospowers_ring_crier", JUDGE_TAG = "jaymospowers_ring_judge",
 		FAMILY_TAG = "jaymospowers_ring_family", LEAVING_TAG = "jaymospowers_ring_leaving", ILL_TAG = "jaymospowers_ring_ill",
 		KI_TAG = "jaymospowers_style_ki";
