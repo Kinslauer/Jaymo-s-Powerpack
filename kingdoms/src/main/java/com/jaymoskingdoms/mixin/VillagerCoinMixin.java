@@ -25,6 +25,10 @@ abstract class VillagerCoinMixin {
 			if (self instanceof Villager v && com.jaymoskingdoms.StolenCrowns.refusesTrade(v, sp)) {
 				return;
 			}
+			// (one showing a catching sickness: turned away, and the trade closes as it opens)
+			if (com.jaymoskingdoms.SickShunning.refusesTrade(self, sp)) {
+				return;
+			}
 			if (!(self instanceof Villager)) {
 				com.jaymoskingdoms.Currencies.localize(self, sp);
 			}

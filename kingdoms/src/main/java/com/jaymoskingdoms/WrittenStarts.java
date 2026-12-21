@@ -456,12 +456,15 @@ public final class WrittenStarts {
 		BlockPos near, LifeStory.@Nullable Wanted wanted) {
 		if (wanted != null) {
 			// every site looked at lies in this square: all its land is asked for in one go and looked at once it's made.
-			// Asked for a few chunks a try, the search was always short of land
+			// Asked for a few chunks a try, the search was always short of land. Every chunk of it is asked for, loaded or
+			// not, so the wait holds the whole square loaded and ends only once all of it is at once: asked for only what
+			// wasn't loaded, land made on an earlier try had unloaded again by the next, and a start waited 147 tries
+			// (Deck, 2026-12-20) for 4 to 24 chunks a time
 			BoundingBox middle = template.getBoundingBox(settings, new BlockPos(near.getX() - pivot.getX(), 0, near.getZ() - pivot.getZ()));
 			int minX = middle.minX() - SITE_REACH - 1, minZ = middle.minZ() - SITE_REACH - 1;
 			int maxX = middle.maxX() + SITE_REACH + 1, maxZ = middle.maxZ() + SITE_REACH + 1;
 			if (!Loaded.made(level, minX, minZ, maxX, maxZ)) {
-				wantArea(level, minX, minZ, maxX, maxZ, wanted);
+				wantWhole(minX, minZ, maxX, maxZ, wanted);
 				return null;
 			}
 		}
@@ -626,6 +629,22 @@ public final class WrittenStarts {
 	/** Requests every unloaded chunk overlapping {@code box} (with its 1-block margin) from {@code wanted}. */
 	private static void wantBox(ServerLevel level, BoundingBox box, LifeStory.@Nullable Wanted wanted) {
 		wantArea(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1, wanted);
+	}
+
+	/**
+	 * Requests every chunk under the columns {@code minX..maxX, minZ..maxZ} from {@code wanted}, loaded already or not, all
+	 * in this try: the wait for them holds them all loaded and ends once they all are, so they're there together for the
+	 * next try.
+	 */
+	private static void wantWhole(int minX, int minZ, int maxX, int maxZ, LifeStory.@Nullable Wanted wanted) {
+		if (wanted == null) {
+			return;
+		}
+		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+				wanted.wantAll((cx << 4) + 8, (cz << 4) + 8);
+			}
+		}
 	}
 
 	/** Requests every unloaded chunk under the columns {@code minX..maxX, minZ..maxZ} from {@code wanted}, all in this try. */

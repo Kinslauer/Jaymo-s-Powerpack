@@ -104,6 +104,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
+		// (Andy's Legacy of Iberia pick v2) country villa estates: their people and the landowner's word
+		VillaEstates.register();
 		Contracts.register();
 		HunterDread.register();
 		GuildHall.register();
@@ -658,11 +660,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		Artworks.register();
 		Easel.register();
 		Painters.register();
+		// statues and the sculptor who carves them (Andy's Legacy of Iberia pick m1)
+		Statues.register();
+		Sculptors.register();
 		HungWorks.register();
 		PaintingTheft.register();
 		EaselPainting.register();
 		LOGGER.debug("art attachments: {} {} {} {} {} {} {} {}", Artworks.HANG, Artworks.FAME, Painters.LAST, Painters.COMMISSIONS, HungWorks.DONE,
 			ArtDealing.NEXT, ArtDealing.JOBS, PaintingTheft.SWAPS);
+		LOGGER.debug("sculptor attachments: {}", Sculptors.LAST);
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();
@@ -1586,6 +1592,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith
 		TradeCities.register();
+		// herald patterns for the loom (court, field, town, pilgrim), sold by cartographers and market stewards, borne in realms' arms
+		HeraldPatterns.register();
 		// the Lost Ender Empire (ported from Celestial Ascent): the Ruined Capital's sentinels and pylons, the Throne Colossus, the Ender Dragon's hearts
 		com.jaymoskingdoms.empire.Empire.register();
 		// the great foes above and beyond (ported from Celestial Ascent): the Aether's sanctums and the Void Sovereign's island over the End

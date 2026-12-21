@@ -1,5 +1,7 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.client.mixin.mca.McaPartCubesAccessor;
 import com.jaymoskingdoms.client.mixin.mca.McaRenderSetupTexturesAccessor;
 import com.jaymoskingdoms.client.mixin.mca.McaRenderTypeSetupAccessor;
@@ -27,9 +29,11 @@ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,12 +49,17 @@ import org.slf4j.LoggerFactory;
  * item), named by the layer that asked, with the picture it is drawn from ({@link #watch}). Each picture is also saved
  * as a .png under {@code debug/figure/} in the game folder, the made-up ones (MCA's, a downloaded skin) included.</li>
  * </ul>
+ * (Andy 2026-12-20, "cosmetics arent working": the life story's figure shows no heritage look, no tail, marks or raised
+ * face) The same lines for the life story's stand-in ({@link EditorFigure}) while the story is open, each marked with the
+ * blood shown, with every layer that runs on it and what the look layers were handed ({@link #extracted}).
  * Take this out once the box is found.
  */
 public final class FigureDrawLog {
 	private static final Logger LOG = LoggerFactory.getLogger("jaymoskingdoms/figure");
 	/** Past this many lines in one opening, no more are written. */
-	private static final int MOST = 300;
+	private static final int MOST = 1500;
+	/** The blood the story's stand-in is shown as just now, put before each line about it; empty for MCA's creator. */
+	private static String tag = "";
 	private static final Set<String> SAID = new HashSet<>();
 	private static final Set<Identifier> SAVED = new HashSet<>();
 	private static @Nullable Object open;
@@ -64,9 +73,13 @@ public final class FigureDrawLog {
 	/** Whether {@code state} is the creator figure's, the creator being open (and a new opening noted). */
 	private static boolean figure(@Nullable Object state) {
 		Minecraft mc = Minecraft.getInstance();
+		if (state != null && mc.gui.screen() instanceof LifeStoryScreen story) {
+			return storyFigure(state, story);
+		}
 		if (state == null || !(mc.gui.screen() instanceof DestinyScreen creator) || creator.getVillager() == null) {
 			return false;
 		}
+		tag = "";
 		int id;
 		try {
 			id = VillagerVisuals.require(state).entityId();
@@ -86,8 +99,55 @@ public final class FigureDrawLog {
 	}
 
 	private static void say(String line) {
+		line = tag + line;
 		if (SAID.size() < MOST && SAID.add(line)) {
 			LOG.info(line);
+		}
+	}
+
+	/** Whether {@code state} is the life story's stand-in's, the story being open (and a new opening noted). */
+	private static boolean storyFigure(Object state, Object story) {
+		int id;
+		try {
+			id = VillagerVisuals.require(state).entityId();
+		} catch (Throwable notMca) {
+			return false;
+		}
+		Entity figure = EditorFigure.byId(id);
+		if (figure == null) {
+			return false;
+		}
+		opened(story, "Life story opened: what is drawn on its figure, once each per blood shown");
+		tag = "[story " + figure.getAttached(Heritage.HERITAGE) + "/" + figure.getAttached(HeritageVariants.VARIANT) + "] ";
+		return true;
+	}
+
+	private static void opened(Object screen, String line) {
+		if (open != screen) {
+			open = screen;
+			SAID.clear();
+			SAVED.clear();
+			LOG.info(line);
+		}
+	}
+
+	/**
+	 * From the end of the living renderer's extractRenderState: for the life story's stand-in, its blood and what the look
+	 * layers were handed (null: that layer draws nothing on it).
+	 */
+	public static void extracted(Entity entity, LivingEntityRenderState state) {
+		try {
+			Minecraft mc = Minecraft.getInstance();
+			if (!(mc.gui.screen() instanceof LifeStoryScreen story) || !EditorFigure.is(entity)) {
+				return;
+			}
+			opened(story, "Life story opened: what is drawn on its figure, once each per blood shown");
+			tag = "[story " + entity.getAttached(Heritage.HERITAGE) + "/" + entity.getAttached(HeritageVariants.VARIANT) + "] ";
+			say(String.format(Locale.ROOT, "extracted %s id %d state %s invisible %b: villager look %s, raised face %s, beast parts %s",
+				entity.getClass().getSimpleName(), entity.getId(), state.getClass().getSimpleName(), state.isInvisible,
+				state.getData(VillagerLooks.KEY), state.getData(HeritageFaces.KEY) != null, state.getData(BeastParts.KEY) != null));
+		} catch (Throwable e) {
+			LOG.info("figure log: couldn't describe the story figure: " + e);
 		}
 	}
 
@@ -147,6 +207,7 @@ public final class FigureDrawLog {
 		}
 		String was = asking;
 		asking = layer.getClass().getName();
+		say(asking + " runs");
 		return was;
 	}
 

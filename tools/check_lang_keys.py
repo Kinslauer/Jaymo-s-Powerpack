@@ -96,6 +96,10 @@ FAMILIES = [
 	('speech.jaymoskingdoms.unlit.learned.{0}', [['fire', 'shot', 'blunt', 'blade', 'magic', 'beast']]),
 	('identity.jaymoskingdoms.unlit.{0}', [['acolyte', 'bonereader', 'gravewright', 'deacon', 'hierophant']]),
 	('book.jaymoskingdoms.unlit_notes.{0}.{1}', [['0', '1', '2'], ['0', '1']]),
+	# SickShunning: turned away from a talk or a trade, and stepping back (nextInt(TALK_LINES / TRADE_LINES / BACK_LINES))
+	('sick_shunning.jaymoskingdoms.talk.{0}', [['0', '1', '2', '3', '4']]),
+	('sick_shunning.jaymoskingdoms.trade.{0}', [['0', '1', '2', '3']]),
+	('sick_shunning.jaymoskingdoms.back.{0}', [['0', '1', '2', '3']]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)

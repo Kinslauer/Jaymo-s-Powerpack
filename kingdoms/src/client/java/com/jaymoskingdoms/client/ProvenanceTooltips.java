@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Artworks;
 import com.jaymoskingdoms.Heirlooms;
 import com.jaymoskingdoms.Provenance;
+import com.jaymoskingdoms.Statues;
 import com.jaymoskingdoms.StolenGoods;
 import com.jaymoskingdoms.TakenGear;
 import java.util.List;
@@ -30,8 +31,9 @@ final class ProvenanceTooltips {
 			}
 			Artworks.Work work = Artworks.WORK == null ? null : stack.get(Artworks.WORK);
 			if (work != null) {
-				// (a work of art: its grade and who painted it, and on Shift the day it was finished)
-				lines.add(Component.translatable("tooltip.jaymoskingdoms.work", Artworks.gradeName(work), Artworks.painterName(work))
+				// (a work of art: its grade and who painted or carved it, and on Shift the day it was finished)
+				lines.add(Component.translatable("tooltip.jaymoskingdoms.work", Statues.isStatue(stack) ? Statues.gradeName(work) : Artworks.gradeName(work),
+					Artworks.painterName(work))
 					.withStyle(work.gradeOf() == Artworks.Grade.MASTER ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 				if (Minecraft.getInstance().hasShiftDown()) {
 					lines.add(Component.translatable("tooltip.jaymoskingdoms.work.day", work.day()).withStyle(ChatFormatting.DARK_GRAY));

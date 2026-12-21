@@ -43,6 +43,11 @@ abstract class McaTalkHoldMixin {
 		if (player instanceof ServerPlayer sp && (TalkBusy.refuse(sp, this.entity) || com.jaymoskingdoms.Conversations.wornOut(sp, this.entity))) {
 			// (Andy 2026-11-27) one who got bored of you a moment ago won't start again yet: "not now", and the menu stays shut
 			cir.setReturnValue(InteractionResult.SUCCESS);
+			return;
+		}
+		if (player instanceof ServerPlayer sp && com.jaymoskingdoms.SickShunning.refusesTalk(sp, this.entity)) {
+			// one showing a catching sickness is turned away with a line, and the menu stays shut
+			cir.setReturnValue(InteractionResult.SUCCESS);
 		}
 	}
 

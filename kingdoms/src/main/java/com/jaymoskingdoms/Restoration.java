@@ -707,7 +707,8 @@ public final class Restoration {
 		return switch (kind) {
 			case "parasite" -> FoulWater.hasParasite(player) && Money.canPay(player, parasitePrice(player, healer));
 			case "heal" -> Money.canPay(player, Money.worth(HEAL_EMERALDS)) && hurt(player);
-			case "treatment" -> Healing.needsTreatment(player) && Money.canPay(player, Money.worth(Healing.treatmentPrice(player)));
+			// (a catching sickness that shows is something to treat too: a day's grace from the shunning, SickShunning)
+			case "treatment" -> (Healing.needsTreatment(player) || SickShunning.shows(player)) && Money.canPay(player, Money.worth(Healing.treatmentPrice(player)));
 			case "heal_free" -> hurt(player);
 			case "blight" -> HollowBlight.blighted(player) && Money.canPay(player, Money.worth(BLIGHT_CURE_EMERALDS));
 			case "scroll_mending" -> Money.canPay(player, Money.worth(MENDING_SCROLL_EMERALDS));
@@ -775,6 +776,7 @@ public final class Restoration {
 				} else {
 					PowersCompat.restore(player);
 				}
+				SickShunning.treated(player);
 				beam(level, healer, player, GOLD);
 				ring(level, player.position().add(0.0, 0.1, 0.0), 1.2, GOLD);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 1.3F);
@@ -785,6 +787,7 @@ public final class Restoration {
 				// (0.7.462) cuts closed, festering cleaned, bones set and knitted, every part healed to full (never a severed limb)
 				Money.charge(player, Money.worth(Healing.treatmentPrice(player)));
 				Healing.treat(player);
+				SickShunning.treated(player);
 				beam(level, healer, player, GOLD);
 				ring(level, player.position().add(0.0, 0.1, 0.0), 1.2, GOLD);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 1.3F);

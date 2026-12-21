@@ -26,8 +26,9 @@ import org.jspecify.annotations.Nullable;
  * Selling a work (picks b-nobles, s-fence). Held in hand, a work can be offered on the Interact page to a king or lord,
  * a trade city's steward or relic dealer ({@link #OFFER}): they pay half again over the studio price
  * ({@link Artworks#noblePrice}) and hang it on their walls ({@link HungWorks#hangBought}), where it can be stolen
- * again. A court buys one only every {@link #COURT_REST_DAYS} days. They won't touch a work with a thief's mark on it;
- * one taken from their own realm, or a stolen masterwork from anywhere, they know on sight: they keep it and cry thief.
+ * again; a statue ({@link Statues}) is stood indoors there instead ({@link Statues#standBought}). A court buys one only
+ * every {@link #COURT_REST_DAYS} days. They won't touch a work with a thief's mark on it; one taken from their own
+ * realm, or a stolen masterwork from anywhere, they know on sight: they keep it and cry thief.
  *
  * <p>A speakeasy's fence buys a marked work outright ({@link #FENCE}) for 60% of a noble's price ({@link Artworks#fencePrice}),
  * or cleans the mark off it for {@link Artworks#cleanCut} ({@link StolenGoods#cut}), to sell to a noble yourself.
@@ -160,12 +161,16 @@ final class ArtDealing {
 		long price = Artworks.noblePrice(server, work);
 		Holder<PaintingVariant> variant = held.get(DataComponents.PAINTING_VARIANT);
 		Component title = Artworks.title(held);
+		ItemStack sold = held.copyWithCount(1);
 		held.shrink(1);
 		Money.pay(player, f, price);
 		Map<String, Long> after = new HashMap<>(next);
 		after.put(key, today + COURT_REST_DAYS);
 		server.overworld().setAttached(NEXT, Map.copyOf(after));
-		if (f != null && variant != null) {
+		if (f != null && Statues.isStatue(sold)) {
+			// (a statue is stood in their seat, as a painting is hung there)
+			Statues.standBought(level, f, sold);
+		} else if (f != null && variant != null) {
 			HungWorks.hangBought(level, f, variant, work);
 		}
 		if (f != null) {
