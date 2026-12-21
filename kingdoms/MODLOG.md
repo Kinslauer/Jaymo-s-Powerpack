@@ -28835,3 +28835,9 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - Four new skills, each covering that pillar's weapons: **Killing Cleave: Strength** (swords, maces and heavy weapons; keeps the old Killing Cleave unlock), **Stealth** (daggers, fists and guns), **Survival** (axes, bows and spears, including heavy axes, crossbows and tridents) and **Sorcery** (magic weapons, in the Sorcerer tree).
 - Ordinary enchanted weapons count as their physical family; only casting weapons count as magic (SpellParts.magicWeapon).
 - Built; not played.
+
+## 0.24.22 (2026-12-21): Villager foes get their own attack turns at a player (#3935)
+
+- MCA villagers fighting a player (camp raiders, guards, bandits) now take turns among themselves with up to 3 at once, more round something big. Before, they only got the attack slots left over by other melee mobs on the player, counting the ones already waiting, so with a few zombies or skeletons beside them one villager attacked and the rest circled with their brains paused. A villager that Powers' Crowds already has waiting is left to Powers.
+- A mixed fight can now have up to 3 goal-driven foes and 3 villagers attacking a player at once.
+- `Turns.order`. Built by CI only; not played.
