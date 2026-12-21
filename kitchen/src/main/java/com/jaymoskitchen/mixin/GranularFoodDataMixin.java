@@ -44,6 +44,11 @@ abstract class GranularFoodDataMixin implements Bites.Holder {
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void jaymoskitchen$biteByBite(ServerPlayer player, CallbackInfo ci) {
+		if (player.entityTags().contains(com.jaymoskitchen.climate.BodyHeat.DOWNED_TAG)) {
+			// (Andy's survival picks, 2026-12-21: "Hunger and thirst wait while you're downed or out cold") lying there, what
+			// crawling costs is let go: the bar waits till they're up
+			exhaustionLevel = 0.0F;
+		}
 		boolean peaceful = player.level().getDifficulty() == Difficulty.PEACEFUL;
 		while (exhaustionLevel > Bites.EXHAUSTION) {
 			exhaustionLevel -= Bites.EXHAUSTION;
