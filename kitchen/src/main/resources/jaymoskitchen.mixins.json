@@ -64,6 +64,7 @@
     "SlowGrowthMixin",
     "SnowMeltMixin",
     "SprintStaminaMixin",
+    "SurvivalExhaustionMixin",
     "StemBoneMealMixin",
     "StomachConsumableMixin",
     "StomachFoodDataMixin",

@@ -155,6 +155,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.stomach.Variety.register();
 		com.jaymoskitchen.stomach.LunchBox.register();
 		com.jaymoskitchen.hardcore.Hardcore.register();
+		com.jaymoskitchen.hardcore.SurvivalPreset.register();
 		com.jaymoskitchen.fresh.Freshness.register();
 		com.jaymoskitchen.fresh.Curing.register();
 		com.jaymoskitchen.fresh.Cheese.register();

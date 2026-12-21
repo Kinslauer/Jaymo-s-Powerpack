@@ -555,6 +555,9 @@ public final class BodyHeat {
 		if (body <= CHILLY && ambient > CHILLY || body >= OVERHEATING && ambient < OVERHEATING) {
 			// out of the cold or heat that was hurting: the body comes back to comfortable faster than it fell
 			drift *= REBOUND;
+		} else if (Math.abs(ambient) > Math.abs(body) && Math.signum(ambient - body) == Math.signum(ambient)) {
+			// (the survival setting, SurvivalPreset) going further into the cold or the heat: as fast as the setting says
+			drift = Math.min(1.0F, drift * com.jaymoskitchen.hardcore.SurvivalPreset.scale());
 		}
 		float next = Mth.clamp(body + (ambient - body) * drift, MIN, MAX);
 		if (player.isOnFire() && !heatProof(player)) {

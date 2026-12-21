@@ -234,7 +234,7 @@ public final class Thirst {
 			set(player, water(player) + 1);
 		}
 		float drained = DRAINED.getOrDefault(id, 0.0F) + (DRAIN * rate + exerted / EXHAUSTION_POINT) * BodyHeat.thirstFactor(player)
-			* com.jaymoskitchen.season.Tropics.thirstFactor(player);
+			* com.jaymoskitchen.season.Tropics.thirstFactor(player) * com.jaymoskitchen.hardcore.SurvivalPreset.scale();
 		if (player.hasEffect(ThirstEffect.THIRST)) {
 			// bad water drying you out, as Hunger does the food bar
 			drained += ThirstEffect.DRAIN;

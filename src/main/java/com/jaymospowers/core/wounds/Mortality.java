@@ -927,7 +927,8 @@ public final class Mortality {
 		if (cause == Cause.BOSS && beneath(player, by)) {
 			chance = 0.0F;
 		} else if (chance < 1.0F && chance > 0.0F) {
-			chance = Math.min(1.0F, chance * ZFighterRealism.finalOdds());
+			// (and as the survival setting says: Kitchen's SurvivalPreset, Andy's survival picks, 2026-12-21)
+			chance = Math.min(1.0F, chance * ZFighterRealism.finalOdds() * com.jaymospowers.power.web.KitchenCompat.survivalScale());
 		}
 		boolean ends = !sure && (Boolean.TRUE.equals(executed) || openInjury(player) || chance > 0.0F && player.getRandom().nextFloat() < chance);
 		// Heart crystals: if the death would be final but isn't unturnable, burn a heart and turn it away
