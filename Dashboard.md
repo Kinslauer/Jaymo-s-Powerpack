@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -30,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3912 Country villa estates (Kingdoms, 2026-12-21)
 - [ ] #3911 Twelve new banner patterns for sale (Kingdoms, 2026-12-21)
 - [ ] #3910 A new village signpost doesn't load far-off land (Kingdoms, 2026-12-21)
+- [ ] #3909 a plague doctor comes to sick towns (Kingdoms, 2026-12-21)
 - [ ] #3908 Villagers shun those who show a catching sickness (Kingdoms, 2026-12-21)
 - [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
 - [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
 - [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
-- [ ] #3850 The sea swell is off in low-end mode (Kingdoms, 2026-12-19)
-- …and 1661 older ones.
+- …and 1662 older ones.
 
 ## Health
 
