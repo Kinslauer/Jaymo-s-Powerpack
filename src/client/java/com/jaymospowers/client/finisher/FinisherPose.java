@@ -318,6 +318,7 @@ public final class FinisherPose {
 			k(40, 0.58F, 54, 0, -0.25F, -0.3F, -0.05F, -0.25F, 0.3F, 0.05F, -1.15F, 1.35F, 0.82F, 0),
 			at(beat, 42),
 			rest(46, 0)});
+		tears();
 		zfighter();
 		powers();
 		drops();
@@ -340,6 +341,54 @@ public final class FinisherPose {
 			k(10, 0.32F, 42, 0, -0.5F, -0.35F, 0.0F, -0.5F, 0.35F, 0.0F, -0.8F, 0.7F, 0.6F, 60),
 			k(13, 0.1F, 15, 0, -0.8F, -0.2F, 0.0F, -0.7F, 0.2F, 0.0F, -0.3F, 0.3F, 0.45F, 20),
 			rest(16, 0)});
+	}
+
+	/**
+	 * A raging Brute's or an orc's bare hands ({@code Tears}). Torn Off: down on a knee at the head, the hands under the jaw
+	 * and round the skull, then up off the knee to a crouch with a foot set on the shoulder, leaning back on it, the arms
+	 * hauling up and back twice (26, 44) and settling between, a wind back, and at 60 the wrench that tears it off, the arms
+	 * flung up and out with it. Torn in Two: stood over the head and stooped low, both hands together on the skull, prised
+	 * apart (it cracks at 28), the grip taken lower and the arms hauled wider at each give (the ribs at 46, the belly and the
+	 * pelvis at 64), and at the last the arms flung out wide as the halves go down to either side. Andy's ask after Limb by
+	 * Limb's split: "both hands on the skull, torn in two down the middle"; the keys are our own.
+	 */
+	private static void tears() {
+		KEYS.put(Finishers.Kind.TEAR_HEAD, new Key[] {
+			rest(0, 0),
+			k(7, 0.45F, 30, 0, -0.6F, 0.1F, -0.1F, -0.6F, -0.1F, 0.1F, -1.15F, 1.35F, 0.6F, 0),
+			k(13, 0.5F, 44, 0, -0.4F, -0.3F, -0.05F, -0.4F, 0.3F, 0.05F, -1.15F, 1.35F, 0.7F, 0),
+			// up off the knee, a foot on the shoulder, the head hauled up off the ground in both hands
+			k(20, 0.22F, 16, 0, -1.0F, -0.32F, 0.0F, -1.0F, 0.32F, 0.0F, -0.75F, 0.35F, 0.55F, 0),
+			k(26, 0.18F, 2, 6, -1.25F, -0.35F, 0.05F, -1.2F, 0.35F, -0.05F, -0.85F, 0.4F, 0.4F, 0),
+			k(32, 0.22F, 14, -2, -1.0F, -0.3F, 0.0F, -1.0F, 0.3F, 0.0F, -0.75F, 0.35F, 0.55F, 0),
+			k(40, 0.2F, 8, -4, -1.15F, -0.34F, 0.04F, -1.12F, 0.34F, -0.04F, -0.85F, 0.4F, 0.48F, 0),
+			k(44, 0.15F, -4, -8, -1.4F, -0.38F, 0.08F, -1.35F, 0.38F, -0.08F, -0.95F, 0.45F, 0.35F, 0),
+			k(50, 0.2F, 10, 0, -1.05F, -0.3F, 0.0F, -1.05F, 0.3F, 0.0F, -0.8F, 0.4F, 0.5F, 0),
+			k(57, 0.12F, -6, 4, -1.5F, -0.4F, 0.1F, -1.45F, 0.4F, -0.1F, -1.0F, 0.45F, 0.3F, 0),
+			// it gives: wrenched up and out, the arms flung up with it
+			k(60, 0.0F, -14, 10, -2.5F, -0.2F, 0.2F, -2.4F, 0.2F, -0.2F, -0.3F, 0.2F, 0.15F, 0),
+			k(64, -0.02F, -8, 14, -2.2F, 0.1F, 0.7F, -2.0F, -0.1F, -0.6F, -0.15F, 0.15F, 0.2F, 0),
+			k(68, 0.0F, 0, 0, -0.9F, -0.1F, 0.1F, -0.8F, 0.1F, -0.1F, -0.05F, 0.05F, 0.35F, 0),
+			rest(72, 0)});
+		KEYS.put(Finishers.Kind.TEAR_SPLIT, new Key[] {
+			rest(0, 0),
+			// stooped low over the head, both hands together on the skull, the thumbs in at the crown
+			k(8, 0.3F, 50, 0, -0.55F, -0.32F, 0.0F, -0.55F, 0.32F, 0.0F, -0.9F, 0.75F, 0.75F, 0),
+			k(14, 0.34F, 54, 0, -0.45F, -0.38F, -0.05F, -0.45F, 0.38F, 0.05F, -0.95F, 0.8F, 0.8F, 0),
+			k(24, 0.3F, 48, 0, -0.55F, -0.15F, 0.2F, -0.55F, 0.15F, -0.2F, -0.9F, 0.75F, 0.7F, 0),
+			// the skull cracks: the hands jerk apart
+			k(28, 0.28F, 44, 0, -0.65F, 0.1F, 0.45F, -0.65F, -0.1F, -0.45F, -0.9F, 0.75F, 0.65F, 0),
+			// the grip taken lower, in the chest, and hauled wider
+			k(34, 0.38F, 58, 0, -0.35F, -0.05F, 0.3F, -0.35F, 0.05F, -0.3F, -1.0F, 0.85F, 0.8F, 0),
+			k(42, 0.34F, 52, 0, -0.45F, 0.1F, 0.55F, -0.45F, -0.1F, -0.55F, -0.95F, 0.8F, 0.7F, 0),
+			k(46, 0.3F, 46, 0, -0.6F, 0.25F, 0.75F, -0.6F, -0.25F, -0.75F, -0.9F, 0.75F, 0.6F, 0),
+			// lower again, the belly, and the last haul down through the pelvis
+			k(52, 0.42F, 60, 0, -0.3F, 0.0F, 0.4F, -0.3F, 0.0F, -0.4F, -1.05F, 0.9F, 0.8F, 0),
+			k(62, 0.34F, 50, 0, -0.5F, 0.25F, 0.85F, -0.5F, -0.25F, -0.85F, -0.95F, 0.8F, 0.65F, 0),
+			// in two: the arms flung out wide as the halves go down to either side
+			k(64, 0.15F, 25, 0, -0.9F, 0.3F, 1.2F, -0.9F, -0.3F, -1.2F, -0.6F, 0.5F, 0.45F, 0),
+			k(70, 0.05F, 8, 0, -0.5F, 0.1F, 0.7F, -0.5F, -0.1F, -0.7F, -0.2F, 0.2F, 0.4F, 0),
+			rest(80, 0)});
 	}
 
 	/**

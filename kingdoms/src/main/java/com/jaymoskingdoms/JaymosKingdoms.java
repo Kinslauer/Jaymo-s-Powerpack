@@ -583,6 +583,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Colours.register();
 		Feuds.register();
 		MutantRampage.register();
+		// (a mutant zombie now and then tears a person's head off, spine and all; an orc too, executing: Powers' MobExecutions)
+		MutantTears.register();
 		// (gb-haggle) the jobs haggled over
 		LOGGER.debug("haggle attachments: {} {}", Haggle.HAGGLED, Haggle.OFFER_HAGGLED);
 		HeldBack.register();

@@ -129,6 +129,13 @@ public final class MobExecutions {
 	 * the hotheaded and spiteful. Plain JDK and vanilla types, so another mod can add to it by reflection.
 	 */
 	public static final List<java.util.function.BiPredicate<Mob, LivingEntity>> SPARE = new ArrayList<>();
+	/**
+	 * Mobs that, this time, tear the head off the person they execute, spine and all ({@link Move#TEAR_HEAD}), in place of
+	 * their usual move (Kingdoms: Mutant Monsters' mutant zombie, now and then; an orc, now and then). Asked once as each
+	 * execution is set on, only of a mob with arms and a victim built like a person with its head on, so a chance rolled in
+	 * the test is rolled once. Plain JDK and vanilla types, so another mod can add to it by reflection.
+	 */
+	public static final List<java.util.function.BiPredicate<Mob, LivingEntity>> TEARS = new ArrayList<>();
 
 	/** How it kills, picked by what it holds and what it is ({@link #moveOf}). */
 	public enum Move {
@@ -154,8 +161,24 @@ public final class MobExecutions {
 		 * A sword (Andy, 2026-12-17: "they stomp the head too", as a player's sword now does): two stamps on the head and a
 		 * last one through it, the skull caved in.
 		 */
-		HEAD_STOMP
+		HEAD_STOMP,
+		/**
+		 * Andy, on Limb by Limb's spine: "mutant zombies should get an animation tearing a humanoid head off spine attached"
+		 * ({@link #TEARS}): it takes them up in its fists and lifts them off the ground, wrenches at the head twice as they
+		 * fight it, and tears it off with the whole spine coming out after it ({@link Dismember#tearHeadWithSpine}).
+		 */
+		TEAR_HEAD
 	}
+
+	/** The tear's lift: how long it takes to get them up (ticks from the wind-up), and the strains before the tear (ticks before the blow). */
+	public static final int HOIST_TICKS = 8, FIRST_STRAIN = 12, SECOND_STRAIN = 5;
+	/** Held up: at this share of the executioner's height, this far out in front of its face (blocks, past both bodies' half widths). */
+	public static final double HOIST_HEIGHT = 0.55, HOIST_AHEAD = 0.15;
+	/**
+	 * The tear's beats as the one held up feels them (ticks from the lift, {@link Dismember#HOISTED}), for the clients that
+	 * draw their struggle: the two strains and the tear.
+	 */
+	public static final int[] HOIST_BEATS = {STRIKE - WINDUP - FIRST_STRAIN, STRIKE - WINDUP - SECOND_STRAIN, STRIKE - WINDUP};
 
 	/**
 	 * One execution under way. {@code at}: when the scene began (0 while it's still walking over). {@code body}: (0.20.51)
@@ -168,6 +191,8 @@ public final class MobExecutions {
 		final Move move;
 		final long claimed;
 		long at;
+		/** Taken on its feet by the blow that would have killed it ({@link #tearFrom}): held up, not lying there. */
+		boolean seized;
 
 		Execution(UUID victim, @Nullable LivingEntity body, Mob mob, Move move, long claimed) {
 			this.victim = victim;
@@ -258,8 +283,46 @@ public final class MobExecutions {
 			|| BY_MOB.containsKey(mob) || !fit(mob) || mob.level() != player.level() || Finishers.busy(mob)) {
 			return false;
 		}
-		claim(new Execution(player.getUUID(), null, mob, moveOf(mob), mob.level().getGameTime()));
+		claim(new Execution(player.getUUID(), null, mob, moveFor(mob, player), mob.level().getGameTime()));
 		return true;
+	}
+
+	/**
+	 * {@code mob}'s blow has just killed {@code victim}, never a player, on its feet (Kingdoms: a mutant zombie's, now and
+	 * then, from its death; the caller keeps it alive): instead it takes them up in its fists there and then, and tears the
+	 * head off ({@link Move#TEAR_HEAD}). Plain JDK and vanilla types, so Kingdoms can call it by reflection. True if it took
+	 * them; false and nothing done if it can't (not fit, already at it, the victim not built like a person or headless).
+	 */
+	public static boolean tearFrom(Mob mob, LivingEntity victim) {
+		if (victim instanceof net.minecraft.world.entity.player.Player || !(mob.level() instanceof ServerLevel level) || victim.level() != level
+			|| BY_VICTIM.containsKey(victim.getUUID()) || BY_MOB.containsKey(mob) || !fit(mob) || Finishers.busy(mob) || !tearable(mob, victim)
+			|| Downed.isDowned(victim) || Carry.isCarried(victim) || victim.isPassenger() || Mortality.boss(victim)) {
+			return false;
+		}
+		Execution e = new Execution(victim.getUUID(), victim, mob, Move.TEAR_HEAD, level.getGameTime());
+		e.seized = true;
+		claim(e);
+		// (it has them already: the scene begins where they stand)
+		begin(level, e, victim);
+		return true;
+	}
+
+	/** The move {@code mob} kills {@code victim} with this time: a tear ({@link #TEARS}), or its usual ({@link #moveOf}). */
+	static Move moveFor(Mob mob, LivingEntity victim) {
+		if (!TEARS.isEmpty() && tearable(mob, victim)) {
+			for (java.util.function.BiPredicate<Mob, LivingEntity> p : TEARS) {
+				if (p.test(mob, victim)) {
+					return Move.TEAR_HEAD;
+				}
+			}
+		}
+		return moveOf(mob);
+	}
+
+	/** Whether {@code mob} could tear {@code victim}'s head off: it has its arms, they're built like a person with the head still on. */
+	static boolean tearable(Mob mob, LivingEntity victim) {
+		return !Dismember.armless(mob) && BodyPlan.of(victim) == BodyPlan.HUMANOID && Dismember.canLoseParts(victim) && !Dismember.headless(victim)
+			&& Dismember.playerHeadMayGo(victim);
 	}
 
 	/** (0.20.50) The mob coming to execute {@code player}, or standing over them; null if none. */
@@ -375,7 +438,7 @@ public final class MobExecutions {
 			Execution e = it.next();
 			LivingEntity victim = e.body != null ? e.body : server.getPlayerList().getPlayer(e.victim);
 			if (victim == null || victim.isRemoved() || !(victim.level() instanceof ServerLevel level) || e.mob.level() != level || !e.mob.isAlive()
-				|| Downed.isDowned(e.mob) || !(Downed.isDowned(victim) || e.body != null && Tripped.tripped(victim)) || !victim.isAlive()
+				|| Downed.isDowned(e.mob) || !(Downed.isDowned(victim) || e.body != null && (Tripped.tripped(victim) || e.seized)) || !victim.isAlive()
 				|| Carry.isCarried(victim) || victim.isPassenger()
 				|| victim.hasAttached(Downed.RISING)) {
 				stop(e, true);
@@ -394,7 +457,7 @@ public final class MobExecutions {
 			}
 			Mob mob = seek(level, player);
 			if (mob != null) {
-				claim(new Execution(player.getUUID(), null, mob, moveOf(mob), level.getGameTime()));
+				claim(new Execution(player.getUUID(), null, mob, moveFor(mob, player), level.getGameTime()));
 			}
 		}
 		if (!FINISHES.isEmpty() && server.getTickCount() % MOB_SCAN_EVERY == 0) {
@@ -439,7 +502,7 @@ public final class MobExecutions {
 		}
 		best.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.playSound(null, victim.getX(), victim.getY() + 0.5, victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 0.8F);
-		claim(new Execution(victim.getUUID(), victim, best, moveOf(best), now));
+		claim(new Execution(victim.getUUID(), victim, best, moveFor(best, victim), now));
 	}
 
 	private static boolean spares(Mob mob, LivingEntity victim) {
@@ -485,7 +548,7 @@ public final class MobExecutions {
 				}
 			}
 			if (best != null) {
-				claim(new Execution(body.getUUID(), body, best, moveOf(best), now));
+				claim(new Execution(body.getUUID(), body, best, moveFor(best, body), now));
 			}
 		}
 	}
@@ -560,8 +623,19 @@ public final class MobExecutions {
 		hold(victim, t <= STRIKE);
 		mob.getNavigation().stop();
 		face(mob, victim);
+		if (e.move == Move.TEAR_HEAD && t >= WINDUP && t <= STRIKE) {
+			// taken up in its fists and held off the ground before it
+			hoist(level, e, victim, t);
+		} else if (e.seized && victim instanceof Mob held) {
+			// (taken on its feet: it does nothing more of its own)
+			held.getNavigation().stop();
+			held.setTarget(null);
+		}
 		if (t == WINDUP) {
 			windup(level, e, victim);
+		} else if (e.move == Move.TEAR_HEAD && (t == STRIKE - FIRST_STRAIN || t == STRIKE - SECOND_STRAIN)) {
+			// (wrenched at twice before it gives)
+			strain(level, e, victim);
 		} else if (e.move == Move.FEED && (t == STRIKE - 12 || t == STRIKE - 6)) {
 			// tearing at them before the end
 			mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -603,6 +677,8 @@ public final class MobExecutions {
 			case POTION -> SoundEvents.WITCH_CELEBRATE;
 			case FEED -> mob instanceof Spider ? SoundEvents.SPIDER_AMBIENT : mob instanceof Zombie ? SoundEvents.ZOMBIE_AMBIENT : null;
 			case CRUSH -> mob instanceof Warden ? SoundEvents.WARDEN_ROAR : SoundEvents.RAVAGER_ROAR;
+			// (its own roar as it takes them up: a mutant's, an orc's)
+			case TEAR_HEAD -> null;
 		};
 		if (sound != null) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, SoundSource.HOSTILE, 1.1F, 0.8F + mob.getRandom().nextFloat() * 0.2F);
@@ -669,6 +745,13 @@ public final class MobExecutions {
 				level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, pitch * 0.6F);
 				BladeBlood.blunt(victim, 10.0F);
 			}
+			case TEAR_HEAD -> {
+				level.playSound(null, x, y + 0.6, z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 0.5F);
+				level.playSound(null, x, y + 0.6, z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.2F, 0.4F);
+				level.playSound(null, x, y + 0.6, z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 0.6F);
+				BladeBlood.splash(victim, 14.0F);
+				Shakes.around(level, victim.position(), 10.0, 0.9F);
+			}
 		}
 		level.broadcastDamageEvent(victim, level.damageSources().mobAttack(mob));
 		if (victim instanceof ServerPlayer player) {
@@ -679,6 +762,11 @@ public final class MobExecutions {
 		}
 		if (e.move == Move.CHOP && Dismember.canLoseParts(victim)) {
 			Dismember.sever(victim, Dismember.HEAD, mob);
+		}
+		if (e.move == Move.TEAR_HEAD) {
+			// torn off in its fists, the whole spine coming out after it (always, for this one: no chance to it)
+			victim.removeAttached(Dismember.HOISTED);
+			Dismember.tearHeadWithSpine(victim, mob);
 		}
 		if (e.move == Move.HEAD_STOMP && Dismember.canLoseParts(victim)) {
 			// the last stamp caves the skull in (a downed player's head too: no reviving that)
@@ -691,6 +779,54 @@ public final class MobExecutions {
 		Downed.execute(level, victim, mob);
 		if (e.move == Move.CRUSH) {
 			com.jaymospowers.core.Crushing.mark(victim);
+		}
+	}
+
+	/**
+	 * The tear's lift, each tick from the wind-up to the blow: {@code victim} brought up off the ground, over
+	 * {@link #HOIST_TICKS}, to {@link #HOIST_HEIGHT} of the executioner's height just in front of it, facing it, and held
+	 * there. Marked for the clients ({@link Dismember#HOISTED}) as it begins.
+	 */
+	private static void hoist(ServerLevel level, Execution e, LivingEntity victim, int t) {
+		Mob mob = e.mob;
+		if (t == WINDUP) {
+			victim.setAttached(Dismember.HOISTED, level.getGameTime());
+		}
+		double up = Mth.clamp((t - WINDUP) / (double) HOIST_TICKS, 0.0, 1.0);
+		up = up * up * (3.0 - 2.0 * up);
+		Vec3 forward = Vec3.directionFromRotation(0.0F, mob.getYRot());
+		Vec3 ground = mob.position().add(forward.scale(mob.getBbWidth() * 0.5 + victim.getBbWidth() * 0.5 + HOIST_AHEAD));
+		// (from where they were, up and in)
+		Vec3 from = new Vec3(victim.getX(), Math.min(victim.getY(), ground.y), victim.getZ());
+		Vec3 at = from.lerp(ground.add(0.0, mob.getBbHeight() * HOIST_HEIGHT, 0.0), up);
+		float yaw = mob.getYRot() + 180.0F;
+		if (victim instanceof ServerPlayer player) {
+			player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), yaw, player.getXRot(), false);
+		} else {
+			victim.setPos(at.x, at.y, at.z);
+			victim.setYRot(yaw);
+			victim.setYBodyRot(yaw);
+			victim.setYHeadRot(yaw);
+			victim.needsSync = true;
+			victim.syncVelocity = true;
+		}
+		victim.setDeltaMovement(Vec3.ZERO);
+		victim.resetFallDistance();
+		if (victim instanceof Mob held) {
+			held.getNavigation().stop();
+			held.setTarget(null);
+		}
+	}
+
+	/** One of the tear's wrenches at the head before it gives: flesh stretching, bone creaking, a jolt for one held. */
+	private static void strain(ServerLevel level, Execution e, LivingEntity victim) {
+		double x = victim.getX(), y = victim.getEyeY(), z = victim.getZ();
+		level.playSound(null, x, y, z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.HOSTILE, 1.0F, 0.5F + level.getRandom().nextFloat() * 0.1F);
+		level.playSound(null, x, y, z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 0.6F, 0.5F + level.getRandom().nextFloat() * 0.1F);
+		BladeBlood.blunt(victim, 4.0F);
+		level.broadcastDamageEvent(victim, level.damageSources().mobAttack(e.mob));
+		if (victim instanceof ServerPlayer player) {
+			Shakes.send(player, WINDUP_SHAKE, e.mob.position());
 		}
 	}
 
@@ -762,6 +898,8 @@ public final class MobExecutions {
 		if (victim != null) {
 			hold(victim, false);
 			com.jaymospowers.core.finisher.ExecutionLock.release(victim);
+			// (let down, if it had them up)
+			victim.removeAttached(Dismember.HOISTED);
 		}
 		e.mob.getNavigation().stop();
 		if (thwarted) {

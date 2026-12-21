@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
  * body falls back at your feet as they die ({@code Finishers#dies}).</li>
  * <li>Held from behind for questioning (the choke hold): pulled back into it and fighting it, all the while.</li>
  * <li>Asleep: one jerk under the blow, then still.</li>
+ * <li>Held up off its feet by a mob tearing its head off ({@code MobExecutions}' tear): fighting the grip, as in a hold.</li>
  * </ul>
  * Worked on the whole body about its feet, so any mob shows it; anything with a head and arms moves them too.
  */
@@ -72,6 +73,11 @@ public final class VictimPose {
 		if (threw != null) {
 			// (Andy, 2026-12-17) taken on their feet and thrown it off: an elbow back and a heave out of the hold
 			return new Victim(null, 0.0F, 0.0F, 0.0F, entity.getDimensions(Pose.STANDING).height(), entity.getId(), threw);
+		}
+		ExecutionReact.React hoisted = ExecutionReact.hoisted(entity, partialTicks);
+		if (hoisted != null) {
+			// (taken on its feet by a mob tearing its head off, MobExecutions: held up in its fists and fighting the grip)
+			return new Victim(hoisted, 0.0F, 0.0F, 0.0F, entity.getDimensions(Pose.STANDING).height(), entity.getId());
 		}
 		long now = entity.level().getGameTime();
 		for (Player player : entity.level().players()) {
@@ -224,6 +230,8 @@ public final class VictimPose {
 				left.zRot = Mth.lerp(struggle, left.zRot, HANDS_IN);
 			}
 			head.xRot -= 0.3F * struggle;
+			// (held up for a tear: the neck drawn up out of the shoulders at each wrench)
+			head.y -= ExecutionReact.NECK_DRAW * ExecutionReact.neck(r);
 		} else if (r != null && r.blow() == ExecutionReact.Blow.CRUSH) {
 			head.xRot += HEAD_DROP * jolt;
 			if (right != null && left != null) {
