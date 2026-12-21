@@ -28911,3 +28911,11 @@ Not tested in game: only built by the PR checks.
 - **An orc executing a downed person** tears the head off by hand `ORC_CHANCE` (25%) of the time, in place of its
   weapon's move.
 - Nothing without Jaymo's Powers. Not built here or played: compile checked by the PR's CI only.
+
+## 0.24.30 (2026-12-21): Limb by Limb handicaps - the heritage key reforms a regenerator's legs (#3949)
+
+- A Bio-built, Rubber-folk or Verdant held to a crawl for want of legs (Jaymo's Powers) gets the legs back when they use
+  the heritage key or a tile of the heritage wheel (Andy: limb regenerators "only crawl until they next use their
+  ability"); the key then does what it always did. `Heritage#gift`, `HeritageWheel#use`, calling Powers' `Regenerators`
+  by name.
+- Built by CI only; not played.
