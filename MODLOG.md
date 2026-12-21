@@ -17722,3 +17722,9 @@ Andy's picks (2026-12-19, clip 15:41: "the crosshair with web is too busy and co
 - **Two-handed grip**: a weapon in both hands (a great weapon, a polearm, or a one-hander on the grip switch) has the other hand on the haft beside the first on every guard line, instead of held out to the side. (`ParryPose.TWO_HAND_*`)
 - `CombatIsolateShots`: a filmed client test of these (`COMBAT_SHOTS=1 gradlew runClientGametest`), first and third person, a screenshot a tick.
 - The new pose numbers are not checked in a render yet.
+
+## 0.37.14 (2026-12-21): Hails reach the tournament, the Other World and the demon realm again (#3918)
+
+- **Hailing someone on the hail wheel works again for a Z Fighter's tournament alliances, the Other World's dead and a road spirit's kin, and the demon realm's people.** None of them heard a hail: Kingdoms passes each hail to Powers, and couldn't reach the class that answers them (it wasn't public), so it said "Couldn't find Jaymo's Powers' tournament alliances" on the Deck (2026-12-20) and nothing answered.
+- Classes: `power/zfighter/ZFighterTourneyBeats` (now public).
+- Built; not played.
