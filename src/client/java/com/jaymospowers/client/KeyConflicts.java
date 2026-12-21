@@ -64,8 +64,11 @@ final class KeyConflicts {
 	 * where a / starts a command anyway), and TaCZ's gun inspect comes off H (the character menu) on to T beside our
 	 * Inspect key ({@code GunKeys}). TaCZ's crawl comes off C, the ascended ability (his pick: the gun keeps R, G, V and Z
 	 * from the powers while it's out, not C).
+	 * v23: Andy (2026-12-21): "we still need a combat mode toggle". Combat mode's switch comes back on Caps Lock
+	 * ({@code FightingClient}), from the grave key it had before (the backpack's now) or wherever it was left, so Kingdoms'
+	 * walk slowly comes off Caps Lock (unbound, Controls can set it again).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v22";
+	private static final String MARKER = "jaymospowers-keys-v23";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -107,7 +110,9 @@ final class KeyConflicts {
 		Map.entry("key.chat", new Move("key.keyboard.t", "key.keyboard.slash")),
 		Map.entry("key.command", new Move("key.keyboard.slash", "key.keyboard.unknown")),
 		Map.entry("key.tacz.inspect.desc", new Move("key.keyboard.h", "key.keyboard.t")),
-		Map.entry("key.tacz.crawl.desc", new Move("key.keyboard.c", "key.keyboard.unknown")));
+		Map.entry("key.tacz.crawl.desc", new Move("key.keyboard.c", "key.keyboard.unknown")),
+		Map.entry("key.jaymospowers.combat_mode", new Move("key.keyboard.grave.accent|key.keyboard.unknown", "key.keyboard.caps.lock")),
+		Map.entry("key.jaymoskingdoms.slow_pace", new Move("key.keyboard.caps.lock", "key.keyboard.unknown")));
 
 	/**
 	 * Bump to set JEI's hover keys again. v1 (0.11.15): showRecipe had come unbound in Andy's profile. v2 (0.11.31):

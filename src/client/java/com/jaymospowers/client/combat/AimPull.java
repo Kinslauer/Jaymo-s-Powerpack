@@ -16,6 +16,9 @@ import net.minecraft.world.phys.Vec3;
  * the gap a second ({@link #RATE}) and never turns faster than {@link #MAX_SPEED}, so a hand on the mouse always wins; and
  * once you turn away from them yourself it lets go for {@link #LET_GO_MS}, so another foe is easy to swing round to. Strike
  * at someone else and the pull is theirs.
+ * <p>
+ * Andy (2026-12-21): "the magnetism doesnt feel good, unless you are mid swing": it pulls only while a swing is under way
+ * ({@link FightingClient#swinging}), and never while the lock-on holds someone (the lock turns the view itself).
  */
 public final class AimPull {
 	/** How far round from the crosshair the one you fight may be and still be pulled to (degrees), and how near (blocks). */
@@ -44,7 +47,8 @@ public final class AimPull {
 		pitchExtra = 0.0;
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (dt <= 0.0 || player == null || minecraft.level == null || minecraft.gui.screen() != null || !FightingClient.active()) {
+		if (dt <= 0.0 || player == null || minecraft.level == null || minecraft.gui.screen() != null || !FightingClient.swinging()
+			|| com.jaymospowers.client.LockOnClient.locked() != null) {
 			return yaw;
 		}
 		int id = FightingClient.foe();
