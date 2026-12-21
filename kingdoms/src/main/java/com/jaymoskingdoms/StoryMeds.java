@@ -19,8 +19,9 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * fitting how it came:
  * <ul>
  * <li>Sworn: a realm's issue, a healer's satchel with the basics ({@link #MEDKIT}).</li>
- * <li>Nothing for those stripped of everything (rock bottom, a captive, chained among captives), an android (oil and
- * ingots mend them, not bandages) or the afterlife's Divine-born.</li>
+ * <li>Nothing for those chained among captives, an android (oil and ingots mend them, not bandages) or the afterlife's
+ * Divine-born; (Andy's survival picks, 2026-12-21) two dirty rags for the others stripped of everything (rock bottom, an
+ * escaped captive).</li>
  * <li>Everyone else a little, by their road: rags for the poor, linen where there was a home or a ship's stores, the
  * remedy their trouble calls for (burn salve from the fire, a splint for the fall, yarrow for the cave's bite).</li>
  * <li>A Survivalist knows to weave grass into a dressing: two more, whatever the road.</li>
@@ -41,6 +42,11 @@ final class StoryMeds {
 
 	/** Grass dressings a Survivalist weaves before they set out. */
 	static final int SURVIVALIST_GRASS = 2;
+	/**
+	 * Andy's survival picks (2026-12-21, "The two empty-handed starts wake with two rags"): the dirty rags an escaped captive
+	 * and one at rock bottom wake with, enough to stop two cuts and nothing to heal.
+	 */
+	static final int EMPTY_HANDED_RAGS = 2;
 
 	record Need(String id, int count) {
 	}
@@ -71,8 +77,11 @@ final class StoryMeds {
 			}
 			return out;
 		}
-		if (landed == Start.ROCK_BOTTOM || landed == Start.CAPTIVE || landed == Start.CHAINED || landed == Start.ANDROID
-			|| landed == Start.AFTERLIFE || PowersCompat.android(player)) {
+		if ((landed == Start.ROCK_BOTTOM || landed == Start.CAPTIVE) && !PowersCompat.android(player)) {
+			add(out, RAG, EMPTY_HANDED_RAGS);
+			return out;
+		}
+		if (landed == Start.CHAINED || landed == Start.ANDROID || landed == Start.AFTERLIFE || PowersCompat.android(player)) {
 			return out;
 		}
 		for (Need n : road(landed)) {

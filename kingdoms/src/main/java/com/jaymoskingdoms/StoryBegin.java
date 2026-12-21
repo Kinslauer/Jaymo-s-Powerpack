@@ -53,6 +53,11 @@ public final class StoryBegin {
 	static final double DRIFT = 1.0;
 	/** Time of day past which a newcomer waking alone advances the Overworld clock to morning daylight (ticks). */
 	static final long WAKE_DUSK = 11000L, WAKE_MORNING = 1000L;
+	/**
+	 * Andy's survival picks (2026-12-21, "The escape is always at night"): the time of day an escaped captive waking alone is
+	 * moved to (ticks), and the times of day counted as night already (from, to).
+	 */
+	static final long WAKE_NIGHT = 14000L, NIGHT_FROM = 13000L, NIGHT_TO = 23000L;
 
 	/**
 	 * Server → player: the start being waited on may be skipped ({@code skippable}, offered once it's waited
@@ -110,6 +115,8 @@ public final class StoryBegin {
 	private static final Map<UUID, Pin> PINNED = new HashMap<>();
 	/** Whether the Overworld clock is paused by us while every online player is still in creation, loading, or Begin Journey. */
 	private static boolean clockHeld;
+	/** Those whose start wakes them at night ({@link #wakeAtNight}), till they begin. Not kept. */
+	private static final java.util.Set<UUID> NIGHT_WAKE = new java.util.HashSet<>();
 
 	private StoryBegin() {
 	}
@@ -255,7 +262,11 @@ public final class StoryBegin {
 			return;
 		}
 		if (wake) {
-			ensureDaylight(player);
+			if (NIGHT_WAKE.remove(player.getUUID())) {
+				ensureNight(player);
+			} else {
+				ensureDaylight(player);
+			}
 		}
 		if (pin.still) {
 			Abilities abilities = player.getAbilities();
@@ -313,6 +324,43 @@ public final class StoryBegin {
 		}
 		clockHeld = false;
 		server.overworld().dimensionType().defaultClock().ifPresent(clock -> server.clockManager().setPaused(clock, false));
+	}
+
+	/** {@code player}'s start (the escaped captive's) wakes them at night: Begin Journey moves the clock on to dark, if it can ({@link #ensureNight}). */
+	static void wakeAtNight(ServerPlayer player) {
+		NIGHT_WAKE.add(player.getUUID());
+	}
+
+	/**
+	 * When {@code player} begins their journey and nobody else is out in the world, unpauses the clock and, by day, moves it on
+	 * to the coming night ({@link #WAKE_NIGHT}). With someone else out in the world the clock is theirs too, and is left be.
+	 */
+	private static void ensureNight(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		releaseClock(server);
+		if (Timelapse.running() || !alone(player)) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		if (!overworld.getGameRules().get(GameRules.ADVANCE_TIME)) {
+			return;
+		}
+		long clock = overworld.getOverworldClockTime();
+		long tod = Math.floorMod(clock, 24000L);
+		if (tod < NIGHT_FROM || tod >= NIGHT_TO) {
+			long to = clock + Math.floorMod(WAKE_NIGHT - tod, 24000L);
+			overworld.dimensionType().defaultClock().ifPresent(c -> server.clockManager().setTotalTicks(c, to));
+		}
+	}
+
+	/** Whether nobody but {@code player} is out in the world (everyone else is still in creation, loading or Begin Journey). */
+	private static boolean alone(ServerPlayer player) {
+		for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
+			if (other != player && !StoryStasis.owed(other) && !waiting(other) && !StoryGround.unseen(other)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
