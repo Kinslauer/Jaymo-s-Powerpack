@@ -73,17 +73,19 @@ final class SitDownTalks {
 	static final double FETCH = 40.0;
 	/**
 	 * The fewest talks a town may have at once; on a tavern evening, the tavern's too. (Andy's pace picks, 2026-12-15, t1)
-	 * Past these, as many as keep up to a quarter of the town's free folk talking ({@link Neighbours#room}).
+	 * Past these, as many as keep up to a third of the town's free folk talking ({@link Neighbours#room}).
 	 */
 	static final int MOST = 2, TAVERN_MOST = 3;
 	/** By day (time of day) and of an evening; after the evening they're off to bed. */
-	static final long DAY_FROM = 7000L, DAY_TO = 9800L, EVENING_FROM = 11800L, EVENING_TO = 13400L;
+	static final long DAY_FROM = 500L, DAY_TO = 9800L, EVENING_FROM = 11800L, EVENING_TO = 13400L;
 	/** Dusk, when a plan to meet is kept (time of day). */
 	static final long MEET_FROM = 12000L, MEET_TO = 12800L;
 	/** How long they have to sit down (ticks); a line's time, and a letter's; after the last line, a moment before getting up. */
 	static final int GATHER_TICKS = 500, LINE_TICKS = 60, LETTER_TICKS = 1, LINE_MOST = 140, LINGER = 60;
 	/** After a talk, each is left be this long (ticks). */
 	static final int REST = 3600;
+	/** Those who were sitting together already, and sit on after: left be only this long. */
+	static final int REST_SEATED = 900;
 	/** Lines in a talk: 6 and up to 4 more. Lang lines of each part: openers, middles, closers, the real thing said. */
 	static final int LINES_LEAST = 6, LINES_MORE = 5;
 	static final int OPENS = 4, MIDS = 12, CLOSES = 4, INFOS = 4, SAYS = 4;
@@ -98,6 +100,8 @@ final class SitDownTalks {
 	static final float WALK = 0.5F;
 	/** A seat's height that means: a cushion on the floor by the table; and: standing (at the bar, at a meeting place). */
 	static final double CUSHION = -1.0, STAND = -2.0;
+	/** A bench this near a campfire faces it (blocks). */
+	static final int FIRE_NEAR = 3;
 
 	enum Subject {
 		WORK(false), HARVEST(false), WEATHER(false), TOWNSFOLK(false), READING(false),
@@ -161,6 +165,8 @@ final class SitDownTalks {
 		final Map<Villager, Item> held = new HashMap<>();
 		/** (w2) A word at the bell in its meeting hours, standing: it isn't held to the sitting-down hours, and they walk off after. */
 		boolean bell;
+		/** Struck up by people sitting there already ({@link SeatLife}): not held to the hours, and they stay sat after it. */
+		boolean seatedAlready;
 
 		Talk(int faction, Place place, Subject subject, boolean quiet, int colour, long now) {
 			this.faction = faction;
@@ -196,7 +202,7 @@ final class SitDownTalks {
 		ServerTickEvents.END_SERVER_TICK.register(SitDownTalks::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (Talk k : new ArrayList<>(TALKS)) {
-				end(k, false);
+				end(k, true);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -284,7 +290,7 @@ final class SitDownTalks {
 			}
 		}
 		List<Villager> folk = new ArrayList<>(Steadings.folk(level, f, FOLK));
-		// ((t1) many more talks: past the fewest, as many as keep up to a quarter of the town's free grown folk talking)
+		// ((t1) many more talks: past the fewest, as many as keep up to a third of the town's free grown folk talking)
 		int free = 0;
 		for (Villager v : folk) {
 			if (!v.isBaby() && (Routines.free(v, t) || busy(v) || Neighbours.meeting(v))) {
@@ -714,6 +720,88 @@ final class SitDownTalks {
 			&& level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP);
 	}
 
+	// ---- people sitting there already -------------------------------------------------------------------------------
+
+	/**
+	 * Two or three of {@code who}, sitting near each other already ({@link SeatLife}, {@link TownFiresides}), get talking where
+	 * they sit: the same real talk as any other, their hands as they were, and they sit on after it. False if they can't just now.
+	 */
+	static boolean strikeUp(ServerLevel level, Faction f, List<Villager> who, List<Villager> folk) {
+		long now = level.getGameTime();
+		if (who.size() < 2 || who.stream().anyMatch(v -> !rested(v) || unfit(v))) {
+			return false;
+		}
+		List<Seat> seats = new ArrayList<>();
+		Vec3 c = Vec3.ZERO;
+		for (Villager v : who) {
+			c = c.add(v.position());
+			seats.add(new Seat(v.blockPosition(), CUSHION, v.getYRot()));
+		}
+		BlockPos focus = BlockPos.containing(c.scale(1.0 / who.size()));
+		boolean tavern = false;
+		for (Meals.Eatery e : Meals.eateries(level, f)) {
+			tavern |= e.tavern() && new AABB(e.built().min()).minmax(new AABB(e.built().max())).contains(Vec3.atCenterOf(focus));
+		}
+		RandomSource random = level.getRandom();
+		Talk k = new Talk(f.id(), new Place(focus, seats, tavern), Subject.WEATHER, false, Chats.colour(random), now);
+		k.seatedAlready = true;
+		k.who.addAll(who);
+		k.seats.addAll(seats);
+		k.seated.addAll(who);
+		if (!write(level, f, k, folk, null, random)) {
+			return false;
+		}
+		k.talking = true;
+		k.nextAt = now + 20;
+		// (whoever's sitting or standing about them already is no newcomer)
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(k.centre(), k.centre()).inflate(NEAR + 2.0),
+			e -> e instanceof Villager || e instanceof ServerPlayer)) {
+			if (!(e instanceof Villager v && who.contains(v))) {
+				k.met.add(e.getUUID());
+			}
+		}
+		TALKS.add(k);
+		for (Villager v : who) {
+			MEMBERS.put(v.getUUID(), k);
+		}
+		return true;
+	}
+
+	/** {@code v} is in no talk, and has had their rest from the last. */
+	static boolean rested(Villager v) {
+		return !busy(v) && RESTING.getOrDefault(v.getUUID(), 0L) < v.level().getGameTime();
+	}
+
+	/** The seats of {@code f}'s common places: about the square, in its cookhouses and its taverns. */
+	static List<Place> common(ServerLevel level, Faction f) {
+		long now = level.getGameTime();
+		List<Place> out = new ArrayList<>(square(level, f));
+		for (Meals.Eatery e : Meals.eateries(level, f)) {
+			out.addAll(places(level, f, e.built().min(), e.built().max(), e.tavern(), e.tavern() ? e.counter() : null, now));
+		}
+		return out;
+	}
+
+	/** The seats about {@code f}'s square. */
+	static List<Place> square(ServerLevel level, Faction f) {
+		return places(level, f, f.seat().offset(-SQUARE, -UP, -SQUARE), f.seat().offset(SQUARE, UP, SQUARE), false, null, level.getGameTime());
+	}
+
+	/** The seats within {@code reach} of {@code at} (a house's table and chairs). */
+	static List<Place> by(ServerLevel level, Faction f, BlockPos at, int reach) {
+		return places(level, f, at.offset(-reach, -2, -reach), at.offset(reach, 2, reach), false, null, level.getGameTime());
+	}
+
+	/** {@code s} is as it was when the seats were looked over: the bench or chair still there, or the floor still open. */
+	static boolean stillSeat(ServerLevel level, Seat s) {
+		return s.height() >= 0.0 ? seatHeight(level, s.pos()) >= 0.0 : level.getBlockState(s.pos()).getCollisionShape(level, s.pos()).isEmpty();
+	}
+
+	/** {@code f}'s square has new seats: looked over again next time. */
+	static void lookAgain(Faction f) {
+		LOOKED.remove(f.seat().offset(-SQUARE, -UP, -SQUARE).asLong() * 31 + f.seat().offset(SQUARE, UP, SQUARE).asLong());
+	}
+
 	// ---- places -------------------------------------------------------------------------------------------------------
 
 	/** One of {@code places} with at least two seats nobody is in or headed for, or null. */
@@ -738,7 +826,10 @@ final class SitDownTalks {
 	}
 
 	/** Nobody sits there (a player, another talk) or is headed for it. */
-	private static boolean freeSeat(ServerLevel level, Seat s) {
+	static boolean freeSeat(ServerLevel level, Seat s) {
+		if (SeatLife.taken(s.pos(), level.getGameTime())) {
+			return false;
+		}
 		for (Talk k : TALKS) {
 			if (k.seats.contains(s)) {
 				return false;
@@ -811,7 +902,8 @@ final class SitDownTalks {
 			taken.addAll(row);
 			BlockPos mid = row.get(0);
 			Direction front = front(level, mid);
-			BlockPos focus = mid.relative(front, 2);
+			BlockPos fire = fire(level, mid);
+			BlockPos focus = fire != null ? fire : mid.relative(front, 2);
 			List<Seat> seats = new ArrayList<>();
 			for (BlockPos s : row) {
 				seats.add(new Seat(s, seatHeight(level, s), yaw(Vec3.atBottomCenterOf(s), Vec3.atBottomCenterOf(focus))));
@@ -925,7 +1017,20 @@ final class SitDownTalks {
 		return Direction.NORTH;
 	}
 
-	private static float yaw(Vec3 from, Vec3 to) {
+	/** A lit campfire a bench at {@code p} is drawn up to, or null: they face it. */
+	private static @Nullable BlockPos fire(ServerLevel level, BlockPos p) {
+		if (level.getBlockState(p).getBlock() instanceof StairBlock) {
+			return null;
+		}
+		for (BlockPos q : BlockPos.betweenClosed(p.offset(-FIRE_NEAR, -1, -FIRE_NEAR), p.offset(FIRE_NEAR, 1, FIRE_NEAR))) {
+			if (Loaded.made(level, q) && net.minecraft.world.level.block.CampfireBlock.isLitCampfire(level.getBlockState(q))) {
+				return q.immutable();
+			}
+		}
+		return null;
+	}
+
+	static float yaw(Vec3 from, Vec3 to) {
 		return (float)(Math.toDegrees(Math.atan2(to.z - from.z, to.x - from.x)) - 90.0);
 	}
 
@@ -933,12 +1038,12 @@ final class SitDownTalks {
 
 	private static void step(ServerLevel level, Talk k, long t, long now) {
 		for (Villager v : k.who) {
-			if (!v.isAlive() || v.isRemoved() || unfit(v)) {
+			if (!v.isAlive() || v.isRemoved() || unfit(v) || k.seatedAlready && !GroundSeats.sitting(v)) {
 				end(k, false);
 				return;
 			}
 		}
-		boolean late = k.bell ? t >= Routines.NIGHT : !(t >= DAY_FROM && t < DAY_TO + 400L || t >= EVENING_FROM && t < EVENING_TO);
+		boolean late = k.seatedAlready ? t >= Homes.BEDTIME : k.bell ? t >= Routines.NIGHT : !(t >= DAY_FROM && t < DAY_TO + 400L || t >= EVENING_FROM && t < EVENING_TO);
 		if (late && k.endAt < 0) {
 			k.endAt = now;
 		}
@@ -980,7 +1085,7 @@ final class SitDownTalks {
 	}
 
 	/** Can't stay at it: frightened, hurt, set on, downed, asleep, called to talk by a player, rioting. */
-	private static boolean unfit(Villager v) {
+	static boolean unfit(Villager v) {
 		return v.isSleeping() || v.hurtTime > 0 || Downed.isDowned(v) || McaCompat.panicking(v) || Frights.afraid(v.getUUID()) || Comrades.target(v) != null
 			|| Approaches.talking(v) || McaCompat.busy(v) || Theft.rioting(v) || FireAlarm.alarmed(v);
 	}
@@ -1356,26 +1461,30 @@ final class SitDownTalks {
 	/** They break off and walk away from {@code from}. */
 	private static void walkOff(Talk k, Vec3 from) {
 		List<Villager> who = List.copyOf(k.who);
-		end(k, false);
+		end(k, true);
 		for (Villager v : who) {
+			SeatLife.leave(v);
 			Vec3 away = v.position().subtract(from);
 			away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
 			BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(v.position().add(away.scale(8))), WALK, 1);
 		}
 	}
 
-	private static void end(Talk k, boolean unused) {
+	/** The talk's over; {@code away}: they get up and go, even those who'd been sitting there before it. */
+	private static void end(Talk k, boolean away) {
 		TALKS.remove(k);
 		long now = k.who.isEmpty() ? 0L : k.who.get(0).level().getGameTime();
 		for (Villager v : k.who) {
 			MEMBERS.remove(v.getUUID());
-			GroundSeats.standUp(v);
+			if (!k.seatedAlready || away) {
+				GroundSeats.standUp(v);
+			}
 			Item item = k.held.get(v);
 			ItemStack in = v.getMainHandItem();
 			if (item != null && in.is(item) && WorkScenes.isMarked(in)) {
 				v.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 			}
-			RESTING.put(v.getUUID(), now + REST);
+			RESTING.put(v.getUUID(), now + (k.seatedAlready ? REST_SEATED : REST));
 			if (k.bell) {
 				// ((w2) "then walk off with a purpose": the next thing taken up at once, not stood about: Routines)
 				Routines.soon(v);

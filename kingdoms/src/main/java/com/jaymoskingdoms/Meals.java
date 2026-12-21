@@ -149,8 +149,17 @@ public final class Meals {
 		final BlockPos at;
 		long started;
 		long arrived = -1L;
-		final int length;
+		int length;
+		/** (a home cook) How long of it is the cooking (ticks), however long they sit over it after. */
+		final int cooking;
 		Item dish = Items.BREAD;
+		/** (a home cook) What they're cooking it from, in hand till it's done. */
+		Item raw = Items.WHEAT;
+		/** (a home cook) The town's store they go to first for it, or null once it's in hand (or there's some left at home). */
+		@Nullable BlockPos fetch;
+		/** The free seat they eat at, looked for once ({@link SeatLife#find}); whether they're sat on it. */
+		SeatLife.@Nullable Found seat;
+		boolean lookedForSeat, sat;
 		boolean served;
 		final boolean tavern;
 		/** (Needs) a bite between meals: if nothing can be had, it isn't counted as a meal missed. */
@@ -181,6 +190,7 @@ public final class Meals {
 			this.at = at;
 			this.started = started;
 			this.length = length;
+			this.cooking = length / 2;
 			this.tavern = tavern;
 		}
 	}
@@ -220,8 +230,20 @@ public final class Meals {
 	static final long SNACK_GAP = 2400L;
 	/** Who's had which meal (day * 2 + the meal). */
 	private static final Map<UUID, Long> FED = new HashMap<>();
-	/** A home cook's portions left of the last item they took. */
+	/** A home cook's portions left of the last item they took, and what it was. */
 	private static final Map<UUID, Integer> PANTRY = new HashMap<>();
+	private static final Map<UUID, Item> PANTRY_OF = new HashMap<>();
+	/** (Andy, 2026-12-21: homes cook between meals too) When each last did (game time). */
+	private static final Map<UUID, Long> PASTIME = new HashMap<>();
+	/**
+	 * Cooking at home to pass the time: the chance each think for someone free with a stove, how long before they do again
+	 * (ticks), and the hours of it (time of day), clear of the meals.
+	 */
+	static final float PASTIME_CHANCE = 0.004F;
+	static final long PASTIME_GAP = 9000L, PASTIME_FROM = 1200L, PASTIME_TO = 9400L;
+	/** A free seat is looked for this near the table, the counter or the stalls (blocks); sat, they eat at least this long (ticks). */
+	static final double SEAT_REACH = 5.0, EATERY_SEAT_REACH = 12.0;
+	static final int EAT_SAT = 200;
 	/** A stove by their bed, looked for once a day: {day, pos or MISSING}. */
 	private static final Map<UUID, long[]> STOVES = new HashMap<>();
 	private static final long MISSING = Long.MIN_VALUE;
@@ -246,6 +268,8 @@ public final class Meals {
 			SNACKED.clear();
 			FED.clear();
 			PANTRY.clear();
+			PANTRY_OF.clear();
+			PASTIME.clear();
 			STOVES.clear();
 			POT.clear();
 			POT_DISH.clear();
@@ -276,6 +300,18 @@ public final class Meals {
 		}
 		m.player = player.getUUID();
 		return true;
+	}
+
+	/** It's mealtime at {@code t}, and {@code v} hasn't had theirs: they've somewhere to be (not the realm's own folk, who eat on their own hours). */
+	static boolean due(Villager v, long t) {
+		int slot = slot(t);
+		return slot >= 0 && !(v instanceof Worker w && w.role() >= 0) && !guard(v) && !Rulers.is(v) && !Visitors.is(v)
+			&& FED.getOrDefault(v.getUUID(), -1L) != Festivals.day((ServerLevel)v.level()) * 2 + slot;
+	}
+
+	private static boolean guard(Villager v) {
+		String job = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
+		return job.equals("guard") || job.equals("archer");
 	}
 
 	static boolean cook(Villager v) {
@@ -369,7 +405,7 @@ public final class Meals {
 					if (m.faction != f.id()) {
 						continue;
 					}
-					boolean broken = !fit(v, t);
+					boolean broken = m.sat ? SitDownTalks.unfit(v) || !GroundSeats.sitting(v) : !fit(v, t);
 					if (broken && m.host == null && m.guest == null) {
 						// ((b2) stopped by something: served already, kept to go back to; not yet, it's gone for again while mealtime lasts)
 						holdMeal(v, m, null);
@@ -394,6 +430,10 @@ public final class Meals {
 							}
 						}
 					}
+					continue;
+				}
+				if (slot < 0 && t >= PASTIME_FROM && t < PASTIME_TO && random.nextFloat() < PASTIME_CHANCE) {
+					pastime(level, f, v, day, t, now);
 					continue;
 				}
 				if (slot < 0 || FED.getOrDefault(v.getUUID(), -1L) == day * 2 + slot || !fit(v, t) || random.nextFloat() >= START_CHANCE) {
@@ -422,7 +462,17 @@ public final class Meals {
 				}
 			}
 		}
-		EATING.values().removeIf(m -> now - m.started > m.travel + MEAL_MIN + MEAL_MORE + TABLE_WALK + 200);
+		EATING.entrySet().removeIf(e -> {
+			Meal m = e.getValue();
+			if (now - m.started <= m.travel + MEAL_MIN + MEAL_MORE + TABLE_WALK + EAT_SAT + 200) {
+				return false;
+			}
+			if (level.getEntity(e.getKey()) instanceof Villager v) {
+				holdMeal(v, m, null);
+			}
+			return true;
+		});
+		PASTIME.values().removeIf(at -> now - at > PASTIME_GAP);
 		long today = Festivals.day(level);
 		HOUSEHOLDS.values().removeIf(h -> h.slotKey < today * 2);
 		CUT.values().removeIf(c -> now - c.at() > Routines.CUT_KEEP);
@@ -476,8 +526,7 @@ public final class Meals {
 			// (the realm's folk eat from the storehouse on their own hours)
 			return false;
 		}
-		String job = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
-		return !job.equals("guard") && !job.equals("archer");
+		return !guard(v);
 	}
 
 	/**
@@ -501,6 +550,28 @@ public final class Meals {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-21) {@code v}, free between meals with a stove at home, cooks something there to pass the time, every step
+	 * of it as at mealtime, and eats it; only while the town has more food than it wants put by, one cook to a stove.
+	 */
+	private static void pastime(ServerLevel level, Faction f, Villager v, long day, long t, long now) {
+		if (v.isBaby() || cook(v) || PASTIME.containsKey(v.getUUID()) || !Routines.free(v, t) || Routines.busy(v) || !fit(v, t)
+			|| f.type() == FactionType.BARBARIAN) {
+			return;
+		}
+		BlockPos stove = stove(level, v, day);
+		if (stove == null || !Storage.loaded(level, f) || Storage.food(level, f) <= want(f)
+			|| EATING.values().stream().anyMatch(m -> m.way == Way.HOME && m.at.equals(stove))) {
+			return;
+		}
+		PASTIME.put(v.getUUID(), now);
+		start(level, f, v, List.of(), day, -1L, now);
+		Meal m = EATING.get(v.getUUID());
+		if (m != null) {
+			m.snack = true;
+		}
+	}
+
 	/** {@code v} goes for their meal: home to their stove if they've one and food to cook, else to buy one. */
 	private static void start(ServerLevel level, Faction f, Villager v, List<Eatery> eateries, long day, long slotKey, long now) {
 		RandomSource random = level.getRandom();
@@ -508,9 +579,11 @@ public final class Meals {
 		boolean visitor = Visitors.is(v);
 		BlockPos stove = visitor ? null : stove(level, v, day);
 		Meal m = null;
-		if (stove != null && pantry(level, f, v)) {
-			Household h = slotKey < 0 ? null : HOUSEHOLDS.get(stove.asLong());
-			if (h != null && h.slotKey == slotKey && h.ready >= 0) {
+		boolean left = PANTRY.getOrDefault(v.getUUID(), 0) > 0;
+		Household h = stove == null || slotKey < 0 ? null : HOUSEHOLDS.get(stove.asLong());
+		boolean ready = h != null && h.slotKey == slotKey && h.ready >= 0;
+		if (stove != null && (ready ? pantry(level, f, v) : left || Storage.loaded(level, f) && Storage.food(level, f) > 0)) {
+			if (ready) {
 				// ((c1) the house's meal is on the table: to the table, to eat it with the rest)
 				BlockPos table = table(level, stove);
 				m = new Meal(f.id(), Way.HOME, Courses.aim(level, v, table != null ? table : stove, 2), stove, now, length, false);
@@ -526,6 +599,10 @@ public final class Meals {
 				}
 			}
 			m.slotKey = slotKey;
+			if (!m.diner && !left) {
+				// (nothing left at home: to the town's store for it first)
+				m.fetch = store(level, f, v);
+			}
 		} else if (!eateries.isEmpty()) {
 			Eatery e = nearest(eateries, v);
 			BlockPos seat = Courses.aim(level, v, e.counter().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
@@ -534,10 +611,67 @@ public final class Meals {
 			BlockPos stall = Courses.aim(level, v, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
 			m = new Meal(f.id(), Way.MARKET, stall, f.seat(), now, length, false);
 		}
-		m.travel = Courses.travel(v, m.to);
+		BlockPos first = m.fetch != null ? m.fetch : m.to;
+		m.travel = Courses.travel(v, first);
 		EATING.put(v.getUUID(), m);
 		Courses.fresh(v);
+		walk(v, first);
+	}
+
+	/** The nearest of {@code f}'s stores with food in it, where they stand to take it out; its depot if none can be told. */
+	static BlockPos store(ServerLevel level, Faction f, Villager v) {
+		BlockPos best = null;
+		for (BlockPos p : f.holdings().storage()) {
+			if (Loaded.made(level, p) && level.getBlockEntity(p) instanceof net.minecraft.world.Container c && c.hasAnyMatching(Storage::isFood)
+				&& (best == null || p.distSqr(v.blockPosition()) < best.distSqr(v.blockPosition()))) {
+				best = p;
+			}
+		}
+		return Courses.aim(level, v, best != null ? best : Builders.depot(f), 2);
+	}
+
+	/** On the way to the store, or there: {@code m}'s food taken out and in hand. False if there's none to be had, nor a way to it. */
+	private static boolean fetch(ServerLevel level, Faction f, Villager v, Meal m, long now) {
+		BlockPos at = m.fetch;
+		if (!Courses.there(v, at, at, ARRIVE)) {
+			if (now - m.started >= m.travel || Courses.noWay(v, at, at, ARRIVE)) {
+				return false;
+			}
+			Courses.keep(v, at, WALK, 1);
+			return true;
+		}
+		if (!pantry(level, f, v)) {
+			return false;
+		}
+		m.fetch = null;
+		m.raw = PANTRY_OF.getOrDefault(v.getUUID(), Items.WHEAT);
+		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, at, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
+		holdMeal(v, m, m.raw);
+		m.started = now;
+		m.travel = Courses.travel(v, m.to);
+		Courses.fresh(v);
 		walk(v, m.to);
+		return true;
+	}
+
+	/** What {@code raw} is cooked into at a home stove (its own dish, else itself, warmed through). */
+	static Item cooked(Item raw) {
+		if (raw == Items.WHEAT) {
+			return Items.BREAD;
+		}
+		if (raw == Items.POTATO) {
+			return Items.BAKED_POTATO;
+		}
+		if (raw == Items.BEETROOT) {
+			return Items.BEETROOT_SOUP;
+		}
+		for (Item[] roast : ROASTS) {
+			if (roast[0] == raw) {
+				return roast[1];
+			}
+		}
+		return raw;
 	}
 
 	/**
@@ -599,7 +733,7 @@ public final class Meals {
 		for (Villager o : v.level().getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(4.0), o -> o != v && o.isAlive())) {
 			Meal om = EATING.get(o.getUUID());
 			if (om != null && om.way == Way.HOME && om.at.equals(m.at) && om.arrived >= 0
-				&& (om.diner || v.level().getGameTime() - om.arrived >= om.length / 2)) {
+				&& (om.diner || v.level().getGameTime() - om.arrived >= om.cooking)) {
 				return o;
 			}
 		}
@@ -632,6 +766,26 @@ public final class Meals {
 	/** One think at a meal; false once it's over. */
 	private static boolean step(ServerLevel level, Faction f, Villager v, Meal m, List<Eatery> eateries, long now) {
 		RandomSource random = level.getRandom();
+		if (m.fetch != null) {
+			if (fetch(level, f, v, m, now)) {
+				return true;
+			}
+			// (the store's empty, or can't be got to: bought in town instead; to pass the time, let be)
+			Meal next = m.snack ? null : elsewhere(level, f, v, m, eateries, now);
+			if (m.houseCook) {
+				HOUSEHOLDS.remove(m.at.asLong());
+			}
+			if (next == null) {
+				if (!m.snack) {
+					FED.remove(v.getUUID());
+				}
+				return false;
+			}
+			next.slotKey = m.slotKey;
+			EATING.put(v.getUUID(), next);
+			walk(v, next.to);
+			return true;
+		}
 		if (m.arrived < 0) {
 			// ((g1) there, or as near as a path gets and in sight of it: Courses)
 			boolean there = Courses.there(v, m.to, m.at, ARRIVE);
@@ -676,7 +830,7 @@ public final class Meals {
 			FoodVariety.ate(level, v, m.dish, m.way != Way.HOME);
 		}
 		long in = now - m.arrived;
-		boolean cooking = m.way == Way.HOME && !m.diner && in < m.length / 2;
+		boolean cooking = m.way == Way.HOME && !m.diner && in < m.cooking;
 		if (m.houseCook && !cooking) {
 			Household h = HOUSEHOLDS.get(m.at.asLong());
 			if (h != null && h.cook.equals(v.getUUID()) && h.slotKey == m.slotKey && h.ready < 0) {
@@ -688,7 +842,7 @@ public final class Meals {
 				callHousehold(level, f, v, m, now);
 			}
 		}
-		if (cooking && m.houseCook && in < m.length / 6) {
+		if (cooking && m.host == null && in < m.cooking / 3) {
 			// ((c1) first the food cut up on the board by the stove)
 			if (!m.lookedForBoard) {
 				m.lookedForBoard = true;
@@ -702,7 +856,7 @@ public final class Meals {
 				}
 				v.getNavigation().stop();
 				v.getLookControl().setLookAt(m.board.getX() + 0.5, m.board.getY() + 1.0, m.board.getZ() + 0.5);
-				Item raw = m.dish == Items.BAKED_POTATO ? Items.POTATO : Items.WHEAT;
+				Item raw = m.raw;
 				holdMeal(v, m, raw);
 				if (random.nextBoolean()) {
 					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -725,8 +879,12 @@ public final class Meals {
 				m.table = table(level, m.at);
 				m.tableSpot = m.table == null ? null : Construction.standable(level, m.table, 2);
 			}
-			if (m.tableSpot != null && v.position().distanceToSqr(Vec3.atBottomCenterOf(m.tableSpot)) > ARRIVE * ARRIVE
-				&& in < m.length / 2 + TABLE_WALK) {
+			// (Andy, 2026-12-21) they eat sitting, if there's a free seat by it: on the way there, the dish in hand
+			if (!m.sat && seat(level, f, v, m, in)) {
+				return true;
+			}
+			if (m.seat == null && m.tableSpot != null && v.position().distanceToSqr(Vec3.atBottomCenterOf(m.tableSpot)) > ARRIVE * ARRIVE
+				&& in < m.cooking + TABLE_WALK) {
 				holdMeal(v, m, m.dish);
 				if (Courses.there(v, m.tableSpot, m.table, ARRIVE)) {
 					// ((g1) as near the table as a path gets: they eat there)
@@ -737,11 +895,15 @@ public final class Meals {
 				return true;
 			}
 		}
+		if (m.way != Way.HOME && !m.sat && seat(level, f, v, m, in)) {
+			// (a seat in the cookhouse or tavern, or about the square)
+			return true;
+		}
 		v.getNavigation().stop();
-		BlockPos facing = m.table != null && !cooking ? m.table : m.at;
+		BlockPos facing = m.sat ? m.seat.focus() : m.table != null && !cooking ? m.table : m.at;
 		v.getLookControl().setLookAt(facing.getX() + 0.5, facing.getY() + 0.5, facing.getZ() + 0.5);
 		// (Andy: "i want to be able to SEE the villagers doing their jobs") the food in hand: raw at the stove, then the dish
-		holdMeal(v, m, cooking ? (m.dish == Items.BAKED_POTATO ? Items.POTATO : Items.WHEAT) : m.dish);
+		holdMeal(v, m, cooking ? m.raw : m.dish);
 		if (cooking) {
 			if (random.nextBoolean()) {
 				level.sendParticles(ParticleTypes.SMOKE, m.at.getX() + 0.5, m.at.getY() + 1.1, m.at.getZ() + 0.5, 2, 0.15, 0.05, 0.15, 0.01);
@@ -767,6 +929,50 @@ public final class Meals {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * A free seat to eat at: by the table at home, in the cookhouse or the tavern, about the square from a stall. True while
+	 * {@code v} walks to it; sat, or with none to be had, they get on with eating.
+	 */
+	private static boolean seat(ServerLevel level, Faction f, Villager v, Meal m, long in) {
+		long now = level.getGameTime();
+		if (!m.lookedForSeat) {
+			m.lookedForSeat = true;
+			if (m.way == Way.HOME) {
+				BlockPos by = m.table != null ? m.table : m.at;
+				m.seat = SeatLife.find(level, by, SEAT_REACH, SitDownTalks.by(level, f, by, (int) SEAT_REACH));
+			} else {
+				m.seat = SeatLife.find(level, v.blockPosition(), EATERY_SEAT_REACH, SitDownTalks.common(level, f));
+			}
+			if (m.seat != null) {
+				// (time to get there, and to eat it sitting)
+				m.length = (int) in + TABLE_WALK;
+				Courses.fresh(v);
+			}
+		}
+		if (m.seat == null) {
+			return false;
+		}
+		BlockPos pos = m.seat.seat().pos();
+		SeatLife.keep(pos, now);
+		if (v.position().distanceToSqr(Vec3.atBottomCenterOf(pos)) <= SeatLife.AT * SeatLife.AT) {
+			v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+			v.getNavigation().stop();
+			m.sat = SeatLife.sit(v, m.seat);
+			m.length = (int) in + EAT_SAT;
+		} else if (in < m.length - EVERY && !Courses.noWay(v, pos, pos, SeatLife.AT)) {
+			holdMeal(v, m, m.dish);
+			Courses.keep(v, pos, WALK, 0);
+			return true;
+		} else {
+			// (couldn't get to it: they eat where they are)
+			m.length = (int) in + EAT_SAT / 2;
+		}
+		if (!m.sat) {
+			m.seat = null;
+		}
+		return false;
 	}
 
 	/**
@@ -887,6 +1093,13 @@ public final class Meals {
 
 	/** {@code item} in {@code v}'s hand for the meal (null puts it away): only into an empty hand, only the meal's taken back. */
 	private static void holdMeal(Villager v, Meal m, @Nullable Item item) {
+		if (item == null && m.sat) {
+			// (done, or called away: up from the table)
+			m.sat = false;
+			m.seat = null;
+			m.lookedForSeat = false;
+			GroundSeats.standUp(v);
+		}
 		if (m.held == item) {
 			return;
 		}
@@ -908,7 +1121,9 @@ public final class Meals {
 			UUID whose = m.host != null ? m.host.getUUID() : v.getUUID();
 			int left = PANTRY.getOrDefault(whose, 0);
 			PANTRY.put(whose, Math.max(0, left - 1));
-			m.dish = random.nextBoolean() ? Items.BREAD : Items.BAKED_POTATO;
+			// (what they've really got to cook, and what it makes)
+			m.raw = PANTRY_OF.getOrDefault(whose, Items.WHEAT);
+			m.dish = cooked(m.raw);
 			if (random.nextFloat() < SAY_CHANCE) {
 				say(level, v, v.isBaby() ? "home_child" : "home", random);
 			}
@@ -1024,6 +1239,7 @@ public final class Meals {
 			return false;
 		}
 		PANTRY.put(v.getUUID(), HOME_PORTIONS);
+		PANTRY_OF.put(v.getUUID(), got.getItem());
 		return true;
 	}
 

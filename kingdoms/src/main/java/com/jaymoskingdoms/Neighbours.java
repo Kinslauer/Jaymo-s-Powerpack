@@ -81,7 +81,7 @@ final class Neighbours {
 	static final float MEET_CHANCE = 0.35F;
 	static final int MOST_AT_ONCE = 3;
 	/** (t1) The share of a realm's free grown folk that may be talking at once (meetings, sit-down talks). */
-	static final int TALKING_SHARE = 4;
+	static final int TALKING_SHARE = 3;
 	/**
 	 * (t1) "two who know each other and cross paths stop for a short word (2 or 3 lines) more often than not": this near,
 	 * this likely; a pair that passed (word or no word) isn't asked again for this long (ticks).

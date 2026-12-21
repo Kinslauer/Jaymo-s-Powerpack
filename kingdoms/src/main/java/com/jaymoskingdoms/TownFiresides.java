@@ -112,6 +112,11 @@ final class TownFiresides {
 		return best;
 	}
 
+	/** {@code f} has a new fire: sought again next time. */
+	static void lookAgain(Faction f) {
+		TOWN_FIRES.remove(f.id());
+	}
+
 	private static boolean isLitFire(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		return state.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(state);
@@ -145,7 +150,11 @@ final class TownFiresides {
 			if (s == null) {
 				continue;
 			}
-			if (!v.isAlive() || v.isRemoved() || bedtime || now >= s.until || Meals.eating(v)
+			if (!v.isRemoved() && (SitDownTalks.busy(v) || SharedPot.busy(v))) {
+				// (talking across the fire, or eating what was cooked on it: they stay till that's done)
+				continue;
+			}
+			if (!v.isAlive() || v.isRemoved() || bedtime || now >= s.until || Meals.eating(v) || Meals.due(v, timeOfDay) || SitDownTalks.unfit(v)
 				|| McaCompat.panicking(v) || v.getTradingPlayer() != null || !Loaded.made(level, s.fire) || !isLitFire(level, s.fire)) {
 				release(v);
 				continue;
@@ -210,7 +219,8 @@ final class TownFiresides {
 			List<Villager> candidates = level.getEntitiesOfClass(Villager.class, box,
 				v -> v.isAlive() && !v.isBaby() && !Visitors.is(v) && !SITTERS.containsKey(v)
 					&& !Meals.eating(v) && !Overheard.inScene(v) && !McaCompat.panicking(v)
-					&& !Bards.dancing(v) && !Bards.holdsLute(v) && v.getTradingPlayer() == null);
+					&& !Bards.dancing(v) && !Bards.holdsLute(v) && v.getTradingPlayer() == null
+					&& Routines.free(v, timeOfDay) && !Routines.busy(v) && !Meals.due(v, timeOfDay) && !SeatLife.full(v));
 			RandomSource rng = level.getRandom();
 			for (Villager v : candidates) {
 				if (current >= MAX_SITTERS) {
@@ -221,16 +231,27 @@ final class TownFiresides {
 				if (rng.nextFloat() >= chance) {
 					continue;
 				}
-				BlockPos spot = pickSpot(level, fire, rng);
-				if (spot == null) {
-					continue;
+				if (join(level, v, fire)) {
+					current++;
 				}
-				int pose = TOWN_POSES[rng.nextInt(TOWN_POSES.length)];
-				SITTERS.put(v, new Sitter(fire, spot, now + STAY_MIN + rng.nextInt(STAY_MORE), pose));
-				BehaviorUtils.setWalkAndLookTargetMemories(v, spot, 0.5F, 1);
-				current++;
 			}
 		}
+	}
+
+	/** {@code v} goes to sit on the ground by {@code fire} a while; false if there's no room there. */
+	static boolean join(ServerLevel level, Villager v, BlockPos fire) {
+		if (SITTERS.containsKey(v) || SITTERS.values().stream().filter(s -> s.fire.equals(fire)).count() >= MAX_SITTERS) {
+			return false;
+		}
+		RandomSource rng = level.getRandom();
+		BlockPos spot = pickSpot(level, fire, rng);
+		if (spot == null) {
+			return false;
+		}
+		SITTERS.put(v, new Sitter(fire, spot, level.getGameTime() + STAY_MIN + rng.nextInt(STAY_MORE), TOWN_POSES[rng.nextInt(TOWN_POSES.length)]));
+		Courses.fresh(v);
+		BehaviorUtils.setWalkAndLookTargetMemories(v, spot, 0.5F, 1);
+		return true;
 	}
 
 	private static @Nullable BlockPos pickSpot(ServerLevel level, BlockPos fire, RandomSource rng) {

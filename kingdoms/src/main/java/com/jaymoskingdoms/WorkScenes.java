@@ -954,7 +954,7 @@ final class WorkScenes {
 	}
 
 	/** Kitchen's wooden spoon, for the wok (a stick without Kitchen). */
-	private static Item spoon() {
+	static Item spoon() {
 		return item("jaymoskitchen:wooden_spoon", Items.STICK);
 	}
 

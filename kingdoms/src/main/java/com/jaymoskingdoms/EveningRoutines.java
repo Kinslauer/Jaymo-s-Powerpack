@@ -38,6 +38,9 @@ final class EveningRoutines {
 	static final long TO = Homes.BEDTIME;
 	static final double WATCHED = 64.0;
 	static final float WALK = 0.5F;
+	/** Not there after this long (ticks), the plan's given up; seats are looked for this near where they went (a tavern, a house). */
+	static final long GIVE_UP = 1800L;
+	static final int TAVERN_REACH = 12, HOME_REACH = 6;
 
 	private static final class Routine {
 		final long day;
@@ -47,6 +50,10 @@ final class EveningRoutines {
 		final String hostName;
 		boolean arrived;
 		boolean chatted;
+		/** Got there (or gave it up): the evening is theirs again, for a seat, a talk or an errand. */
+		boolean over;
+		/** When they first set off, or -1. */
+		long setOff = -1L;
 
 		Routine(long day, Plan plan, BlockPos target, @Nullable UUID hostId, String hostName) {
 			this.day = day;
@@ -70,6 +77,12 @@ final class EveningRoutines {
 	static @Nullable Plan planOf(Villager v) {
 		Routine r = PLANS.get(v.getUUID());
 		return r == null ? null : r.plan;
+	}
+
+	/** {@code v} is on the way to where they're spending the evening. */
+	static boolean underway(Villager v) {
+		Routine r = PLANS.get(v.getUUID());
+		return r != null && !r.over && r.plan != Plan.CAMPFIRE;
 	}
 
 	static boolean visiting(Villager v) {
@@ -109,7 +122,9 @@ final class EveningRoutines {
 
 			for (Villager v : folk) {
 				if (Meals.eating(v) || Overheard.inScene(v) || McaCompat.panicking(v) || v.isSleeping()
-					|| v.getTradingPlayer() != null || Bards.dancing(v) || TownFiresides.sitting(v)) {
+					|| v.getTradingPlayer() != null || Bards.dancing(v) || !Routines.free(v, timeOfDay) || Routines.busy(v)
+					|| Meals.due(v, timeOfDay)) {
+					// (about something already, or their supper's due: the evening's plan waits for it)
 					continue;
 				}
 				Routine r = PLANS.get(v.getUUID());
@@ -120,7 +135,9 @@ final class EveningRoutines {
 					}
 					PLANS.put(v.getUUID(), r);
 				}
-				step(level, v, r, rng);
+				if (!r.over) {
+					step(level, f, v, r, rng);
+				}
 			}
 		}
 	}
@@ -171,15 +188,30 @@ final class EveningRoutines {
 		return others.isEmpty() ? null : others.get(rng.nextInt(others.size()));
 	}
 
-	private static void step(ServerLevel level, Villager v, Routine r, RandomSource rng) {
+	private static void step(ServerLevel level, Faction f, Villager v, Routine r, RandomSource rng) {
+		if (r.plan == Plan.CAMPFIRE) {
+			// (a place by the fire is kept for them: TownFiresides)
+			r.over = true;
+			return;
+		}
+		long now = level.getGameTime();
+		if (r.setOff < 0) {
+			r.setOff = now;
+			Courses.fresh(v);
+		}
 		double distSqr = v.position().distanceToSqr(Vec3.atCenterOf(r.target));
-		if (distSqr > 16.0) {
-			if (v.getNavigation().isDone()) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, r.target, WALK, 2);
+		if (distSqr > 16.0 && !Courses.there(v, r.target, null, 4.0)) {
+			if (now - r.setOff > GIVE_UP || Courses.noWay(v, r.target, null, 4.0)) {
+				r.over = true;
+			} else {
+				Courses.keep(v, r.target, WALK, 2);
 			}
 			return;
 		}
 		r.arrived = true;
+		r.over = true;
+		// (there: a seat at the table or by the bar if there's one free, not stood in the middle of the floor)
+		SeatLife.sitNear(level, f, v, r.target, r.plan == Plan.TAVERN ? TAVERN_REACH : HOME_REACH);
 		if (r.plan == Plan.VISIT_NEIGHBOUR && !r.chatted) {
 			r.chatted = true;
 			McaCompat.cheer(v, 1);
@@ -191,7 +223,7 @@ final class EveningRoutines {
 				ThoughtBubbles.show(level, host, ThoughtBubbles.CHATTING);
 				VillagerDiary.record(level, host, "visited", v.getName().getString());
 			}
-		} else if (r.plan == Plan.HOME && rng.nextFloat() < 0.05F) {
+		} else if (r.plan == Plan.HOME && rng.nextFloat() < 0.2F) {
 			ThoughtBubbles.show(level, v, ThoughtBubbles.SLEEPY);
 		}
 	}
