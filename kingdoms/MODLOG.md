@@ -28815,3 +28815,8 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **A block that tells the blocks beside it its contents changed (a trial chamber's vault, a chest, a hopper) no longer makes the land next to it on the spot.** Vanilla means to pass over land that isn't there yet, but in this version its check is also true of land only queued to be made, so the server waited for it: 6.8 s on the Deck while a player joined a new world (2026-12-21). It now passes over land that isn't made and loaded.
 - Classes: `mixin/OutputSignalLoadedMixin` (`Level.updateNeighbourForOutputSignal`).
 - Built; not played.
+
+## 0.24.19 (2026-12-21): The skill web keeps more room between pages (#3928)
+
+- On the K screen's skill web, two pages' skills now keep about twice the room between them that a page's own skills do, and hubs keep more room round their names, so each page's star reads apart from its neighbour's. With the five new stance skills on Combat Arts, its star had grown into Will's.
+- SkillLayout (PAGE_CLEAR, HUB_CLEAR). Built in CI only; not played.
