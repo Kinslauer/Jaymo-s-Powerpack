@@ -428,8 +428,8 @@ public final class RigClient {
 		}
 		if (best != null) {
 			MARKS.add(best.getId());
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(),
-				net.minecraft.sounds.SoundSource.PLAYERS, 0.3F, 1.2F + MARKS.size() * 0.1F, false);
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.LOCK_ON_RIG,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.3F, 0.9F + MARKS.size() * 0.08F, false);
 		}
 	}
 

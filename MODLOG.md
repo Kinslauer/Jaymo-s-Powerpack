@@ -17837,3 +17837,77 @@ Not tested in game: only built by the PR checks.
 - **Learning moves**: the ring with a move's silhouette no longer shows at the right edge of the screen while a move is being learnt or once it's learnt. Learning itself is unchanged: sightings, blocks and stops still count, and a learnt swing still plays its level-up sound. Context hints at the right edge now sit at the top of that zone.
 - Removed `LearningHud` and `LearningFigure` (client only); `Learning` on the server is untouched.
 - Built in PR checks only; not played.
+
+## 0.37.28 (2026-12-21): Jade's look-at box switched on again (#3944)
+
+- Jade's look-at box is switched on once for every existing install where its toggle key had turned it off. A new install already shows it, because Jade's own default is on. The toggle key still turns it off afterwards, and that choice is kept (JadePreset).
+- Built locally. Not played in game.
+
+## 0.37.29 (2026-12-21): retro sounds - jsfxr cues for menus, lock-ons and power alerts (#3945)
+
+- **New sounds** (Andy's picks from the jsfxr pick page, `core/RetroSounds`, files in `sounds/retro/`, jsfxr is Unlicense):
+  - **Wheel tick**: the action, stance and scouter wheels, the nanite power wheel and the space pod's star map now tick with a soft square blip instead of the vanilla button click.
+  - **Rig menu tick**: the Rig's radial menu and its Octo hold use their own tick; new menus should use it too (Craft guide).
+  - **Lock-on**: the lock-on chirps when it snaps or steps to a target; the Rig's HUD lock and volley marks get a two-note lock sound of their own (the Rig lock had no sound before, only the Mind's line).
+  - **Orb radar ping**: one sine ping with a ringing tail replaces the two low note-block bits.
+  - **Beam clash timing**: a rising two-note arp, higher for perfect, lower for good and miss.
+  - **Hit streak ready** and **move learnt** have their own cues instead of the vanilla level-up.
+  - **Sentry drone lock**: rapid warning beeps before the future drone fires.
+  - **Xenoform jammed**: two buzzes layered into one error sound.
+  - **Within string editor**: clicks that add or change a move make a low thunk.
+  - **Arriving in the Within**: a shimmering fade now plays with the amethyst ring.
+- Subtitles for the cues others can hear (radar, streak, learnt, sentry, jam, Within, Rig lock).
+- Tinkering screens, the expression and weapon wheels and other menus keep their current clicks.
+- Not built here (Fabric's server can't be reached; PR checks compile it); not played.
+
+## 0.37.30 (2026-12-21): Hatchets, daggers and spears block on F (#3951)
+
+- **Block**: a held throwing weapon (Iron Hatchet and the other hatchets, daggers, spears) raises a weapon guard on the guard key (F) and blocks, parries and shows the block pose like any weapon. Before, F raised nothing with one in hand. Letting the guard down throws nothing; right-click still draws it back to throw, and that draw blocks nothing (`ThrowingWeaponItem` `GUARD_RAISE`, `Guard`, `GuardKey`, `HammerChargeBlockMixin`, `HammerPoseMixin`, `HammerFirstPersonMixin`).
+- Built; not played.
+
+## 0.37.31 (2026-12-21): Earlier warning before you go down (#3952)
+
+- **Low health**: the warnings start sooner, so a couple of heavy blows don't take you from fine to downed with nothing between. The dark throbbing edges come in under 45% head or body (was 35%), the world greys from 40% (was 30%), and the heartbeat sounds from under 30% (was 15%) (`PainHud`, `HurtGrey`).
+- Built; not played.
+
+## 0.37.32 (2026-12-21): torn stumps from Limb by Limb (#3946)
+
+- **Torn stumps, necks and severed ends** in the body's own skin, drawn by Jaymo's Kitchen (ported from sh4de0's Limb
+  by Limb): a lost arm or leg's stump, a headless body's collar and the severed part's own end replace the flat
+  cross-section (`Dismembered`, through `TornLink`). Torn and varied per tear everywhere; short and even where a blade
+  took the part. Skeletons' bone cracks; golems, slimes, magma, snow, wood, Stoneborn, spirits and the rest tear in
+  what they're made of (the same kinds as the cut faces). With blood off the ragged shape stays in the skin's colours,
+  darker inside (blood off drew no cut before). Streamer safe is as it was.
+- **How a part came off** is now kept (`Dismember#CLEAN_CUTS`, synced, with a `jaymoskitchen.clean.<part>` tag for the
+  Kitchen's corpses; `SeveredPart#clean`, `#tearSeed`): a blade in the striking hand, a power's own cut or a laser is
+  clean; a blast, a crush, a knock, a beast's teeth, a shattered bone or a limb rotted or torn away is torn. Parts lost
+  before this keep the torn look.
+- A stump that has healed over (crusted, seared or mended shut, `Dismembered#SEALED`) keeps today's short stump with its
+  cap from `WoundMarksLayer`, and no longer has the flat cut face drawn over that cap. A bound stump, a prosthetic, a
+  waist halving, splits and shoulder-to-hip cuts, Bones, Gouges (no holes on a torn stump) and every body the Kitchen
+  can't read (Fresh Animations' rebuilt models, GeckoLib mobs) keep the flat cross-section as before.
+- Your own arm in first person is still the short stump it was.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only.
+
+## 0.37.33 (2026-12-21): torn-off heads pull out the spine (Limb by Limb) (#3948)
+
+- **The head comes off with the whole spine** (drawn by Jaymo's Kitchen, ported from sh4de0's Limb by Limb): a head torn
+  or blown off, never a blade's clean chop (`Dismember#CLEAN_CUTS`), pulls the spine out after it at
+  `Dismember#SPINE_CHANCE` (0.2), player or mob, a body of flesh or bare bone (not a machine). It whips out of the hole in
+  the neck vertebra by vertebra, cracking, hangs and swings from the head, lies on what it falls on and drips with blood
+  on; with blood off it's in the skin's colours. A crushed skull leaves no head, so no spine. A beheading that tears the
+  spine out kills on the spot (no headless stagger), but headless undead still fight on blind (`BlindHead`).
+- **For later**: `Dismember#tearHeadWithSpine(target, by)` tears a head off with its spine every time, torn whatever `by`
+  holds, `by` credited with the kill: for a later wave's executions (a raging brute's or orc's head tear, a mutant
+  zombie's).
+- **A bone from the spine** (Andy: "right clicking the spine should give you a bone, and remove it so you can use it as a
+  trophy"): the first right-click (or Shift + right-click, or the interact key, "Pull out the spine") on a head with its
+  spine gives a vanilla bone, cracks, and takes the spine off for everyone (`SeveredPart#pullSpine`, synced). The same
+  hold takes nothing more; the next right-click picks the head up, Shift + a tap takes it into the pack, and it goes on a
+  wall, as any head. Animals still eat it, birds still carry it off, a captain still takes the real one.
+- **The view from your own fallen head** is as it was (`HeadCamMixin`): your head, and its spine, aren't drawn for you.
+- `SeveredPart`: a synced spine byte (none, hanging, still coming out for its first second), saved as `Spine`;
+  `SeveredPartRenderer` culls a head with a spine by the spine's reach; `Dismembered#markSevered` tells the Kitchen through
+  `TornLink#spine` (nothing with an older Kitchen).
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only. Not looked at in game:
+  how it whips out and hangs from players' and mobs' heads, MCA villagers' heads, the crack and the pull.

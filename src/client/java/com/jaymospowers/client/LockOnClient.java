@@ -693,7 +693,7 @@ public final class LockOnClient {
 		if (at != current) {
 			lock(at);
 			stepUntil = System.currentTimeMillis() + STEP_MS;
-			player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.15F, 1.6F);
+			player.playSound(com.jaymospowers.core.RetroSounds.LOCK_ON, 0.2F, 1.0F);
 		}
 	}
 

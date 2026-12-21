@@ -818,6 +818,19 @@ public final class PrisonTalk {
 		return true;
 	}
 
+	/**
+	 * Kitchen's interact key still held on {@code v} after its press (Andy, 2026-12-21: "Keep holding" said, and holding X did
+	 * nothing): the chain {@code player} is already working at goes on, as a held right-click's does. Nothing new starts here.
+	 */
+	static boolean keepWorking(ServerPlayer player, Villager v) {
+		Work w = WORKING.get(player.getUUID());
+		ServerLevel level = player.level();
+		if (w == null || w.captive != v || level.getGameTime() - w.last > WORK_GAP || StoryHard.shackled(player)) {
+			return false;
+		}
+		return work(level, player, v);
+	}
+
 	/** {@code captive} was just freed by {@code player}: with their camp about it'll chase them; out of its chains together, friends for life. */
 	static void freed(ServerLevel level, ServerPlayer player, Villager captive) {
 		PLANS.remove(captive);

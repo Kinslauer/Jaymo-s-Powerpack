@@ -22,6 +22,11 @@ abstract class HammerFirstPersonMixin {
 			// (0.18.64) your WeaponMod knife held up as a guard
 			return ItemUseAnimation.BLOCK;
 		}
+		if (player != null && stack.getItem() instanceof com.jaymospowers.armory.ThrowingWeaponItem
+			&& com.jaymospowers.armory.ThrowingWeaponItem.guarding(player)) {
+			// your dagger, hatchet or spear up as a guard
+			return ItemUseAnimation.BLOCK;
+		}
 		return player != null && HammerSlam.isWarhammer(stack.getItem()) ? HammerSlam.pose(player) : original.call(stack);
 	}
 }

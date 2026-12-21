@@ -5336,5 +5336,108 @@
 				"name": "minecraft:note/bd"
 			}
 		]
+	},
+	"retro.wheel_tick": {
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/wheel_tick",
+				"preload": true
+			}
+		]
+	},
+	"retro.wheel_tick_rig": {
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/wheel_tick_rig",
+				"preload": true
+			}
+		]
+	},
+	"retro.lock_on": {
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/lock_on",
+				"preload": true
+			}
+		]
+	},
+	"retro.lock_on_rig": {
+		"subtitle": "subtitles.jaymospowers.retro.lock_on_rig",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/lock_on_rig",
+				"preload": true
+			}
+		]
+	},
+	"retro.radar_ping": {
+		"subtitle": "subtitles.jaymospowers.retro.radar_ping",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/radar_ping",
+				"preload": true
+			}
+		]
+	},
+	"retro.beam_clash": {
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/beam_clash",
+				"preload": true
+			}
+		]
+	},
+	"retro.streak_ready": {
+		"subtitle": "subtitles.jaymospowers.retro.streak_ready",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/streak_ready",
+				"preload": true
+			}
+		]
+	},
+	"retro.move_learnt": {
+		"subtitle": "subtitles.jaymospowers.retro.move_learnt",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/move_learnt",
+				"preload": true
+			}
+		]
+	},
+	"retro.sentry_lock": {
+		"subtitle": "subtitles.jaymospowers.retro.sentry_lock",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/sentry_lock",
+				"preload": true
+			}
+		]
+	},
+	"retro.xeno_jam": {
+		"subtitle": "subtitles.jaymospowers.retro.xeno_jam",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/xeno_jam",
+				"preload": true
+			}
+		]
+	},
+	"retro.editor_place": {
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/editor_place",
+				"preload": true
+			}
+		]
+	},
+	"retro.within_arrive": {
+		"subtitle": "subtitles.jaymospowers.retro.within_arrive",
+		"sounds": [
+			{
+				"name": "jaymospowers:retro/within_arrive",
+				"preload": true
+			}
+		]
 	}
 }

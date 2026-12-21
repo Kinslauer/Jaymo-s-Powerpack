@@ -2,6 +2,10 @@ package com.jaymospowers.armory;
 
 import com.jaymospowers.gear.SeekingChip;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,8 +32,22 @@ import net.minecraft.world.level.Level;
  * A weapon you can throw. Held ones (daggers, hatchets, spears, the throwing stick, the harpoon) are drawn back like a
  * trident and thrown on release, and lie where they land to be picked up. Kunai and throwing stars fly at a flick of
  * the wrist, one from the stack.
+ * <p>
+ * Andy (2026-12-21, fighting a froglin with an iron hatchet): "block button isnt working". A held one had no guard at
+ * all, so the guard key (F) raised nothing with it in hand. It guards now like any weapon ({@code combat/Guard}): F
+ * raises it as a guard, and letting go throws nothing; right click still draws it back to throw. Which one a raise is
+ * gets decided as it starts ({@link #GUARD_RAISE}).
  */
 public class ThrowingWeaponItem extends Item {
+	/**
+	 * On a player: their raise of a held throwing weapon is the guard key's guard, not a throw's draw. Set by the server and
+	 * seen by everyone (the arm pose); the local player's own is {@link #localGuard}, set as the raise starts on this side.
+	 */
+	public static final AttachmentType<Boolean> GUARD_RAISE = AttachmentRegistry.create(com.jaymospowers.JaymosPowers.id("throw_weapon_guard"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** The local player's {@link #GUARD_RAISE}, on the client. */
+	private static boolean localGuard;
+
 	/** Held back at least this long (ticks) to throw. */
 	static final int HOLD_TICKS = 8;
 	/** Throw speeds (blocks/tick): a held weapon, a flicked one. */
@@ -58,6 +76,42 @@ public class ThrowingWeaponItem extends Item {
 		return this.spins;
 	}
 
+	/** Held in the hand, drawn back and thrown (daggers, hatchets, spears), rather than flicked from the stack. */
+	public boolean held() {
+		return this.held;
+	}
+
+	/** {@code player}'s raise starting now (both sides) is the guard key's guard ({@code guard}) or a throw's draw. */
+	public static void raising(Player player, boolean guard) {
+		if (player.level().isClientSide()) {
+			if (player.isLocalPlayer()) {
+				localGuard = guard;
+			}
+		} else if (guard) {
+			player.setAttached(GUARD_RAISE, true);
+		} else {
+			player.removeAttached(GUARD_RAISE);
+		}
+	}
+
+	/** {@code entity}'s last raise of a held throwing weapon was the guard key's guard (anyone else's use of one is a guard). */
+	public static boolean raisedAsGuard(LivingEntity entity) {
+		if (!(entity instanceof Player player)) {
+			return true;
+		}
+		return player.level().isClientSide() && player.isLocalPlayer() ? localGuard : Boolean.TRUE.equals(player.getAttached(GUARD_RAISE));
+	}
+
+	/** {@code entity} holds a throwing weapon up as a guard. */
+	public static boolean guarding(LivingEntity entity) {
+		return entity.isUsingItem() && entity.getUseItem().getItem() instanceof ThrowingWeaponItem && raisedAsGuard(entity);
+	}
+
+	/** {@code entity} draws a throwing weapon back to throw it: no guard, whatever the item carries. */
+	public static boolean drawing(LivingEntity entity) {
+		return entity.isUsingItem() && entity.getUseItem().getItem() instanceof ThrowingWeaponItem && !raisedAsGuard(entity);
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
@@ -77,6 +131,7 @@ public class ThrowingWeaponItem extends Item {
 		if (stack.nextDamageWillBreak()) {
 			return InteractionResult.FAIL;
 		}
+		raising(player, false);
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;
 	}
@@ -111,7 +166,9 @@ public class ThrowingWeaponItem extends Item {
 
 	@Override
 	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int remainingTime) {
-		if (!(user instanceof Player player) || this.getUseDuration(stack, user) - remainingTime < HOLD_TICKS || stack.nextDamageWillBreak()) {
+		if (!(user instanceof Player player) || raisedAsGuard(user) || this.getUseDuration(stack, user) - remainingTime < HOLD_TICKS
+			|| stack.nextDamageWillBreak()) {
+			// (a guard let down throws nothing)
 			return false;
 		}
 		if (level instanceof ServerLevel serverLevel) {
@@ -126,7 +183,7 @@ public class ThrowingWeaponItem extends Item {
 	@Override
 	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
 		super.onUseTick(level, user, stack, ticksRemaining);
-		if (this.held) {
+		if (this.held && !raisedAsGuard(user)) {
 			ThrowPower.drawing(user, this.getUseDuration(stack, user) - ticksRemaining, HOLD_TICKS);
 		}
 	}
