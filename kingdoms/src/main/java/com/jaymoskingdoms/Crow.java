@@ -107,6 +107,8 @@ public final class Crow extends Parrot {
 	static final int PECK_ODDS = 400, PECKS = 3, PECK_SPACING = 9;
 	/** How often (ticks) it looks for the remains, and how long (ticks) it takes to leave once they're gone. */
 	static final int CHECK_TICKS = 40, LEAVE_TICKS = 400;
+	/** The longest a field flock's crow keeps flying in to its field (ticks) before it settles wherever it is. */
+	static final int LANDING_TICKS = 600;
 	/** Out of sight: no player this near (blocks) once it has left for this many ticks. */
 	static final double SIGHT_RANGE = 48.0;
 	static final int LEAVE_MIN_TICKS = 60;
@@ -183,6 +185,9 @@ public final class Crow extends Parrot {
 	private int shadowStage;
 	private float nextFlap = 1.0F;
 	private int replan;
+	/** Where a field flock's crow is flying down to from out of view (FieldCrows), till it gets there. Not saved. */
+	private @Nullable Vec3 landing;
+	private int landingTicks;
 
 	public Crow(EntityType<? extends Crow> type, Level level) {
 		super(type, level);
@@ -303,6 +308,12 @@ public final class Crow extends Parrot {
 		this.field = true;
 	}
 
+	/** On the wing from out of view, it flies down to {@code to} first (FieldCrows). */
+	void comeDown(Vec3 to) {
+		this.landing = to;
+		this.landingTicks = 0;
+	}
+
 	boolean isFlock() {
 		return this.field;
 	}
@@ -362,6 +373,7 @@ public final class Crow extends Parrot {
 		this.goalSelector.addGoal(1, new Leave());
 		this.goalSelector.addGoal(2, new Flee());
 		this.goalSelector.addGoal(2, new Shadow());
+		this.goalSelector.addGoal(3, new FlyIn());
 		this.goalSelector.addGoal(3, new ComeForFood());
 		this.goalSelector.addGoal(4, new Bring());
 		this.goalSelector.addGoal(5, new Peck());
@@ -491,6 +503,60 @@ public final class Crow extends Parrot {
 			Crow.this.getNavigation().stop();
 			Vec3 to = Crow.this.position().add(this.away.scale(20.0)).add(0.0, 8.0, 0.0);
 			Crow.this.getMoveControl().setWantedPosition(to.x, to.y, to.z, 1.3);
+		}
+	}
+
+	/**
+	 * A field flock's crow coming in from out of view: on the wing all the way down to the field, by the air's paths, the
+	 * last blocks straight in (a stranger near puts it to flight first, and it comes on after). Given up after
+	 * {@link #LANDING_TICKS}, on the ground near its spot, or once it's leaving.
+	 */
+	private final class FlyIn extends Goal {
+		FlyIn() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			return Crow.this.landing != null && !Crow.this.leaving;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.canUse();
+		}
+
+		@Override
+		public void start() {
+			Crow.this.replan = 0;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			Vec3 to = Crow.this.landing;
+			if (to == null) {
+				return;
+			}
+			double d = Crow.this.position().distanceToSqr(to);
+			if (d < 1.0 || ++Crow.this.landingTicks > LANDING_TICKS || Crow.this.onGround() && d < 16.0) {
+				Crow.this.landing = null;
+				return;
+			}
+			if (d > 6.0) {
+				Crow.this.flyTo(to, 1.1);
+			} else {
+				Crow.this.getMoveControl().setWantedPosition(to.x, to.y, to.z, 0.8);
+			}
+		}
+
+		@Override
+		public void stop() {
+			Crow.this.getNavigation().stop();
 		}
 	}
 

@@ -65,6 +65,9 @@ final class WildYear {
 	static final double MOTHER_NEAR = 6.0;
 	static final double DEN_LOOK = 24.0, DEN_WAKE = 3.0;
 	static final float WINTER_GONE = 0.7F;
+	/** A spring flock comes in this far from a player (to this much further), out of everyone's view; tries at a hidden spot. */
+	static final double FLOCK_FAR = 40.0, FLOCK_SPREAD = 16.0;
+	static final int FLOCK_TRIES = 16;
 	static final int SPAWN_MOST = 3;
 	static final double SEED_FAR = 24.0;
 	static final long BERRY_KEPT = 20L * 60 * 5;
@@ -323,18 +326,25 @@ final class WildYear {
 			return;
 		}
 		RandomSource random = level.getRandom();
-		double a = random.nextDouble() * Math.PI * 2.0;
-		double x = p.getX() + Math.cos(a) * 40.0, z = p.getZ() + Math.sin(a) * 40.0;
-		// (only over land made and loaded: reading land still being made waits on the server thread)
-		if (!Loaded.made(level, (int) x, (int) z)) {
+		// (out of everyone's view, on the ground or the water: a flock made 18 blocks up in plain view fluttered down
+		// slowly where everyone could see it appear)
+		Vec3 at = com.jaymoskingdoms.OutOfView.ground(level, p.position(), FLOCK_FAR, FLOCK_SPREAD, FLOCK_TRIES);
+		if (at == null) {
 			return;
 		}
-		BlockPos top = Nature.top(level, (int) x, (int) z);
 		int n = 3 + random.nextInt(4);
 		for (int i = 0; i < n; i++) {
+			int x = (int) Math.floor(at.x + random.nextGaussian() * 2.0), z = (int) Math.floor(at.z + random.nextGaussian() * 2.0);
+			if (!Loaded.made(level, x, z)) {
+				continue;
+			}
+			Vec3 spot = Vec3.atBottomCenterOf(Nature.top(level, x, z));
+			if (!com.jaymoskingdoms.OutOfView.unseen(level, spot)) {
+				continue;
+			}
 			Entity bird = kind.create(level, EntitySpawnReason.NATURAL);
 			if (bird != null) {
-				bird.snapTo(x + random.nextGaussian() * 2.0, top.getY() + 18.0 + random.nextGaussian(), z + random.nextGaussian() * 2.0, random.nextFloat() * 360.0F, 0.0F);
+				bird.snapTo(spot.x, spot.y, spot.z, random.nextFloat() * 360.0F, 0.0F);
 				level.addFreshEntity(bird);
 			}
 		}
