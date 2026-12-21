@@ -94,6 +94,8 @@ public final class GuardKeyClient {
 	 * across the board": in combat mode always, whatever is held and whatever key it's on. Andy (2026-12-11): "F outside
 	 * combat mode should always swap hands": out of it, it always swaps. A press is held back only where swap-hands is on the guard's
 	 * key and something answers it (a shield or guarding weapon in hand, a power's own guard or counter, a Kingdoms spirit).
+	 * Andy (2026-12-21): "hand swap should be disabled whenever you are in combat mode, manual or auto": with combat mode's
+	 * switch back ({@link FightingClient#present}), the first rule holds again, however combat mode came on.
 	 */
 	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
 		if (player == null) {

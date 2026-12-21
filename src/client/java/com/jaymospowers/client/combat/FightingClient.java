@@ -122,8 +122,13 @@ public final class FightingClient {
 	private FightingClient() {
 	}
 
+	/** Combat mode's own switch (Caps Lock), or null before {@link #init}. */
+	public static @Nullable KeyMapping KEY;
+
 	public static void init() {
-		// (Andy, 2026-12-20: "remove the combat mode") no key of its own any more: a hit puts it on, Tab ends it
+		// (Andy, 2026-12-21: "we still need a combat mode toggle") its own key again, beside a hit putting it on and Tab ending it
+		KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.combat_mode", InputConstants.KEY_CAPSLOCK,
+			JaymosPowersClient.CATEGORY));
 		ClientTickEvents.START_CLIENT_TICK.register(BEFORE_CLASH, minecraft -> {
 			shiftTick(minecraft);
 			syncHeld(minecraft, active());
@@ -198,9 +203,49 @@ public final class FightingClient {
 		return on;
 	}
 
-	/** The ] wheel's old Combat Mode slot, which is hidden now ({@link #present}): does nothing. */
+	/**
+	 * Combat mode's switch: its key (Caps Lock) and the ] wheel's Combat Mode slot. Andy (2026-12-21): "we still need a combat
+	 * mode toggle, I can't currently block because it swaps hands". On, it stays on as a hit leaves it, till this or Tab ends it;
+	 * off, it ends as Tab's sheathing does ({@link #sheathed}). Time Flow and a training spar still hold it on while they last.
+	 */
 	public static void toggle() {
-		// (Andy, 2026-12-20) no switch any more: a hit puts it on, Tab sheathing to bare hands ends it (sheathed)
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null) {
+			return;
+		}
+		if (engaged) {
+			sheathed();
+			return;
+		}
+		engage();
+	}
+
+	/**
+	 * Combat mode on, as a hit leaves it (till Tab or its key ends it): from its key, and from a lock on a foe out of combat
+	 * mode ({@code LockOnClient}, Andy 2026-12-21). A lock held stays.
+	 */
+	public static void engage() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || player.isSpectator() || Fighting.cantFight(player)) {
+			return;
+		}
+		askedAt = Long.MIN_VALUE;
+		engaged = true;
+		if (!on) {
+			on = true;
+			yieldTick = Long.MIN_VALUE;
+			sendStance();
+		}
+	}
+
+	/**
+	 * Whether a swing is under way (Andy, 2026-12-21: "the magnetism doesnt feel good, unless you are mid swing"): in combat
+	 * mode, held to a blow, or just after a click ({@link #CLICK_HOLD}).
+	 */
+	public static boolean swinging() {
+		Minecraft minecraft = Minecraft.getInstance();
+		return active() && minecraft.level != null && (locked() || minecraft.level.getGameTime() < clickHold);
 	}
 
 	/**
@@ -278,8 +323,11 @@ public final class FightingClient {
 		askedAt = Long.MIN_VALUE;
 		if (!engaged) {
 			engaged = true;
-			// (no lock in combat mode now: the crosshair is pulled to the one you fight instead, AimPull)
-			LockOnClient.letGo();
+			// (Andy, 2026-12-21) a lock on the one struck stays; one on someone else lets go, so the camera isn't turned away
+			net.minecraft.world.entity.LivingEntity held = LockOnClient.focused();
+			if (held != null && held != living) {
+				LockOnClient.letGo();
+			}
 		}
 		if (!on) {
 			on = true;
@@ -301,9 +349,12 @@ public final class FightingClient {
 		}
 	}
 
-	/** Whether combat mode has a switch of its own (the ] wheel's slot): not any more (Andy, 2026-12-20). */
+	/**
+	 * Whether combat mode has a switch of its own (its key and the ] wheel's slot): yes again (Andy, 2026-12-21). So F waits for
+	 * combat mode, and out of it is swap-hands and nothing else ({@code GuardKeyClient}).
+	 */
 	public static boolean present() {
-		return false;
+		return true;
 	}
 
 	/** Whether combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
@@ -424,6 +475,11 @@ public final class FightingClient {
 		}
 		airTicks = player.onGround() || player.isInWater() || player.isPassenger() || player.onClimbable() ? 0 : airTicks + 1;
 		sprintTick(minecraft, player);
+		while (KEY != null && KEY.consumeClick()) {
+			if (minecraft.gui.screen() == null) {
+				toggle();
+			}
+		}
 		if (LockOnClient.guardDown >= 0 && !LockOnClient.guardLowered()) {
 			// the lock let go of them, or moved on: the guard is up again
 			LockOnClient.guardDown = -1;

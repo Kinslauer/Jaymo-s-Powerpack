@@ -95,6 +95,11 @@ import org.jspecify.annotations.Nullable;
  * {@link #ease} each tick). The crosshair is pulled a little toward whoever you last struck at instead
  * ({@code combat.AimPull}). Out of combat mode the key is the hail dot only: a tap on a monster no longer locks it (a hit
  * is what starts a fight now).
+ * <p>Andy (2026-12-21): "you should still be able to lock onto whoever is on your crosshair, the magnetism doesnt feel
+ * good, unless you are mid swing". The lock is back: in combat mode the key locks whoever is on the crosshair (or near it),
+ * and a lock held as combat mode comes on stays; out of it, a tap with nobody to hail under the dot but a foe near the
+ * crosshair locks that foe and puts combat mode on ({@code FightingClient#engage}), as before. The pull
+ * ({@code AimPull}) works only mid-swing, and never while a lock holds. The wheel still locks nothing in combat mode.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -298,7 +303,10 @@ public final class LockOnClient {
 	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
 	 */
 	public static void lockOnto(LivingEntity living) {
-		// (Andy, 2026-12-20) no lock in combat mode, and this was only ever the fight's: nothing
+		if (FightingClient.off() || !living.isAlive()) {
+			return;
+		}
+		lock(living);
 	}
 
 	/** The region picked, as the target's body has it. */
@@ -417,10 +425,6 @@ public final class LockOnClient {
 			hold(minecraft, player);
 			return;
 		}
-		if (true) {
-			// (Andy, 2026-12-20) no lock in combat mode: the crosshair is pulled to the one you fight instead (AimPull)
-			return;
-		}
 		if (locked >= 0) {
 			// another one right on the crosshair: the lock moves to it; nothing else there: it lets go
 			LivingEntity next = onCrosshair(minecraft, player);
@@ -444,7 +448,18 @@ public final class LockOnClient {
 	 * (or someone set on a fight) near the crosshair: that one is locked as before, and combat mode comes on for it.
 	 */
 	private static void hold(Minecraft minecraft, LocalPlayer player) {
-		// (Andy, 2026-12-20) a monster near the crosshair is no longer locked here: a hit starts a fight now
+		// (Andy, 2026-12-21: "you should still be able to lock onto whoever is on your crosshair") nobody to hail under the
+		// dot, but a foe near the crosshair: that one is locked, and combat mode comes on for it
+		if (snapTarget(minecraft, player, -1) == null) {
+			LivingEntity foe = pick(minecraft, player);
+			if (foe != null && foe(player, foe)) {
+				holding = false;
+				region = Region.TORSO;
+				lock(foe);
+				FightingClient.engage();
+				return;
+			}
+		}
 		holding = true;
 		snap(minecraft, player);
 		// (a tap: pressed and let go within the tick, so it's over already, the one under the dot held)
@@ -702,11 +717,6 @@ public final class LockOnClient {
 	private static void ease(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (locked < 0 || player == null) {
-			return;
-		}
-		if (!FightingClient.off()) {
-			// (Andy, 2026-12-20) no lock in combat mode, however it came on (a hit, Time Flow, a spar)
-			release(true);
 			return;
 		}
 		if (locked != lastLocked) {
