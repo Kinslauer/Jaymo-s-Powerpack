@@ -37,6 +37,14 @@ public final class GuardLineScroll {
 	 * still stops on the line.
 	 */
 	static final int FRESH_SCROLL_TICKS = 4;
+	/**
+	 * Andy (2026-12-20): "the scroll is too responsive ... there is constant swapping when i dont want high guard". After
+	 * the wheel moves the guard a line, notches for this many ticks (0.3 s) are taken and change nothing, so a spin of the
+	 * wheel (or a trackpad's run of small ones) moves it one line, not two or three.
+	 */
+	static final int STEP_COOLDOWN_TICKS = 6;
+	/** Game time the wheel last moved the guard a line ({@link Long#MIN_VALUE}: not yet). */
+	private static long lastStep = Long.MIN_VALUE;
 	/** Game time of the last notch the stance took or dropped ({@link Long#MIN_VALUE}: none yet). */
 	private static long lastNotch = Long.MIN_VALUE;
 	/** The stance last stepped to here, and the game time it was stepped to ({@link Long#MIN_VALUE}: long enough ago). */
@@ -116,6 +124,12 @@ public final class GuardLineScroll {
 		}
 		int step = wheel > 0.0 ? 1 : -1;
 		wheel = 0.0;
+		long time = player.level().getGameTime();
+		if (lastStep != Long.MIN_VALUE && time >= lastStep && time - lastStep < STEP_COOLDOWN_TICKS) {
+			// (just stepped: this notch is taken and changes nothing, and counts as the wheel still turning)
+			lastNotch = time;
+			return true;
+		}
 		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
 		int from = GuardStances.form(player);
 		int to = GuardStances.stepped(player, from, step);
@@ -140,6 +154,7 @@ public final class GuardLineScroll {
 		if (to != from) {
 			onStance = to;
 			onSince = now;
+			lastStep = now;
 			put(player, to);
 		}
 		show(player, to);

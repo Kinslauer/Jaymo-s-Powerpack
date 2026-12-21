@@ -53,9 +53,12 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Andy
  * (2026-12-01) turned that round: "now combat mode should be off by default. you can turn it on with the key, toolbelt, or
  * hostile lock on". So it's off when you join; its key (the grave key, {@link #KEY}) turns it on and off for the rest of
- * the session, and so does the ] wheel's Combat Mode slot ({@link #toggle}). Picking a weapon from the toolbelt or the
- * weapon wheel no longer turns it on (Andy, 2026-12-07: Tab "constantly switches and the input gets lost"); a hit or a
- * hostile in sight puts it on for a while instead ({@link #rouse}). Chrono's Time Flow puts it on whatever that key said,
+ * the session, and so does the ] wheel's Combat Mode slot ({@link #toggle}). A hit or a hostile in sight
+ * puts it on for a while ({@link #rouse}). Andy (2026-12-20): "I want combat mode entered immediately when striking with
+ * any weapon or fists, and upon selecting a weapon with tab": a swing with fists or a weapon at anything but a block puts
+ * it on before that very click is read, so the click is already the string's blow ({@link #struck}), for as long as a hit
+ * would; a weapon drawn from the toolbelt puts it on as the key does ({@link #beltDrew}).
+ * Chrono's Time Flow puts it on whatever that key said,
  * and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode should be enabled whenever
  * you lock on, if it wasnt already. and it should turn back off after the lock on if you had it disabled": a lock-on puts
  * it on the same way ({@link LockOnClient#fightLock}). Andy (2026-12-01): "outside of combat mode, the lock on is a single
@@ -134,6 +137,10 @@ public final class FightingClient {
 				}
 				return true;
 			}
+			if (clicks > 0) {
+				// (Andy, 2026-12-20) a swing with fists or a weapon puts combat mode on first, so this click is the string's
+				struck(minecraft, player);
+			}
 			// the launcher's ask goes first, so the blow the click starts is the launcher from its first tick
 			if (clicks > 0) {
 				launcherClick(minecraft, player);
@@ -164,6 +171,8 @@ public final class FightingClient {
 			// off till the player puts it on
 			playerOn = false;
 			rousedUntil = 0L;
+			struckUntil = 0L;
+			beltDrawUntil = Long.MIN_VALUE;
 			calmUntil = 0L;
 			lastHurtTime = 0;
 			heldSent = false;
@@ -239,8 +248,74 @@ public final class FightingClient {
 	/** Turned off by hand: a spell it was put on for ends, and a hostile merely in sight doesn't put it back on for a while. */
 	private static void calm() {
 		rousedUntil = 0L;
+		struckUntil = 0L;
+		beltDrawUntil = Long.MIN_VALUE;
 		Minecraft minecraft = Minecraft.getInstance();
 		calmUntil = minecraft.level == null ? 0L : minecraft.level.getGameTime() + ROUSE_TICKS;
+	}
+
+	/**
+	 * A swing was clicked (Andy, 2026-12-20: "combat mode entered immediately when striking with any weapon or fists"): with
+	 * bare fists or a weapon in hand ({@code Armed#kind}), at anything but a block (digging stays vanilla's), combat mode goes
+	 * on now, and stays on {@link #ROUSE_TICKS} past the last such swing. It's put on here and the server told before the
+	 * click is read, so that first click is already the string's blow and not vanilla's swing. A swing also ends a stand-down.
+	 */
+	private static void struck(Minecraft minecraft, LocalPlayer player) {
+		if (minecraft.gui.screen() != null || player.isSpectator() || Fighting.cantFight(player)
+			|| minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
+			return;
+		}
+		ItemStack main = player.getMainHandItem();
+		if (!main.isEmpty() && com.jaymospowers.combat.Armed.kind(main) == null) {
+			return;
+		}
+		struckUntil = player.level().getGameTime() + ROUSE_TICKS;
+		askedAt = Long.MIN_VALUE;
+		if (!on) {
+			on = true;
+			// (read fresh: the cached answer was worked out with combat mode off)
+			yieldTick = Long.MIN_VALUE;
+			sendStance();
+		}
+	}
+
+	/**
+	 * A weapon was drawn from the toolbelt, by its menu or a tap of Tab (Andy, 2026-12-20: combat mode "upon selecting a
+	 * weapon with tab"): once it's in hand ({@link #BELT_DRAW_TICKS} to arrive from the server), combat mode goes on as its
+	 * key puts it on, until it's put off. Bare hands or a tool drawn leave it as it is, and so does a weapon put away into
+	 * an empty slot (only a hand whose item changed counts).
+	 */
+	public static void beltDrew() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null) {
+			beltDrawUntil = Long.MIN_VALUE;
+			return;
+		}
+		beltDrawUntil = player.level().getGameTime() + BELT_DRAW_TICKS;
+		beltMain = player.getMainHandItem().copy();
+		beltOff = player.getOffhandItem().copy();
+	}
+
+	/** Until when (game time) a toolbelt draw may still put combat mode on as its weapon arrives, and how long it waits (ticks). */
+	private static long beltDrawUntil = Long.MIN_VALUE;
+	/** What each hand held as the draw was asked for: only a hand that changes since has drawn something. */
+	private static ItemStack beltMain = ItemStack.EMPTY, beltOff = ItemStack.EMPTY;
+	private static final int BELT_DRAW_TICKS = 10;
+
+	/** Whether {@code stack} is a weapon drawn from the belt that puts combat mode on: a melee weapon, a bow or crossbow, a trident, a thrown weapon. */
+	private static boolean beltWeapon(ItemStack stack) {
+		return !stack.isEmpty() && (com.jaymospowers.combat.Armed.kind(stack) != null
+			|| stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || stack.is(net.minecraft.world.item.Items.TRIDENT)
+			|| stack.getItem() instanceof com.jaymospowers.armory.ThrowingWeaponItem);
+	}
+
+	/** Tells the server whether combat mode is on, if that changed. */
+	private static void sendStance() {
+		if (on != stanceSent && ClientPlayNetworking.canSend(CombatStance.Mode.TYPE)) {
+			stanceSent = on;
+			ClientPlayNetworking.send(new CombatStance.Mode(on));
+		}
 	}
 
 	/** Whether combat mode can be switched (always: it's ours). */
@@ -290,6 +365,8 @@ public final class FightingClient {
 	private static final double ROUSE_SIGHT = 16.0;
 	/** Until when (game time) a hit or a hostile in sight has it on, and the hurt time last tick (a rise is a new hit). */
 	private static long rousedUntil, calmUntil;
+	/** Until when (game time) a swing of fists or a weapon keeps it on ({@link #struck}). */
+	private static long struckUntil;
 	private static int lastHurtTime;
 
 	/** Whether combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
@@ -420,16 +497,28 @@ public final class FightingClient {
 			LockOnClient.guardDown = -1;
 		}
 		boolean fit = !player.isSpectator() && !Fighting.cantFight(player);
+		long time = player.level().getGameTime();
+		if (beltDrawUntil != Long.MIN_VALUE) {
+			if (time > beltDrawUntil || time < beltDrawUntil - BELT_DRAW_TICKS) {
+				beltDrawUntil = Long.MIN_VALUE;
+			} else if (beltWeapon(player.getMainHandItem()) && !ItemStack.matches(player.getMainHandItem(), beltMain)
+				|| beltWeapon(player.getOffhandItem()) && !ItemStack.matches(player.getOffhandItem(), beltOff)) {
+				// the weapon from the belt is in hand: combat mode on, as its key puts it
+				beltDrawUntil = Long.MIN_VALUE;
+				if (fit && !playerOn) {
+					playerOn = true;
+					LockOnClient.guardDown = -1;
+				}
+			}
+		}
 		rouse(player);
 		// (busy-fighting picks) your guard lowered to talk: their blows don't put it back up, only your swing, the key, or a new lock
 		boolean roused = !LockOnClient.guardLowered() && player.level().getGameTime() < rousedUntil;
 		// a lock on someone who means to fight puts it on; a lock on someone to talk to leaves it as the player has it
 		// (Andy, 2026-12-15) a training spar puts it on for the session (CombatStance.SPAR), whatever the lock
-		on = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock() || CombatStance.sparPartner(player) >= 0);
-		if (on != stanceSent && ClientPlayNetworking.canSend(CombatStance.Mode.TYPE)) {
-			stanceSent = on;
-			ClientPlayNetworking.send(new CombatStance.Mode(on));
-		}
+		on = fit && (playerOn || roused || time < struckUntil || ChronoFlow.on(player) || LockOnClient.fightLock()
+			|| CombatStance.sparPartner(player) >= 0);
+		sendStance();
 		syncHeld(minecraft, on);
 		// bare hands' block: F held, nothing in hand that blocks, nothing else taking the key
 		boolean block = on && GuardKey.localHeld && minecraft.gui.screen() == null && player.getMainHandItem().isEmpty() && !blockYields();

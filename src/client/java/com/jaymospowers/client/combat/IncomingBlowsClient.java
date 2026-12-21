@@ -64,7 +64,9 @@ import org.joml.Vector3fc;
  * once the blow meets your guard it flashes steel, gold, white or red and fades (no rings, no breaking apart). The shapes
  * below are the edge cue's only. (Andy's pick k3, 2026-12-19: one warning per blow.) While the weapon-side star's arrows
  * are up round the lock's dot, they carry all of this ({@link #starCue}) and this mark isn't drawn; it shows when they
- * can't, as when the lock's dot is off the screen.</li>
+ * can't, as when the lock's dot is off the screen. (Andy, 2026-12-20: "remove the indicators around the red combat
+ * dot": for now nothing is drawn round the lock's dot. The locked foe's blow, its dot on the screen, warns at the screen's
+ * edge as anyone else's does ({@link #MARK_ON_LOCK}); off the screen it still shows round the crosshair.)</li>
  * <li>Every other blow (anyone else's): at the screen's edge. A foe on
  * the screen shows on the edge it's toward from the middle; one off the screen (or right in the middle) shows round it
  * like a compass, as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right).</li>
@@ -90,6 +92,8 @@ public final class IncomingBlowsClient {
 	 * the gap the line leaves over the lock's dot, and how thick the shapes are (pixels).
 	 */
 	static final int NEAR_RADIUS = 5, NEAR_HALF_LINE = 6, NEAR_DOT_GAP = 2, NEAR_THICK = 2;
+	/** Whether the locked foe's blow is marked round the lock's dot (off for now: Andy, 2026-12-20, see the class note). */
+	static final boolean MARK_ON_LOCK = false;
 	/**
 	 * The same mark round the crosshair, when the lock's mark is off the screen: clear of the crosshair's arms (7 pixels
 	 * out) and above the evasive meter (10 under).
@@ -486,7 +490,7 @@ public final class IncomingBlowsClient {
 				form = 1.0F;
 			}
 			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
-			if (locked != null && locked.getId() == cue.attacker()) {
+			if (locked != null && locked.getId() == cue.attacker() && (MARK_ON_LOCK || !onScreen)) {
 				// its told line from the start, whole and at full strength (a line not known shows as the middle one)
 				int near = cue.line != IncomingBlows.NO_LINE ? cue.line : form < 0.0F ? GuardStances.MID : line;
 				int strength = cue.met >= 0 || landed ? alpha : 255;
