@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3910 A new village signpost doesn't load far-off land (Kingdoms, 2026-12-21)
 - [ ] #3909 a plague doctor comes to sick towns (Kingdoms, 2026-12-21)
 - [ ] #3908 Villagers shun those who show a catching sickness (Kingdoms, 2026-12-21)
+- [ ] #3905 combat isolate - combat mode on strike and Tab, flick sides off, middle guard on F, short heavies held raised (Powers, 2026-12-21)
 - [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
 - [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
 - [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
 - [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
-- [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
-- …and 1662 older ones.
+- …and 1663 older ones.
 
 ## Health
 
