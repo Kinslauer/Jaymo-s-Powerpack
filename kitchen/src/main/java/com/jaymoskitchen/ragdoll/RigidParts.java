@@ -592,6 +592,16 @@ final class RigidParts {
 
 	// ---------------------------------------------------------------- stepping
 
+	/** Whether the blocks round the resting body are no longer what it last lay against (see RagdollBody#step). */
+	boolean worldChanged(RagdollWorld rw) {
+		tickWorld = rw;
+		try {
+			return world.worldChanged(island);
+		} finally {
+			tickWorld = null;
+		}
+	}
+
 	boolean failed() {
 		return island.failed;
 	}
