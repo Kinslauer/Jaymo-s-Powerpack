@@ -318,7 +318,7 @@ public final class CarriedEyes {
 		if (line != null && alpha > 8) {
 			Font font = minecraft.font;
 			int width = Math.round(w * LINE_WIDTH / LINE_SCALE);
-			java.util.List<FormattedCharSequence> rows = font.split(Component.translatable(line), width);
+			java.util.List<FormattedCharSequence> rows = font.split(com.jaymospowers.core.wounds.Mortality.wakeText(minecraft.player, line), width);
 			graphics.pose().pushMatrix();
 			graphics.pose().translate(w / 2.0F, h / 2.0F - rows.size() * font.lineHeight * LINE_SCALE / 2.0F);
 			graphics.pose().scale(LINE_SCALE, LINE_SCALE);

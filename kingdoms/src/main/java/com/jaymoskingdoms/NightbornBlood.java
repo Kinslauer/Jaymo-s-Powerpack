@@ -51,7 +51,7 @@ import net.minecraft.world.level.Level;
  */
 public final class NightbornBlood {
 	/** Old Blood: a Nightborn bitten at night turns this long after the bite (ticks); the last stretch of it they reel. */
-	static final int OLD_BLOOD_TICKS = 600, OLD_BLOOD_REEL_TICKS = 100;
+	static final int OLD_BLOOD_TICKS = 1800, OLD_BLOOD_REEL_TICKS = 100;
 	/** Old Blood: a vampire's bite never takes an unturned Nightborn below this much health. */
 	static final float OLD_BLOOD_FLOOR = 2.0F;
 	/** Long thirst: nights a Nightborn vampire goes unfed before starving (others: {@link VampirePlayers#STARVE_NIGHTS}). */
@@ -142,8 +142,8 @@ public final class NightbornBlood {
 		player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.6F,
 			0.8F + 0.4F * (1.0F - left / (float)OLD_BLOOD_TICKS));
 		if (left <= OLD_BLOOD_REEL_TICKS) {
+			// (no line on the screen: Andy's survival picks, 2026-12-21, take every hint of the turning away)
 			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, false, false, false));
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nightborn.fever").withStyle(ChatFormatting.DARK_RED));
 		}
 	}
 

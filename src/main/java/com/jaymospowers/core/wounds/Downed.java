@@ -190,6 +190,11 @@ public final class Downed {
 	 */
 	public static final int HIT_OUT_TICKS = 20 * 30;
 	/**
+	 * Andy's survival picks (2026-12-21, "A blow on the downed knocks you out for 15 seconds, not 30"): how long a blow, or
+	 * fire, on a downed player lays them out cold. Mobs keep {@link #HIT_OUT_TICKS}.
+	 */
+	public static final int PLAYER_HIT_OUT_TICKS = 20 * 15;
+	/**
 	 * Andy (2026-11-24): "falls and bleeding dont count, fire knocks unconcious instantly ... they die after burning for
 	 * 6s". Anyone downed who burns passes out at the first touch of fire and dies once they've burned this long (ticks);
 	 * put out for {@link #BURN_GAP} ticks and the count starts again.
@@ -920,10 +925,10 @@ public final class Downed {
 			|| source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(tag);
 	}
 
-	/** A blow on someone downed and still awake lays them out cold ({@link #HIT_OUT_TICKS}). */
+	/** A blow on someone downed and still awake lays them out cold ({@link #hitOutTicks}). */
 	private static void hitOut(ServerLevel level, LivingEntity entity) {
 		if (awake(entity)) {
-			knockOut(level, entity, HIT_OUT_TICKS, false, "message.jaymospowers.downed.hit_out");
+			knockOut(level, entity, hitOutTicks(entity), false, "message.jaymospowers.downed.hit_out");
 		}
 	}
 
@@ -950,9 +955,14 @@ public final class Downed {
 			return true;
 		}
 		if (awake(entity)) {
-			knockOut(level, entity, HIT_OUT_TICKS, false, "message.jaymospowers.downed.burn_out");
+			knockOut(level, entity, hitOutTicks(entity), false, "message.jaymospowers.downed.burn_out");
 		}
 		return false;
+	}
+
+	/** How long a blow or fire on {@code entity}, downed, lays it out cold: a player {@link #PLAYER_HIT_OUT_TICKS}, else {@link #HIT_OUT_TICKS}. */
+	private static int hitOutTicks(LivingEntity entity) {
+		return entity instanceof Player ? PLAYER_HIT_OUT_TICKS : HIT_OUT_TICKS;
 	}
 
 	/** A weaker blow landed on someone downed: counted toward {@link #lastBlow}. */

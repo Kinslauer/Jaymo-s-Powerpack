@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * (0.7.0) Stage 3 of the 0.10.0 drop: a player as a vampire. Bitten by one (and living through it), they turn at the
- * next nightfall (dying first cures it). Then:
+ * third nightfall after it ({@link #BITTEN_NIGHTS}; dying first cures it). Then:
  *
  * <ul>
  * <li>At night: strong (Strength), quick (Speed), seeing in the dark (Night Vision).</li>
@@ -192,9 +192,9 @@ public final class VampirePlayers {
 				player.removeAttached(OldBlood.WILLING);
 				willing = null;
 			}
-			// the Elder's blood waits for its new moon; any other bitten one turns at the next nightfall
+			// the Elder's blood waits for its new moon; any other bitten one turns at the third nightfall after the bite
 			boolean due = willing != null ? OldBlood.due(overworld, willing, nightNo)
-				: bitten != null && night && (nightIndex(bitten) < nightNo || NightbornBlood.oldBlood(player, bitten, clock));
+				: bitten != null && night && (nightNo - nightIndex(bitten) >= BITTEN_NIGHTS || NightbornBlood.oldBlood(player, bitten, clock));
 			if (!due) {
 				LAID.remove(player.getUUID());
 			}
@@ -307,6 +307,12 @@ public final class VampirePlayers {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.vampire.crypt").withStyle(ChatFormatting.DARK_RED));
 		}
 	}
+
+	/**
+	 * The nightfalls after the bite a bitten player turns at (Andy's survival picks, 2026-12-21: "it should take triple the
+	 * amount of time to turn"): the third, where it was the next. Bitten at night, that night counts as none.
+	 */
+	static final int BITTEN_NIGHTS = 3;
 
 	/** (0.7.654) How long the bitten lie out cold at nightfall before they wake turned (ticks), and who's out for it now. */
 	static final int TURN_OUT_TICKS = 20 * 14;

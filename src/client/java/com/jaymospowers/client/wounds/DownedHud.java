@@ -420,7 +420,7 @@ public final class DownedHud {
 		if (line != null && alpha > 8) {
 			net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
 			int width = Math.round(graphics.guiWidth() * LINE_WIDTH / LINE_SCALE);
-			java.util.List<net.minecraft.util.FormattedCharSequence> rows = font.split(net.minecraft.network.chat.Component.translatable(line), width);
+			java.util.List<net.minecraft.util.FormattedCharSequence> rows = font.split(com.jaymospowers.core.wounds.Mortality.wakeText(player, line), width);
 			graphics.pose().pushMatrix();
 			graphics.pose().translate(graphics.guiWidth() / 2.0F, graphics.guiHeight() / 2.0F - rows.size() * font.lineHeight * LINE_SCALE / 2.0F);
 			graphics.pose().scale(LINE_SCALE, LINE_SCALE);
