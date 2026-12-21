@@ -90,10 +90,14 @@ import org.jspecify.annotations.Nullable;
  * sees through it where it fell until they respawn: the view sits in the head and turns with it as it flies, rolls
  * and settles ({@link #headView}), so it can end up sideways or face down in the dirt.
  * <p>
- * Where a part was cut off (a stump or neck on the body, the severed end of a {@link SeveredPart}, the upper half of a
- * waist halving, and Jaymo's Kitchen's corpses), a cross-section is drawn across the cut at every blood setting except
+ * Where a limb or the head was torn or cut off (a stump or neck on the body, the severed part, Jaymo's Kitchen's corpses),
+ * a body built like a person is drawn with its torn end in its own skin: Jaymo's Kitchen's torn ends (ported from Limb by
+ * Limb, reached through {@link TornLink}), ragged where it tore and short and even where a blade took it
+ * ({@link Dismember#CLEAN_CUTS}), in the body's own material ({@link CutKind}), and in the skin's colours alone with blood
+ * Off. Anything else that was cut (the upper half of a waist halving, a split, a body whose model can't be torn), and
+ * every body when the Kitchen has no torn ends, gets a flat cross-section across the cut at every blood setting except
  * Off: meat and a ring of bone (with organs at the waist), or the body's own material for skeletons, golems, slimes,
- * magma creatures, Stoneborn and bloodless Hollows.
+ * magma creatures, Stoneborn and bloodless Hollows. A stump that has healed over keeps its cap.
  */
 public final class Dismembered {
 	/** On a living body's render state: the parts it's lost. */
@@ -129,6 +133,11 @@ public final class Dismembered {
 	/** Cut-face state on a living body or corpse, and on a severed part's stand-in state. */
 	static final RenderStateDataKey<CutState> CUTS = RenderStateDataKey.create(() -> "jaymospowers:cut_faces");
 	static final RenderStateDataKey<CutKind> SEVERED_CUT = RenderStateDataKey.create(() -> "jaymospowers:severed_cut_face");
+	/**
+	 * On a living body's render state: its open stumps that have healed over (crusted, seared or mended shut). They keep the
+	 * short stump with its cap ({@code WoundMarksLayer}): no torn end, no cross-section over it.
+	 */
+	static final RenderStateDataKey<Integer> SEALED = RenderStateDataKey.create(() -> "jaymospowers:sealed_stumps");
 
 	private static final List<ModelPart> STUBBED = new ArrayList<>();
 	private static final List<Float> STUBBED_SCALE = new ArrayList<>();
@@ -389,6 +398,8 @@ public final class Dismembered {
 		int openMissing = mask & ~fitted & ~bound;
 		state.setData(CUTS, showCuts && openMissing != 0 ? new CutState(resolveEntity(entity), openMissing, stubs & ~bound) : null);
 		state.setData(SEVERED_CUT, null);
+		// the torn stumps and collar Jaymo's Kitchen draws in the body's own skin
+		torn(entity, state, mask, stubs & ~bound, split);
 		// (0.14.2) Wounds' broken arms and legs (synced to everyone)
 		int broken = Wounds.brokenLimbs(entity);
 		state.setData(BROKEN, broken == 0 ? null : broken);
@@ -402,6 +413,35 @@ public final class Dismembered {
 		// a person vaporized: the parts singed down to the bone (Bones)
 		Integer singed = entity.getAttached(com.jaymospowers.core.Vaporize.SINGED);
 		state.setData(Bones.SINGED, singed == null || singed == 0 ? null : singed);
+	}
+
+	/**
+	 * What's torn on a living body ({@link TornLink}): its open stumps ({@code open}) while they're still raw, or every one on a
+	 * body that never bleeds (a stump that has crusted, been seared or mended shut keeps its cap: {@link #SEALED}), and its
+	 * neck if its head is gone (not with a shoulder-to-hip piece, whose slant covers it). Cut clean where a blade took them,
+	 * torn otherwise; in the skin's own colours with blood Off; never with streamer safe on.
+	 */
+	private static void torn(LivingEntity entity, EntityRenderState state, int mask, int open, int split) {
+		if (BloodSettings.streamerSafe() || (mask & (Dismember.HEAD | Dismember.RIGHT_ARM | Dismember.LEFT_ARM | LEGS)) == 0) {
+			TornLink.clear(state);
+			state.setData(SEALED, null);
+			return;
+		}
+		int raw = open;
+		if (open != 0 && BladeBlood.bleeds(entity)) {
+			int bleeding = Bleeding.bleeding(entity);
+			raw = 0;
+			for (int part : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.RIGHT_LEG, Dismember.LEFT_LEG}) {
+				BodyPart lost = (open & part) != 0 ? Breaks.part(part) : null;
+				if (lost != null && (bleeding & 1 << lost.ordinal()) != 0) {
+					raw |= part;
+				}
+			}
+		}
+		int sealed = open & ~raw;
+		state.setData(SEALED, sealed == 0 ? null : sealed);
+		boolean neck = (mask & Dismember.HEAD) != 0 && (split & Dismember.DIAGONALS) == 0;
+		TornLink.set(state, raw, neck, 0, Dismember.cleanCuts(entity), entity.getUUID().hashCode(), resolveEntity(entity).name(), !BloodSettings.off());
 	}
 
 	/** Which lost limbs in {@code stubs} have been bound in linen or a rag. */
@@ -504,11 +544,20 @@ public final class Dismembered {
 		if (gait != null && model instanceof HumanoidModel<?> && renderState instanceof LivingEntityRenderState living) {
 			walk(root, living, gait, broken == null ? 0 : broken);
 		}
+		// the lost limbs Jaymo's Kitchen draws as torn stumps (TornLink): their boxes draw the stump, so they stay shown, full length
+		int torn = com.jaymospowers.client.wounds.ProstheticLayer.owns(model) ? 0 : TornLink.begin(model, renderState);
 		// chunks taken out of the body: holes in its boxes for this draw (blood off and streamer safe leave none on the state)
 		if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
 			Gouges.punch(model, renderState);
 			// a person vaporized: the flesh singed off where it was hit (its bones are drawn by Bones)
 			singe(root, Bones.singed(renderState));
+			for (int part : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.RIGHT_LEG, Dismember.LEFT_LEG}) {
+				if ((torn & part) != 0) {
+					for (String name : names(part)) {
+						Gouges.spare(find(root, name));
+					}
+				}
+			}
 		}
 		Integer missing = renderState.getData(MISSING);
 		// streamer safe: living bodies are drawn whole
@@ -535,7 +584,7 @@ public final class Dismembered {
 			unfoldArms(root);
 		}
 		for (int part : Dismember.PARTS) {
-			if ((missing & part) != 0) {
+			if ((missing & part) != 0 && (torn & part) == 0) {
 				boolean stub = stubs != null && (stubs & part) != 0;
 				for (String name : names(part)) {
 					if (stub) {
@@ -634,6 +683,10 @@ public final class Dismembered {
 	/** Shows only the cross-section faces needed for {@code renderState} on our cut-face model. */
 	private static void prepareCutModel(Model<?> model, EntityRenderState renderState, boolean torsoPass) {
 		ModelPart root = model.root();
+		// what Jaymo's Kitchen draws torn on the model this copy was made from: no flat cross-section over those
+		Model<?> parent = model instanceof HumanoidCutModel humanoidCut ? humanoidCut.parent
+			: model instanceof GeneralCutModel generalCut ? generalCut.parent : null;
+		int torn = parent == null ? 0 : TornLink.planned(parent, renderState);
 		if (renderState.getData(Vaporized.PROGRESS) != null) {
 			// (a body crumbling to ash shows no cut faces)
 			hideAllCutFaces(root);
@@ -661,7 +714,7 @@ public final class Dismembered {
 			}
 			if (!torsoPass && !BloodSettings.off() && !BloodSettings.streamerSafe()) {
 				ModelPart target = limb(root, only);
-				if (target != null) {
+				if (target != null && (torn & only) == 0) {
 					target.xRot = 0.0F;
 					target.yRot = 0.0F;
 					target.zRot = 0.0F;
@@ -709,15 +762,20 @@ public final class Dismembered {
 		int open = cuts.openMissing();
 		int stubs = model instanceof HumanoidModel<?> ? cuts.openStubs() : 0;
 		// (cut from shoulder to hip, the head went with the piece: the slant's face covers the neck and that shoulder)
-		if ((open & Dismember.HEAD) != 0 && torso != null && diagonal == 0) {
+		if ((open & Dismember.HEAD) != 0 && torso != null && diagonal == 0 && (torn & TornLink.COLLAR) == 0) {
 			torso.visible = true;
 			showChild(torso, CUT_NECK);
 		}
+		Integer sealed = renderState.getData(SEALED);
 		for (int part : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.RIGHT_LEG, Dismember.LEFT_LEG}) {
 			if ((open & part) == 0) {
 				continue;
 			}
 			if ((part & LEGS) != 0 && cuts.waistHalved()) {
+				continue;
+			}
+			// (drawn torn in the body's skin; or healed over, its cap showing)
+			if ((torn & part) != 0 || sealed != null && (sealed & part) != 0) {
 				continue;
 			}
 			// (a split's arm and leg went with the half: the face down the middle covers them)
@@ -1182,6 +1240,14 @@ public final class Dismembered {
 		if (bodyState != null) {
 			bodyState.setData(CUTS, null);
 			bodyState.setData(SEVERED_CUT, BloodSettings.off() || BloodSettings.streamerSafe() ? null : kind);
+			bodyState.setData(SEALED, null);
+			// its end torn (or cut clean) as its stump is, in its skin (Jaymo's Kitchen; a half of a body keeps its flat face)
+			int which = part.part();
+			if (BloodSettings.streamerSafe() || Integer.bitCount(which) != 1 || (which & (Dismember.HEAD | Dismember.RIGHT_ARM | Dismember.LEFT_ARM | LEGS)) == 0) {
+				TornLink.clear(bodyState);
+			} else {
+				TornLink.set(bodyState, 0, false, which, part.clean() ? which : 0, part.tearSeed(), kind.name(), !BloodSettings.off());
+			}
 		}
 		return kind;
 	}
@@ -1189,6 +1255,8 @@ public final class Dismembered {
 	/** Submits the severed-end cross-section for a plain player {@link SeveredPart}. */
 	static void submitSeveredPlayer(CutKind kind, PlayerModel model, AvatarRenderState avatar, PoseStack poseStack,
 		SubmitNodeCollector collector, int light) {
+		// (the part's torn end: its skin drawn with it, its insides by Jaymo's Kitchen's second pass)
+		TornLink.submitGore(model, avatar, poseStack, collector, light, avatar.outlineColor);
 		if (BloodSettings.off() || BloodSettings.streamerSafe()) {
 			return;
 		}
@@ -1336,7 +1404,10 @@ public final class Dismembered {
 			state.setData(CUTS, null);
 			return;
 		}
-		state.setData(CUTS, new CutState(resolveCorpse(corpse), missing, 0));
+		CutKind kind = resolveCorpse(corpse);
+		state.setData(CUTS, new CutState(kind, missing, 0));
+		// its torn ends (the Kitchen set them) tear in what Powers reads it's made of (a Stoneborn's stone, a Hollow's bone)
+		TornLink.kind(state, kind.name());
 	}
 
 	private static int corpseMissingBits(Entity corpse, EntityRenderState state) {

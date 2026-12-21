@@ -33,6 +33,8 @@ public class Gib extends SpiderLeg {
 	public static final int BRAIN = 7, SKULL = 8;
 	/** A shard of ice off a frozen body ({@link CorpseEntity#shatter}), and a sweet from a piñata burst ({@link Gibs#pinata}); each carries its own colour in {@link #tint}. */
 	public static final int ICE = 9, CANDY = 10;
+	/** A severed head, arm or leg itself ({@link Gibs#severed}): the part of the body's own model, its end cut or torn ({@link #limb}). */
+	public static final int LIMB = 11;
 	/** How hard a bone, ice or sweet bounces off the ground and how far it slides; flesh and gut slap down and stay put. */
 	static final double HARD_BOUNCE = 0.55, HARD_KEEP = 0.8, SOFT_BOUNCE = 0.08, SOFT_KEEP = 0.4;
 	/** A landing this fast (blocks a tick) makes a sound; the louder it is the harder it came down. */
@@ -43,6 +45,9 @@ public class Gib extends SpiderLeg {
 	/** Squashed flat by something falling on the body ({@link Gibs#crushed}): drawn wide and thin. */
 	private static final EntityDataAccessor<Boolean> FLAT = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.STRING);
+	/** A {@link #LIMB}'s part (a part bit: head 1, right arm 2, left arm 4, right leg 8, left leg 16), and {@link #CLEAN_CUT} if a blade took it. */
+	private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.INT);
+	public static final int CLEAN_CUT = 256;
 	/** Spilled from a living body (Jaymo's Powers' gore 5): drawn only for players on the Brutal gore preset. */
 	private static final EntityDataAccessor<Boolean> BRUTAL = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 
@@ -125,7 +130,7 @@ public class Gib extends SpiderLeg {
 			} else if (!hard && !flat()) {
 				// a soft piece slaps down squashed; a chunk of the body's own model lands as it is (Andy, 2026-12-11: the
 				// squashing chunks were "cartoony")
-				if (piece() != CHUNK) {
+				if (piece() != CHUNK && piece() != LIMB) {
 					this.squash = Math.min(SQUASH_MAX, (float) speed * SQUASH_PER_SPEED);
 				}
 				this.spinSpeed *= 0.2F;
@@ -307,6 +312,16 @@ public class Gib extends SpiderLeg {
 		return this.entityData.get(PIECE);
 	}
 
+	/** A {@link #LIMB}'s part ({@code part}, a part bit) and whether a blade took it ({@code clean}). */
+	public void setLimb(int part, boolean clean) {
+		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0));
+	}
+
+	/** A {@link #LIMB}'s part bit and {@link #CLEAN_CUT}, or 0. */
+	public int limb() {
+		return this.entityData.get(PART);
+	}
+
 	/** Whether only players on the Brutal gore preset see it (guts spilled from a living body, {@link Gibs#livingGuts}). */
 	public boolean brutal() {
 		return this.entityData.get(BRUTAL);
@@ -329,6 +344,7 @@ public class Gib extends SpiderLeg {
 		builder.define(OWNER, "");
 		builder.define(FLAT, false);
 		builder.define(BRUTAL, false);
+		builder.define(PART, 0);
 	}
 
 	@Override
@@ -339,6 +355,7 @@ public class Gib extends SpiderLeg {
 		this.entityData.set(OWNER, input.getStringOr("Owner", ""));
 		this.entityData.set(FLAT, input.getBooleanOr("Flat", false));
 		this.entityData.set(BRUTAL, input.getBooleanOr("Brutal", false));
+		this.entityData.set(PART, input.getIntOr("Part", 0));
 	}
 
 	@Override
@@ -349,5 +366,6 @@ public class Gib extends SpiderLeg {
 		output.putString("Owner", this.entityData.get(OWNER));
 		output.putBoolean("Flat", this.entityData.get(FLAT));
 		output.putBoolean("Brutal", this.entityData.get(BRUTAL));
+		output.putInt("Part", this.entityData.get(PART));
 	}
 }

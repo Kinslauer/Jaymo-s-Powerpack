@@ -188,6 +188,14 @@ public final class Dismember {
 	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.05F, ZOMBIE_SPLIT_CHANCE = 0.125F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * Which of the parts in {@link #MISSING} a blade took off (Andy, 2026-12-21: "give clean cuts a clean look, and vary all
+	 * tears otherwise"): its stump, and the part itself, are drawn cut short and even; every other loss (a blast, a crush, a
+	 * beast's teeth, a knock, a limb rotted or torn away) is drawn torn. Kept with {@link #MISSING}, for everyone to see.
+	 * Jaymo's Kitchen's corpses read the same from {@link #cleanTag}.
+	 */
+	public static final AttachmentType<Integer> CLEAN_CUTS = AttachmentRegistry.create(JaymosPowers.id("clean_cuts"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** Who can lose parts: people and things built like them. */
 	public static final TagKey<EntityType<?>> DISMEMBERABLE = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("dismemberable"));
@@ -432,6 +440,32 @@ public final class Dismember {
 			}
 		}
 		return false;
+	}
+
+	/** The scoreboard tag beside {@link #tag} when a blade took the part ({@link #CLEAN_CUTS}), for Jaymo's Kitchen's corpses. */
+	public static String cleanTag(int part) {
+		return "jaymoskitchen.clean." + name(part);
+	}
+
+	/** The parts {@code entity} has lost that a blade took off ({@link #CLEAN_CUTS}). */
+	public static int cleanCuts(Entity entity) {
+		Integer mask = entity.getAttached(CLEAN_CUTS);
+		return mask == null ? 0 : mask;
+	}
+
+	/** Notes whether {@code part}, just lost, was a blade's clean cut or torn off. */
+	private static void cutClean(LivingEntity target, int part, boolean clean) {
+		int mask = clean ? cleanCuts(target) | part : cleanCuts(target) & ~part;
+		if (mask == 0) {
+			target.removeAttached(CLEAN_CUTS);
+		} else {
+			target.setAttached(CLEAN_CUTS, mask);
+		}
+		if (clean) {
+			target.addTag(cleanTag(part));
+		} else {
+			target.removeTag(cleanTag(part));
+		}
 	}
 
 	/** The scoreboard tag Jaymo's Kitchen reads off a dying body for each missing part. */
@@ -1643,6 +1677,11 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		// a blade's cut (a blade in the hand that struck, a power's own cut, a laser) is clean; a blast, a crush, a knock, a
+		// beast's teeth, a bone shattered or a limb that rotted or tore away is torn
+		boolean clean = blast == null && !shattered && (laserCut != 0 || cutting != null && cutting.target == target
+			|| by != null && by != target && blade(by.getMainHandItem()));
+		cutClean(target, part, clean);
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean frosted = blast == null && laserCut == LASER_FROST;
@@ -1658,6 +1697,7 @@ public final class Dismember {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
 			SeveredPart.searNext = seared;
 			SeveredPart.frostNext = frosted;
+			SeveredPart.cleanNext = clean;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds

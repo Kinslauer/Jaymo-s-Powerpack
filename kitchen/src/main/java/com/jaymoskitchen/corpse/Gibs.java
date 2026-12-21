@@ -320,28 +320,40 @@ public final class Gibs {
 	}
 
 	/**
-	 * Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment". A blade took a part off {@code body} (a living
-	 * mob: {@code pw.core.Severing}) at {@code at}: a lump of its skin and meat ({@link #fleshChunk}) and a shard of the
-	 * bone it was cut through fly off toward {@code away}, more of both for a head.
+	 * Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment". A blade took {@code part} off {@code body} (a
+	 * living mob: {@code pw.core.Severing}) at {@code at}: the part itself flies off toward {@code away}, in the body's own
+	 * skin, its end cut clean as its stump is (Andy, 2026-12-21: "their severed limbs become the real limb in its skin
+	 * instead of a lump"); it tumbles, bounces, drips and lies there a minute ({@link #LIMB_LIFE}), then sinks away.
 	 */
-	public static void severed(LivingEntity body, Vec3 at, Vec3 away, boolean head) {
+	public static void severed(LivingEntity body, Vec3 at, Vec3 away, int part) {
 		if (!(body.level() instanceof ServerLevel level)) {
+			return;
+		}
+		double width = body.getBbWidth();
+		if (width < GORE_MIN_WIDTH) {
 			return;
 		}
 		String look = Corpses.look(body);
 		Insides insides = Insides.of(body, CorpseKind.of(body), body.getType(), false, false, look, "");
-		double width = body.getBbWidth();
-		if (insides == Insides.NONE || width < GORE_MIN_WIDTH) {
-			return;
-		}
-		for (int i = head ? 2 : 1; i > 0; i--) {
-			fleshChunk(body, at, away);
-		}
-		if (insides.bones()) {
-			float size = goreSize(width);
-			throwPiece(level, at, away, width, head ? Gib.SKULL : Gib.BONE, insides, size, life(level.getRandom()), BITE_SPEED);
-		}
+		RandomSource random = level.getRandom();
+		Vec3 flat = away.multiply(1.0, 0.0, 1.0);
+		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+		Gib gib = new Gib(GIB, level);
+		gib.snapTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		double out = GIB_SPEED * LIMB_SPEED * (0.7 + random.nextDouble() * 0.3);
+		gib.setDeltaMovement((flat.x * 0.8 + Math.cos(angle) * 0.2) * out, GIB_HOP * LIMB_SPEED * (0.8 + random.nextDouble() * 0.4),
+			(flat.z * 0.8 + Math.sin(angle) * 0.2) * out);
+		gib.setUp(look, goreSize(width), LIMB_LIFE);
+		gib.setPiece(Gib.LIMB, insides.soft() ? insides.blood() : KitchenBlood.RED);
+		// (every part Severing takes is a blade's: cut clean)
+		gib.setLimb(part, true);
+		level.addFreshEntity(gib);
 	}
+
+	/** A severed part ({@link #severed}): how long it lies (ticks, a minute), and how hard it flies beside a chunk. */
+	static final int LIMB_LIFE = 1200;
+	static final double LIMB_SPEED = 0.55;
 
 	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
 	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;

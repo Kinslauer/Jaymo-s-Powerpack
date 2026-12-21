@@ -33,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #LIMB_CHANCE}), never the head. It fights on without it: what that hand held falls, and with both arms gone it
  * can only bite (a zombie) or kick; a leg gone slows it hard ({@link #LEG_SPEED}), both all but stop it.</li>
  * </ul>
- * Armour over the part ({@link Dismember#armourOn}) lowers the chance, as in Powers. The part flies off as a lump of the
- * body's own flesh with the bone it was cut through (a skull for a head: {@link Gibs#severed}). With Powers installed its
+ * Armour over the part ({@link Dismember#armourOn}) lowers the chance, as in Powers. The part itself flies off, in the
+ * body's own skin, its end cut clean ({@link Gibs#severed}). With Powers installed its
  * own severing runs instead (this one is started with the rest of Kitchen's combat, which stays off then).
  */
 public final class Severing {
@@ -109,6 +109,9 @@ public final class Severing {
 	public static void sever(ServerLevel level, LivingEntity body, int part, Vec3 away) {
 		body.setAttached(Dismember.MISSING, Dismember.missing(body) | part);
 		body.addTag(Corpses.MISSING_TAG + NAMES[Integer.numberOfTrailingZeros(part)]);
+		// a blade's cut (every part taken here is), so its stump and the part are drawn cut clean, not torn
+		body.setAttached(Dismember.CLEAN, Dismember.clean(body) | part);
+		body.addTag(Corpses.CLEAN_TAG + NAMES[Integer.numberOfTrailingZeros(part)]);
 		Vec3 at = where(body, part);
 		if ((part & Dismember.ARMS) != 0) {
 			drop(level, body, part, at);
@@ -116,7 +119,7 @@ public final class Severing {
 		if ((part & Dismember.LEGS) != 0) {
 			limp(body);
 		}
-		Gibs.severed(body, at, away, part == Dismember.HEAD);
+		Gibs.severed(body, at, away, part);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.9F, 0.7F);
 	}
