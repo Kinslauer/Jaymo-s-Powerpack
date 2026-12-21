@@ -944,6 +944,15 @@ public final class RagdollBody {
 				if (asleep) {
 					return;
 				}
+			} else if (grounded && !afloat && rigid != null && solid(gravity)) {
+				// Lying on the ground, it only looks whether the blocks round it changed (one broken under it, one placed
+				// into it) and isn't stepped. A step every look let it settle a hair more each time, often enough to wake
+				// it: a lone body crept along the ground for minutes after it landed (Andy, 2026-12-21: "corpses still
+				// drift after hitting the ground and fly off").
+				if (!rigid.worldChanged(world)) {
+					return;
+				}
+				wake();
 			}
 		}
 		// how far anything goes this tick, to size the sub-steps and the search for blocks
