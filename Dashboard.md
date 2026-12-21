@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 09:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3940 No blood from burning or uncut bodies, and burning flesh shows charred bone (Powers, Kitchen, 2026-12-21)
 - [ ] #3939 Bleeding and final deaths follow the survival difficulty (Powers, Kitchen, 2026-12-21)
 - [ ] #3938 Four hearts on an empty stomach; hunger and thirst wait while you're downed (Kitchen, 2026-12-21)
 - [ ] #3937 Hard-start warnings listed as hints (Powers, Kingdoms, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3881 Written starts and the small structures stand at last (their blocks were read as air) (Kingdoms, 2026-12-19)
 - [ ] #3880 Grab live fish with right-click or the interact key (Powers, 2026-12-19)
 - [ ] #3879 Punches show in first person (First-person Model body) (Powers, 2026-12-19)
-- [ ] #3878 lag picks from Andy's Dec 19 spark profile: shorter sound waits, no geysers, lighter Soft Imprints (Powers, Kingdoms, 2026-12-19)
-- …and 1631 older ones.
+- …and 1632 older ones.
 
 ## Health
 
