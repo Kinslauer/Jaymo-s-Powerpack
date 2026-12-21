@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Guard broken</b> ({@link #BROKEN}), reeling on a knee in front of you: the standing finishers
  * ({@link Finishers#standingPool}). Nothing picked: one at random, as before.</li>
  * <li><b>Downed</b> ({@link #DOWNED}), lying there: the weapon's own (with Kingdoms' Executioner), Stabbed Through for
- * a blade, Wild Slam for anything; bare hands' neck snap, stamp and head on the stone. Nothing picked: the usual
+ * a blade, Wild Slam for anything; bare hands' neck snap, stamp and head on the stone (and an orc's or a Brute's two tears,
+ * {@link Tears}). Nothing picked: the usual
  * ({@link Finishers#move}). A small body still takes a slice or a smash.</li>
  * <li><b>From behind</b> ({@link #BEHIND}), on their feet and unaware: the plain stealth kill and the weapon's own ones
  * (Tools of the Trade). Asleep, a pick with a kill over the bed plays that; the rest the usual over the bed.</li>
@@ -141,6 +142,11 @@ public final class ExecutionPicks {
 			for (Finishers.Kind kind : List.of(Finishers.Kind.FIST, Finishers.Kind.STOMP, Finishers.Kind.HEAD_SMASH)) {
 				out.add(new Option(kind, ""));
 			}
+			if (Tears.may(player)) {
+				// (one of orc blood, or a Brute: the head torn off, the body torn in two; a Brute's only in a rage, Tears)
+				out.add(new Option(Finishers.Kind.TEAR_HEAD, ""));
+				out.add(new Option(Finishers.Kind.TEAR_SPLIT, ""));
+			}
 			return;
 		}
 		Finishers.Kind own = Finishers.kind(stack);
@@ -203,6 +209,10 @@ public final class ExecutionPicks {
 		return switch (what) {
 			case DOWNED -> {
 				Finishers.Kind first = options.get(0).kind();
+				if (stack.isEmpty() && Tears.may(player)) {
+					// (an orc's or a raging Brute's bare hands: the neck snap, or now and then one of the tears, Tears#SHARE)
+					yield List.of(first, Finishers.Kind.TEAR_HEAD, Finishers.Kind.TEAR_SPLIT);
+				}
 				// (without Executioner, a weapon's own isn't open: everyone's basic move is)
 				Finishers.Kind own = options.get(0).open() || stack.isEmpty() ? first : Finishers.basic(first);
 				// (Andy, 2026-12-17: a sword stomps the head; anything else its own or the stomp, at random)

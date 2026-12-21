@@ -1558,6 +1558,30 @@ public final class Dismember {
 		}
 	}
 
+	/**
+	 * A raging Brute's or an orc's split by hand ({@code Finishers.Kind.TEAR_SPLIT}, after Limb by Limb's): {@code target} torn
+	 * down the middle from the crown to the groin by {@code by}, in the split's own look ({@link #cleaveSide}: one half comes
+	 * away as a part with its arm and leg and falls away from the other, the guts out), torn, never a clean cut. A gib, as
+	 * any split is: never Stoneborn, bosses only with {@code gore_bosses=true}, a player only once they're down. The
+	 * execution that calls it is the death and the credit. True if it came apart.
+	 */
+	public static boolean tearInTwo(LivingEntity target, LivingEntity by) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & SIDES) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		cleaveSide(level, target, by);
+		return true;
+	}
+
+	/**
+	 * On a body held up by a mob tearing its head off ({@code MobExecutions}' tear, a mutant zombie's): the game time the
+	 * lift began. Synced to everyone, who draw it struggling in the grip, the neck stretching; not saved.
+	 */
+	public static final AttachmentType<Long> HOISTED = AttachmentRegistry.create(JaymosPowers.id("hoisted_for_tear"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+
 	/** Whether {@code target}'s head can come off with a spine: a body of flesh or bare bone, not a machine's. */
 	private static boolean hasSpine(LivingEntity target) {
 		var type = target.getType().builtInRegistryHolder();
