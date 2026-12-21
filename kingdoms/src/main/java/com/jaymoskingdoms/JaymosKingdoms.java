@@ -1586,6 +1586,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith
 		TradeCities.register();
+		// herald patterns for the loom (court, field, town, pilgrim), sold by cartographers and market stewards, borne in realms' arms
+		HeraldPatterns.register();
 		// the Lost Ender Empire (ported from Celestial Ascent): the Ruined Capital's sentinels and pylons, the Throne Colossus, the Ender Dragon's hearts
 		com.jaymoskingdoms.empire.Empire.register();
 		// the great foes above and beyond (ported from Celestial Ascent): the Aether's sanctums and the Void Sovereign's island over the End

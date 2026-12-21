@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:cartographer/4/sell_court_banner_pattern",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:cartographer/4/sell_field_banner_pattern",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:cartographer/4/sell_town_banner_pattern",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:cartographer/4/sell_pilgrim_banner_pattern",
+      "required": false
+    }
+  ]
+}
