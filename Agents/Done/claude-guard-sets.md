@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: claude/guard-sets
 with: 
@@ -16,3 +16,6 @@ owns:
 
 ## Done
 Built and pushed as draft PR 3954. Not played: first-person guards, third-person long and low, and the Guards page need a look in game.
+
+## Notes
+- 2026-12-21 18:05 PR #3954 is merged into master; moved to Agents/Done.
