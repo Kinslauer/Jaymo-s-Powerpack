@@ -1365,3 +1365,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 cleave-port: Cleave's aerial motion handles our juggle blows with reduced gravity and eased knockback.
 - 2026-12-21 claude-guard-sets: Guards were built per weapon group for players to edit.
 - 2026-12-21 claude-guard-sets: First-person guards, third-person long and low poses, and the Guards page remain unplayed.
+- 2026-12-21 claude-guard-sets: PR #3954 was merged into the master branch.
+- 2026-12-21 claude-guard-sets: The task status shifted from in-review to done.
+- 2026-12-21 claude-guard-sets: The item was moved to the Agents/Done folder.
