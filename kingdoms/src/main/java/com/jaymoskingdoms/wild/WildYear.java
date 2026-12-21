@@ -47,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  * there till spring. A blow, or someone who isn't sneaking within {@link #DEN_WAKE}, wakes it angry; in spring it comes
  * out hungry.</li>
  * <li><b>Fewer birds in winter</b>: the summer birds and insects ({@code nature/summer_birds}) mostly aren't about in a
- * winter that has seasons ({@link #WINTER_GONE}), and in spring a flock comes in now and then.</li>
+ * winter that has seasons ({@link #WINTER_GONE}); in late autumn the birds among them leave where you see them, and
+ * in early spring the geese's Vs come back ({@code com.jaymoskingdoms.geese.Migration}).</li>
  * <li><b>Frogs</b>: on spring nights after rain frogs lay frogspawn in the shallows ({@link #SPAWN_MOST} round a pond);
  * they eat crickets too (the {@code minecraft:frog_food} tag).</li>
  * <li><b>Seeds carried</b>: an animal that's been at a berry bush leaves a new one where it wanders, now and then; and grass
@@ -65,9 +66,6 @@ final class WildYear {
 	static final double MOTHER_NEAR = 6.0;
 	static final double DEN_LOOK = 24.0, DEN_WAKE = 3.0;
 	static final float WINTER_GONE = 0.7F;
-	/** A spring flock comes in this far from a player (to this much further), out of everyone's view; tries at a hidden spot. */
-	static final double FLOCK_FAR = 40.0, FLOCK_SPREAD = 16.0;
-	static final int FLOCK_TRIES = 16;
 	static final int SPAWN_MOST = 3;
 	static final double SEED_FAR = 24.0;
 	static final long BERRY_KEPT = 20L * 60 * 5;
@@ -150,9 +148,7 @@ final class WildYear {
 					}
 					if ("spring".equals(season)) {
 						frogspawn(level, p);
-						if (level.getRandom().nextInt(4) == 0) {
-							flockIn(level, p);
-						}
+						// (the spring flock that comes in is the geese's V now, com.jaymoskingdoms.geese.Migration)
 					}
 				}
 			}
@@ -312,43 +308,6 @@ final class WildYear {
 	}
 
 	// ---- birds, frogs, seeds ----------------------------------------------------------------------------------------
-
-	/** Spring: a flock of the summer birds comes in near {@code p}. */
-	private static void flockIn(ServerLevel level, ServerPlayer p) {
-		List<Mob> about = Nature.of(Nature.SUMMER_BIRDS);
-		net.minecraft.world.entity.EntityType<?> kind = null;
-		for (var holder : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(Nature.SUMMER_BIRDS)) {
-			if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.value()).getPath().equals("duck")) {
-				kind = holder.value();
-			}
-		}
-		if (kind == null || about.size() > 12) {
-			return;
-		}
-		RandomSource random = level.getRandom();
-		// (out of everyone's view, on the ground or the water: a flock made 18 blocks up in plain view fluttered down
-		// slowly where everyone could see it appear)
-		Vec3 at = com.jaymoskingdoms.OutOfView.ground(level, p.position(), FLOCK_FAR, FLOCK_SPREAD, FLOCK_TRIES);
-		if (at == null) {
-			return;
-		}
-		int n = 3 + random.nextInt(4);
-		for (int i = 0; i < n; i++) {
-			int x = (int) Math.floor(at.x + random.nextGaussian() * 2.0), z = (int) Math.floor(at.z + random.nextGaussian() * 2.0);
-			if (!Loaded.made(level, x, z)) {
-				continue;
-			}
-			Vec3 spot = Vec3.atBottomCenterOf(Nature.top(level, x, z));
-			if (!com.jaymoskingdoms.OutOfView.unseen(level, spot)) {
-				continue;
-			}
-			Entity bird = kind.create(level, EntitySpawnReason.NATURAL);
-			if (bird != null) {
-				bird.snapTo(spot.x, spot.y, spot.z, random.nextFloat() * 360.0F, 0.0F);
-				level.addFreshEntity(bird);
-			}
-		}
-	}
 
 	/** Spring nights after rain: frogs near water lay spawn in the shallows. */
 	private static void frogspawn(ServerLevel level, ServerPlayer p) {

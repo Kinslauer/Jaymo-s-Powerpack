@@ -36,7 +36,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li><b>Where:</b> the lands that have seasons (Kitchen's temperate lands: plains, meadows, forests, swamps and their
  * rivers), from spring to autumn, in small groups on the ground ({@link #checkSpawn}).</li>
  * <li><b>Not in winter:</b> a wild goose loaded in a land with seasons in winter has gone south and is let go; so is one
- * that was flying off for good ({@link WildGoose#leaving}) when it was saved.</li>
+ * that was flying off for good ({@link WildGoose#leaving}) when it was saved, and one left in the hot lands after winter
+ * and early spring ({@link Migration#goneNorth}).</li>
+ * <li><b>The year:</b> gathering, leaving in Vs, wintering and coming back ({@link Migration}).</li>
  * </ul>
  */
 public final class Geese {
@@ -66,11 +68,12 @@ public final class Geese {
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof WildGoose goose && goose.isAlive() && !goose.isPersistenceRequired() && !goose.hasCustomName() && !goose.isLeashed()
-				&& (goose.leaving() || winterHere(level, goose.blockPosition()))) {
-				// (gone south)
+				&& (goose.leaving() || winterHere(level, goose.blockPosition()) || Migration.goneNorth(level, goose.blockPosition()))) {
+				// (gone south, or back north from the hot lands)
 				goose.discard();
 			}
 		});
+		Migration.register();
 	}
 
 	/** Winter in a land with seasons, where no wild goose stays. */
