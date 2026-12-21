@@ -31,7 +31,8 @@ abstract class SpearCouchFirstPersonMixin {
 	private void jaymospowers$couchSpear(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) ItemStack stack,
 		@Local(argsOnly = true) PoseStack pose, @Local(argsOnly = true, ordinal = 2) float attack) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !SpearCouch.spear(stack)) {
+		if (player == null || !SpearCouch.spear(stack) || com.jaymospowers.client.combat.GuardHold.holds(player, hand, stack)) {
+			// (in a guard, raised or a form held lowered: GuardHold lays it)
 			return;
 		}
 		float reach;

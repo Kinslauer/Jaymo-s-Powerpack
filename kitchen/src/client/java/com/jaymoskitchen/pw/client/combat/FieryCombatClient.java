@@ -246,10 +246,10 @@ public final class FieryCombatClient {
 	 */
 	static String line(LivingEntity entity, String stance) {
 		int form = com.jaymoskitchen.pw.combat.GuardStances.form(entity);
-		if (form == com.jaymoskitchen.pw.combat.GuardStances.LONG && LONG_CLIPS.contains(stance)) {
+		if (form == com.jaymoskitchen.pw.combat.GuardStances.LONG && FORM_CLIPS.contains(stance)) {
 			return "_long";
 		}
-		if (form == com.jaymoskitchen.pw.combat.GuardStances.HANGING && HANGING_CLIPS.contains(stance)) {
+		if (form == com.jaymoskitchen.pw.combat.GuardStances.HANGING && FORM_CLIPS.contains(stance)) {
 			return "_hanging";
 		}
 		return line(entity);
@@ -261,11 +261,11 @@ public final class FieryCombatClient {
 		return form.equals("_long") || form.equals("_hanging") ? "fiery_" + stance + "_base_guard" + form : null;
 	}
 
-	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS; no katanas here). */
-	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
-		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "dagger_shield", "sword_shield", "axe_shield",
-		"mace_shield", "pole_one_shield");
-	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "sword_shield");
+	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS). */
+	private static final java.util.Set<String> FORM_CLIPS = java.util.Set.of(
+		"sword", "rapier", "greatsword", "dagger", "claw", "gauntlet", "axe", "mace", "haft", "staff", "halberd",
+		"poleaxe", "spear", "pole_one", "dual", "dagger_shield", "sword_shield", "axe_shield", "mace_shield",
+		"pole_one_shield");
 
 	/**
 	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip

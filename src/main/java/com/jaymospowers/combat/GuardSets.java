@@ -74,11 +74,11 @@ public final class GuardSets {
 	/** The wheel's order, as {@link GuardStances}' WHEEL: the long guard below the low line, the hanging guard above the high. */
 	private static final int[] WHEEL = {GuardStances.LONG, GuardStances.LOW, GuardStances.MID, GuardStances.HIGH, GuardStances.HANGING};
 
-	/** Each player's own sets, by {@link Group#id}: a mask of the guards it holds ({@link #bit}). A group not in it holds its default. Saved, kept through death; the owner's client sees it. */
+	/** Each player's own sets, by {@link Group#id}: a mask of the guards it holds ({@link #bit}). A group not in it holds its default. Saved, kept through death; every client sees it, so others draw the guard its owner is in. */
 	public static final AttachmentType<Map<String, Integer>> MASKS = AttachmentRegistry.create(JaymosPowers.id("guard_sets"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath()
 			.syncWith(ByteBufCodecs.<ByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT),
-				AttachmentSyncPredicate.targetOnly()));
+				AttachmentSyncPredicate.all()));
 
 	/** Client to server: {@code group}'s set is {@code mask} now (a {@code mask} of 0 or the default puts it back to the default). */
 	public record Edit(String group, int mask) implements CustomPacketPayload {

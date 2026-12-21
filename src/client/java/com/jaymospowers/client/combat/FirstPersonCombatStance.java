@@ -186,6 +186,10 @@ public final class FirstPersonCombatStance {
 		if (stack.isEmpty() || !CombatStance.on(player) || player.isUsingItem() && player.getUsedItemHand() == hand) {
 			return;
 		}
+		if (GuardHold.holds(player, hand, stack)) {
+			// (a long or hanging guard held lowered is drawn as it's held)
+			return;
+		}
 		if (SpearCouch.spear(stack) || TaczFirstPerson.holdingGun(player)) {
 			return;
 		}
@@ -243,18 +247,19 @@ public final class FirstPersonCombatStance {
 				tPitch += 28.0F;
 				tRoll += 22.0F;
 			} else if (stance == GuardStances.LONG) {
-				// the long guard: the point out ahead
-				tz -= 0.08F;
-				tPitch -= 18.0F;
+				// the long guard: the blade levelling toward the foe, the point ahead
+				ty -= 0.02F;
+				tz -= 0.06F;
+				tPitch -= 34.0F;
 			} else if (stance == GuardStances.HIGH) {
 				ty += 0.07F;
 				tx -= 0.02F;
 				tPitch -= 12.0F;
 				tRoll += 14.0F;
 			} else if (stance == GuardStances.LOW) {
-				ty -= 0.07F;
-				tPitch += 16.0F;
-				tRoll -= 12.0F;
+				// the low guard: the hand low, the point going out and down (gedan)
+				ty -= 0.08F;
+				tPitch -= 46.0F;
 			}
 		}
 		if (hand == InteractionHand.MAIN_HAND) {

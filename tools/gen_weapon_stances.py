@@ -279,7 +279,7 @@ def pose(feet, **arms):
 
 
 def turned(feet, yaw=0.0, lean=0.0, step=0.0):
-    """{@code feet} with the hips turned (yaw: + to the right), the chest leant (+ back), the right foot stepped back."""
+    """{@code feet} with the hips turned (yaw: + to the right), the chest leant (+ forward), the right foot stepped back."""
     out = {k: (list(r), list(p)) for k, (r, p) in feet.items()}
     w_rot, w_pos = out["waist"]
     out["waist"] = ([w_rot[0] + lean, w_rot[1] + yaw, w_rot[2]], w_pos)
@@ -512,60 +512,82 @@ def shield_clips(name):
 # should all look different in high low and middle guard"). Fiery's own four sets get theirs here too.
 # stance -> (feet, high arms, low arms)
 LINE_HIGH = dict(lean=3.0)  # the chest up under a high guard
-LINE_LOW = dict(lean=-10.0)  # bent over a low one
+LINE_LOW = dict(lean=4.0)  # a little forward over gedan, the hands low in front
+LINE_LOW_BACK = dict(lean=-10.0)  # sat back behind a low guard with no point to hold out: the fists', a shield's
+# Low with any weapon is kendo's gedan (Andy, 2026-12-21): the hands low before the hips, the point forward and down at
+# the foe's knees.
+LOW_ARM, LOW_POINT = (-0.05, 0.76, -0.65), (0.1, 0.28, -0.96)
+LOW_TWO_ARM, LOW_TWO_POINT = (0.25, 0.76, -0.6), (0.06, 0.26, -0.96)  # both hands, before the middle of the hips
+
+
+def low_one(left=(0.3, 0.6, -0.7), **more):
+    """Gedan in one hand, the free hand along {@code left}."""
+    return dict(dict(right=LOW_ARM, item=LOW_POINT, left=left), **more)
+
+
+def low_two(along):
+    """Gedan in both hands, the left {@code along} pixels up the haft from the right."""
+    return dict(right=LOW_TWO_ARM, item=LOW_TWO_POINT, along=along)
+
+
+def low_pole(along):
+    """Gedan with a long haft: the back hand at the right hip, the head at the foe's knees (it reaches further, so it drops less)."""
+    return dict(right=(-0.2, 0.9, -0.35), item=(0.2, 0.24, -0.95), along=along)
+
+
 GUARD_LINES = {
-    # the sword's hanging guard over the head, blade flat; low, point down across the forward leg (Meyer's Wechsel)
+    # the sword's hanging guard over the head, blade flat; low, gedan
     "sword": (NARROW, dict(right=(-0.2, -0.95, -0.35), item=(1.0, -0.1, -0.25), left=(0.3, 0.35, -0.9)),
-              dict(right=(-0.3, 0.7, -0.65), item=(0.35, 0.75, -0.55), left=(0.3, 0.2, -1.0))),
-    # Capo Ferro's prima, hand high and point down at the face; low, the hand at the knee, point still on line
+              low_one()),
+    # Capo Ferro's prima, hand high and point down at the face; low, gedan
     "rapier": (NARROW, dict(right=(-0.1, -0.9, -0.45), item=(0.25, 0.45, -0.85), left=(0.35, -0.2, -0.9)),
-               dict(right=(-0.25, 0.55, -0.8), item=(0.15, 0.55, -0.8), left=(0.3, 0.0, -1.0))),
-    # the greatsword's hanging guard (Silver's), hilt high and blade across; low, Alber, point to the ground
+               low_one(left=(0.3, 0.1, -0.95))),
+    # the greatsword's hanging guard (Silver's), hilt high and blade across; low, gedan
     "greatsword": (WIDE, dict(right=(-0.2, -0.9, -0.4), item=(1.0, -0.2, -0.1), along=3),
-                   dict(right=(-0.25, 0.7, -0.65), item=(0.3, 0.8, -0.5), along=3)),
+                   low_two(3)),
     # fists: forearms up round the head; low, elbows in over the ribs and hips
     "gauntlet": (BOX, dict(right=(-0.15, -0.85, -0.5), left=(0.15, -0.85, -0.5)),
                  dict(right=(-0.25, 0.6, -0.75), left=(0.25, 0.6, -0.75))),
-    # Fiore: the dagger crossed high with the left arm under it; low, both down across the belly
+    # Fiore: the dagger crossed high with the left arm under it; low, gedan, the left hand out over it
     "dagger": (NARROW, dict(right=(-0.1, -0.8, -0.6), item=(0.95, 0.2, -0.25), left=(0.2, -0.55, -0.8)),
-               dict(right=(-0.2, 0.6, -0.75), item=(0.6, 0.6, -0.5), left=(0.25, 0.45, -0.85))),
+               low_one(left=(0.25, 0.45, -0.85))),
     "claw": (BOX, dict(right=(-0.2, -0.8, -0.55), item=(-0.1, -0.9, -0.3), left=(0.2, -0.8, -0.55)),
-             dict(right=(-0.3, 0.55, -0.8), item=(-0.1, -0.2, -1.0), left=(0.25, 0.55, -0.8))),
-    # the axe on end before the face, head up; low, the haft across the shins
+             dict(right=(-0.15, 0.7, -0.7), item=(0.05, 0.28, -0.96), left=(0.25, 0.7, -0.65))),
+    # the axe on end before the face, head up; low, gedan
     "axe": (NARROW, dict(right=(-0.25, -0.5, -0.85), item=(0.1, -1.0, -0.1), left=(0.3, -0.6, -0.75)),
-            dict(right=(-0.25, 0.85, -0.45), item=(1.0, 0.15, -0.2), left=(0.3, 0.5, -0.8))),
+            low_one()),
     "mace": (NARROW, dict(right=(-0.15, -0.95, -0.3), item=(1.0, -0.2, -0.1), left=(0.3, -0.2, -0.9)),
-             dict(right=(-0.3, 0.8, -0.5), item=(0.5, 0.7, -0.5), left=(0.3, 0.4, -0.85))),
-    # both hands on a haft: raised flat over the head (the demy hache high), or dropped flat across the shins
+             low_one()),
+    # both hands on a haft: raised flat over the head (the demy hache high), or gedan, the head at the knees
     "haft": (WIDE, dict(right=(-0.3, -0.85, -0.45), item=(1.0, -0.1, 0.0), along=10),
-             dict(right=(-0.35, 0.9, -0.25), item=(1.0, 0.2, -0.1), along=10)),
+             low_two(8)),
     "staff": (WIDE, dict(right=(-0.35, -0.8, -0.5), item=(1.0, -0.15, 0.0), along=12),
-              dict(right=(-0.35, 0.85, -0.4), item=(0.6, 0.55, -0.6), along=12)),
-    # Meyer's Oberhut, point up; low, the point to the foe's feet
+              low_pole(12)),
+    # Meyer's Oberhut, point up; low, gedan
     "halberd": (WIDE, dict(right=(-0.3, -0.4, -0.9), item=(0.2, -0.95, -0.3), along=12),
-                dict(right=(-0.25, 0.9, -0.35), item=(0.3, 0.6, -0.75), along=12)),
+                low_pole(12)),
     "poleaxe": (WIDE, dict(right=(-0.35, -0.8, -0.45), item=(1.0, -0.25, 0.05), along=10),
-                dict(right=(-0.3, 0.9, -0.3), item=(0.2, 0.55, -0.8), along=10)),
+                low_pole(10)),
     "spear": (NARROW, dict(right=(-0.35, -0.75, -0.55), item=(1.0, -0.1, -0.2), along=12),
-              dict(right=(-0.3, 0.95, -0.2), item=(0.25, 0.5, -0.85), along=12)),
+              low_pole(12)),
     "pole_one": (NARROW, dict(right=(-0.25, -0.9, -0.35), item=(0.1, 0.35, -0.95), left=(0.3, -0.3, -0.9)),
-                 dict(right=(-0.2, 0.9, -0.4), item=(0.15, 0.45, -0.9), left=(0.3, 0.3, -0.9))),
+                 low_one(left=(0.3, 0.3, -0.9))),
     # both blades crossed flat over the brow, the hands up before the face (the X a blow from above drops into); low,
-    # crossed before the thighs, the points down and forward. Both hands kept forward, so a first-person view sees the
-    # cross on every line (Andy, 2026-12-18)
+    # the hands low together and the points crossing on the way to the foe's knees (a pair's gedan). Both hands kept
+    # forward, so a first-person view sees the cross on every line (Andy, 2026-12-18)
     "dual": (NARROW, dict(right=(-0.1, -0.65, -0.75), item=(0.85, -0.25, -0.45), left=(0.1, -0.65, -0.75),
                           left_item=(-0.85, -0.25, -0.45)),
-             dict(right=(-0.12, 0.42, -0.9), item=(0.55, 0.5, -0.67), left=(0.12, 0.42, -0.9), left_item=(-0.55, 0.5, -0.67))),
+             dict(right=(-0.05, 0.7, -0.7), item=(0.25, 0.28, -0.93), left=(0.05, 0.7, -0.7), left_item=(-0.25, 0.28, -0.93))),
 }
 # the shield: high, tipped back over the brow (SHIELD_HIGH); low, dropped before the shins. The weapon stays as in the
 # middle guard.
 SHIELD_LOW_ARM = (0.0, 0.75, -0.65)
 
 
-def line_clips(feet, high, low):
+def line_clips(feet, high, low, low_hips=LINE_LOW):
     """{base,move}_guard_{high,low} for one stance."""
     out = {}
-    for line, arms_at, hips in (("high", high, LINE_HIGH), ("low", low, LINE_LOW)):
+    for line, arms_at, hips in (("high", high, LINE_HIGH), ("low", low, low_hips)):
         held = turned(feet, **hips)
         base, move = stance_clips(held, aim(held, **arms_at))
         out["base_guard_" + line], out["move_guard_" + line] = base, move
@@ -575,14 +597,14 @@ def line_clips(feet, high, low):
 def guard_line_jobs():
     out = []
     for name, (feet, high, low) in GUARD_LINES.items():
-        for clip, bones in line_clips(feet, high, low).items():
+        for clip, bones in line_clips(feet, high, low, LINE_LOW_BACK if name == "gauntlet" else LINE_LOW).items():
             out.append(("fiery_%s_%s" % (name, clip), clip, bones))
     for name in SHIELDS:
         raised = dict(SHIELDS[name][2])
         behind = turned(NARROW, **SHIELD_RAISED)
         high = dict(raised, **SHIELD_HIGH)
         low = dict(SHIELDS[name][0], left=SHIELD_LOW_ARM)
-        for clip, bones in line_clips(behind, high, low).items():
+        for clip, bones in line_clips(behind, high, low, LINE_LOW_BACK).items():
             out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
     for name, (feet, long, hanging) in GUARD_FORMS.items():
         for clip, bones in form_clips(feet, long, hanging).items():
@@ -592,8 +614,10 @@ def guard_line_jobs():
         raised = dict(SHIELDS[name][2], **SHIELD_GUARD)
         behind = turned(NARROW, **SHIELD_RAISED)
         _feet, long, hanging = GUARD_FORMS[name]
-        weapon = lambda arms: None if arms is None else dict(raised, right=arms["right"], item=arms["item"])
-        for clip, bones in form_clips(behind, weapon(long), weapon(hanging)).items():
+        # (the long guard's hand a little wider, so the blade comes out beside the shield, not through it)
+        wide = dict(raised, right=(-0.4, 0.8, -0.5), item=long["item"])
+        over = dict(raised, right=hanging["right"], item=hanging["item"])
+        for clip, bones in form_clips(behind, wide, over).items():
             out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
     return out
 
@@ -687,10 +711,10 @@ for _k in KAMAE:
                               ((12, -2, 0), dict(right=(-0.2, 0.45, -0.85), item=(-0.5, -0.5, -0.7), along=-3)))
 # the guard on its line: high over the head, low before the shins
 GUARD_LINES["iai"] = (IAI, dict(right=(0.15, -0.9, -0.4), item=(1.0, -0.1, -0.2), left=(-0.05, 0.95, -0.3)),
-                      dict(right=(0.35, 0.75, -0.55), item=(0.8, 0.5, -0.3), left=(-0.05, 0.95, -0.3)))
+                      low_one(left=(-0.05, 0.95, -0.3)))
 for _k in KAMAE:
     GUARD_LINES["kendo_" + _k] = (KENDO, dict(right=(-0.15, -0.9, -0.45), item=(1.0, -0.1, -0.2), along=-3),
-                                  dict(right=(-0.1, 0.85, -0.5), item=(0.6, 0.6, -0.5), along=-3))
+                                  low_two(-3))
 
 
 # The long guard and the hanging guard (GuardForms; the guard wheel's notch past the low line and past the high one), with
@@ -698,30 +722,50 @@ for _k in KAMAE:
 # extended toward the opponent"). Before these the stance clips had no form of their own and both stood in the middle
 # guard, the blade across or down. Directions are the player's (forward -z, up -y, the left +x), so the point is on the
 # foe whatever the stance's turn.
-# Long (Liechtenauer's Langort, Meyer's Langenort): the arms out straight before the face, the point at the foe's face.
+# Long (Andy, 2026-12-21: the point at the foe the way the spear is couched): the hilt before the hip, the blade level
+# along the line to the foe and rising, the point at their face.
 # Hanging (Meyer's Hengen, the Ochs; Capo Ferro's prima): the hand high by the right temple, the point hanging down and
 # forward at the foe's face.
-LINE_LONG = dict(lean=-4.0)  # the chest a little forward behind the point
+LINE_LONG = dict(lean=4.0)  # the chest a little forward behind the point
 LINE_HANGING = dict(lean=3.0)  # up under the raised hand
-LONG_ONE = dict(right=(-0.05, 0.05, -1.0), item=(0.03, 0.0, -1.0), left=(0.3, 0.8, 0.35))
+LONG_ARM, LONG_POINT = (-0.1, 0.72, -0.7), (0.15, -0.32, -1.0)
+LONG_ONE = dict(right=LONG_ARM, item=LONG_POINT, left=(0.3, 0.8, 0.35))
 HANGING_ONE = dict(right=(-0.3, -0.85, -0.45), item=(0.2, 0.4, -0.9), left=(0.3, 0.35, -0.9))
 IAI_LEFT = (-0.05, 0.95, -0.3)  # (Iai keeps the left hand on the scabbard's mouth)
-LONG_POLE = dict(right=(-0.3, 0.85, -0.45), item=(0.1, -0.2, -1.0), along=12)  # back hand at the hip, the point at the face
-# stance -> (feet, long arms, hanging arms or None: only swords hang)
+LONG_POLE = dict(right=(-0.3, 0.85, -0.45), item=(0.14, -0.3, -1.0), along=12)  # back hand at the hip, the point at the face
+HANGING_POLE = dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=9)
+
+
+def long_two(along):
+    """The long guard in both hands: the hilt before the middle of the hips, the left {@code along} pixels up it from the right."""
+    return dict(right=(0.25, 0.72, -0.65), item=(0.06, -0.34, -1.0), along=along)
+
+
+def hanging_two(along):
+    """The hanging guard in both hands."""
+    return dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=along)
+
+
+# stance -> (feet, long arms, hanging arms): every stance has both, as a player may add either to any weapon's guards
 GUARD_FORMS = {
     "sword": (NARROW, LONG_ONE, HANGING_ONE),
     "rapier": (NARROW, LONG_ONE, dict(right=(-0.2, -0.9, -0.4), item=(0.15, 0.4, -0.9), left=(0.35, -0.2, -0.9))),
-    "greatsword": (WIDE, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=3),
-                   dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=3)),
-    "dagger": (NARROW, LONG_ONE, None),
-    "axe": (NARROW, LONG_ONE, None),
-    "mace": (NARROW, LONG_ONE, None),
-    "haft": (WIDE, dict(right=(-0.1, 0.4, -1.0), item=(0.05, -0.1, -1.0), along=8), None),
-    "staff": (WIDE, LONG_POLE, None),
-    "halberd": (WIDE, LONG_POLE, None),
-    "poleaxe": (WIDE, dict(LONG_POLE, along=10), None),
-    "spear": (NARROW, LONG_POLE, None),
-    "pole_one": (NARROW, dict(right=(-0.2, 0.4, -1.0), item=(0.05, -0.05, -1.0), left=(0.3, 0.8, 0.35)), None),
+    "greatsword": (WIDE, long_two(3), hanging_two(3)),
+    "dagger": (NARROW, LONG_ONE, HANGING_ONE),
+    # hands with no hilt: the lead claws (or fist) out at the foe's face, the other hand back at the ribs; hanging, the
+    # weapon hand high by the temple, the claws turned down at the face, the other across under it
+    "claw": (BOX, dict(right=(0.0, 0.1, -1.0), item=(0.05, -0.05, -1.0), left=(0.3, 0.7, -0.4)),
+             dict(right=(-0.3, -0.8, -0.5), item=(0.15, 0.45, -0.88), left=(0.1, 0.3, -0.95))),
+    "gauntlet": (BOX, dict(right=(0.0, 0.0, -1.0), left=(0.25, 0.6, -0.6)),
+                 dict(right=(-0.2, -0.85, -0.5), left=(0.0, 0.3, -0.95))),
+    "axe": (NARROW, LONG_ONE, HANGING_ONE),
+    "mace": (NARROW, LONG_ONE, HANGING_ONE),
+    "haft": (WIDE, long_two(8), hanging_two(8)),
+    "staff": (WIDE, LONG_POLE, HANGING_POLE),
+    "halberd": (WIDE, LONG_POLE, HANGING_POLE),
+    "poleaxe": (WIDE, dict(LONG_POLE, along=10), HANGING_POLE),
+    "spear": (NARROW, LONG_POLE, HANGING_POLE),
+    "pole_one": (NARROW, LONG_ONE, HANGING_ONE),
     # a pair: the main point out at the face, the off blade upright by the chest to beat aside; hanging, the main hand
     # high and its point down, the off blade held across the chest under it
     "dual": (NARROW, dict(LONG_ONE, left=(0.25, 0.3, -0.92), left_item=(-0.25, -0.85, -0.45)),
@@ -729,8 +773,7 @@ GUARD_FORMS = {
     "iai": (IAI, dict(LONG_ONE, left=IAI_LEFT), dict(HANGING_ONE, left=IAI_LEFT)),
 }
 for _k in KAMAE:
-    GUARD_FORMS["kendo_" + _k] = (KENDO, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=-3),
-                                  dict(right=(-0.3, -0.8, -0.5), item=(0.2, 0.35, -0.9), along=-3))
+    GUARD_FORMS["kendo_" + _k] = (KENDO, long_two(-3), dict(right=(-0.3, -0.8, -0.5), item=(0.2, 0.35, -0.9), along=-3))
 
 # Iai with the blade out (Andy, 2026-12-17: "the katana stays drawn", until the grip switch sends it home): held low in
 # the right hand, the point forward and down at the foe's knee, the left hand still on the scabbard's mouth; on guard
@@ -747,11 +790,9 @@ GUARD_FORMS["iai_drawn"] = GUARD_FORMS["iai"]
 
 
 def form_clips(feet, long, hanging):
-    """{base,move}_guard_long, and {base,move}_guard_hanging where the stance hangs, for one stance."""
+    """{base,move}_guard_{long,hanging} for one stance."""
     out = {}
     for form, arms_at, hips in (("long", long, LINE_LONG), ("hanging", hanging, LINE_HANGING)):
-        if arms_at is None:
-            continue
         held = turned(feet, **hips)
         base, move = stance_clips(held, aim(held, **arms_at))
         out["base_guard_" + form], out["move_guard_" + form] = base, move
@@ -763,7 +804,7 @@ def form_clips(feet, long, hanging):
 # used): the longsword gets its own stance and swings, both hands by default and its own one-handed set on the Grip
 # switch; every moment animated (the draw on taking it in hand, the idle, every blow, the guards, parries and an
 # inspect); swings bigger and clearer but at today's pace. The guards are Liechtenauer's and Meyer's: Pflug (the plough,
-# hilt at the hip, point at the face) to guard, Alber (the fool, point to the ground) at rest; vom Tag high, Alber low,
+# hilt at the hip, point at the face) to guard, Alber (the fool, point to the ground) at rest; vom Tag high, gedan low,
 # Langort long and Ochs hanging on the guard wheel. Both hands: the left on the grip below the right (along -3.5).
 LONG_GRIP = -3.5
 LONGSWORD_REST = dict(right=(-0.1, 0.85, -0.5), item=(0.55, 0.45, -0.7), along=LONG_GRIP)
@@ -786,14 +827,13 @@ PARRIES["longsword"] = (((-12, 3, 0), dict(right=(-0.2, -0.6, -0.8), item=(0.9, 
                         ((12, -2, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.5, 0.6, -0.65), along=LONG_GRIP)))
 PARRIES["longsword_one"] = (((-12, 3, 0), dict(right=(-0.2, -0.65, -0.75), item=(0.9, -0.4, -0.2), left=(0.35, 0.2, -0.9))),
                             ((12, -2, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.5, 0.6, -0.65), left=(0.35, 0.4, -0.85))))
-# the lines: vom Tag high (the hilt over the right shoulder, the blade up); Alber low (the point to the ground before the feet)
+# the lines: vom Tag high (the hilt over the right shoulder, the blade up); gedan low (the point at the foe's knees)
 GUARD_LINES["longsword"] = (WIDE, dict(right=(-0.3, -0.85, -0.4), item=(0.1, -0.95, 0.3), along=LONG_GRIP),
-                            dict(right=(-0.15, 0.85, -0.5), item=(0.1, 0.75, -0.65), along=LONG_GRIP))
+                            low_two(LONG_GRIP))
 GUARD_LINES["longsword_one"] = (NARROW, dict(right=(-0.3, -0.9, -0.3), item=(0.1, -0.95, 0.3), left=(0.3, 0.3, -0.9)),
-                                dict(right=(-0.2, 0.85, -0.5), item=(0.1, 0.75, -0.65), left=(0.3, 0.3, -0.9)))
-# Langort (the arms out, the point at the face) and Ochs (the hilt by the right temple, the point down at the face)
-GUARD_FORMS["longsword"] = (WIDE, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=LONG_GRIP),
-                            dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=LONG_GRIP))
+                                low_one())
+# the long guard (the hilt before the hips, the point at the face) and Ochs (the hilt by the right temple, the point down at the face)
+GUARD_FORMS["longsword"] = (WIDE, long_two(LONG_GRIP), hanging_two(LONG_GRIP))
 GUARD_FORMS["longsword_one"] = (NARROW, LONG_ONE, HANGING_ONE)
 
 
@@ -1049,9 +1089,8 @@ TRANSITIONS["greatblade"] = ((30, 6, 0), dict(right=(-0.55, -0.75, 0.3), item=(-
 PARRIES["greatblade"] = (((-12, 3, 0), dict(right=(-0.25, -0.65, -0.7), item=(0.95, -0.3, -0.1), along=GREAT_GRIP)),
                          ((12, -2, 0), dict(right=(-0.25, 0.4, -0.85), item=(-0.35, -0.85, -0.4), along=GREAT_GRIP)))
 GUARD_LINES["greatblade"] = (WIDE, dict(right=(-0.25, -0.85, -0.45), item=(1.0, -0.2, -0.1), along=GREAT_GRIP),
-                             dict(right=(-0.1, 0.9, -0.4), item=(0.25, 0.8, -0.55), along=GREAT_GRIP))
-GUARD_FORMS["greatblade"] = (WIDE, dict(right=(-0.02, 0.35, -1.0), item=(0.0, 0.08, -1.0), along=GREAT_GRIP),
-                             dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=GREAT_GRIP))
+                             low_two(GREAT_GRIP))
+GUARD_FORMS["greatblade"] = (WIDE, long_two(GREAT_GRIP), hanging_two(GREAT_GRIP))
 GREAT_GUARD_ARMS = dict(right=GREAT_GUARD["right"], item=GREAT_GUARD["item"])
 SWINGS_GREAT = {
     # a great sweep from the right: the blade dragged back past the right hip, round through the foe and on past the left

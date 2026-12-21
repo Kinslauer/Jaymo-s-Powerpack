@@ -257,10 +257,10 @@ public final class FieryCombatClient {
 	 */
 	static String line(LivingEntity entity, String stance) {
 		int form = com.jaymospowers.combat.GuardStances.form(entity);
-		if (form == com.jaymospowers.combat.GuardStances.LONG && LONG_CLIPS.contains(stance)) {
+		if (form == com.jaymospowers.combat.GuardStances.LONG && FORM_CLIPS.contains(stance)) {
 			return "_long";
 		}
-		if (form == com.jaymospowers.combat.GuardStances.HANGING && HANGING_CLIPS.contains(stance)) {
+		if (form == com.jaymospowers.combat.GuardStances.HANGING && FORM_CLIPS.contains(stance)) {
 			return "_hanging";
 		}
 		return line(entity);
@@ -273,12 +273,11 @@ public final class FieryCombatClient {
 	}
 
 	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS). */
-	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
-		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "iai", "iai_drawn", "kendo_chudan", "kendo_jodan",
-		"kendo_gedan", "kendo_hasso", "kendo_waki", "dagger_shield", "sword_shield", "axe_shield", "mace_shield",
-		"pole_one_shield", "longsword", "longsword_one", "greatblade");
-	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "iai", "iai_drawn",
-		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield", "longsword", "longsword_one", "greatblade");
+	private static final java.util.Set<String> FORM_CLIPS = java.util.Set.of(
+		"sword", "rapier", "greatsword", "dagger", "claw", "gauntlet", "axe", "mace", "haft", "staff", "halberd",
+		"poleaxe", "spear", "pole_one", "dual", "iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan",
+		"kendo_hasso", "kendo_waki", "longsword", "longsword_one", "greatblade", "dagger_shield", "sword_shield",
+		"axe_shield", "mace_shield", "pole_one_shield");
 
 	/**
 	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip
