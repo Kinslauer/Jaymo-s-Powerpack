@@ -63,6 +63,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.corpse.HeaveHoldClient.register();
 		com.jaymoskitchen.client.hands.HandsClient.register();
 		com.jaymoskitchen.client.splat.SplatClient.register();
+		// Limb by Limb's tear: the jolt, cry and crack, bits of flesh, the heartbeat's spurts and drips, the run down the side
+		com.jaymoskitchen.client.gore.blood.TearClient.register();
 		com.jaymoskitchen.client.stomach.StomachHud.register();
 		com.jaymoskitchen.client.stomach.BitesHud.register();
 		// (0.5.25) thirst row, thermometer, heat edges, sips

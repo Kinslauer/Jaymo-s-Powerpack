@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A creature hit in the legs is drawn crawling (see CrawlPose); a corpse with its eyes shut (see ClosedEyes), skinned or gutted (see Dressed); a mob without the parts a blade took (see Severed). */
+/** A creature hit in the legs is drawn crawling (see CrawlPose); a corpse with its eyes shut (see ClosedEyes), skinned or gutted (see Dressed); a mob without the parts a blade took (see Severed); a body jolting as a part comes off (see Jolt). */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
@@ -44,6 +44,13 @@ abstract class LivingEntityRendererMixin {
 			state.setData(com.jaymoskitchen.client.corpse.Severed.KEY,
 				com.jaymoskitchen.client.corpse.Severed.of(com.jaymoskitchen.pw.core.Dismember.missing(entity), 0));
 		}
+		// a part just torn off: the body jolts away from the wound (Limb by Limb's, client.gore.blood)
+		com.jaymoskitchen.client.gore.blood.Jolt.extract(entity, state, partialTicks);
+		if (com.jaymoskitchen.blood.Splatter.ON) {
+			// blood runs down the side under a torn arm while it bleeds (with Powers, Powers says which: TearBridge#run)
+			com.jaymoskitchen.client.gore.blood.BloodRun.extract(entity, state,
+				com.jaymoskitchen.client.gore.blood.Heartbeat.bleedingArms(entity));
+		}
 	}
 
 	@Inject(method = "setupRotations", at = @At("TAIL"))
@@ -52,6 +59,7 @@ abstract class LivingEntityRendererMixin {
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
 		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
+		com.jaymoskitchen.client.gore.blood.Jolt.rotate(state, poseStack);
 	}
 
 	/**

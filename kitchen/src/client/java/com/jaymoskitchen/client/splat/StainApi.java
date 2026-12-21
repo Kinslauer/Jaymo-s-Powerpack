@@ -131,4 +131,50 @@ public final class StainApi {
 			Drops.streak(x, y, z, vx, vy, vz, color & 0xFFFFFF, size);
 		}
 	}
+
+	/**
+	 * A drop of {@code color} blood {@code size} big (1 a spray's; Kitchen's drops run 0.5 to 1.3) flying from {@code x, y, z}
+	 * at {@code vx, vy, vz} (blocks a tick), landing and staining as Kitchen's own drops do. Nothing while blood is off, or
+	 * where no stains run (neither Kitchen's own blood nor Powers' painted in).
+	 */
+	public static void drop(double x, double y, double z, double vx, double vy, double vz, int color, float size) {
+		if (on() && SplatClient.engine()) {
+			Drops.add(x, y, z, vx, vy, vz, color & 0xFFFFFF, size);
+		}
+	}
+
+	/** Whether stains run here now: blood on, and Kitchen's own blood or Powers' painted in. */
+	public static boolean painting() {
+		return on() && SplatClient.engine();
+	}
+
+	/** How much blood this player sees, as a share (0 to 2). */
+	public static float amount() {
+		return BloodSettings.amount();
+	}
+
+	/** Whether this player sees the lighter version of the blood (picked, a shader pack, or Fast graphics). */
+	public static boolean reduced() {
+		return BloodSettings.reduced();
+	}
+
+	/** How opaque stains are drawn, as a share (0.3 to 1). */
+	public static float opacity() {
+		return BloodSettings.opacity();
+	}
+
+	/** The stains' first sheet, ready to draw with: its slot 1 is solid white, to be tinted ({@link #solidU}, {@link #solidV}). */
+	public static net.minecraft.resources.Identifier sheet() {
+		return StainSheet.ready();
+	}
+
+	/** Across the solid slot of {@link #sheet}: {@code a} from 0 to 1. */
+	public static float solidU(float a) {
+		return StainSheet.u(1, a);
+	}
+
+	/** Down the solid slot of {@link #sheet}: {@code b} from 0 to 1. */
+	public static float solidV(float b) {
+		return StainSheet.v(1, b);
+	}
 }

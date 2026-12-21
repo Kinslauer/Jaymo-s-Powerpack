@@ -64,6 +64,20 @@ final class StainSheet {
 		return TEXTURES[page];
 	}
 
+	/**
+	 * The first sheet, made and sent to the graphics card if it isn't yet, for drawing with its solid slot (1) from outside
+	 * the stains' own pass (the bits of flesh and the runs of {@code client.gore.blood}).
+	 */
+	static Identifier ready() {
+		DynamicTexture texture = texture(0);
+		if (DIRTY[0]) {
+			texture.upload();
+			DIRTY[0] = false;
+			uploads++;
+		}
+		return id(0);
+	}
+
 	/** Slot 0: a soft round drop. */
 	private static void drawDrop(DynamicTexture texture) {
 		for (int y = 0; y < TILE; y++) {

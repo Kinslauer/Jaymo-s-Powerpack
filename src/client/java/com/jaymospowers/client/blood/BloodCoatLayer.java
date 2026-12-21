@@ -153,6 +153,8 @@ public final class BloodCoatLayer {
 		state.setData(CORPSE, null);
 		state.setData(GRIME, ArmourGrime.body(entity));
 		state.setData(WOUNDS, WoundBlood.of(WoundMarks.marks(entity)));
+		// blood running down the side under a torn arm while its stump bleeds (Kitchen draws it, Limb by Limb's)
+		KitchenTear.extract(entity, state);
 	}
 
 	static final class Layer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
