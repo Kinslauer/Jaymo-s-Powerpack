@@ -59,8 +59,8 @@ import org.jspecify.annotations.Nullable;
  * the nourishment, so you wont heal back to the same amount".
  */
 public final class Stomach {
-	/** Health (half-hearts) with an empty stomach. */
-	public static final float STARTING_HEALTH = 6.0F;
+	/** Health (half-hearts) with an empty stomach: four hearts (Andy's survival picks, 2026-12-21; it was three). */
+	public static final float STARTING_HEALTH = 8.0F;
 	/** Food slots everyone has (the drink slot is extra). */
 	public static final int BASE_SLOTS = 3;
 	/** Seconds a meal lasts per point of nutrition (a steak: 8 points, 24 minutes). */

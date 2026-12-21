@@ -219,6 +219,11 @@ public final class Thirst {
 		if (before != null && jumps > before) {
 			exerted += (jumps - before) * JUMP;
 		}
+		if (player.entityTags().contains(BodyHeat.DOWNED_TAG)) {
+			// (Andy's survival picks, 2026-12-21: "Hunger and thirst wait while you're downed or out cold") lying there, Jaymo's
+			// Powers' downed (out cold too), the water bar waits till they're up
+			return;
+		}
 		if (player.isSprinting()) {
 			exerted += SPRINT;
 		}
