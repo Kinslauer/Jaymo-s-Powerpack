@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 23:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3918 Hails reach the tournament, the Other World and the demon realm again (Powers, 2026-12-21)
 - [ ] #3917 A written start no longer waits for ever for its land (Kingdoms, 2026-12-21)
 - [ ] #3916 Horse gaits change the speed again (Kingdoms, 2026-12-21)
 - [ ] #3915 Log what the life story's figure draws, to find its missing heritage looks (Kingdoms, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3857 The Strand: a ruined seaside district past Los Perrito (Powers, 2026-12-19)
 - [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
 - [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
-- [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
-- …and 1663 older ones.
+- …and 1664 older ones.
 
 ## Health
 
