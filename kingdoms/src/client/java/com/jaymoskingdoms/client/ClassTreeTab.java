@@ -34,12 +34,6 @@ final class ClassTreeTab {
 	static int which;
 	private static @Nullable String selected;
 	private static int scroll;
-	private static final java.util.Map<PlayerClass, SkillRoutes> ROUTES = new java.util.EnumMap<>(PlayerClass.class);
-
-	private static SkillRoutes.Point point(ClassTrees.Node n) {
-		return new SkillRoutes.Point(n.col() * SkillRoutes.STEP, n.row() * SkillRoutes.STEP);
-	}
-
 	private ClassTreeTab() {
 	}
 
@@ -121,14 +115,6 @@ final class ClassTreeTab {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.empty"), areaL + 12, top + 12, areaW - 24, 4, 10, Ui.DIM, false);
 		}
 		g.enableScissor(areaL, top, right, bottom);
-		SkillRoutes routes = ROUTES.computeIfAbsent(cls, key -> {
-			SkillRoutes grid = new SkillRoutes(3);
-			for (ClassTrees.Node n : tree) {
-				grid.block(point(n));
-			}
-			return grid;
-		});
-		int pitch = step(areaW, wide);
 		// the ties: up to what each needs, and the crossroads, dashed across
 		for (ClassTrees.Node n : tree) {
 			int x = tileX(n, areaL, areaW, wide) + TILE / 2, y = tileY(n, top) + TILE / 2;
@@ -137,13 +123,13 @@ final class ClassTreeTab {
 				// a tie further than a few rows (a spell upgrade below, back up to its spell) would cut across the tree: the
 				// panel names what it needs instead
 				if (m != null && m.of(cls) && Math.abs(m.row() - n.row()) <= FAR_TIE) {
-					tie(g, routes.between(point(n), point(m)), x, y, pitch, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
+					tie(g, x, y, tileX(m, areaL, areaW, wide) + TILE / 2, tileY(m, top) + TILE / 2, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
 				}
 			}
 			for (String f : n.forks()) {
 				ClassTrees.Node m = ClassTrees.node(f);
 				if (m != null && m.of(cls) && f.compareTo(n.key()) > 0) {
-					tie(g, routes.between(point(n), point(m)), x, y, pitch, 0xFFB0A070, true);
+					tie(g, x, y, tileX(m, areaL, areaW, wide) + TILE / 2, tileY(m, top) + TILE / 2, 0xFFB0A070, true);
 				}
 			}
 		}
@@ -335,23 +321,22 @@ final class ClassTreeTab {
 		return 0xFF000000 | r << 16 | gr << 8 | b;
 	}
 
-	/** A tie between two tiles' middles: straight down then across, as in an outline; dashed for a crossroads. */
-	private static void tie(GuiGraphicsExtractor g, List<SkillRoutes.Point> path, int x, int y, int pitch, int colour, boolean dashed) {
-		SkillRoutes.Point start = path.getFirst();
-		int px = x, py = y;
-		for (int i = 1; i < path.size(); i++) {
-			SkillRoutes.Point p = path.get(i);
-			int nx = x + (p.x() - start.x()) * pitch / SkillRoutes.STEP;
-			int ny = y + (p.y() - start.y()) * (TILE + GAP_Y) / SkillRoutes.STEP;
-			int length = Math.abs(nx - px) + Math.abs(ny - py);
-			int dx = Integer.signum(nx - px), dy = Integer.signum(ny - py);
-			for (int j = 0; j < length; j += dashed ? 6 : length) {
-				int end = dashed ? Math.min(length, j + 2) : length;
-				g.fill(px + Math.min(dx * j, dx * end), py + Math.min(dy * j, dy * end),
-					px + Math.max(dx * j, dx * end) + 1, py + Math.max(dy * j, dy * end) + 1, colour);
-			}
-			px = nx;
-			py = ny;
+	/**
+	 * A tie between two tiles' middles: one straight line, as on the skill web (Andy's skill tree hub picks: the class tab
+	 * takes the same straight lines); dashed for a crossroads.
+	 */
+	private static void tie(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int colour, boolean dashed) {
+		double dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy);
+		if (len < 1.0) {
+			return;
 		}
+		g.pose().pushMatrix();
+		g.pose().translate((float)x0, (float)y0);
+		g.pose().rotate((float)Math.atan2(dy, dx));
+		int length = (int)Math.round(len);
+		for (int j = 0; j < length; j += dashed ? 6 : length) {
+			g.fill(j, 0, dashed ? Math.min(length, j + 3) : length, 1, colour);
+		}
+		g.pose().popMatrix();
 	}
 }
