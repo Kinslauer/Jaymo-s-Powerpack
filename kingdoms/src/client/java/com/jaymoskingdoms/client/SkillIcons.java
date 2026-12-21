@@ -33,6 +33,29 @@ final class SkillIcons {
 		});
 	}
 
+	/** A page's picture, on its hub. */
+	static ItemStack of(SkillWeb.Branch branch) {
+		return new ItemStack(switch (branch) {
+			case WILL -> Items.GOAT_HORN;
+			case COMBAT_ARTS -> Items.IRON_SWORD;
+			case WARFARE -> Items.WHITE_BANNER;
+			case WEAPON_FORMS -> Items.DIAMOND_SWORD;
+			case MIGHT -> Items.IRON_AXE;
+			case FORAGING -> Items.SWEET_BERRIES;
+			case TRADES -> Items.ANVIL;
+			case ARCHERY -> Items.BOW;
+			case SPELLCRAFT -> Items.ENCHANTED_BOOK;
+			case HERITAGE -> Items.HEART_OF_THE_SEA;
+			case MEDICINE -> Items.GOLDEN_APPLE;
+			case FREERUNNING -> Items.FEATHER;
+			case ROGUES_ARTS -> Items.STONE_SWORD;
+			case KNIFE_ARTS -> Items.SHEARS;
+			case NIGHT -> Items.PHANTOM_MEMBRANE;
+			case THIEVERY -> Items.EMERALD;
+			case SHADOWS -> Items.BLACK_DYE;
+		});
+	}
+
 	static {
 		put(Skills.Perk.LIGHT_FINGERS, Items.EMERALD);
 		put(Skills.Perk.DEEP_POCKETS, Items.BUNDLE);
