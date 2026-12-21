@@ -250,6 +250,11 @@ final class SkillIcons {
 		put(Skills.Perk.LIFT_WEAPON, Items.WOODEN_SWORD);
 		put(Skills.Perk.DRY_REMARK, Items.WRITABLE_BOOK);
 		put(Skills.Perk.DISARM_RUSH, Items.CHAINMAIL_CHESTPLATE);
+		put(Skills.Perk.STANCE_SIDE_SLIP, Items.LEATHER_BOOTS);
+		put(Skills.Perk.STANCE_TAKE_IT, Items.IRON_CHESTPLATE);
+		put(Skills.Perk.STANCE_TURN_ASIDE, Items.SHIELD);
+		put(Skills.Perk.STANCE_SHOULDER_THROUGH, Items.IRON_HORSE_ARMOR);
+		put(Skills.Perk.STANCE_WAIT_AND_ANSWER, Items.CLOCK);
 		// the weapon skills' upgrades: their pictures are named with them
 		for (com.jaymoskingdoms.WeaponUpgradePerks.Row row : com.jaymoskingdoms.WeaponUpgradePerks.ROWS) {
 			net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(row.icon()))

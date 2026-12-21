@@ -704,8 +704,11 @@ public final class WithinFoes {
 				}
 			}
 		} else {
-			// the stance ability its caller fights with
-			StanceAbility.Ability ability = caller == null ? StanceAbility.DEFAULT : StanceAbility.of(caller);
+			// the stance ability its caller fights with (Seize meets no blow: it turns the blow aside instead)
+			StanceAbility.Ability ability = caller == null ? StanceAbility.Ability.TURN_ASIDE : StanceAbility.of(caller);
+			if (!ability.defensive()) {
+				ability = StanceAbility.Ability.TURN_ASIDE;
+			}
 			switch (ability) {
 				case SIDE_SLIP -> WithinDummies.aside(mob, from);
 				case TAKE_IT -> stopped = false;
