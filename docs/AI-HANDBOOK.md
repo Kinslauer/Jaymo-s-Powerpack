@@ -256,8 +256,9 @@ These are game-design decisions Andy made. Keep them unless Andy changes them.
 
 **Starts**
 - Open starts: Rock bottom, Family farmhand (village start, living in the barn with a farming family), Heritage
-  specifics, Banished, Shipwreck, and Let fate decide (random from all, even locked, with a % table).
-- Locked starts, each with its own deed and advancement: City, Wild, Sworn, Sentenced, Nobodies, Burned. The Bio-built
+  specifics, Banished, Shipwreck, Sworn (2026-12-21: "Sworn to a kingdom start or an equivalent easy start with gear
+  given should always be available to everyone"), and Let fate decide (random from all, even locked, with a % table).
+- Locked starts, each with its own deed and advancement: City, Wild, Sentenced, Nobodies, Burned. The Bio-built
   heritage is earned.
 
 **Controls** (defaults)

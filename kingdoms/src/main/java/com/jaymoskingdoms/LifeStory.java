@@ -2591,6 +2591,9 @@ public final class LifeStory {
 					to = by.to();
 					if (to != null) {
 						HUNTS.put(player.getUUID(), new Hunt(camp.id(), server.getTickCount() + HUNT_TICKS));
+						// (Andy's survival picks, 2026-12-21: "The escape is always at night") the camp's sleepers don't join the
+						// hunt, and the dark hides one crouched (CampChase#hidden)
+						StoryBegin.wakeAtNight(player);
 					}
 				}
 			}
@@ -3620,11 +3623,14 @@ public final class LifeStory {
 			HeraldryWear.banished(player);
 		}
 		if (HARD_MESSAGES.contains(landed)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.story." + landed.name().toLowerCase(Locale.ROOT))
-				.withStyle(ChatFormatting.GRAY));
+			Component hard = Component.translatable("message.jaymoskingdoms.story." + landed.name().toLowerCase(Locale.ROOT));
+			player.sendSystemMessage(hard.copy().withStyle(ChatFormatting.GRAY));
+			// (Andy's survival picks, 2026-12-21: "A hard start's warning shows on screen, not only in chat") and on screen as they
+			// begin, as a tip card in the top right (Powers' HintCards: its key is in hint_keys.txt), or over the hotbar
+			StoryBegin.later(player, () -> player.sendOverlayMessage(hard.copy().withStyle(ChatFormatting.GRAY)));
 		}
 		if (landed == Start.CAPTIVE || landed == Start.ROCK_BOTTOM) {
-			// nothing but your fists (and, at rock bottom, not a crumb)
+			// nothing but your fists (and, at rock bottom, not a crumb), and two rags (StoryMeds#EMPTY_HANDED_RAGS)
 			return;
 		}
 		if (landed == Start.CHAINED) {
@@ -4628,6 +4634,10 @@ public final class LifeStory {
 		for (java.util.Map.Entry<java.util.UUID, Hunt> e : HUNTS.entrySet()) {
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			if (player == null || !player.isAlive() || !Barbarians.prey(e.getValue().camp, player)) {
+				continue;
+			}
+			if (Downed.isDowned(player)) {
+				// (down, they're the camp's to bind and carry back, not to finish: TakenAlive. Up again, they're hunted again)
 				continue;
 			}
 			for (Folk folk : player.level().getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(HUNT_RADIUS))) {

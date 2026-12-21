@@ -61,9 +61,12 @@ public final class RoadLocks {
 	 * <p>
 	 * (0.7.606, Andy: "divine born start should be an unlock") the afterlife is locked too: it opens with the Divine-born
 	 * blood ({@link #DIVINE_DEED}).
+	 * <p>
+	 * (Andy's survival picks, 2026-12-21: "Sworn to a kingdom start or an equivalent easy start with gear given should always be
+	 * available to everyone") sworn is open again from the first day.
 	 */
 	static final Set<Start> OPEN = Collections.unmodifiableSet(EnumSet.of(Start.VILLAGE, Start.ROCK_BOTTOM, Start.BANISHED, Start.SHIPWRECK,
-		Start.FATE, Start.VERDANT, Start.DEMON, Start.LAB, Start.WRITTEN,
+		Start.FATE, Start.SWORN, Start.VERDANT, Start.DEMON, Start.LAB, Start.WRITTEN,
 		// (Andy 2026-12-12, "list=open") the Vile soul's card: its harder-life tick is what opens it (Flaws#VILE)
 		Start.VILE_SOUL));
 
@@ -146,6 +149,7 @@ public final class RoadLocks {
 			|| is(p, Question.RAISED, "healers") && is(p, Question.YOUTH, "acolyte"), TRADE_DEED);
 		lock(Start.WILD, p -> is(p, Question.RAISED, "hunters") && is(p, Question.YOUTH, "hermit")
 			|| is(p, Question.RAISED, "farmers") && is(p, Question.YOUTH, "sprig"), WILD_DEED);
+		// (sworn is open to all now, OPEN: its deed still earns its advancement)
 		lock(Start.SWORN, p -> is(p, Question.RAISED, "soldiers"), RAIDER_DEED);
 		lock(Start.SENTENCED, p -> is(p, Question.RAISED, "outlaws"), "cells.held");
 		lock(Start.NOBODIES, p -> false, "orders.taken");
