@@ -90,9 +90,12 @@ final class Library {
 	/** The index in our resources. */
 	static final String INDEX = "/jaymoskingdoms/library.json";
 
-	/** One pattern book. {@code source}: a template id ({@code ns:path}) or, for the world's own, its file name. */
+	/**
+	 * One pattern book. {@code source}: a template id ({@code ns:path}) or, for the world's own, its file name.
+	 * {@code buried}: for a castle, how many of its lowest rows go in the ground, the last of them level with the grass.
+	 */
 	record Book(String id, String name, String source, List<String> kinds, List<Palette> lands, List<String> biomes, String author, String licence,
-		boolean world, boolean ruin, boolean castle, boolean outpost) {
+		boolean world, boolean ruin, boolean castle, boolean outpost, int buried) {
 		boolean suits(Palette land) {
 			for (Palette p : this.lands) {
 				if (p == land) {
@@ -126,6 +129,9 @@ final class Library {
 	 * a castle town's castle: {@link SeatCompounds}, so these maps are concurrent.)
 	 */
 	private static final Map<String, Optional<Blueprint>> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** What the Lost Castle's builder marked its lowest layer with ({@link #bed}). */
+	private static final Identifier MARKER = Identifier.withDefaultNamespace("yellow_concrete");
 
 	private Library() {
 	}
@@ -162,7 +168,7 @@ final class Library {
 					JsonObject o = e.getAsJsonObject();
 					books.add(new Book(o.get("id").getAsString(), o.get("name").getAsString(), o.get("source").getAsString(), strings(o, "kinds"),
 						lands(strings(o, "lands")), strings(o, "biomes"), text(o, "author"), text(o, "licence"), false, flag(o, "ruin"), flag(o, "castle"),
-						flag(o, "outpost")));
+						flag(o, "outpost"), o.has("buried") ? o.get("buried").getAsInt() : 1));
 				}
 				for (JsonElement e : root.getAsJsonArray("world")) {
 					JsonObject o = e.getAsJsonObject();
@@ -310,7 +316,7 @@ final class Library {
 				lands = List.of(Palette.PLAINS);
 			}
 		}
-		return new Book(id, name, file, kinds, lands, List.of(), "", "", true, false, castle, false);
+		return new Book(id, name, file, kinds, lands, List.of(), "", "", true, false, castle, false, 1);
 	}
 
 	private static Map<String, JsonObject> readTags(MinecraftServer server) {
@@ -639,20 +645,22 @@ final class Library {
 		};
 		boolean across = turn == Rotation.CLOCKWISE_90 || turn == Rotation.COUNTERCLOCKWISE_90;
 		int w = across ? bp.depth() : bp.width(), d = across ? bp.width() : bp.depth();
-		BlockPos corner = new BlockPos(site.center().getX() - w / 2, site.floor(), site.center().getZ() - d / 2);
+		// (the site's floor is the first air over the land: its buried rows go below that)
+		BlockPos corner = new BlockPos(site.center().getX() - w / 2, site.floor() - b.buried(), site.center().getZ() - d / 2);
 		BoundingBox box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + w - 1, corner.getY() + bp.height() - 1,
 			corner.getZ() + d - 1);
 		GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
+		hollow(level, bp, corner, site.floor(), turn);
 		List<BlockPos> frames = new ArrayList<>();
 		for (Blueprint.Placement pl : bp.blocks()) {
 			BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), bp.width(), bp.depth(), turn));
 			if (pl.state().is(Blocks.END_PORTAL_FRAME)) {
 				frames.add(at);
 			}
-			level.setBlock(at, lived(pl.state()).rotate(turn), Block.UPDATE_CLIENTS);
+			level.setBlock(at, lived(bed(pl)).rotate(turn), Block.UPDATE_CLIENTS);
 		}
 		vault(level, frames);
-		GrandSeats.footing(level, box, site.floor());
+		GrandSeats.footing(level, box, corner.getY());
 		Holds.guard(server, kingdom.id(), box);
 		// the throne on its main floor, the panic room under it, archers on the walls round it (as a village seat's)
 		Seats.Room room = Seats.room(level, new Seats.Building(box, "jaymoskingdoms:castle/" + b.id()), bell);
@@ -667,6 +675,34 @@ final class Library {
 		JaymosKingdoms.LOGGER.info("{} takes the pattern books' {} for its seat at {} ({} by {}); throne at {}", kingdom.name(), b.name(), box.getCenter(),
 			w, d, keep.throne());
 		return keep;
+	}
+
+	/** The rooms and shafts of {@code bp} (its lowest layer at {@code corner}) that lie below {@code floor}, dug out where it has no block. */
+	private static void hollow(ServerLevel level, Blueprint bp, BlockPos corner, int floor, Rotation turn) {
+		Set<BlockPos> solid = new HashSet<>();
+		List<BlockPos> foot = new ArrayList<>();
+		for (Blueprint.Placement pl : bp.blocks()) {
+			if (corner.getY() + pl.offset().getY() < floor) {
+				solid.add(pl.offset());
+			}
+			if (pl.offset().getY() == 0) {
+				foot.add(pl.offset());
+			}
+		}
+		for (BlockPos f : foot) {
+			for (int y = 1; corner.getY() + y < floor; y++) {
+				if (!solid.contains(f.above(y))) {
+					level.setBlock(corner.offset(CtovHalls.turn(f.above(y), bp.width(), bp.depth(), turn)), Blocks.AIR.defaultBlockState(),
+						Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+				}
+			}
+		}
+	}
+
+	/** A castle's block as it is laid: the yellow concrete its builder marked the lowest layer with is laid as plain stone. */
+	static BlockState bed(Blueprint.Placement pl) {
+		return pl.offset().getY() == 0 && BuiltInRegistries.BLOCK.getKey(pl.state().getBlock()).equals(MARKER)
+			? Blocks.POLISHED_ANDESITE.defaultBlockState() : pl.state();
 	}
 
 	/**

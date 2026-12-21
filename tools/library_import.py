@@ -929,6 +929,8 @@ def main():
         for k in ("ruin", "castle", "outpost"):
             if flags.get(k):
                 e[k] = True
+        if flags.get("buried"):
+            e["buried"] = flags["buried"]
         entries.append(e)
 
     for s in SHIPPED:
@@ -976,7 +978,7 @@ def main():
     if root is not None and info[0][0] <= LOST_CASTLE_MAX and info[0][2] <= LOST_CASTLE_MAX and info[0][1] <= 128:
         template = write("lost_castle", "lost_castle", root)
         print("%-34s %s, %d blocks (joined)" % ("lost_castle", "x".join(map(str, info[0])), info[1]))
-        entry("lost_castle", "lost_castle", "The Lost Castle", template, [], ["PLAINS", "TAIGA", "SNOWY"], castle=True)
+        entry("lost_castle", "lost_castle", "The Lost Castle", template, [], ["PLAINS", "TAIGA", "SNOWY"], castle=True, buried=2)
         notes["lost_castle"] = "The castle's nine pieces joined into one building as the mod joins them in the world."
     else:
         print("lost_castle joined is %s: kept as nine pieces" % ("x".join(map(str, info[0])) if info else "empty"))

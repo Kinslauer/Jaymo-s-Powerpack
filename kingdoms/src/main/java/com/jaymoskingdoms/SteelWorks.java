@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 final class SteelWorks {
 	/** The works' pattern book (read as a library castle is: whole, its entrance north). */
 	static final Library.Book BOOK = new Library.Book("steel_works", "The steel works", "jaymoskingdoms:steel_works/steel_works", List.of(), List.of(),
-		List.of(), "PaleoTech", "All Rights Reserved, used with permission", false, false, false, false);
+		List.of(), "PaleoTech", "All Rights Reserved, used with permission", false, false, false, false, 1);
 	/** How often the richest steel realm is looked at (ticks). */
 	static final long EVERY = 6000L;
 	/** The works stand this far from the seat (blocks, past their own half): out of the town's middle, within its reach. */

@@ -1250,7 +1250,8 @@
    "licence": "LGPL-3.0",
    "link": "https://modrinth.com/mod/the-lost-castle",
    "from": "The Lost Castle 2.1.1",
-   "castle": true
+   "castle": true,
+   "buried": 2
   },
   {
    "id": "tt_tudor_butcher_and_armorer_1",
