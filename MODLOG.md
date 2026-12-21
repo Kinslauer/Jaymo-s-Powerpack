@@ -17801,3 +17801,17 @@ Not tested in game: only built by the PR checks. Kitchen's own ] wheel (Vanilla+
 Classes: core.wounds.Mortality (FINAL_NEXT, wakeText), Battered (TICKS), Downed (PLAYER_HIT_OUT_TICKS, hitOutTicks), client wounds.DownedHud and CarriedEyes (draw wakeText).
 
 Not tested in game: only built by the PR checks.
+
+## 0.37.23 (2026-12-21): Hard-start warnings listed as hints (#3937)
+
+- The life story's hard-start warnings (Kingdoms) are listed in hint_keys.txt, so their on-screen copy comes up as a tip card in the top right.
+
+Not tested in game: only built by the PR checks.
+
+## 0.37.24 (2026-12-21): Bleeding and final deaths follow the survival difficulty (#3939)
+
+- With Jaymo's Kitchen's Survival difficulty game rule on Easier, a player's cuts bleed half as much and the odds that a death ends the character are halved; on Harder both are one and a half times as much. Normal is as before. Certain deaths stay certain.
+
+Classes: power.web.KitchenCompat (survivalScale), core.wounds.Bleeding (bleed), core.wounds.Mortality (the roll).
+
+Not tested in game: only built by the PR checks.

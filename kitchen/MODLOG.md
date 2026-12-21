@@ -5076,3 +5076,21 @@ Built; not played.
 
 - Vanilla+ (Andy's picks k4 and o1, 2026-12-19): a fight's lock dot follows the body part it's on with a 35 ms lag (`LockOnClient.STEADY_MS`), all but there in about a tenth of a second, instead of snapping to it each frame, so it doesn't shake with the foe's swings and steps. The hail dot is unchanged. Kitchen has no weapon-side arrows, hurt lines or mouse-turn lock hops, so the rest of the main pack's crosshair picks don't apply here.
 - Built; not played.
+
+## 0.9.83 (2026-12-21): Four hearts on an empty stomach; hunger and thirst wait while you're downed (#3938)
+
+- With nothing in your stomach you now have 8 health (4 hearts), not 6. Every meal still adds its own on top.
+- Lying downed or out cold (Jaymo's Powers), the hunger bar and the water bar no longer go down; they carry on once you're up. Your meals still wear off as before. Without Powers nobody goes down, so this changes nothing in Vanilla+ on its own.
+
+Classes: stomach.Stomach (STARTING_HEALTH), climate.Thirst (second), mixin.GranularFoodDataMixin (biteByBite).
+
+Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+).
+
+## 0.9.84 (2026-12-21): Survival difficulty: Easier, Normal and Harder (#3939)
+
+- A new game rule, Survival difficulty (`jaymoskitchen:survival_difficulty`, in Edit Game Rules under Player): 1 Easier, 2 Normal (the default, as before), 3 Harder.
+- For players it scales how fast the hunger bar and the water bar go down and how fast the body goes further into cold or heat: half as fast on Easier, one and a half times as fast on Harder. With Jaymo's Powers it also scales bleeding and the odds that a death is final.
+
+Classes: hardcore.SurvivalPreset (new), mixin.SurvivalExhaustionMixin (new), climate.Thirst (second), climate.BodyHeat (second).
+
+Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+).
