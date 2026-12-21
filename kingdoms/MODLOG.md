@@ -28829,3 +28829,9 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Karma crows** (the crows over a bloodstained player, `KarmaMarks`) come in the same way from 28 to 44 blocks off, instead of being made high in the sky near the player.
 - The hidden-spot test is shared (`OutOfView`), the same one the carrion birds over bodies already used (`wild/HuntWays`).
 - Built by CI only; not played. Not checked in game: that crow flocks reach the fields and land, how far off they're first seen, where the ducks turn up.
+
+## 0.24.21 (2026-12-21): Killing Cleave skills for each pillar (#3933)
+
+- Four new skills, each covering that pillar's weapons: **Killing Cleave: Strength** (swords, maces and heavy weapons; keeps the old Killing Cleave unlock), **Stealth** (daggers, fists and guns), **Survival** (axes, bows and spears, including heavy axes, crossbows and tridents) and **Sorcery** (magic weapons, in the Sorcerer tree).
+- Ordinary enchanted weapons count as their physical family; only casting weapons count as magic (SpellParts.magicWeapon).
+- Built; not played.
