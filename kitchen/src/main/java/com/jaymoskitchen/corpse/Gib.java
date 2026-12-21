@@ -293,7 +293,9 @@ public class Gib extends SpiderLeg {
 	/** Bone, ice and sweets are hard: they clack and bounce. */
 	public boolean hard() {
 		int piece = piece();
-		return piece == BONE || piece == SPINE || piece == RIBS || piece == SKULL || clean();
+		return piece == BONE || piece == SPINE || piece == RIBS || piece == SKULL || clean()
+			// a severed part of a body with no blood in it: bone, or an armour stand's wood
+			|| piece == LIMB && tint() == com.jaymoskitchen.KitchenBlood.NONE;
 	}
 
 	@Override
@@ -353,6 +355,8 @@ public class Gib extends SpiderLeg {
 				player.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
 			this.entityData.set(PART, limb() & ~(WITH_SPINE | SPINE_COMING));
+			// (Andy's pick) handled, it lasts as a handled part does, not the minute an untouched one lies
+			lastFor(Math.max(life(), Gibs.HANDLED_LIMB_LIFE));
 			float pitch = 1.3F + this.random.nextFloat() * 0.3F;
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, pitch);
 			if (tint() != com.jaymoskitchen.KitchenBlood.NONE) {

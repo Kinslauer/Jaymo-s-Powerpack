@@ -338,7 +338,8 @@ public final class Gibs {
 			return;
 		}
 		double width = body.getBbWidth();
-		if (width < GORE_MIN_WIDTH) {
+		// (a small armour stand is narrow, but its wooden part still flies off: pw.core.ArmourStands)
+		if (width < GORE_MIN_WIDTH && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
 			return;
 		}
 		String look = Corpses.look(body);
@@ -353,13 +354,18 @@ public final class Gibs {
 		gib.setDeltaMovement((flat.x * 0.8 + Math.cos(angle) * 0.2) * out, GIB_HOP * LIMB_SPEED * (0.8 + random.nextDouble() * 0.4),
 			(flat.z * 0.8 + Math.sin(angle) * 0.2) * out);
 		gib.setUp(look, goreSize(width), LIMB_LIFE);
-		gib.setPiece(Gib.LIMB, insides.soft() ? insides.blood() : KitchenBlood.RED);
+		// a part of a body with no blood in it (bone, an armour stand's wood) drips none: it's hard (Gib#hard)
+		gib.setPiece(Gib.LIMB, insides.soft() ? insides.blood() : KitchenBlood.NONE);
 		gib.setLimb(part, clean, spine);
 		level.addFreshEntity(gib);
 	}
 
-	/** A severed part ({@link #severed}): how long it lies (ticks, a minute), and how hard it flies beside a chunk. */
-	static final int LIMB_LIFE = 1200;
+	/**
+	 * A severed part ({@link #severed}): how long it lies (ticks, a minute), and how hard it flies beside a chunk. Andy's
+	 * pick (2026-12-21, "A minute, unless someone has moved it"): one a player has handled (pulled its spine off,
+	 * {@link Gib#interact}) lasts {@link #HANDLED_LIMB_LIFE} instead, as Jaymo's Powers' handled parts do.
+	 */
+	static final int LIMB_LIFE = 1200, HANDLED_LIMB_LIFE = 6000;
 	static final double LIMB_SPEED = 0.55;
 
 	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
