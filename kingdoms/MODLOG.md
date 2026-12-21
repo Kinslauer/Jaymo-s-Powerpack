@@ -28809,3 +28809,9 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - The class tree tab on the K screen draws each tie as one straight line between the two tiles (a crossroads dashed), the same as the skill web, instead of right-angle paths routed round the other tiles. The grid router (SkillRoutes) is gone, now nothing uses it.
 - ClassTreeTab#tie. Built in CI only; not played.
+
+## 0.24.18 (2026-12-21): A vault or chest at the edge of new land doesn't freeze the server (#3922)
+
+- **A block that tells the blocks beside it its contents changed (a trial chamber's vault, a chest, a hopper) no longer makes the land next to it on the spot.** Vanilla means to pass over land that isn't there yet, but in this version its check is also true of land only queued to be made, so the server waited for it: 6.8 s on the Deck while a player joined a new world (2026-12-21). It now passes over land that isn't made and loaded.
+- Classes: `mixin/OutputSignalLoadedMixin` (`Level.updateNeighbourForOutputSignal`).
+- Built; not played.
