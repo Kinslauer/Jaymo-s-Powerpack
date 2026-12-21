@@ -28804,3 +28804,8 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - Pointing at a skill on the K screen's web shows it in full in the right panel: its picture, name, page and rank, then what it does, costs, needs and leads to, and whether you can learn it now (what the Inspect key used to pin as a box). With nothing pointed at, the panel shows the skill you picked, with its Learn button at the foot.
 - Long text scrolls with the mouse wheel over the panel. A skill no longer opens a floating hover box over the web; the crests, the page hubs and the foot keep theirs.
 - SkillScreen#rightRail. Built in CI only; not played.
+
+## 0.24.17 (2026-12-21): The class tree tab's ties are straight lines (#3926)
+
+- The class tree tab on the K screen draws each tie as one straight line between the two tiles (a crossroads dashed), the same as the skill web, instead of right-angle paths routed round the other tiles. The grid router (SkillRoutes) is gone, now nothing uses it.
+- ClassTreeTab#tie. Built in CI only; not played.
