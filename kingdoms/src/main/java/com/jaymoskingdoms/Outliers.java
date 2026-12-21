@@ -59,6 +59,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>An exile's cabin</b> (V20): in dark forest at least {@link #EXILE_CLEAR} blocks from any settlement, a cabin with one
  * vindicator. Why: he was driven out of his camp, and nobody else lives where the trees shut out the sky.</li>
  * <li><b>A mountain sanctum</b> (Black Panther port, row D1): see {@link MountainShrine}.</li>
+ * <li><b>A country villa estate</b> (after Andy's Legacy of Iberia pick v2): see {@link VillaEstates}.</li>
  * </ul>
  * Each is built once, remembered in {@link #SITES} (for spacing and for the towers' watch).
  */
@@ -100,6 +101,8 @@ final class Outliers {
 		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
 		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine"),
 		HUNTER_GRAVE("hunter_grave"), LOST_LODGE("lost_lodge"),
+		// (a lone walled estate of vines and olives: {@link VillaEstates})
+		VILLA_ESTATE("villa_estate"),
 		// (the Unlit's places, {@link UnlitPlaces}: raised by their own rising, kept here so the two keep apart)
 		UNLIT_PLACE("unlit_place");
 
@@ -216,6 +219,7 @@ final class Outliers {
 				// (RPG classes patch 2) the hunters' graves by the roads and the lost lodges' halls
 				case HUNTER_GRAVE -> HunterGraves.grave(level, player, random);
 				case LOST_LODGE -> HunterGraves.lodge(level, player, random);
+				case VILLA_ESTATE -> VillaEstates.rise(level, player, random);
 				case UNLIT_PLACE -> false;
 			};
 			if (built) {

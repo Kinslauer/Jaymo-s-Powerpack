@@ -288,6 +288,11 @@ public final class Quests {
 		if (job.equals("outlaw") || job.equals("cultist")) {
 			return null;
 		}
+		// (a villa estate's people, out in the land, count as the settlement they're a walk from: VillaEstates)
+		Faction estate = VillaEstates.settlement(server, v);
+		if (estate != null) {
+			return estate;
+		}
 		Faction f = Factions.around(server, level, v.blockPosition(), Villages.VILLAGE_RADIUS);
 		if (f == null || f.fallen() || f.type() == FactionType.BARBARIAN) {
 			f = Factions.at(server, level, v.blockPosition());
@@ -343,7 +348,8 @@ public final class Quests {
 		if (giver instanceof Folk) {
 			return random.nextFloat() < KING_CHANCE + KING_CHANCE_REPUTED * reputed;
 		}
-		return giver(giver, reputed) && random.nextFloat() < OFFER_CHANCE;
+		// (a villa estate's landowner hires hands more days than not: VillaEstates)
+		return giver(giver, reputed) && random.nextFloat() < (VillaEstates.landowner(giver) ? VillaEstates.WORK_CHANCE : OFFER_CHANCE);
 	}
 
 	/**
@@ -351,6 +357,10 @@ public final class Quests {
 	 * few in each settlement are the ones with work, and a few more of them for one well thought of ({@code reputed}, 0..1).
 	 */
 	static boolean giver(LivingEntity villager, float reputed) {
+		if (VillaEstates.landowner(villager)) {
+			// (an estate's landowner always has hands to hire: VillaEstates)
+			return true;
+		}
 		UUID id = villager.getUUID();
 		long mixed = id.getMostSignificantBits() * 0x9E3779B97F4A7C15L ^ id.getLeastSignificantBits();
 		float lot = Math.floorMod(mixed ^ (mixed >>> 31), 10000L) / 10000.0F;
