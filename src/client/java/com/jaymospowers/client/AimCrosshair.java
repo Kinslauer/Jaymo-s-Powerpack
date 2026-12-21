@@ -60,6 +60,11 @@ import org.jspecify.annotations.Nullable;
  * (a small cross by default), otherwise the hand style (vanilla's). Each player picks their own with
  * {@code /crosshair weapon|hand <style>} and {@code /crosshair zoom on|off}, kept in
  * {@code config/jaymospowers-client.properties}.
+ * <p>
+ * Andy (2026-12-21, after OpenWar - Z's near-empty HUD): the crosshair shows "only while aiming and holding". Idle in
+ * first person, with nothing aimed and no weapon in hand, vanilla's crosshair isn't drawn either, so the middle of the
+ * screen stays clear; it comes back the moment you aim or attack, and lingers {@link #LINGER} ticks after. A player who
+ * wants it up all the time picks {@code /crosshair idle on} (kept with the rest).
  */
 public final class AimCrosshair {
 	/** How long it stays after you last aimed or attacked (ticks). */
@@ -68,7 +73,8 @@ public final class AimCrosshair {
 	static final double SHOT_RANGE = 96.0;
 	/** The smallest the crosshair shrinks to while zoomed in (times its size). */
 	static final float MIN_ZOOM_SCALE = 0.35F;
-	private static final String KEY_WEAPON = "crosshair.weapon", KEY_HAND = "crosshair.hand", KEY_ZOOM = "crosshair.zoom";
+	private static final String KEY_WEAPON = "crosshair.weapon", KEY_HAND = "crosshair.hand", KEY_ZOOM = "crosshair.zoom",
+		KEY_IDLE = "crosshair.idle";
 	private static final Identifier CROSSHAIR = Identifier.withDefaultNamespace("hud/crosshair");
 	private static final Identifier INDICATOR_FULL = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_full");
 	private static final Identifier INDICATOR_BACK = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_background");
@@ -116,6 +122,16 @@ public final class AimCrosshair {
 		return !"off".equals(ZFighterClientConfig.get(KEY_ZOOM, "on"));
 	}
 
+	/** Whether the crosshair stays up while you're not aiming ({@code /crosshair idle}); off unless picked. */
+	public static boolean idleShown() {
+		return "on".equals(ZFighterClientConfig.get(KEY_IDLE, "off"));
+	}
+
+	/** Keeps the crosshair up while idle or not, as {@code /crosshair idle} does. */
+	public static void setIdle(boolean on) {
+		ZFighterClientConfig.set(KEY_IDLE, on ? "on" : "off");
+	}
+
 	/** The style picked for a weapon in hand ({@code weapon}) or the bare hand. */
 	public static Style style(boolean weapon) {
 		return weapon ? weaponStyle() : handStyle();
@@ -144,6 +160,9 @@ public final class AimCrosshair {
 				return;
 			}
 			if (!takesOver(minecraft)) {
+				if (idleHidden(minecraft)) {
+					return;
+				}
 				// vanilla's shrinks with the zoom too, around the middle of the screen
 				float scale = zoomShrinks() && minecraft.player != null ? zoomScale(minecraft) : 1.0F;
 				if (scale >= 1.0F) {
@@ -179,13 +198,17 @@ public final class AimCrosshair {
 				.then(hand)
 				.then(ClientCommands.literal("zoom")
 					.then(ClientCommands.literal("on").executes(c -> zoom(c.getSource(), true)))
-					.then(ClientCommands.literal("off").executes(c -> zoom(c.getSource(), false)))));
+					.then(ClientCommands.literal("off").executes(c -> zoom(c.getSource(), false))))
+				.then(ClientCommands.literal("idle")
+					.then(ClientCommands.literal("on").executes(c -> idle(c.getSource(), true)))
+					.then(ClientCommands.literal("off").executes(c -> idle(c.getSource(), false)))));
 		});
 	}
 
 	private static int report(FabricClientCommandSource source) {
 		source.sendFeedback(Component.translatable("message.jaymospowers.crosshair.now", weaponStyle().id(), handStyle().id(),
-			Component.translatable(zoomShrinks() ? "message.jaymospowers.crosshair.zoom_on" : "message.jaymospowers.crosshair.zoom_off")));
+			Component.translatable(zoomShrinks() ? "message.jaymospowers.crosshair.zoom_on" : "message.jaymospowers.crosshair.zoom_off"),
+			Component.translatable(idleShown() ? "message.jaymospowers.crosshair.idle_on" : "message.jaymospowers.crosshair.idle_off")));
 		return Command.SINGLE_SUCCESS;
 	}
 
@@ -198,6 +221,12 @@ public final class AimCrosshair {
 	private static int zoom(FabricClientCommandSource source, boolean on) {
 		setZoom(on);
 		source.sendFeedback(Component.translatable(on ? "message.jaymospowers.crosshair.set_zoom_on" : "message.jaymospowers.crosshair.set_zoom_off"));
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int idle(FabricClientCommandSource source, boolean on) {
+		setIdle(on);
+		source.sendFeedback(Component.translatable(on ? "message.jaymospowers.crosshair.set_idle_on" : "message.jaymospowers.crosshair.set_idle_off"));
 		return Command.SINGLE_SUCCESS;
 	}
 
@@ -289,6 +318,16 @@ public final class AimCrosshair {
 	/** A bow, crossbow, trident or gun: its shot goes far past melee reach. */
 	private static boolean ranged(ItemStack stack) {
 		return !stack.isEmpty() && (stack.getItem() instanceof ProjectileWeaponItem || stack.is(Items.TRIDENT) || TaczGuns.isModern(stack));
+	}
+
+	/**
+	 * Whether vanilla's crosshair is left out this frame: you're playing as yourself (not spectating or looking through
+	 * something else), not aiming, attacking or holding a weapon (nothing has kept {@link #showing} up), and the player
+	 * hasn't asked for it idle.
+	 */
+	private static boolean idleHidden(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		return player != null && !player.isSpectator() && minecraft.getCameraEntity() == player && showing <= 0 && !idleShown();
 	}
 
 	/** Whether ours is drawn this frame instead of vanilla's. */
