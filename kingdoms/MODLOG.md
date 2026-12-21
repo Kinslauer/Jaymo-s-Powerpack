@@ -28798,3 +28798,9 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - Five new Strength skills on the Combat Arts page, each 1 rank for 2 points, needing Weapon Forms: Side Slip, Take It, Turn Aside, Shoulder Through and Wait and Answer. Each opens that stance ability for guard + attack in Jaymo's Powers (picked at the Within's weapon rack). Seize, the tap grab, needs no skill.
 - Classes: Skills.Perk (STANCE_* appended last, so no saved ranks move), client.SkillIcons; lang part skill-stances.json.
 - Built; not played.
+
+## 0.24.16 (2026-12-21): The skill web's right panel shows a skill in full (#3925)
+
+- Pointing at a skill on the K screen's web shows it in full in the right panel: its picture, name, page and rank, then what it does, costs, needs and leads to, and whether you can learn it now (what the Inspect key used to pin as a box). With nothing pointed at, the panel shows the skill you picked, with its Learn button at the foot.
+- Long text scrolls with the mouse wheel over the panel. A skill no longer opens a floating hover box over the web; the crests, the page hubs and the foot keep theirs.
+- SkillScreen#rightRail. Built in CI only; not played.
