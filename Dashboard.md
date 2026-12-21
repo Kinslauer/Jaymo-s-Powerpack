@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 13:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 07:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -16,12 +16,34 @@ Nothing stuck.
 
 ## On the board
 
-7 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+8 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3929 Bird flocks come in from out of sight instead of appearing mid-air (Kingdoms, 2026-12-21)
+- [ ] #3928 The skill web keeps more room between pages (Kingdoms, 2026-12-21)
+- [ ] #3927 Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (Powers, Kingdoms, 2026-12-21)
+- [ ] #3926 The class tree tab's ties are straight lines (Kingdoms, 2026-12-21)
+- [ ] #3925 The skill web's right panel shows a skill in full (Kingdoms, 2026-12-21)
+- [ ] #3924 The skill web as a star map: big page hubs, short straight links (Kingdoms, 2026-12-21)
+- [ ] #3922 A vault or chest at the edge of new land doesn't freeze the server (Kingdoms, 2026-12-21)
+- [ ] #3921 Heritage looks, tails and crests on mobs again: ModernFix builds mob renderers at start (Powers, 2026-12-21)
+- [ ] #3920 taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney (Kingdoms, 2026-12-21)
+- [ ] #3919 combat: a hit starts combat mode and Tab ends it, a crosshair pull for the lock, lights land on time (Powers, Kingdoms, 2026-12-21)
+- [ ] #3918 Hails reach the tournament, the Other World and the demon realm again (Powers, 2026-12-21)
+- [ ] #3917 A written start no longer waits for ever for its land (Kingdoms, 2026-12-21)
+- [ ] #3916 Horse gaits change the speed again (Kingdoms, 2026-12-21)
+- [ ] #3915 Log what the life story's figure draws, to find its missing heritage looks (Kingdoms, 2026-12-21)
+- [ ] #3914 sculptor and statues (Kingdoms, 2026-12-21)
+- [ ] #3913 Hill villa towns (Kingdoms, 2026-12-21)
+- [ ] #3912 Country villa estates (Kingdoms, 2026-12-21)
+- [ ] #3911 Twelve new banner patterns for sale (Kingdoms, 2026-12-21)
+- [ ] #3910 A new village signpost doesn't load far-off land (Kingdoms, 2026-12-21)
+- [ ] #3909 a plague doctor comes to sick towns (Kingdoms, 2026-12-21)
+- [ ] #3908 Villagers shun those who show a catching sickness (Kingdoms, 2026-12-21)
+- [ ] #3905 combat isolate - combat mode on strike and Tab, flick sides off, middle guard on F, short heavies held raised (Powers, 2026-12-21)
 - [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
 - [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
@@ -60,29 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3868 accessibility 2 - hold a key instead of mashing, mouse-button holds, Left Alt only dodges when bound (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3867 Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3866 accessibility 1 - Flashes setting, violet unblockable cues, colour-blind fight colours, subtitles, Accessibility section (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3865 Menus and HUD plates follow High Contrast (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3864 Darkening edges follow the Darkness Effect slider (Powers, 2026-12-19)
-- [ ] #3863 Our warps and hazes follow the Distortion Effects slider (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3862 A blow you take kicks your view only as much as Damage Tilt allows (Powers, Kitchen, 2026-12-19)
-- [ ] #3861 Reduced motion stills the flier's tremble, hover sway and barrel roll view (Powers, 2026-12-19)
-- [ ] #3860 Reduced motion stills the cold shiver (Kitchen, 2026-12-19)
-- [ ] #3859 Reduced motion stills quakes, the Last Bell and the lean roll (Kingdoms, 2026-12-19)
-- [ ] #3857 The Strand: a ruined seaside district past Los Perrito (Powers, 2026-12-19)
-- [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
-- [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
-- [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
-- [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
-- [ ] #3850 The sea swell is off in low-end mode (Kingdoms, 2026-12-19)
-- [ ] #3849 Seven effects share one walk over the level's mobs each frame, and bodies and faces are worked out once (Kingdoms, 2026-12-19)
-- [ ] #3848 Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (Kingdoms, 2026-12-19)
-- [ ] #3847 Realm lookups use a table instead of walking every realm (Kingdoms, 2026-12-19)
-- [ ] #3846 Nanite folk's fighting no longer walks every entity each tick (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3845 YUNG's dungeons, ocean monuments and desert and swamp ruins (Powers, Kingdoms, 2026-12-19)
-- [ ] #3844 Soul summons out of sight still count, and can be gathered back (Powers, 2026-12-19)
-- [ ] #3843 Town butchers try again for a carcass once it's moved (Kitchen, 2026-12-19)
-- [ ] #3842 Leaving a world while in the stocks no longer pins you in the next one (Kingdoms, 2026-12-19)
-- [ ] #3841 A hearing's end sends only its own realm's ruler back up (Kingdoms, 2026-12-19)
-- …and 1652 older ones.
+- …and 1621 older ones.
 
 ## Health
 
@@ -90,4 +90,4 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Last week
 
-[[Weekly/2026-W50|2026-W50]]
+[[Weekly/2026-W51|2026-W51]]

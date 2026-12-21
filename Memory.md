@@ -1356,3 +1356,10 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-20 burned-start-hearthstead-ruins: Codex PR #3907 adds local burning homes and indoor village and haven starts.
 - 2026-12-20 burned-start-hearthstead-ruins: Kingdoms build, PR checks, and data checks with normalized Windows paths passed.
 - 2026-12-20 burned-start-hearthstead-ruins: All 57 ruin templates checked, though a Deck playthrough remains needed for loading, fire, and facing.
+- 2026-12-20 burned-start-hearthstead-ruins: PR #3907 was merged into master.
+- 2026-12-20 burned-start-hearthstead-ruins: The note was moved to the Agents/Done folder.
+- 2026-12-20 burned-start-hearthstead-ruins: PR #3907 was merged into master.
+- 2026-12-20 burned-start-hearthstead-ruins: The task moved to Inbox/Done status.
+- 2026-12-21 cleave-port: Dropped Cleave's GreatswordItem.use and shield-block path to replace two existing controls.
+- 2026-12-21 cleave-port: Cleave's guard visuals now drive our guard feedback if they fit the current stances.
+- 2026-12-21 cleave-port: Cleave's aerial motion handles our juggle blows with reduced gravity and eased knockback.
