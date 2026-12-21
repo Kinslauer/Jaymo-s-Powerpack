@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,8 +22,13 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3936 Final-death warning on the wake line, shorter battering and knock-outs (Powers, Kingdoms, 2026-12-21)
 - [ ] #3935 Villager foes get their own attack turns at a player (Kingdoms, 2026-12-21)
+- [ ] #3934 Downed: dress your own cuts, tear a rag, rise with a breath (Powers, 2026-12-21)
 - [ ] #3933 Cleave combat for every weapon, and Killing Cleave executions (Powers, Kingdoms, 2026-12-21)
+- [ ] #3932 survival picks 1 - cuts bleed 6 points then scab, heavy bleeds until stemmed, the bleeding sign counts down (Powers, 2026-12-21)
+- [ ] #3931 Geese migrate: they gather in autumn, leave south in Vs, winter in the hot lands and come back in spring (Kingdoms, 2026-12-21)
+- [ ] #3930 Wild geese (Kingdoms, 2026-12-21)
 - [ ] #3929 Bird flocks come in from out of sight instead of appearing mid-air (Kingdoms, 2026-12-21)
 - [ ] #3928 The skill web keeps more room between pages (Kingdoms, 2026-12-21)
 - [ ] #3927 Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (Powers, Kingdoms, 2026-12-21)
@@ -77,12 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3877 A quieter web crosshair and combat lock marks you can follow (Powers, Kitchen, 2026-12-19)
 - [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
 - [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
-- [ ] #3872 Wheels can stay open without holding a key (Powers, 2026-12-19)
-- [ ] #3871 accessibility 3 - blow warning size, shot warnings (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3870 Hide Lightning Flashes softens our flashes too (Powers, 2026-12-19)
-- [ ] #3869 Colour-blind colours reach the Seismic Sense and plan ghosts (Kingdoms, 2026-12-19)
-- [ ] #3868 accessibility 2 - hold a key instead of mashing, mouse-button holds, Left Alt only dodges when bound (Powers, Kingdoms, Kitchen, 2026-12-19)
-- …and 1623 older ones.
+- …and 1628 older ones.
 
 ## Health
 
