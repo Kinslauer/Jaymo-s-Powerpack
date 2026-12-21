@@ -1,0 +1,15 @@
+# retro sounds - jsfxr cues for menus, lock-ons and power alerts
+- **New sounds** (Andy's picks from the jsfxr pick page, `core/RetroSounds`, files in `sounds/retro/`, jsfxr is Unlicense):
+  - **Wheel tick**: the action, stance and scouter wheels, the nanite power wheel and the space pod's star map now tick with a soft square blip instead of the vanilla button click.
+  - **Rig menu tick**: the Rig's radial menu and its Octo hold use their own tick; new menus should use it too (Craft guide).
+  - **Lock-on**: the lock-on chirps when it snaps or steps to a target; the Rig's HUD lock and volley marks get a two-note lock sound of their own (the Rig lock had no sound before, only the Mind's line).
+  - **Orb radar ping**: one sine ping with a ringing tail replaces the two low note-block bits.
+  - **Beam clash timing**: a rising two-note arp, higher for perfect, lower for good and miss.
+  - **Hit streak ready** and **move learnt** have their own cues instead of the vanilla level-up.
+  - **Sentry drone lock**: rapid warning beeps before the future drone fires.
+  - **Xenoform jammed**: two buzzes layered into one error sound.
+  - **Within string editor**: clicks that add or change a move make a low thunk.
+  - **Arriving in the Within**: a shimmering fade now plays with the amethyst ring.
+- Subtitles for the cues others can hear (radar, streak, learnt, sentry, jam, Within, Rig lock).
+- Tinkering screens, the expression and weapon wheels and other menus keep their current clicks.
+- Not built here (Fabric's server can't be reached; PR checks compile it); not played.

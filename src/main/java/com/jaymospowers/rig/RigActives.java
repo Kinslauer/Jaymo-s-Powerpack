@@ -351,6 +351,8 @@ public final class RigActives {
 		}
 		state.lock = id;
 		RigMind.sayAlways(player, "lock", 1.6F, target.getDisplayName());
+		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.LOCK_ON_RIG,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
 		sendStatus(player, state);
 	}
 

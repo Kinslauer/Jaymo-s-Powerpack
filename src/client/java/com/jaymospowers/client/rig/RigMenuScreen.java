@@ -538,8 +538,8 @@ public final class RigMenuScreen extends Screen implements com.jaymospowers.clie
 			}
 		}
 		if ((selected != before && selected >= 0) || (group != beforeGroup && group >= 0)) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.15F, selected >= 0 ? 1.6F + selected * 0.01F : 1.2F + group * 0.05F, false);
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK_RIG, SoundSource.PLAYERS,
+				0.15F, selected >= 0 ? 1.0F + selected * 0.01F : 0.8F + group * 0.05F, false);
 		}
 
 		// the dark disc out to the entries, a darker hub under the groups, and the pointer
