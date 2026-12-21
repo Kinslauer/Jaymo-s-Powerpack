@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 00:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 00:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3921 Heritage looks, tails and crests on mobs again: ModernFix builds mob renderers at start (Powers, 2026-12-21)
 - [ ] #3920 taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney (Kingdoms, 2026-12-21)
 - [ ] #3919 combat: a hit starts combat mode and Tab ends it, a crosshair pull for the lock, lights land on time (Powers, Kingdoms, 2026-12-21)
 - [ ] #3918 Hails reach the tournament, the Other World and the demon realm again (Powers, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3861 Reduced motion stills the flier's tremble, hover sway and barrel roll view (Powers, 2026-12-19)
 - [ ] #3860 Reduced motion stills the cold shiver (Kitchen, 2026-12-19)
 - [ ] #3859 Reduced motion stills quakes, the Last Bell and the lean roll (Kingdoms, 2026-12-19)
-- [ ] #3857 The Strand: a ruined seaside district past Los Perrito (Powers, 2026-12-19)
-- …and 1613 older ones.
+- …and 1614 older ones.
 
 ## Health
 
