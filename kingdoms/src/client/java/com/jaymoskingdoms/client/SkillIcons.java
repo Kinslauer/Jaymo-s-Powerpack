@@ -38,7 +38,7 @@ final class SkillIcons {
 		return new ItemStack(switch (branch) {
 			case WILL -> Items.GOAT_HORN;
 			case COMBAT_ARTS -> Items.IRON_SWORD;
-			case WARFARE -> Items.WHITE_BANNER;
+			case WARFARE -> Items.SHIELD;
 			case WEAPON_FORMS -> Items.DIAMOND_SWORD;
 			case MIGHT -> Items.IRON_AXE;
 			case FORAGING -> Items.SWEET_BERRIES;
@@ -52,7 +52,7 @@ final class SkillIcons {
 			case KNIFE_ARTS -> Items.SHEARS;
 			case NIGHT -> Items.PHANTOM_MEMBRANE;
 			case THIEVERY -> Items.EMERALD;
-			case SHADOWS -> Items.BLACK_DYE;
+			case SHADOWS -> Items.INK_SAC;
 		});
 	}
 
