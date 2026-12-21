@@ -23,7 +23,9 @@ final class SkillLayout {
 	/** Where the first hubs are tried (web units out from the middle), and how far out a hub moves when its stars hit another's. */
 	/** How many levels apart the forks' spine points sit. */
 	static final double FORK_STEP = 1.5;
-	static final double HUB_R = 430.0, PUSH = 30.0, HUB_CLEAR = 110.0;
+	static final double HUB_R = 430.0, PUSH = 30.0, HUB_CLEAR = 140.0;
+	/** The least room between two pages' skills, wider than between a page's own so each page's star reads apart from the next. */
+	static final double PAGE_CLEAR = 95.0;
 
 	/** A point on the web. */
 	record Point(double x, double y) {
@@ -240,7 +242,7 @@ final class SkillLayout {
 			}
 			for (int i = 0; i < mine.size(); i++) {
 				for (int j = 0; j < other.size(); j++) {
-					double clear = i == 0 || j == 0 ? HUB_CLEAR : CLEAR;
+					double clear = i == 0 || j == 0 ? HUB_CLEAR : PAGE_CLEAR;
 					if (mine.get(i).dist2(other.get(j)) < clear * clear) {
 						return true;
 					}
