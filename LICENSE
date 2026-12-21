@@ -53,6 +53,10 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   (kitchen/src/client/java/com/jaymoskitchen/client/ragdoll/LimbSplitter.java) and the reading of model part names
   when measuring a body in play (kitchen/src/main/java/com/jaymoskitchen/ragdoll/ModelMeasure.java), ported from Frostfleee's Ragdoll
   Deaths and Frostfleee Library Modules (MIT, LICENSE_ragdoll_deaths).
+- Jaymo's Kitchen (kitchen/src/client/java/com/jaymoskitchen/client/gore/torn/, LICENSE_limb_by_limb): the torn stumps,
+  necks and severed ends (the torn mesh, the reading of a model's boxes and their texture, the gore tiles of
+  kitchen/src/main/resources/assets/jaymoskitchen/textures/entity/gore/torn.png) and the spine a torn-off head pulls out
+  (its chain, its vertebrae and how it comes out of the body), ported from sh4de0's Limb by Limb (LGPL v3 only). Each ported file names what was changed; the rest of the Kitchen and Powers code that calls it is our own.
 - Jaymo's Kitchen (kitchen/src/client/java/com/jaymoskitchen/client/gore/blood/, LICENSE_limb_by_limb): the tear and
   the bleeding after it (a stump's heartbeat spurts and drips, the bits of flesh thrown out, the body's jolt, cry and
   crack, the blood run down the side under a torn arm), ported from sh4de0's Limb by Limb (LGPL v3 only). Each ported file

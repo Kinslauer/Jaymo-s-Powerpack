@@ -3,6 +3,7 @@ package com.jaymospowers.client.wounds;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.core.wounds.MobExecutions;
 import com.jaymospowers.power.web.WebExecutions;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +24,10 @@ import org.jspecify.annotations.Nullable;
  * <li>a cut or a shot jerks it once, sharp;</li>
  * <li>a strangle (the neck snap's hold, the garrotte, the symbiote's choke, bite and tearing) is fought: hands clawing
  * up at the grip, heels kicking, harder as each strain comes.</li>
+ * <li>a tear by hand (a raging Brute's or an orc's, {@code Finishers.Kind#tear}; a mutant zombie's, held up off the
+ * ground, {@code MobExecutions}' tear) is fought as a strangle is, and the body gives under it: the neck drawn out of the
+ * shoulders toward the hands, more at each wrench ({@link #neck}), or the two sides hauled away from each other, the arms
+ * and legs splayed out wider as the tear runs down ({@link #apart}); {@code DownedPose} draws the stretch.</li>
  * </ul>
  * The drop and bounce are a move of the whole drawing ({@link #press}), so they show on any model, modded ones too;
  * the limbs are {@code DownedPose}'s people ({@link #limbs}); animals, bugs and the rest kick with their own legs
@@ -48,6 +53,15 @@ final class ExecutionReact {
 	static final float THRASH_SWING = 1.2F, THRASH_ROCK = 7.0F;
 	/** The height the sinks above are meant for (blocks): smaller bodies move less. */
 	static final float FULL_HEIGHT = 1.8F;
+	/**
+	 * A tear by hand: how far the neck is drawn out of the shoulders at the most (model pixels, along the body and up off
+	 * it), how much of that it's held at between the wrenches, and how quickly a wrench's pull comes and goes (ticks).
+	 */
+	static final float NECK_DRAW = 3.5F, NECK_LIFT = 1.5F, NECK_HELD = 0.45F, WRENCH_TICKS = 6.0F;
+	/** A tear down the middle: how far each side's arm and leg are drawn out from the middle at the most (model pixels), and splayed (radians). */
+	static final float APART_DRAW = 2.0F, APART_SPLAY = 0.9F;
+	/** Which tear a {@link React} is under: none, the head's, or down the middle. */
+	static final int NO_TEAR = 0, HEAD_TEAR = 1, SPLIT_TEAR = 2;
 
 	/** How a blow lands on the one under it. */
 	enum Blow { CRUSH, STAB, CUT, SHOT, CHOKE }
@@ -57,7 +71,7 @@ final class ExecutionReact {
 	 * {@code until} the next (negative: none to come), ticks since it {@code begun}, whether the one that landed was a
 	 * heavy one ({@code hard}: the last but one beat on, or the only), and whether the body is held up off the ground.
 	 */
-	record React(Blow blow, float since, float until, float begun, boolean hard, boolean hoisted) {
+	record React(Blow blow, float since, float until, float begun, boolean hard, boolean hoisted, int tear) {
 	}
 
 	private ExecutionReact() {
@@ -67,6 +81,10 @@ final class ExecutionReact {
 	static @Nullable React of(LivingEntity entity, float partialTicks) {
 		int id = entity.getId();
 		float now = entity.level().getGameTime() + partialTicks;
+		React held = hoisted(entity, partialTicks);
+		if (held != null) {
+			return held;
+		}
 		for (Player player : entity.level().players()) {
 			Finishers.Finish finish = Finishers.of(player);
 			if (finish != null && finish.target() == id) {
@@ -79,7 +97,8 @@ final class ExecutionReact {
 					case SNAP -> Blow.CHOKE;
 					case HOLD, SILENT -> null;
 				};
-				return blow == null ? null : react(blow, kind.beats, finish.at(entity.level().getGameTime(), partialTicks), false);
+				int tear = kind == Finishers.Kind.TEAR_HEAD ? HEAD_TEAR : kind == Finishers.Kind.TEAR_SPLIT ? SPLIT_TEAR : NO_TEAR;
+				return blow == null ? null : react(blow, kind.beats, finish.at(entity.level().getGameTime(), partialTicks), false, tear);
 			}
 			WebExecutions.Execution execution = WebExecutions.of(player);
 			if (execution != null && execution.target() == id) {
@@ -97,7 +116,23 @@ final class ExecutionReact {
 		return null;
 	}
 
+	/**
+	 * Held up by a mob tearing the head off ({@code MobExecutions}' tear, {@link Dismember#HOISTED}): fighting the grip, the
+	 * neck drawn out at each wrench. Null if nothing has {@code entity} up.
+	 */
+	static @Nullable React hoisted(LivingEntity entity, float partialTicks) {
+		Long since = entity.getAttached(Dismember.HOISTED);
+		if (since == null) {
+			return null;
+		}
+		return react(Blow.CHOKE, MobExecutions.HOIST_BEATS, entity.level().getGameTime() - since + partialTicks, true, HEAD_TEAR);
+	}
+
 	static React react(Blow blow, int[] beats, float t, boolean hoisted) {
+		return react(blow, beats, t, hoisted, NO_TEAR);
+	}
+
+	static React react(Blow blow, int[] beats, float t, boolean hoisted, int tear) {
 		float since = -1.0F, until = -1.0F;
 		boolean hard = false;
 		for (int i = 0; i < beats.length; i++) {
@@ -109,7 +144,59 @@ final class ExecutionReact {
 				break;
 			}
 		}
-		return new React(blow, since, until, Math.max(0.0F, t), hard, hoisted);
+		return new React(blow, since, until, Math.max(0.0F, t), hard, hoisted, tear);
+	}
+
+	/**
+	 * A tear by hand on the head: how far the neck is drawn out (0-1). It's taken up slowly as the grip is taken, held at
+	 * {@link #NECK_HELD} between the wrenches and pulled right out on each ({@link #WRENCH_TICKS} either side of a beat),
+	 * the last the furthest; once the head's off there's nothing to draw.
+	 */
+	static float neck(React r) {
+		if (r.tear() != HEAD_TEAR || r.until() < 0.0F && r.since() >= 0.0F) {
+			return 0.0F;
+		}
+		float held = NECK_HELD * PoseBlend.smooth(Mth.clamp(r.begun() / 14.0F, 0.0F, 1.0F));
+		float coming = r.until() < 0.0F ? 0.0F : 1.0F - Mth.clamp(r.until() / WRENCH_TICKS, 0.0F, 1.0F);
+		float going = r.since() < 0.0F ? 0.0F : 1.0F - Mth.clamp(r.since() / WRENCH_TICKS, 0.0F, 1.0F);
+		float wrench = PoseBlend.smooth(Math.max(coming, going));
+		return held + (1.0F - held) * wrench;
+	}
+
+	/**
+	 * A tear down the middle: how far the two sides are hauled from each other (0-1), a step at each beat as it gives
+	 * (the skull, the ribs, the belly), the strain between pulling it a little further; gone once it's in two (the split's
+	 * own look takes over then).
+	 */
+	static float apart(React r) {
+		if (r.tear() != SPLIT_TEAR || r.until() < 0.0F && r.since() >= 0.0F) {
+			return 0.0F;
+		}
+		// (three beats: a third more at each give, and the strain toward the next)
+		int given = r.hard() ? 2 : r.since() >= 0.0F ? 1 : 0;
+		float coming = r.until() < 0.0F ? 0.0F : 1.0F - Mth.clamp(r.until() / (WRENCH_TICKS * 2.0F), 0.0F, 1.0F);
+		return Mth.clamp((given + 0.6F * PoseBlend.smooth(coming)) / 3.0F, 0.0F, 1.0F) * PoseBlend.smooth(Mth.clamp(r.begun() / 10.0F, 0.0F, 1.0F));
+	}
+
+	/**
+	 * After a person under a tear is posed ({@code DownedPose}): the neck drawn out of the shoulders, the head along the body
+	 * and up off it ({@code faceUp}: on the back, up is the model's forward), or the arms and legs drawn out from the middle.
+	 * Moves the parts only: nothing made.
+	 */
+	static void stretch(net.minecraft.client.model.HumanoidModel<?> m, React r, boolean faceUp) {
+		float neck = neck(r);
+		if (neck > 0.0F) {
+			m.head.y -= NECK_DRAW * neck;
+			m.head.z += (faceUp ? -NECK_LIFT : NECK_LIFT) * neck;
+		}
+		float apart = apart(r);
+		if (apart > 0.0F) {
+			// (the game's models are on the body's own right at -x)
+			m.rightArm.x -= APART_DRAW * apart;
+			m.leftArm.x += APART_DRAW * apart;
+			m.rightLeg.x -= APART_DRAW * 0.6F * apart;
+			m.leftLeg.x += APART_DRAW * 0.6F * apart;
+		}
 	}
 
 	/** How far the whole body is moved up (down, negative) by the blow that landed: driven in, and bouncing back (blocks, for a full-sized body). */
@@ -242,6 +329,19 @@ final class ExecutionReact {
 				arm(f, PoseBlend.LEFT_LEG, Dismember.LEFT_LEG, broken, 0.4F + Mth.sin(a * 1.3F + 2.6F) * 0.5F, 0.0F, -0.1F, struggle);
 				f.mix(PoseBlend.HEAD, -0.6F, Mth.sin(a * 0.8F) * 0.4F, 0.0F, struggle);
 			}
+		}
+		float apart = apart(r);
+		if (apart > 0.0F) {
+			// torn down the middle: each side's arm and leg splayed out away from the other as the halves are hauled apart
+			arm(f, PoseBlend.RIGHT_ARM, Dismember.RIGHT_ARM, broken, -0.3F, 0.0F, APART_SPLAY + 0.4F, apart);
+			arm(f, PoseBlend.LEFT_ARM, Dismember.LEFT_ARM, broken, -0.3F, 0.0F, -APART_SPLAY - 0.4F, apart);
+			arm(f, PoseBlend.RIGHT_LEG, Dismember.RIGHT_LEG, broken, 0.0F, 0.0F, APART_SPLAY * 0.5F, apart);
+			arm(f, PoseBlend.LEFT_LEG, Dismember.LEFT_LEG, broken, 0.0F, 0.0F, -APART_SPLAY * 0.5F, apart);
+		}
+		float neck = neck(r);
+		if (neck > 0.0F) {
+			// the head hauled back by it, the chin up
+			f.mix(PoseBlend.HEAD, -0.6F, 0.0F, 0.0F, neck);
 		}
 		// shaking as it waits for the blow; quivering on the point that pins it
 		float shake = Mth.sin(age * TREMBLE_RATE + id) * TREMBLE * brace

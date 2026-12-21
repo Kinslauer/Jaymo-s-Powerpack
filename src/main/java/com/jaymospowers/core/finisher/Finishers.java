@@ -464,7 +464,22 @@ public final class Finishers {
 		/** Choked Out: an arm hooked round the throat from behind, the other hand over the mouth, held through the struggle till they go limp. */
 		KO_CHOKE(56, new int[] {18, 32, 46}, Strike.SILENT),
 		/** Smothered: one lying there (asleep or down), a hand pressed over mouth and nose, the other on their chest, held till they're still. */
-		KO_SMOTHER(46, new int[] {14, 26, 38}, Strike.SILENT);
+		KO_SMOTHER(46, new int[] {14, 26, 38}, Strike.SILENT),
+		// ---- a raging Brute's or an orc's bare hands on a downed person ({@link Tears}; Andy: "it should also be an execution
+		// for a raging brute or Orc", and "Split a body in half by hand ... as a raging brute or orc execution"). Kept last so
+		// no other kind's number moves --------------------------------------------------------------------------------
+		/**
+		 * Torn Off: down on a knee at the head, both hands locked under the jaw and round the skull, hauled up off the ground
+		 * with a foot on the shoulder, the neck stretched twice as they fight it, and the head wrenched off with the spine
+		 * coming out after it ({@link com.jaymospowers.core.Dismember#tearHeadWithSpine}).
+		 */
+		TEAR_HEAD(72, new int[] {26, 44, 60}, Strike.SNAP),
+		/**
+		 * Torn in Two: astride the head, both hands on the skull, the thumbs dug in at the crown, pulled apart till it cracks,
+		 * the arms hauled wide as the tear runs down through the chest and the belly, and the two halves thrown down to
+		 * either side ({@link com.jaymospowers.core.Dismember#tearInTwo}).
+		 */
+		TEAR_SPLIT(80, new int[] {28, 46, 64}, Strike.SNAP);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -551,6 +566,11 @@ public final class Finishers {
 		/** One of the takedowns' knockouts: nobody dies of it; on its last beat they're out cold ({@link com.jaymospowers.core.wounds.Knockout#chokedOut}). */
 		public boolean knockout() {
 			return this.name().startsWith("KO_");
+		}
+
+		/** One of the raging Brute's or orc's tearing kills ({@link Tears}): the head torn off with the spine, or the body torn in two. */
+		public boolean tear() {
+			return this == TEAR_HEAD || this == TEAR_SPLIT;
 		}
 
 		/** Played leant over one lying where they are, at their head: a stealth kill on a sleeper, or the smothering knockout. */
@@ -1079,7 +1099,7 @@ public final class Finishers {
 	public static Vec3 aimedAt(LivingEntity body, Kind kind) {
 		boolean head = kind == Kind.FIST || kind == Kind.ROCK || kind == Kind.Q_BLADE || kind == Kind.STOMP || kind == Kind.HEAD_SMASH
 			|| kind == Kind.Q_GRIP || kind == Kind.FUTURE_SHOT || kind == Kind.FUTURE_BURST || kind == Kind.FUTURE_AUTO
-			|| kind == Kind.FUTURE_WILD || kind.overBody();
+			|| kind == Kind.FUTURE_WILD || kind.overBody() || kind.tear();
 		return head ? headAt(body) : body.position();
 	}
 
@@ -1531,6 +1551,14 @@ public final class Finishers {
 		}
 		// (the one picked for this weapon in the Within's editor: its own goes as it always has, ammunition and all)
 		Kind picked = ExecutionPicks.choose(player, ExecutionPicks.DOWNED, stack, level.getRandom());
+		if (picked != null && picked.tear() && !(Tears.able(player) && Tears.tearable(body, picked))) {
+			// (a tear picked, but the rage is spent or this body can't be torn: the usual plays)
+			picked = null;
+		}
+		if (picked == null && stack.isEmpty()) {
+			// a raging Brute's or an orc's bare hands, with nothing picked: now and then one of the two tears
+			picked = Tears.usual(player, body, level.getRandom());
+		}
 		if (picked == null && stack.isEmpty() && com.jaymospowers.core.wounds.UndeadFortitude.zombie(body)) {
 			// a zombie, bare-handed: the stamp, the head on the ground, or the neck snap, at random
 			int pick = level.getRandom().nextInt(3);
@@ -2437,7 +2465,10 @@ public final class Finishers {
 				}
 			}
 			case SNAP -> {
-				if (kill) {
+				if (kind.tear()) {
+					// (the neck or the skull straining in the hands, and at the last it gives: Tears)
+					Tears.blow(level, body, kind, kill);
+				} else if (kill) {
 					level.playSound(null, x, y, z, SoundEvents.SKELETON_HURT, SoundSource.PLAYERS, 1.0F, 0.5F);
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.6F);
 				} else {
@@ -2508,6 +2539,13 @@ public final class Finishers {
 		if (kind == Kind.STOMP && Dismember.canLoseParts(body)) {
 			// (Andy, 2026-12-17) the last stamp caves the skull in: bone, brain matter, the helmet off
 			Dismember.crushSkull(body, player);
+		}
+		if (kind == Kind.TEAR_HEAD) {
+			// the head wrenched off, the whole spine coming out after it (always: no chance to it, as there is for a blow)
+			Dismember.tearHeadWithSpine(body, player);
+		} else if (kind == Kind.TEAR_SPLIT) {
+			// torn down the middle, head to groin: the two halves go down to either side
+			Dismember.tearInTwo(body, player);
 		}
 		Downed.execute(level, body, player);
 		if (kind.stealth() || kind == Kind.D_HIDDEN_BLADE) {
@@ -2620,6 +2658,8 @@ public final class Finishers {
 			case K_FIST -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case ROCK -> SoundEvents.STONE_HIT;
 			case STOMP, HEAD_SMASH -> SoundEvents.ZOMBIE_AMBIENT;
+			// (a raging Brute's or an orc's snarl as the hands go on the head)
+			case TEAR_HEAD, TEAR_SPLIT -> SoundEvents.PIGLIN_BRUTE_ANGRY;
 			case WHIP -> SoundEvents.FISHING_BOBBER_THROW;
 			default -> SoundEvents.ARMOR_EQUIP_IRON.value();
 		};

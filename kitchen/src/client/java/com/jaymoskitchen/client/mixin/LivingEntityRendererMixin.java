@@ -43,6 +43,8 @@ abstract class LivingEntityRendererMixin {
 		if (com.jaymoskitchen.freerun.KitchenFreerun.enabled()) {
 			state.setData(com.jaymoskitchen.client.corpse.Severed.KEY,
 				com.jaymoskitchen.client.corpse.Severed.of(com.jaymoskitchen.pw.core.Dismember.missing(entity), 0));
+			// and drawn with torn (here: cut) stumps and a collar where they were
+			com.jaymoskitchen.client.gore.torn.TornBodies.living(entity, state);
 		}
 		// a part just torn off: the body jolts away from the wound (Limb by Limb's, client.gore.blood)
 		com.jaymoskitchen.client.gore.blood.Jolt.extract(entity, state, partialTicks);

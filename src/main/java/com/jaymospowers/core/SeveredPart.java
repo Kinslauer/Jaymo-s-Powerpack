@@ -32,13 +32,25 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A severed head or limb (see {@link Dismember}): it flies off the body, tumbles, bounces and lies where it lands,
  * drawn as that part of whoever lost it (from {@link #look()}, a player's from their skin). A player's fallen head is
- * what they see through until they respawn. Gone after {@link #LIFETIME}.
+ * what they see through until they respawn. Left lying where nobody has touched it, it sinks into the ground after
+ * {@link #UNTOUCHED_LIFETIME}; once someone has handled it ({@link #moved}), it's gone after {@link #LIFETIME}.
  * <p>
  * Anyone can pick one up ({@link Carry}, hold {@link Carry#PART}): it dangles from their right hand (held by the hair, or
  * by the end of the limb) until it's dropped or thrown. A player's head, carried, is carried with their view.
  */
 public class SeveredPart extends Entity {
 	public static final int LIFETIME = 6000;
+	/**
+	 * Andy (2026-12-21, his pick "A minute, unless someone has moved it"): "A limb nobody has touched sinks into the ground
+	 * after a minute. One that's been picked up, thrown, carried or taken as a trophy lasts as today, so animals can still
+	 * find the ones left lying." Untouched, it lies this long (ticks), the last {@link #SINK_TICKS} of it sinking
+	 * {@link #SINK_DEPTH} (blocks) into the ground ({@link #sunk}); handled ({@link #moved}), {@link #LIFETIME}; a trophy for
+	 * good. A part nailed up by an arrow keeps {@link #LIFETIME}: it hangs on a wall, not on the ground.
+	 */
+	public static final int UNTOUCHED_LIFETIME = 1200, SINK_TICKS = 40;
+	public static final float SINK_DEPTH = 0.35F;
+	/** A dead player's own head they're still looking out of isn't left to sink: looked at again this often (ticks). */
+	static final int WATCHED_RECHECK = 20;
 	/** How hard it flies off (blocks a tick), and up. */
 	static final double FLING = 0.32, FLING_UP = 0.3;
 	/** A half split head to toe ({@link Dismember#RIGHT_SIDE}): its push away from the other half, and up. */
@@ -85,6 +97,20 @@ public class SeveredPart extends Entity {
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
 	/** Set down on its end by hand ({@link #standAt}): it stays upright where it was put till something moves it. */
 	private static final EntityDataAccessor<Boolean> STOOD = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
+	/** A blade took it off ({@code Dismember#CLEAN_CUTS}): its end is drawn cut short and even, not torn. */
+	private static final EntityDataAccessor<Boolean> CLEAN = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
+	/** The variant of its torn end, the same as its stump's on the body (from the body's id), so the two tear alike everywhere. */
+	private static final EntityDataAccessor<Integer> TEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
+	/**
+	 * A head torn off with the whole spine ({@link Dismember#SPINE_CHANCE}): {@link #SPINE_NONE}, {@link #SPINE_HANGING} from
+	 * it, or {@link #SPINE_COMING} out of the body after it (its first {@link #SPINE_COMING_TICKS}). Jaymo's Kitchen draws it
+	 * ({@code client.gore.torn.Spines}); a right-click pulls it off for a bone ({@link #pullSpine}).
+	 */
+	private static final EntityDataAccessor<Byte> SPINE = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BYTE);
+	/** The game time it began to sink into the ground ({@link #UNTOUCHED_LIFETIME}), or -1 while it isn't sinking. */
+	private static final EntityDataAccessor<Long> SINKING = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.LONG);
+	public static final byte SPINE_NONE = 0, SPINE_HANGING = 1, SPINE_COMING = 2;
+	static final int SPINE_COMING_TICKS = 20;
 	/** Looking for room for a part that would start inside the ground: this far at a time, at most this far up, and to the side (blocks). */
 	static final double FREE_STEP = 0.05, FREE_MOST = 3.0, FREE_SIDE = 1.0;
 	/** The first, smallest step up: out of the sliver of a block a rounded position left it in (blocks). */
@@ -108,6 +134,14 @@ public class SeveredPart extends Entity {
 	private String bodyId = "", bodyName = "";
 	/** (0.19.62) A head taken off a carcass on Jaymo's Kitchen's meat hook: kept, it never goes. */
 	private boolean trophy;
+	/**
+	 * Someone has handled it (picked it up, carried, thrown or set it down, pulled its spine or a bone off it): it lasts
+	 * {@link #LIFETIME}, not {@link #UNTOUCHED_LIFETIME}. Beasts dragging or eating it, a bird's talons and being walked
+	 * into don't count. Saved.
+	 */
+	private boolean moved;
+	/** Server: the age at which its lying about next comes to something (it starts to sink, or it's gone). */
+	private int nextAge = UNTOUCHED_LIFETIME - SINK_TICKS;
 	/** Client side: how far it has turned over (degrees), this tick and last, and about which way it spins. */
 	public float spin, spinO, spinAxis;
 	/** Client side: how fast it's turning over (degrees a tick). */
@@ -130,6 +164,10 @@ public class SeveredPart extends Entity {
 	private boolean frosted;
 	/** The next part {@link #spawn}ed was cut off by a frost beam (with {@link #searNext}, set by {@code Dismember} just before). */
 	static boolean frostNext;
+	/** The next part {@link #spawn}ed was a blade's clean cut (set by {@code Dismember} just before). */
+	static boolean cleanNext;
+	/** The next head {@link #spawn}ed pulled its spine out after it (set by {@code Dismember} just before). */
+	static boolean spineNext;
 	/** How long fire's motes trail off a seared cut end (ticks). */
 	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
@@ -220,8 +258,13 @@ public class SeveredPart extends Entity {
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
 		severed.seared = searNext;
 		severed.frosted = searNext && frostNext;
+		severed.entityData.set(CLEAN, cleanNext);
+		severed.entityData.set(TEAR, body.getUUID().hashCode());
+		severed.entityData.set(SPINE, spineNext && part == Dismember.HEAD ? SPINE_COMING : SPINE_NONE);
 		searNext = false;
 		frostNext = false;
+		cleanNext = false;
+		spineNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -267,6 +310,7 @@ public class SeveredPart extends Entity {
 		severed.entityData.set(HEIGHT, height);
 		severed.entityData.set(LOOK, look.length() > MAX_LOOK ? "{}" : look);
 		severed.trophy = true;
+		severed.lifeChanged();
 		level.addFreshEntity(severed);
 	}
 
@@ -603,6 +647,7 @@ public class SeveredPart extends Entity {
 		this.entityData.set(STOOD, false);
 		this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.08, 0.0));
 		this.needsSync = true;
+		handled();
 	}
 
 	/** Splinters of bone off it (bone block chips), {@code count} of them, spread this far. */
@@ -676,6 +721,60 @@ public class SeveredPart extends Entity {
 		return this.entityData.get(STOOD);
 	}
 
+	/** Whether a blade took it off: its end is drawn cut clean (else torn). */
+	public boolean clean() {
+		return this.entityData.get(CLEAN);
+	}
+
+	/** Its torn end's variant: the body's, so it tears as its stump did. */
+	public int tearSeed() {
+		return this.entityData.get(TEAR);
+	}
+
+	/** Whether it's a head with its spine still hanging from it. Both sides. */
+	public boolean hasSpine() {
+		return this.entityData.get(SPINE) != SPINE_NONE;
+	}
+
+	/** {@link #SPINE_NONE}, {@link #SPINE_HANGING} or {@link #SPINE_COMING}. Both sides. */
+	public int spine() {
+		return this.entityData.get(SPINE);
+	}
+
+	/**
+	 * Andy (2026-12-21, of a torn-off head's spine: "right clicking the spine should give you a bone, and remove it so you can
+	 * use it as a trophy"). {@code taker} pulls the spine off this head: a bone into their pack (at their feet if it's full),
+	 * a crack, and from then it's a head like any other (picked up, carried, set on a wall, taken into the pack), for everyone.
+	 */
+	public void pullSpine(ServerPlayer taker) {
+		if (!(this.level() instanceof ServerLevel level) || this.isRemoved() || !hasSpine()) {
+			return;
+		}
+		net.minecraft.world.item.ItemStack bone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE);
+		if (!taker.getInventory().add(bone)) {
+			taker.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		this.entityData.set(SPINE, SPINE_NONE);
+		taker.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		float pitch = 1.3F + this.random.nextFloat() * 0.3F;
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK,
+			net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, pitch);
+		if (this.blood != BladeBlood.NO_BLOOD) {
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.SLIME_SQUISH_SMALL,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 0.7F);
+			if (!this.seared) {
+				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY() + 0.1, this.getZ(), 3, 0.05,
+					0.05, 0.05, 0.0);
+			}
+		}
+		// a jolt where it was pulled
+		this.entityData.set(STOOD, false);
+		this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.06, 0.0));
+		this.needsSync = true;
+		// (Andy's pick) pulling its spine counts as moving it
+		handled();
+	}
+
 	/**
 	 * (0.19.62) Andy: "wall trophy heads". A carried head set down while looking at a wall goes up on it (see
 	 * {@link Carry}): nailed there facing out, at {@code at} on the face, and kept for good like a hook's trophy head.
@@ -688,6 +787,7 @@ public class SeveredPart extends Entity {
 		this.setNoGravity(true);
 		this.trophy = true;
 		this.age = 200;
+		lifeChanged();
 	}
 
 	/** (0.15.148) Whether it's nailed to a wall. */
@@ -730,6 +830,10 @@ public class SeveredPart extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (!this.level().isClientSide() && spine() == SPINE_COMING && this.tickCount > SPINE_COMING_TICKS) {
+			// out of the body by now: a spine hanging from the head, for whoever comes to see it later
+			this.entityData.set(SPINE, SPINE_HANGING);
+		}
 		this.layO = this.lay;
 		this.turnO = this.turn;
 		if (this.getVehicle() != null) {
@@ -754,6 +858,10 @@ public class SeveredPart extends Entity {
 			}
 			if (stood() && !this.level().isClientSide()) {
 				this.entityData.set(STOOD, false);
+			}
+			if (!this.moved && !this.level().isClientSide()) {
+				// picked up: it's been handled, and lasts as long as a handled part does
+				handled();
 			}
 			this.flying = false;
 			carried(carrier);
@@ -834,8 +942,8 @@ public class SeveredPart extends Entity {
 	/** Loose, the rest of a tick: the server's blood, kicks and age; the client's tumble and how it lies. */
 	private void lived() {
 		if (this.level() instanceof ServerLevel level) {
-			if (++this.age > LIFETIME && !this.trophy) {
-				this.discard();
+			// (one comparison a tick: the age at which lying about next comes to something, see #lifeChanged)
+			if (++this.age >= this.nextAge && lifeUp(level)) {
 				return;
 			}
 			if (this.onGround() && --this.kickCooldown <= 0) {
@@ -890,6 +998,76 @@ public class SeveredPart extends Entity {
 		this.thrower = by.getUUID();
 		this.flying = true;
 		this.entityData.set(STOOD, false);
+		handled();
+	}
+
+	/**
+	 * Server: someone has handled it ({@link #moved}). It stops sinking if it had begun to, and lasts {@link #LIFETIME} from
+	 * when it came off, as a part did before untouched ones sank (Andy's pick).
+	 */
+	void handled() {
+		if (this.moved) {
+			return;
+		}
+		this.moved = true;
+		lifeChanged();
+	}
+
+	/** Whether someone has handled it ({@link #moved}). Server side. */
+	public boolean moved() {
+		return this.moved;
+	}
+
+	/**
+	 * Server: works out {@link #nextAge} again from its age and whether it's a trophy or has been handled; an untouched one
+	 * already into its last {@link #SINK_TICKS} (back from a reload) carries on sinking from where it was.
+	 */
+	private void lifeChanged() {
+		long now = this.level().getGameTime();
+		if (this.trophy) {
+			this.nextAge = Integer.MAX_VALUE;
+			this.entityData.set(SINKING, -1L);
+		} else if (this.moved) {
+			this.nextAge = LIFETIME + 1;
+			this.entityData.set(SINKING, -1L);
+		} else if (this.age >= UNTOUCHED_LIFETIME - SINK_TICKS) {
+			this.nextAge = UNTOUCHED_LIFETIME;
+			this.entityData.set(SINKING, now - (this.age - (UNTOUCHED_LIFETIME - SINK_TICKS)));
+		} else {
+			this.nextAge = UNTOUCHED_LIFETIME - SINK_TICKS;
+			this.entityData.set(SINKING, -1L);
+		}
+	}
+
+	/** Server: it has reached {@link #nextAge}: an untouched one starts to sink, or it's gone. True if it's gone. */
+	private boolean lifeUp(ServerLevel level) {
+		if (this.trophy) {
+			this.nextAge = Integer.MAX_VALUE;
+			return false;
+		}
+		if (!this.moved && part() == Dismember.HEAD && owner().isPresent()
+			&& level.getServer().getPlayerList().getPlayer(owner().get()) instanceof ServerPlayer player && !player.isAlive()) {
+			// a dead player's head they're still looking out of stays till they're back (it lay 5 minutes before), then sinks
+			this.nextAge = this.age + WATCHED_RECHECK;
+			return false;
+		}
+		if (!this.moved && this.entityData.get(SINKING) < 0L) {
+			// nobody has touched it: it sinks into the ground over its last ticks
+			this.entityData.set(SINKING, level.getGameTime());
+			this.nextAge = this.age + SINK_TICKS;
+			return false;
+		}
+		this.discard();
+		return true;
+	}
+
+	/** How far it has sunk into the ground (blocks), {@code partial} of the way into this tick: 0 until it starts. Both sides. */
+	public float sunk(float partial) {
+		long from = this.entityData.get(SINKING);
+		if (from < 0L) {
+			return 0.0F;
+		}
+		return SINK_DEPTH * Mth.clamp((this.level().getGameTime() - from + partial) / SINK_TICKS, 0.0F, 1.0F);
 	}
 
 	/** In flight from a throw: the first living thing in its path this tick is struck, and it drops off it. True if it hit. */
@@ -1133,6 +1311,10 @@ public class SeveredPart extends Entity {
 		builder.define(DRESSED, -1);
 		builder.define(WEAR, 0);
 		builder.define(STOOD, false);
+		builder.define(CLEAN, false);
+		builder.define(TEAR, 0);
+		builder.define(SPINE, SPINE_NONE);
+		builder.define(SINKING, -1L);
 	}
 
 	@Override
@@ -1152,9 +1334,15 @@ public class SeveredPart extends Entity {
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.entityData.set(STOOD, input.getBooleanOr("Stood", false));
+		this.entityData.set(CLEAN, input.getBooleanOr("Clean", false));
+		this.entityData.set(TEAR, input.getIntOr("TearSeed", 0));
+		this.entityData.set(SPINE, input.getBooleanOr("Spine", false) ? SPINE_HANGING : SPINE_NONE);
 		this.bonesTaken = input.getIntOr("BonesTaken", 0);
 		this.cracked = input.getBooleanOr("Cracked", false);
+		// (a part saved before untouched ones sank counts as handled: nothing lying in an old world goes all at once)
+		this.moved = input.getBooleanOr("Moved", true);
 		this.setNoGravity(pinned());
+		lifeChanged();
 	}
 
 	@Override
@@ -1184,11 +1372,19 @@ public class SeveredPart extends Entity {
 		if (stood()) {
 			output.putBoolean("Stood", true);
 		}
+		if (clean()) {
+			output.putBoolean("Clean", true);
+		}
+		output.putInt("TearSeed", tearSeed());
+		if (hasSpine()) {
+			output.putBoolean("Spine", true);
+		}
 		if (this.bonesTaken > 0) {
 			output.putInt("BonesTaken", this.bonesTaken);
 		}
 		if (this.cracked) {
 			output.putBoolean("Cracked", true);
 		}
+		output.putBoolean("Moved", this.moved);
 	}
 }

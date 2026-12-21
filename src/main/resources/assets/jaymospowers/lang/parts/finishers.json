@@ -77,6 +77,8 @@
 	"message.jaymospowers.finisher.k_heavy": "Felled: %s",
 	"message.jaymospowers.finisher.k_blunt": "Hammered flat: %s",
 	"message.jaymospowers.finisher.k_fist": "Beaten down: %s",
+	"message.jaymospowers.finisher.tear_head": "Torn off: %s",
+	"message.jaymospowers.finisher.tear_split": "Torn in two: %s",
 	"message.jaymospowers.drop.knocked_down": "Someone came down on you from above",
 	"message.jaymospowers.question.q0": "Who leads you?",
 	"message.jaymospowers.question.q1": "Where is your home?",

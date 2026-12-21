@@ -5110,3 +5110,80 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Now a body lying on the ground only checks whether the blocks around it changed (`PhysicsWorld#worldChanged`, which nothing called) and isn't stepped (`RagdollBody#step`, `RigidParts#worldChanged`). In the same replay none woke or moved once asleep; with the ground dug out from under them, all of them still fell. A body floating in water, sat against a wall or in the point solver still looks the old way.
 - The fling itself didn't show in the replay, so a body thrown off by something else isn't covered here.
 - All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
+
+## 0.9.87 (2026-12-21): Interact key held on someone keeps going (#3951)
+
+- **Interact key**: kept down on the person it was pressed on, X tells the server every few ticks (`Interact.Hold`), so another mod can carry on what the press began (Kingdoms: working a captive's chain loose). A provider's new fifth slot is the entity hold (`Interact`, `InteractKey`).
+- Built; not played.
+
+## 0.9.88 (2026-12-21): torn stumps from Limb by Limb (#3946)
+
+- **Torn stumps** (ported from sh4de0's Limb by Limb, LGPL-3.0-only): a lost arm or leg on anything built like a person
+  (`client/gore/torn/TornDraw`, `TornMesh`) now ends in a ragged, stepped tear in the body's own skin: skin torn along a
+  wavy edge with flaps, flesh bulging in bundles, the bone sticking out with its marrow and a splinter, strands of sinew,
+  lumps on the edge. Sleeves and trouser legs tear somewhere else than the skin. Every tear is its own (seeded by the
+  body and the limb); a blade's cut is short and even instead, the bone cut through clean. A headless body gets a torn
+  collar with the hole the spine left at its back (a clean chop leaves a level collar with the spine's cut end).
+- Skeletons' bone cracks and splinters; golems, slimes, magma, snow, wood, spirits and sap tear the same ragged way in
+  what they're made of (`TornKind`). With blood off the ragged shape stays in the skin's own colours, darker inside.
+  Streamer safe, and the Kitchen's own gore switch, still draw bodies whole.
+- **Vanilla+**: mobs that lost a part now show the stump (cut clean, since every part Severing takes is a blade's), and
+  their corpses do too (`TornBodies`). The severed part flies off as the real head, arm or leg in its own skin, its end
+  cut clean, and lies a minute (`Gibs#severed`, `Gib#LIMB`, `GibRenderer`), in place of the lump of flesh and bone shard.
+- **Corpses** (both packs): a body's lost limbs show their stumps and its neck its collar, torn or cut as they were
+  (`CorpseEntity#cleanCuts`, read from the new `jaymoskitchen.clean.<part>` tags beside the missing-part tags).
+- How: the limb's box draws its torn stump in its place while the body's model is drawn (`TornCubeMixin`), so whatever
+  the body is drawn with tears with it; a second pass of the same model in the torn ends' sheet
+  (`textures/entity/gore/torn.png`) draws the insides. Meshes are built once per box, tear, variant, kind and blood
+  setting and cached; drawing makes nothing new. A model that can't be read (not a person's, odd-sized boxes, Entity
+  Model Features' rebuilt bodies, GeckoLib) is drawn as before. Jaymo's Powers reaches it through `TornBridge`.
+- Licence: `LICENSE_limb_by_limb` (the LGPL and the GPL it builds on, and what was taken); each ported file names its
+  source and what changed. Limb by Limb's name, mod id and icon aren't used.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only. Not looked at in game:
+  how the tears look on each mob, MCA villagers, ragdolled corpses (the bent limb's halves), Sodium/Iris.
+
+## 0.9.89 (2026-12-21): torn-off heads pull out the spine (Limb by Limb) (#3948)
+
+- **The spine comes out with the head** (ported from sh4de0's Limb by Limb, LGPL-3.0-only; `client/gore/torn/Spine`,
+  `SpineMesh`, `SpineTuning`, `Spines`): a chain of twelve vertebrae, wider toward the bottom, hangs from the skull's
+  socket and swings under its own weight; it bends but never folds like a rope, and lies on what it falls on. The first
+  carries shreds of the neck, some others lumps of flesh, and the last ends in torn meat and the cord. As the head flies
+  off, the spine slides out of the hole in the neck after it vertebra by vertebra, each one cracking as it comes through;
+  the body keeps its torn collar with the spine's hole. With blood on it drips from its torn end a while (a body that
+  bleeds); with blood off it's the same shape in the chin's skin, darker (no bone, no red). A skeleton's is bare bone.
+  Stone, slime, snow, wood and spirit bodies have none.
+- **When**: a head torn off (never a blade's clean chop) pulls it out at `Dismember#SPINE_CHANCE` (0.2). In Vanilla+ every
+  head comes off by a blade (`pw.core.Severing`), so it only happens through `Severing#tearHeadWithSpine`, kept for a
+  later wave's executions (the head torn off with its spine, the attacker credited with the kill). `Gibs#severed` takes
+  clean and spine now.
+- **A bone from the spine**: right-click (or the interact key, "Pull out the spine") on a Vanilla+ head with its spine
+  (`Gib#interact`) gives a bone, cracks, and the spine is gone for everyone; the head is then as it was before.
+- **Drawn from the head as it's drawn**: the skull's socket is read from the pose the head's neck is drawn with
+  (`TornDraw#emit` for Powers' heads, `GibRenderer` for Vanilla+'s), and the vertebrae go out in the same pass (the torn
+  ends' sheet with blood on, the body's own texture with it off), so the spine never lags the head. Jaymo's Powers says
+  which heads have one through `TornBridge#spine`. A head drawn by another pass than the world's (a shadow's) gets none.
+- **Cost**: a spine is simulated only while its head is drawn (near and in view) and still moving, at most 8 at once (the
+  oldest rest); a settled one rests until its head moves. Each vertebra's mesh is built once and cached, and a frame
+  makes nothing new (its nodes and turns are kept in arrays). Its state is the client's, but whether the head has one
+  (synced on the head).
+- Licence: `LICENSE_limb_by_limb` lists the spine files; each names its Limb by Limb source and what changed.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only. Not looked at in game:
+  how it hangs and lies, the crack sounds, the drips, Sodium/Iris and shader shadows, low-end mode (no separate switch).
+
+## 0.9.90 (2026-12-21): armour stands splinter in Vanilla+, a handled severed part lasts longer (#3950)
+
+- **Armour stands lose parts as splintering wood** (Vanilla+; `pw/core/ArmourStands`, `pw/mixin/ArmorStandSplinterMixin`,
+  one of the combat mixins, so off with Jaymo's Powers, which does its own): the blow that would break a stand (the game's
+  second quick hit, or a creative player's), struck with a blade, takes off the part it lands on at
+  `Severing#KILL_CHANCE`, less the armour over it, instead of breaking the stand. The stump is drawn as torn wood
+  (`TornKind#of` reads an armour stand as wood) and the part flies off as the stand's own wooden part (`Gibs#severed`, a
+  small stand's too), in oak splinters with a wood crack; nothing bleeds (`KitchenBlood` gives armour stands none). A stand
+  that shows no arms can't lose them. What the part wore or held drops (helmet, the hand's item, boots with the first
+  leg, leggings with the second), and a lost part's slot takes nothing more. Breaking the stand drops what it always has.
+- **Severed parts with no blood** (a skeleton's bone, an armour stand's wood) no longer drip red as they fly: they're hard
+  pieces now (`Gib#hard`), bouncing and clacking down.
+- **A handled severed part lasts longer** (Andy's pick, "A minute, unless someone has moved it"): a severed part lies a
+  minute and sinks away as before, but one whose spine a player pulled off lasts 5 minutes (`Gibs#HANDLED_LIMB_LIFE`),
+  as Jaymo's Powers' handled parts do. Pulling the spine is the only way Vanilla+ lets a player handle one.
+- Licence: `LICENSE_limb_by_limb` notes that these are our own code, written to do what Limb by Limb does.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only.

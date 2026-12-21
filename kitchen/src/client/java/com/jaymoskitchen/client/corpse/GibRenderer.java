@@ -153,6 +153,9 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		final @Nullable UvMapping uv;
 		/** The bone through it ({@link #BONE_SKIN}), or null. */
 		@Nullable ModelPart bone;
+		/** A severed part ({@link Gib#LIMB}) drawn torn or cut at its end, or null; and how it was torn. */
+		com.jaymoskitchen.client.gore.torn.TornDraw.@Nullable Loose loose;
+		com.jaymoskitchen.client.gore.torn.@Nullable TornState torn;
 		/** The body it came off, its look and model, to ask once what it's drawn with; null once asked (or for no body). */
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
 		@Nullable EntityRenderState bodyState;
@@ -189,6 +192,13 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 			return new Piece(new ModelPart(List.of(cube), Map.of()), null, texture, middle, half, fit, null);
 		}
 
+		/** A severed part, drawn torn (or cut) at its end, in its skin {@code texture}. */
+		static Piece of(com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose, Identifier texture) {
+			Piece piece = new Piece(null, null, texture, loose.middle(), loose.half(), 1.0F, null);
+			piece.loose = loose;
+			return piece;
+		}
+
 		/** Asks the body, the first time, what it's drawn with ({@link DrawnAs}). */
 		void asks(EntityRenderer<?, ?> renderer, EntityRenderState state, @Nullable Model<?> model) {
 			this.bodyRenderer = renderer;
@@ -210,6 +220,12 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		boolean hidden;
 		/** Squashed flat by a falling block: drawn wide and thin. */
 		boolean flat;
+		/** Blood is shown: a severed part's torn end's insides are drawn. */
+		boolean gore;
+		/** A head torn off with its spine: the spine hanging from it ({@code client.gore.torn.Spines}), or null. */
+		com.jaymoskitchen.client.gore.torn.Spines.@Nullable Track spine;
+		/** How far it has sunk into the ground at the end of its time (blocks). */
+		double sink;
 	}
 
 	public GibRenderer(EntityRendererProvider.Context context) {
@@ -237,9 +253,30 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		float wide = gib.flat() ? FLAT_WIDE : 1.0F, thin = gib.flat() ? FLAT_THIN : 1.0F;
 		gib.extents(piece.half.x * blocks * wide, piece.half.y * blocks * thin, piece.half.z * blocks * wide);
 		// ice and sweets aren't gore: they're drawn whatever the blood setting says
-		state.hidden = (bloodOff() || StreamerSafe.on()) && !gib.clean() || gib.brutal() && !brutal();
+		state.hidden = gib.piece() == Gib.LIMB ? StreamerSafe.on() : (bloodOff() || StreamerSafe.on()) && !gib.clean() || gib.brutal() && !brutal();
+		// (a severed part with blood off keeps its torn end's shape, in its skin's own colours)
+		state.gore = com.jaymoskitchen.client.splat.BloodSettings.on();
 		state.flat = gib.flat();
+		state.sink = SINK_DEPTH * state.size * state.sunk;
+		state.spine = null;
+		com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose = piece.loose;
+		if (!state.hidden && gib.hasSpine() && loose != null && loose.neck() != null && piece.torn != null) {
+			// torn off with its spine: it hangs from the head's neck as the head is drawn
+			com.jaymoskitchen.client.gore.torn.Spines.Track spine = com.jaymoskitchen.client.gore.torn.Spines.track(gib.getId(),
+				(gib.limb() & Gib.SPINE_COMING) != 0);
+			spine.at(gib.getX(), gib.getY(), gib.getZ());
+			spine.blood(gib.tint() == com.jaymoskitchen.KitchenBlood.NONE ? -1 : gib.tint());
+			spine.dress(loose.neck(), piece.torn.seed(), piece.torn.kind(), state.gore);
+			state.spine = spine;
+		}
 		this.shadowRadius = state.hidden ? 0.0F : 0.12F * state.size * (1.0F - state.sunk);
+	}
+
+	/** A head with its spine hanging from it is culled by the spine's reach too, not its own little box. */
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(Gib gib, float partialTicks) {
+		net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling(gib, partialTicks);
+		return gib.hasSpine() ? box.inflate(1.0) : box;
 	}
 
 	/**
@@ -249,6 +286,14 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	@SuppressWarnings("unchecked")
 	private Piece piece(Gib gib, float partialTicks) {
 		int inside = gib.piece();
+		if (inside == Gib.LIMB) {
+			Piece limb = limb(gib, partialTicks);
+			if (limb != null) {
+				return limb;
+			}
+			build();
+			return new Piece(meat, null, MEAT, new Vector3f(), new Vector3f(2.0F, 1.5F, 2.0F), 1.0F, null);
+		}
 		if (inside != Gib.CHUNK) {
 			build();
 			Inside[] looks = gore[Mth.clamp(inside, 1, gore.length - 1)];
@@ -299,6 +344,45 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		}
 		build();
 		return new Piece(meat, null, MEAT, new Vector3f(), new Vector3f(2.0F, 1.5F, 2.0F), 1.0F, null);
+	}
+
+	/**
+	 * A severed head, arm or leg ({@link Gib#LIMB}): that part of the body's own model, in the skin it's drawn with, its end
+	 * cut clean or torn as its stump is ({@code client.gore.torn}); where the part can't be torn, its whole box. Null for a
+	 * body the client can't rebuild, or a part it hasn't got.
+	 */
+	@SuppressWarnings("unchecked")
+	private @Nullable Piece limb(Gib gib, float partialTicks) {
+		Entity body = gib.clientBody();
+		int part = gib.limb() & 31;
+		if (body == null || part == 0) {
+			return null;
+		}
+		EntityRenderer<? super Entity, ?> renderer = this.entityRenderDispatcher.getRenderer(body);
+		if (!(renderer instanceof LivingEntityRenderer<?, ?, ?> living)
+			|| !(renderer.createRenderState(body, partialTicks) instanceof LivingEntityRenderState bodyState)) {
+			return null;
+		}
+		Identifier texture = ((LivingEntityRenderer<?, LivingEntityRenderState, ?>) living).getTextureLocation(bodyState);
+		Model<?> model = living.getModel();
+		com.jaymoskitchen.client.gore.torn.TornState torn = new com.jaymoskitchen.client.gore.torn.TornState(0, false, part,
+			(gib.limb() & Gib.CLEAN_CUT) != 0 ? part : 0, com.jaymoskitchen.client.gore.torn.TornBodies.seed(body.getUUID()),
+			com.jaymoskitchen.client.gore.torn.TornKind.of(body), com.jaymoskitchen.client.splat.BloodSettings.on());
+		com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose = com.jaymoskitchen.client.gore.torn.TornDraw.loose(model, part, torn);
+		Piece piece;
+		if (loose != null) {
+			piece = Piece.of(loose, texture);
+			piece.torn = torn;
+		} else {
+			// a part of a model that can't be torn: its whole box
+			ModelPart own = Severed.part(model.root(), Integer.numberOfTrailingZeros(part));
+			if (own == null || own.isEmpty()) {
+				return null;
+			}
+			piece = Piece.of(own.getRandomCube(RandomSource.create(0L)), texture);
+		}
+		piece.asks(renderer, bodyState, model);
+		return piece;
 	}
 
 	/**
@@ -378,6 +462,26 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		poseStack.scale(-scale * wide, -scale * thin, scale * wide);
 		poseStack.translate(-piece.middle.x, -piece.middle.y, -piece.middle.z);
 		RenderType skin = drawn(piece, camera);
+		com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose = piece.loose;
+		if (loose != null) {
+			int light = state.lightCoords;
+			com.jaymoskitchen.client.gore.torn.Spines.Track spine = state.spine;
+			double sink = state.sink;
+			collector.submitCustomGeometry(poseStack, skin, (pose, buffer) -> {
+				com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.skin(), pose, buffer, light, -1);
+				if (spine != null) {
+					com.jaymoskitchen.client.gore.torn.Spines.drawLoose(spine, pose, buffer, light, false, sink);
+				}
+			});
+			if (state.gore && !loose.gore().isEmpty()) {
+				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(com.jaymoskitchen.client.gore.torn.TornTile.TEXTURE), (pose, buffer) -> {
+					com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.gore(), pose, buffer, light, -1);
+					if (spine != null) {
+						com.jaymoskitchen.client.gore.torn.Spines.drawLoose(spine, pose, buffer, light, true, sink);
+					}
+				});
+			}
+		}
 		if (piece.part != null) {
 			collector.submitModelPart(piece.part, poseStack, skin, state.lightCoords, OverlayTexture.NO_OVERLAY, piece.uv, state.tint);
 		}

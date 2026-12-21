@@ -151,7 +151,8 @@ public final class KitchenBlood {
 			case "enderman" -> 0x800D80;
 			case "slime" -> 0x76BE6D;
 			case "magma_cube" -> 0xFF5A0A;
-			case "skeleton", "wither_skeleton", "stray", "bogged", "iron_golem" -> NONE;
+			// (an armour stand is wood: it splinters, pw.core.ArmourStands)
+			case "skeleton", "wither_skeleton", "stray", "bogged", "iron_golem", "armor_stand" -> NONE;
 			default -> RED;
 		};
 	}

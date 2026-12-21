@@ -83,6 +83,8 @@ public final class InteractKey {
 	static final int AWAY_TICKS = 600;
 	/** How long (ticks, 10 s) after a blow between you and someone they count as someone you're fighting: not the key's. */
 	static final int FIGHT_TICKS = 200;
+	/** Ticks between {@link Interact.Hold}s while the key stays down on someone after its press (as a held right-click repeats). */
+	static final int HOLD_EVERY = 4;
 	/** The list's line height, padding and gap right of the crosshair (Vanilla+ only). */
 	static final int LINE = 10, PAD = 3, OFFSET = 14;
 	// ================================================================================================================
@@ -123,6 +125,9 @@ public final class InteractKey {
 	private static KeyMapping key;
 	private static @Nullable Target target, near, shown;
 	private static int ticks, steady;
+	/** Who the key was pressed on and is still held on ({@link Interact.Hold}), and when it last told the server. */
+	private static @Nullable Entity heldOn;
+	private static int heldAt;
 
 	/** A thing's flash: the tick it began, and the last tick the thing was the key's. */
 	private static final class Flash {
@@ -186,6 +191,7 @@ public final class InteractKey {
 		if (player == null || minecraft.level == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
 			|| CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null) {
 			target = near = shown = null;
+			heldOn = null;
 			steady = 0;
 			return;
 		}
@@ -228,6 +234,15 @@ public final class InteractKey {
 		if (pressed && target != null && (!onUse || onUseDoes(target)) && ClientPlayNetworking.canSend(Interact.Use.TYPE)) {
 			ClientPlayNetworking.send(new Interact.Use(target.entity == null ? -1 : target.entity.getId(), target.pos, target.face, target.at,
 				player.isShiftKeyDown(), onUse ? target.label : ""));
+			// (Andy, 2026-12-21: a captive's chain said "Keep holding" and holding X did nothing) the key kept down on the one
+			// it was pressed on tells the server so (Interact.Hold); right-click repeats on its own, so not when on it
+			heldOn = onUse ? null : target.entity;
+			heldAt = ticks;
+		} else if (heldOn != null && (!key.isDown() || target == null || target.entity != heldOn)) {
+			heldOn = null;
+		} else if (heldOn != null && ticks - heldAt >= HOLD_EVERY && ClientPlayNetworking.canSend(Interact.Hold.TYPE)) {
+			ClientPlayNetworking.send(new Interact.Hold(heldOn.getId()));
+			heldAt = ticks;
 		}
 	}
 

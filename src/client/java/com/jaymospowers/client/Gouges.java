@@ -169,6 +169,18 @@ public final class Gouges {
 		SkullCrush.punch(root, gouged);
 	}
 
+	/** No holes in {@code part} (and what hangs from it) this draw: it's drawn as its torn stump (Jaymo's Kitchen's TornDraw). */
+	static void spare(@Nullable ModelPart part) {
+		if (part == null || HOLES.isEmpty()) {
+			return;
+		}
+		for (ModelPart each : part.getAllParts()) {
+			for (ModelPart.Cube cube : cubes(each)) {
+				HOLES.remove(cube);
+			}
+		}
+	}
+
 	/** True for the models that draw the pits (posed from their parent model, never punched or hidden themselves). */
 	static boolean rig(Model<?> model) {
 		return RIG_MODELS.containsKey(model);
@@ -187,6 +199,10 @@ public final class Gouges {
 	 * leave it to them.
 	 */
 	public static boolean emit(ModelPart.Cube cube, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+		// (the second pass of a body with torn ends draws only their insides: Jaymo's Kitchen's TornDraw)
+		if (overlay == TornLink.GORE_OVERLAY) {
+			return false;
+		}
 		if (cube instanceof Bones.BoneCube bone && !bone.windows.isEmpty()) {
 			masked(cube, pose, buffer, light, overlay, color, bone.windows, true);
 			return true;

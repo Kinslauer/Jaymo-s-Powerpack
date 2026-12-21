@@ -535,6 +535,10 @@ public final class DownedPose {
 		// or (2026-12-05) it kicks from the floor)
 		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null || living.getData(GroundStrikePose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
+		if (pose.react() != null && pose.react().tear() != ExecutionReact.NO_TEAR && !pose.machine() && !com.jaymospowers.client.PosedCopy.of(m)) {
+			// a tear by hand: the neck drawn out toward the hands, or the two sides hauled apart (ExecutionReact)
+			ExecutionReact.stretch(m, pose.react(), pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN);
+		}
 		if (fight != null && fight.kneel() > 0.0F) {
 			// (2026-12-06) Andy: "Give the models knees for the kneel": each leg bent at the knee, as every other kneel is
 			com.jaymospowers.client.KneelLegs.want(living, com.jaymospowers.client.KneelLegs.DOWN_KNEE * fight.kneel(),

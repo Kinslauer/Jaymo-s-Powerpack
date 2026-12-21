@@ -17859,3 +17859,78 @@ Not tested in game: only built by the PR checks.
 - Subtitles for the cues others can hear (radar, streak, learnt, sentry, jam, Within, Rig lock).
 - Tinkering screens, the expression and weapon wheels and other menus keep their current clicks.
 - Not built here (Fabric's server can't be reached; PR checks compile it); not played.
+
+## 0.37.30 (2026-12-21): Hatchets, daggers and spears block on F (#3951)
+
+- **Block**: a held throwing weapon (Iron Hatchet and the other hatchets, daggers, spears) raises a weapon guard on the guard key (F) and blocks, parries and shows the block pose like any weapon. Before, F raised nothing with one in hand. Letting the guard down throws nothing; right-click still draws it back to throw, and that draw blocks nothing (`ThrowingWeaponItem` `GUARD_RAISE`, `Guard`, `GuardKey`, `HammerChargeBlockMixin`, `HammerPoseMixin`, `HammerFirstPersonMixin`).
+- Built; not played.
+
+## 0.37.31 (2026-12-21): Earlier warning before you go down (#3952)
+
+- **Low health**: the warnings start sooner, so a couple of heavy blows don't take you from fine to downed with nothing between. The dark throbbing edges come in under 45% head or body (was 35%), the world greys from 40% (was 30%), and the heartbeat sounds from under 30% (was 15%) (`PainHud`, `HurtGrey`).
+- Built; not played.
+
+## 0.37.32 (2026-12-21): torn stumps from Limb by Limb (#3946)
+
+- **Torn stumps, necks and severed ends** in the body's own skin, drawn by Jaymo's Kitchen (ported from sh4de0's Limb
+  by Limb): a lost arm or leg's stump, a headless body's collar and the severed part's own end replace the flat
+  cross-section (`Dismembered`, through `TornLink`). Torn and varied per tear everywhere; short and even where a blade
+  took the part. Skeletons' bone cracks; golems, slimes, magma, snow, wood, Stoneborn, spirits and the rest tear in
+  what they're made of (the same kinds as the cut faces). With blood off the ragged shape stays in the skin's colours,
+  darker inside (blood off drew no cut before). Streamer safe is as it was.
+- **How a part came off** is now kept (`Dismember#CLEAN_CUTS`, synced, with a `jaymoskitchen.clean.<part>` tag for the
+  Kitchen's corpses; `SeveredPart#clean`, `#tearSeed`): a blade in the striking hand, a power's own cut or a laser is
+  clean; a blast, a crush, a knock, a beast's teeth, a shattered bone or a limb rotted or torn away is torn. Parts lost
+  before this keep the torn look.
+- A stump that has healed over (crusted, seared or mended shut, `Dismembered#SEALED`) keeps today's short stump with its
+  cap from `WoundMarksLayer`, and no longer has the flat cut face drawn over that cap. A bound stump, a prosthetic, a
+  waist halving, splits and shoulder-to-hip cuts, Bones, Gouges (no holes on a torn stump) and every body the Kitchen
+  can't read (Fresh Animations' rebuilt models, GeckoLib mobs) keep the flat cross-section as before.
+- Your own arm in first person is still the short stump it was.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only.
+
+## 0.37.33 (2026-12-21): torn-off heads pull out the spine (Limb by Limb) (#3948)
+
+- **The head comes off with the whole spine** (drawn by Jaymo's Kitchen, ported from sh4de0's Limb by Limb): a head torn
+  or blown off, never a blade's clean chop (`Dismember#CLEAN_CUTS`), pulls the spine out after it at
+  `Dismember#SPINE_CHANCE` (0.2), player or mob, a body of flesh or bare bone (not a machine). It whips out of the hole in
+  the neck vertebra by vertebra, cracking, hangs and swings from the head, lies on what it falls on and drips with blood
+  on; with blood off it's in the skin's colours. A crushed skull leaves no head, so no spine. A beheading that tears the
+  spine out kills on the spot (no headless stagger), but headless undead still fight on blind (`BlindHead`).
+- **For later**: `Dismember#tearHeadWithSpine(target, by)` tears a head off with its spine every time, torn whatever `by`
+  holds, `by` credited with the kill: for a later wave's executions (a raging brute's or orc's head tear, a mutant
+  zombie's).
+- **A bone from the spine** (Andy: "right clicking the spine should give you a bone, and remove it so you can use it as a
+  trophy"): the first right-click (or Shift + right-click, or the interact key, "Pull out the spine") on a head with its
+  spine gives a vanilla bone, cracks, and takes the spine off for everyone (`SeveredPart#pullSpine`, synced). The same
+  hold takes nothing more; the next right-click picks the head up, Shift + a tap takes it into the pack, and it goes on a
+  wall, as any head. Animals still eat it, birds still carry it off, a captain still takes the real one.
+- **The view from your own fallen head** is as it was (`HeadCamMixin`): your head, and its spine, aren't drawn for you.
+- `SeveredPart`: a synced spine byte (none, hanging, still coming out for its first second), saved as `Spine`;
+  `SeveredPartRenderer` culls a head with a spine by the spine's reach; `Dismembered#markSevered` tells the Kitchen through
+  `TornLink#spine` (nothing with an older Kitchen).
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only. Not looked at in game:
+  how it whips out and hangs from players' and mobs' heads, MCA villagers' heads, the crack and the pull.
+
+## 0.37.34 (2026-12-21): untouched severed parts sink after a minute, armour stands splinter (#3950)
+
+- **How long a severed part lies** (Andy's pick, "A minute, unless someone has moved it"): a head or limb nobody has
+  touched lies a minute (`SeveredPart#UNTOUCHED_LIFETIME`), sinking 0.35 blocks into the ground over its last 2 seconds,
+  then it's gone. One that's been picked up or carried (`Carry`), thrown, set down standing, had its spine or a bone
+  pulled off, or taken from a corpse into the hand, lasts the 5 minutes it always has (`SeveredPart#LIFETIME`), and stops
+  sinking if it had begun. Trophies (a hook's head, a head on a wall) stay for good, and a head an archer nailed up keeps 5
+  minutes. Beasts dragging or eating it (`LimbEaters`), a bird's talons and being walked into don't count as handling it,
+  so animals still find the ones left lying. The handled mark is saved; parts saved before this count as handled, so
+  nothing in an old world goes at once. Cost: one comparison a tick per part (the age its lying next comes to something).
+- **Armour stands lose parts as splintering wood** (`core/ArmourStands`, `mixin/ArmorStandSplinterMixin`): the blow that
+  would break a stand (the game's second quick hit, or a creative player's) takes off the part it lands on instead, as a
+  killing blow does a mob's: a blade at `Dismember#LETHAL_HEAD_CHANCE` / `LETHAL_LIMB_CHANCE` (short blades at theirs), a
+  blunt weapon at `BlastGore#CRUSH_SEVER`, less the armour over the part; a fist or a tool breaks it as before. The stump
+  is drawn as torn wood (the Kitchen's torn ends; `Dismembered` now reads an armour stand as wood), the part flies off as a
+  wooden `SeveredPart` in a shower of oak splinters with a wood crack (`WOOD_BREAK`, `ARMOR_STAND_BREAK`), and nothing
+  bleeds. A stand that shows no arms can't lose them. What the part wore or held drops: the helmet with the head, the
+  hand's item with the arm, the boots with the first leg, the leggings with the second; the slot of a lost part then
+  takes nothing more (`ArmorStand#isDisabled`). Breaking the stand drops what it always has. Lost parts are kept in
+  `Dismember#MISSING`, so they last through a reload.
+- Not built here (no access to Fabric's server) or played: compile checked by the PR's CI only. Not looked at in game:
+  the sink, the wooden stumps and parts on a stand's thin sticks, the splinters and sounds, a small stand.

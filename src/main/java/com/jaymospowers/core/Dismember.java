@@ -82,6 +82,13 @@ import org.jspecify.annotations.Nullable;
  * times), skeletons {@link #SKELETON_CHANCE_SCALE} times. A severed limb stays at zero and broken in Wounds.
  */
 public final class Dismember {
+	/**
+	 * Andy (2026-12-21: "The head comes off with the whole spine", picked "Only when the head is torn, blown or crushed off",
+	 * "and only a low chance"): a head torn or blown off (never a blade's clean chop, {@link #CLEAN_CUTS}) pulls the whole spine
+	 * out of the body after it this often ({@link SeveredPart#hasSpine}). A crushed skull leaves no head to pull one. Jaymo's
+	 * Kitchen's Vanilla+ severing uses the same.
+	 */
+	public static final float SPINE_CHANCE = 0.2F;
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 	public static final int ARMS = RIGHT_ARM | LEFT_ARM, LEGS = RIGHT_LEG | LEFT_LEG;
 	public static final int[] PARTS = {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG};
@@ -196,6 +203,14 @@ public final class Dismember {
 	public static final float DEEP_CUT_DAMAGE = 12.0F;
 	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.05F, ZOMBIE_SPLIT_CHANCE = 0.125F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * Which of the parts in {@link #MISSING} a blade took off (Andy, 2026-12-21: "give clean cuts a clean look, and vary all
+	 * tears otherwise"): its stump, and the part itself, are drawn cut short and even; every other loss (a blast, a crush, a
+	 * beast's teeth, a knock, a limb rotted or torn away) is drawn torn. Kept with {@link #MISSING}, for everyone to see.
+	 * Jaymo's Kitchen's corpses read the same from {@link #cleanTag}.
+	 */
+	public static final AttachmentType<Integer> CLEAN_CUTS = AttachmentRegistry.create(JaymosPowers.id("clean_cuts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** Who can lose parts: people and things built like them. */
@@ -450,6 +465,32 @@ public final class Dismember {
 			}
 		}
 		return false;
+	}
+
+	/** The scoreboard tag beside {@link #tag} when a blade took the part ({@link #CLEAN_CUTS}), for Jaymo's Kitchen's corpses. */
+	public static String cleanTag(int part) {
+		return "jaymoskitchen.clean." + name(part);
+	}
+
+	/** The parts {@code entity} has lost that a blade took off ({@link #CLEAN_CUTS}). */
+	public static int cleanCuts(Entity entity) {
+		Integer mask = entity.getAttached(CLEAN_CUTS);
+		return mask == null ? 0 : mask;
+	}
+
+	/** Notes whether {@code part}, just lost, was a blade's clean cut or torn off. */
+	private static void cutClean(LivingEntity target, int part, boolean clean) {
+		int mask = clean ? cleanCuts(target) | part : cleanCuts(target) & ~part;
+		if (mask == 0) {
+			target.removeAttached(CLEAN_CUTS);
+		} else {
+			target.setAttached(CLEAN_CUTS, mask);
+		}
+		if (clean) {
+			target.addTag(cleanTag(part));
+		} else {
+			target.removeTag(cleanTag(part));
+		}
 	}
 
 	/** The scoreboard tag Jaymo's Kitchen reads off a dying body for each missing part. */
@@ -1512,6 +1553,59 @@ public final class Dismember {
 		restore(target, missing(target) & ~part);
 	}
 
+	/** While {@link #tearHeadWithSpine} takes a head off: torn, never cut clean, the spine coming out after it. */
+	private static boolean spineTear;
+	/** The head that just came off ({@link #lose}) pulled its spine out: nothing staggers about after that. */
+	private static boolean spinePulled;
+
+	/**
+	 * For a later wave's executions (a raging brute's or an orc's tearing finisher, a mutant zombie tearing a head off):
+	 * {@code target}'s head torn off by {@code by} with the whole spine coming out of the body after it, torn (never a clean
+	 * cut, whatever {@code by} holds) and {@code by} credited with the kill (as any beheading: headless undead fight on
+	 * blind). True if it came off.
+	 */
+	public static boolean tearHeadWithSpine(LivingEntity target, @Nullable LivingEntity by) {
+		if (!canLoseParts(target) || headless(target)) {
+			return false;
+		}
+		spineTear = true;
+		try {
+			return lose(target, HEAD, by, false, null, false);
+		} finally {
+			spineTear = false;
+		}
+	}
+
+	/**
+	 * A raging Brute's or an orc's split by hand ({@code Finishers.Kind.TEAR_SPLIT}, after Limb by Limb's): {@code target} torn
+	 * down the middle from the crown to the groin by {@code by}, in the split's own look ({@link #cleaveSide}: one half comes
+	 * away as a part with its arm and leg and falls away from the other, the guts out), torn, never a clean cut. A gib, as
+	 * any split is: never Stoneborn, bosses only with {@code gore_bosses=true}, a player only once they're down. The
+	 * execution that calls it is the death and the credit. True if it came apart.
+	 */
+	public static boolean tearInTwo(LivingEntity target, LivingEntity by) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & SIDES) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		cleaveSide(level, target, by);
+		return true;
+	}
+
+	/**
+	 * On a body held up by a mob tearing its head off ({@code MobExecutions}' tear, a mutant zombie's): the game time the
+	 * lift began. Synced to everyone, who draw it struggling in the grip, the neck stretching; not saved.
+	 */
+	public static final AttachmentType<Long> HOISTED = AttachmentRegistry.create(JaymosPowers.id("hoisted_for_tear"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+
+	/** Whether {@code target}'s head can come off with a spine: a body of flesh or bare bone, not a machine's. */
+	private static boolean hasSpine(LivingEntity target) {
+		var type = target.getType().builtInRegistryHolder();
+		return !type.is(BladeBlood.METAL_BODIES) && (BladeBlood.bleeds(target) || type.is(EntityTypeTags.SKELETONS));
+	}
+
 	/**
 	 * (0.15.148) Jaymo's Kingdoms (an Archer's headshot, by reflection): {@code target}'s head comes off, and instead of
 	 * flying it's nailed to the wall at {@code wall}, facing {@code yaw}. The body is left as any beheading leaves it.
@@ -1661,6 +1755,11 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		// a blade's cut (a blade in the hand that struck, a power's own cut, a laser) is clean; a blast, a crush, a knock, a
+		// beast's teeth, a bone shattered or a limb that rotted or tore away is torn
+		boolean clean = !spineTear && blast == null && !shattered && (laserCut != 0 || cutting != null && cutting.target == target
+			|| by != null && by != target && blade(by.getMainHandItem()));
+		cutClean(target, part, clean);
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean frosted = blast == null && laserCut == LASER_FROST;
@@ -1678,6 +1777,10 @@ public final class Dismember {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
 			SeveredPart.searNext = seared;
 			SeveredPart.frostNext = frosted;
+			SeveredPart.cleanNext = clean;
+			// torn or blown off (never a blade's clean chop), a head now and then pulls the whole spine out after it
+			spinePulled = part == HEAD && hasSpine(target) && (spineTear || !clean && !seared && target.getRandom().nextFloat() < SPINE_CHANCE);
+			SeveredPart.spineNext = spinePulled;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds
@@ -1745,6 +1848,7 @@ public final class Dismember {
 					drop(level, target, helmet);
 				}
 				beheaded(level, target, by);
+				spinePulled = false;
 				// (0.17.183) Will's Last Look: the weaker who saw it run (Kingdoms)
 				com.jaymospowers.core.wounds.WillSkill.beheaded(by, target);
 			}
@@ -1847,7 +1951,7 @@ public final class Dismember {
 			}
 			return;
 		}
-		if (target.getRandom().nextFloat() < STAGGER_CHANCE && target instanceof Mob) {
+		if (!spinePulled && target.getRandom().nextFloat() < STAGGER_CHANCE && target instanceof Mob) {
 			long until = level.getGameTime() + Mth.nextInt(target.getRandom(), STAGGER_MIN, STAGGER_MAX);
 			STAGGERING.put(target, new long[] {until, Float.floatToIntBits(target.getYRot())});
 			if (target instanceof Mob mob) {

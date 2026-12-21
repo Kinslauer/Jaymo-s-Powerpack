@@ -64,6 +64,16 @@ public class SpiderLeg extends Entity {
 		return this.entityData.get(SIZE);
 	}
 
+	/** It lasts {@code life} ticks from when it came (its sinking away comes at the end of that). */
+	void lastFor(int life) {
+		this.entityData.set(LIFE, life);
+	}
+
+	/** How long it lasts from when it came (ticks). */
+	int life() {
+		return this.entityData.get(LIFE);
+	}
+
 	/** How far it has sunk away, 0 (not yet) to 1 (gone), at {@code partialTicks}. */
 	public float sunk(float partialTicks) {
 		int life = this.entityData.get(LIFE);

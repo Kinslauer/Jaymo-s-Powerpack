@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HurtGrey {
 	/** The share of head or body left where the grey begins, and where it's at its fullest. */
-	static final float FROM = 0.3F, FULL = 0.05F;
+	static final float FROM = 0.4F, FULL = 0.05F;
 	static final int STEPS = 4;
 	private static final Identifier[] EFFECTS = new Identifier[STEPS];
 

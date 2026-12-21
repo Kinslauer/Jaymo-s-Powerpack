@@ -57,6 +57,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.corpse.TossHoldClient.register();
 		com.jaymoskitchen.client.corpse.SneakPressClient.register();
 		com.jaymoskitchen.client.corpse.CarryCard.register();
+		// lost limbs drawn as torn stumps, cut clean where a blade took them (ported from Limb by Limb)
+		com.jaymoskitchen.client.gore.torn.TornDraw.register();
 		com.jaymoskitchen.client.interact.InteractKey.register();
 		// (Andy, 2026-12-04) left click held on a body takes hold of it
 		com.jaymoskitchen.client.corpse.DragLetGoClient.register();
