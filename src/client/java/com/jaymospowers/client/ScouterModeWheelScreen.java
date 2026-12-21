@@ -128,8 +128,8 @@ final class ScouterModeWheelScreen extends Screen {
 			selected = best;
 		}
 		if (selected != before && selected >= 0) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.15F, 1.5F + selected * 0.12F, false);
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK, SoundSource.PLAYERS,
+				0.15F, 1.0F + selected * 0.08F, false);
 		}
 
 		int accent = selected >= 0 ? COLOURS[selected] : ZFighterScouterModesClient.DETECTIVE_ACCENT;

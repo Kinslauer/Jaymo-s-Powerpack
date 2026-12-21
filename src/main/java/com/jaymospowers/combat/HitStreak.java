@@ -143,7 +143,7 @@ public final class HitStreak {
 		player.setAttached(STREAK, now);
 		if (now == READY || now == DOUBLE) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.hit_streak.ready", now).withStyle(ChatFormatting.GOLD));
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.35F, 1.8F);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymospowers.core.RetroSounds.STREAK_READY, SoundSource.PLAYERS, 0.4F, 1.0F);
 		} else if (now >= SHOW_FROM && !KINGDOMS_COUNTS) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.hit_streak.count", now).withStyle(ChatFormatting.YELLOW));
 		}

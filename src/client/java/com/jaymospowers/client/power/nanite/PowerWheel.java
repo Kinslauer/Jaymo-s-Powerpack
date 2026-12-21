@@ -351,7 +351,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			lastTab = this.tabs.get(page).title();
 			this.hovered = -1;
 			if (this.minecraft != null && this.minecraft.player != null) {
-				this.minecraft.player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.25F, 1.6F);
+				this.minecraft.player.playSound(com.jaymospowers.core.RetroSounds.WHEEL_TICK, 0.25F, 1.0F);
 			}
 		}
 	}

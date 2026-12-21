@@ -1089,8 +1089,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		pointer = Double.NaN;
 		LocalPlayer player = minecraft.player;
 		if (player != null) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.2F, ring == MAIN ? 1.0F : 1.3F, false);
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK, SoundSource.PLAYERS,
+				0.2F, ring == MAIN ? 0.85F : 1.0F, false);
 		}
 	}
 
@@ -1103,8 +1103,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		pickedAt = Util.getMillis();
 		LocalPlayer player = minecraft.player;
 		if (player != null) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.3F, 0.85F, false);
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK, SoundSource.PLAYERS,
+				0.3F, 0.75F, false);
 		}
 	}
 
@@ -1200,7 +1200,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		ReadyMove.ready(-1);
 		WheelRepeat.forget();
 		setLastMenu(-1);
-		player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
+		player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK, SoundSource.PLAYERS,
 			0.25F, 0.6F, false);
 		KeyMapping pick = MeditateClient.pickKey();
 		player.sendOverlayMessage(Component.translatable(had ? "message.jaymospowers.wheel_pick.cleared" : "message.jaymospowers.wheel_pick.empty",
@@ -1681,8 +1681,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			selected = now;
 			selectedAt = Util.getMillis();
 			if (now >= 0) {
-				player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-					0.12F, 1.6F + index * 0.04F, false);
+				player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), com.jaymospowers.core.RetroSounds.WHEEL_TICK, SoundSource.PLAYERS,
+					0.12F, 1.0F + index * 0.03F, false);
 			}
 		}
 	}

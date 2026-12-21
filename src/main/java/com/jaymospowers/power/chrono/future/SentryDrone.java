@@ -156,7 +156,7 @@ public class SentryDrone extends Monster {
 		}
 		if (this.charge == CHARGE_TICKS - LOCK_TICKS) {
 			this.locked = foe.getBoundingBox().getCenter();
-			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.HOSTILE, 0.8F, 1.8F);
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), com.jaymospowers.core.RetroSounds.SENTRY_LOCK, SoundSource.HOSTILE, 0.8F, 1.0F);
 		}
 		if (this.locked != null && this.charge % 2 == 0) {
 			// the aim it fixed, shown faint along the line

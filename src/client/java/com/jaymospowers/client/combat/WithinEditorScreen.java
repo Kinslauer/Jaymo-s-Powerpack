@@ -534,7 +534,7 @@ public final class WithinEditorScreen extends Screen {
 					Runnable run = button == InputConstants.MOUSE_BUTTON_RIGHT ? hit.right() : hit.left();
 					if (run != null) {
 						run.run();
-						Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+						Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.jaymospowers.core.RetroSounds.EDITOR_PLACE, 1.0F, 0.25F));
 						return true;
 					}
 				}

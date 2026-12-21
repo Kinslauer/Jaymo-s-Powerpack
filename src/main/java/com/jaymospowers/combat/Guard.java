@@ -362,6 +362,13 @@ public final class Guard {
 	 * click: no block of its own, no eating, no spear's charge, no {@code use} of its own class (tridents, bows, staves).
 	 */
 	private static boolean guardable(Item item) {
+		if (item instanceof com.jaymospowers.armory.ThrowingWeaponItem thrown) {
+			// (Andy, 2026-12-21, his hatchet raised nothing on F) a held throwing weapon (dagger, hatchet, spear) guards on F;
+			// its right click is still the throw's draw, which blocks nothing (ThrowingWeaponItem#drawing)
+			DataComponentMap components = item.components();
+			return thrown.held() && components.has(DataComponents.WEAPON) && !components.has(DataComponents.BLOCKS_ATTACKS)
+				&& !components.has(DataComponents.KINETIC_WEAPON);
+		}
 		if (item instanceof PatronWeaponItem patron) {
 			// (0.20.118) a patron weapon struck with (not one whose right click is its gift) guards like any other
 			return !patron.active();
@@ -423,6 +430,10 @@ public final class Guard {
 		ItemStack inHand = player.getItemInHand(hand);
 		if (com.jaymospowers.boxing.BoxingGear.strapsOn(inHand)) {
 			// boxing's fist gear: its own use straps it on the wrist (boxing/Wrists), whatever the other hand holds
+			return InteractionResult.PASS;
+		}
+		if (inHand.getItem() instanceof com.jaymospowers.armory.ThrowingWeaponItem) {
+			// a throwing weapon's right click is its throw, as before it could guard (its guard is the guard key's)
 			return InteractionResult.PASS;
 		}
 		if (!player.isSpectator() && GuardKey.blocks(inHand) && !ownUse(inHand.getItem()) && !HammerSlam.isWarhammer(inHand.getItem())) {
@@ -514,7 +525,8 @@ public final class Guard {
 
 	/** Whether {@code player} holds anything up that blocks (a shield or a weapon's guard; not a warhammer's smash charge). */
 	public static boolean raised(Player player) {
-		return player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player);
+		return player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player)
+			&& !com.jaymospowers.armory.ThrowingWeaponItem.drawing(player);
 	}
 
 	/**

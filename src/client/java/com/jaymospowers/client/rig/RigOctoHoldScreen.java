@@ -137,7 +137,7 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 		if (k >= 0) {
 			ClientPlayNetworking.send(new RigNet.Use(TILE_ACTIONS[k]));
 			this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				com.jaymospowers.core.RetroSounds.WHEEL_TICK_RIG, 1.0F, 0.25F));
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);
