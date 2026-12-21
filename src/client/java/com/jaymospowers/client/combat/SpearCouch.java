@@ -48,14 +48,18 @@ public final class SpearCouch {
 	static final float CHARGE_PUSH = 0.12F;
 	// ================================================================================================================
 
+	/** The game's hold for any other weapon (models/item/handheld.json, firstperson_righthand; the left hand's turns the same way), its point top-right on the sprite, and how far up it the hilt is held. */
+	private static final float SWORD_Y = -90.0F, SWORD_Z = 25.0F, SWORD_ALONG = 0.18F;
+	private static final Vector3f SWORD_SHIFT = new Vector3f(1.13F / 16.0F, 3.2F / 16.0F, 1.13F / 16.0F);
+	private static final Vector3f SWORD_SCALE = new Vector3f(0.68F, 0.68F, 0.68F);
 	/** The game's spear first-person hold (models/item/spear_in_hand.json, firstperson_righthand). */
 	private static final float HOLD_X = -20.0F, HOLD_Y = 90.0F, HOLD_Z = -35.0F;
 	private static final Vector3f HOLD_SHIFT = new Vector3f(3.13F / 16.0F, 2.0F / 16.0F, 0.13F / 16.0F);
 	private static final Vector3f HOLD_SCALE = new Vector3f(1.36F, 1.36F, 0.68F);
 	/** Where the game puts the first-person hand before an item's own hold ({@code applyItemArmTransform}). */
-	private static final Vector3f HAND = new Vector3f(0.56F, -0.52F, -0.72F);
+	static final Vector3f HAND = new Vector3f(0.56F, -0.52F, -0.72F);
 
-	private static final Hold RIGHT = hold(1.0F), LEFT = hold(-1.0F);
+	private static final Hold RIGHT = lay(1.0F, true, GRIP, AIM), LEFT = lay(-1.0F, true, GRIP, AIM);
 
 	private SpearCouch() {
 	}
@@ -102,27 +106,36 @@ public final class SpearCouch {
 		return Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
 	}
 
-	/** The couch for one hand: the turn and shift that carry the spear's own hold onto the shaft's line. */
-	private record Hold(Quaternionf turn, Vector3f shift, Vector3f along) {
+	/** A hold for one hand: the turn and shift that carry the item's own hold onto a line in the view. */
+	record Hold(Quaternionf turn, Vector3f shift, Vector3f along) {
 	}
 
-	private static Hold hold(float side) {
-		// the spear's own hold on this hand (the left one mirrors it, as the game does)
-		Quaternionf own = new Quaternionf().rotationXYZ(HOLD_X * Mth.DEG_TO_RAD, side * HOLD_Y * Mth.DEG_TO_RAD, side * HOLD_Z * Mth.DEG_TO_RAD);
-		Vector3f ownShift = new Vector3f(side * HOLD_SHIFT.x, HOLD_SHIFT.y, HOLD_SHIFT.z);
-		// the game's sprite: point top-left, butt bottom-right; the face looks out along z
-		Vector3f shaft = own.transform(new Vector3f(-1.0F, 1.0F, 0.0F)).normalize();
+	/**
+	 * The hold that puts a weapon's grip at {@code gripAt} and lays it along {@code aim}, both as the right hand's (blocks from
+	 * your eye) and mirrored for the left ({@code side} -1): a {@code spear}'s, or any other weapon's ({@link GuardHold}).
+	 */
+	static Hold lay(float side, boolean spear, Vector3f gripAt, Vector3f aim) {
+		// the item's own hold on this hand (a spear's left one mirrors it; a sword's turns the same way in both, as the game has it)
+		Quaternionf own = spear
+			? new Quaternionf().rotationXYZ(HOLD_X * Mth.DEG_TO_RAD, side * HOLD_Y * Mth.DEG_TO_RAD, side * HOLD_Z * Mth.DEG_TO_RAD)
+			: new Quaternionf().rotationXYZ(0.0F, SWORD_Y * Mth.DEG_TO_RAD, SWORD_Z * Mth.DEG_TO_RAD);
+		Vector3f holdShift = spear ? HOLD_SHIFT : SWORD_SHIFT;
+		Vector3f ownShift = new Vector3f(side * holdShift.x, holdShift.y, holdShift.z);
+		// the game's spear sprite: point top-left, butt bottom-right; a sword's: point top-right; the face looks out along z
+		float lean = spear ? -1.0F : 1.0F;
+		Vector3f shaft = own.transform(new Vector3f(lean, 1.0F, 0.0F)).normalize();
 		Vector3f face = own.transform(new Vector3f(0.0F, 0.0F, 1.0F));
 		// where it should lie: along the aim, its face turned as far toward your eye as the shaft allows
-		Vector3f grip = new Vector3f(side * GRIP.x, GRIP.y, GRIP.z);
-		Vector3f along = new Vector3f(side * AIM.x, AIM.y, AIM.z).normalize();
+		Vector3f grip = new Vector3f(side * gripAt.x, gripAt.y, gripAt.z);
+		Vector3f along = new Vector3f(side * aim.x, aim.y, aim.z).normalize();
 		Vector3f toEye = new Vector3f(grip).negate().normalize();
 		Vector3f facing = new Vector3f(toEye).fma(-toEye.dot(along), along).normalize();
 		Matrix3f to = new Matrix3f(along, facing, new Vector3f(along).cross(facing));
 		Matrix3f from = new Matrix3f(shaft, face, new Vector3f(shaft).cross(face));
 		Quaternionf turn = new Quaternionf().setFromNormalized(to.mul(from.transpose()));
-		// the grip point on the sprite (texture corner to corner), through the spear's own hold, turned, set at the grip
-		Vector3f onSprite = new Vector3f(0.5F - GRIP_ALONG, GRIP_ALONG - 0.5F, 0.0F).mul(HOLD_SCALE);
+		// the grip point on the sprite (texture corner to corner), through the item's own hold, turned, set at the grip
+		float at = (spear ? GRIP_ALONG : SWORD_ALONG) - 0.5F;
+		Vector3f onSprite = new Vector3f(lean * at, at, 0.0F).mul(spear ? HOLD_SCALE : SWORD_SCALE);
 		Vector3f held = own.transform(onSprite).add(ownShift);
 		Vector3f shift = new Vector3f(grip).sub(side * HAND.x, HAND.y, HAND.z).sub(turn.transform(held));
 		return new Hold(turn, shift, along);

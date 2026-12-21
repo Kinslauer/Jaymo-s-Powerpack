@@ -172,3 +172,19 @@ Andy (2026-12-12): "gunshots should be unblockable".
   raised weapon guard or shield whole, on players and on mobs alike, and costs no feathers or wind to hold. Unlike a
   yellow blow it doesn't knock the guard aside: the guard stays up for the next blow. Still never parried.
 - The powers' own guards (Darktide's, a Z Fighter's) are unchanged. The same in Kitchen's copy, for Vanilla+.
+
+## Guard sets: which guards each weapon holds
+Andy (2026-12-21): "all weapons should have a high middle low guard, with light weapons and swords getting hanging and
+long guard, as well as the shield only having a middle guard by default, and players can input their own stances from
+what we have now".
+- `combat/GuardSets` sorts what F raises into three groups: shield (middle), blade (all five) and weapon (high, middle,
+  low). Each player can change a group's set (the Guards page: `StringsStylesScreen`, Kitchen's `StringsScreen`); it is
+  saved, synced to everyone and kept through death. `GuardStances.set`, `form` and `stepped` all keep to it, and a raise
+  starts on `GuardStances.home`.
+- Every guard, the long one included, stops all of a blow from the front; the guard only moves the parry window.
+- Poses: long is couched like the spear (hilt at the hip, point at the face), low is kendo's gedan (hands low, point at
+  the knees). Third person: `tools/gen_weapon_stances.py` (GUARD_LINES, GUARD_FORMS), with `ParryPose` where no clip
+  plays. First person: `client/combat/GuardHold`, one hand place and one blade line for each guard.
+- The game turns a blocking weapon itself in first person (`submitArmWithItem`, any blocking item but a `ShieldItem`).
+  `GuardHold` takes that turn out before laying the weapon; anything else posing a raised weapon there must too.
+- People (Kingdoms `NpcGuardLines`) with a raised shield stay on the middle line.

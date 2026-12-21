@@ -550,7 +550,7 @@ public final class MenuTabs {
 		register("strings", ORDER_STRINGS, () -> new ItemStack(Items.LEATHER), Component.translatable("menu.jaymospowers.tab.strings"),
 			() -> Minecraft.getInstance().gui.setScreen(new com.jaymospowers.client.combat.StringsStylesScreen()),
 			s -> s instanceof com.jaymospowers.client.combat.StringsStylesScreen, s -> ((com.jaymospowers.client.combat.StringsStylesScreen)s).corner(),
-			() -> com.jaymospowers.client.combat.StringsStylesScreen.available(player()));
+			() -> com.jaymospowers.client.combat.StringsStylesScreen.menuAvailable(player()));
 		locked("strings", () -> Component.translatable("menu.jaymospowers.locked.strings"));
 		group("strings", "powers");
 		register("map", ORDER_MAP, () -> new ItemStack(Items.MAP), Component.translatable("menu.jaymospowers.tab.map"),

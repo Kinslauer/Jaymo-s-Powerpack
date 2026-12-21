@@ -2,6 +2,8 @@ package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.UiStyle;
 import com.jaymoskitchen.pw.combat.CombatMode;
+import com.jaymoskitchen.pw.combat.GuardSets;
+import com.jaymoskitchen.pw.combat.GuardStances;
 import com.jaymoskitchen.pw.combat.Manners;
 import com.jaymoskitchen.pw.combat.StringPicks;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -20,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,11 +32,15 @@ import org.jspecify.annotations.Nullable;
  * throws, by name: left click steps on through the family's swings ({@link CombatMode.Family#moves}: its string's own,
  * its lunge, the greatsword's overhead slam) and back to "default", right click steps back. Every weapon of a kind shares
  * its string. The server keeps every pick; this shows them as it last said. No styles pages: Vanilla+ has none.
+ * Last on the list, the Guards page ({@link GuardSets}, Andy 2026-12-21: "players can input their own stances from what we
+ * have now"): which of the five guards each group of weapons steps through with F held and the wheel.
  */
 public final class StringsScreen extends Screen {
 	static final int W = 330, H = 200, PAD = 6, TOP = 24, LIST_W = 112, ENTRY_H = 18;
 	/** A string's rows: the place's label, then its button. */
 	static final int ROW = 20, LABEL = 70, BUTTON_H = 16;
+	/** The Guards page's key, listed after the kinds. */
+	private static final String GUARDS = "guards";
 
 	/** A button drawn and clicked this frame: where, and what a left (or right) click does. */
 	private record Hit(int x, int y, int w, int h, Runnable left, @Nullable Runnable right) {
@@ -73,6 +80,9 @@ public final class StringsScreen extends Screen {
 
 	/** A kind's name on the list ("Fists", "Axes"). */
 	static Component kindName(String kind) {
+		if (kind.equals(GUARDS)) {
+			return Component.translatable("screen.jaymoskitchen.strings.guards");
+		}
 		return Component.translatable("screen.jaymoskitchen.strings.kind." + kind);
 	}
 
@@ -123,7 +133,8 @@ public final class StringsScreen extends Screen {
 		if (player == null) {
 			return;
 		}
-		List<String> kinds = StringPicks.KINDS;
+		List<String> kinds = new ArrayList<>(StringPicks.KINDS);
+		kinds.add(GUARDS);
 		if (openKind == null || !kinds.contains(openKind)) {
 			openKind = StringPicks.FISTS;
 		}
@@ -136,10 +147,10 @@ public final class StringsScreen extends Screen {
 		int ey = ly + 2 - this.scroll;
 		for (int i = 0; i < kinds.size(); i++, ey += ENTRY_H) {
 			String kind = kinds.get(i);
-			boolean picked = kind.equals(openKind), open = StringPicks.open(player, kind);
+			boolean picked = kind.equals(openKind), guards = kind.equals(GUARDS), open = guards || StringPicks.open(player, kind);
 			boolean hover = UiStyle.over(mouseX, mouseY, lx + 2, ey, LIST_W - 6, ENTRY_H - 1) && mouseY >= ly && mouseY < ly + lh;
 			graphics.fill(lx + 2, ey, lx + LIST_W - 4, ey + ENTRY_H - 1, picked ? UiStyle.ROW_PICKED : hover ? UiStyle.ROW_HOVER : i % 2 == 0 ? UiStyle.ROW : UiStyle.ROW_ALT);
-			graphics.item(StringPicks.sample(player, kind), lx + 3, ey);
+			graphics.item(guards ? new ItemStack(Items.SHIELD) : StringPicks.sample(player, kind), lx + 3, ey);
 			UiStyle.line(graphics, this.font, kindName(kind), lx + 22, ey + 5, LIST_W - 28, !open ? UiStyle.HINT : picked ? UiStyle.ACCENT : UiStyle.TEXT);
 			if (ey + ENTRY_H > ly && ey < ly + lh) {
 				int top = Math.max(ey, ly), bottom = Math.min(ey + ENTRY_H - 1, ly + lh);
@@ -151,7 +162,11 @@ public final class StringsScreen extends Screen {
 		// the page
 		int px = lx + LIST_W + PAD, pw = x + W - PAD - px;
 		UiStyle.recess(graphics, px, ly, pw, lh);
-		string(graphics, player, openKind, px + 6, ly + 6, pw - 12, mouseX, mouseY);
+		if (openKind.equals(GUARDS)) {
+			guards(graphics, player, px + 6, ly + 6, pw - 12, mouseX, mouseY);
+		} else {
+			string(graphics, player, openKind, px + 6, ly + 6, pw - 12, mouseX, mouseY);
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
@@ -200,6 +215,79 @@ public final class StringsScreen extends Screen {
 		}
 		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.hint"), x, below + 4, w, 5,
 			UiStyle.LINE, UiStyle.DIM, false);
+	}
+
+	/** Each group of weapons' guards: its name (and Default, once changed), then a toggle for each of the five guards. */
+	private void guards(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
+		UiStyle.line(graphics, this.font, kindName(GUARDS), x, y, w, UiStyle.ACCENT);
+		y += 14;
+		GuardSets.Group inHand = GuardSets.of(player);
+		int count = GuardSets.GUARDS.length, gap = 2, resetW = 44;
+		// (each button as wide as its own name wants, the room left over shared out: five even ones cut "Hanging" short)
+		Component[] names = new Component[count];
+		int room = w - gap * (count - 1);
+		for (int i = 0; i < count; i++) {
+			names[i] = Component.translatable("screen.jaymoskitchen.strings.guards.guard." + guardKey(GuardSets.GUARDS[i]));
+			room -= this.font.width(names[i]);
+		}
+		int spare = room / count;
+		Component tip = null;
+		for (GuardSets.Group group : GuardSets.Group.values()) {
+			Component name = Component.translatable("screen.jaymoskitchen.strings.guards.group." + group.id);
+			if (group == inHand) {
+				name = Component.translatable("screen.jaymoskitchen.strings.guards.in_hand", name);
+			}
+			boolean changed = GuardSets.changed(player, group);
+			UiStyle.line(graphics, this.font, name, x, y + 2, changed ? w - resetW - 4 : w, group == inHand ? UiStyle.GOOD : UiStyle.TEXT);
+			int mask = GuardSets.mask(player, group);
+			if (changed) {
+				int rx = x + w - resetW;
+				UiStyle.button(graphics, this.font, rx, y - 2, resetW, BUTTON_H - 4, Component.translatable("screen.jaymoskitchen.strings.guards.reset"),
+					UiStyle.ACCENT, UiStyle.over(mouseX, mouseY, rx, y - 2, resetW, BUTTON_H - 4), true);
+				this.hits.add(new Hit(rx, y - 2, resetW, BUTTON_H - 4, () -> guardSet(player, group, group.defaultMask()), null));
+			}
+			y += 12;
+			for (int i = 0, bx = x; i < count; i++) {
+				int guard = GuardSets.GUARDS[i], bit = GuardSets.bit(guard), bw = this.font.width(names[i]) + spare;
+				boolean on = (mask & bit) != 0, last = on && mask == bit, hover = UiStyle.over(mouseX, mouseY, bx, y, bw, BUTTON_H);
+				UiStyle.button(graphics, this.font, bx, y, bw, BUTTON_H, names[i],
+					on ? UiStyle.GOOD : UiStyle.ACCENT, hover && !last, true);
+				if (hover) {
+					Component what = Component.translatable("screen.jaymoskitchen.strings.guards.tip." + guardKey(guard));
+					tip = last ? Component.translatable("screen.jaymoskitchen.strings.guards.last", what) : what;
+				}
+				if (!last) {
+					this.hits.add(new Hit(bx, y, bw, BUTTON_H, () -> guardSet(player, group, mask ^ bit), null));
+				}
+				bx += bw + gap;
+			}
+			y += BUTTON_H + 6;
+		}
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.guards.hint"), x, y, w, 5, UiStyle.LINE,
+			UiStyle.DIM, false);
+		if (tip != null) {
+			// (drawn last, over the buttons)
+			UiStyle.tip(graphics, this.font, tip, mouseX, mouseY);
+		}
+	}
+
+	private static String guardKey(int guard) {
+		return switch (guard) {
+			case GuardStances.HIGH -> "high";
+			case GuardStances.LOW -> "low";
+			case GuardStances.HANGING -> "hanging";
+			case GuardStances.LONG -> "long";
+			default -> "middle";
+		};
+	}
+
+	/** Sets {@code group}'s guards to {@code mask}: shown at once, the server's word follows. */
+	private static void guardSet(LocalPlayer player, GuardSets.Group group, int mask) {
+		if (mask == 0 || !ClientPlayNetworking.canSend(GuardSets.Edit.TYPE)) {
+			return;
+		}
+		ClientPlayNetworking.send(new GuardSets.Edit(group.id, mask));
+		GuardSets.edit(player, group, mask);
 	}
 
 	/** Fights {@code kind}'s string in {@code manner}: shown at once, the server's word follows. */

@@ -38,10 +38,13 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-12-17, after a wither skeleton's blows came through his raised sword; his pick b1): "Stop all of it from the
  * front again; lines only change the parry window". A raised guard stops a blow from the front whole on any line (a
  * shield too, and on its own line it takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry window
- * is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The long guard still lets
- * more of a cut round it, and a player's blow on another player's open line still gets past. The powers' own guards
- * ({@link #powerShare}, {@link #powerWindow}) keep their shares by line. The powers' own guards
- * ({@link #powerShare}, {@link #powerWindow}) keep the middle as it was.
+ * is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). A player's blow on another
+ * player's open line still gets past. The powers' own guards ({@link #powerShare}, {@link #powerWindow}) keep their
+ * shares by line.
+ * <p>
+ * Which guards the wheel steps through is the guard set of what's in hand ({@link GuardSets}, Andy, 2026-12-21): every
+ * weapon the high, middle and low guards, light weapons and swords the hanging and long guards too, a shield the middle
+ * guard, each changeable by the player.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
  * when it wound up ({@link #pick}; the cue round your crosshair shows it, {@code AttackTells}). Trained fighters and
  * veterans aim at the line your stance leaves open more often than not ({@link #aimsAtGaps}), plain monsters at any line
@@ -116,6 +119,7 @@ public final class GuardStances {
 
 	static void init() {
 		GuardForms.init();
+		GuardSets.init();
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> set(context.player(), payload.stance()));
 	}
@@ -143,12 +147,12 @@ public final class GuardStances {
 		return now < steppedUntil && steppedUntil - now <= HOLD_TICKS ? ownStance : null;
 	}
 
-	/** Puts {@code player}'s guard on {@code stance} (clamped to the three lines and the two forms, if the weapon holds them). */
+	/**
+	 * Puts {@code player}'s guard on {@code stance}, or on the guard nearest it that what's in hand holds (its guard set,
+	 * {@link GuardSets}; bare fists, the lines and the long guard for one who kicks).
+	 */
 	public static void set(Player player, int stance) {
-		int to = Mth.clamp(stance, LOW, HANGING);
-		if (to > HIGH && !GuardForms.fits(player, to)) {
-			to = to == LONG ? MID : HIGH;
-		}
+		int to = fitting(player, Mth.clamp(stance, LOW, HANGING));
 		if (player.level().isClientSide()) {
 			// (the client's own step: it stands over the server's echoes of the steps before it, HOLD_TICKS)
 			steppedBy = new java.lang.ref.WeakReference<>(player);
@@ -168,7 +172,27 @@ public final class GuardStances {
 		}
 	}
 
-	/** The next stance a notch of the wheel takes {@code player}'s guard to from {@code from} ({@code step} up or down), skipping forms the weapon doesn't hold. */
+	/**
+	 * {@code stance} if what {@code player} has in hand holds it ({@link GuardForms#fits}), else the guard nearest it that it
+	 * does: in a guard set, the set's nearest ({@link GuardSets#nearest}); otherwise a form falls to its own line.
+	 */
+	static int fitting(Player player, int stance) {
+		if (GuardForms.fits(player, stance)) {
+			return stance;
+		}
+		GuardSets.Group group = GuardSets.of(player);
+		if (group != null) {
+			return GuardSets.nearest(GuardSets.mask(player, group), stance);
+		}
+		return stance == LONG ? MID : stance == HANGING ? HIGH : stance;
+	}
+
+	/** Where {@code player}'s raised guard starts: the middle, or the guard their set for what's in hand holds nearest it ({@link GuardSets#home}). */
+	public static int home(Player player) {
+		return fitting(player, MID);
+	}
+
+	/** The next stance a notch of the wheel takes {@code player}'s guard to from {@code from} ({@code step} up or down), skipping guards what's in hand doesn't hold (its guard set). */
 	public static int stepped(Player player, int from, int step) {
 		int at = 2;
 		for (int i = 0; i < WHEEL.length; i++) {
@@ -177,7 +201,7 @@ public final class GuardStances {
 			}
 		}
 		for (int i = at + step; i >= 0 && i < WHEEL.length; i += step) {
-			if (WHEEL[i] <= HIGH || GuardForms.fits(player, WHEEL[i])) {
+			if (GuardForms.fits(player, WHEEL[i])) {
 				return WHEEL[i];
 			}
 		}
@@ -189,7 +213,7 @@ public final class GuardStances {
 		return stance == LONG ? MID : stance == HANGING ? HIGH : Mth.clamp(stance, LOW, HIGH);
 	}
 
-	/** {@code entity}'s guard as held, a form included if the weapon in hand holds it ({@link #LONG}, {@link #HANGING}): {@link #MID} for anyone without one. */
+	/** {@code entity}'s guard as held, a form included ({@link #LONG}, {@link #HANGING}), on a guard what's in hand holds ({@link #fitting}): {@link #MID} for anyone without one. */
 	public static int form(@Nullable Entity entity) {
 		if (!(entity instanceof Player player)) {
 			return MID;
@@ -199,8 +223,8 @@ public final class GuardStances {
 			stance = player.getAttached(STANCE);
 		}
 		int form = stance == null ? MID : Mth.clamp(stance, LOW, HANGING);
-		// (a form the weapon in hand doesn't hold stands on its line)
-		return form > HIGH && !GuardForms.fits(player, form) ? lineOf(form) : form;
+		// (a guard what's in hand doesn't hold, say after a swap from a sword to a shield, stands on the nearest one it does)
+		return fitting(player, form);
 	}
 
 	/** The boxing style each line belongs to: the Arrow Slit's gloves at the face high, the Long Guard middle, the Bastion's low arm low. */
@@ -220,11 +244,7 @@ public final class GuardStances {
 			Integer line = entity == null ? null : entity.getAttached(NPC_LINE);
 			return line == null ? MID : line;
 		}
-		Integer stance = ownStep(player);
-		if (stance == null) {
-			stance = player.getAttached(STANCE);
-		}
-		return stance == null ? MID : lineOf(stance);
+		return lineOf(form(player));
 	}
 
 	// ---- people's guard lines (Andy's picks, 2026-12-17) ---------------------------------------------------------------
@@ -488,16 +508,15 @@ public final class GuardStances {
 
 	/**
 	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): a player's, all of a
-	 * blow from the front on any line (the long guard lets more of a cut round it; a player's blow on another player's open
-	 * line gets past); a person's held line, all of a blow on it and none of one on another (from
+	 * blow from the front on any line, in any of the five guards, whatever weapon or shield holds it (a player's blow on
+	 * another player's open line gets past); a person's held line, all of a blow on it and none of one on another (from
 	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
+	 * <p>
+	 * Andy (2026-12-21): "blocking still doesnt work ... make that system consistent". The long guard used to stop only
+	 * {@code 0.35} of a cut or a blunt blow, so a sword scrolled one notch past the low line let most blows through. Now it
+	 * blocks as every guard does; it still parries a thrust sooner and a cut later ({@link #parryShift}).
 	 */
 	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
-		if (blocked > 0.0F && damage > 0.0F && form(victim) == LONG && victim instanceof Player player && Guard.raised(player)
-			&& source.getDirectEntity() instanceof LivingEntity && source.getDirectEntity() == source.getEntity()) {
-			// the long guard: a thrust is turned off the point whole, a cut or a blow gets round it more easily
-			return GuardForms.thrust(source) ? Math.max(blocked, damage * COVERED_SHARE) : Math.min(blocked, damage * GuardForms.LONG_CUT_SHARE);
-		}
 		if (blocked > 0.0F && damage > 0.0F && holdsLine(victim) && source.getDirectEntity() instanceof LivingEntity attacker
 			&& source.getEntity() == attacker && !ShieldCraft.isShield(victim.getUseItem())) {
 			// (Andy's picks g4/g5, 2026-12-17) a person's raised blade on its line: a blow there is stopped whole, one on any

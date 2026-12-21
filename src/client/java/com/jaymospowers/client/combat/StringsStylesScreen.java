@@ -4,6 +4,8 @@ import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.menu.MenuTabs;
+import com.jaymospowers.combat.GuardSets;
+import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.combat.Manners;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.StringStances;
@@ -51,6 +53,8 @@ import org.jspecify.annotations.Nullable;
  * between them in a fight.</li>
  * <li>Stances ({@link StringStances}, Andy 2026-12-12): every string as it is, saved to one of four places, worn again in
  * place of what's picked; the ] wheel's Stances slot swaps between them in a fight ({@link StanceWheelScreen}).</li>
+ * <li>Guards ({@link GuardSets}, Andy 2026-12-21: "players can input their own stances from what we have now"): which of
+ * the five guards each kind of weapon steps through with F held and the wheel; open to everyone.</li>
  * </ul>
  * The strings are shown only: they are changed in the Within, at its weapon rack ({@code core.within.WithinEditor}, Andy's
  * picks, 2026-12-14). The server keeps every pick; this shows them as it last said.
@@ -68,7 +72,7 @@ public final class StringsStylesScreen extends Screen {
 	record Entry(Kind kind, String key, Component name, ItemStack icon, @Nullable Component locked) {
 	}
 
-	enum Kind { FISTS, ZFIGHTER, TAIL, WEAPON, FIGHTING, BOXING, STANCES }
+	enum Kind { FISTS, ZFIGHTER, TAIL, WEAPON, FIGHTING, BOXING, STANCES, GUARDS }
 
 	/** A button drawn and clicked this frame: where, and what a left (or right) click does. */
 	private record Hit(int x, int y, int w, int h, Runnable left, @Nullable Runnable right) {
@@ -99,6 +103,11 @@ public final class StringsStylesScreen extends Screen {
 			}
 		}
 		return !fightingLearnt(player).isEmpty();
+	}
+
+	/** Whether the character menu shows the tab: always, for its Guards page ({@link GuardSets}), whatever else is learnt. */
+	public static boolean menuAvailable(@Nullable Player player) {
+		return player != null;
 	}
 
 	@Override
@@ -156,6 +165,7 @@ public final class StringsStylesScreen extends Screen {
 		}
 		out.add(new Entry(Kind.BOXING, "boxing", Component.translatable("screen.jaymospowers.strings.boxing"), new ItemStack(Items.LEATHER_CHESTPLATE), null));
 		out.add(new Entry(Kind.STANCES, "stances", Component.translatable("screen.jaymospowers.strings.stances"), new ItemStack(Items.ARMOR_STAND), null));
+		out.add(new Entry(Kind.GUARDS, "guards", Component.translatable("screen.jaymospowers.strings.guards"), new ItemStack(Items.SHIELD), null));
 		return out;
 	}
 
@@ -266,6 +276,7 @@ public final class StringsStylesScreen extends Screen {
 			case FIGHTING -> fighting(graphics, player, px, py, pw, mouseX, mouseY);
 			case BOXING -> boxing(graphics, player, px, py, pw, mouseX, mouseY);
 			case STANCES -> stances(graphics, player, px, py, pw, mouseX, mouseY);
+			case GUARDS -> guards(graphics, player, px, py, pw, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
@@ -545,6 +556,72 @@ public final class StringsStylesScreen extends Screen {
 		}
 		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.strings.hint.stances"), x, y + 2, w, 4, UiStyle.LINE,
 			PowerScreen.COLOR_DIM, false);
+	}
+
+	// ---- the guards ---------------------------------------------------------------------------------------------------------
+
+	/** Each kind of weapon's guards: its name (and Default, once changed), then a toggle for each of the five guards. */
+	private void guards(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
+		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.strings.guards"), x, y, w, PowerScreen.COLOR_GOLD);
+		y += 14;
+		GuardSets.Group inHand = GuardSets.of(player);
+		int count = GuardSets.GUARDS.length, gap = 3, bw = (w - gap * (count - 1)) / count, resetW = 46;
+		Component tip = null;
+		for (GuardSets.Group group : GuardSets.Group.values()) {
+			Component name = Component.translatable("screen.jaymospowers.strings.guards.group." + group.id);
+			if (group == inHand) {
+				name = Component.translatable("screen.jaymospowers.strings.guards.in_hand", name);
+			}
+			UiStyle.line(graphics, this.font, name, x, y + 2, w - resetW - 4, group == inHand ? UiStyle.GOOD : PowerScreen.COLOR_TEXT);
+			int mask = GuardSets.mask(player, group);
+			if (GuardSets.changed(player, group)) {
+				int rx = x + w - resetW;
+				UiStyle.button(graphics, this.font, rx, y - 2, resetW, BUTTON_H - 4, Component.translatable("screen.jaymospowers.strings.guards.reset"),
+					UiStyle.ACCENT, UiStyle.over(mouseX, mouseY, rx, y - 2, resetW, BUTTON_H - 4), true);
+				this.hits.add(new Hit(rx, y - 2, resetW, BUTTON_H - 4, () -> guardSet(player, group, group.defaultMask()), null));
+			}
+			y += 12;
+			for (int i = 0; i < count; i++) {
+				int guard = GuardSets.GUARDS[i], bit = GuardSets.bit(guard), bx = x + i * (bw + gap);
+				boolean on = (mask & bit) != 0, last = on && mask == bit, hover = UiStyle.over(mouseX, mouseY, bx, y, bw, BUTTON_H);
+				UiStyle.button(graphics, this.font, bx, y, bw, BUTTON_H, Component.translatable("screen.jaymospowers.strings.guards.guard." + guardKey(guard)),
+					on ? UiStyle.GOOD : UiStyle.ACCENT, hover && !last, true);
+				if (hover) {
+					Component what = Component.translatable("screen.jaymospowers.strings.guards.tip." + guardKey(guard));
+					tip = last ? Component.translatable("screen.jaymospowers.strings.guards.last", what) : what;
+				}
+				if (!last) {
+					this.hits.add(new Hit(bx, y, bw, BUTTON_H, () -> guardSet(player, group, mask ^ bit), null));
+				}
+			}
+			y += BUTTON_H + 8;
+		}
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.strings.hint.guards"), x, y, w, 6, UiStyle.LINE,
+			PowerScreen.COLOR_DIM, false);
+		if (tip != null) {
+			// (drawn last, over the buttons)
+			UiStyle.tip(graphics, this.font, tip, mouseX, mouseY);
+		}
+	}
+
+	/** A guard's name in the lang keys. */
+	private static String guardKey(int guard) {
+		return switch (guard) {
+			case GuardStances.HIGH -> "high";
+			case GuardStances.LOW -> "low";
+			case GuardStances.HANGING -> "hanging";
+			case GuardStances.LONG -> "long";
+			default -> "middle";
+		};
+	}
+
+	/** Sets {@code group}'s guards to {@code mask}: shown at once, the server's word follows. */
+	private static void guardSet(LocalPlayer player, GuardSets.Group group, int mask) {
+		if (mask == 0 || !ClientPlayNetworking.canSend(GuardSets.Edit.TYPE)) {
+			return;
+		}
+		ClientPlayNetworking.send(new GuardSets.Edit(group.id, mask));
+		GuardSets.edit(player, group, mask);
 	}
 
 	// ---- the boxing styles ----------------------------------------------------------------------------------------------

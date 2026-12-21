@@ -59,8 +59,8 @@ public final class GuardKey {
 		ServerPlayNetworking.registerGlobalReceiver(Held.TYPE, (payload, ctx) -> {
 			if (payload.down()) {
 				HELD.add(ctx.player().getUUID());
-				// (every raise starts in the middle: GuardStances#fresh)
-				GuardStances.set(ctx.player(), GuardStances.MID);
+				// (every raise starts in the middle, or the guard nearest it in the set of what's in hand: GuardStances#home)
+				GuardStances.set(ctx.player(), GuardStances.home(ctx.player()));
 			} else {
 				HELD.remove(ctx.player().getUUID());
 			}

@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>Held up, the blade is carried across the body, the weapon shoulder forward.</li>
  * <li>When a blow meets it ({@link Armed#MET}, synced to everyone) the guard goes to the line it came on for
- * {@link #HOLD_TICKS}: <b>high</b> (the blade over the head, for a blow from above), <b>low</b> (dropped across the
- * legs, the body bent to it, for one from below) or <b>hanging</b> (point down across the far side); blows at your own
+ * {@link #HOLD_TICKS}: <b>high</b> (the blade over the head, for a blow from above), <b>low</b> (dropped before the
+ * legs, the point down, for one from below) or <b>hanging</b> (point down across the far side); blows at your own
  * height take the high and hanging guards turn about.</li>
  * <li>The blow rocks the body back ({@link #RECOIL_TICKS}): hard on a plain block, barely on a parry.</li>
  * </ul>
@@ -52,13 +52,17 @@ public final class ParryPose {
 	 * hanging (x raised ahead, y turned in, z lifted out, as the other arm's in each line above).
 	 */
 	static final float[] TWO_HAND_OTHER = {-1.2F, 0.27F, 0.0F}, TWO_HAND_HIGH = {-2.15F, 0.35F, -0.1F},
-		TWO_HAND_LOW = {-0.75F, 0.45F, 0.0F}, TWO_HAND_LONG = {-1.4F, 0.45F, 0.0F}, TWO_HAND_HANGING = {-1.75F, 0.15F, 0.2F};
+		TWO_HAND_LOW = {-0.25F, 0.0F, -0.75F}, TWO_HAND_LONG = {-0.65F, 0.0F, -0.7F}, TWO_HAND_HANGING = {-1.75F, 0.15F, 0.2F};
 	static final float[] HIGH = {-2.35F, 0.55F, 0.45F, -0.2F, 0.0F, 0.3F};
-	static final float[] LOW = {-0.6F, 0.8F, -0.25F, 0.3F, 0.0F, 0.35F};
+	/** The low guard is kendo's gedan (Andy, 2026-12-21): the hands low in front, the body a little over them, the point at the foe's knees. */
+	static final float[] LOW = {-0.15F, 0.15F, -0.2F, -0.5F, 0.1F, 0.1F};
 	static final float[] HANGING = {-1.85F, -0.55F, 0.85F, -0.6F, 0.3F, 0.0F};
-	/** (Hellish Quart picks) The long guard: the weapon arm straight out at the foe's face, the point ahead; the other hand back. */
-	static final float[] LONG = {-1.5F, 0.15F, 0.05F, 0.25F, 0.0F, 0.25F};
-	static final float[] LONG_HIPS = {0.08F, 0.35F, 0.0F, 0.6F};
+	/**
+	 * The long guard (Andy, 2026-12-21: as the spear is couched): the hilt before the hip, the point up at the foe's face (a held
+	 * weapon stands square to the arm, so the arm's lift is the point's); the other hand back.
+	 */
+	static final float[] LONG = {-0.6F, 0.15F, -0.2F, 0.25F, 0.0F, 0.25F};
+	static final float[] LONG_HIPS = {0.08F, 0.2F, 0.0F, 0.6F};
 	/** The hips with each: bent forward, the weapon shoulder turned forward, tipped (radians), and lowered (pixels). */
 	static final float[] GUARD_HIPS = {0.05F, 0.2F, 0.0F, 0.3F};
 	/**
@@ -68,7 +72,7 @@ public final class ParryPose {
 	static final float[] CLAW = {-1.95F, 0.3F, 0.2F, 0.55F, -0.15F, 0.3F};
 	static final float[] CLAW_HIPS = {0.14F, 0.45F, 0.0F, 1.3F};
 	static final float[] HIGH_HIPS = {-0.05F, 0.1F, 0.0F, 0.6F};
-	static final float[] LOW_HIPS = {0.28F, 0.3F, 0.0F, 1.4F};
+	static final float[] LOW_HIPS = {0.22F, 0.15F, 0.0F, 0.9F};
 	static final float[] HANGING_HIPS = {0.0F, -0.35F, -0.08F, 0.3F};
 	/** The rock back from a blow: the hips (radians), the weapon arm driven back (radians), the body shoved back (pixels); and how much of it a parry takes. */
 	static final float RECOIL_HIPS = 0.14F, RECOIL_ARM = 0.3F, RECOIL_BACK = 0.8F, PARRY_RECOIL = 0.4F;

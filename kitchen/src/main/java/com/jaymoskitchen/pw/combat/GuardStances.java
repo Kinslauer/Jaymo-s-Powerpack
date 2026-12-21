@@ -105,6 +105,7 @@ public final class GuardStances {
 
 	static void init() {
 		GuardForms.init();
+		GuardSets.init();
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> set(context.player(), payload.stance()));
 	}
@@ -131,12 +132,9 @@ public final class GuardStances {
 		return now < steppedUntil && steppedUntil - now <= HOLD_TICKS ? ownStance : null;
 	}
 
-	/** Puts {@code player}'s guard on {@code stance} (clamped to the three lines and the two forms, if the weapon holds them). */
+	/** Puts {@code player}'s guard on {@code stance}, or the guard nearest it that what's in hand holds ({@link #fitting}, its guard set: {@link GuardSets}). */
 	public static void set(Player player, int stance) {
-		int to = Mth.clamp(stance, LOW, HANGING);
-		if (to > HIGH && !GuardForms.fits(player, to)) {
-			to = to == LONG ? MID : HIGH;
-		}
+		int to = fitting(player, Mth.clamp(stance, LOW, HANGING));
 		if (player.level().isClientSide()) {
 			// (the client's own step: it stands over the server's echoes of the steps before it, HOLD_TICKS)
 			steppedBy = new java.lang.ref.WeakReference<>(player);
@@ -150,7 +148,27 @@ public final class GuardStances {
 		}
 	}
 
-	/** The next stance a notch of the wheel takes {@code player}'s guard to from {@code from} ({@code step} up or down), skipping forms the weapon doesn't hold. */
+	/**
+	 * {@code stance} if what {@code player} has in hand holds it ({@link GuardForms#fits}), else the guard nearest it that it
+	 * does: in a guard set, the set's nearest ({@link GuardSets#nearest}); otherwise a form falls to its own line.
+	 */
+	static int fitting(Player player, int stance) {
+		if (GuardForms.fits(player, stance)) {
+			return stance;
+		}
+		GuardSets.Group group = GuardSets.of(player);
+		if (group != null) {
+			return GuardSets.nearest(GuardSets.mask(player, group), stance);
+		}
+		return lineOf(stance);
+	}
+
+	/** Where {@code player}'s raised guard starts: the middle, or the guard their set for what's in hand holds nearest it. */
+	public static int home(Player player) {
+		return fitting(player, MID);
+	}
+
+	/** The next stance a notch of the wheel takes {@code player}'s guard to from {@code from} ({@code step} up or down), skipping guards what's in hand doesn't hold (its guard set). */
 	public static int stepped(Player player, int from, int step) {
 		int at = 2;
 		for (int i = 0; i < WHEEL.length; i++) {
@@ -159,7 +177,7 @@ public final class GuardStances {
 			}
 		}
 		for (int i = at + step; i >= 0 && i < WHEEL.length; i += step) {
-			if (WHEEL[i] <= HIGH || GuardForms.fits(player, WHEEL[i])) {
+			if (GuardForms.fits(player, WHEEL[i])) {
 				return WHEEL[i];
 			}
 		}
@@ -171,7 +189,7 @@ public final class GuardStances {
 		return stance == LONG ? MID : stance == HANGING ? HIGH : Mth.clamp(stance, LOW, HIGH);
 	}
 
-	/** {@code entity}'s guard as held, a form included if the weapon in hand holds it ({@link #LONG}, {@link #HANGING}): {@link #MID} for anyone without one. */
+	/** {@code entity}'s guard as held, a form included ({@link #LONG}, {@link #HANGING}), on a guard what's in hand holds ({@link #fitting}): {@link #MID} for anyone without one. */
 	public static int form(@Nullable Entity entity) {
 		if (!(entity instanceof Player player)) {
 			return MID;
@@ -181,8 +199,8 @@ public final class GuardStances {
 			stance = player.getAttached(STANCE);
 		}
 		int form = stance == null ? MID : Mth.clamp(stance, LOW, HANGING);
-		// (a form the weapon in hand doesn't hold stands on its line)
-		return form > HIGH && !GuardForms.fits(player, form) ? lineOf(form) : form;
+		// (a guard what's in hand doesn't hold, say after a swap from a sword to a shield, stands on the nearest one it does)
+		return fitting(player, form);
 	}
 
 	/** {@code entity}'s guard stance (both sides): {@link #MID} for anyone without one. */
@@ -190,11 +208,7 @@ public final class GuardStances {
 		if (!(entity instanceof Player player)) {
 			return MID;
 		}
-		Integer stance = ownStep(player);
-		if (stance == null) {
-			stance = player.getAttached(STANCE);
-		}
-		return stance == null ? MID : lineOf(stance);
+		return lineOf(form(player));
 	}
 
 	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
@@ -320,18 +334,14 @@ public final class GuardStances {
 	}
 
 	/**
-	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): all of it on the line
-	 * its stance covers, a sliver on the line it leaves open, as before in the middle (from
-	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
+	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): all of a blow from the
+	 * front on any line, in any of the five guards, whatever weapon or shield holds it (from
+	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}). The long guard blocks as every guard does; it
+	 * still parries a thrust sooner and a cut later ({@link #parryShift}).
 	 */
 	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
 		if (blocked <= 0.0F || damage <= 0.0F) {
 			return blocked;
-		}
-		if (form(victim) == LONG && victim instanceof Player held && Guard.raised(held)
-			&& source.getDirectEntity() instanceof LivingEntity && source.getDirectEntity() == source.getEntity()) {
-			// the long guard: a thrust is turned off the point whole, a cut or a blow gets round it more easily
-			return GuardForms.thrust(source) ? Math.max(blocked, damage * COVERED_SHARE) : Math.min(blocked, damage * GuardForms.LONG_CUT_SHARE);
 		}
 		if (victim instanceof Player player && stance(player) == MID && Guard.raised(player)) {
 			// the middle guard stops it whole, whatever the line (and pays wind for it: Guard)

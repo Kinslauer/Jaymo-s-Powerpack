@@ -14,7 +14,7 @@ public final class KitchenCombat {
 	/** Classes whose static attachment types must exist before the first world loads (so saved ones are read back). */
 	private static final String[] HOLDERS = {
 		"armory.Lodged", "combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
-		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances",
+		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances", "combat.GuardSets",
 		"combat.HeavyHold", "combat.HitStreak", "combat.PassiveBlocks", "combat.Poise", "combat.ReflexBlock", "combat.Seize",
 		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.Dismember", "core.LockOn", "mortal.AirCombo",
 		"power.darktide.DarktideStatus",

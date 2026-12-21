@@ -16,7 +16,8 @@ import net.minecraft.world.entity.player.Player;
  * unguarded torso for increased hit chance and benefit"; his picks g1 to g3). Anyone who already raises a blade or a shield
  * in a fight ({@link MobShields#guardHand}, a person) holds it high, in the middle or low (Powers' {@code GuardStances},
  * which draws the raised guard on it and lets a blow on another line past it: {@code OpenLines}). How they pick and change
- * it goes by their {@link FightSkill}, and every one of them has habits of their own (Andy's g3 note: "vary all these
+ * it goes by their {@link FightSkill}, and every one of them has habits of their own (a shield is held in the middle only,
+ * as a player's is: Andy, 2026-12-21, "the shield only having a middle guard"; {@link #shielded}) (Andy's g3 note: "vary all these
  * among all npcs applicable"), rolled from who they are:
  * <ul>
  * <li>A favourite line, most often the middle, that they take up and drift back to.</li>
@@ -105,6 +106,15 @@ final class NpcGuardLines {
 			clear(mob);
 			return;
 		}
+		if (shielded(mob)) {
+			// (a shield holds the middle guard only, a player's too: Powers' GuardSets; it still stops every line)
+			// (kept in STATES all the same, so the line goes with the fight: clear)
+			State held = STATES.computeIfAbsent(mob, m -> new State(Habit.of(m)));
+			held.line = MID;
+			held.pending = NONE;
+			PowersCompat.guardLine(mob, MID);
+			return;
+		}
 		State s = STATES.computeIfAbsent(mob, m -> new State(Habit.of(m)));
 		Habit h = s.habit;
 		int step = Math.clamp(FightSkill.of(mob), FightSkill.GREEN, FightSkill.MASTER);
@@ -161,6 +171,13 @@ final class NpcGuardLines {
 			}
 		}
 		PowersCompat.guardLine(mob, s.line);
+	}
+
+	/** Whether what {@code mob} raises is a shield (something that blocks and isn't a weapon). */
+	static boolean shielded(Mob mob) {
+		net.minecraft.world.InteractionHand hand = MobShields.guardHand(mob);
+		net.minecraft.world.item.ItemStack guard = hand == null ? net.minecraft.world.item.ItemStack.EMPTY : mob.getItemInHand(hand);
+		return guard.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS) && !guard.has(net.minecraft.core.component.DataComponents.WEAPON);
 	}
 
 	/** {@code mob} is out of the fight, or can't guard: its line goes. */
