@@ -700,6 +700,15 @@ public final class Guard {
 			// (Andy's KingdomCome pick d5) run dry, the guard breaks and the blow comes through it at a share of its weight
 			return dryThrough(player, source, amount);
 		}
+		if (melee && weaponGuard(guard) && player.isBlocking() && source.getEntity() instanceof LivingEntity attacker
+			&& facesBlow(player, attacker, guard)) {
+			com.jaymospowers.core.Shakes.send(player, Math.min(1.2F, amount * 0.1F), attacker.position());
+			if (amount > 6.0F) {
+				Vec3 away = player.position().subtract(attacker.position()).multiply(1, 0, 1).normalize();
+				player.push(away.x * 0.2, 0.0, away.z * 0.2);
+				player.syncVelocity = true;
+			}
+		}
 		return false;
 	}
 

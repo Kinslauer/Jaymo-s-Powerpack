@@ -92,6 +92,27 @@ public final class SpellParts {
 			|| stack.getItem() instanceof ManaWand || stack.is(FOCI));
 	}
 
+	/** Casting weapons for Killing Cleave. A general spell focus can also be a book or a revival totem. */
+	public static boolean magicWeapon(ItemStack stack) {
+		if (stack.isEmpty() || stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)
+			|| stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+			return false;
+		}
+		return focus(stack) || stack.getItem() instanceof CastingFocus || stack.getItem() instanceof ChargedWand
+			|| ElementStaves.kind(stack) != null || SpellEngineCompat.magicWeapon(stack);
+	}
+
+	private static final class SpellEngineCompat {
+		static boolean magicWeapon(ItemStack stack) {
+			return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("spell_engine") && magicContainer(stack);
+		}
+
+		private static boolean magicContainer(ItemStack stack) {
+			var container = net.spell_engine.api.spell.container.SpellContainerHelper.containerFromItemStack(stack);
+			return container != null && container.access() == net.spell_engine.api.spell.container.SpellContainer.ContentType.MAGIC;
+		}
+	}
+
 	/** Whether {@code who} can speak a spell just now (a gag or a bubble of silence stops them). */
 	public static boolean canSpeak(LivingEntity who) {
 		return !Gags.gagged(who) && !Fields.silent(who);

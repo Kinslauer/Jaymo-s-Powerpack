@@ -161,6 +161,19 @@ public final class FieryFeedback {
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
+		var player = Minecraft.getInstance().player;
+		if (player != null) {
+			Long start = player.getAttached(com.jaymospowers.mortal.AirCombo.PLUNGE);
+			Long hit = player.getAttached(com.jaymospowers.mortal.AirCombo.IMPACT);
+			long now = player.level().getGameTime();
+			if (start != null || hit != null && now - hit < com.jaymospowers.mortal.AirCombo.RECOVERY) {
+				float t = start != null ? (now - start + partial) / com.jaymospowers.mortal.AirCombo.WINDUP
+					: (now - hit + partial) / com.jaymospowers.mortal.AirCombo.RECOVERY;
+				int x = graphics.guiWidth() / 2 - 16, y = graphics.guiHeight() / 2 + 17;
+				graphics.fill(x, y, x + 32, y + 2, 0xAB171413);
+				graphics.fill(x, y, x + Math.round(32 * Mth.clamp(t, 0, 1)), y + 2, start != null ? 0xFFFFBA63 : 0xFFE7DBB6);
+			}
+		}
 		float impact = ticks - impactAt + partial;
 		if (impact >= 0.0F && impact < IMPACT_TICKS && ZFighterImpactFramesClient.enabled()) {
 			ring(graphics, impact / IMPACT_TICKS);

@@ -507,7 +507,10 @@ public final class Skills {
 		STANCE_TAKE_IT(Pillar.STRENGTH, 1, 2, 2, 4, 1, WEAPON_FORMS),
 		STANCE_TURN_ASIDE(Pillar.STRENGTH, 1, 2, 2, 4, 2, WEAPON_FORMS),
 		STANCE_SHOULDER_THROUGH(Pillar.STRENGTH, 1, 2, 2, 4, 0, WEAPON_FORMS),
-		STANCE_WAIT_AND_ANSWER(Pillar.STRENGTH, 1, 2, 2, 4, 2, WEAPON_FORMS);
+		STANCE_WAIT_AND_ANSWER(Pillar.STRENGTH, 1, 2, 2, 4, 2, WEAPON_FORMS),
+		KILLING_CLEAVE_STEALTH(Pillar.STEALTH, 1, 2, 24, 11, 2, ASSASSINATE),
+		KILLING_CLEAVE_SURVIVAL(Pillar.SURVIVAL, 1, 2, 24, 3, 1, LAST_STAND),
+		KILLING_CLEAVE_SORCERY(Pillar.SURVIVAL, 1, 2, 24, 14, 2, SORCERY);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;
