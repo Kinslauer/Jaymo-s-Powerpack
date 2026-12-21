@@ -42,6 +42,11 @@ abstract class DownedKeysMixin {
 	private static final String OURS = "key.jaymospowers.";
 	/** The lock-on key's name ({@code LockOnClient}). */
 	private static final String LOCK_ON = "key.jaymospowers.lock_on";
+	/**
+	 * The ] key's name ({@code MeditateClient}): (Andy's survival picks, 2026-12-21) awake and down, it opens the wheel's
+	 * Downed ring (Hold wound, Tear a rag), all the wheel offers while you lie there.
+	 */
+	private static final String WHEEL = "key.jaymospowers.sit";
 
 	@Shadow
 	@Final
@@ -77,6 +82,9 @@ abstract class DownedKeysMixin {
 			return false;
 		}
 		LocalPlayer player = Minecraft.getInstance().player;
+		if (WHEEL.equals(this.name) && player != null && Downed.awake(player)) {
+			return false;
+		}
 		if (LOCK_ON.equals(this.name) && player != null && Downed.awake(player) && com.jaymospowers.client.LockOnClient.downedHails.getAsBoolean()) {
 			// (Kingdoms' hail wheel works from the ground: the lock holds whoever you'd speak to)
 			return false;
@@ -84,7 +92,8 @@ abstract class DownedKeysMixin {
 		// (0.15.49) use stays live for Second Wind's eating to rise, with food in hand; and (Andy, 2026-12-09) for anyone's
 		// eating or drinking lying there (DownedEating)
 		return player != null && Downed.isDowned(player) && !("key.use".equals(this.name) && (SelfRevive.canEat(player)
-			|| com.jaymospowers.core.wounds.DownedEating.canEat(player) || com.jaymospowers.core.wounds.HealStruggle.canStruggle(player) || atBlock(player)
+			|| com.jaymospowers.core.wounds.DownedEating.canEat(player) || com.jaymospowers.core.wounds.HealStruggle.canStruggle(player)
+			|| com.jaymospowers.core.wounds.Treatment.canDressDowned(player) || atBlock(player)
 			|| com.jaymospowers.client.ProneHaulClient.wantsUse() || com.jaymospowers.client.PullOutClient.wantsUse()))
 			&& !this.powerKeepsLive(player);
 	}

@@ -37,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  * healing, drunk or splash), holds use for {@link #STRUGGLE_TICKS}: the bar fills, the item is used up and they're up with
  * at least {@link #RISE_HEALTH}. Let go and the bar keeps where it got to; a blow breaks it off and it starts again. Nothing
  * tells you of it (Andy: "it shouldnt tell you this at all"); the downed keys let use through for it ({@code DownedKeysMixin}).
+ * A dressing struggled up with is tied on the worst wound as it's used ({@link Treatment#struggleDress}), so you don't rise
+ * still bleeding from it.
  */
 public final class HealStruggle {
 	/** How long the struggle up takes (ticks); how long use may go unpressed before it's let go (vanilla repeats it every 4). */
@@ -170,6 +172,8 @@ public final class HealStruggle {
 				// (held down: a Will's No Getting Up, or legs still growing back; the item is kept)
 				continue;
 			}
+			// (Andy's survival picks, 2026-12-21) a dressing struggled up with goes on the worst wound as it's used up
+			Treatment.struggleDress(player, used);
 			stack.consume(1, player);
 			player.setHealth(Math.max(player.getHealth(), Math.min(player.getMaxHealth(), RISE_HEALTH)));
 			Wounds.reconcile(player);

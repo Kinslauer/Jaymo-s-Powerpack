@@ -123,6 +123,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();
 		com.jaymospowers.core.wounds.WoundHold.init();
+		com.jaymospowers.core.wounds.TearRag.init();
 		com.jaymospowers.combat.CombatAttrs.init();
 		com.jaymospowers.combat.CritCue.init();
 		// (0.20.3) a weapon banged on a raised shield: hostiles come, animals bolt
