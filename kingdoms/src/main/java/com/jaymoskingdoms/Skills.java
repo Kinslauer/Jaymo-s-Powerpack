@@ -372,10 +372,11 @@ public final class Skills {
 		LONG_JUMP(Pillar.STEALTH, 1, 1, 3, 4, 1),
 		CHARGE_JUMP(Pillar.STEALTH, 1, 1, 3, 4, 0),
 		STRONG_SWIMMER(Pillar.STEALTH, 1, 1, 3, 4, 2),
-		// Might: shove and trip, aiming at body parts, the no-power Sweep Kick, boxing styles, lifting the hogtied, the orders,
+		// Might: shove and trip, the no-power Sweep Kick, boxing styles, lifting the hogtied, the orders,
 		// two blades, the shield's slam, charge and brace, and throwing weapons and the belt
 		SHOVE(Pillar.STRENGTH, 1, 1, 0, 0, 0),
-		AIM_PARTS(Pillar.STRENGTH, 1, 1, 0, 0, 2),
+		// (Andy, 2026-12-20: "remove called shots") Called Shots is gone: each move aims at its own part now; ranks saved
+		// under aim_parts count for nothing, so their points come back
 		SWEEP_KICK(Pillar.STRENGTH, 1, 1, 1, 1, 1),
 		BOXER(Pillar.STRENGTH, 1, 1, 1, 2, 0),
 		HAUL_BOUND(Pillar.STRENGTH, 1, 1, 1, 2, 0),

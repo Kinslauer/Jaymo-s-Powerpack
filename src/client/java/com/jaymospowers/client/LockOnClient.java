@@ -571,8 +571,8 @@ public final class LockOnClient {
 	/**
 	 * The scroll wheel while locked: just after the wheel locked, notches step to the next foe; the social lock's wheel picks
 	 * what to say. It no longer moves the aim over the target's body (Andy, 2026-12-20: each move aims at its own part).
-	 * True when it took the scroll. Sneak + the wheel stays the stance's and the ledge grab's, and in combat mode the wheel
-	 * is the guard's line ({@code GuardLineScroll}).
+	 * True when it took the scroll. Sneak + the wheel stays the stance's and the ledge grab's, and F + the wheel the
+	 * guard's line ({@code GuardLineScroll}).
 	 */
 	public static boolean scroll(double yOffset) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -607,8 +607,8 @@ public final class LockOnClient {
 		}
 		// Andy (2026-12-20): "i want to remove scroll targeting of limbs, and replace it with each move having a target in
 		// it's properties ... the multiple uses of the scroll wheel clutters combat and confuses players". The wheel no longer
-		// moves the aim over the body (each move aims at its own part, LockOnRegions#moveRegion): it goes on to the guard's
-		// line in combat mode (GuardLineScroll#wheel), else the hotbar
+		// moves the aim over the body (each move aims at its own part, LockOnRegions#moveRegion): it goes on as if
+		// unlocked (in combat mode it does nothing; F + the wheel is the guard's line, GuardLineScroll)
 		wheel = 0.0;
 		return false;
 	}
@@ -904,8 +904,8 @@ public final class LockOnClient {
 		float fading = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
 		int alpha = Math.round(255 * fading);
 		int color = alpha << 24 | COLOR & 0xFFFFFF;
-		// the region's name under it, where there's a choice of more than one and he has learned Called Shots to pick one
-		if (fading > FADED && LockOnRegions.regions(target).size() > 1 && com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
+		// the region's name under it, where there's a choice of more than one
+		if (fading > FADED && LockOnRegions.regions(target).size() > 1) {
 			Component name = picked.displayName(BodyPlan.of(target));
 			graphics.centeredText(minecraft.font, name, sx, sy + DOT + 4, color);
 		}

@@ -17,8 +17,8 @@ import net.minecraft.sounds.SoundEvents;
  * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style") and that style's guard: the Arrow
  * Slit high, the Long Guard in the middle, the Bastion low (Andy, 2026-12-17: "I should be able to switch from arrow to
  * bastion, and back with the wheel"). Locked on, a flick up or down with the key held puts it straight on the high or low
- * line ({@link #flickTo}). In combat mode the wheel alone steps it too ({@link #wheel}; Andy, 2026-12-20, when the wheel stopped
- * aiming at limbs). Out of combat without the key the wheel works as it always has. The stance shows
+ * line ({@link #flickTo}). Without the key the wheel works as it always has (in combat mode, nothing: it no longer aims at
+ * limbs; Andy, 2026-12-20, "you should still need to hold F"). The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
@@ -116,23 +116,6 @@ public final class GuardLineScroll {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (amount == 0.0 || player == null || !able(minecraft, player)) {
-			wheel = 0.0;
-			return false;
-		}
-		return step(player, amount);
-	}
-
-	/**
-	 * From {@code CombatHotbarScrollMixin}: the wheel turned in combat mode where it would have turned the hotbar (everything
-	 * else on the wheel, a power's flight or reel, a gun's sights, Sneak's stances, took it first or passed). Andy
-	 * (2026-12-20): "remove scroll targeting of limbs ... now scroll shoulf change your guards like it does responsively
-	 * now. different moves are thrown from the different guards as now as well." The wheel alone steps the guard's line,
-	 * as with the guard key held; Sneak + the wheel stays the stance's. True if it took it.
-	 */
-	public static boolean wheel(double amount) {
-		Minecraft minecraft = Minecraft.getInstance();
-		LocalPlayer player = minecraft.player;
-		if (amount == 0.0 || player == null || minecraft.options.keyShift.isDown() || !guards(minecraft, player)) {
 			wheel = 0.0;
 			return false;
 		}

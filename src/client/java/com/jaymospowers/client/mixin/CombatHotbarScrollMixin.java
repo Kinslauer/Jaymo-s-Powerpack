@@ -12,9 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Andy (2026-12-17): combat mode "should free the scroll wheel for targeting and guarding". Only where the wheel would
  * turn the hotbar (everything that takes it first keeps it: the guard key's line, a gun's sights, Sneak's stances, the
- * Z Fighter's flight), in combat mode the hotbar keeps still and the wheel steps the guard's line instead
- * ({@code GuardLineScroll#wheel}; Andy, 2026-12-20: "remove scroll targeting of limbs ... now scroll shoulf change your
- * guards").
+ * Z Fighter's flight), in combat mode the hotbar keeps still. The guard's line is stepped with F held and the wheel
+ * ({@code GuardLineScroll}; Andy, 2026-12-20: "you should still need to hold F"), and the wheel no longer aims at limbs.
  */
 @Mixin(MouseHandler.class)
 abstract class CombatHotbarScrollMixin {
@@ -26,7 +25,7 @@ abstract class CombatHotbarScrollMixin {
 			original.call(inventory, slot);
 			return;
 		}
-		// (Andy, 2026-12-20: "now scroll shoulf change your guards") the wheel steps the guard's line
-		com.jaymospowers.client.combat.GuardLineScroll.wheel(yOffset != 0.0 ? yOffset : -xOffset);
+		// (Andy, 2026-12-20: "you should still need to hold F") the wheel alone does nothing in combat mode: F + the wheel
+		// steps the guard's line (GuardLineScroll, before this), and it no longer aims at limbs
 	}
 }

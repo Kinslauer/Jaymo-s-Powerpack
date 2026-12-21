@@ -35,7 +35,8 @@ final class StartingSkills {
 			case BRUTE -> Perk.BATTLE_RHYTHM;
 			case PALADIN -> Perk.SHIELDBEARER;
 			case RIDER -> Perk.WEAPON_FORMS;
-			case MARKSMAN -> Perk.AIM_PARTS;
+			// (Called Shots, its free skill before, is gone: Andy, 2026-12-20) throwing weapons, the nearest to its aim
+			case MARKSMAN -> Perk.THROWER;
 			case MONK -> Perk.SWEEP_KICK;
 			case MAGE -> Perk.MEDITATION;
 			case SORCERER -> Perk.SORCERY;
