@@ -700,13 +700,13 @@ public final class SeatCompounds {
 		/** Someone's lived-in seat ({@link Library#lived}); false: a wild castle, as its builders left it ({@link LostCastles}). */
 		private final boolean lived;
 
-		BookCastle(String book, BlockPos origin, Rotation rotation, int w, int d, int h) {
-			this(book, origin, rotation, w, d, h, true);
-		}
-
-		BookCastle(String book, BlockPos origin, Rotation rotation, int w, int d, int h, boolean lived) {
-			super(BOOK, 0, new BoundingBox(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + w - 1, origin.getY() + h - 1 + HEADROOM,
-				origin.getZ() + d - 1));
+		/**
+		 * {@code origin}: the corner of its lowest layer, {@code buried} rows below its box: beard_box levels the land to just
+		 * under a piece's box, so the box holds only what stands over the grass ({@link #whole} is all of it).
+		 */
+		BookCastle(String book, BlockPos origin, int buried, Rotation rotation, int w, int d, int h, boolean lived) {
+			super(BOOK, 0, new BoundingBox(origin.getX(), origin.getY() + buried, origin.getZ(), origin.getX() + w - 1,
+				origin.getY() + h - 1 + HEADROOM, origin.getZ() + d - 1));
 			this.book = book;
 			this.origin = origin;
 			this.rotation = rotation;
@@ -744,7 +744,8 @@ public final class SeatCompounds {
 			if (floor == Integer.MIN_VALUE) {
 				return null;
 			}
-			return new BookCastle(b.id(), new BlockPos(ox, floor, oz), rotation, size[0], size[1], bp.height(), lived);
+			// (floor: the land's top block, which its last buried row takes the place of)
+			return new BookCastle(b.id(), new BlockPos(ox, floor + 1 - b.buried(), oz), b.buried(), rotation, size[0], size[1], bp.height(), lived);
 		}
 
 		/** Its floor (the ground's middle height under {@code foot}) if level enough and dry; else MIN_VALUE. */
@@ -768,7 +769,13 @@ public final class SeatCompounds {
 			return heights.get(heights.size() / 2);
 		}
 
-		/** The castle's own box (without the headroom over it). */
+		/** All of it, its buried rows too (a castle laid before any were buried: its box). */
+		BoundingBox whole() {
+			BoundingBox b = this.getBoundingBox();
+			return new BoundingBox(b.minX(), this.origin.getY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+		}
+
+		/** The castle's own box over the ground (without the headroom over it). */
 		BoundingBox castle() {
 			BoundingBox b = this.getBoundingBox();
 			return new BoundingBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() - HEADROOM, b.maxZ());
@@ -811,15 +818,20 @@ public final class SeatCompounds {
 					frames.add(p);
 				}
 				if (p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1) {
-					here.put(p, (this.lived ? Library.lived(pl.state()) : pl.state()).rotate(this.rotation));
+					BlockState state = Library.bed(pl);
+					here.put(p, (this.lived ? Library.lived(state) : state).rotate(this.rotation));
 				}
 			}
 			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 			BlockState air = Blocks.AIR.defaultBlockState();
+			// the land's top block (a castle laid before any rows were buried: its lowest layer)
+			int bottom = this.origin.getY(), ground = Math.max(box.minY() - 1, bottom);
 			for (int x = x0; x <= x1; x++) {
 				for (int z = z0; z <= z1; z++) {
-					// the hillside and trees inside it cleared (the ground its lowest layer stands in kept), and any crown hanging over it
-					for (int y = box.minY() + 1; y <= box.maxY(); y++) {
+					// the hillside and trees inside it cleared (the ground beside its walls kept, the hollows within them not), and
+					// any crown hanging over it
+					at.set(x, bottom, z);
+					for (int y = (here.containsKey(at) ? bottom : ground) + 1; y <= box.maxY(); y++) {
 						at.set(x, y, z);
 						if (!here.containsKey(at) && !level.getBlockState(at).isAir()) {
 							level.setBlock(at, air, Block.UPDATE_CLIENTS);
@@ -833,12 +845,12 @@ public final class SeatCompounds {
 						}
 					}
 					// a footing down to the ground under what stands on its lowest layer
-					at.set(x, box.minY(), z);
+					at.set(x, bottom, z);
 					if (!here.containsKey(at)) {
 						continue;
 					}
 					for (int d = 1; d <= FOOTING; d++) {
-						at.set(x, box.minY() - d, z);
+						at.set(x, bottom - d, z);
 						BlockState there = level.getBlockState(at);
 						if (there.isSolid() && there.getFluidState().isEmpty()) {
 							break;

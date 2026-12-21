@@ -228,6 +228,16 @@ public final class LostCastles {
 		}
 	}
 
+	/** The castle's bounds with its buried rows ({@link SeatCompounds.BookCastle#whole}). */
+	private static BoundingBox whole(StructureStart start) {
+		for (StructurePiece piece : start.getPieces()) {
+			if (piece instanceof SeatCompounds.BookCastle castle) {
+				return castle.whole();
+			}
+		}
+		return start.getBoundingBox();
+	}
+
 	/**
 	 * The castle's garrison, out of sight of the player coming: {@link #VINDICATORS} vindicators and {@link #PILLAGERS}
 	 * pillagers through its main floor and an evoker, their captain, in its great hall, kept to the castle. On Peaceful,
@@ -240,10 +250,7 @@ public final class LostCastles {
 			JaymosKingdoms.LOGGER.info("Bandits hold the lost castle at {}", box.getCenter());
 			return camp != null ? camp.id() : CLEARED;
 		}
-		Seats.Room hall = null;
-		for (StructurePiece piece : start.getPieces()) {
-			hall = Seats.room(level, new Seats.Building(piece.getBoundingBox(), "jaymoskingdoms:castle/" + BOOK), box.getCenter());
-		}
+		Seats.Room hall = Seats.room(level, new Seats.Building(whole(start), "jaymoskingdoms:castle/" + BOOK), box.getCenter());
 		RandomSource random = level.getRandom();
 		List<BlockPos> cells = hall != null ? hall.cells() : List.of();
 		int spawned = 0;
@@ -271,7 +278,7 @@ public final class LostCastles {
 	 * old lords (as any seat's: {@link GrandSeats#empty}).
 	 */
 	static void settle(ServerLevel level, StructureStart start) {
-		BoundingBox box = start.getBoundingBox();
+		BoundingBox box = whole(start);
 		List<BlockPos> frames = new java.util.ArrayList<>();
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = box.minX(); x <= box.maxX(); x++) {

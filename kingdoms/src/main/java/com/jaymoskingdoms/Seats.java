@@ -197,7 +197,8 @@ final class Seats {
 					break;
 				}
 			}
-			BoundingBox box = piece.getBoundingBox();
+			// (a pattern book's castle: its floor level with the ground lies under its box)
+			BoundingBox box = piece instanceof SeatCompounds.BookCastle book ? book.whole() : piece.getBoundingBox();
 			if (building && box.getXSpan() >= 4 && box.getZSpan() >= 4 && box.getYSpan() >= 3) {
 				out.add(new Building(box, name));
 			}
