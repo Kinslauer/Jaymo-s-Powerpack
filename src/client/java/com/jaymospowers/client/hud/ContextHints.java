@@ -34,7 +34,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * confusion maybe a low profile floating menu with all the possible controls when in context, for example corpse lifting
  * looting, villager greetings and pickpocketing along with the aforementioned stealth kills". With the crosshair on
  * someone or something you can act on, a small see-through list at the right edge of the screen
- * ({@link HudZones#EDGE}, row {@link #ROW}, under the rings of moves being learnt; Andy, 2026-12-21, after OpenWar -
+ * ({@link HudZones#EDGE}, row {@link #ROW}; Andy, 2026-12-21, after OpenWar -
  * Z's hints: "put hints at the right"), each line hugging the edge, says what each key does to them now, in
  * {@link MoveHints}' look: "Shift + hold Left Button: stealth kill". Keys are the player's own bindings. It settles for
  * {@link #SETTLE_TICKS} before showing and fades out when the crosshair leaves, so a glance past someone shows nothing.
@@ -48,7 +48,7 @@ import net.minecraft.world.phys.EntityHitResult;
  */
 public final class ContextHints {
 	// ===== the knobs ================================================================================================
-	/** The edge zone's row (under the rings of moves being learnt, LearningHud's rows from 0). */
+	/** The edge zone's row (rows are only an order: alone in the zone, the hints sit at its top). */
 	public static final int ROW = 40;
 	/** Ticks the same lines must hold before showing, and ticks to fade in or out. */
 	static final int SETTLE_TICKS = 4, FADE_TICKS = 6;
