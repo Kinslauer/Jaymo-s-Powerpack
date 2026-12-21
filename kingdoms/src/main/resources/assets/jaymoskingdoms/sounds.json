@@ -9181,5 +9181,38 @@
 		"sounds": [
 			"jaymoskingdoms:gaol/whip_crack"
 		]
+	},
+	"wild_goose.honk": {
+		"subtitle": "subtitles.jaymoskingdoms.wild_goose.honk",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:wild_goose/honk_1",
+				"attenuation_distance": 64
+			},
+			{
+				"name": "jaymoskingdoms:wild_goose/honk_2",
+				"attenuation_distance": 64
+			},
+			{
+				"name": "jaymoskingdoms:wild_goose/honk_3",
+				"attenuation_distance": 64
+			},
+			{
+				"name": "jaymoskingdoms:wild_goose/honk_4",
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"wild_goose.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.wild_goose.hurt",
+		"sounds": [
+			"jaymoskingdoms:wild_goose/hurt"
+		]
+	},
+	"wild_goose.death": {
+		"subtitle": "subtitles.jaymoskingdoms.wild_goose.death",
+		"sounds": [
+			"jaymoskingdoms:wild_goose/death"
+		]
 	}
 }

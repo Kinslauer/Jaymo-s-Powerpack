@@ -1,0 +1,261 @@
+{
+ "width": 64,
+ "height": 64,
+ "scale": 0.85,
+ "translucent": false,
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0,
+    16,
+    0
+   ],
+   "box": [
+    -3,
+    -3,
+    -6,
+    6,
+    6,
+    12
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "anim": "",
+   "rot": null
+  },
+  {
+   "name": "neck",
+   "parent": "body",
+   "pivot": [
+    0,
+    -2,
+    -5
+   ],
+   "box": [
+    -1,
+    -8,
+    -1,
+    2,
+    8,
+    2
+   ],
+   "uv": [
+    36,
+    0
+   ],
+   "anim": "flyneck",
+   "rot": null
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "pivot": [
+    0,
+    -8,
+    0
+   ],
+   "box": [
+    -1.5,
+    -2.5,
+    -3,
+    3,
+    3,
+    4
+   ],
+   "uv": [
+    38,
+    28
+   ],
+   "anim": "flyhead",
+   "rot": null
+  },
+  {
+   "name": "bill",
+   "parent": "head",
+   "pivot": [
+    0,
+    -1,
+    -3
+   ],
+   "box": [
+    -0.5,
+    -0.5,
+    -3,
+    1,
+    1,
+    3
+   ],
+   "uv": [
+    14,
+    38
+   ],
+   "anim": "",
+   "rot": null
+  },
+  {
+   "name": "wingL",
+   "parent": "body",
+   "pivot": [
+    3,
+    -2,
+    -1
+   ],
+   "box": [
+    0,
+    0,
+    -4,
+    10,
+    1,
+    9
+   ],
+   "uv": [
+    0,
+    18
+   ],
+   "anim": "beatL",
+   "rot": null
+  },
+  {
+   "name": "wingR",
+   "parent": "body",
+   "pivot": [
+    -3,
+    -2,
+    -1
+   ],
+   "box": [
+    -10,
+    0,
+    -4,
+    10,
+    1,
+    9
+   ],
+   "uv": [
+    0,
+    28
+   ],
+   "anim": "beatR",
+   "rot": null
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "pivot": [
+    0,
+    -2,
+    6
+   ],
+   "box": [
+    -2,
+    -1,
+    0,
+    4,
+    2,
+    3
+   ],
+   "uv": [
+    0,
+    38
+   ],
+   "anim": "",
+   "rot": null
+  },
+  {
+   "name": "legR",
+   "parent": null,
+   "pivot": [
+    -1.5,
+    19,
+    0
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    5,
+    1
+   ],
+   "uv": [
+    52,
+    28
+   ],
+   "anim": "tuckR",
+   "rot": null
+  },
+  {
+   "name": "legL",
+   "parent": null,
+   "pivot": [
+    1.5,
+    19,
+    0
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    5,
+    1
+   ],
+   "uv": [
+    56,
+    28
+   ],
+   "anim": "tuckL",
+   "rot": null
+  },
+  {
+   "name": "footR",
+   "parent": "legR",
+   "pivot": [
+    0,
+    4,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -2,
+    2,
+    1,
+    2
+   ],
+   "uv": [
+    22,
+    38
+   ],
+   "anim": "",
+   "rot": null
+  },
+  {
+   "name": "footL",
+   "parent": "legL",
+   "pivot": [
+    0,
+    4,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -2,
+    2,
+    1,
+    2
+   ],
+   "uv": [
+    30,
+    38
+   ],
+   "anim": "",
+   "rot": null
+  }
+ ]
+}
