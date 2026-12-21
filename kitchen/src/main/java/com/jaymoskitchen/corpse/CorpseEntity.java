@@ -176,6 +176,9 @@ public class CorpseEntity extends Entity {
 	/** How far the fire has flattened the body, 0-100; synced because burnTicks itself is server-side. */
 	private static final EntityDataAccessor<Integer> BURN_SHRINK = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
+	/** The parts whose flesh the fire has burned off a person's body ({@link FleshBurn}), synced for the renderer. */
+	private static final EntityDataAccessor<Integer> BURNED_OFF = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.LONG);
 	/**
@@ -1395,6 +1398,18 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/**
+	 * The parts a person's body has had its flesh burned off ({@link FleshBurn}): the bits of {@link #missing()}, and
+	 * {@link FleshBurn#TRUNK}. Only bare charred bone is left of them.
+	 */
+	public int burnedOff() {
+		return this.entityData.get(BURNED_OFF);
+	}
+
+	void setBurnedOff(int parts) {
+		this.entityData.set(BURNED_OFF, parts);
+	}
+
 	/** Ticks of burning before only a small, ashen body is left. */
 	int burnEnd() {
 		return lavaBurn ? BURN_TICKS : BURN_TICKS + ASH_TICKS;
@@ -1493,6 +1508,7 @@ public class CorpseEntity extends Entity {
 		builder.define(BORN, 0L);
 		builder.define(WEAR, 0);
 		builder.define(BURN_SHRINK, 0);
+		builder.define(BURNED_OFF, 0);
 		builder.define(SLUNG, -1);
 		builder.define(SLUNG_SLOT, 0);
 		builder.define(SLUNG_AT, 0L);
@@ -2645,6 +2661,7 @@ public class CorpseEntity extends Entity {
 		}
 		if (isOnFire() && burns()) {
 			burnTicks++;
+			FleshBurn.tick(this, level, burnTicks / (float) burnEnd());
 			if (isCreeper()) {
 				if (burnTicks == 1 || burnTicks == CREEPER_FUSE - 30) {
 					// hisses when it catches, and again just before it goes
@@ -2686,6 +2703,12 @@ public class CorpseEntity extends Entity {
 					if (dropped != null) {
 						dropped.setUnlimitedLifetime();
 					}
+				}
+				if (FleshBurn.person(this) && !isInLava()) {
+					// a person's body is bare charred bones by now: its ashes fall round its skeleton (FleshBurn)
+					clearFire();
+					scatterAshes(level, Vec3.ZERO);
+					return;
 				}
 				// burn out, not up: the smaller ashen body stays until wind, movement or a blow scatters it
 				burnTicks = burnEnd();
@@ -7190,6 +7213,7 @@ public class CorpseEntity extends Entity {
 		this.gearWorn = input.getBooleanOr("GearWorn", false);
 		this.chops = input.getIntOr("Chops", 0);
 		this.burnTicks = input.getIntOr("Burned", 0);
+		this.entityData.set(BURNED_OFF, input.getIntOr("BurnedOff", 0));
 		this.age = input.getIntOr("Age", 0);
 		this.entityData.set(OWNER, input.getStringOr("Owner", ""));
 		this.entityData.set(OWNER_NAME, input.getStringOr("OwnerName", ""));
@@ -7285,6 +7309,7 @@ public class CorpseEntity extends Entity {
 		output.putBoolean("GearWorn", gearWorn);
 		output.putInt("Chops", chops);
 		output.putInt("Burned", burnTicks);
+		output.putInt("BurnedOff", burnedOff());
 		output.putInt("Age", age);
 		output.putString("Owner", ownerId());
 		output.putString("OwnerName", ownerName());

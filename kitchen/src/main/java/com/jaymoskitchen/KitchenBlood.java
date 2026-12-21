@@ -45,6 +45,10 @@ public final class KitchenBlood {
 	 */
 	public static void send(ServerLevel level, net.minecraft.world.entity.Entity body, double x, double y, double z, int count, double dx,
 		double dy, double dz, double speed) {
+		if (burning(body)) {
+			// Dege (2026-12-21): "the blood burns up it should not be sputtering or visible at all in an inferno like that"
+			return;
+		}
 		lookForBody();
 		if (bodyBlood != null && fleckOf != null) {
 			try {
@@ -120,6 +124,21 @@ public final class KitchenBlood {
 			}
 		}
 		return kind(body.getType());
+	}
+
+	/** Whether {@code body} is burning, or died by fire: its blood boils away before it shows. */
+	public static boolean burning(net.minecraft.world.entity.Entity body) {
+		if (body == null) {
+			return false;
+		}
+		if (body.isOnFire()) {
+			return true;
+		}
+		if (body instanceof net.minecraft.world.entity.LivingEntity living && living.isDeadOrDying()) {
+			net.minecraft.world.damagesource.DamageSource last = living.getLastDamageSource();
+			return last != null && last.is(net.minecraft.tags.DamageTypeTags.IS_FIRE);
+		}
+		return false;
 	}
 
 	/**

@@ -256,16 +256,31 @@ public final class BleedOut {
 			return;
 		}
 		corpse.setAttached(CORPSE_OWN, BladeBlood.color(dead));
-		Bloodied.Coat coat = Bloodied.coat(dead);
-		boolean bleeding = Downed.isDowned(dead) || dead.hasAttached(LEFT) || com.jaymospowers.core.wounds.Hemomancy.cuts(dead) > 0
-			|| coat != null && coat.amount() > 0;
-		if (!bleeding) {
+		// Dege (2026-12-21): "There is also still bleeding from deaths that dont open any cuts, like an illager that burned
+		// to death hit the ground and started gushing". A body pours only from what is open on it as it dies (a cut, a
+		// stump, a gouge); one that burned has its blood boiled away (BloodBurn#burning)
+		if (!open(dead) || BloodBurn.burning(dead)) {
 			return;
 		}
 		float left = left(dead);
 		if (left > 0.0F) {
 			corpse.setAttached(CORPSE_LEFT, left);
 		}
+	}
+
+	/** Whether {@code body} has a wound open to bleed from: a cut or open stump, a hemomancer's cut, a gouge. */
+	public static boolean open(LivingEntity body) {
+		return com.jaymospowers.core.wounds.Bleeding.bleeding(body) != 0 || com.jaymospowers.core.wounds.Hemomancy.cuts(body) > 0
+			|| !com.jaymospowers.core.wounds.WoundMarks.gouges(body).isEmpty();
+	}
+
+	/**
+	 * Whether {@code corpse} has a wound open to bleed from: it died with one (and has blood still to pour), or a part was
+	 * cut off it since ({@link CorpseArteries#cutOpen}), or it was gouged. A whole body leaves no blood where it lands.
+	 */
+	public static boolean corpseOpen(Entity corpse) {
+		return corpse.hasAttached(CORPSE_LEFT) || CorpseArteries.cutOpen(corpse)
+			|| !com.jaymospowers.core.wounds.WoundMarks.corpseGouges(corpse).isEmpty();
 	}
 
 	// ---- every second ---------------------------------------------------------------------------------------------------
@@ -301,7 +316,8 @@ public final class BleedOut {
 				return;
 			}
 			EntityType<?> type = com.jaymospowers.power.web.KitchenCompat.bodyType(body);
-			if (type == null || !BladeBlood.bleeds(body, type)) {
+			if (type == null || !BladeBlood.bleeds(body, type) || BloodBurn.burning(body)) {
+				// a body that catches fire has what blood it had left boiled away
 				body.removeAttached(CORPSE_LEFT);
 				return;
 			}
@@ -398,6 +414,10 @@ public final class BleedOut {
 	 * it has {@code lost}. Returns how much went in (none if there's no dry ground under it: it keeps it).
 	 */
 	private static float bleed(ServerLevel level, Entity body, @Nullable UUID by, int color, float amount, float lost, float full) {
+		if (BloodBurn.burning(body)) {
+			// it boils away in the flames as it leaves the body: none reaches the ground
+			return amount;
+		}
 		double reach = (body.getBbWidth() * 0.25 + SPREAD) * Mth.clamp(lost / Math.max(full, 0.01F), 0.0F, 1.0F);
 		double y = body.getY() + 0.5;
 		float in = 0.0F;

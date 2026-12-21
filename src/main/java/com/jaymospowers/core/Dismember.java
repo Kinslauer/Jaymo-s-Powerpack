@@ -1690,8 +1690,10 @@ public final class Dismember {
 			} else if (quiet) {
 				// (0.20.67) one of a blown-apart body's parts: a fleck or two, no sounds of its own (the blast is loud enough)
 				Vec3 at = stump(target, part);
-				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 1.4F), at.x, at.y, at.z, 6,
-					0.15, 0.15, 0.15, 0.1);
+				if (!com.jaymospowers.core.blood.BloodBurn.burning(target)) {
+					level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 1.4F), at.x, at.y, at.z, 6,
+						0.15, 0.15, 0.15, 0.1);
+				}
 			} else {
 				gore(level, target, part);
 			}
@@ -1963,7 +1965,7 @@ public final class Dismember {
 	 * Nothing from a body with no blood.
 	 */
 	static void spurt(ServerLevel level, LivingEntity body, int part) {
-		if (!BladeBlood.bleeds(body)) {
+		if (!BladeBlood.bleeds(body) || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		boolean fallen = body.isDeadOrDying() || com.jaymospowers.core.wounds.Downed.isDowned(body)
@@ -1999,10 +2001,13 @@ public final class Dismember {
 
 	private static void gore(ServerLevel level, LivingEntity target, int part) {
 		Vec3 at = stump(target, part);
-		var blood = com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 1.4F);
-		level.sendParticles(blood, at.x, at.y, at.z, 30, 0.2, 0.2, 0.2, 0.0);
-		level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 2.0F), at.x, at.y, at.z, 24,
-			0.15, 0.15, 0.15, 0.25);
+		if (!com.jaymospowers.core.blood.BloodBurn.burning(target)) {
+			// a burning body's blood boils away before it shows
+			var blood = com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 1.4F);
+			level.sendParticles(blood, at.x, at.y, at.z, 30, 0.2, 0.2, 0.2, 0.0);
+			level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(BladeBlood.color(target), 2.0F), at.x, at.y, at.z, 24,
+				0.15, 0.15, 0.15, 0.25);
+		}
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, at.x, at.y, at.z, 4, 0.1, 0.1, 0.1, 0.1);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.5F);

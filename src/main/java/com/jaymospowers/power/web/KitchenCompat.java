@@ -1337,8 +1337,8 @@ public final class KitchenCompat {
 				net.minecraft.util.RandomSource random = level.getRandom();
 				net.minecraft.world.phys.Vec3 fling = toHand ? net.minecraft.world.phys.Vec3.ZERO
 					: new net.minecraft.world.phys.Vec3((random.nextDouble() - 0.5) * PART_FLING, PART_FLING_UP * random.nextDouble(), (random.nextDouble() - 0.5) * PART_FLING);
-				int blood = com.jaymospowers.core.BladeBlood.bleeds(corpse, type) ? com.jaymospowers.core.BladeBlood.color(corpse, type)
-					: com.jaymospowers.core.BladeBlood.NO_BLOOD;
+				int blood = com.jaymospowers.core.BladeBlood.bleeds(corpse, type) && !com.jaymospowers.core.blood.BloodBurn.burning(corpse)
+					? com.jaymospowers.core.BladeBlood.color(corpse, type) : com.jaymospowers.core.BladeBlood.NO_BLOOD;
 				com.jaymospowers.core.SeveredPart severed = com.jaymospowers.core.SeveredPart.drop(level, look, part, type.getDimensions().height(),
 					corpse.getYRot(), at.add(0.0, 0.1, 0.0), fling, blood);
 				// drawn as the body lies now: its rot and char (Kitchen's wear) and the blood on it
@@ -1428,8 +1428,9 @@ public final class KitchenCompat {
 			Class<?> impacts = Class.forName("com.jaymoskitchen.corpse.CorpseImpacts");
 			java.util.function.BiConsumer<Entity, double[]> impact = (corpse, at) -> {
 				net.minecraft.world.entity.EntityType<?> type = sourceType(corpse);
+				// only a body with a wound open: Dege (2026-12-21), "an illager that burned to death hit the ground and started gushing"
 				if (type != null && at.length >= 4 && com.jaymospowers.core.BladeBlood.bleeds(corpse, type)
-					&& corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
+					&& com.jaymospowers.core.blood.BleedOut.corpseOpen(corpse) && corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
 					com.jaymospowers.core.BladeBlood.impact(level, corpse, com.jaymospowers.core.BladeBlood.color(corpse, type), at[0], at[1], at[2], at[3]);
 				}
 			};
@@ -1443,7 +1444,7 @@ public final class KitchenCompat {
 			java.util.function.BiConsumer<Entity, double[]> slump = (corpse, at) -> {
 				net.minecraft.world.entity.EntityType<?> type = sourceType(corpse);
 				if (type != null && at.length >= 6 && com.jaymospowers.core.BladeBlood.bleeds(corpse, type)
-					&& corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
+					&& com.jaymospowers.core.blood.BleedOut.corpseOpen(corpse) && corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
 					com.jaymospowers.core.BladeBlood.wallSmear(level, corpse, com.jaymospowers.core.BladeBlood.color(corpse, type), at[0], at[1],
 						at[2], at[3], at[4], at[5]);
 				}
@@ -1458,7 +1459,8 @@ public final class KitchenCompat {
 			java.util.function.BiConsumer<Entity, double[]> part = (corpse, at) -> {
 				net.minecraft.world.entity.EntityType<?> type = sourceType(corpse);
 				if (type != null && at.length >= 4 && com.jaymospowers.core.BladeBlood.bleeds(corpse, type)
-					&& com.jaymospowers.core.blood.CorpseArteries.hasBlood(corpse) && corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
+					&& com.jaymospowers.core.blood.CorpseArteries.hasBlood(corpse) && com.jaymospowers.core.blood.BleedOut.corpseOpen(corpse)
+					&& !com.jaymospowers.core.blood.BloodBurn.burning(corpse) && corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
 					com.jaymospowers.core.BladeBlood.partSplat(level, com.jaymospowers.core.BladeBlood.color(corpse, type), at[0], at[1], at[2], at[3]);
 				}
 			};

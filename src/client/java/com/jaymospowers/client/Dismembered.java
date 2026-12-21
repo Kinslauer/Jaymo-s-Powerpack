@@ -1014,6 +1014,23 @@ public final class Dismembered {
 
 	/** The parts a corpse's body was singed to the bone ({@code jaymospowers_singed_<parts>} in its look), or 0. */
 	static int corpseSinged(Entity corpse) {
+		return vaporSinged(corpse) | burnedOff(corpse);
+	}
+
+	/**
+	 * The parts a burning person's body has had its flesh burned off (Kitchen's {@code FleshBurn}): drawn as charred bone,
+	 * as a singed part is (Dege, 2026-12-21: "the flesh should fall and burn off, eventually leaving the bare charred skeleton").
+	 */
+	private static int burnedOff(Entity corpse) {
+		try {
+			return corpseBurnedOff != null && corpseBurnedOff.invoke(corpse) instanceof Integer parts ? parts : 0;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
+	}
+
+	/** The parts vaporizing singed bare before {@code corpse} died ({@code Vaporize#SINGED_TAG} in its look). */
+	private static int vaporSinged(Entity corpse) {
 		try {
 			if (corpseLook != null && corpseLook.invoke(corpse) instanceof String look) {
 				int at = look.indexOf(com.jaymospowers.core.Vaporize.SINGED_TAG);
@@ -1271,6 +1288,8 @@ public final class Dismembered {
 
 	private static @Nullable RenderStateDataKey<Integer> kitchenMissing;
 	private static @Nullable Method corpseMissing, corpseIsPlayer, corpseOwner, corpseLookTags, corpseLook, corpseClientBody;
+	/** Kitchen's {@code CorpseEntity#burnedOff}: the parts a burning person's body has had its flesh burned off (null: older Kitchen). */
+	private static @Nullable Method corpseBurnedOff;
 
 	@SuppressWarnings("unchecked")
 	private static void hookCorpses() {
@@ -1290,6 +1309,11 @@ public final class Dismembered {
 			corpseLookTags = corpseCls.getMethod("lookTags");
 			corpseLook = corpseCls.getMethod("look");
 			corpseClientBody = corpseCls.getMethod("clientBody", float.class);
+			try {
+				corpseBurnedOff = corpseCls.getMethod("burnedOff");
+			} catch (NoSuchMethodException e) {
+				// an older Kitchen whose burning bodies keep their flesh
+			}
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			JaymosPowers.LOGGER.warn("Jaymo's Kitchen has no corpse cut-face hook (older Kitchen?): corpses skip cut cross-sections", e);
 		}

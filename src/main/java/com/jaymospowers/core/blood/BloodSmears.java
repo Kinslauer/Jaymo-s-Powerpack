@@ -120,7 +120,7 @@ public final class BloodSmears {
 
 	/** A downed body this tick (crawling, dragged, or lying): smears behind it as it moves, while a cut or stump is open. */
 	public static void downed(ServerLevel level, LivingEntity body) {
-		if (!BladeBlood.bleeds(body)) {
+		if (!BladeBlood.bleeds(body) || BloodBurn.burning(body)) {
 			return;
 		}
 		if (com.jaymospowers.core.wounds.Bleeding.bleeding(body) == 0) {
