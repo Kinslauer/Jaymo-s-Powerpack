@@ -127,6 +127,73 @@ public final class Treatment {
 	public static final int HEAT_TICKS = 600;
 	/** (0.14.4) Looking at least this far down (degrees), sneak + use with spirits, honey or a hot blade is on yourself. */
 	public static final float SELF_PITCH = 60.0F;
+	/**
+	 * Andy's survival picks (2026-12-21, "Dress your own cuts lying down"): awake and downed, a dressing or the healer's satchel
+	 * works on yourself, your worst wound first ({@link #downedUse}), taking this many times as long; a blow breaks it off,
+	 * as it does standing. These remedies can be used so; anything else waits till you're up.
+	 */
+	public static final int DOWNED_SLOWER = 2;
+	static final java.util.Set<Remedy> DOWNED_REMEDIES = java.util.EnumSet.of(Remedy.BANDAGE, Remedy.RAG, Remedy.CLEAN_RAG, Remedy.YARROW,
+		Remedy.WINDLASS);
+
+	/** Whether {@code player} could treat themselves lying downed with what's in either hand now (both sides: the downed keys). */
+	public static boolean canDressDowned(Player player) {
+		return Downed.isDowned(player) && Downed.awake(player)
+			&& (downedKit(player, player.getMainHandItem()) || downedKit(player, player.getOffhandItem()));
+	}
+
+	/** {@code stack} is a remedy {@link #DOWNED_REMEDIES} allows that helps {@code player} now, or a satchel with something that does. */
+	private static boolean downedKit(Player player, ItemStack stack) {
+		if (stack.getItem() instanceof Satchel.SatchelItem) {
+			return satchelPick(player, player, stack) != null;
+		}
+		Remedy remedy = remedy(stack, player.level());
+		return remedy != null && DOWNED_REMEDIES.contains(remedy) && worst(remedy, player) != null;
+	}
+
+	/**
+	 * A downed player's use (from {@link Downed}'s slack hands): with a dressing or the satchel, the treatment of their own
+	 * worst wound starts (server side). Null if it isn't theirs to make, so Downed goes on to its own say.
+	 */
+	static @Nullable InteractionResult downedUse(Player player, InteractionHand hand) {
+		if (!Downed.isDowned(player) || !Downed.awake(player) || !downedKit(player, player.getItemInHand(hand))) {
+			return null;
+		}
+		if (player instanceof ServerPlayer server) {
+			if (player.getItemInHand(hand).getItem() instanceof Satchel.SatchelItem) {
+				startSatchelWorst(server, server, hand, false);
+			} else {
+				Remedy remedy = remedy(player.getItemInHand(hand), player.level());
+				if (remedy != null) {
+					startWorst(server, server, remedy, hand, false);
+				}
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * (Andy's survival picks, 2026-12-21) The struggle up with a dressing ({@link HealStruggle}): as it's used up it goes on
+	 * the worst wound it helps, stemming a cut (or packing a heavy bleed, a layer gone) and healing as a dressing does.
+	 */
+	static void struggleDress(ServerPlayer player, ItemStack stack) {
+		Remedy remedy = remedy(stack, player.level());
+		if (remedy != Remedy.BANDAGE && remedy != Remedy.RAG && remedy != Remedy.CLEAN_RAG) {
+			return;
+		}
+		BodyPart part = worst(remedy, player);
+		if (part == null) {
+			return;
+		}
+		boolean rag = remedy != Remedy.BANDAGE;
+		boolean dirty = remedy == Remedy.RAG;
+		if ((Bleeding.bleeding(player) & Breaks.bit(part)) != 0 && !Bleeding.stem(player, part, 1)) {
+			Bleeding.pack(player, part, dirty, rag);
+			return;
+		}
+		Bleeding.dress(player, part, MedicineSkill.dressing(player, rag ? RAG_HEAL : BANDAGE_HEAL), rag ? RAG_TICKS : BANDAGE_TICKS, dirty, rag);
+	}
+
 	/** (0.14.4) Either of you moving this far (blocks) spoils the treatment; how far past reach you may lean. */
 	public static final double MOVE_LIMIT = 0.5, REACH_SLACK = 0.5;
 	/** (0.14.4) How often your hands are seen at work (ticks). */
@@ -618,6 +685,7 @@ public final class Treatment {
 	/** A medicine item used in the air ({@link MedicineItems.MedicineItem}): the body screen on yourself, or sneak: your worst part. */
 	static void useOnSelf(ServerPlayer player, InteractionHand hand, Remedy remedy) {
 		if (Downed.isDowned(player)) {
+			// (lying there: Downed's slack hands hand it to downedUse, worst wound first)
 			return;
 		}
 		if (!remedy.part) {
@@ -884,7 +952,12 @@ public final class Treatment {
 			// (already at it: use repeats while held)
 			return;
 		}
-		Session s = new Session(body, part, remedy, hand, player.position(), sneak, need(player, remedy), false, player.level().getGameTime());
+		int need = need(player, remedy);
+		if (body == player && Downed.isDowned(player)) {
+			// (lying down, hands that shake: it takes twice as long)
+			need *= DOWNED_SLOWER;
+		}
+		Session s = new Session(body, part, remedy, hand, player.position(), sneak, need, false, player.level().getGameTime());
 		s.kit = kit;
 		SESSIONS.put(player.getUUID(), s);
 		announce(player, body, part, remedy, kit);
@@ -1104,6 +1177,7 @@ public final class Treatment {
 	/** The healer's satchel used in the air ({@link Satchel.SatchelItem}): your own body screen with its row, or sneak: your worst wound. */
 	static void useSatchelOnSelf(ServerPlayer player, InteractionHand hand) {
 		if (Downed.isDowned(player)) {
+			// (lying there: Downed's slack hands hand it to downedUse, worst wound first)
 			return;
 		}
 		if (player.isShiftKeyDown()) {
@@ -1204,7 +1278,8 @@ public final class Treatment {
 				continue;
 			}
 			ServerPlayer player = server.getPlayerList().getPlayer(id);
-			if (player == null || !player.isAlive() || Downed.isDowned(player) || !(player.level() instanceof ServerLevel level)) {
+			if (player == null || !player.isAlive() || Downed.isDowned(player) && (s.target != player || !Downed.awake(player))
+				|| !(player.level() instanceof ServerLevel level)) {
 				SESSIONS.remove(id);
 				continue;
 			}
@@ -1257,8 +1332,10 @@ public final class Treatment {
 			}
 			s.ticks++;
 			HoldProgress.set(id, job(s), s.ticks);
-			// (0.15.99) down on one knee at their side
-			Tending.keep(player, body);
+			// (0.15.99) down on one knee at their side (lying downed, they tend themselves where they lie)
+			if (!Downed.isDowned(player)) {
+				Tending.keep(player, body);
+			}
 			if (s.ticks % WORK_TICKS == 0) {
 				player.swing(s.hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), s.remedy == Remedy.DRINK ? SoundEvents.GENERIC_DRINK.value() : SoundEvents.WOOL_PLACE,

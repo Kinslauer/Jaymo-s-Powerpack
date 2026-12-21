@@ -137,6 +137,13 @@ public final class Downed {
 	/** How long a downed mob or tamed animal no player has hit lies there before getting back up (ticks), and the health it, or anyone brought round, gets up with (share of its most). */
 	public static final int RECOVER_TICKS = 1200;
 	public static final float RECOVER_HEALTH = 0.3F;
+	/**
+	 * Andy's survival picks (2026-12-21, "At least 3 points, and a short breath"): a player who gets up from being downed has
+	 * at least this much health (an empty stomach's 30% was under 2), and for {@link #BREATH_TICKS} after their cuts don't
+	 * bleed ({@link #breathing}, {@link WoundHold#share}): long enough to tie a bandage.
+	 */
+	public static final float RISE_FLOOR = 3.0F;
+	public static final int BREATH_TICKS = 160;
 	/** How long after a player's last hit a downed mob bleeds out (ticks), and how long a downed player crawls before passing out. */
 	public static final int BLEED_OUT_TICKS = 2400;
 	/** The player's hit that kills a downed mob outright (a downed player has {@link #DOWNED_PLAYER_HEALTH} instead). */
@@ -676,6 +683,11 @@ public final class Downed {
 			if (bite != null) {
 				return bite;
 			}
+			// (Andy's survival picks, 2026-12-21) and dressing their own wounds ({@link Treatment#downedUse})
+			InteractionResult dress = Treatment.downedUse(player, hand);
+			if (dress != null) {
+				return dress;
+			}
 			return DOWNED_USE_BLOCKS && hand == InteractionHand.MAIN_HAND && awake(player) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
@@ -705,6 +717,10 @@ public final class Downed {
 			if (eat == null) {
 				// (Andy, 2026-12-09: "I also died here because i couldnt eat the food while downed") anyone's bite ({@link DownedEating})
 				eat = DownedEating.use(player, hand);
+			}
+			if (eat == null) {
+				// (Andy's survival picks, 2026-12-21) dressing their own wounds ({@link Treatment#downedUse})
+				eat = Treatment.downedUse(player, hand);
 			}
 			return eat != null ? eat : InteractionResult.FAIL;
 		});
@@ -1199,7 +1215,8 @@ public final class Downed {
 		float[] lies = heave && !DownedLie.satAgainst(entity) && !entity.isInWater() ? DownedLie.lies(entity) : null;
 		forget(entity);
 		entity.stopRiding();
-		entity.setHealth(Math.max(entity.getHealth(), Math.max(1.0F, entity.getMaxHealth() * RECOVER_HEALTH)));
+		entity.setHealth(Math.max(entity.getHealth(), entity instanceof Player ? riseHealth(entity, RECOVER_HEALTH)
+			: Math.max(1.0F, entity.getMaxHealth() * RECOVER_HEALTH)));
 		if (lies != null) {
 			com.jaymospowers.power.web.KitchenCompat.rise(entity, lies[0] > 0.0F, lies[1]);
 		}
@@ -1210,7 +1227,47 @@ public final class Downed {
 		}
 		if (battered) {
 			Battered.gotUp(entity);
+			if (entity instanceof Player) {
+				BREATH.put(entity.getUUID(), level.getGameTime() + BREATH_TICKS);
+			}
 		}
+	}
+
+	/** Who just got up and until when (game time) their cuts hold off ({@link #BREATH_TICKS}). Not saved. */
+	private static final Map<java.util.UUID, Long> BREATH = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** Whether {@code entity} has just got up and its cuts hold off a moment ({@link #BREATH_TICKS}; server side). */
+	public static boolean breathing(Entity entity) {
+		if (BREATH.isEmpty() || entity.level().isClientSide()) {
+			return false;
+		}
+		Long until = BREATH.get(entity.getUUID());
+		if (until == null) {
+			return false;
+		}
+		if (entity.level().getGameTime() >= until) {
+			BREATH.remove(entity.getUUID());
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Andy's survival picks (2026-12-21, "Tell you once how to hold your wounds"): bleeding and not holding their cuts,
+	 * the downed's hint line also says Hold wound on ] slows it, until they've held their wounds once
+	 * ({@link WoundHold#TOLD_TAG}).
+	 */
+	static net.minecraft.network.chat.MutableComponent holdTip(ServerPlayer player, Component hint) {
+		net.minecraft.network.chat.MutableComponent line = hint.copy();
+		if (Bleeding.bleeding(player) != 0 && !WoundHold.holding(player) && !player.entityTags().contains(WoundHold.TOLD_TAG)) {
+			line.append(Component.translatable("message.jaymospowers.downed.hold_tip", Component.keybind("key.jaymospowers.sit")));
+		}
+		return line;
+	}
+
+	/** A player's health getting up at {@code share} of their most: never under {@link #RISE_FLOOR}, nor over the most. */
+	static float riseHealth(LivingEntity entity, float share) {
+		return Math.min(entity.getMaxHealth(), Math.max(RISE_FLOOR, entity.getMaxHealth() * share));
 	}
 
 	/**
@@ -1828,7 +1885,7 @@ public final class Downed {
 				: Dismember.halved(player) ? Component.translatable("message.jaymospowers.downed.give_up_halved")
 				: blocking != null ? Component.translatable(feet(player, "message.jaymospowers.downed.give_up_hurt"), blocking.displayName())
 				: Component.translatable("message.jaymospowers.downed.give_up");
-			player.sendOverlayMessage(message.copy().withStyle(sneaking ? ChatFormatting.RED : ChatFormatting.GRAY));
+			player.sendOverlayMessage((out ? message.copy() : holdTip(player, message)).withStyle(sneaking ? ChatFormatting.RED : ChatFormatting.GRAY));
 			if (givingUp > 0) {
 				HudBar.hold(player, "give_up", givingUp / (float) GIVE_UP_TICKS, HudBar.DARK_RED, Component.translatable("bar.jaymospowers.give_up"), true);
 			}
@@ -1854,7 +1911,7 @@ public final class Downed {
 			landing(level, player, now);
 			stopRising(player);
 			if (now % HINT_TICKS == 0) {
-				player.sendOverlayMessage(Component.translatable(feet(player, "message.jaymospowers.downed.rise_hint")).withStyle(ChatFormatting.GRAY));
+				player.sendOverlayMessage(holdTip(player, Component.translatable(feet(player, "message.jaymospowers.downed.rise_hint"))).withStyle(ChatFormatting.GRAY));
 			}
 			return;
 		}
@@ -1922,7 +1979,7 @@ public final class Downed {
 		getUp(level, player, true, r.lifted);
 		if (!isDowned(player)) {
 			// (on their own legs, not a friend's arm: less in them than a revive leaves)
-			player.setHealth(Math.max(rested, Math.min(player.getHealth(), Math.max(1.0F, player.getMaxHealth() * RISE_HEALTH))));
+			player.setHealth(Math.max(rested, Math.min(player.getHealth(), riseHealth(player, RISE_HEALTH))));
 			Wounds.reconcile(player);
 			player.sendOverlayMessage(Component.translatable(risen).withStyle(ChatFormatting.GREEN));
 		}

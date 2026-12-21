@@ -27,6 +27,8 @@ import net.minecraft.world.entity.Entity;
 public final class WoundHold {
 	/** The share of their bleeding a player holding their wounds still loses. */
 	public static final float HOLD_SHARE = 0.5F;
+	/** On a player who has held their wounds once: the downed hint stops telling them how ({@code Downed.holdTip}). */
+	public static final String TOLD_TAG = "jaymospowers.held_wounds";
 	/** On a player pressing on their cuts. Synced to all; not saved (let go by a restart). */
 	public static final AttachmentType<Boolean> HOLDING = AttachmentRegistry.create(JaymosPowers.id("wound_hold"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
@@ -68,6 +70,10 @@ public final class WoundHold {
 
 	/** The share of its bleeding {@code body} loses: {@link #HOLD_SHARE} while it holds its wounds, else all of it. */
 	public static float share(Entity body) {
+		// (Andy's survival picks, 2026-12-21) just up from being downed, the cuts hold off a moment (Downed#breathing)
+		if (Downed.breathing(body)) {
+			return 0.0F;
+		}
 		return holding(body) ? HOLD_SHARE : 1.0F;
 	}
 
@@ -83,6 +89,7 @@ public final class WoundHold {
 			return;
 		}
 		player.setAttached(HOLDING, true);
+		player.addTag(TOLD_TAG);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.wound_hold.on").withStyle(ChatFormatting.RED));
 	}
 }
