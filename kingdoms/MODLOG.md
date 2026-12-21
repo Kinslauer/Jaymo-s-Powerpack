@@ -28841,3 +28841,13 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - MCA villagers fighting a player (camp raiders, guards, bandits) now take turns among themselves with up to 3 at once, more round something big. Before, they only got the attack slots left over by other melee mobs on the player, counting the ones already waiting, so with a few zombies or skeletons beside them one villager attacked and the rest circled with their brains paused. A villager that Powers' Crowds already has waiting is left to Powers.
 - A mixed fight can now have up to 3 goal-driven foes and 3 villagers attacking a player at once.
 - `Turns.order`. Built by CI only; not played.
+
+## 0.24.23 (2026-12-21): Wild geese (#3930)
+
+- Andy's migration picks (2026-12-21): a wild goose of our own, the bird that will fly the Vs south before winter (the migration itself comes in its own change). Grey-brown with a black neck and head, a white cheek strap, a pale breast and a white rump band; its shape and sheet are drawn in clean ramps by `kingdoms/tools/gen_wild_geese.py`.
+- **Where it lives**: in small groups (3 to 6) in the lands that have seasons (plains, sunflower plains, meadows, rivers, swamps, forests, birch and flower forests), from spring to autumn. In those lands in winter none spawn, and one loaded then has gone south (it's let go). Named, leashed or kept ones stay.
+- **What it does**: walks and grazes (head down on grass now and then), floats on water and honks. A player who isn't sneaking within 6 blocks, a monster within 10 or a blow puts it to flight: a honk, up and away, and it comes down about 30 blocks off. In flight its neck stretches out ahead, its wings beat slow and deep and its legs fold back.
+- **Its call**: a honk of our own (four takes, the two-note "ah-honk" among them), heard from up to 64 blocks, with its own hurt and death calls.
+- **Hunting**: a real bird. It leaves 1 to 3 feathers and a Raw Goose (a Roast Goose if it burned). Raw Goose roasts in a furnace, smoker or campfire. Jaymo's Kitchen counts the goose as a bird, and Raw Goose as raw meat and poultry for its cooking.
+- `geese/WildGoose` (the bird and its flight: steered each tick toward a spot in the sky or one to come down on, over what's ahead), `geese/Geese` (registration, spawning, winter), new model moves in `CreatureModel` ("flyneck", "flyhead", "beatL"/"beatR", "tuckR"/"tuckL").
+- Built by CI only; not played, and not started on a server here (this session can't reach Fabric's maven). Check: geese appear on plains and by rivers, a startled goose takes off and lands again, the flying pose looks right, the honk.
