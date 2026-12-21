@@ -28648,3 +28648,21 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - Andy's clip: on the birthplace page the figure only changes skin colour; no Emberborn glow, Warrior-born tail or raised heritage faces. Reading the code didn't show why, so `FigureDrawLog` now also watches the life story's stand-in while the story is open: once per blood shown, which layers run on it, what each draws (with its picture saved under debug/figure/), and what the look layers were handed when it was set up (`MobSwingLivingEntityRendererMixin`). Log lines start with `[story <blood>/<look>]` under `jaymoskingdoms/figure`.
 - Nothing drawn changes. Built by PR checks; not played.
+
+## 0.24.2 (2026-12-21): A new village signpost doesn't load far-off land (#3910)
+
+- **Signpost's village posts no longer freeze the server while they pick where to point.** Before a sign points to a village, Signpost checks that village's waystone is still standing, and that loaded the stone's chunk however far away: 3.4 s on the Deck as a player rode into new land (2026-12-20). A waystone whose chunk isn't loaded is now taken to be still there, and Signpost checks it again once its chunk is loaded. Only a stone in loaded land is ever found gone, as before.
+- Classes: `mixin/signpost/WaystoneCheckLoadedMixin` (Signpost's `WaystoneLibrary.checkEntity`).
+- Built; not played.
+
+## 0.24.3 (2026-12-21): Horse gaits change the speed again (#3916)
+
+- **Scrolling between halt, walk, trot, canter and gallop changes how fast your horse goes again.** Since Icy's Better Horses came back, every gait ran at the same speed, halt too (about 10 blocks a second on the Deck, 2026-12-20): Icy's gear speed and ours both answered at the end of the horse's ridden speed, and only Icy's was heard. Ours now wraps the whole of it, so the gait always sets the speed, and a starter horse is held to its cap again.
+- Classes: `mixin/equestrian/AbstractHorseMixin` (`getRiddenSpeed`, now a `@WrapMethod`).
+- Built; not played.
+
+## 0.24.4 (2026-12-21): A written start no longer waits for ever for its land (#3917)
+
+- **A written start whose land had to be made no longer keeps waiting behind the loading screen.** It asked only for the bits of its site's land not loaded at that moment, and land made on an earlier try had unloaded again by the next, so it was never all there at once: 147 tries over 5 minutes on the Deck (2026-12-20) before the player skipped it. It now asks for all of its site's land each time, holds it all loaded, and is tried as soon as it all is.
+- Classes: `WrittenStarts` (`site`, new `wantWhole`).
+- Built; not played.
