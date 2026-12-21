@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 23:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -82,7 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3857 The Strand: a ruined seaside district past Los Perrito (Powers, 2026-12-19)
 - [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
 - [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
-- …and 1664 older ones.
+- …and 1611 older ones.
 
 ## Health
 
@@ -90,4 +90,4 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Last week
 
-[[Weekly/2026-W50|2026-W50]]
+[[Weekly/2026-W51|2026-W51]]
