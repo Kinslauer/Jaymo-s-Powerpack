@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 07:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3929 Bird flocks come in from out of sight instead of appearing mid-air (Kingdoms, 2026-12-21)
 - [ ] #3928 The skill web keeps more room between pages (Kingdoms, 2026-12-21)
 - [ ] #3927 Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (Powers, Kingdoms, 2026-12-21)
 - [ ] #3926 The class tree tab's ties are straight lines (Kingdoms, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3868 accessibility 2 - hold a key instead of mashing, mouse-button holds, Left Alt only dodges when bound (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3867 Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3866 accessibility 1 - Flashes setting, violet unblockable cues, colour-blind fight colours, subtitles, Accessibility section (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3865 Menus and HUD plates follow High Contrast (Powers, Kingdoms, Kitchen, 2026-12-19)
-- …and 1620 older ones.
+- …and 1621 older ones.
 
 ## Health
 
