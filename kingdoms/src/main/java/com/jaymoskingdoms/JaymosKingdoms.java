@@ -1635,6 +1635,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CaptiveLeads.register();
 		// a camp struck sends a runner to its fire to blow the horn, then patrols and defends until it's safe
 		CampAlarm.register();
+		// (the wild goose, its roast and its calls: Andy's migration picks)
+		com.jaymoskingdoms.geese.Geese.register();
 		Stakes.register();
 		// 0.7.0: lycanthropy: the cursed change under the full moon (their attachments)
 		LOGGER.debug("lycan attachments: {} {}", Lycans.CURSE, Lycans.FORCED);

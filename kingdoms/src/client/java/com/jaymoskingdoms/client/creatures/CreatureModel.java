@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * A creature's model, built from its shape file ({@code assets/jaymoskingdoms/creature_models/<name>.json}, written together
  * with its texture by {@code tools/gen_creatures.py}): a list of boxes, each with a pivot, a size, where it sits on the
  * sheet, and how it moves ("head" turns, "legR"/"legL" and "armR"/"armL" swing, "tail" sways, "feeler" quivers, "wingL"/"wingR"
- * flap, "wobble" bobs, "crawl" writhes, "neck" turns half as far as a head and lowers in pose 1). A box may lean ("rot", degrees),
+ * flap, "wobble" bobs, "crawl" writhes, "neck" turns half as far as a head and lowers in pose 1; in flight, when its creature flaps, "flyneck" and
+ * "flyhead" stretch the neck out ahead, "beatL"/"beatR" beat slow and deep, and "tuckR"/"tuckL" legs fold back). A box may lean ("rot", degrees),
  * and one with a "kind" is drawn only when its creature's pose number ({@link CreatureState#look}) is that kind: one sheet
  * holds a creature's every shape (the digger's six kinds).
  */
@@ -45,6 +46,8 @@ final class CreatureModel extends EntityModel<CreatureState> implements ArmedMod
 
 	/** How far a "neck" swings down in pose 1 (radians). */
 	private static final float NECK_DOWN = 1.1F;
+	/** In flight ("flyneck", "flyhead", "beatL"/"beatR", "tuckR"/"tuckL", the wild goose): how far the neck leans out ahead and the legs fold back (radians), and how fast the slow, deep wingbeat goes. */
+	private static final float NECK_OUT = 1.35F, LEGS_BACK = 1.3F, BEAT = 0.45F;
 
 	private final ModelPart root;
 	private final List<Moving> moving = new ArrayList<>();
@@ -182,6 +185,16 @@ final class CreatureModel extends EntityModel<CreatureState> implements ArmedMod
 					p.yRot += Mth.sin(age * 0.3F + m.index() * 1.7F) * 0.25F;
 					p.xRot += Mth.sin(age * 0.21F + m.index()) * 0.1F;
 				}
+				case "flyneck" -> {
+					// a goose's neck: as "neck" on the ground, stretched out ahead in flight
+					p.yRot += state.yRot * Mth.DEG_TO_RAD * 0.5F;
+					p.xRot += state.flaps ? NECK_OUT : state.look == 1 ? NECK_DOWN : state.xRot * Mth.DEG_TO_RAD * 0.5F;
+				}
+				case "flyhead" -> p.xRot -= state.flaps ? NECK_OUT : 0.0F;
+				case "beatL" -> p.zRot += state.flaps ? Mth.sin(age * BEAT) * 0.85F : 1.1F;
+				case "beatR" -> p.zRot -= state.flaps ? Mth.sin(age * BEAT) * 0.85F : 1.1F;
+				case "tuckR" -> p.xRot += state.flaps ? LEGS_BACK : Mth.cos(walk * 0.6662F) * 1.4F * speed;
+				case "tuckL" -> p.xRot += state.flaps ? LEGS_BACK : Mth.cos(walk * 0.6662F + Mth.PI) * 1.4F * speed;
 				case "wingL" -> p.zRot += state.flaps ? Mth.sin(age * 0.9F) * 0.7F : 1.1F;
 				case "wingR" -> p.zRot -= state.flaps ? Mth.sin(age * 0.9F) * 0.7F : 1.1F;
 				case "wobble" -> {
