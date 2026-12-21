@@ -1,9 +1,0 @@
-# villagers sit, cook and talk in the square
-- **Sitting about**: from morning to bedtime about a third of a town's free grown folk (off-duty guards too, never children) sit on the benches, chairs, steps and tables of the square, the cookhouse and the tavern, by someone already sitting where they can. They sit a while, then get up and go about their errands (`SeatLife`).
-- **Talking**: up to a third of the free folk may be talking at once (was a quarter), from morning on, and whoever sits near someone gets talking to them, round the fire too (`SitDownTalks`, `Neighbours`).
-- **The shared pot**: mid-morning and mid-afternoon a free villager walks to the store, carries real food back to the fire in the square, cuts it up, stirs it in a pot over the fire and hands a dish to each who's sitting there. Leftovers go back to the store. A town with no food to spare doesn't cook (`SharedPot`, lines in `lang/parts/shared-pot.json`).
-- **Cooking at home**: home cooks fetch the real ingredient from the store and carry it home, and the dish is what it makes. Those with a stove sometimes cook between meals too, while the stores can spare it. People eat sitting if a seat is free (`Meals`).
-- **Benches the town builds**: a town with fewer than four seats in its square has a builder take logs from the store and set out a table with a bench each side, and a bench by the fire (with a campfire, for a log or four and a coal, if there's none). Never on or beside anything a player placed; done once, so benches you take away stay away (`SquareSeats`).
-- **Work breaks**: anyone with a trade and a workplace takes one break a day of about a minute, each at their own time, sat near their work. The realm's own builders, farmers, miners and woodcutters don't.
-- **Evenings**: the evening plan no longer walks people off from what they're doing, and at the tavern or home they take a seat instead of standing (`EveningRoutines`).
-- Built; not played.
