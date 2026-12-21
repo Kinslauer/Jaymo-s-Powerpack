@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 15:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 17:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3955 the Lost Castle stands in the ground, not on it (Kingdoms, 2026-12-21)
 - [ ] #3952 Earlier warning before you go down (Powers, Kingdoms, 2026-12-21)
 - [ ] #3951 Hatchets, daggers and spears block on F (Powers, Kingdoms, Kitchen, 2026-12-21)
 - [ ] #3949 Limb by Limb handicaps - hop on one leg, crawl with none, nothing with no limbs (Powers, Kingdoms, Kitchen, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3890 Recall Horn - call everyone of yours home from far off (Kingdoms, 2026-12-20)
 - [ ] #3889 Written starts stand whole or not at all, and a knocked-down shelter tells you (Kingdoms, 2026-12-20)
 - [ ] #3888 War, peace and leaving from the desk (Villager Legion pick w1) (Kingdoms, 2026-12-20)
-- [ ] #3887 company groups on the Companions page, no commands (Kingdoms, 2026-12-20)
-- …and 1640 older ones.
+- …and 1641 older ones.
 
 ## Health
 
