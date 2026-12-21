@@ -1,6 +1,0 @@
-# Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box
-- **Crosshair**: in first person it's now hidden unless you're aiming, attacking or holding a weapon. Aiming covers the attack or use key held, a swing, a bow, crossbow, trident or gun in hand, a power key held, or something alive under your aim. It lingers 2 seconds after. `/crosshair idle on` keeps it up all the time again, and `/crosshair idle off` hides it (AimCrosshair).
-- **Hints**: the "[key]: what it does" list for what you're looking at (revive, drag, loot, talk, stealth kill) now sits at the right edge of the screen, a little above the middle, under the rings of moves being learnt, with each line ending at the edge (ContextHints, HudZones.EDGE).
-- **Jade**: its look-at box is drawn at 75% of its size, once per install, and only if it was still at Jade's default size. On a fresh install this happens from the second start, after Jade has written its config (JadePreset).
-- Health and food bars are unchanged: Auto HUD still hides them until they change or fall low.
-- Built locally. Not played in game: check the crosshair while building and mining, where the hints sit next to the learning rings, and the Jade box size.
