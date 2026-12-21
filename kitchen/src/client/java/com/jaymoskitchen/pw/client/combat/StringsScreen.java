@@ -222,7 +222,15 @@ public final class StringsScreen extends Screen {
 		UiStyle.line(graphics, this.font, kindName(GUARDS), x, y, w, UiStyle.ACCENT);
 		y += 14;
 		GuardSets.Group inHand = GuardSets.of(player);
-		int count = GuardSets.GUARDS.length, gap = 2, bw = (w - gap * (count - 1)) / count, resetW = 44;
+		int count = GuardSets.GUARDS.length, gap = 2, resetW = 44;
+		// (each button as wide as its own name wants, the room left over shared out: five even ones cut "Hanging" short)
+		Component[] names = new Component[count];
+		int room = w - gap * (count - 1);
+		for (int i = 0; i < count; i++) {
+			names[i] = Component.translatable("screen.jaymoskitchen.strings.guards.guard." + guardKey(GuardSets.GUARDS[i]));
+			room -= this.font.width(names[i]);
+		}
+		int spare = room / count;
 		Component tip = null;
 		for (GuardSets.Group group : GuardSets.Group.values()) {
 			Component name = Component.translatable("screen.jaymoskitchen.strings.guards.group." + group.id);
@@ -239,10 +247,10 @@ public final class StringsScreen extends Screen {
 				this.hits.add(new Hit(rx, y - 2, resetW, BUTTON_H - 4, () -> guardSet(player, group, group.defaultMask()), null));
 			}
 			y += 12;
-			for (int i = 0; i < count; i++) {
-				int guard = GuardSets.GUARDS[i], bit = GuardSets.bit(guard), bx = x + i * (bw + gap);
+			for (int i = 0, bx = x; i < count; i++) {
+				int guard = GuardSets.GUARDS[i], bit = GuardSets.bit(guard), bw = this.font.width(names[i]) + spare;
 				boolean on = (mask & bit) != 0, last = on && mask == bit, hover = UiStyle.over(mouseX, mouseY, bx, y, bw, BUTTON_H);
-				UiStyle.button(graphics, this.font, bx, y, bw, BUTTON_H, Component.translatable("screen.jaymoskitchen.strings.guards.guard." + guardKey(guard)),
+				UiStyle.button(graphics, this.font, bx, y, bw, BUTTON_H, names[i],
 					on ? UiStyle.GOOD : UiStyle.ACCENT, hover && !last, true);
 				if (hover) {
 					Component what = Component.translatable("screen.jaymoskitchen.strings.guards.tip." + guardKey(guard));
@@ -251,10 +259,11 @@ public final class StringsScreen extends Screen {
 				if (!last) {
 					this.hits.add(new Hit(bx, y, bw, BUTTON_H, () -> guardSet(player, group, mask ^ bit), null));
 				}
+				bx += bw + gap;
 			}
 			y += BUTTON_H + 6;
 		}
-		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.guards.hint"), x, y, w, 6, UiStyle.LINE,
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.guards.hint"), x, y, w, 5, UiStyle.LINE,
 			UiStyle.DIM, false);
 		if (tip != null) {
 			// (drawn last, over the buttons)
