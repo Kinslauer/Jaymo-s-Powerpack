@@ -20,7 +20,8 @@
     "bleed"
    ],
    "id": "bettercombat:two_handed_stab_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json",
+   "target": "body"
   },
   {
    "name": "Two-hand thrust (left)",
@@ -33,7 +34,8 @@
     "bleed"
    ],
    "id": "bettercombat:two_handed_stab_left#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json",
+   "target": "body"
   },
   {
    "name": "Wide two-hand sweep from the right",
@@ -47,7 +49,8 @@
     "bleed"
    ],
    "id": "bettercombat:two_handed_slash_horizontal_right#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json",
+   "target": "body"
   },
   {
    "name": "Shoving thrust",
@@ -60,7 +63,8 @@
     "bleed"
    ],
    "id": "jaymospowers:shove_thrust#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json",
+   "target": "body"
   }
  ]
 }

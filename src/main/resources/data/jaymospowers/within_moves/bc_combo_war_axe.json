@@ -21,7 +21,8 @@
     "bleed"
    ],
    "id": "bettercombat:two_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json",
+   "target": "body"
   },
   {
    "name": "Heavy two-hand overhead slam",
@@ -34,7 +35,8 @@
     "bleed"
    ],
    "id": "bettercombat:two_handed_slam_heavy#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json",
+   "target": "head"
   },
   {
    "name": "Two-hand spinning sweep",
@@ -48,7 +50,8 @@
     "drive"
    ],
    "id": "bettercombat:two_handed_spin#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json",
+   "target": "body"
   },
   {
    "name": "Rising cut",
@@ -61,7 +64,8 @@
     "bleed"
    ],
    "id": "jaymospowers:rising_cut#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json",
+   "target": "body"
   }
  ]
 }

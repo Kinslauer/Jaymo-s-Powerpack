@@ -19,7 +19,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_claw_one_handed_rake_down#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json",
+   "target": "head"
   },
   {
    "name": "Level rake from the right",
@@ -30,7 +31,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_claw_one_handed_rake_level_right#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json",
+   "target": "body"
   },
   {
    "name": "Level rake from the left",
@@ -41,7 +43,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_claw_one_handed_rake_level_left#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json",
+   "target": "body"
   },
   {
    "name": "Rising rip",
@@ -55,7 +58,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_claw_one_handed_rising_rip#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json",
+   "target": "body"
   },
   {
    "name": "Lunging two-claw thrust",
@@ -68,7 +72,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_claw_two_handed_lunge#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json",
+   "target": "body"
   }
  ]
 }

@@ -12,7 +12,8 @@
     "spoil"
    ],
    "id": "TwinBatons jab",
-   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java"
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
+   "target": "head"
   },
   {
    "name": "Baton hook under the ribs",
@@ -29,7 +30,8 @@
    "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
    "own": [
     "wind"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Spinning jump kick",
@@ -43,7 +45,8 @@
     "drive"
    ],
    "id": "TwinBatons spin kick",
-   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java"
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
+   "target": "body"
   },
   {
    "name": "Cable trip and vault",
@@ -60,7 +63,8 @@
    "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
    "own": [
     "trip"
-   ]
+   ],
+   "target": "legs"
   },
   {
    "name": "Cable wheel",
@@ -77,7 +81,8 @@
    "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
    "own": [
     "trip"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Flail/whip swipe",
@@ -89,7 +94,8 @@
     "stagger"
    ],
    "id": "Lash swipe",
-   "source": "src/main/java/com/jaymospowers/armory/Lash.java"
+   "source": "src/main/java/com/jaymospowers/armory/Lash.java",
+   "target": "body"
   },
   {
    "name": "Flail whirl and slam",
@@ -102,7 +108,8 @@
     "drive"
    ],
    "id": "Lash whirl and slam",
-   "source": "src/main/java/com/jaymospowers/armory/Lash.java"
+   "source": "src/main/java/com/jaymospowers/armory/Lash.java",
+   "target": "head"
   },
   {
    "name": "Whip crack, wrap and haul",
@@ -118,7 +125,8 @@
    "source": "src/main/java/com/jaymospowers/armory/Lash.java",
    "own": [
     "floor"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Warhammer overhead smash",
@@ -134,7 +142,8 @@
    "source": "src/main/java/com/jaymospowers/armory/HammerSlam.java",
    "own": [
     "drive"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Couched lance",
@@ -145,7 +154,8 @@
     "stagger"
    ],
    "id": "LanceCouch",
-   "source": "src/main/java/com/jaymospowers/armory/LanceCouch.java"
+   "source": "src/main/java/com/jaymospowers/armory/LanceCouch.java",
+   "target": "body"
   }
  ]
 }

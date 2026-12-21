@@ -12,7 +12,8 @@
     "posture"
    ],
    "id": "form:sheath_draw",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Crescent Sweep",
@@ -30,7 +31,8 @@
    "own": [
     "trip",
     "posture"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Cross Slash",
@@ -42,7 +44,8 @@
     "stagger"
    ],
    "id": "form:cross_slash",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Rain of Cuts",
@@ -53,7 +56,8 @@
     "stagger"
    ],
    "id": "form:rain_of_cuts",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Wheel Cut",
@@ -67,7 +71,8 @@
     "stagger"
    ],
    "id": "form:wheel_cut",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Figure Eight",
@@ -78,7 +83,8 @@
     "stagger"
    ],
    "id": "form:figure_eight",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Hurled Blade",
@@ -89,7 +95,8 @@
     "stagger"
    ],
    "id": "form:hurled_blade",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Shield Hook",
@@ -100,7 +107,8 @@
     "stagger"
    ],
    "id": "form:shield_hook",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "arms"
   },
   {
    "name": "Cleave",
@@ -116,7 +124,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Splitting Blow",
@@ -130,7 +139,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Headsman's Chop",
@@ -143,7 +153,8 @@
     "stagger"
    ],
    "id": "form:headsmans_chop",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "head"
   },
   {
    "name": "Guardbreaker",
@@ -158,7 +169,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "posture"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Bell Ringer",
@@ -172,7 +184,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "daze"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Kneecapper",
@@ -183,7 +196,8 @@
     "launch"
    ],
    "id": "form:kneecapper",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "legs"
   },
   {
    "name": "Crown Crusher",
@@ -195,7 +209,8 @@
     "guard"
    ],
    "id": "form:crown_crusher",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "head"
   },
   {
    "name": "Rending Claw",
@@ -209,7 +224,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Feral Pounce",
@@ -223,7 +239,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Seven Facets",
@@ -237,7 +254,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Ground Stomp",
@@ -248,7 +266,8 @@
     "floor"
    ],
    "id": "form:ground_stomp",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "legs"
   },
   {
    "name": "Falling Fist",
@@ -259,7 +278,8 @@
     "stagger"
    ],
    "id": "form:falling_fist",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "head"
   },
   {
    "name": "Spear Lunge",
@@ -270,7 +290,8 @@
    ],
    "hits": [],
    "id": "form:spear_lunge",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Couched Lance",
@@ -281,7 +302,8 @@
     "stagger"
    ],
    "id": "form:couched_lance",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Pinning Throw",
@@ -292,7 +314,8 @@
     "stagger"
    ],
    "id": "form:pinning_throw",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Mill Charge",
@@ -308,7 +331,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "drive"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Leg Reap",
@@ -321,7 +345,8 @@
     "trip"
    ],
    "id": "form:leg_reap",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "legs"
   },
   {
    "name": "Mower's Walk",
@@ -332,7 +357,8 @@
     "stagger"
    ],
    "id": "form:mowers_walk",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "legs"
   },
   {
    "name": "Neck Hook",
@@ -347,7 +373,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "hook"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "The Last Sheaf",
@@ -358,7 +385,8 @@
     "stagger"
    ],
    "id": "form:last_sheaf",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Marked Quarry",
@@ -369,7 +397,8 @@
     "stagger"
    ],
    "id": "form:marked_quarry",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Disarm Rush",
@@ -383,7 +412,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
    "own": [
     "disarm"
-   ]
+   ],
+   "target": "arms"
   },
   {
    "name": "Tangle Cord",
@@ -394,7 +424,8 @@
     "stagger"
    ],
    "id": "form:tangle_cord",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "arms"
   },
   {
    "name": "Cast-off Cloak",
@@ -405,7 +436,8 @@
     "stagger"
    ],
    "id": "form:cast_off_cloak",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   },
   {
    "name": "Dry Remark",
@@ -416,7 +448,8 @@
     "stagger"
    ],
    "id": "form:dry_remark",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "target": "body"
   }
  ]
 }

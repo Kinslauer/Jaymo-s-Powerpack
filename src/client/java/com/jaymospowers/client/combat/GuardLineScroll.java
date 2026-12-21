@@ -17,7 +17,8 @@ import net.minecraft.sounds.SoundEvents;
  * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style") and that style's guard: the Arrow
  * Slit high, the Long Guard in the middle, the Bastion low (Andy, 2026-12-17: "I should be able to switch from arrow to
  * bastion, and back with the wheel"). Locked on, a flick up or down with the key held puts it straight on the high or low
- * line ({@link #flickTo}). Without the key the wheel works as it always has. The stance shows
+ * line ({@link #flickTo}). In combat mode the wheel alone steps it too ({@link #wheel}; Andy, 2026-12-20, when the wheel stopped
+ * aiming at limbs). Out of combat without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
@@ -110,7 +111,7 @@ public final class GuardLineScroll {
 		}
 	}
 
-	/** From {@code StanceScrollMixin}: the wheel turned. True if the guard's stance took it. */
+	/** From {@code StanceScrollMixin}: the wheel turned. True if the guard's stance took it (with the guard key held). */
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
@@ -118,6 +119,28 @@ public final class GuardLineScroll {
 			wheel = 0.0;
 			return false;
 		}
+		return step(player, amount);
+	}
+
+	/**
+	 * From {@code CombatHotbarScrollMixin}: the wheel turned in combat mode where it would have turned the hotbar (everything
+	 * else on the wheel, a power's flight or reel, a gun's sights, Sneak's stances, took it first or passed). Andy
+	 * (2026-12-20): "remove scroll targeting of limbs ... now scroll shoulf change your guards like it does responsively
+	 * now. different moves are thrown from the different guards as now as well." The wheel alone steps the guard's line,
+	 * as with the guard key held; Sneak + the wheel stays the stance's. True if it took it.
+	 */
+	public static boolean wheel(double amount) {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (amount == 0.0 || player == null || minecraft.options.keyShift.isDown() || !guards(minecraft, player)) {
+			wheel = 0.0;
+			return false;
+		}
+		return step(player, amount);
+	}
+
+	/** The wheel's turn, {@code amount}, stepping the guard's line a notch at a time. */
+	private static boolean step(LocalPlayer player, double amount) {
 		wheel += amount;
 		if (Math.abs(wheel) < 1.0) {
 			return true;
@@ -168,7 +191,12 @@ public final class GuardLineScroll {
 	 * ({@link FlickStanceClient}) both ask it, and the lock-on's wheel stands aside for it.
 	 */
 	public static boolean able(Minecraft minecraft, LocalPlayer player) {
-		return minecraft.gui.screen() == null && GuardKeyClient.down()
+		return GuardKeyClient.down() && guards(minecraft, player);
+	}
+
+	/** Whether {@code player} has a guard whose line the wheel could step just now: nothing open, and something that guards. */
+	private static boolean guards(Minecraft minecraft, LocalPlayer player) {
+		return minecraft.gui.screen() == null
 			&& (GuardKey.guards(player) || GuardKeyClient.powerOwns(player) || com.jaymospowers.boxing.Boxing.fists(player))
 			&& ClientPlayNetworking.canSend(GuardStances.Step.TYPE);
 	}

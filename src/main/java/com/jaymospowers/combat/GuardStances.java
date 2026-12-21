@@ -272,6 +272,16 @@ public final class GuardStances {
 	 * pick a6, 2026-12-17): W, A and D the middle, S the thrust's own line, low when it's pointed down, else high.
 	 */
 	public static int playerLine(Player player, LivingEntity victim) {
+		// (Andy, 2026-12-20) a move with a target of its own comes on that target's line: the head high, the legs low,
+		// the body and the arms the middle
+		com.jaymospowers.core.LockOnRegions.Region moved = com.jaymospowers.core.LockOnRegions.moveRegion(player);
+		if (moved != null) {
+			return switch (com.jaymospowers.core.LockOnRegions.fit(victim, moved)) {
+				case HEAD -> HIGH;
+				case LEGS -> LOW;
+				default -> MID;
+			};
+		}
 		if (com.jaymospowers.core.LockOn.target(player) == victim && com.jaymospowers.core.LockOnRegions.aimedLimb(player, victim) == null) {
 			int steer = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
 			if (Sides.of(player) != Sides.NONE && com.jaymospowers.combat.strings.Steer.key(steer)) {

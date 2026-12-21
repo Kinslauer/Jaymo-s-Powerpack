@@ -17,7 +17,8 @@
    "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
    "own": [
     "disarm"
-   ]
+   ],
+   "target": "arms"
   },
   {
    "name": "Men (head cut)",
@@ -29,7 +30,8 @@
     "bleed"
    ],
    "id": "katana_form.kendo_men",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "head"
   },
   {
    "name": "Do (body cut)",
@@ -41,7 +43,8 @@
     "bleed"
    ],
    "id": "katana_form.kendo_do",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Tsuki (thrust, blow 4)",
@@ -54,7 +57,8 @@
     "bleed"
    ],
    "id": "katana_form.kendo_tsuki",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Kaeshi-do (after perfect parry, moving sideways)",
@@ -65,7 +69,8 @@
     "bleed"
    ],
    "id": "katana_form.kendo_kaeshi_do",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Suriage-men (after perfect parry)",
@@ -76,7 +81,8 @@
     "bleed"
    ],
    "id": "katana_form.kendo_suriage_men",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "head"
   }
  ]
 }

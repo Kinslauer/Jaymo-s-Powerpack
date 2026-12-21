@@ -18,7 +18,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json",
+   "target": "body"
   },
   {
    "name": "Rising uppercut swing",
@@ -30,7 +31,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_uppercut_right#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json",
+   "target": "head"
   },
   {
    "name": "Overhead chop",
@@ -43,7 +45,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_slam#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json",
+   "target": "head"
   },
   {
    "name": "Flat slash from the left",
@@ -54,7 +57,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_left#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json",
+   "target": "body"
   }
  ]
 }

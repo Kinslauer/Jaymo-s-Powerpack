@@ -39,9 +39,13 @@ public final class MoveData {
 	 * (same, switch, turn or both). {@code props}: armoured, stopping, double, ducking, hopping, sidestep. {@code hits}: its
 	 * on-hit effects ({@link MoveEffects}). {@code id}: what the game (or the survey) calls it. {@code own}: the effects of
 	 * {@code hits} its own code already lands, so they aren't landed twice. {@code place}: an ability's place in a string.
+	 * {@code target}: where on the body its blow lands (head, body, arms, legs; "" for no part of its own, the body).
+	 * Andy (2026-12-20): "i want to remove scroll targeting of limbs, and replace it with each move having a target in
+	 * it's properties. so your string could go body body head, or leg sweep head arm swipe wrist cut, or whatever
+	 * variation" ({@code core.LockOnRegions#aimedRegion} reads it from the move under way, {@link #current}).
 	 */
 	public record Move(String name, String speed, String footing, List<String> props, List<String> hits, String id, String source,
-		List<String> own, String place, String note) {
+		List<String> own, String place, String note, String target) {
 		public static final Codec<Move> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("name").forGetter(Move::name),
 			Codec.STRING.optionalFieldOf("speed", MEDIUM).forGetter(Move::speed),
@@ -52,7 +56,8 @@ public final class MoveData {
 			Codec.STRING.optionalFieldOf("source", "").forGetter(Move::source),
 			Codec.STRING.listOf().optionalFieldOf("own", List.of()).forGetter(Move::own),
 			Codec.STRING.optionalFieldOf("place", "").forGetter(Move::place),
-			Codec.STRING.optionalFieldOf("note", "").forGetter(Move::note)).apply(i, Move::new));
+			Codec.STRING.optionalFieldOf("note", "").forGetter(Move::note),
+			Codec.STRING.optionalFieldOf("target", "").forGetter(Move::target)).apply(i, Move::new));
 
 		public boolean has(String prop) {
 			return this.props.contains(prop);
@@ -210,6 +215,15 @@ public final class MoveData {
 		THROWN.put(player.getUUID(), new Thrown(group, index, move, player.level().getGameTime()));
 	}
 
+	/**
+	 * A swing that is no move of the data (a weapon's stock swing, steered by a movement key) aimed at {@code target}
+	 * ({@link Move#target}): it has no effects of its own, only where it lands.
+	 */
+	public static void thrownStock(ServerPlayer player, String target) {
+		Move move = new Move("stock", MEDIUM, "same", List.of(), List.of(), "", "", List.of(), "", "", target);
+		THROWN.put(player.getUUID(), new Thrown("", -1, move, player.level().getGameTime()));
+	}
+
 	/** {@link #thrown(ServerPlayer, String, int)}, by the move's id in the group. */
 	public static void thrownId(ServerPlayer player, String group, String id) {
 		Group g = groups.get(group);
@@ -242,6 +256,15 @@ public final class MoveData {
 			return null;
 		}
 		return thrown;
+	}
+
+	/**
+	 * Where on the body the move {@code player} is throwing lands ({@link Move#target}: head, body, arms or legs), while it's
+	 * under way; null with no move, or one with no target of its own.
+	 */
+	public static @Nullable String target(ServerPlayer player) {
+		Thrown thrown = current(player);
+		return thrown == null || thrown.move.target().isEmpty() ? null : thrown.move.target();
 	}
 
 	/** Whether {@code player} is swinging an armoured move that hasn't landed yet: a blow taken doesn't stop it. */

@@ -13,7 +13,8 @@
     "stagger"
    ],
    "id": "fiery_zwerchhau",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "body"
   },
   {
    "name": "Schielhau (squinting cut, low bind)",
@@ -25,7 +26,8 @@
     "stagger"
    ],
    "id": "fiery_schielhau",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "legs"
   },
   {
    "name": "Mordhau (murder stroke with the hilt)",
@@ -36,7 +38,8 @@
     "stagger"
    ],
    "id": "fiery_mordhau",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "head"
   },
   {
    "name": "Krumphau (crooked cut, low bind)",
@@ -47,7 +50,8 @@
     "stagger"
    ],
    "id": "fiery_krumphau",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "arms"
   },
   {
    "name": "Beard hook on the guard",
@@ -58,7 +62,8 @@
     "stagger"
    ],
    "id": "fiery_axe_hook",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "arms"
   },
   {
    "name": "Crown blow straight down",
@@ -69,7 +74,8 @@
     "posture"
    ],
    "id": "fiery_crown",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "head"
   },
   {
    "name": "Butt-end strike",
@@ -80,7 +86,8 @@
     "stagger"
    ],
    "id": "fiery_butt_strike",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "body"
   },
   {
    "name": "Over-the-arm dagger stab",
@@ -93,7 +100,8 @@
     "bleed"
    ],
    "id": "fiery_dagger_over",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "body"
   },
   {
    "name": "Off-hand cut while the main blade binds",
@@ -105,7 +113,8 @@
     "bleed"
    ],
    "id": "fiery_offhand_cut",
-   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java",
+   "target": "arms"
   }
  ]
 }

@@ -14,7 +14,8 @@
     "drive"
    ],
    "id": "CombatArts charge",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "target": "body"
   },
   {
    "name": "Bladestorm",
@@ -25,7 +26,8 @@
     "stagger"
    ],
    "id": "CombatArts bladestorm",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "target": "body"
   },
   {
    "name": "Earthsplitter (chain finisher)",
@@ -36,7 +38,8 @@
     "posture"
    ],
    "id": "CombatArts earthsplitter",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "target": "body"
   },
   {
    "name": "Rend (chain finisher)",
@@ -50,7 +53,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
    "own": [
     "bleed"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Hunter's Lunge",
@@ -61,7 +65,8 @@
    ],
    "hits": [],
    "id": "hunt_lunge",
-   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java"
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java",
+   "target": "body"
   },
   {
    "name": "Hunter's Overhead",
@@ -76,7 +81,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java",
    "own": [
     "guard"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Hunter's Spin",
@@ -92,7 +98,8 @@
    "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java",
    "own": [
     "drive"
-   ]
+   ],
+   "target": "body"
   }
  ]
 }

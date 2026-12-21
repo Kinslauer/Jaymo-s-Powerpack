@@ -18,7 +18,8 @@
     "floor",
     "chip"
    ],
-   "note": "Attacks twice when fully charged, or every time when enraged."
+   "note": "Attacks twice when fully charged, or every time when enraged.",
+   "target": "head"
   }
  ]
 }

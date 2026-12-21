@@ -12,7 +12,8 @@
     "spoil"
    ],
    "id": "ZFighterCombo.JAB (0)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "head"
   },
   {
    "name": "Reverse punch",
@@ -23,7 +24,8 @@
     "posture"
    ],
    "id": "ZFighterCombo.REVERSE_PUNCH (1)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "body"
   },
   {
    "name": "Rear elbow",
@@ -34,7 +36,8 @@
     "daze"
    ],
    "id": "ZFighterCombo.ELBOW (2)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "head"
   },
   {
    "name": "Chi palm",
@@ -45,7 +48,8 @@
     "daze"
    ],
    "id": "ZFighterCombo.CHI_PALM (3)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "body"
   },
   {
    "name": "Rising knee",
@@ -59,7 +63,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "launch"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Front snap kick",
@@ -72,7 +77,8 @@
     "drive"
    ],
    "id": "ZFighterCombo.FRONT_KICK (5)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "body"
   },
   {
    "name": "Roundhouse",
@@ -83,7 +89,8 @@
     "stagger"
    ],
    "id": "ZFighterCombo.ROUNDHOUSE (6)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "head"
   },
   {
    "name": "Leg sweep",
@@ -99,7 +106,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "trip"
-   ]
+   ],
+   "target": "legs"
   },
   {
    "name": "Crescent kick",
@@ -114,7 +122,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "hook"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Axe kick",
@@ -126,7 +135,8 @@
     "guard"
    ],
    "id": "ZFighterCombo.AXE_KICK (9)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "head"
   },
   {
    "name": "Spinning back kick",
@@ -139,7 +149,8 @@
     "drive"
    ],
    "id": "ZFighterCombo.SPIN_BACK_KICK (10)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "body"
   },
   {
    "name": "Spinning hook kick",
@@ -155,7 +166,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "hook"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Double palm",
@@ -173,7 +185,8 @@
    "own": [
     "drive",
     "launch"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Flying knee",
@@ -189,7 +202,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "launch"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Flying double kick",
@@ -201,7 +215,8 @@
    ],
    "hits": [],
    "id": "ZFighterCombo.FLYING_DOUBLE_KICK (14)",
-   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "target": "body"
   },
   {
    "name": "Rising dragon fist",
@@ -215,7 +230,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "launch"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Tornado kick",
@@ -232,7 +248,8 @@
    "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
    "own": [
     "hook"
-   ]
+   ],
+   "target": "head"
   }
  ]
 }

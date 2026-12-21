@@ -14,7 +14,8 @@
     "bleed"
    ],
    "id": "katana_form.slash_1",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Rising draw",
@@ -26,7 +27,8 @@
     "bleed"
    ],
    "id": "katana_form.slash_2",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Straight up-and-down (launcher)",
@@ -42,7 +44,8 @@
    "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
    "own": [
     "launch"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Two-hand finishing cut",
@@ -58,7 +61,8 @@
    "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
    "own": [
     "drive"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Air cut 1",
@@ -70,7 +74,8 @@
     "bleed"
    ],
    "id": "katana_form.air_slash_1",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Air cut 2",
@@ -82,7 +87,8 @@
     "bleed"
    ],
    "id": "katana_form.air_slash_2",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Air spike (sneak in air)",
@@ -97,7 +103,8 @@
    "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
    "own": [
     "floor"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Dash cut",
@@ -109,7 +116,8 @@
     "bleed"
    ],
    "id": "katana_form.dash_slash",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Charged draw slash",
@@ -123,7 +131,8 @@
     "stagger"
    ],
    "id": "katana_form.draw_slash",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Kneeling draw and rise",
@@ -135,7 +144,8 @@
     "bleed"
    ],
    "id": "katana_form.kneel_mae",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Kneeling turn and cut behind",
@@ -148,7 +158,8 @@
     "bleed"
    ],
    "id": "katana_form.kneel_ushiro",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Kneeling block-and-cut-back",
@@ -161,7 +172,8 @@
     "bleed"
    ],
    "id": "katana_form.kneel_uke",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   },
   {
    "name": "Parry draw cut",
@@ -173,7 +185,8 @@
     "bleed"
    ],
    "id": "KatanaForms counter",
-   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "target": "body"
   }
  ]
 }

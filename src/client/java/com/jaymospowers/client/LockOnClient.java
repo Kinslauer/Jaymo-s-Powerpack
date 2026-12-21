@@ -569,10 +569,10 @@ public final class LockOnClient {
 	}
 
 	/**
-	 * The scroll wheel while locked: the aim moves down the target's body for a scroll down and up it for a scroll up
-	 * (head, torso, arms, legs, as its body has them), stopping at the top and bottom. True when it took the scroll (the
-	 * hotbar keeps still while locked). Sneak + the wheel stays the stance's and the ledge grab's, and the guard key + the
-	 * wheel the guard's line ({@code GuardLineScroll}).
+	 * The scroll wheel while locked: just after the wheel locked, notches step to the next foe; the social lock's wheel picks
+	 * what to say. It no longer moves the aim over the target's body (Andy, 2026-12-20: each move aims at its own part).
+	 * True when it took the scroll. Sneak + the wheel stays the stance's and the ledge grab's, and in combat mode the wheel
+	 * is the guard's line ({@code GuardLineScroll}).
 	 */
 	public static boolean scroll(double yOffset) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -605,21 +605,12 @@ public final class LockOnClient {
 			step(player, current, steps);
 			return true;
 		}
-		if (!com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
-			// (Andy's skill-tree locks) aiming at a part is learned: Aim for the Gaps; until then the aim stays on the torso
-			return true;
-		}
-		List<Region> regions = LockOnRegions.regions(current);
-		int at = regions.indexOf(LockOnRegions.fit(current, region));
-		// a scroll down (negative) moves the aim down the body
-		int next = Mth.clamp(at - steps, 0, regions.size() - 1);
-		if (next != at) {
-			region = regions.get(next);
-			eased = false;
-			freeLook = 0;
-			ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
-		}
-		return true;
+		// Andy (2026-12-20): "i want to remove scroll targeting of limbs, and replace it with each move having a target in
+		// it's properties ... the multiple uses of the scroll wheel clutters combat and confuses players". The wheel no longer
+		// moves the aim over the body (each move aims at its own part, LockOnRegions#moveRegion): it goes on to the guard's
+		// line in combat mode (GuardLineScroll#wheel), else the hotbar
+		wheel = 0.0;
+		return false;
 	}
 
 	/**
