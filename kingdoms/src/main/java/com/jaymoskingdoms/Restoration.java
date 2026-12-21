@@ -173,10 +173,11 @@ public final class Restoration {
 				lifebloom(level, player);
 			}
 		});
-		// a village cleric (or the town's healer): sneak and use them (empty-handed, or with coins or a purse in hand) (0.7.498)
+		// a village cleric (or the town's healer, or a plague doctor come to a sick town: PlagueDoctors): sneak and use them
+		// (empty-handed, or with coins or a purse in hand) (0.7.498)
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !sp.isShiftKeyDown()
-				|| !(entity instanceof Villager v) || !cleric(v) && !TownTrades.healer(v) || CourtWizards.is(v)
+				|| !(entity instanceof Villager v) || !cleric(v) && !TownTrades.healer(v) && !PlagueDoctors.is(v) || CourtWizards.is(v)
 				|| !(sp.getMainHandItem().isEmpty() || Coinage.isMoney(sp.getMainHandItem()))) {
 				return InteractionResult.PASS;
 			}

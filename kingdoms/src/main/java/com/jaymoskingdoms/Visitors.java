@@ -188,9 +188,9 @@ public final class Visitors {
 				.executes(Visitors::now)))));
 	}
 
-	/** {@code e} is a visitor here for the day (or staying overnight). */
+	/** {@code e} is a visitor here for the day (or staying overnight), or a plague doctor come to a sick town ({@link PlagueDoctors}). */
 	public static boolean is(@Nullable Entity e) {
-		return e instanceof Villager && e.hasAttached(VISIT);
+		return e instanceof Villager && (e.hasAttached(VISIT) || e.hasAttached(PlagueDoctors.DOCTOR));
 	}
 
 	private static void loaded(Entity entity, ServerLevel level) {

@@ -154,6 +154,10 @@ public final class BlightSpread {
 		if (!body.isAlive() || HollowBlight.blighted(body) || BlightCures.proof(body)) {
 			return false;
 		}
+		if (PlagueDoctors.is(body)) {
+			// (the plague doctor, masked and coated, never takes it from those he sees to)
+			return false;
+		}
 		if (body instanceof ServerPlayer player) {
 			return !HollowBlight.immune(player);
 		}

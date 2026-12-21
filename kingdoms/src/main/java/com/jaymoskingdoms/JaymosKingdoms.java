@@ -395,6 +395,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		GolemPathing.register();
 		VillagerFixes.register();
 		Visitors.register();
+		// (after Andy's Legacy of Iberia pick s2) a plague doctor comes to a sick town
+		PlagueDoctors.register();
 		// 0.7.483: every settlement keeps a butcher and a healer
 		TownTrades.register();
 		TownNeeds.register();

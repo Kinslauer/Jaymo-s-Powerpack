@@ -142,7 +142,7 @@ public final class Healing {
 		LivingEntity best = null;
 		double bestDistance = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
-			e -> e.isAlive() && (e instanceof Villager v && (Restoration.cleric(v) || TownTrades.healer(v)) || CourtWizards.is(e)))) {
+			e -> e.isAlive() && (e instanceof Villager v && (Restoration.cleric(v) || TownTrades.healer(v) || PlagueDoctors.is(v)) || CourtWizards.is(e)))) {
 			double d = e.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 			if (d < bestDistance) {
 				best = e;
