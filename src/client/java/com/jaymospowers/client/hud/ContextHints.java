@@ -33,10 +33,11 @@ import net.minecraft.world.phys.EntityHitResult;
  * Andy (2026-11-23): "the player should now be prompted on screen for a stealth kill when eligible, actually, to reduce
  * confusion maybe a low profile floating menu with all the possible controls when in context, for example corpse lifting
  * looting, villager greetings and pickpocketing along with the aforementioned stealth kills". With the crosshair on
- * someone or something you can act on, a small see-through list right of the crosshair ({@link HudZones#INSPECT}, row
- * {@link #ROW}) says what each key does to them now, in {@link MoveHints}' look: "Shift + hold Left Button: stealth kill".
- * Keys are the player's own bindings. It settles for {@link #SETTLE_TICKS} before showing and fades out when the
- * crosshair leaves, so a glance past someone shows nothing.
+ * someone or something you can act on, a small see-through list at the right edge of the screen
+ * ({@link HudZones#EDGE}, row {@link #ROW}, under the rings of moves being learnt; Andy, 2026-12-21, after OpenWar -
+ * Z's hints: "put hints at the right"), each line hugging the edge, says what each key does to them now, in
+ * {@link MoveHints}' look: "Shift + hold Left Button: stealth kill". Keys are the player's own bindings. It settles for
+ * {@link #SETTLE_TICKS} before showing and fades out when the crosshair leaves, so a glance past someone shows nothing.
  * <p>
  * Powers' own lines: someone downed, tied or out cold (revive, drag, the body menu: {@link #body}), the stealth kill
  * (sneaking, behind one {@link Finishers#stealthKillable} who isn't after you) and a body lying loose (Jaymo's
@@ -47,7 +48,7 @@ import net.minecraft.world.phys.EntityHitResult;
  */
 public final class ContextHints {
 	// ===== the knobs ================================================================================================
-	/** The inspect zone's row (under the forms chain, the lens and the scouter). */
+	/** The edge zone's row (under the rings of moves being learnt, LearningHud's rows from 0). */
 	public static final int ROW = 40;
 	/** Ticks the same lines must hold before showing, and ticks to fade in or out. */
 	static final int SETTLE_TICKS = 4, FADE_TICKS = 6;
@@ -382,7 +383,7 @@ public final class ContextHints {
 			width = Math.max(width, minecraft.font.width(text));
 		}
 		int w = width + PAD * 2, h = lines.size() * LINE + PAD * 2 - 1;
-		int[] at = HudZones.place(HudZones.INSPECT, "jaymospowers:context_hints", ROW, w, h);
+		int[] at = HudZones.place(HudZones.EDGE, "jaymospowers:context_hints", ROW, w, h);
 		if (at == null) {
 			return;
 		}
@@ -390,7 +391,8 @@ public final class ContextHints {
 		graphics.fill(at[0], at[1], at[0] + w, at[1] + h, HudStyle.PLATE_SOFT & 0xFFFFFF | Math.round(0x60 * visible) << 24);
 		int y = at[1] + PAD;
 		for (Component line : lines) {
-			graphics.text(minecraft.font, line, at[0] + PAD, y, alpha << 24 | 0xFFFFFF, true);
+			// right-aligned, so each line ends at the screen's edge whatever its length
+			graphics.text(minecraft.font, line, at[0] + w - PAD - minecraft.font.width(line), y, alpha << 24 | 0xFFFFFF, true);
 			y += LINE;
 		}
 	}
