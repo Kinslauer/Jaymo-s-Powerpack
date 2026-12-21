@@ -142,7 +142,7 @@ public final class Bash {
 
 		/** How long it lasts (ticks; a charge lasts till it's let go). */
 		public int ticks() {
-			return kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS : stance() ? StanceAbility.poseTicks(kind) : charging() ? CHARGE_MOST : STRIKE_TICKS;
+			return kind == SHOVE || kind == SHOVE_HANDS ? Shove.DURATION : kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS : stance() ? StanceAbility.poseTicks(kind) : charging() ? CHARGE_MOST : STRIKE_TICKS;
 		}
 
 		/** Whether this is one of the stance abilities' poses. */
@@ -598,7 +598,7 @@ public final class Bash {
 		POSED.put(body, Boolean.TRUE);
 		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
 			// a kick, shove or bash is a swing: no wind comes back in a fight while it's thrown (a held charge, while held)
-			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS
+			com.jaymospowers.stamina.Feathers.act(player, kind == SHOVE || kind == SHOVE_HANDS ? Shove.DURATION : kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS
 				: kind >= DUCK && kind <= ANSWER ? StanceAbility.poseTicks(kind) : STRIKE_TICKS);
 		}
 	}

@@ -23,6 +23,7 @@ final class SorcererTree {
 		Set<com.jaymoskingdoms.Classes.PlayerClass> sorcerer = Set.of(SORCERER);
 		ClassTrees.add(Sigils.CRAFT, sorcerer, 3, 2, 0, 0, 1, List.of(), List.of());
 		ClassTrees.moved(Perk.SORCERY, sorcerer, 0, 0, 3);
+		ClassTrees.moved(Perk.KILLING_CLEAVE_SORCERY, sorcerer, 24, 6, 3, "sorcery");
 		ClassTrees.add(Sigils.IMBUE, sorcerer, 1, 2, 5, 1, 1, List.of(), List.of());
 		ClassTrees.add(Sigils.WARD, sorcerer, 1, 2, 10, 2, 0, List.of(Sigils.CRAFT), List.of(Sigils.TWIN));
 		ClassTrees.add(Sigils.TWIN, sorcerer, 1, 2, 10, 2, 2, List.of(Sigils.IMBUE), List.of(Sigils.WARD));

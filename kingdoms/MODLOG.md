@@ -28820,3 +28820,24 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - On the K screen's skill web, two pages' skills now keep about twice the room between them that a page's own skills do, and hubs keep more room round their names, so each page's star reads apart from its neighbour's. With the five new stance skills on Combat Arts, its star had grown into Will's.
 - SkillLayout (PAGE_CLEAR, HUB_CLEAR). Built in CI only; not played.
+
+## 0.24.20 (2026-12-21): Bird flocks come in from out of sight instead of appearing mid-air (#3929)
+
+- Andy: "You can often spot birds spawning in groups in mid air and slowly floating down, they should spawn out of sight and fly up". Two of our own spawners did it, in plain view: the field crows (`FieldCrows`, a flock of up to 5 made 5 to 8 blocks over a field 14 to 40 blocks from a player, fluttering down the way a parrot falls) and spring's duck flocks (`wild/WildYear.flockIn`, 3 to 6 of Naturalist's ducks made 18 blocks up, 40 blocks from a player).
+- **Field crows** now come in from a spot 40 to 56 blocks from the field, 6 to 10 blocks over the treetops, that no player can see (behind them or behind the land) and where the land is ticking, already flying, and fly down to the field (`Crow.FlyIn`, given up after 30 s or once on the ground near the spot). If no hidden spot turns up, no flock comes that time.
+- **Spring duck flocks** now come in on the ground or the water 40 to 56 blocks off, out of everyone's view, and walk or swim in from there; none is made in the air (we can't fly Naturalist's duck from our side).
+- **Karma crows** (the crows over a bloodstained player, `KarmaMarks`) come in the same way from 28 to 44 blocks off, instead of being made high in the sky near the player.
+- The hidden-spot test is shared (`OutOfView`), the same one the carrion birds over bodies already used (`wild/HuntWays`).
+- Built by CI only; not played. Not checked in game: that crow flocks reach the fields and land, how far off they're first seen, where the ducks turn up.
+
+## 0.24.21 (2026-12-21): Killing Cleave skills for each pillar (#3933)
+
+- Four new skills, each covering that pillar's weapons: **Killing Cleave: Strength** (swords, maces and heavy weapons; keeps the old Killing Cleave unlock), **Stealth** (daggers, fists and guns), **Survival** (axes, bows and spears, including heavy axes, crossbows and tridents) and **Sorcery** (magic weapons, in the Sorcerer tree).
+- Ordinary enchanted weapons count as their physical family; only casting weapons count as magic (SpellParts.magicWeapon).
+- Built; not played.
+
+## 0.24.22 (2026-12-21): Villager foes get their own attack turns at a player (#3935)
+
+- MCA villagers fighting a player (camp raiders, guards, bandits) now take turns among themselves with up to 3 at once, more round something big. Before, they only got the attack slots left over by other melee mobs on the player, counting the ones already waiting, so with a few zombies or skeletons beside them one villager attacked and the rest circled with their brains paused. A villager that Powers' Crowds already has waiting is left to Powers.
+- A mixed fight can now have up to 3 goal-driven foes and 3 villagers attacking a player at once.
+- `Turns.order`. Built by CI only; not played.

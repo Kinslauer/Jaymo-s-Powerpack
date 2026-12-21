@@ -35,6 +35,8 @@
 		"AetherEdgeMixin",
 		"SkyDriftMixin",
 		"SkyDriftGravityMixin",
+		"AirSlashMixin",
+		"PlungePlayerMixin",
 		"HalcyonDeckMixin",
 		"TemplateUpgradeMixin",
 		"BandSpawnNearPlayersMixin",

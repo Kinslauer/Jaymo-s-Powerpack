@@ -55,6 +55,7 @@ public final class BashPose {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		CleaveMotion.extract(entity, state, partialTicks);
 		Bash.Move move = entity.getAttached(Bash.MOVE);
 		if (move == null) {
 			state.setData(KEY, null);
@@ -69,7 +70,11 @@ public final class BashPose {
 		state.setData(KEY, p >= 0.0F && p < 1.0F ? new Posed(move.kind(), p) : null);
 	}
 
-	/** A strike's weight: snapped in over the first quarter, held, eased out over the last half. */
+	private static float shove(float p) {
+		float t = p < 0.6F ? p / 0.6F : (1.0F - p) / 0.4F;
+		return t * t * (3.0F - 2.0F * t);
+	}
+
 	private static float strike(float p) {
 		float e = p < 0.25F ? p / 0.25F : p < 0.5F ? 1.0F : 1.0F - (p - 0.5F) / 0.5F;
 		return e * e * (3.0F - 2.0F * e);
@@ -128,7 +133,7 @@ public final class BashPose {
 				poseStack.rotateDegrees(Axis.XP, -CHARGE_LEAN * e);
 			}
 			case Bash.BASH, Bash.PUSH -> poseStack.rotateDegrees(Axis.XP, LUNGE * strike(posed.p()));
-			case Bash.SHOVE, Bash.SHOVE_HANDS -> poseStack.rotateDegrees(Axis.XP, SHOVE_LEAN * strike(posed.p()));
+			case Bash.SHOVE, Bash.SHOVE_HANDS -> poseStack.rotateDegrees(Axis.XP, SHOVE_LEAN * shove(posed.p()));
 			case Bash.KICK -> poseStack.rotateDegrees(Axis.XP, -KICK_LEAN * strike(posed.p()));
 			case Bash.PROP -> poseStack.rotateDegrees(Axis.XP, PROP_LEAN * spin(posed.p()));
 			case Bash.DUCK -> {
@@ -164,13 +169,17 @@ public final class BashPose {
 			return;
 		}
 		Posed posed = living.getData(KEY);
-		if (posed == null) {
+		if (posed == null && !(living instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState)) {
 			return;
 		}
 		ModelPart root = model.root();
 		ModelPart right = part(root, "right_arm");
 		ModelPart left = part(root, "left_arm");
 		if (right == null || left == null) {
+			return;
+		}
+		CleaveMotion.arm(living, right, left);
+		if (posed == null) {
 			return;
 		}
 		switch (posed.kind()) {
@@ -194,7 +203,7 @@ public final class BashPose {
 				left.xRot = Mth.lerp(e, left.xRot, 0.3F);
 			}
 			case Bash.PUSH, Bash.SHOVE_HANDS -> {
-				float e = strike(posed.p());
+				float e = posed.kind() == Bash.PUSH ? strike(posed.p()) : shove(posed.p());
 				float arm = posed.kind() == Bash.PUSH ? THRUST : SHOVE_ARM;
 				right.xRot = Mth.lerp(e, right.xRot, arm);
 				left.xRot = Mth.lerp(e, left.xRot, arm);
@@ -202,7 +211,7 @@ public final class BashPose {
 				left.zRot = Mth.lerp(e, left.zRot, -0.1F);
 			}
 			case Bash.SHOVE -> {
-				float e = strike(posed.p());
+				float e = shove(posed.p());
 				left.xRot = Mth.lerp(e, left.xRot, SHOVE_ARM);
 			}
 			case Bash.KICK -> {

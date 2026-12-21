@@ -85,6 +85,9 @@ final class SkillIcons {
 		put(Skills.Perk.WAR_CRY, Items.GOAT_HORN);
 		put(Skills.Perk.BLADESTORM, Items.NETHERITE_SWORD);
 		put(Skills.Perk.KILLING_CLEAVE, Items.DIAMOND_AXE);
+		put(Skills.Perk.KILLING_CLEAVE_STEALTH, Items.IRON_SWORD);
+		put(Skills.Perk.KILLING_CLEAVE_SURVIVAL, Items.IRON_AXE);
+		put(Skills.Perk.KILLING_CLEAVE_SORCERY, Items.ENCHANTED_BOOK);
 		put(Skills.Perk.AGAINST_THE_ODDS, Items.CHAINMAIL_HELMET);
 		put(Skills.Perk.SHIELD_THROW, Items.HEAVY_CORE);
 		put(Skills.Perk.MEDITATION, Items.AMETHYST_SHARD);

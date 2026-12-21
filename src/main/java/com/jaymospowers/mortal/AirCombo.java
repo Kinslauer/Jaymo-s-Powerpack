@@ -60,12 +60,12 @@ import org.jspecify.annotations.Nullable;
  * ({@link #LAUNCH_WAIT} ticks between launches). Nothing too big ({@link #BIGGEST} blocks tall) or that cannot be
  * shoved. (Andy, 2026-11-29: "make the flyers use the same launcher logic": the powers that fly, Web, Darktide, Gravity
  * and anyone a symbiote rides ({@link #can}) used to launch with a sneaking blow and be flung up after it; they launch
- * as everyone does now, and follow with Jump.) The juggle and slam only follow a launch (or a pull-up, below).</li>
+ * as everyone does now, rising on contact.) The juggle and slam only follow a launch (or a pull-up, below).</li>
  * <li><b>Juggle:</b> each further blow on it before it lands bumps it back up, up to {@link #JUGGLES} times, and holds
  * you up with it.</li>
  * <li><b>Slam:</b> a sneaking blow on it in the air drives it down (Shift and the blow within {@link #SLAM_WINDOW} ticks of
  * each other, either order, as the launcher's buffer); where it lands it takes {@link #SLAM_DAMAGE} and
- * {@link #SLAM_PER_JUGGLE} more for each juggle, and whatever else stands within {@link #SLAM_WIDE} takes
+ * {@link #SLAM_PER_JUGGLE} more for each juggle, and whatever else stands within {@link #RADIUS} takes
  * {@link #SLAM_SPLASH}, except your friends and the villagers ({@link #spared}).</li>
  * </ul>
  * Andy (2026-11-27): "make them ragdoll, react, and anyone with a double jump can reset the combo in midair by jumping
@@ -296,8 +296,8 @@ public final class AirCombo {
 		PayloadTypeRegistry.serverboundPlay().register(Follow.TYPE, Follow.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Follow.TYPE, (payload, context) -> follow(context.player(), payload.entityId()));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (!FallingAttacks.landing && !Lash.noAirCombo && taken > 0.0F && source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() instanceof ServerPlayer player && entity != player
-				&& entity.isAlive() && entity.level() instanceof ServerLevel level) {
+			if (!FallingAttacks.landing && !impactDamage && !Lash.noAirCombo && taken > 0.0F && source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() instanceof ServerPlayer player && entity != player
+				&& entity.isAlive() && !DIVES.containsKey(player) && entity.level() instanceof ServerLevel level) {
 				blow(level, player, entity);
 			}
 		});
@@ -311,6 +311,7 @@ public final class AirCombo {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HANGS.clear();
 			HUNG.clear();
+			DIVES.clear();
 			UP.clear();
 			DOWN.clear();
 			READY.clear();
@@ -362,15 +363,169 @@ public final class AirCombo {
 			&& target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0;
 	}
 
-	/** The slam: {@code target}, up in {@code player}'s combo, is driven down; where it lands it takes the slam's harm. */
+	// Cleave's aerial swing stays light through contact and eases back to normal gravity.
+	public static final AttachmentType<Long> AIR_SLASH = AttachmentRegistry.create(JaymosPowers.id("air_slash"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> RISING = AttachmentRegistry.create(JaymosPowers.id("cleave_rising"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> IMPACT = AttachmentRegistry.create(JaymosPowers.id("cleave_impact"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> PLUNGE = AttachmentRegistry.create(JaymosPowers.id("plunge"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+
+	public static double slashWeight(Player player) {
+		Long until = player.getAttached(AIR_SLASH);
+		return until == null || player.onGround() || player.isInWater() || player.isPassenger() ? 0.0
+			: Math.clamp((until - player.level().getGameTime()) / 6.0, 0.0, 1.0);
+	}
+
+	private record Dive(ServerLevel level, long start, double height, Map<LivingEntity, Integer> foes) {}
+	private static boolean impactDamage;
+	private static final Map<ServerPlayer, Dive> DIVES = new HashMap<>();
+	public static final int WINDUP = 11, RECOVERY = 32;
+
+	// Short arcs follow the plane of the blow. One stroke per hit, regardless of the number of frames.
+	private static void trail(ServerPlayer player, LivingEntity foe, boolean vertical) {
+		Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
+		Vec3 across = vertical ? new Vec3(0, 1, 0) : new Vec3(forward.z, 0.25, -forward.x);
+		Vec3 contact = foe.getBoundingBox().getCenter();
+		com.jaymospowers.core.fx.MagicFx.stroke(player.level(), contact.subtract(across), contact.add(across),
+			forward.scale(0.55), 0.055F, 0xFFE3B0, 4);
+	}
+	private static final double RADIUS = 5.5;
+
 	private static void slam(ServerLevel level, ServerPlayer player, LivingEntity target, Up up, long now) {
-		UP.remove(target);
+		if (player.onGround() || player.isPassenger() || DIVES.containsKey(player) || GRABS.containsKey(player.getUUID())
+			|| spared(player, target) || com.jaymospowers.core.finisher.Finishers.targeted(target)) {
+			return;
+		}
+		Map<LivingEntity, Integer> foes = new HashMap<>();
+		foes.put(target, up.juggles());
+		for (var entry : UP.entrySet()) {
+			LivingEntity foe = entry.getKey();
+			if (entry.getValue().by().equals(player.getUUID()) && foe.level() == level && foe.distanceToSqr(player) <= 36
+				&& player.hasLineOfSight(foe) && !WebTendrils.holds(player, foe)) {
+				foes.put(foe, entry.getValue().juggles());
+			}
+		}
+		capture(player, foes);
+		for (LivingEntity foe : foes.keySet()) {
+			UP.remove(foe);
+			rethrown(foe);
+			foe.removeAttached(STEPPABLE);
+		}
 		JUGGLED.remove(player.getUUID());
-		target.removeAttached(STEPPABLE);
-		Vec3 look = player.getLookAngle();
-		throwBody(target, look.x * 0.4, DRIVE, look.z * 0.4);
-		DOWN.put(target, new Down(player.getUUID(), now + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_JUGGLE * up.juggles()));
-		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
+		player.removeAttached(AIR_SLASH);
+		player.setAttached(PLUNGE, now);
+		com.jaymospowers.combat.Fighting.readyAt(player, Math.max(com.jaymospowers.combat.Fighting.blowReady(player), now + WINDUP));
+		DIVES.put(player, new Dive(level, now, player.getY(), foes));
+		fling(player, Vec3.ZERO);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
+	}
+
+	private static void capture(ServerPlayer player, Map<LivingEntity, Integer> foes) {
+		for (LivingEntity foe : com.jaymospowers.combat.Bash.inFront(player, 4, 45)) {
+			if (takes(foe) && !spared(player, foe) && !UP.containsKey(foe) && !DOWN.containsKey(foe)
+				&& !com.jaymospowers.core.finisher.Finishers.targeted(foe)
+				&& !foe.isPassenger() && Math.abs(foe.getY() - player.getY()) <= 1.25) {
+				foes.putIfAbsent(foe, 0);
+			}
+		}
+	}
+
+	private static void dives() {
+		if (DIVES.isEmpty()) {
+			return;
+		}
+		for (ServerPlayer player : new ArrayList<>(DIVES.keySet())) {
+			Dive dive = DIVES.get(player);
+			long age = player.level().getGameTime() - dive.start();
+			if (!player.isAlive() || player.isRemoved() || player.isPassenger() || player.isSpectator()
+				|| player.level() != dive.level() || player.isInWater() || age > SLAM_TICKS) {
+				DIVES.remove(player);
+				player.removeAttached(PLUNGE);
+				continue;
+			}
+			if (player.onGround()) {
+				land(player);
+				continue;
+			}
+			boolean falling = age >= WINDUP;
+			fling(player, new Vec3(0, falling ? -0.9 : 0, 0));
+			if (age == WINDUP) {
+				com.jaymospowers.core.Shakes.send(player, 0.65F);
+			}
+			if (falling) {
+				com.jaymospowers.combat.Fighting.readyAt(player, Math.max(com.jaymospowers.combat.Fighting.blowReady(player), player.level().getGameTime() + 2));
+				capture(player, dive.foes());
+			}
+			dive.foes().keySet().removeIf(foe -> !foe.isAlive() || foe.isRemoved() || foe.level() != dive.level()
+				|| foe.distanceToSqr(player) > 49 || spared(player, foe) || com.jaymospowers.core.finisher.Finishers.targeted(foe));
+			for (LivingEntity foe : dive.foes().keySet()) {
+				if (foe.onGround() && (falling || dive.foes().get(foe) == 0)) {
+					continue;
+				}
+				Vec3 v = foe.getDeltaMovement();
+				double y = falling ? -1.2 : Math.clamp((player.getY() - foe.getY()) * 0.25, -0.25, 0.35);
+				if (foe instanceof Mob mob && KitchenCompat.limpMob(mob)) {
+					if (age == WINDUP || !falling && age % 4 == 0) {
+						throwBody(foe, 0, falling ? y : y + 0.12, 0);
+					}
+				} else {
+					fling(foe, new Vec3(v.x * 0.3, y, v.z * 0.3));
+				}
+			}
+		}
+	}
+
+	/** Called before vanilla fall damage and from the tick for short drops. Consume the dive exactly once. */
+	public static boolean land(ServerPlayer player) {
+		Dive dive = DIVES.remove(player);
+		if (dive == null) {
+			return false;
+		}
+		player.removeAttached(PLUNGE);
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		if (level != dive.level() || now - dive.start() < WINDUP || !player.isAlive() || player.isInWater() || player.isPassenger() || player.isSpectator()) {
+			return false;
+		}
+		com.jaymospowers.combat.Fighting.readyAt(player, Math.max(com.jaymospowers.combat.Fighting.blowReady(player), now + RECOVERY));
+		player.setAttached(IMPACT, now);
+		float bonus = (float)Math.clamp((dive.height() - player.getY()) * 0.2, 0, 1);
+		boolean hit = false;
+		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS, 2, RADIUS),
+			e -> e != player && e.isAlive() && !e.isSpectator() && !spared(player, e) && player.hasLineOfSight(e)
+				&& e.position().subtract(player.position()).horizontalDistanceSqr() <= RADIUS * RADIUS)) {
+			Integer count = dive.foes().get(foe);
+			float damage = (count == null ? SLAM_SPLASH : SLAM_DAMAGE + SLAM_PER_JUGGLE * count) * (1 + bonus);
+			if (count != null) {
+				foe.setInvulnerableTime(0);
+			}
+			boolean hurt;
+			impactDamage = true;
+			try {
+				hurt = foe.hurtServer(level, player.damageSources().playerAttack(player), damage);
+			} finally {
+				impactDamage = false;
+			}
+			if (hurt) {
+				hit = true;
+				Vec3 away = foe.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(1 + bonus);
+				if (takes(foe)) {
+					throwBody(foe, away.x, 0.25, away.z);
+				}
+				if (count != null) {
+					com.jaymospowers.combat.Vulnerable.down(foe, 20);
+				}
+			}
+		}
+		com.jaymospowers.combat.FieryCombat.feedback(player, "slam", SLAM_DAMAGE * (1 + bonus));
+		com.jaymospowers.core.Shakes.heavy(player, player.position(), 10, 1.2F + bonus, 8);
+		com.jaymospowers.core.fx.MagicFx.ring(level, player.position().add(0, 0.1, 0), (float)RADIUS, 0xD9D2C0);
+		level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 2, 0.4, 0.0, 0.4, 0.0);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
+		return hit;
 	}
 
 	/**
@@ -413,7 +568,7 @@ public final class AirCombo {
 		if (up != null && up.by().equals(player.getUUID()) && !target.onGround()) {
 			// hit out of a tendril's grip: it's let go into the blow
 			WebTendrils.letGoOf(player, target);
-			if (player.isShiftKeyDown() || now - SHIFTED.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) <= SLAM_WINDOW) {
+			if (!player.onGround() && (player.isShiftKeyDown() || now - SHIFTED.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) <= SLAM_WINDOW)) {
 				slam(level, player, target, up, now);
 			} else if (up.juggles() < (wind ? WIND_JUGGLES : JUGGLES)) {
 				JUGGLED.put(player.getUUID(), new Juggled(target, now));
@@ -427,7 +582,11 @@ public final class AirCombo {
 					}
 				} else {
 					throwBody(target, 0.0, BUMP, 0.0);
-					fling(player, tug(player, target, HOVER));
+					Vec3 pull = tug(player, target, HOVER);
+					fling(player, new Vec3(pull.x, pull.y * 0.35, pull.z));
+					player.setAttached(AIR_SLASH, now + 25);
+					trail(player, target, false);
+					com.jaymospowers.core.Shakes.send(player, 0.45F);
 				}
 				player.resetFallDistance();
 			}
@@ -446,7 +605,7 @@ public final class AirCombo {
 	 * The launcher (Andy, 2026-11-29: "everyone should get access to the launcher"; since 2026-12-12 on Shift + attack, "like
 	 * deepwoken does it"), from {@code Fighting} as the launcher's blow lands on {@code target}: for anyone, off the
 	 * ground, with {@link #LAUNCH_WAIT} ticks between launches. {@code target} is thrown up and the juggle, slam and enemy
-	 * step follow; {@code player} stays down, and is told so a press of Jump can spring them after it ({@link Launched}).
+	 * step follow. An ordinary combat launcher carries the player up too. Other launch sources retain the Jump follow.
 	 * The throw it's given (for the hit-stop's held knock to match), or null when it isn't launched (too big, already up,
 	 * too soon).
 	 */
@@ -463,13 +622,28 @@ public final class AirCombo {
 		DOWN.remove(target);
 		target.setAttached(STEPPABLE, true);
 		Vec3 up = new Vec3(0.0, LAUNCH, 0.0);
+		boolean rising = com.jaymospowers.combat.Fighting.launching(player);
+		if (rising) {
+			// Give ragdolls the same spacing on release. Kitchen owns their velocity after the throw.
+			Vec3 gap = target.position().subtract(player.position()).multiply(1, 0, 1);
+			double distance = gap.length();
+			double speed = Math.clamp((Math.clamp(distance, 2.4, 3.0) - distance) * 0.16, -0.25, 0.35);
+			up = up.add(gap.normalize().scale(speed));
+		}
 		throwBody(target, up.x, up.y, up.z);
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 10, 0.3, 0.05, 0.3, 0.05);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 1.2F);
-		if (ServerPlayNetworking.canSend(player, Launched.TYPE)) {
+		if (!rising && ServerPlayNetworking.canSend(player, Launched.TYPE)) {
 			int[] ticks = new int[1];
 			double top = target.getY() + rise(LAUNCH, ticks);
 			ServerPlayNetworking.send(player, new Launched(target.getId(), top, now + ticks[0]));
+		}
+		if (rising) {
+			player.setAttached(RISING, now);
+			trail(player, target, true);
+			fling(player, new Vec3(0, LAUNCH, 0));
+			player.resetFallDistance();
+			com.jaymospowers.core.Shakes.send(player, 0.8F);
 		}
 		onLaunch.accept(player, target);
 		return up;
@@ -612,7 +786,7 @@ public final class AirCombo {
 	};
 
 	private static void step(ServerPlayer player, int id) {
-		if (player.onGround() || player.isInWater() || player.isSpectator() || player.isPassenger()
+		if (DIVES.containsKey(player) || player.onGround() || player.isInWater() || player.isSpectator() || player.isPassenger()
 			|| !(player.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof LivingEntity foe) || foe == player) {
 			return;
 		}
@@ -629,6 +803,7 @@ public final class AirCombo {
 		}
 		long now = level.getGameTime();
 		com.jaymospowers.combat.Fighting.giveWay(player);
+		player.removeAttached(AIR_SLASH);
 		player.resetFallDistance();
 		if (heavy(player) && foe instanceof Mob && !GRABS.containsKey(player.getUUID())) {
 			grab(level, player, foe, up);
@@ -912,7 +1087,7 @@ public final class AirCombo {
 	 * Left out of the slam's splash: {@code by}'s own pets, anyone on their side (a team, a Kingdoms party), and villagers,
 	 * unless it's set on {@code by} right now (a guard, a dog or a villager turned on you is a foe).
 	 */
-	static boolean spared(@Nullable ServerPlayer by, LivingEntity near) {
+	public static boolean spared(@Nullable ServerPlayer by, LivingEntity near) {
 		if (by != null && near instanceof Mob mob && mob.getTarget() == by) {
 			return false;
 		}
@@ -927,6 +1102,7 @@ public final class AirCombo {
 	}
 
 	private static void tick(MinecraftServer server) {
+		dives();
 		shifts(server);
 		if (!GRABS.isEmpty()) {
 			tickGrabs(server);
@@ -943,6 +1119,19 @@ public final class AirCombo {
 			ServerPlayer by = server.getPlayerList().getPlayer(up.by());
 			// held up by its owner's tendril: the combo waits for it
 			boolean held = by != null && WebTendrils.holds(by, target);
+			if (!held && by != null && target.level() == by.level() && up.juggles() == 0 && now - up.since() < 11
+				&& Long.valueOf(up.since()).equals(by.getAttached(RISING))
+				&& !by.onGround() && !target.onGround() && !HANGS.containsKey(target) && !KitchenCompat.limpMob(target)
+				&& target.distanceToSqr(by) < 25 && by.hasLineOfSight(target)) {
+				Vec3 gap = target.position().subtract(by.position()).multiply(1, 0, 1);
+				double distance = gap.length();
+				Vec3 radial = gap.normalize();
+				Vec3 v = target.getDeltaMovement();
+				double speed = Math.clamp((Math.clamp(distance, 2.4, 3.0) - distance) * 0.2, -0.25, 0.35);
+				Vec3 corrected = v.add(radial.scale((speed - radial.dot(v)) * 0.35));
+				double desired = by.getDeltaMovement().y + (by.getY() - target.getY()) * 0.25;
+				fling(target, new Vec3(corrected.x, v.y + (desired - v.y) * 0.35, corrected.z));
+			}
 			if (!target.isAlive() || target.isRemoved() || !held && (now > up.until() || target.onGround() && now > up.since() + GROUND_GRACE)) {
 				target.removeAttached(STEPPABLE);
 				it.remove();

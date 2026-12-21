@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * Archers, casters, bosses and anything too big to circle never wait; one struck while it waits fights back at once.
  * Goal-driven fighters stand still in {@code MeleeAttackGoalMixin} and hold their blows in {@link MobCombat}; MCA's
  * villagers through {@link #brainStep} (their brain paused while they wait). A player's own foes are Powers' to order;
- * here only the MCA villagers among them, whom Powers can't move, are given turns, in the room Powers leaves.
+ * here only the MCA villagers among them, whom Powers can't move, are given turns, with slots of their own.
  */
 public final class Turns {
 	/** At most this many come at one man-sized foe at once; one more round a foe this wide, and one more round one this wide. */
@@ -132,15 +132,12 @@ public final class Turns {
 	private static void order(ServerLevel level, LivingEntity foe, List<Mob> crowd, long now, Set<Mob> waitingNow) {
 		int slots = slots(foe);
 		if (foe instanceof Player) {
-			// Powers orders a player's goal-driven foes (Crowds): its villagers wait in what room they leave
-			int goalDriven = 0;
-			for (Mob m : crowd) {
-				if (!(m instanceof Villager)) {
-					goalDriven++;
-				}
-			}
-			crowd.removeIf(m -> !(m instanceof Villager));
-			slots = Math.max(1, slots - goalDriven);
+			// Powers orders a player's goal-driven foes (Crowds); its villagers take turns among themselves here, with their
+			// own slots. They used to get only the room the goal-driven ones left, counting those Powers already had
+			// waiting, so a few zombies or skeletons beside them left one villager striking and the rest circling with
+			// their brains paused (Dege's clip: villagers that "couldnt attack me or aggro properly"). One Powers already
+			// holds waiting is left to Powers (brainStep pauses it on the tag) and takes no slot here.
+			crowd.removeIf(m -> !(m instanceof Villager) || m.entityTags().contains(POWERS_WAITING));
 		}
 		if (crowd.size() <= slots) {
 			return;

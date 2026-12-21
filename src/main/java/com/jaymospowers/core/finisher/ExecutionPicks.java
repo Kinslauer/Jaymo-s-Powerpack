@@ -121,7 +121,11 @@ public final class ExecutionPicks {
 			case BEHIND -> behind(player, stack, out);
 			case DROP -> drop(player, stack, out);
 			case CLEAVE -> {
-				String lock = KillingCleave.has(player) ? "" : KillingCleave.PERK;
+				String perk = KillingCleave.perk(stack);
+				if (perk.isEmpty()) {
+					return List.of();
+				}
+				String lock = Finishers.perkRank(player, perk) > 0 ? "" : perk;
 				boolean blades = stack.isEmpty() && com.jaymospowers.implant.SpringBlades.out(player);
 				cleaveOptions(Finishers.cleaveKind(stack, blades)).forEach(kind -> out.add(new Option(kind, lock)));
 			}
