@@ -28710,3 +28710,48 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - When you come up to him he tells you once a day, in a speech bubble, whether he has work for a hand and what he sells.
 - Classes: VillaEstates (new: the estate's drawing, rising, people, counter and greeting), Outliers (the new VILLA_ESTATE kind), Quests (estate folk count as their settlement's; the landowner always gives work), QuestBoard (the landowner's trade), VillagerPriceMixin (his counter).
 - Built; not played.
+
+## 0.24.8 (2026-12-21): Twelve new banner patterns for sale (#3911)
+
+- **New banner patterns**: twelve old-heraldry devices of our own for the loom, three to a pattern item: the **Court**
+  pattern (crown, key, chequer), the **Field** pattern (lion, boar, oak), the **Town** pattern (tower, bridge, cog) and
+  the **Pilgrim** pattern (sun in splendour, mullet, scallop). Each works on banners and shields like a vanilla pattern.
+- **Sold for coin**: a trade city's market steward now trades, selling all four pattern items; a cartographer may offer
+  them at expert level. Prices are in emeralds and asked in the coin of the town or city (`Currencies#localize`).
+- **In realms' arms**: one realm in four (and every realm whose arms already have a bordure or an indented chief and
+  base) bears one of the new devices in the middle of its field, framed by a bordure or an indented chief and base, on
+  its banners, shields and keep. Some existing realms' arms change with this; their keeps repaint to the new arms
+  (`KeepColours`), but tabards and banners already handed out keep the old arms.
+- Classes: `HeraldPatterns` (items, steward wares, the device list), `Outfits.Heraldry#device`, `Titansmiths.restock`
+  (the steward's stock), `McaBridge` (the steward can trade). Art and data from `tools/gen_herald_patterns.py`.
+- Built; not played.
+
+## 0.24.9 (2026-12-21): sculptor and statues (#3914)
+
+- **Sculptor's Yard**: a town of 32 people or more (any wealth) now lays out a sculptor's yard: a paved yard behind a
+  low wall with a gap for a gate, and at the back an open-fronted workshop with a stonecutter, blocks of calcite and
+  stone, a chest and lanterns. The yard brings a **Sculptor** (an MCA villager, like the painter: taken on by the town,
+  never a player's pick) who chisels at the stonecutter by day and finishes a statue every two days, stood for sale
+  against the yard's walls, up to 4.
+- **Statues**: five placeable stone figures, each on its own plinth, all original cube models in vanilla stone: a
+  **Statue of a Saint** at prayer with a halo, a **Statue of a Knight** on his sword, a couchant **Stone Lion**, a
+  **Stone Urn**, and a **Bust** of the realm's ruler on a pedestal, crowned (named "Bust of <ruler>"). The saint, the
+  knight and the bust stand about 1.75 blocks tall (they need the room over them; they block no higher than a fence).
+  A statue faces whoever sets it down and drops itself when broken, work and all.
+- **One of a kind**: each statue a sculptor carves is a work of art like the paintings: its sculptor, its grade (60% a
+  rough carving, 30% a fine carving, 10% a masterwork), the day and the realm it was carved in ("Carved in <realm>" on
+  the item). The grade shows in the stone: rough carvings in plain stone on cobblestone, fine ones in smooth stone on
+  polished andesite, masterworks in white calcite on quartz, in the world and in the hand.
+- **Buying**: use a statue in a yard to hear its price, and again to buy it, in the town's own coin. Prices are a
+  painting's of the same grade (15, 50, 150 coins before fame); every sale makes the sculptor better known, and a dead
+  sculptor's statues are worth more (the town crier tells of it).
+- **Selling, courts, theft**: a statue can be offered to a king, lord, steward or relic dealer like a painting (the
+  Interact buttons now read "Offer a Work of Art" and "Sell the Work of Art"); the court stands it indoors in its seat.
+  A castle (two) and now and then a lord's hall (one) also get old statues standing indoors the first time a player
+  comes near. Breaking a court's or a yard's statue is theft, as heavy as its grade, and it carries the realm's stolen
+  mark; a stolen masterwork statue is cried in every realm. Fences buy and clean marked statues; a sculptor who sees
+  their stolen statue in a player's hand cries thief.
+- Classes: `Statue` (block and block entity), `Statues`, `Sculptors`; `Artworks.work` reads statues, `ArtDealing`,
+  `HungWorks`, `PaintingTheft#takenStatue`, `Painters` (knows), `Professions`, `Jobs`, `TownTrades`, `Buildings`,
+  `McaBridge`, `ProvenanceTooltips`. Lang in `lang/parts/sculptor.json`.
+- Built; not played.
