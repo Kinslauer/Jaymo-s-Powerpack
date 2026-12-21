@@ -665,6 +665,13 @@ public final class Frights {
 	}
 
 	static boolean frightful(Mob m) {
+		if (Adventurers.is(m) && !Bloodshed.attacker(m)) {
+			// Andy (2026-12-20, a new tavern: "noone is sitting, cooking, butchering, or doing anything but running around
+			// scared"): a tavern's company has goblins and orcs in it, under the truce (Adventurers#spares), and every
+			// villager there, the cook and the barkeep too, ran from them as from monsters, and the fright spread. One of the
+			// company is no monster to anyone, unless it has just hurt someone.
+			return false;
+		}
 		if (m instanceof Folk folk) {
 			return Assault.attacker(folk) || folk.role() == Folk.BARBARIAN || folk.role() == Folk.CHIEF || Orcs.isOrc(folk);
 		}
