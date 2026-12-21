@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 06:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 06:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,7 +23,10 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3927 Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (Powers, Kingdoms, 2026-12-21)
+- [ ] #3926 The class tree tab's ties are straight lines (Kingdoms, 2026-12-21)
+- [ ] #3925 The skill web's right panel shows a skill in full (Kingdoms, 2026-12-21)
 - [ ] #3924 The skill web as a star map: big page hubs, short straight links (Kingdoms, 2026-12-21)
+- [ ] #3922 A vault or chest at the edge of new land doesn't freeze the server (Kingdoms, 2026-12-21)
 - [ ] #3921 Heritage looks, tails and crests on mobs again: ModernFix builds mob renderers at start (Powers, 2026-12-21)
 - [ ] #3920 taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney (Kingdoms, 2026-12-21)
 - [ ] #3919 combat: a hit starts combat mode and Tab ends it, a crosshair pull for the lock, lights land on time (Powers, Kingdoms, 2026-12-21)
@@ -79,10 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3866 accessibility 1 - Flashes setting, violet unblockable cues, colour-blind fight colours, subtitles, Accessibility section (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3865 Menus and HUD plates follow High Contrast (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3864 Darkening edges follow the Darkness Effect slider (Powers, 2026-12-19)
-- [ ] #3863 Our warps and hazes follow the Distortion Effects slider (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3862 A blow you take kicks your view only as much as Damage Tilt allows (Powers, Kitchen, 2026-12-19)
-- [ ] #3861 Reduced motion stills the flier's tremble, hover sway and barrel roll view (Powers, 2026-12-19)
-- …and 1616 older ones.
+- …and 1619 older ones.
 
 ## Health
 
