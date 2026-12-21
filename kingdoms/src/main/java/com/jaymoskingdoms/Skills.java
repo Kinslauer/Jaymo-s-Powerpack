@@ -500,7 +500,14 @@ public final class Skills {
 		KILLING_CLEAVE(Pillar.STRENGTH, 1, 2, 24, 7, 0, CHARGE),
 		// Against the Odds, Might (Andy's Kingdom Come picks, m8): outnumbered three to one or worse, every blow lands a little
 		// harder and feathers grow back faster (Jaymo's Powers' combat.AgainstTheOdds asks by key). Last, so no ordinal moves
-		AGAINST_THE_ODDS(Pillar.STRENGTH, 1, 2, 10, 3, 1);
+		AGAINST_THE_ODDS(Pillar.STRENGTH, 1, 2, 10, 3, 1),
+		// The stance abilities on guard + attack (Jaymo's Powers' combat.StanceAbility asks by key; Andy's picks, 2026-12-21):
+		// each 2 points under Weapon Forms on the Combat Arts page. Seize needs none. Last, so no ordinal moves
+		STANCE_SIDE_SLIP(Pillar.STRENGTH, 1, 2, 2, 4, 0, WEAPON_FORMS),
+		STANCE_TAKE_IT(Pillar.STRENGTH, 1, 2, 2, 4, 1, WEAPON_FORMS),
+		STANCE_TURN_ASIDE(Pillar.STRENGTH, 1, 2, 2, 4, 2, WEAPON_FORMS),
+		STANCE_SHOULDER_THROUGH(Pillar.STRENGTH, 1, 2, 2, 4, 0, WEAPON_FORMS),
+		STANCE_WAIT_AND_ANSWER(Pillar.STRENGTH, 1, 2, 2, 4, 2, WEAPON_FORMS);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;

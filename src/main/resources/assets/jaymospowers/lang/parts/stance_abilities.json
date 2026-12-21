@@ -8,5 +8,7 @@
 	"stance.jaymospowers.shoulder_through": "Shoulder through",
 	"stance.jaymospowers.shoulder_through.desc": "Step into an attack behind your shoulder and break the swing.",
 	"stance.jaymospowers.wait_and_answer": "Wait and answer",
-	"stance.jaymospowers.wait_and_answer.desc": "Hold still. If you're struck from the front, it misses and you answer at once."
+	"stance.jaymospowers.wait_and_answer.desc": "Hold still. If you're struck from the front, it misses and you answer at once.",
+	"stance.jaymospowers.seize": "Seize",
+	"stance.jaymospowers.seize.desc": "Grab the foe in front at once, quicker than the held grab. Miss and you stumble."
 }

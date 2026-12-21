@@ -824,19 +824,32 @@ public final class WithinEditorScreen extends Screen {
 		StanceAbility.Ability now = StanceAbility.of(player);
 		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.stance_title"), x + 2, y, w - 4, PowerScreen.COLOR_GOLD);
 		y += 12;
+		// (Andy's picks, 2026-12-21: the five that meet a blow are Kingdoms skills; one not learnt is greyed, its hover box naming the skill)
+		StanceAbility.@Nullable Ability lockedOver = null;
 		for (StanceAbility.Ability ability : StanceAbility.Ability.values()) {
+			boolean open = StanceAbility.learnt(player, ability);
 			boolean in = ability == now, over = UiStyle.over(mouseX, mouseY, x, y, w, 30);
-			graphics.fill(x, y, x + w, y + 30, in ? UiStyle.ROW_PICKED : over ? UiStyle.ROW_HOVER : UiStyle.ROW);
-			UiStyle.line(graphics, this.font, Component.translatable(ability.key()), x + 4, y + 3, w - 8, in ? UiStyle.GOOD : PowerScreen.COLOR_TEXT);
-			UiStyle.wrapped(graphics, this.font, Component.translatable(ability.key() + ".desc"), x + 4, y + 13, w - 8, 2, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
-			this.hits.add(new Hit(x, y, w, 30, () -> {
-				send(WithinEditor.STANCE, this.kind, 0, ability.ordinal(), List.of());
-				player.setAttached(StanceAbility.CHOSEN, ability);
-			}, null));
+			graphics.fill(x, y, x + w, y + 30, in ? UiStyle.ROW_PICKED : over && open ? UiStyle.ROW_HOVER : UiStyle.ROW);
+			UiStyle.line(graphics, this.font, Component.translatable(ability.key()), x + 4, y + 3, w - 8,
+				!open ? LOCKED_INK : in ? UiStyle.GOOD : PowerScreen.COLOR_TEXT);
+			UiStyle.wrapped(graphics, this.font, Component.translatable(ability.key() + ".desc"), x + 4, y + 13, w - 8, 2, UiStyle.LINE,
+				open ? PowerScreen.COLOR_DIM : LOCKED_INK, false);
+			if (open) {
+				this.hits.add(new Hit(x, y, w, 30, () -> {
+					send(WithinEditor.STANCE, this.kind, 0, ability.ordinal(), List.of());
+					player.setAttached(StanceAbility.CHOSEN, ability);
+				}, null));
+			} else if (over) {
+				lockedOver = ability;
+			}
 			y += 32;
 		}
 		UiStyle.line(graphics, this.font, Component.translatable(StanceAbility.chosen(player) == null ? "screen.jaymospowers.within.stance_default"
 			: "screen.jaymospowers.within.stance_hint", Component.translatable(StanceAbility.DEFAULT.key())), x + 2, y + 2, w - 4, PowerScreen.COLOR_DIM);
+		if (lockedOver != null) {
+			UiStyle.hoverLocked(graphics, this.font, Component.translatable(lockedOver.key()), null, Component.translatable(
+				"screen.jaymospowers.within.execution_lock", Component.translatable("skill.jaymoskingdoms.perk." + lockedOver.perk())), mouseX, mouseY);
+		}
 	}
 
 	// ---- the Executions page -----------------------------------------------------------------------------------------------

@@ -93,11 +93,19 @@ import org.jspecify.annotations.Nullable;
  * among what fighters already do (a red heavy goes through Turn aside and Wait and answer, a mid blow through a duck or a
  * hop, a delay through Wait and answer, a second blow after the brace's posture is spent through Take it), and the waits
  * and feathers stop it being held up all fight. Every blow an ability meets fires {@link #MET}.
+ * <p>
+ * A sixth, <b>Seize</b> ({@link Ability#SEIZE}; Andy's picks, 2026-12-21: "make the old F+M1 grab one of the selectable
+ * choices"), answers nothing: the tap starts the grab at once, with a quicker sweep than the held grab ({@link Seize#seize}).
+ * It's the one every character has from the start. The other five are Kingdoms skills ({@link Ability#perk}, 2 points
+ * each under Weapon Forms): one not learnt can't be picked in the Within, and a pick that isn't learnt (or no longer is)
+ * is Seize till it is ({@link #of}). Without Kingdoms all six are open.
  */
 public final class StanceAbility {
 	// ===== the knobs ================================================================================================
-	/** The ability a character has before they pick one in the Within. */
-	public static final Ability DEFAULT = Ability.TURN_ASIDE;
+	/** The ability a character has before they pick one in the Within, and the one that needs no skill. */
+	public static final Ability DEFAULT = Ability.SEIZE;
+	/** Seize: the wait before the next tap (ticks; the grab keeps its own waits, {@link Seize#LOCKED_TICKS}). */
+	public static final int SEIZE_COOLDOWN = 10;
 	/** A blow counts as from the front inside this many degrees each side of where you face. */
 	public static final double FRONT = 75.0;
 	/** The server lets a tap through this many ticks early (client and server clocks differ a little). */
@@ -145,13 +153,21 @@ public final class StanceAbility {
 	public static final int DUCK_TICKS = 10, HOP_TICKS = 10, TURN_TICKS = 8, SHOULDER_TICKS = 8, ANSWER_TICKS = 7;
 	// ================================================================================================================
 
-	/** The five abilities. Their ids are saved and typed in the test command; their names are {@code stance.jaymospowers.<id>}. */
+	/**
+	 * The six abilities. Their ids are saved and typed in the test command; their names are {@code stance.jaymospowers.<id>}.
+	 * The five that meet a blow come first (the Within's dummies take them as defences, {@link #DEFENCES}); Seize is last,
+	 * so no saved pick moves.
+	 */
 	public enum Ability {
-		SIDE_SLIP("side_slip", SLIP_COOLDOWN),
-		TAKE_IT("take_it", TAKE_COOLDOWN),
-		TURN_ASIDE("turn_aside", TURN_COOLDOWN),
-		SHOULDER_THROUGH("shoulder_through", SHOULDER_COOLDOWN),
-		WAIT_AND_ANSWER("wait_and_answer", WAIT_COOLDOWN);
+		SIDE_SLIP("side_slip", SLIP_COOLDOWN, "stance_side_slip"),
+		TAKE_IT("take_it", TAKE_COOLDOWN, "stance_take_it"),
+		TURN_ASIDE("turn_aside", TURN_COOLDOWN, "stance_turn_aside"),
+		SHOULDER_THROUGH("shoulder_through", SHOULDER_COOLDOWN, "stance_shoulder_through"),
+		WAIT_AND_ANSWER("wait_and_answer", WAIT_COOLDOWN, "stance_wait_and_answer"),
+		SEIZE("seize", SEIZE_COOLDOWN, "");
+
+		/** How many come first and meet a blow (all but Seize). */
+		public static final int DEFENCES = 5;
 
 		public static final Codec<Ability> CODEC = Codec.STRING.comapFlatMap(id -> {
 			Ability ability = byId(id);
@@ -162,10 +178,22 @@ public final class StanceAbility {
 
 		private final String id;
 		private final int cooldown;
+		private final String perk;
 
-		Ability(String id, int cooldown) {
+		Ability(String id, int cooldown, String perk) {
 			this.id = id;
 			this.cooldown = cooldown;
+			this.perk = perk;
+		}
+
+		/** The Kingdoms skill that opens it ({@code skill.jaymoskingdoms.perk.<perk>}); empty for one everyone has. */
+		public String perk() {
+			return perk;
+		}
+
+		/** Whether it meets a blow (all but Seize). */
+		public boolean defensive() {
+			return this != SEIZE;
 		}
 
 		public String id() {
@@ -286,19 +314,33 @@ public final class StanceAbility {
 
 	// ---- the pick (the Within's editor calls these) ------------------------------------------------------------------
 
-	/** {@code player}'s stance ability (either side; the owner's client has it synced): their pick, or {@link #DEFAULT}. */
+	/**
+	 * {@code player}'s stance ability (either side; the owner's client has the pick and the Kingdoms skills synced): their
+	 * pick if they've learnt it, else {@link #DEFAULT} (Andy's picks, 2026-12-21: an unlearnt pick falls back to Seize).
+	 */
 	public static Ability of(Player player) {
 		Ability chosen = player.getAttached(CHOSEN);
-		return chosen == null ? DEFAULT : chosen;
+		return chosen == null || !learnt(player, chosen) ? DEFAULT : chosen;
 	}
+
+	/** Whether {@code player} may use {@code ability}: it needs no skill, they're in creative, Kingdoms isn't here, or they've learnt its skill. */
+	public static boolean learnt(Player player, Ability ability) {
+		return ability.perk().isEmpty() || player.isCreative() || !KINGDOMS
+			|| com.jaymospowers.core.finisher.Finishers.questionPerk(player, ability.perk());
+	}
+
+	private static final boolean KINGDOMS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 
 	/** {@code player}'s own pick, or null if they've made none yet. */
 	public static @Nullable Ability chosen(Player player) {
 		return player.getAttached(CHOSEN);
 	}
 
-	/** Server: {@code player}'s stance ability is {@code ability} from now on (null: back to {@link #DEFAULT}). */
+	/** Server: {@code player}'s stance ability is {@code ability} from now on (null: back to {@link #DEFAULT}). One not learnt is refused. */
 	public static void set(ServerPlayer player, @Nullable Ability ability) {
+		if (ability != null && !learnt(player, ability)) {
+			return;
+		}
 		end(player);
 		if (ability == null) {
 			player.removeAttached(CHOSEN);
@@ -348,6 +390,7 @@ public final class StanceAbility {
 			case TURN_ASIDE -> TURN_COST;
 			case SHOULDER_THROUGH -> SHOULDER_COST;
 			case WAIT_AND_ANSWER -> WAIT_COST;
+			case SEIZE -> 0;
 		};
 	}
 
@@ -358,6 +401,7 @@ public final class StanceAbility {
 			case TURN_ASIDE -> TURN_WINDOW;
 			case SHOULDER_THROUGH -> SHOULDER_WINDOW;
 			case WAIT_AND_ANSWER -> WAIT_WINDOW;
+			case SEIZE -> 0;
 		};
 	}
 
@@ -385,6 +429,16 @@ public final class StanceAbility {
 			return;
 		}
 		Ability ability = of(player);
+		if (ability == Ability.SEIZE) {
+			// the grab, at once: it keeps its own waits, and the guard comes down with its sweep
+			if (Seize.seize(player)) {
+				NEXT.put(player.getUUID(), now + ability.cooldown());
+				if (Guard.raised(player)) {
+					player.stopUsingItem();
+				}
+			}
+			return;
+		}
 		int way = ability == Ability.SIDE_SLIP ? way(player) : SIDE_LEFT;
 		if (!Feathers.spend(player, cost(ability, way))) {
 			return;

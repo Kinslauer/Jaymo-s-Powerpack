@@ -119,9 +119,9 @@ public final class WithinDummies {
 
 	// guard settings
 	static final int OPEN = 0, LOW = 1, MIDDLE = 2, HIGH = 3, CHANGING = 4, GUARDS = 5;
-	// defences: block, parry, dodge, then each stance ability in its order
+	// defences: block, parry, dodge, then each stance ability that meets a blow, in its order (Seize meets none)
 	static final int BLOCK = 0, PARRY = 1, DODGE = 2, ABILITY = 3;
-	static final int DEFENCES = ABILITY + StanceAbility.Ability.values().length;
+	static final int DEFENCES = ABILITY + StanceAbility.Ability.DEFENCES;
 	// the settings pages
 	static final int PAGE_GUARD = 0, PAGE_DEFENCE = 1, PAGE_FIGHTS = 2, PAGE_ARMOUR = 3, PAGES = 4;
 

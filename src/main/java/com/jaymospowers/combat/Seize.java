@@ -92,6 +92,11 @@ public final class Seize {
 	public static final int CHARGE_TICKS = 12, RAGDOLL_CHARGE_TICKS = 6, HOLD_TICKS = 60, LOCKED_TICKS = 60, MISS_LOCK = 20;
 	/** How long attack must be held with F (ticks) before letting go grabs instead of shoving; a miss's stumble (ticks). */
 	public static final int HOLD_TO_GRAB = 10, STUMBLE_TICKS = 6;
+	/**
+	 * Seize, the stance ability ({@link #seize}): its sweep (ticks, against the held grab's {@link #CHARGE_TICKS}), and the
+	 * longer stumble a miss leaves you in (ticks).
+	 */
+	public static final int QUICK_CHARGE_TICKS = 6, QUICK_STUMBLE_TICKS = 12;
 	/** The step into the sweep, and the stumble after a miss (blocks a tick). */
 	static final double SWEEP_STEP = 0.35, STUMBLE_STEP = 0.2;
 	/** How far the foe may be (blocks, from your eyes to the nearest of it) to start the grab, and when it lands. */
@@ -265,6 +270,8 @@ public final class Seize {
 	private static final Map<UUID, Long> NOTED = new HashMap<>();
 	/** Hands drawn back (since when), a sweep at nothing (since when), and a miss's stumble (until when), by player. */
 	private static final Map<UUID, Long> READYING = new HashMap<>(), WHIFFS = new HashMap<>(), STUMBLES = new HashMap<>();
+	/** A Seize under way (game time it lands by): its miss stumbles longer ({@link #QUICK_STUMBLE_TICKS}). */
+	private static final Map<UUID, Long> QUICK = new HashMap<>();
 
 	private Seize() {
 	}
@@ -306,6 +313,7 @@ public final class Seize {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LOCKED.remove(handler.player.getUUID());
 			NOTED.remove(handler.player.getUUID());
+			QUICK.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HOLDS.clear();
@@ -315,6 +323,7 @@ public final class Seize {
 			READYING.clear();
 			WHIFFS.clear();
 			STUMBLES.clear();
+			QUICK.clear();
 		});
 	}
 
@@ -389,10 +398,34 @@ public final class Seize {
 		if (what != Ready.RELEASE || !free(holder)) {
 			return;
 		}
+		QUICK.remove(id);
+		release(holder, false);
+	}
+
+	/**
+	 * Seize, the stance ability (Andy's picks, 2026-12-21: the old F + M1 tap grab as a pick): F + attack tapped
+	 * starts the grab at once, no hold, and its sweep lands in {@link #QUICK_CHARGE_TICKS}. A miss stumbles you
+	 * {@link #QUICK_STUMBLE_TICKS}, longer than the held grab's. False if a grab can't start now.
+	 */
+	public static boolean seize(ServerPlayer holder) {
+		UUID id = holder.getUUID();
+		if (READYING.containsKey(id) || !free(holder)) {
+			return false;
+		}
+		QUICK.put(id, holder.level().getGameTime() + QUICK_CHARGE_TICKS + 2);
+		release(holder, true);
+		return true;
+	}
+
+	/** The hands go: at the nearest grabbable foe in front (or a child, snatched), else through air. */
+	private static void release(ServerPlayer holder, boolean quick) {
+		UUID id = holder.getUUID();
+		long now = holder.level().getGameTime();
 		LivingEntity best = target(holder);
 		LivingEntity child = child(holder);
 		if (child != null && (best == null || holder.distanceToSqr(child) <= holder.distanceToSqr(best)) && Carry.snatch(holder, child)) {
 			// (Andy 2026-12-16) a child is slung over the shoulder and carried off, as raiders do, never grappled
+			QUICK.remove(id);
 			sweep(holder);
 			return;
 		}
@@ -406,11 +439,12 @@ public final class Seize {
 			best = null;
 		}
 		if (best != null) {
-			charge(holder, best);
+			charge(holder, best, quick);
 		} else {
-			// nothing to take: the hands sweep through all the same, and close on air
-			WHIFFS.put(id, now);
-			holder.setAttached(GRAB, new Grab(-1, CHARGE, now, true, WIND_NONE, 0L));
+			// nothing to take: the hands sweep through all the same, and close on air (a Seize's sooner, its sweep started late)
+			long since = quick ? now - (CHARGE_TICKS - QUICK_CHARGE_TICKS) : now;
+			WHIFFS.put(id, since);
+			holder.setAttached(GRAB, new Grab(-1, CHARGE, since, true, WIND_NONE, 0L));
 			sweep(holder);
 		}
 	}
@@ -439,7 +473,7 @@ public final class Seize {
 		if (best == null) {
 			return false;
 		}
-		charge(holder, best);
+		charge(holder, best, false);
 		return true;
 	}
 
@@ -498,8 +532,9 @@ public final class Seize {
 	private static void miss(ServerPlayer holder, boolean both) {
 		long now = holder.level().getGameTime();
 		UUID id = holder.getUUID();
+		Long quick = QUICK.remove(id);
 		LOCKED.put(id, now + MISS_LOCK);
-		STUMBLES.put(id, now + STUMBLE_TICKS);
+		STUMBLES.put(id, now + (quick != null && now <= quick ? QUICK_STUMBLE_TICKS : STUMBLE_TICKS));
 		holder.setAttached(GRAB, new Grab(-1, MISS, now, both, WIND_NONE, 0L));
 		Vec3 at = hands(holder, both, 0.0F)[0];
 		holder.level().playSound(null, at.x, at.y, at.z, CLAP, SoundSource.PLAYERS, 0.7F, 1.15F);
@@ -525,12 +560,18 @@ public final class Seize {
 		return box.getYsize() >= BOTH_HANDS_HEIGHT || Math.max(box.getXsize(), box.getZsize()) >= BOTH_HANDS_WIDTH;
 	}
 
-	/** The grab starts: committed from here, landing in {@link #CHARGE_TICKS} (much faster on a ragdolled/rising foe or out of a parry). */
-	private static void charge(ServerPlayer holder, LivingEntity foe) {
+	/**
+	 * The grab starts: committed from here, landing in {@link #CHARGE_TICKS} (much faster on a ragdolled/rising foe, out of a
+	 * parry, or as Seize: {@code quick}).
+	 */
+	private static void charge(ServerPlayer holder, LivingEntity foe, boolean quick) {
 		ServerLevel level = holder.level();
 		int skip = Tempo.skip(holder, CHARGE_TICKS);
 		if (groundTarget(foe)) {
 			skip = Math.max(skip, CHARGE_TICKS - RAGDOLL_CHARGE_TICKS);
+		}
+		if (quick) {
+			skip = Math.max(skip, CHARGE_TICKS - QUICK_CHARGE_TICKS);
 		}
 		long start = level.getGameTime() - skip;
 		State state = new State(foe.getUUID(), start, bothHands(foe));
