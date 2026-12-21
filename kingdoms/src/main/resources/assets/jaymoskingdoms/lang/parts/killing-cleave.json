@@ -1,4 +1,10 @@
 {
-  "skill.jaymoskingdoms.perk.killing_cleave": "Killing Cleave",
-  "skill.jaymoskingdoms.perk.killing_cleave.desc": "Every charged heavy becomes the Killing Cleave: you don't flinch while you wind it, it breaks their posture and their guard, cuts through a block and knocks them flat. Held all the way to the end of the wind-up it strikes twice (every time while you rage). If it kills, you go straight into an execution on them as they fall, one for each kind of weapon: blade, axe or heavy, blunt, or bare hands."
+  "skill.jaymoskingdoms.perk.killing_cleave": "Killing Cleave Strength",
+  "skill.jaymoskingdoms.perk.killing_cleave.desc": "A heavy hit starts your weapon's execution immediately against a foe with broken posture or 20% health or less. Heavies resist flinching, break guards and posture, and execute on a kill. Fully wound or raging, you strike twice. Any one Killing Cleave unlocks the move for all weapons.",
+  "skill.jaymoskingdoms.perk.killing_cleave_stealth": "Killing Cleave Stealth",
+  "skill.jaymoskingdoms.perk.killing_cleave_stealth.desc": "A heavy hit starts your weapon's execution immediately against a foe with broken posture or 20% health or less. Heavies resist flinching, break guards and posture, and execute on a kill. Fully wound or raging, you strike twice. Any one Killing Cleave unlocks the move for all weapons.",
+  "skill.jaymoskingdoms.perk.killing_cleave_survival": "Killing Cleave Survival",
+  "skill.jaymoskingdoms.perk.killing_cleave_survival.desc": "A heavy hit starts your weapon's execution immediately against a foe with broken posture or 20% health or less. Heavies resist flinching, break guards and posture, and execute on a kill. Fully wound or raging, you strike twice. Any one Killing Cleave unlocks the move for all weapons.",
+  "skill.jaymoskingdoms.perk.killing_cleave_sorcery": "Killing Cleave Sorcery",
+  "skill.jaymoskingdoms.perk.killing_cleave_sorcery.desc": "A heavy hit starts your weapon's execution immediately against a foe with broken posture or 20% health or less. Heavies resist flinching, break guards and posture, and execute on a kill. Fully wound or raging, you strike twice. Any one Killing Cleave unlocks the move for all weapons."
 }

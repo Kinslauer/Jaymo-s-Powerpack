@@ -63,6 +63,7 @@ import net.minecraft.world.phys.Vec3;
 public final class KillingCleave {
 	/** The perk's key, Kingdoms' {@code Skills.Perk.KILLING_CLEAVE}. */
 	static final String PERK = "killing_cleave";
+	private static final float EXECUTE_SHARE = 0.2F;
 	// ---- tuning ----
 	/** Ticks between the two blows of a double: long enough to read as two, short enough to be one swing's. */
 	static final int AGAIN_TICKS = 7;
@@ -87,7 +88,7 @@ public final class KillingCleave {
 	private static final Identifier PHASE = com.jaymospowers.JaymosPowers.id("killing_cleave");
 
 	/** A foe the blow landing on it now executes if it kills it: whose blow, and on what tick (game time). */
-	private record Mark(UUID by, long at) {
+	private record Mark(UUID by, long at, boolean vulnerable) {
 	}
 
 	/** A second blow to come: whose, on whom, how hard, and when (game time). */
@@ -129,7 +130,8 @@ public final class KillingCleave {
 
 	/** Whether {@code player} has the Killing Cleave (Kingdoms' perk; never without Kingdoms). */
 	public static boolean has(Player player) {
-		return Finishers.perkRank(player, PERK) > 0;
+		return Finishers.perkRank(player, PERK) > 0 || Finishers.perkRank(player, "killing_cleave_stealth") > 0
+			|| Finishers.perkRank(player, "killing_cleave_survival") > 0 || Finishers.perkRank(player, "killing_cleave_sorcery") > 0;
 	}
 
 	/**
@@ -169,7 +171,9 @@ public final class KillingCleave {
 	 */
 	public static void executeOnKill(ServerPlayer player, LivingEntity target) {
 		if (target != player) {
-			MARKED.put(target, new Mark(player.getUUID(), player.level().getGameTime()));
+			MARKED.put(target, new Mark(player.getUUID(), player.level().getGameTime(),
+				Poise.brokenNow(target) || com.jaymospowers.combat.Vulnerable.broken(target)
+					|| target.getHealth() <= target.getMaxHealth() * EXECUTE_SHARE));
 		}
 	}
 
@@ -201,8 +205,8 @@ public final class KillingCleave {
 		if (target == player || Fighting.launching(player) || !has(player) || !(player.level() instanceof ServerLevel level)) {
 			return PLAIN;
 		}
-		MARKED.remove(target);
-		if (claimedBy(target, player)) {
+		Mark mark = MARKED.remove(target);
+		if (claimedBy(target, player) || tryExecute(level, player, target, mark)) {
 			return EXECUTED;
 		}
 		if (!target.isAlive() || Downed.isDowned(target)) {
@@ -222,6 +226,22 @@ public final class KillingCleave {
 		}
 		floorPlayer(target);
 		return FLOOR;
+	}
+
+	// Snapshot before damage. The cleave itself breaks posture, so checking afterwards would execute every foe.
+	private static boolean tryExecute(ServerLevel level, ServerPlayer player, LivingEntity target, Mark mark) {
+		if (mark == null || !mark.vulnerable() || mark.at() != level.getGameTime() || !mark.by().equals(player.getUUID())
+			|| !target.isAlive() || !free(player, target) || Mortality.boss(target)
+			|| target.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || target.getOffhandItem().is(Items.TOTEM_OF_UNDYING)
+			|| !Finishers.vowsAllow(player, target)) {
+			return false;
+		}
+		if (!Downed.isDowned(target) && !Downed.knockOut(level, target, LAY_TICKS, true,
+			"message.jaymospowers.drop.knocked_down", true, player.position())) {
+			return false;
+		}
+		execute(level, player, target);
+		return true;
 	}
 
 	/** Whether {@code body} is claimed for {@code player}'s execution. */
@@ -252,7 +272,9 @@ public final class KillingCleave {
 		executeOnKill(player, target);
 		try {
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, level.damageSources().playerAttack(player), Math.max(1.0F, again.damage()));
+			if (target.hurtServer(level, level.damageSources().playerAttack(player), Math.max(1.0F, again.damage()))) {
+				tryExecute(level, player, target, MARKED.get(target));
+			}
 		} finally {
 			if (block) {
 				player.removeTag(Guard.UNBLOCKABLE_TAG);

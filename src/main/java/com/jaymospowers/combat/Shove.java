@@ -25,25 +25,16 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A shove for everyone (Andy picked it from Hackers 'n Slashers, All Rights Reserved: the idea is its, the code, names and
- * effects are ours). The Shove key (default backslash, rebindable) strikes the one in front of you with whatever you
- * hold. (That tap of attack with the guard key held is the stance ability now, {@link StanceAbility}; the shove kept
- * this key, and so did the beat of an armed foe's blade further out than a shove reaches, {@link Beat}.) A weapon in the main hand is a pommel strike, an empty main hand a two-handed push, anything else a shoulder
- * shove. You lunge half a step, what's in front of you within {@link #REACH} is struck and pushed back, and its guard is
- * broken for a moment (a raised shield or weapon guard is knocked aside, as the shield bash does).
- * <p>
- * Andy (2026-12-02): "a quick tap should just be a light interrupting shove and it becomes a push with fists ... if either
- * of them interrupt an attack the enemy is stunned". So the shove is light (a short push and a moment's check,
- * {@link #CHECK}), and only one that catches a foe's attack (its wind-up or its swing, {@link Bash#interrupt}) stuns it
- * ({@link Bash#INTERRUPT_STUN}). It costs {@link #FEATHERS} feathers and has its own {@link #COOLDOWN}, apart from the
- * shield bang and bash ({@link ShieldBang}), which a raised shield keeps. NPCs shove too ({@link Bash}'s fighters).
+ * Players use Cleave's damage-free timed push on the Shove key. An armed opponent further out still gets a
+ * blade beat. Guard + attack keeps the character's stance ability. NPCs retain their original pommel strike,
+ * hand check and interrupt through {@link #strike}.
  */
 public final class Shove {
 	// ===== the knobs ================================================================================================
 	/** Feathers a shove costs, and ticks before the next. */
-	public static final int FEATHERS = 2, COOLDOWN = 20;
+	public static final int FEATHERS = 2, COOLDOWN = 20, CLEAVE_COOLDOWN = 40, CONTACT = 9, DURATION = 15;
 	/** How far in front (blocks) and how wide round the front (degrees each side) a shove reaches. */
-	public static final double REACH = 2.4, ANGLE = 55.0;
+	public static final double REACH = 2.5, ANGLE = 55.0;
 	/** The pushed-back strength (blocks a tick) of a pommel strike, a shoulder shove and a two-handed push, and its lift. */
 	public static final double POMMEL_SHOVE = 0.45, SHOULDER_SHOVE = 0.55, PUSH_SHOVE = 0.5, LIFT = 0.1;
 	/** Damage of a pommel strike; a shoulder shove or a push does none. */
@@ -73,6 +64,8 @@ public final class Shove {
 
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 
+	private static final Map<ServerPlayer, Long> PENDING = new HashMap<>();
+
 	private Shove() {
 	}
 
@@ -84,7 +77,29 @@ public final class Shove {
 				shove(context.player());
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			LAST.remove(handler.player.getUUID());
+			PENDING.remove(handler.player);
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (PENDING.isEmpty()) {
+				return;
+			}
+			PENDING.entrySet().removeIf(entry -> {
+				ServerPlayer player = entry.getKey();
+				Bash.Move move = player.getAttached(Bash.MOVE);
+				if (!player.isAlive() || player.isRemoved() || player.isSpectator() || Fighting.clashStunned(player)
+					|| move == null || move.kind() != Bash.SHOVE && move.kind() != Bash.SHOVE_HANDS) {
+					return true;
+				}
+				if (player.level().getGameTime() < entry.getValue()) {
+					return false;
+				}
+				contact(player);
+				return true;
+			});
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> PENDING.clear());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST.clear());
 	}
 
@@ -108,12 +123,36 @@ public final class Shove {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
-		// a couple of ticks' grace for network jitter
-		if (!ready(player) || last != null && now - last < COOLDOWN - 2 || !Feathers.spend(player, FEATHERS)) {
+		if (!ready(player) || !player.isAlive() || Fighting.clashStunned(player)
+			|| last != null && now - last < CLEAVE_COOLDOWN || !Feathers.spend(player, FEATHERS)) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
-		strike(player);
+		Bash.pose(player, push(player) ? Bash.SHOVE_HANDS : Bash.SHOVE);
+		Fighting.readyAt(player, Math.max(Fighting.blowReady(player), now + DURATION));
+		PENDING.put(player, now + CONTACT);
+	}
+
+	private static void contact(ServerPlayer player) {
+		boolean hit = false;
+		for (LivingEntity foe : Bash.inFront(player, REACH, 45.0)) {
+			if (com.jaymospowers.mortal.AirCombo.spared(player, foe)) {
+				continue;
+			}
+			double resistance = foe.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+			double force = Math.clamp(0.8 * (1.0 - resistance), 0.35, 0.8);
+			Vec3 away = foe.position().subtract(player.position()).multiply(1, 0, 1).normalize();
+			foe.push(away.x * force, LIFT, away.z * force);
+			foe.needsSync = true;
+			foe.syncVelocity = true;
+			MagicFx.ring(player.level(), foe.getBoundingBox().getCenter(), RING_SIZE, RING_COLOR);
+			hit = true;
+		}
+		if (hit) {
+			com.jaymospowers.core.Shakes.send(player, 0.6F);
+		}
+		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+			hit ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1.0F, 0.85F);
 	}
 
 	/**

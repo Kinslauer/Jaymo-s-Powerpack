@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ShoveClient {
 	private static KeyMapping shoveKey;
-	/** Ticks until the next shove (the server's {@link Shove#COOLDOWN}, kept here so the lunge isn't free). */
+	/** Ticks until the next shove (the server's {@link Shove#CLEAVE_COOLDOWN}, kept here so the lunge isn't free). */
 	private static int cooldown;
 
 	private ShoveClient() {
@@ -40,7 +40,7 @@ public final class ShoveClient {
 			if (cooldown > 0 || !Shove.ready(player)) {
 				continue;
 			}
-			cooldown = Shove.COOLDOWN;
+			cooldown = Shove.CLEAVE_COOLDOWN;
 			ClientPlayNetworking.send(Shove.Press.INSTANCE);
 			if (player.onGround() && !player.isPassenger()) {
 				Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());

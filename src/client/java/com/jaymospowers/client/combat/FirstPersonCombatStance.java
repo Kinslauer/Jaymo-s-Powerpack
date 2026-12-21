@@ -177,6 +177,9 @@ public final class FirstPersonCombatStance {
 	 * in first person (called right before {@code ItemStackRenderState#submit}).
 	 */
 	public static void poseHeld(LocalPlayer player, InteractionHand hand, ItemStack stack, PoseStack pose, float partialTicks) {
+		if (!stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+			CleaveMotion.held(player, pose, partialTicks);
+		}
 		if (!stack.isEmpty() && hand == InteractionHand.MAIN_HAND && propSpin(player, pose, partialTicks)) {
 			return;
 		}
