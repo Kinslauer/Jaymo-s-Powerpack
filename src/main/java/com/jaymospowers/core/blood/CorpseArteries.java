@@ -75,6 +75,11 @@ public final class CorpseArteries {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 	}
 
+	/** Whether {@code corpse} has had a part cut off it since it died (a stump spurting now, or one that has). */
+	public static boolean cutOpen(Entity corpse) {
+		return SPURTING.containsKey(corpse) || corpse.hasAttached(LEFT);
+	}
+
 	/** Whether {@code corpse} still has blood to leave (not bled white through its stumps). */
 	public static boolean hasBlood(Entity corpse) {
 		return left(corpse) > EMPTY;
@@ -91,7 +96,7 @@ public final class CorpseArteries {
 	 * head. The stump spurts while the body has blood ({@code blood}: its colour, or {@link BladeBlood#NO_BLOOD}).
 	 */
 	public static void opened(ServerLevel level, Entity corpse, int part, Vec3 at, boolean head, int blood) {
-		if (blood == BladeBlood.NO_BLOOD || left(corpse) <= EMPTY) {
+		if (blood == BladeBlood.NO_BLOOD || left(corpse) <= EMPTY || BloodBurn.burning(corpse)) {
 			return;
 		}
 		SPURTING.computeIfAbsent(corpse, c -> new ArrayList<>()).add(new Stump(part, at.subtract(corpse.position()), head, blood));
@@ -106,7 +111,8 @@ public final class CorpseArteries {
 		for (Iterator<Map.Entry<Entity, List<Stump>>> it = SPURTING.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<Entity, List<Stump>> e = it.next();
 			Entity corpse = e.getKey();
-			if (corpse.isRemoved() || !(corpse.level() instanceof ServerLevel level) || left(corpse) <= EMPTY) {
+			// a body that catches fire stops spurting: what's left boils away in the flames
+			if (corpse.isRemoved() || !(corpse.level() instanceof ServerLevel level) || left(corpse) <= EMPTY || BloodBurn.burning(corpse)) {
 				it.remove();
 				continue;
 			}

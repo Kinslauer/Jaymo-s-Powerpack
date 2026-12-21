@@ -38,7 +38,8 @@ public final class CutBurst {
 
 	/** {@code by}'s blade cut {@code target} open for {@code damage}: the burst, unless it already burst this tick. */
 	public static void burst(LivingEntity target, @Nullable LivingEntity by, float damage) {
-		if (!(target.level() instanceof ServerLevel level) || by == null || damage <= 0.0F || !BladeBlood.bleeds(target) || BleedOut.dry(target)) {
+		if (!(target.level() instanceof ServerLevel level) || by == null || damage <= 0.0F || !BladeBlood.bleeds(target) || BleedOut.dry(target)
+			|| BloodBurn.burning(target)) {
 			return;
 		}
 		long now = level.getGameTime();

@@ -345,7 +345,7 @@ public final class BladeBlood {
 	 */
 	public static boolean shot(LivingEntity target, Vec3 dir, float damage, boolean through) {
 		if (!(target.level() instanceof ServerLevel level) || damage <= 0.0F || !bleeds(target) || dir.lengthSqr() < 1.0E-8
-			|| com.jaymospowers.core.blood.BleedOut.dry(target)) {
+			|| com.jaymospowers.core.blood.BleedOut.dry(target) || com.jaymospowers.core.blood.BloodBurn.burning(target)) {
 			return false;
 		}
 		long now = level.getGameTime();
@@ -544,7 +544,8 @@ public final class BladeBlood {
 
 	/** Sprays {@code target}'s blood for a blow of {@code damage}, {@code more} times a blade's; false if it didn't bleed. */
 	private static boolean spray(LivingEntity target, float damage, float more) {
-		if (!(target.level() instanceof ServerLevel level) || damage <= 0.0F || !bleeds(target) || com.jaymospowers.core.blood.BleedOut.dry(target)) {
+		if (!(target.level() instanceof ServerLevel level) || damage <= 0.0F || !bleeds(target) || com.jaymospowers.core.blood.BleedOut.dry(target)
+			|| com.jaymospowers.core.blood.BloodBurn.burning(target)) {
 			return false;
 		}
 		long now = level.getGameTime();
@@ -622,7 +623,7 @@ public final class BladeBlood {
 
 	/** (0.15.93) Wounds' open cut on {@code body} drips, from this far up it (a fraction of its height); a stump drips more. */
 	public static void drip(ServerLevel level, LivingEntity body, double up, boolean stump) {
-		if (!bleeds(body) || com.jaymospowers.core.blood.BleedOut.dry(body)) {
+		if (!bleeds(body) || com.jaymospowers.core.blood.BleedOut.dry(body) || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		double w = body.getBbWidth() * 0.3;
@@ -652,7 +653,7 @@ public final class BladeBlood {
 	 * where it struck, and throws a few drops (they splat on any wall they fly into). {@code lost} is the speed it lost.
 	 */
 	public static void impact(ServerLevel level, Entity body, int color, double x, double y, double z, double lost) {
-		if (lost < IMPACT_FROM || color == NO_BLOOD) {
+		if (lost < IMPACT_FROM || color == NO_BLOOD || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		float k = (float) Mth.clamp((lost - IMPACT_FROM) / (IMPACT_FULL - IMPACT_FROM), 0.0, 1.0);
@@ -693,7 +694,7 @@ public final class BladeBlood {
 	 */
 	public static void wallSmear(ServerLevel level, Entity body, int color, double x, double top, double z, double nx, double nz,
 		double floor) {
-		if (color == NO_BLOOD) {
+		if (color == NO_BLOOD || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		double from = Math.max(top - 0.35, floor + 0.3), to = floor + 0.2;
@@ -715,7 +716,7 @@ public final class BladeBlood {
 	 * one on the living ({@link #heavyBlunt}); anything else (a fist, an arrow) only throws a few flecks.
 	 */
 	public static void corpse(Entity corpse, EntityType<?> type, DamageSource source, float damage) {
-		if (!(corpse.level() instanceof ServerLevel level) || damage <= 0.0F || !bleeds(corpse, type)) {
+		if (!(corpse.level() instanceof ServerLevel level) || damage <= 0.0F || !bleeds(corpse, type) || com.jaymospowers.core.blood.BloodBurn.burning(corpse)) {
 			return;
 		}
 		int color = color(corpse, type);
@@ -745,7 +746,7 @@ public final class BladeBlood {
 	/** If {@code target} is dead (crushed: a blow just landed that only crushing does), it bursts. */
 	public static void crushed(LivingEntity target) {
 		Crushing.mark(target);
-		if (!(target.level() instanceof ServerLevel level) || !target.isDeadOrDying() || !bleeds(target)
+		if (!(target.level() instanceof ServerLevel level) || !target.isDeadOrDying() || !bleeds(target) || com.jaymospowers.core.blood.BloodBurn.burning(target)
 			|| target instanceof net.minecraft.world.entity.player.Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
@@ -765,7 +766,7 @@ public final class BladeBlood {
 	 * where it was, sized to it (a maggot's is a thumbprint, a spider's a hand's breadth). Kept small (blood toned down).
 	 */
 	public static void squashed(LivingEntity body) {
-		if (!(body.level() instanceof ServerLevel level) || !bleeds(body)) {
+		if (!(body.level() instanceof ServerLevel level) || !bleeds(body) || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		int color = color(body);
@@ -783,7 +784,7 @@ public final class BladeBlood {
 	 * bursts out farther than a crushing's, with pools and gore flung wide.
 	 */
 	public static void blownApart(Entity body, EntityType<?> type) {
-		if (!(body.level() instanceof ServerLevel level) || !bleeds(body, type)) {
+		if (!(body.level() instanceof ServerLevel level) || !bleeds(body, type) || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
 		int color = color(body, type);

@@ -226,8 +226,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		if (state.frame != null) {
 			return;
 		}
-		// (only as it lies: one hung, pinned upright, held or dragged would be squashed along its length)
-		state.burnShrink = corpse.carrier() != null || corpse.dragger() != null || corpse.pinned() >= 0 || corpse.onHook() || corpse.isPassenger()
+		// (only as it lies: one hung, pinned upright, held or dragged would be squashed along its length). A person's body
+		// isn't flattened: its flesh burns off its bones instead (FleshBurn), and the bones keep their shape
+		state.burnShrink = com.jaymoskitchen.corpse.FleshBurn.person(corpse) || corpse.carrier() != null || corpse.dragger() != null || corpse.pinned() >= 0 || corpse.onHook() || corpse.isPassenger()
 			|| corpse.slungOn() != null || corpse.isTumbling() || Wear.flag(corpse.wear(), Wear.STRUNG_BIT) ? 0.0F : corpse.burnShrink();
 		state.crumble = corpse.crumble(partialTicks);
 		state.sink = Wear.sunk(corpse.wear()) * Wear.SINK_BLOCKS;

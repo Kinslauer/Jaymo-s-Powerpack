@@ -2,6 +2,11 @@ package com.jaymospowers.core.blood;
 
 import com.jaymospowers.core.Loaded;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -15,6 +20,25 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class BloodBurn {
 	private BloodBurn() {
+	}
+
+	/**
+	 * Whether {@code body} is burning, or died by fire: its blood boils away before it shows. Dege (2026-12-21): "zombies i
+	 * encounter during the day burning and bleeding, the blood burns up it should not be sputtering or visible at all in an
+	 * inferno like that". No drop, spray, splat, smear or pour leaves a body this is true of.
+	 */
+	public static boolean burning(@Nullable Entity body) {
+		if (body == null) {
+			return false;
+		}
+		if (body.isOnFire()) {
+			return true;
+		}
+		if (body instanceof LivingEntity living && living.isDeadOrDying()) {
+			DamageSource last = living.getLastDamageSource();
+			return last != null && last.is(DamageTypeTags.IS_FIRE);
+		}
+		return false;
 	}
 
 	/** Whether {@code pos}, the block above it, or any block beside it burns. */

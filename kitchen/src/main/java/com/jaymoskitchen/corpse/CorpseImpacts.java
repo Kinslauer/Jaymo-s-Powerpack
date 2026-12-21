@@ -77,10 +77,14 @@ public final class CorpseImpacts {
 		}
 	}
 
-	/** Whether a body still has blood to leave: not bled white or rotted bare. */
+	/**
+	 * Whether a body still has blood to leave where it lands: not bled white or rotted bare, not burning, and open somewhere
+	 * (a part off it). Dege (2026-12-21): "There is also still bleeding from deaths that dont open any cuts".
+	 */
 	static boolean bloody(CorpseEntity corpse) {
 		int wear = corpse.wear();
-		return Wear.get(wear, Wear.GREY) < Wear.LEVELS && Wear.get(wear, Wear.BARE) == 0;
+		return Wear.get(wear, Wear.GREY) < Wear.LEVELS && Wear.get(wear, Wear.BARE) == 0 && corpse.missing() != 0
+			&& !com.jaymoskitchen.KitchenBlood.burning(corpse) && corpse.burnShrink() <= 0.0F;
 	}
 
 	static void slump(Entity corpse, double x, double top, double z, double nx, double nz, double floor) {
