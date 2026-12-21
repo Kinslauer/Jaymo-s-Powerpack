@@ -1,0 +1,20 @@
+{
+ "screen.jaymospowers.strings.guards": "Guards",
+ "screen.jaymospowers.strings.guards.group.shield": "Shields",
+ "screen.jaymospowers.strings.guards.group.blade": "Light weapons and swords",
+ "screen.jaymospowers.strings.guards.group.weapon": "Other weapons",
+ "screen.jaymospowers.strings.guards.in_hand": "%s (in hand)",
+ "screen.jaymospowers.strings.guards.reset": "Default",
+ "screen.jaymospowers.strings.guards.guard.high": "High",
+ "screen.jaymospowers.strings.guards.guard.middle": "Middle",
+ "screen.jaymospowers.strings.guards.guard.low": "Low",
+ "screen.jaymospowers.strings.guards.guard.hanging": "Hanging",
+ "screen.jaymospowers.strings.guards.guard.long": "Long",
+ "screen.jaymospowers.strings.guards.tip.high": "High guard: parries blows at the head and shoulders sooner, blows at the legs later.",
+ "screen.jaymospowers.strings.guards.tip.middle": "Middle guard: parries blows at the body and arms sooner. A raised guard starts here.",
+ "screen.jaymospowers.strings.guards.tip.low": "Low guard: parries blows at the legs and hips sooner, blows at the head later.",
+ "screen.jaymospowers.strings.guards.tip.hanging": "Hanging guard: hand high, point down. Parries blows at the head sooner still. Let your guard down in it and it holds for one blow.",
+ "screen.jaymospowers.strings.guards.tip.long": "Long guard: point at the foe's face. Parries thrusts sooner and cuts later, stops foes walking onto the point, and a thrusting weapon reaches further. Let your guard down in it and it holds for one blow.",
+ "screen.jaymospowers.strings.guards.last": "%s It is the only guard left here, so it stays.",
+ "screen.jaymospowers.strings.hint.guards": "Click a guard to add it or take it away. In a fight, hold F and scroll to step through the guards of what you hold; raising your guard starts on the middle one, or the nearest one you kept. Every guard blocks all of a blow from the front. Bare fists step through your boxing styles instead."
+}

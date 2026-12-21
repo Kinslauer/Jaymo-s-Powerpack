@@ -95,19 +95,21 @@ public final class GuardLineScroll {
 	 */
 	public static void raised(LocalPlayer player) {
 		wheel = 0.0;
-		onStance = GuardStances.MID;
+		// (a guard set without the middle guard starts on the guard it holds nearest it: GuardSets#home)
+		int home = GuardStances.home(player);
+		onStance = home;
 		onSince = player.level().getGameTime();
 		if (FlickStanceClient.flicking()) {
 			// (Andy, 2026-12-18: "every time f is pressed a middle guard should be brought") flicking sides too: the weapon
 			// comes to a middle side (the one it was on, if left or right), and the guard up on the middle line
-			FlickStanceClient.lineStepped(GuardStances.MID);
+			FlickStanceClient.lineStepped(home);
 		}
-		if (GuardStances.form(player) != GuardStances.MID || com.jaymospowers.boxing.Boxing.fists(player)) {
+		if (GuardStances.form(player) != home || com.jaymospowers.boxing.Boxing.fists(player)) {
 			// (bare fists: the server puts the middle line's style, the Long Guard, back up too, GuardStances#set)
 			if (ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
-				ClientPlayNetworking.send(new GuardStances.Step(GuardStances.MID));
+				ClientPlayNetworking.send(new GuardStances.Step(home));
 			}
-			GuardStances.set(player, GuardStances.MID);
+			GuardStances.set(player, home);
 		}
 	}
 
@@ -190,7 +192,8 @@ public final class GuardLineScroll {
 	 * click and name. Already on that line (a hanging guard on the high line too), nothing changes or shows.
 	 */
 	public static void flickTo(LocalPlayer player, int line) {
-		if (GuardStances.lineOf(GuardStances.form(player)) == line) {
+		if (GuardStances.lineOf(GuardStances.form(player)) == line || !com.jaymospowers.combat.GuardForms.fits(player, line)) {
+			// (already there, or a line what's in hand doesn't hold: its guard set, GuardSets)
 			return;
 		}
 		onStance = line;

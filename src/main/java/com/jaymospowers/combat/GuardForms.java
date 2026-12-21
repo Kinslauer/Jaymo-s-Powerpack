@@ -32,11 +32,10 @@ import org.jspecify.annotations.Nullable;
  * the wheel, {@link GuardStances#stepped}): a notch below the low line is the long guard, a notch above the high line the
  * hanging guard, each only with a weapon that holds it ({@link #fits}).
  * <ul>
- * <li><b>Long</b> (any weapon with a point or an edge): the point held out at the foe's face. Raised, it turns a thrust
- * whole and its parry window is longer against one, but a cut or a blunt blow gets round it more easily
- * ({@link #LONG_CUT_SHARE}, a shorter window). A foe walking onto the point is stopped and pushed back
- * ({@link #POINT_STOP}). In it, a thrusting weapon's blows reach {@link #LONG_REACH} further.</li>
- * <li><b>Hanging</b> (swords, rapiers and greatswords): the hand high and the point hanging down across the head. It
+ * <li><b>Long</b>: the point held out at the foe's face. Raised, it blocks as every guard does, and its parry window is
+ * longer against a thrust and shorter against a cut or a blunt blow. A foe walking onto the point is stopped and pushed
+ * back ({@link #POINT_STOP}). In it, a thrusting weapon's blows reach {@link #LONG_REACH} further.</li>
+ * <li><b>Hanging</b>: the hand high and the point hanging down across the head. It
  * stands as the high guard does, and its parry window against a blow at the head is longer still
  * ({@link #HANGING_PARRY}).</li>
  * </ul>
@@ -49,13 +48,14 @@ import org.jspecify.annotations.Nullable;
  * leaving combat mode, or throwing a blow; a blow thrown from it starts from the pose. A veteran won't walk into it
  * ({@link #facing}): it circles for an opening, or answers it with a red blow ({@code AttackTells}).
  * <p>
+ * Which weapons hold them is their guard set's ({@link GuardSets}, Andy, 2026-12-21): light weapons and swords by default,
+ * any weapon or shield a player adds them to.
+ * <p>
  * Everywhere else the forms stand on their lines ({@link GuardStances#lineOf}): the long guard the middle, the hanging
  * guard the high, so mobs, swings and powers read them as those.
  */
 public final class GuardForms {
 	// ===== the knobs ================================================================================================
-	/** The long guard, raised: the share of a cut or a blunt blow it stops (the plain guard stops {@link Guard#GUARD_SHARE}). */
-	public static final float LONG_CUT_SHARE = 0.35F;
 	/** How much further a thrusting weapon's blows reach in the long guard (blocks). */
 	public static final double LONG_REACH = 0.75;
 	/** The point stop: how far out the point keeps a foe (blocks past the reach of the body), how hard it pushes them back, and ticks before it stops the same foe again. */
@@ -89,21 +89,24 @@ public final class GuardForms {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STOPPED.clear());
 	}
 
-	/** Whether {@code player}'s weapon in hand holds {@code form} ({@link GuardStances#LONG}, {@link GuardStances#HANGING}); both sides. */
+	/**
+	 * Whether what {@code player} has in hand holds {@code form} (a line, {@link GuardStances#LONG} or
+	 * {@link GuardStances#HANGING}); both sides. A weapon or shield, by its guard set ({@link GuardSets}); fists, every line
+	 * and the long guard for one who kicks; a power's own guard with no weapon, every line.
+	 */
 	public static boolean fits(Player player, int form) {
-		if (form == GuardStances.LONG && com.jaymospowers.boxing.Boxing.fists(player)) {
-			// (fists: the long guard is the kicker's, Branching, past the Bastion's low line, for one who knows it)
-			return com.jaymospowers.boxing.Boxing.known(player, com.jaymospowers.boxing.Boxing.Style.BRANCHING);
+		if (com.jaymospowers.boxing.Boxing.fists(player)) {
+			// (fists: the lines are the boxing styles, and the long guard the kicker's, Branching, past the Bastion's low
+			// line, for one who knows it)
+			return form <= GuardStances.HIGH || form == GuardStances.LONG
+				&& com.jaymospowers.boxing.Boxing.known(player, com.jaymospowers.boxing.Boxing.Style.BRANCHING);
 		}
-		WeaponKind kind = WeaponKind.of(player.getMainHandItem());
-		if (kind == null) {
-			return false;
+		GuardSets.Group group = GuardSets.of(player);
+		if (group != null) {
+			return (GuardSets.mask(player, group) & GuardSets.bit(form)) != 0;
 		}
-		return switch (form) {
-			case GuardStances.LONG -> kind != WeaponKind.FIST && kind != WeaponKind.CLAW;
-			case GuardStances.HANGING -> kind == WeaponKind.SWORD || kind == WeaponKind.RAPIER || kind == WeaponKind.GREATSWORD;
-			default -> true;
-		};
+		// (no weapon in hand: a power's own guard holds the lines)
+		return form <= GuardStances.HIGH;
 	}
 
 	/** Whether {@code entity} holds a guard form lowered ({@link #HELD}), the form still the one in hand; both sides. */
