@@ -20,7 +20,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json",
+   "target": "body"
   },
   {
    "name": "Flat slash from the left",
@@ -32,7 +33,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_slash_horizontal_left#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json",
+   "target": "body"
   },
   {
    "name": "Thrust",
@@ -45,7 +47,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_stab#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json",
+   "target": "body"
   },
   {
    "name": "Rising uppercut swing",
@@ -58,7 +61,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_uppercut_right#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json",
+   "target": "head"
   },
   {
    "name": "Pommel strike",
@@ -69,7 +73,8 @@
     "daze"
    ],
    "id": "jaymospowers:pommel_strike#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_saber.json",
+   "target": "head"
   }
  ]
 }

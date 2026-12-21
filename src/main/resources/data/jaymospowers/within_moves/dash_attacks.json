@@ -12,7 +12,8 @@
    ],
    "hits": [],
    "id": "DashAttack thrust",
-   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "target": "body"
   },
   {
    "name": "Dash cut",
@@ -23,7 +24,8 @@
     "stagger"
    ],
    "id": "DashAttack cut",
-   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "target": "body"
   },
   {
    "name": "Dash spin",
@@ -36,7 +38,8 @@
     "drive"
    ],
    "id": "DashAttack spin",
-   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "target": "body"
   },
   {
    "name": "Shoulder charge",
@@ -54,7 +57,8 @@
    "own": [
     "drive",
     "stagger"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Gravity shoulder",
@@ -71,7 +75,8 @@
    "source": "src/main/java/com/jaymospowers/power/gravity/GravityShoulder.java",
    "own": [
     "floor"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Ebb thrust",
@@ -82,7 +87,8 @@
    ],
    "hits": [],
    "id": "DashAttack ebb thrust",
-   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "target": "body"
   },
   {
    "name": "Rift lunge",
@@ -93,7 +99,8 @@
    ],
    "hits": [],
    "id": "DashAttack rift lunge",
-   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "target": "body"
   },
   {
    "name": "Afterimage dash flurry",
@@ -104,7 +111,8 @@
    ],
    "hits": [],
    "id": "ChronoDashFlurry",
-   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoDashFlurry.java"
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoDashFlurry.java",
+   "target": "body"
   }
  ]
 }

@@ -13,7 +13,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatsword_attack_1",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   },
   {
    "name": "Fiery greatsword swing 2",
@@ -25,7 +26,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatsword_attack_2",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   },
   {
    "name": "Fiery greatsword swing 3",
@@ -37,7 +39,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatsword_attack_3",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   }
  ]
 }

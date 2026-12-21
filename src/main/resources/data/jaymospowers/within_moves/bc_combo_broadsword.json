@@ -20,7 +20,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json",
+   "target": "body"
   },
   {
    "name": "Rising uppercut swing",
@@ -33,7 +34,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_uppercut_right#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json",
+   "target": "head"
   },
   {
    "name": "Flat slash from the left",
@@ -45,7 +47,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_left#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json",
+   "target": "body"
   },
   {
    "name": "Overhead chop",
@@ -58,7 +61,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_slam#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json",
+   "target": "head"
   },
   {
    "name": "Pommel strike",
@@ -69,7 +73,8 @@
     "daze"
    ],
    "id": "jaymospowers:pommel_strike#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json",
+   "target": "head"
   }
  ]
 }

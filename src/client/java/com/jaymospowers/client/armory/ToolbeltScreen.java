@@ -33,10 +33,13 @@ import net.minecraft.world.item.ItemStack;
  * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
  * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause. Darktide's forms and an Arsenal's
  * stances share the key ({@link #modeFor}).
- * <p>A weapon drawn by it, from the menu or by a tap, puts combat mode on (Andy, 2026-12-20: "upon selecting a weapon
- * with tab"; {@link FightingClient#beltDrew}); it never puts it off, which is the ] wheel's and its own key's
- * ({@link FightingClient#toggle}). (2026-12-07 to 2026-12-20 Tab left combat mode alone: it "constantly switches and the
- * input gets lost" while Tab toggled it.) The key was Caps Lock (tapped),
+ * <p>Tab is what ends combat mode now (Andy, 2026-12-20: "they stay in combat mode, until sheathing back to fist with tab,
+ * so even if you fight unarmed tab can end it"; a hit puts it on, {@code FightingClient}): in combat mode a tap sheathes
+ * what's held and leaves you bare-handed, out of combat mode ({@link FightingClient#sheathed}); with fists already bare, the
+ * tap only ends combat mode. Bare hands picked from the menu end it too. A weapon picked from the menu in combat mode is
+ * drawn and the fight goes on. Out of combat mode a tap is the quick swap as before, and drawing a weapon doesn't put combat
+ * mode on. (2026-12-07 to 2026-12-20 Tab left combat mode alone: it "constantly switches and the input gets lost" while Tab
+ * toggled it; then, for a day, drawing a weapon put it on.) The key was Caps Lock (tapped),
  * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
  * ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
  */
@@ -234,9 +237,15 @@ public final class ToolbeltScreen extends Screen {
 			}
 			return;
 		}
+		if (FightingClient.engaged()) {
+			// (Andy, 2026-12-20) in combat mode a tap sheathes to bare fists and ends it; already bare, it only ends it
+			if (!player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null) {
+				ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
+			}
+			FightingClient.sheathed();
+			return;
+		}
 		ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.TAP));
-		// (a weapon coming to hand puts combat mode on as it arrives)
-		FightingClient.beltDrew();
 	}
 
 	@Override
@@ -407,12 +416,13 @@ public final class ToolbeltScreen extends Screen {
 			boolean hands = selected == 0;
 			boolean acts = hands ? !player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null
 				: !stack.isEmpty() || storable(player, selected) != null;
-			if (acts) {
-				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
-				if (!hands) {
-					// (Andy, 2026-12-20) a weapon drawn puts combat mode on as it comes to hand
-					FightingClient.beltDrew();
+			if (hands && FightingClient.sheathed()) {
+				// (Andy, 2026-12-20) bare hands picked in combat mode end it, armed or not
+				if (acts) {
+					ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
 				}
+			} else if (acts) {
+				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
 				if (hands && !com.jaymospowers.client.combat.FightingClient.active()) {
 					// (Andy, 2026-12-17) holstered by bare hands with combat mode off: you stand down (combat.StandDown), and a
 					// lock on one of the people fighting you lowers your guard to talk, as putting combat mode off does

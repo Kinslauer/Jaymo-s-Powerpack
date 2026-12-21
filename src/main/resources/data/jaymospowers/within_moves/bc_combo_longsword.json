@@ -20,7 +20,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_longsword_two_handed_slash_vertical#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json",
+   "target": "head"
   },
   {
    "name": "Wide two-hand sweep from the left",
@@ -34,7 +35,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_left#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json",
+   "target": "body"
   },
   {
    "name": "Wide two-hand sweep from the right",
@@ -48,7 +50,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_right#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json",
+   "target": "body"
   },
   {
    "name": "Two-hand thrust (right)",
@@ -61,7 +64,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_longsword_two_handed_stab_right#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json",
+   "target": "body"
   },
   {
    "name": "Heavy overhead cut",
@@ -74,7 +78,8 @@
     "stagger"
    ],
    "id": "jaymospowers:fiery_longsword_two_handed_overhead#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json",
+   "target": "head"
   }
  ]
 }

@@ -751,9 +751,12 @@ public final class Fighting {
 		Owned owned = OWNERS.get(player.getUUID());
 		swing.charging = false;
 		swing.let = true;
-		// (a plain blow only lost the tick or two it was looked at)
 		// (a heavy lands as fast as its motion runs from where it waited: a short blow's from near its peak, HeavyHold#release)
-		int left = swing.held ? HeavyHold.release(swing.impact) : Math.max(1, swing.impact - HeavyHold.CATCH);
+		// (Andy, 2026-12-20: "combat feels really bad and unresponsive") a plain click, let go before it turned heavy, lands
+		// when it would have had it never been looked at, or the tick after if that's past. It used to run its whole wind-up
+		// again from the catch (impact - CATCH), so every click held a tick or two, as clicks are, plus the key's trip to the
+		// server, landed that much later than its swing, and the arm stalled on the way.
+		int left = swing.held ? HeavyHold.release(swing.impact) : Math.max(1, swing.impact - (int)age);
 		player.setAttached(HeavyHold.HOLD, new HeavyHold.Hold(swing.start, swing.impact, player.level().getGameTime(), left));
 		state.impact = (int)age + left;
 		swing.landsAt = player.level().getGameTime() + left;

@@ -12,7 +12,8 @@
     "spoil"
    ],
    "id": "Boxing.Punch.JAB",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Lead hook",
@@ -23,7 +24,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.LEAD_HOOK",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Cross",
@@ -34,7 +36,8 @@
     "posture"
    ],
    "id": "Boxing.Punch.CROSS",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Uppercut",
@@ -46,7 +49,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.UPPERCUT",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Rear hook",
@@ -57,7 +61,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.REAR_HOOK",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Lead hook to the body",
@@ -72,7 +77,8 @@
    "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
    "own": [
     "wind"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Shovel hook",
@@ -88,7 +94,8 @@
    "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
    "own": [
     "wind"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Lead uppercut",
@@ -100,7 +107,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.LEAD_UPPERCUT",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Elbow strike",
@@ -111,7 +119,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.ELBOW",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   },
   {
    "name": "Hammer fist",
@@ -123,7 +132,8 @@
     "stagger"
    ],
    "id": "Boxing.Punch.HAMMER_FIST",
-   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "target": "head"
   }
  ]
 }

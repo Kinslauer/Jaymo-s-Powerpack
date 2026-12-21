@@ -21,7 +21,8 @@
     "posture"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json",
+   "target": "body"
   },
   {
    "name": "Twirl and slash",
@@ -36,7 +37,8 @@
     "posture"
    ],
    "id": "jaymospowers:sword_twirl_slash_bb#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json",
+   "target": "body"
   },
   {
    "name": "Thrust",
@@ -50,7 +52,8 @@
     "dent"
    ],
    "id": "jaymospowers:fiery_blade_one_handed_stab#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json",
+   "target": "body"
   },
   {
    "name": "Whirling cut",
@@ -64,7 +67,8 @@
     "stagger"
    ],
    "id": "jaymospowers:sword_whirl#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json",
+   "target": "body"
   },
   {
    "name": "Pommel strike",
@@ -75,7 +79,8 @@
     "daze"
    ],
    "id": "jaymospowers:pommel_strike#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json",
+   "target": "head"
   }
  ]
 }

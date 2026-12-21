@@ -154,11 +154,40 @@ public final class LockOnRegions {
 	public static @Nullable Region aimedRegion(LivingEntity victim, DamageSource source) {
 		Entity by = source.getEntity();
 		Entity direct = source.getDirectEntity();
-		if (!(by instanceof ServerPlayer player) || direct != by && (direct == null || direct instanceof LivingEntity) || !aimable(source)
-			|| LockOn.target(player) != victim) {
+		if (!(by instanceof ServerPlayer player) || direct != by && (direct == null || direct instanceof LivingEntity) || !aimable(source)) {
+			return null;
+		}
+		// (Andy, 2026-12-20) a blow of the player's own hand lands where its move aims
+		Region moved = direct == by ? moveRegion(player) : null;
+		if (moved != null) {
+			return fit(victim, moved);
+		}
+		if (LockOn.target(player) != victim) {
 			return null;
 		}
 		return fit(victim, LockOn.region(player));
+	}
+
+	/**
+	 * Where the move {@code player} is throwing aims ({@code MoveData.Move#target}), or null: Andy (2026-12-20), "remove
+	 * scroll targeting of limbs, and replace it with each move having a target in it's properties". Head, body (the
+	 * torso), arms (an arm, a wrist, a hand) or legs. It comes before a lock's picked region and before the crosshair.
+	 */
+	public static @Nullable Region moveRegion(LivingEntity attacker) {
+		if (!(attacker instanceof ServerPlayer player)) {
+			return null;
+		}
+		String target = com.jaymospowers.combat.moves.MoveData.target(player);
+		if (target == null) {
+			return null;
+		}
+		return switch (target) {
+			case "head" -> Region.HEAD;
+			case "body", "torso" -> Region.TORSO;
+			case "arms", "arm", "wrist", "hand" -> Region.ARMS;
+			case "legs", "leg" -> Region.LEGS;
+			default -> null;
+		};
 	}
 
 	/** Whether {@code target} is the Great Ape (a player's or a villager's), the one body with a tail to aim at. */
@@ -330,14 +359,16 @@ public final class LockOnRegions {
 
 	/** {@link Dismember}'s bit for where {@code attacker}'s lock on {@code target} aims (head, an arm, a leg), or null (the torso, or no lock). */
 	public static @Nullable Integer aimedLimb(LivingEntity attacker, LivingEntity target) {
-		if (!(attacker instanceof Player player) || LockOn.target(player) != target) {
+		// (Andy, 2026-12-20) the move under way aims first; a lock's picked region only without one
+		Region moved = moveRegion(attacker);
+		if (!(attacker instanceof Player player) || moved == null && LockOn.target(player) != target) {
 			return null;
 		}
 		BodyPlan plan = BodyPlan.of(target);
 		if (plan != BodyPlan.HUMANOID) {
 			return null;
 		}
-		Region region = fit(target, LockOn.region(player));
+		Region region = fit(target, moved != null ? moved : LockOn.region(player));
 		if (region == Region.TORSO || region == Region.TAIL) {
 			return null;
 		}

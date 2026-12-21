@@ -19,7 +19,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json",
+   "target": "body"
   },
   {
    "name": "Quick overhead chop",
@@ -32,7 +33,8 @@
     "stagger"
    ],
    "id": "bettercombat:one_handed_slam_instant#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json",
+   "target": "head"
   },
   {
    "name": "Flat slash from the left",
@@ -44,7 +46,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_left#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json",
+   "target": "body"
   },
   {
    "name": "Spinning cut",
@@ -58,7 +61,8 @@
     "stagger"
    ],
    "id": "jaymospowers:spinning_cut#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json",
+   "target": "body"
   }
  ]
 }

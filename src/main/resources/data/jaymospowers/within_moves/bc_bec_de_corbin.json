@@ -19,7 +19,8 @@
     "dent"
    ],
    "id": "bettercombat:two_handed_slam_heavy#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json",
+   "target": "head"
   },
   {
    "name": "Two-hand thrust (right)",
@@ -30,7 +31,8 @@
    ],
    "hits": [],
    "id": "bettercombat:two_handed_stab_right#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json",
+   "target": "body"
   },
   {
    "name": "Heavy two-hand overhead slam",
@@ -43,7 +45,8 @@
     "dent"
    ],
    "id": "bettercombat:two_handed_slam_heavy#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json",
+   "target": "head"
   }
  ]
 }

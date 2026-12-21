@@ -18,7 +18,8 @@
    "own": [
     "guard",
     "spoil"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Two-hand push",
@@ -35,7 +36,8 @@
    "own": [
     "guard",
     "spoil"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Shoulder shove",
@@ -52,7 +54,8 @@
    "own": [
     "guard",
     "spoil"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Charged bash / push",
@@ -70,7 +73,8 @@
     "guard",
     "stagger",
     "floor"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Front kick",
@@ -86,7 +90,8 @@
    "source": "src/main/java/com/jaymospowers/combat/Bash.java",
    "own": [
     "spoil"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Beat the blade aside",
@@ -97,7 +102,8 @@
     "stagger"
    ],
    "id": "Beat",
-   "source": "src/main/java/com/jaymospowers/combat/Beat.java"
+   "source": "src/main/java/com/jaymospowers/combat/Beat.java",
+   "target": "arms"
   },
   {
    "name": "Hand check",
@@ -108,7 +114,8 @@
     "stagger"
    ],
    "id": "Beat hand check",
-   "source": "src/main/java/com/jaymospowers/combat/Beat.java"
+   "source": "src/main/java/com/jaymospowers/combat/Beat.java",
+   "target": "arms"
   },
   {
    "name": "Grab (grapple)",
@@ -119,7 +126,8 @@
     "hook"
    ],
    "id": "Seize",
-   "source": "src/main/java/com/jaymospowers/combat/Seize.java"
+   "source": "src/main/java/com/jaymospowers/combat/Seize.java",
+   "target": "body"
   },
   {
    "name": "Shield bash",
@@ -130,7 +138,8 @@
     "stagger"
    ],
    "id": "ShieldBang bash",
-   "source": "src/main/java/com/jaymospowers/combat/ShieldBang.java"
+   "source": "src/main/java/com/jaymospowers/combat/ShieldBang.java",
+   "target": "body"
   }
  ]
 }

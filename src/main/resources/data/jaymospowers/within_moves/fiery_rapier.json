@@ -13,7 +13,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_rapier_attack_1",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   },
   {
    "name": "Fiery rapier swing 2",
@@ -25,7 +26,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_rapier_attack_2",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   },
   {
    "name": "Fiery rapier swing 3",
@@ -37,7 +39,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_rapier_attack_3",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   },
   {
    "name": "Fiery rapier swing 4",
@@ -49,7 +52,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_rapier_attack_4",
-   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java",
+   "target": "body"
   }
  ]
 }

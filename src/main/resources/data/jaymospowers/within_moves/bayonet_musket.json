@@ -14,7 +14,8 @@
     "bleed"
    ],
    "id": "BayonetClash.0",
-   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java"
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java",
+   "target": "body"
   },
   {
    "name": "Butt-stroke to the head",
@@ -30,7 +31,8 @@
    "own": [
     "daze",
     "drive"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Second thrust",
@@ -43,7 +45,8 @@
     "bleed"
    ],
    "id": "BayonetClash.2",
-   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java"
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java",
+   "target": "body"
   },
   {
    "name": "Run-through lunge (blow 4)",
@@ -61,7 +64,8 @@
    "own": [
     "bleed",
     "drive"
-   ]
+   ],
+   "target": "body"
   }
  ]
 }

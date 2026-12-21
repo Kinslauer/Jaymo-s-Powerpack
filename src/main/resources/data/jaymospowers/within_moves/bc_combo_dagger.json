@@ -20,7 +20,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json",
+   "target": "body"
   },
   {
    "name": "Dagger flip stab",
@@ -33,7 +34,8 @@
     "bleed"
    ],
    "id": "jaymospowers:dagger_flip#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json",
+   "target": "body"
   },
   {
    "name": "Flat slash from the left",
@@ -45,7 +47,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_horizontal_left#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json",
+   "target": "body"
   },
   {
    "name": "Double stab",
@@ -59,7 +62,8 @@
     "bleed"
    ],
    "id": "bettercombat:dual_handed_stab#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json",
+   "target": "body"
   },
   {
    "name": "Blade-flip slash",
@@ -71,7 +75,8 @@
     "bleed"
    ],
    "id": "bettercombat:one_handed_slash_switch_blade_right#5",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json",
+   "target": "body"
   }
  ]
 }

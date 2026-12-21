@@ -17,7 +17,8 @@
    "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
    "own": [
     "daze"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Pull counter",
@@ -34,7 +35,8 @@
    "own": [
     "drive",
     "daze"
-   ]
+   ],
+   "target": "body"
   },
   {
    "name": "Roll-and-straight",
@@ -49,7 +51,8 @@
    "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
    "own": [
     "daze"
-   ]
+   ],
+   "target": "head"
   },
   {
    "name": "Slip-left hook",
@@ -63,7 +66,8 @@
     "opening"
    ],
    "id": "Boxing.Punch.LEAD_HOOK (slip)",
-   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java"
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
+   "target": "head"
   },
   {
    "name": "Slip-right hook",
@@ -77,7 +81,8 @@
     "opening"
    ],
    "id": "Boxing.Punch.REAR_HOOK (slip)",
-   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java"
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
+   "target": "head"
   }
  ]
 }

@@ -18,6 +18,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import move_targets  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "src", "main", "resources", "data", "jaymospowers", "within_moves")
@@ -66,8 +69,14 @@ def main(final_path, melee_path, abilities_path):
     melee = {g["id"]: g for g in json.load(open(melee_path, encoding="utf-8"))["groups"]}
     powers = {p["id"].replace(":", "_"): p for p in json.load(open(abilities_path, encoding="utf-8"))["powers"]}
     os.makedirs(OUT, exist_ok=True)
+    # each move's target (tools/move_targets.py) is ours, not the survey's: kept by group and name
+    targets = {}
     for name in os.listdir(OUT):
         if name.endswith(".json"):
+            with open(os.path.join(OUT, name), encoding="utf-8") as f:
+                for m in json.load(f).get("moves", []):
+                    if m.get("target"):
+                        targets[(name[:-5], m["name"])] = m["target"]
             os.remove(os.path.join(OUT, name))
     written = 0
     for group in final["groups"]:
@@ -102,6 +111,8 @@ def main(final_path, melee_path, abilities_path):
                 move["place"] = row["l"]
             if row.get("note"):
                 move["note"] = next((ours for start, ours in NOTE_WORDS.items() if row["note"].lower().startswith(start)), row["note"])
+            if not ability:
+                move["target"] = targets.get((gid, move["name"])) or move_targets.target(move)
             moves.append(move)
         out["moves"] = moves
         with open(os.path.join(OUT, gid + ".json"), "w", encoding="utf-8", newline="\n") as f:

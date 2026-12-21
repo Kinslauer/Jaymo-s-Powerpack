@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 public final class TreeLocks {
 	public static final String SLIDE = "slide", LONG_JUMP = "long_jump", CHARGE_JUMP = "charge_jump", UP_RUN = "up_run",
 		TRICK_JUMP = "trick_jump", SWIM_BURST = "swim_burst", BREACH = "breach", SHIELD_VAULT = "shield_vault",
-		PARAGLIDER = "paraglider", BALLOON = "balloon", AIM_PARTS = "aim_parts", SHIELD_THROW = "shield_throw",
+		PARAGLIDER = "paraglider", BALLOON = "balloon", SHIELD_THROW = "shield_throw",
 		SHIELD_MOVES = "shield_moves", SWAT = "swat", TWO_BLADES = "two_blades", THROWER = "thrower", SWEEP_KICK = "sweep_kick",
 		AIR_COMBO = "air_combo", BATTLE_RHYTHM = "battle_rhythm",
 		SECOND_WIND = "second_wind", BATTLE_CRY = "battle_cry", BOXING = "boxing", HAUL_BOUND = "haul_bound", MEDITATE = "meditate",

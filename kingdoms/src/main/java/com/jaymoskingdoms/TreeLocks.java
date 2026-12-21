@@ -71,7 +71,6 @@ public final class TreeLocks {
 		PARAGLIDER(Perk.SKYFARER, 1),
 		BALLOON(Perk.SKYFARER, 2),
 		// fighting
-		AIM_PARTS(Perk.AIM_PARTS, 1),
 		SHIELD_THROW(Perk.SHIELD_THROW, 1),
 		SHIELD_MOVES(Perk.SHIELDBEARER, 1),
 		SHOVE(Perk.SHOVE, 1),

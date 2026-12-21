@@ -628,7 +628,11 @@ public final class BetterCombatClash {
 			send(player, animation, attributes.isTwoHanded(), false, length, upswing, impact, BetterCombatWeapons.reach(player, held));
 			// (the Within: the weapon's attack by its place among them, if Andy's settings know this weapon's attacks; a stock
 			// swing it hasn't got is none of them)
-			if (stock == null && hammerSet) {
+			if (stock != null) {
+				// (Andy, 2026-12-20: each move aims at its own part) a stock swing: a vertical cut at the head, the rest at the body
+				com.jaymospowers.combat.moves.MoveData.thrownStock(player,
+					com.jaymospowers.combat.RegionSwings.motion(animation) == com.jaymospowers.combat.RegionSwings.Motion.VERTICAL ? "head" : "body");
+			} else if (stock == null && hammerSet) {
 				// (one of the axe's own swings, after its set's: by its place among its own)
 				com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player,
 					names(java.util.Arrays.copyOfRange(attacks, set.size(), attacks.length)), index - set.size());

@@ -21,7 +21,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_right#1",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json",
+   "target": "body"
   },
   {
    "name": "Wide two-hand sweep from the left",
@@ -35,7 +36,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_left#2",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json",
+   "target": "body"
   },
   {
    "name": "Heavy two-hand overhead slam",
@@ -48,7 +50,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatblade_two_handed_slam_heavy#3",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json",
+   "target": "head"
   },
   {
    "name": "Rising cut",
@@ -61,7 +64,8 @@
     "bleed"
    ],
    "id": "jaymospowers:fiery_greatblade_two_handed_rising_cut#4",
-   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json",
+   "target": "body"
   }
  ]
 }

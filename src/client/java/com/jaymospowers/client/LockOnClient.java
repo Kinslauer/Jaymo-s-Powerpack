@@ -89,6 +89,12 @@ import org.jspecify.annotations.Nullable;
  * on as before. The social lock never pulls the camera now: the dot follows them across the screen as you turn, and once
  * they're out of the zone for {@link #AWAY_TICKS} the hail lets go. It holds through grates, glass and a thin wall
  * ({@code HailSight}); behind a wall, where you can't see them, the dot is a hollow ring. Combat mode is as it was.
+ * <p>Andy (2026-12-20): "instead of the lockon dot the crosshair should magnetize to who you're fighting, only slightly so
+ * you can still switch targets". There's no lock in combat mode now: the key does nothing there, the wheel no longer locks
+ * or steps between foes ({@link #combatScroll}), and any lock held as combat mode comes on lets go ({@link #letGo}, and
+ * {@link #ease} each tick). The crosshair is pulled a little toward whoever you last struck at instead
+ * ({@code combat.AimPull}). Out of combat mode the key is the hail dot only: a tap on a monster no longer locks it (a hit
+ * is what starts a fight now).
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -267,6 +273,14 @@ public final class LockOnClient {
 		stepUntil = 0L;
 	}
 
+	/** Combat mode came on (Andy, 2026-12-20): any lock held lets go, and the hail dot goes. */
+	public static void letGo() {
+		holding = false;
+		if (locked >= 0) {
+			release(true);
+		}
+	}
+
 	/** Locks onto {@code living} and tells the server (with the region picked). */
 	private static void lock(LivingEntity living) {
 		locked = living.getId();
@@ -284,10 +298,7 @@ public final class LockOnClient {
 	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
 	 */
 	public static void lockOnto(LivingEntity living) {
-		if (FightingClient.off() || !living.isAlive()) {
-			return;
-		}
-		lock(living);
+		// (Andy, 2026-12-20) no lock in combat mode, and this was only ever the fight's: nothing
 	}
 
 	/** The region picked, as the target's body has it. */
@@ -406,6 +417,10 @@ public final class LockOnClient {
 			hold(minecraft, player);
 			return;
 		}
+		if (true) {
+			// (Andy, 2026-12-20) no lock in combat mode: the crosshair is pulled to the one you fight instead (AimPull)
+			return;
+		}
 		if (locked >= 0) {
 			// another one right on the crosshair: the lock moves to it; nothing else there: it lets go
 			LivingEntity next = onCrosshair(minecraft, player);
@@ -429,15 +444,7 @@ public final class LockOnClient {
 	 * (or someone set on a fight) near the crosshair: that one is locked as before, and combat mode comes on for it.
 	 */
 	private static void hold(Minecraft minecraft, LocalPlayer player) {
-		if (snapTarget(minecraft, player, -1) == null) {
-			LivingEntity foe = pick(minecraft, player);
-			if (foe != null && foe(player, foe)) {
-				holding = false;
-				region = Region.TORSO;
-				lock(foe);
-				return;
-			}
-		}
+		// (Andy, 2026-12-20) a monster near the crosshair is no longer locked here: a hit starts a fight now
 		holding = true;
 		snap(minecraft, player);
 		// (a tap: pressed and let go within the tick, so it's over already, the one under the dot held)
@@ -562,10 +569,10 @@ public final class LockOnClient {
 	}
 
 	/**
-	 * The scroll wheel while locked: the aim moves down the target's body for a scroll down and up it for a scroll up
-	 * (head, torso, arms, legs, as its body has them), stopping at the top and bottom. True when it took the scroll (the
-	 * hotbar keeps still while locked). Sneak + the wheel stays the stance's and the ledge grab's, and the guard key + the
-	 * wheel the guard's line ({@code GuardLineScroll}).
+	 * The scroll wheel while locked: just after the wheel locked, notches step to the next foe; the social lock's wheel picks
+	 * what to say. It no longer moves the aim over the target's body (Andy, 2026-12-20: each move aims at its own part).
+	 * True when it took the scroll. Sneak + the wheel stays the stance's and the ledge grab's, and F + the wheel the
+	 * guard's line ({@code GuardLineScroll}).
 	 */
 	public static boolean scroll(double yOffset) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -598,21 +605,12 @@ public final class LockOnClient {
 			step(player, current, steps);
 			return true;
 		}
-		if (!com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
-			// (Andy's skill-tree locks) aiming at a part is learned: Aim for the Gaps; until then the aim stays on the torso
-			return true;
-		}
-		List<Region> regions = LockOnRegions.regions(current);
-		int at = regions.indexOf(LockOnRegions.fit(current, region));
-		// a scroll down (negative) moves the aim down the body
-		int next = Mth.clamp(at - steps, 0, regions.size() - 1);
-		if (next != at) {
-			region = regions.get(next);
-			eased = false;
-			freeLook = 0;
-			ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
-		}
-		return true;
+		// Andy (2026-12-20): "i want to remove scroll targeting of limbs, and replace it with each move having a target in
+		// it's properties ... the multiple uses of the scroll wheel clutters combat and confuses players". The wheel no longer
+		// moves the aim over the body (each move aims at its own part, LockOnRegions#moveRegion): it goes on as if
+		// unlocked (in combat mode it does nothing; F + the wheel is the guard's line, GuardLineScroll)
+		wheel = 0.0;
+		return false;
 	}
 
 	/**
@@ -621,6 +619,10 @@ public final class LockOnClient {
 	 * next foe ({@link #STEP_MS}). Sneak + the wheel stays the stance's and the ledge grab's.
 	 */
 	public static void combatScroll(double amount) {
+		if (true) {
+			// (Andy, 2026-12-20) no lock in combat mode: the wheel locks nothing (the hotbar still keeps still)
+			return;
+		}
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (amount == 0.0 || player == null || minecraft.level == null || minecraft.gui.screen() != null || player.isSpectator()
@@ -700,6 +702,11 @@ public final class LockOnClient {
 	private static void ease(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (locked < 0 || player == null) {
+			return;
+		}
+		if (!FightingClient.off()) {
+			// (Andy, 2026-12-20) no lock in combat mode, however it came on (a hit, Time Flow, a spar)
+			release(true);
 			return;
 		}
 		if (locked != lastLocked) {
@@ -897,8 +904,8 @@ public final class LockOnClient {
 		float fading = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
 		int alpha = Math.round(255 * fading);
 		int color = alpha << 24 | COLOR & 0xFFFFFF;
-		// the region's name under it, where there's a choice of more than one and he has learned Called Shots to pick one
-		if (fading > FADED && LockOnRegions.regions(target).size() > 1 && com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
+		// the region's name under it, where there's a choice of more than one
+		if (fading > FADED && LockOnRegions.regions(target).size() > 1) {
 			Component name = picked.displayName(BodyPlan.of(target));
 			graphics.centeredText(minecraft.font, name, sx, sy + DOT + 4, color);
 		}

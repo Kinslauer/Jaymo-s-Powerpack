@@ -79,7 +79,6 @@ final class SkillIcons {
 		put(Skills.Perk.COYOTE_TIME, Items.SCAFFOLDING);
 		put(Skills.Perk.STRONG_SWIMMER, Items.HEART_OF_THE_SEA);
 		put(Skills.Perk.SHOVE, Items.PISTON);
-		put(Skills.Perk.AIM_PARTS, Items.TARGET);
 		put(Skills.Perk.SWEEP_KICK, Items.LEATHER_BOOTS);
 		put(Skills.Perk.AIR_COMBO, Items.WIND_CHARGE);
 		put(Skills.Perk.BOXER, Items.LEATHER);
