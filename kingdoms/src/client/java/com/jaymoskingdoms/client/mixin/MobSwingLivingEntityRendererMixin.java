@@ -121,6 +121,10 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.bb.BbBodies.extract(entity, state, partialTicks);
 		// taller with its Might (StrongBodies)
 		com.jaymoskingdoms.client.StrongBodyLook.extract(entity, state, partialTicks);
+		// (Andy 2026-12-20) what the look layers were handed for the life story's figure, into the log
+		if (com.jaymoskingdoms.McaCompat.LOADED) {
+			com.jaymoskingdoms.client.FigureDrawLog.extracted(entity, state);
+		}
 	}
 
 	/** (fighting AI patch 7) A dodger's roll turns the whole body over (NpcRollPose). */
