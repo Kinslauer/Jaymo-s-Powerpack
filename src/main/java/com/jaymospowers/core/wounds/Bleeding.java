@@ -43,8 +43,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Bleeding</b> ({@link #BLEEDING}): a blade's blow, a shot or a zombie's claws that takes at least
  * {@link #BLEED_FROM} from a part opens a cut there. A cut loses {@link #BLEED_DAMAGE} every {@link #BLEED_TICKS} (through
- * {@link Wounds#hurtPart}, the {@code jaymospowers:bleeding} damage) and closes by itself after {@link #BLEED_STOP_TICKS};
- * while open, its part never heals past {@link #CUT_CAP}. A severed stump bleeds {@link #STUMP_BLEED} and crusts over by
+ * {@link Wounds#hurtPart}, the {@code jaymospowers:bleeding} damage) until it has bled {@link #CUT_POINTS} in all, then
+ * scabs over ({@link #SCABBED}); while open, its part never heals past {@link #CUT_CAP}. A hard blow on a scab tears it
+ * open again, a fresh cut. A heavy bleed never scabs: it bleeds until it's stemmed. A severed stump bleeds {@link #STUMP_BLEED} and crusts over by
  * itself only after {@link #STUMP_CRUST_TICKS}, long enough that an untended stump can kill (Andy: "they crust over after
  * a while but you bleed longer so you might die"); cautery ({@link Treatment}) closes it at once. Bosses and the bloodless ({@link BladeBlood#BLOODLESS}) never
  * bleed.</li>
@@ -89,13 +90,20 @@ public final class Bleeding {
 	static final float[] DEPTH_CHANCE = {0.7F, 1.0F, 1.3F};
 	/** (0.14.4) A cut's loss every {@link #BLEED_TICKS}, and a severed stump's. */
 	public static final float BLEED_DAMAGE = 0.5F, STUMP_BLEED = 1.0F;
-	/** (0.14.4) How often the bleeding bleeds (ticks), and how long a cut stays open by itself. */
-	public static final int BLEED_TICKS = 80, BLEED_STOP_TICKS = 600;
+	/** (0.14.4) How often the bleeding bleeds (ticks). */
+	public static final int BLEED_TICKS = 80;
+	/**
+	 * Andy (2026-12-21): "anytime it is applied it should bleed over time for 6 half hearts, then scab over, cuts can be
+	 * reopened". What a plain cut bleeds in all (health points) before it scabs over by itself; held shut
+	 * ({@link WoundHold}) it bleeds slower and takes longer to get there. Lying downed it still runs down at the cut's
+	 * own pace (the downed lose blood instead of health, {@code BleedOut}), so it scabs in the same time.
+	 */
+	public static final float CUT_POINTS = 6.0F;
 	/** How long a severed stump bleeds before it crusts over by itself (ticks): 90 s at {@link #STUMP_BLEED}, about 22 health. */
 	public static final int STUMP_CRUST_TICKS = 1800;
 	/**
-	 * How long {@code body}'s wounds take to close by themselves, against anyone else's (1): {@link #BLEED_STOP_TICKS} and
-	 * {@link #STUMP_CRUST_TICKS} are multiplied by it. Jaymo's Kingdoms sets this at server start (its {@code PowersCompat}, a
+	 * How long {@code body}'s wounds take to close by themselves, against anyone else's (1): a plain cut's
+	 * {@link #CUT_POINTS} take that many times as long to bleed, and {@link #STUMP_CRUST_TICKS} is multiplied by it. Jaymo's Kingdoms sets this at server start (its {@code PowersCompat}, a
 	 * Brute's Scar Tissue); without Kingdoms everyone's is 1.
 	 */
 	public static java.util.function.ToDoubleFunction<LivingEntity> closing = body -> 1.0;
@@ -142,7 +150,8 @@ public final class Bleeding {
 	 * Andy (2026-12-06): "a new injury called a heavy bleed modeled after tarkov that scales from the damage inflicted, and
 	 * requires multiple bandages or windlass to heal ... fairly rare or achieved through specific heavy, barbed or spiked
 	 * weapons". A heavy bleed is a cut ({@link #BLEEDING}) with layers on it ({@link #HEAVY}): each layer is one more
-	 * dressing it takes to stem it, and each makes it bleed harder.
+	 * dressing it takes to stem it, and each makes it bleed harder. (Andy, 2026-12-21: "heavy bleeds dont scab up and tick
+	 * as long as they are active so they need to be stemmed") It never closes by itself.
 	 */
 	/** A cut from an ordinary weapon may be heavy once it took at least this from its part (health points). */
 	public static final float HEAVY_FROM = 6.0F;
@@ -185,6 +194,12 @@ public final class Bleeding {
 	 */
 	public static final AttachmentType<Integer> BLEEDING = AttachmentRegistry.create(JaymosPowers.id("wounds_bleeding"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * The parts whose cut has scabbed over ({@link #CUT_POINTS} bled): a hard blow there tears it open again
+	 * ({@link #onHit}). It goes once the part is whole again, or is gone. Saved, synced to everyone, not kept through death.
+	 */
+	public static final AttachmentType<Integer> SCABBED = AttachmentRegistry.create(JaymosPowers.id("wounds_scabbed"),
+		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	/** (0.14.4) The festering parts. Saved, synced to the owner (the fever's shimmer). */
 	public static final AttachmentType<Integer> FESTERING = AttachmentRegistry.create(JaymosPowers.id("wounds_festering"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
@@ -210,8 +225,10 @@ public final class Bleeding {
 	private static final int PARTS = BodyPart.values().length;
 	/** Everyone bleeding, festering, dressed or dirty. Not saved: a reload finds them again. */
 	private static final Set<LivingEntity> TRACKED = new HashSet<>();
-	/** When each open cut opened (game time, by ordinal). Not saved: after a reload a cut counts from then. */
+	/** When each bleeding stump began to bleed (game time, by ordinal). Not saved: after a reload it counts from then. */
 	private static final Map<LivingEntity, long[]> CUT_SINCE = new WeakHashMap<>();
+	/** What each open plain cut has still to bleed before it scabs (health points, by ordinal). Not saved: a reload starts it afresh. */
+	private static final Map<LivingEntity, float[]> CUT_LEFT = new WeakHashMap<>();
 	/** Who opened each part's cut (by part ordinal), so a death by bleeding is theirs: the kill, its loot and advancements. */
 	private static final Map<LivingEntity, java.util.UUID[]> OPENED_BY = new WeakHashMap<>();
 	/** The one whose blow is opening a cut right now ({@link #onHit}); else the last to hurt the body counts. */
@@ -228,7 +245,8 @@ public final class Bleeding {
 
 	static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity living && (bleeding(living) | festering(living) | bandaged(living) | dirty(living) | wrapped(living)) != 0) {
+			if (entity instanceof LivingEntity living && (bleeding(living) | festering(living) | bandaged(living) | dirty(living) | wrapped(living)
+				| scabbed(living)) != 0) {
 				TRACKED.add(living);
 			}
 		});
@@ -236,6 +254,7 @@ public final class Bleeding {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			TRACKED.clear();
 			CUT_SINCE.clear();
+			CUT_LEFT.clear();
 			DRESSING.clear();
 			CLEANED.clear();
 			BOUND.clear();
@@ -246,6 +265,11 @@ public final class Bleeding {
 
 	public static int bleeding(Entity entity) {
 		return entity.getAttachedOrElse(BLEEDING, 0);
+	}
+
+	/** The parts with a scab on (a bit per {@link BodyPart#ordinal()}). */
+	public static int scabbed(Entity entity) {
+		return entity.getAttachedOrElse(SCABBED, 0);
 	}
 
 	public static int festering(Entity entity) {
@@ -337,10 +361,6 @@ public final class Bleeding {
 		int layers = Math.max(HEAVY_LAYERS_MIN, Math.min(HEAVY_LAYERS_MAX, 1 + (int) (took / HEAVY_POINTS_PER_LAYER)));
 		layers = had > 0 ? Math.min(HEAVY_LAYERS_MAX, Math.max(layers, had + 1)) : layers;
 		setHeavy(victim, part, layers);
-		if (had == 0) {
-			// (a heavy bleed counts from now: the plain cut's clock doesn't close it)
-			CUT_SINCE.computeIfAbsent(victim, e -> new long[PARTS])[part.ordinal()] = victim.level().getGameTime();
-		}
 		if (victim instanceof Player player) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.heavy_bleeding", part.displayName(), layers)
 				.withStyle(ChatFormatting.DARK_RED));
@@ -453,6 +473,24 @@ public final class Bleeding {
 		int sharpness = sharpness(victim, weapon);
 		float bleedFrom = bleedFrom(victim, weapon, sharpness);
 		Entity direct = source.getDirectEntity();
+		if (index >= 0 && (scabbed(victim) & Breaks.bit(landed)) != 0 && was[index] - now[index] >= BLEED_FROM
+			&& (source.getEntity() != null || direct != null)) {
+			// (Andy, 2026-12-21: "cuts can be reopened") a hard blow on a scab, blade or not, tears it open: a fresh cut
+			opening = source.getEntity();
+			try {
+				open(victim, landed, false);
+			} finally {
+				opening = null;
+			}
+			if ((bleeding(victim) & Breaks.bit(landed)) != 0) {
+				BladeBlood.cutBlood(victim, source, damage);
+				if (victim instanceof Player player) {
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.scab_torn", landed.displayName())
+						.withStyle(ChatFormatting.RED));
+				}
+			}
+			return;
+		}
 		// a heavy, barbed or spiked weapon, or a barbed head, rends: its cuts are likelier to bleed heavily
 		boolean rends = direct instanceof Projectile ? direct.entityTags().contains(TEARS) || direct.entityTags().contains(BROADHEAD_TAG) : rends(weapon);
 		if (index >= 0 && was[index] > now[index] && direct != null && direct.entityTags().contains(TEARS)
@@ -665,7 +703,8 @@ public final class Bleeding {
 		int bit = Breaks.bit(part);
 		int mask = bleeding(entity);
 		long now = level.getGameTime();
-		CUT_SINCE.computeIfAbsent(entity, e -> new long[PARTS])[part.ordinal()] = now;
+		// (a fresh blow on an open cut starts its bleeding over: CUT_POINTS from now)
+		CUT_LEFT.computeIfAbsent(entity, e -> full())[part.ordinal()] = CUT_POINTS;
 		if (dirty && !clean(entity, part.ordinal(), now)) {
 			set(entity, DIRTY, dirty(entity) | bit);
 		}
@@ -673,9 +712,11 @@ public final class Bleeding {
 		if ((mask & bit) != 0) {
 			return;
 		}
+		boolean scab = (scabbed(entity) & bit) != 0;
+		set(entity, SCABBED, scabbed(entity) & ~bit);
 		set(entity, BLEEDING, mask | bit);
 		creditOpener(entity, part);
-		if (entity instanceof Player player) {
+		if (entity instanceof Player player && !scab) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.bleeding", part.displayName()).withStyle(ChatFormatting.RED));
 		}
 	}
@@ -686,12 +727,8 @@ public final class Bleeding {
 	 */
 	static void openPulled(LivingEntity entity, BodyPart part, int layers) {
 		open(entity, part, false);
-		if (layers > 0 && (bleeding(entity) & Breaks.bit(part)) != 0 && entity.level() instanceof ServerLevel level) {
-			int had = heavy(entity, part);
-			setHeavy(entity, part, Math.max(had, layers));
-			if (had == 0) {
-				CUT_SINCE.computeIfAbsent(entity, e -> new long[PARTS])[part.ordinal()] = level.getGameTime();
-			}
+		if (layers > 0 && (bleeding(entity) & Breaks.bit(part)) != 0) {
+			setHeavy(entity, part, Math.max(heavy(entity, part), layers));
 		}
 	}
 
@@ -702,8 +739,16 @@ public final class Bleeding {
 			return;
 		}
 		set(entity, BLEEDING, bleeding(entity) | Breaks.bit(part));
+		set(entity, SCABBED, scabbed(entity) & ~Breaks.bit(part));
 		creditOpener(entity, part);
 		TRACKED.add(entity);
+	}
+
+	/** A fresh {@link #CUT_LEFT} row: every part's cut has all of {@link #CUT_POINTS} to bleed. */
+	private static float[] full() {
+		float[] left = new float[PARTS];
+		java.util.Arrays.fill(left, CUT_POINTS);
+		return left;
 	}
 
 	/** How recent (ticks) a hurt must be for its giver to own a cut no blow opened. */
@@ -763,6 +808,10 @@ public final class Bleeding {
 		long[] since = CUT_SINCE.get(entity);
 		if (since != null) {
 			since[part.ordinal()] = 0L;
+		}
+		float[] left = CUT_LEFT.get(entity);
+		if (left != null) {
+			left[part.ordinal()] = CUT_POINTS;
 		}
 		return true;
 	}
@@ -912,6 +961,7 @@ public final class Bleeding {
 	/** (0.14.4) Parts grown back (Dismember's regrowth, as {@code mask} bits): no stump, nothing festering there. */
 	static void regrown(LivingEntity entity, int mask) {
 		set(entity, BLEEDING, bleeding(entity) & ~mask);
+		set(entity, SCABBED, scabbed(entity) & ~mask);
 		set(entity, WRAPPED, wrapped(entity) & ~(mask | mask << RAG_SHIFT));
 		for (BodyPart part : BodyPart.values()) {
 			if ((mask & Breaks.bit(part)) != 0) {
@@ -926,6 +976,7 @@ public final class Bleeding {
 	/** Every cut, fever, dressing and dirt gone (full healing, a debug command). */
 	static void clearAll(LivingEntity entity) {
 		entity.removeAttached(BLEEDING);
+		entity.removeAttached(SCABBED);
 		entity.removeAttached(HEAVY);
 		entity.removeAttached(FESTERING);
 		entity.removeAttached(FESTER_SINCE);
@@ -933,6 +984,7 @@ public final class Bleeding {
 		entity.removeAttached(BANDAGED);
 		entity.removeAttached(WRAPPED);
 		CUT_SINCE.remove(entity);
+		CUT_LEFT.remove(entity);
 		DRESSING.remove(entity);
 	}
 
@@ -992,9 +1044,10 @@ public final class Bleeding {
 			if (feverTick && body.isAlive()) {
 				fever(level, body);
 			}
-			if ((bleeding(body) | festering(body) | bandaged(body) | dirty(body) | wrapped(body)) == 0) {
+			if ((bleeding(body) | festering(body) | bandaged(body) | dirty(body) | wrapped(body) | scabbed(body)) == 0) {
 				TRACKED.remove(body);
 				CUT_SINCE.remove(body);
+				CUT_LEFT.remove(body);
 				DRESSING.remove(body);
 			}
 		}
@@ -1032,6 +1085,17 @@ public final class Bleeding {
 	 * it's a stump still bound, {@link #bindStumps}).
 	 */
 	private static void unwrap(LivingEntity body) {
+		int scabs = scabbed(body);
+		if (scabs != 0) {
+			for (BodyPart part : BodyPart.values()) {
+				int bit = Breaks.bit(part);
+				if ((scabs & bit) != 0 && (Breaks.missing(body, part) || Wounds.fraction(body, part) >= 0.999F)) {
+					// (healed over: the scab's gone)
+					scabs &= ~bit;
+				}
+			}
+			set(body, SCABBED, scabs);
+		}
 		int mask = wrapped(body);
 		if (mask == 0) {
 			return;
@@ -1065,11 +1129,13 @@ public final class Bleeding {
 				fester(body, part, now);
 			}
 		}
-		if (mask == 0 || Downed.isDowned(body)) {
-			// (the downed bleed out by Downed's own clock)
+		if (mask == 0) {
 			return;
 		}
+		// (the downed bleed out by Downed's own clock: their cuts drip nothing and take no health, but still run down)
+		boolean downed = Downed.isDowned(body);
 		long[] since = CUT_SINCE.computeIfAbsent(body, e -> new long[PARTS]);
+		float[] left = CUT_LEFT.computeIfAbsent(body, e -> full());
 		BodyPlan plan = BodyPlan.of(body);
 		// (Jaymo's Kingdoms: a Brute's Scar Tissue closes sooner)
 		double closes;
@@ -1078,6 +1144,9 @@ public final class Bleeding {
 		} catch (RuntimeException e) {
 			closes = 1.0;
 		}
+		closes = Math.max(0.05, closes);
+		float share = WoundHold.share(body);
+		int scabbing = 0;
 		for (BodyPart part : BodyPart.values()) {
 			int bit = Breaks.bit(part);
 			if ((mask & bit) == 0) {
@@ -1089,28 +1158,30 @@ public final class Bleeding {
 			}
 			boolean stump = Breaks.missing(body, part) || held(body, part);
 			int i = part.ordinal();
-			if (since[i] == 0L) {
-				since[i] = now;
+			if (stump) {
+				if (since[i] == 0L) {
+					since[i] = now;
+				}
+				if (!held(body, part) && now - since[i] >= STUMP_CRUST_TICKS * closes) {
+					// a stump crusts over by itself, much later
+					mask &= ~bit;
+					since[i] = 0L;
+					continue;
+				}
+			} else if (heavy(body, part) == 0) {
+				// a plain cut runs down by what it bleeds (held shut, slower), and scabs once it has bled CUT_POINTS
+				left[i] -= (float) (BLEED_DAMAGE * share / closes);
+				if (left[i] <= 0.0F) {
+					scabbing |= bit;
+				}
 			}
-			// (a heavy bleed clots only as slowly as a stump crusts: untended, it may well kill)
-			boolean heavy = !stump && heavy(body, part) > 0;
-			boolean crusted = (stump && !held(body, part) || heavy) && now - since[i] >= STUMP_CRUST_TICKS * closes;
-			if (!stump && !heavy && now - since[i] >= BLEED_STOP_TICKS * closes || crusted) {
-				// it has closed by itself (a stump crusts over, much later)
-				mask &= ~bit;
-				since[i] = 0L;
-				setHeavy(body, part, 0);
-				continue;
-			}
-			if (!WoundHold.holding(body) || level.getRandom().nextFloat() < WoundHold.HOLD_SHARE) {
+			if (!downed && (!WoundHold.holding(body) || level.getRandom().nextFloat() < WoundHold.HOLD_SHARE)) {
 				// (Dege: held shut, a cut drips half as often, {@link WoundHold})
-				drip(level, body, part, stump || heavy);
+				drip(level, body, part, stump || heavy(body, part) > 0);
 			}
 		}
 		set(body, BLEEDING, mask);
-		if (body instanceof Player player && (player.isCreative() || player.isSpectator())) {
-			return;
-		}
+		boolean harmless = downed || body instanceof Player player && (player.isCreative() || player.isSpectator());
 		float harmed;
 		try {
 			harmed = (float) harm.applyAsDouble(body);
@@ -1118,14 +1189,74 @@ public final class Bleeding {
 			harmed = 1.0F;
 		}
 		for (BodyPart part : BodyPart.values()) {
-			if ((mask & Breaks.bit(part)) == 0 || !body.isAlive() || Downed.isDowned(body)) {
+			if (harmless || (mask & Breaks.bit(part)) == 0 || !body.isAlive() || Downed.isDowned(body)) {
 				continue;
 			}
 			int layers = heavy(body, part);
 			float loss = Breaks.missing(body, part) || held(body, part) ? STUMP_BLEED
 				: layers > 0 ? HEAVY_BLEED + HEAVY_BLEED_PER_LAYER * layers : BLEED_DAMAGE;
-			Wounds.hurtPart(body, part, loss * harmed * WoundHold.share(body), opener(level, body, part), BLEEDING_DAMAGE);
+			Wounds.hurtPart(body, part, loss * harmed * share, opener(level, body, part), BLEEDING_DAMAGE);
 		}
+		if (scabbing != 0 && body.isAlive()) {
+			// its last drop bled: the cut scabs over
+			for (BodyPart part : BodyPart.values()) {
+				if ((scabbing & Breaks.bit(part)) != 0 && (bleeding(body) & Breaks.bit(part)) != 0) {
+					scab(body, part);
+				}
+			}
+		}
+	}
+
+	/** The plain cut on {@code part} has bled all it will: it closes and scabs over ({@link #SCABBED}). */
+	private static void scab(LivingEntity body, BodyPart part) {
+		stop(body, part, false);
+		set(body, SCABBED, scabbed(body) | Breaks.bit(part));
+		TRACKED.add(body);
+		if (body instanceof Player player) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.scabbed", part.displayName()).withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	/**
+	 * How long (ticks) until every bleeding cut on {@code body} has closed by itself: the longest plain cut's
+	 * {@link #CUT_LEFT} at its bleeding pace, and a stump's crust. -1 if any never closes by itself (a heavy bleed, a cut
+	 * held open); 0 if nothing bleeds. For the bleeding sign's countdown ({@link WoundSigns}).
+	 */
+	static int ticksToClose(LivingEntity body) {
+		int mask = bleeding(body);
+		if (mask == 0 || !(body.level() instanceof ServerLevel level)) {
+			return 0;
+		}
+		double closes;
+		try {
+			closes = Math.max(0.05, closing.applyAsDouble(body));
+		} catch (RuntimeException e) {
+			closes = 1.0;
+		}
+		float[] left = CUT_LEFT.get(body);
+		long[] since = CUT_SINCE.get(body);
+		long now = level.getGameTime();
+		float perTick = (float) (BLEED_DAMAGE * WoundHold.share(body) / closes) / BLEED_TICKS;
+		int most = 0;
+		for (BodyPart part : BodyPart.values()) {
+			if ((mask & Breaks.bit(part)) == 0) {
+				continue;
+			}
+			int i = part.ordinal();
+			if (held(body, part) || !Breaks.missing(body, part) && heavy(body, part) > 0) {
+				return -1;
+			}
+			int ticks;
+			if (Breaks.missing(body, part)) {
+				long from = since == null || since[i] == 0L ? now : since[i];
+				ticks = (int) Math.max(0L, (long) (STUMP_CRUST_TICKS * closes) - (now - from));
+			} else {
+				float points = left == null ? CUT_POINTS : left[i];
+				ticks = (int) Math.ceil(Math.max(0.0F, points) / perTick);
+			}
+			most = Math.max(most, ticks);
+		}
+		return most;
 	}
 
 	/** Blood running from {@code part}: (0.15.93) drops that pool on the ground under it ({@link BladeBlood#drip}). */
