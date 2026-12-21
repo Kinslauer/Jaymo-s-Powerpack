@@ -17769,3 +17769,35 @@ Andy's picks (2026-12-19, clip 15:41: "the crosshair with web is too busy and co
 - **Killing Cleave**: with the matching skill, a heavy hit on a foe whose posture was already broken, or who had 20% health or less, starts that weapon's execution at once. Bosses, totems and vows still protect as before. If you change weapon families before the second strike of a double, it doesn't land.
 - Adapted from Cleave (MIT; credit and license included). CleaveMotion, AirCombo, AirSlashMixin, PlungePlayerMixin, Shove, Guard, KillingCleave, ExecutionPicks.
 - Built; not played. Frame and tick costs not measured.
+
+## 0.37.20 (2026-12-21): survival picks 1 - cuts bleed 6 points then scab, heavy bleeds until stemmed, the bleeding sign counts down (#3932)
+
+- **Cuts**: a plain cut now bleeds 6 health points in all (half a point every 4 seconds, about 48 seconds) and then scabs over by itself, where it used to close after 30 seconds. Held shut with Hold wound it bleeds slower and takes longer. Lying downed, the cut still runs down at the same pace (the downed lose blood instead of health), so it scabs in the same time.
+- **Scabs**: a hard blow (2 points or more) on a scabbed part tears the scab open, blade or not, and it bleeds again from the start. The scab goes once the part has healed whole.
+- **Heavy bleeds** never scab or clot by themselves any more: they bleed until they are stemmed (dressings, a windlass or a hot blade). Stumps still crust over after 90 seconds.
+- **The bleeding sign** (the potion-like Bleeding effect) now counts down to when your cuts close by themselves. With a heavy bleed or a cut held open it stays without an end.
+- Classes: `core/wounds/Bleeding` (CUT_POINTS, SCABBED, ticksToClose), `core/wounds/WoundSigns`. Lang: `wounds.scabbed`, `wounds.scab_torn`.
+- Built by CI only; not played.
+
+## 0.37.21 (2026-12-21): Downed: dress your own cuts, tear a rag, rise with a breath (#3934)
+
+- Awake and downed, use with a bandage, a rag, a clean rag, yarrow, a windlass or the healer's satchel in hand treats your own worst wound where you lie. It takes twice as long as standing, and a blow breaks it off.
+- Struggling up with a bandage or rag now ties it on your worst wound as it's used up (it used to be spent without dressing anything).
+- Getting up leaves you at least 3 health (1.5 hearts), and after a battered rise your cuts don't bleed for 8 seconds, long enough to tie a bandage.
+- While you're downed and awake, the ] wheel shows only the Downed ring: Hold wound, Tear a rag and Pull out. Its picks act at once, and a tap of ] does the last one again.
+- Tear a rag (Utility slice, and the Downed ring): with an open cut and nothing to dress it, tears a dirty rag from your clothes. Once every 5 minutes.
+- Bleeding and not holding your wounds, the downed hint line adds that Hold wound on ] slows it, until you've held your wounds once.
+
+Classes: core.wounds.TearRag (new), Treatment (canDressDowned, downedUse, struggleDress, DOWNED_SLOWER), Downed (RISE_FLOOR, BREATH_TICKS, breathing, riseHealth, holdTip), WoundHold (TOLD_TAG, share), HealStruggle, client ActionWheelScreen (DOWNED ring, TEAR_RAG), client mixin DownedKeysMixin (] and use stay live).
+
+Not tested in game: only built by the PR checks. Kitchen's own ] wheel (Vanilla+) is left alone, since wounds are Powers only.
+
+## 0.37.22 (2026-12-21): Final-death warning on the wake line, shorter battering and knock-outs (#3936)
+
+- Woken after being left for dead with an injury still open, the line on the black now ends "Fall again before your wounds mend and this life is over." It shows on every wake line while that holds (a carried wake too), and goes once you've mended.
+- Battered lasts 5 minutes after getting up, not 10.
+- A blow or fire on a downed player knocks them out for 15 seconds, not 30. Mobs keep 30.
+
+Classes: core.wounds.Mortality (FINAL_NEXT, wakeText), Battered (TICKS), Downed (PLAYER_HIT_OUT_TICKS, hitOutTicks), client wounds.DownedHud and CarriedEyes (draw wakeText).
+
+Not tested in game: only built by the PR checks.
