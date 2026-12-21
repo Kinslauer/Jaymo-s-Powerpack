@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,8 +16,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /**
  * The village styles' buildings ({@link VillageStyles}), all drawn in code like every other design here, from one small
  * set of shapes: {@link House} (a cottage on the ground, on a plinth or on legs, under any of four roofs), {@link #hole}
- * (a hill-hole), {@link #palm}, {@link #stall}, {@link #well} and the few one-offs (the clock tower, the mooring, the
- * temple, the keep). A {@link Look} says what a style builds in, so a mud-brick town and a log-cabin village are the
+ * (a hill-hole), {@link #palm}, {@link #stall}, {@link #well}, the hill villa town's {@link #courtyardHouse},
+ * {@link #arcade}, {@link #church}, {@link #olive} groves and {@link #vineRows}, and the few one-offs (the clock tower,
+ * the mooring, the temple, the keep). A {@link Look} says what a style builds in, so a mud-brick town and a log-cabin village are the
  * same cottage in other materials. Like every design, the front is the north side (z = 0) and y = 0 is laid in place of
  * the ground.
  */
@@ -547,6 +549,354 @@ final class StyleBuildings {
 		s.set(3, 1, 4, Blocks.OAK_LOG.defaultBlockState());
 		s.set(3, 2, 4, Blocks.OAK_PRESSURE_PLATE.defaultBlockState());
 		s.set(5, 1, 4, Blocks.BARREL.defaultBlockState());
+		return s.done();
+	}
+
+	// ---- the hill villa town's pieces ------------------------------------------------------------------------------------
+
+	/** {@code leaves} set so they never fall (they stand away from any log a tree would grow). */
+	static BlockState kept(BlockState leaves) {
+		return leaves.hasProperty(LeavesBlock.PERSISTENT) ? leaves.setValue(LeavesBlock.PERSISTENT, true) : leaves;
+	}
+
+	/** The way into the middle of a square {@code last + 1} across from (x, z): away from whichever edge is nearest. */
+	private static Direction inward(int x, int z, int last) {
+		int west = x, east = last - x, north = z, south = last - z;
+		int near = Math.min(Math.min(west, east), Math.min(north, south));
+		if (near == north) {
+			return Direction.SOUTH;
+		}
+		if (near == south) {
+			return Direction.NORTH;
+		}
+		return near == west ? Direction.EAST : Direction.WEST;
+	}
+
+	/**
+	 * A courtyard house (15 x 15): a ring of rooms three deep round an open patio, each wing under its own pitch of tile
+	 * (the ridge over the rooms, the eaves dropping to the street outside and to the patio inside), a beam course under
+	 * the eaves and barred windows in its whitewashed outer walls. The door leads straight through to the patio, and an arch
+	 * on each side of the patio opens into a wing. In the patio: a well in the middle, a vine on posts over the walk round
+	 * it for shade, lanterns hung from the vine, pots. Kitchen in the left wing, beds in the back wing, a store in the right.
+	 */
+	static Blueprint courtyardHouse(Look l, RandomSource random) {
+		int n = 15, last = n - 1, wall = 4;
+		Buildings.Sketch s = new Buildings.Sketch("courtyard_house", n, n, 12);
+		for (int x = 0; x < n; x++) {
+			for (int z = 0; z < n; z++) {
+				int ring = Math.min(Math.min(x, last - x), Math.min(z, last - z));
+				if (ring >= 5) {
+					// the patio: paved, open to the sky
+					s.set(x, 0, z, l.foot());
+					for (int y = 1; y <= wall + 3; y++) {
+						s.set(x, y, z, air());
+					}
+					continue;
+				}
+				s.set(x, 0, z, l.floor());
+				boolean corner = (x == 0 || x == last) && (z == 0 || z == last);
+				for (int y = 1; y <= wall; y++) {
+					if (ring == 0) {
+						s.set(x, y, z, y == wall && !corner ? Buildings.Sketch.lying(l.post(), x == 0 || x == last ? Direction.Axis.Z : Direction.Axis.X) : l.wall());
+					} else if (ring == 4) {
+						s.set(x, y, z, l.wall());
+					} else {
+						s.set(x, y, z, air());
+					}
+				}
+				// the roof: up from the outer wall (ring 0) and from the patio's wall (ring 4) to the ridge over the rooms (ring 2)
+				int roof = wall + 1 + (ring <= 2 ? ring : 4 - ring);
+				for (int y = wall + 1; y < roof; y++) {
+					s.set(x, y, z, air());
+				}
+				Direction inside = inward(x, z, last);
+				s.set(x, roof, z, ring == 2 ? l.roofSlab() : Buildings.Sketch.stair(l.roofStairs(), ring < 2 ? inside : inside.getOpposite()));
+			}
+		}
+		// barred windows in the outer walls
+		for (int[] w : new int[][] {{0, 2}, {0, 12}, {last, 2}, {last, 12}, {2, 0}, {12, 0}, {2, last}, {12, last}}) {
+			s.set(w[0], 2, w[1], l.window());
+		}
+		s.door(7, 1, 0, Direction.NORTH, l.door());
+		// an arch on each side of the patio (three wide, its top corners rounded)
+		for (int i = 6; i <= 8; i++) {
+			for (int y = 1; y <= 3; y++) {
+				BlockState front = y < 3 || i == 7 ? air() : Buildings.Sketch.upsideDown(l.roofStairs(), i == 6 ? Direction.WEST : Direction.EAST);
+				BlockState side = y < 3 || i == 7 ? air() : Buildings.Sketch.upsideDown(l.roofStairs(), i == 6 ? Direction.NORTH : Direction.SOUTH);
+				s.set(i, y, 4, front);
+				s.set(i, y, 10, front);
+				s.set(4, y, i, side);
+				s.set(10, y, i, side);
+			}
+		}
+		// the well, and the vine on its posts over the walk round it
+		s.set(7, 0, 7, Blocks.WATER.defaultBlockState());
+		for (int x = 6; x <= 8; x++) {
+			for (int z = 6; z <= 8; z++) {
+				if (x != 7 || z != 7) {
+					s.set(x, 1, z, x != 7 && z != 7 ? Blocks.STONE_BRICK_WALL.defaultBlockState() : Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+				}
+			}
+		}
+		BlockState vine = kept(random.nextBoolean() ? Blocks.JUNGLE_LEAVES.defaultBlockState() : Blocks.OAK_LEAVES.defaultBlockState());
+		for (int x = 5; x <= 9; x++) {
+			for (int z = 5; z <= 9; z++) {
+				if (x == 5 || x == 9 || z == 5 || z == 9) {
+					s.set(x, wall, z, vine);
+				}
+			}
+		}
+		for (int[] p : new int[][] {{5, 5}, {9, 5}, {5, 9}, {9, 9}}) {
+			for (int y = 1; y < wall; y++) {
+				s.set(p[0], y, p[1], l.fence());
+			}
+		}
+		s.set(5, 3, 7, Buildings.Sketch.hanging(Blocks.LANTERN));
+		s.set(9, 3, 7, Buildings.Sketch.hanging(Blocks.LANTERN));
+		String[] potted = {"potted_red_tulip", "potted_orange_tulip", "potted_cornflower", "potted_azure_bluet", "potted_fern"};
+		s.set(6, 1, 9, named(potted[random.nextInt(potted.length)], Blocks.FLOWER_POT));
+		s.set(8, 1, 9, named(potted[random.nextInt(potted.length)], Blocks.FLOWER_POT));
+		// the front wing (the way in): a lamp either side
+		s.set(1, 1, 1, Blocks.LANTERN.defaultBlockState());
+		s.set(last - 1, 1, 1, Blocks.LANTERN.defaultBlockState());
+		// the kitchen (left wing): a stove and a table with a lamp
+		s.set(1, 1, 6, Buildings.Sketch.facing(Blocks.FURNACE, Direction.EAST));
+		s.set(1, 1, 8, Blocks.CRAFTING_TABLE.defaultBlockState());
+		s.set(1, 2, 8, Blocks.LANTERN.defaultBlockState());
+		// the store (right wing): a chest with a lamp on it
+		s.set(last - 1, 1, 7, Buildings.Sketch.facing(Blocks.CHEST, Direction.WEST));
+		s.set(last - 1, 1, 9, Blocks.LANTERN.defaultBlockState());
+		// the beds (back wing), a lamp between them
+		s.bed(1, 1, 12, Direction.EAST, named("red_bed", Blocks.AIR));
+		s.bed(last - 1, 1, 12, Direction.WEST, named(random.nextBoolean() ? "brown_bed" : "orange_bed", Blocks.AIR));
+		s.set(7, 1, last - 1, Blocks.LANTERN.defaultBlockState());
+		return s.done();
+	}
+
+	/**
+	 * An arcade (13 x 5) to front a square: white piers with round-topped arches between them, a dark beam over the arches
+	 * and beams across the walk, lanterns hung from them, a tiled roof, a back wall with a door out the back, and the
+	 * trade's {@code stations} and two benches along the back wall, facing the square.
+	 */
+	static Blueprint arcade(Look l, Block... stations) {
+		int w = 13, d = 5, back = d - 1, mid = w / 2;
+		Buildings.Sketch s = new Buildings.Sketch("arcade", w, d, 10);
+		BlockState arch = named("smooth_quartz_stairs", Blocks.STONE_BRICK_STAIRS);
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z < d; z++) {
+				s.set(x, 0, z, l.floor());
+				boolean end = x == 0 || x == w - 1;
+				for (int y = 1; y <= 4; y++) {
+					BlockState at;
+					if (z == 0) {
+						int k = x % 3;
+						at = k == 0 || y == 4 ? l.wall() : y == 3 ? Buildings.Sketch.upsideDown(arch, k == 1 ? Direction.WEST : Direction.EAST) : air();
+					} else if (z == back) {
+						at = l.wall();
+					} else if (end) {
+						at = z == 2 && y <= 2 ? air() : l.wall();
+					} else {
+						at = air();
+					}
+					s.set(x, y, z, at);
+				}
+				s.set(x, 5, z, end || z == back ? l.wall() : Buildings.Sketch.lying(l.post(), z == 0 ? Direction.Axis.X : Direction.Axis.Z));
+			}
+		}
+		s.gableX(0, w - 1, 0, back, 6, l.roofStairs(), l.roofSlab(), l.gable());
+		s.door(mid, 1, back, Direction.SOUTH, l.door());
+		for (int x : new int[] {2, mid, w - 3}) {
+			s.set(x, 4, 2, Buildings.Sketch.hanging(Blocks.LANTERN));
+		}
+		int[] slots = {1, 3, w - 4, w - 2};
+		for (int i = 0; i < stations.length && i < slots.length; i++) {
+			s.set(slots[i], 1, back - 1, Buildings.Sketch.facing(stations[i], Direction.NORTH));
+		}
+		for (int x : new int[] {mid - 2, mid + 2}) {
+			s.set(x, 1, back - 1, Buildings.Sketch.stair(Blocks.DARK_OAK_STAIRS.defaultBlockState(), Direction.SOUTH));
+		}
+		return s.done();
+	}
+
+	/**
+	 * A church (11 x 19) with its bell tower over the door: a whitewashed nave under a tiled gable, barred windows down its
+	 * sides, pews either side of an aisle, a stone sanctuary at the far end with an altar, candles and a coloured window over
+	 * it, and the cleric's stand. The tower (5 x 5) stands over the porch: a ladder up inside to the belfry, its bell hung
+	 * behind an arch on each face, a tiled spire and a rod on top.
+	 */
+	static Blueprint church(Look l) {
+		int w = 11, d = 19, last = d - 1, walls = 7;
+		Buildings.Sketch s = new Buildings.Sketch("villa_church", w, d, 24);
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z < d; z++) {
+				boolean edge = x == 0 || x == w - 1 || z == 0 || z == last;
+				s.set(x, 0, z, !edge && z >= last - 3 ? l.foot() : l.floor());
+				for (int y = 1; y <= walls; y++) {
+					if (!edge) {
+						s.set(x, y, z, air());
+						continue;
+					}
+					boolean corner = (x == 0 || x == w - 1) && (z == 0 || z == last);
+					boolean window = (x == 0 || x == w - 1) && z % 4 == 2 && z > 4 && y >= 3 && y <= 5;
+					s.set(x, y, z, corner ? l.foot() : window ? l.window() : l.wall());
+				}
+			}
+		}
+		s.gable(0, w - 1, 0, last, walls + 1, l.roofStairs(), l.roofSlab(), l.gable());
+		// the coloured window over the altar
+		for (int y = 4; y <= 6; y++) {
+			s.set(5, y, last, named("yellow_stained_glass_pane", Blocks.GLASS_PANE));
+		}
+		// pews either side of the aisle, facing the altar
+		for (int z = 6; z <= 13; z += 2) {
+			for (int x : new int[] {1, 2, 3, 7, 8, 9}) {
+				s.set(x, 1, z, Buildings.Sketch.stair(Blocks.DARK_OAK_STAIRS.defaultBlockState(), Direction.NORTH));
+			}
+		}
+		// the altar, its candles, the cleric's stand
+		for (int x = 4; x <= 6; x++) {
+			s.set(x, 1, last - 2, l.foot());
+		}
+		s.set(4, 2, last - 2, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
+		s.set(6, 2, last - 2, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
+		s.set(8, 1, last - 2, Blocks.BREWING_STAND.defaultBlockState());
+		// lamps on posts down both walls
+		for (int z : new int[] {7, 11, 15}) {
+			for (int x : new int[] {1, w - 2}) {
+				s.set(x, 1, z, l.fence());
+				s.set(x, 2, z, Blocks.LANTERN.defaultBlockState());
+			}
+		}
+		// the tower over the porch
+		int t0 = 3, t1 = 7, tz0 = 0, tz1 = 4, top = 18;
+		for (int x = t0; x <= t1; x++) {
+			for (int z = tz0; z <= tz1; z++) {
+				boolean xEdge = x == t0 || x == t1, zEdge = z == tz0 || z == tz1;
+				for (int y = 1; y <= top; y++) {
+					if (!xEdge && !zEdge) {
+						s.set(x, y, z, y == 13 ? l.floor() : air());
+						continue;
+					}
+					BlockState at = xEdge && zEdge ? l.foot() : l.wall();
+					// the belfry's arches, one on each face
+					if (!(xEdge && zEdge) && y >= 14 && y <= 16) {
+						int along = zEdge ? x - t0 : z - tz0;
+						if (y < 16 || along == 2) {
+							at = air();
+						} else {
+							Direction toCorner = zEdge ? (along == 1 ? Direction.WEST : Direction.EAST) : (along == 1 ? Direction.NORTH : Direction.SOUTH);
+							at = Buildings.Sketch.upsideDown(l.roofStairs(), toCorner);
+						}
+					}
+					s.set(x, y, z, at);
+				}
+			}
+		}
+		// the way from the porch into the nave
+		for (int x = 4; x <= 6; x++) {
+			for (int y = 1; y <= 3; y++) {
+				s.set(x, y, tz1, y == 3 && x != 5 ? Buildings.Sketch.upsideDown(l.roofStairs(), x == 4 ? Direction.WEST : Direction.EAST) : air());
+			}
+		}
+		s.door(5, 1, 0, Direction.NORTH, l.door());
+		s.set(6, 1, 1, Blocks.LANTERN.defaultBlockState());
+		for (int y = 1; y <= 13; y++) {
+			s.set(4, y, 2, Buildings.Sketch.facing(Blocks.LADDER, Direction.EAST));
+		}
+		s.set(5, 14, 2, Blocks.BELL.defaultBlockState());
+		s.hip(t0, t1, tz0, tz1, top + 1, l.roofStairs(), l.roofSlab());
+		s.set(5, top + 4, 2, Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState());
+		return s.done();
+	}
+
+	/**
+	 * An olive into {@code s} at (cx, cz): a short trunk of grey bark that leans as it climbs (when {@code lean}), and a
+	 * low round crown of grey-green leaves.
+	 */
+	static void olive(Buildings.Sketch s, int cx, int cz, RandomSource random, boolean lean) {
+		BlockState log = Blocks.ACACIA_LOG.defaultBlockState(), leaves = kept(Blocks.PALE_OAK_LEAVES.defaultBlockState());
+		s.set(cx, 1, cz, log);
+		s.set(cx, 2, cz, log);
+		Direction tilt = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		int tx = cx + (lean ? tilt.getStepX() : 0), tz = cz + (lean ? tilt.getStepZ() : 0);
+		s.set(tx, 3, tz, lean ? Buildings.Sketch.lying(log, tilt.getAxis()) : log);
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				int far = Math.abs(dx) + Math.abs(dz);
+				if (far <= 3 && !(dx == 0 && dz == 0)) {
+					s.set(tx + dx, 4, tz + dz, leaves);
+				}
+				if (far == 1) {
+					s.set(tx + dx, 3, tz + dz, leaves);
+				}
+				if (far <= 1) {
+					s.set(tx + dx, 5, tz + dz, leaves);
+				}
+			}
+		}
+		s.set(tx, 4, tz, log);
+	}
+
+	/** An olive grove (13 x 11): two rows of three olives on dry ground, and the grove's composter. */
+	static Blueprint oliveGrove(RandomSource random) {
+		Buildings.Sketch s = new Buildings.Sketch("olive_grove", 13, 11, 8);
+		for (int x = 0; x < 13; x++) {
+			for (int z = 0; z < 11; z++) {
+				s.set(x, 0, z, (z == 2 || z == 8 || (x * 5 + z * 3) % 4 == 0 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState());
+			}
+		}
+		for (int z : new int[] {2, 8}) {
+			for (int x : new int[] {2, 6, 10}) {
+				olive(s, x, z, random, true);
+			}
+		}
+		s.set(12, 1, 5, Blocks.COMPOSTER.defaultBlockState());
+		return s.done();
+	}
+
+	/** An olive in a stone planter on a square (3 x 3). */
+	static Blueprint olivePlanter(Look l, RandomSource random) {
+		Buildings.Sketch s = new Buildings.Sketch("olive_planter", 3, 3, 7);
+		for (int x = 0; x < 3; x++) {
+			for (int z = 0; z < 3; z++) {
+				boolean mid = x == 1 && z == 1;
+				s.set(x, 0, z, mid ? Blocks.COARSE_DIRT.defaultBlockState() : l.foot());
+				if (!mid) {
+					s.set(x, 1, z, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+				}
+			}
+		}
+		olive(s, 1, 1, random, false);
+		return s.done();
+	}
+
+	/**
+	 * Vine rows (11 x 9): three rows of vines on tilled-up dry ground between wooden end posts, grass between the rows,
+	 * and the rows' composter. The vines are Jaymo's Kitchen's grape vines where it is installed (they bear and can be
+	 * pruned and picked), else stakes with leaves trained over them.
+	 */
+	static Blueprint vineRows(Look l) {
+		Buildings.Sketch s = new Buildings.Sketch("vine_rows", 11, 9, 5);
+		Block grape = KitchenCompat.block("grape_vine");
+		for (int x = 0; x < 11; x++) {
+			for (int z = 0; z < 9; z++) {
+				boolean row = z == 1 || z == 4 || z == 7;
+				s.set(x, 0, z, (row ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState());
+				if (!row) {
+					continue;
+				}
+				if (x == 0 || x == 10) {
+					s.set(x, 1, z, l.post());
+					s.set(x, 2, z, l.post());
+				} else if (grape != null) {
+					s.set(x, 1, z, grape.defaultBlockState());
+				} else {
+					s.set(x, 1, z, l.fence());
+					s.set(x, 2, z, kept(Blocks.JUNGLE_LEAVES.defaultBlockState()));
+				}
+			}
+		}
+		s.set(10, 1, 8, Blocks.COMPOSTER.defaultBlockState());
 		return s.done();
 	}
 
