@@ -1363,3 +1363,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 cleave-port: Dropped Cleave's GreatswordItem.use and shield-block path to replace two existing controls.
 - 2026-12-21 cleave-port: Cleave's guard visuals now drive our guard feedback if they fit the current stances.
 - 2026-12-21 cleave-port: Cleave's aerial motion handles our juggle blows with reduced gravity and eased knockback.
+- 2026-12-21 claude-guard-sets: Guards were built per weapon group for players to edit.
+- 2026-12-21 claude-guard-sets: First-person guards, third-person long and low poses, and the Guards page remain unplayed.
