@@ -140,6 +140,11 @@ final class SkillScreen extends Screen {
 	private int footLeft, tabsLeft;
 	/** A spark just given away: its buttons go at once, before the server's word comes back. */
 	private boolean sparkGiven;
+	/** The perk the right panel shows, how far its text is scrolled (pixels) and how far it can be. */
+	private static Skills.@Nullable Perk infoShown;
+	private static int infoScroll, infoMax;
+	/** The gap between the parts of the right panel's text (pixels). */
+	static final int INFO_GAP = 3;
 	/** Whether this screen has set its first view yet (a resize or a new tab keeps the view). */
 	private boolean opened;
 	/** A hint aimed the next screen at a perk: it opens there, not on the whole web. */
@@ -1267,18 +1272,22 @@ final class SkillScreen extends Screen {
 	}
 
 	/**
-	 * The right panel: the perk picked (its picture, name, branch and rank, whether it can be learnt) with the button that
-	 * learns it, or else a line asking for a pick. Everything else about a perk is its hover box: over its node on the web,
-	 * or over the panel's name for the picked one; a crest's pillar is the crest's hover box, and how the web works the
-	 * foot's.
+	 * The right panel: the perk pointed at, or else the one picked, in full (Andy, on his skill tree picks: "the T inspect
+	 * information should be displayed on the right in the tree"): its picture, name, page and rank, then all it does,
+	 * costs, needs and leads to and whether it can be learnt, scrolled with the wheel when it's long. The picked perk's
+	 * button that learns it sits at the foot. A crest, a hub and the foot keep their hover boxes.
 	 */
 	private void rightRail(GuiGraphicsExtractor graphics, Skills.Progress shown, Skills.@Nullable Perk hovered, Skills.@Nullable Pillar crest, int mouseX,
 		int mouseY) {
 		int w = railR(), x = this.width - w, y = WEB_HEADER, h = this.height - WEB_HEADER - WEB_FOOTER, ty = y + 8;
 		frame(graphics, x, y, w, h);
-		Skills.Perk perk = selected;
+		Skills.Perk perk = hovered != null ? hovered : selected;
 		int accent = Ui.GOLD;
 		if (perk != null) {
+			if (perk != infoShown) {
+				infoShown = perk;
+				infoScroll = 0;
+			}
 			int rank = shown.rank(perk);
 			accent = perk.bridge() ? Ui.GOLD : accent(perk.pillar);
 			graphics.fill(x + 8, ty, x + 30, ty + 22, accent);
@@ -1286,31 +1295,51 @@ final class SkillScreen extends Screen {
 			icon(graphics, SkillIcons.of(perk), x + 19, ty + 11, 10);
 			Ui.line(graphics, this.font, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), x + 35, ty + 2, w - 43, accent);
 			Ui.line(graphics, this.font, where(perk, rank), x + 35, ty + 12, w - 43, Ui.DIM);
-			// whether it can be learnt now (the last line of its text): the one thing to know before pressing
+			// the rest of what the Inspect key showed in a box: each part wrapped, a little gap between parts
 			List<Component> text = new ArrayList<>();
 			describe(text, shown, perk);
-			Component state = text.getLast();
-			Ui.wrapped(graphics, this.font, state, x + 9, ty + 30, w - 18, 3, Ui.LINE, state.getStyle().getColor() == null ? Ui.DIM
-				: 0xFF000000 | state.getStyle().getColor().getValue(), false);
-			if (hovered == null && crest == null && Ui.over(mouseX, mouseY, x + 6, ty - 2, w - 12, 26)) {
-				perkHover(graphics, shown, perk, mouseX, mouseY);
+			int textW = w - 24, top = ty + 30, bottom = perk == selected ? learnBox()[1] - 6 : y + h - 8;
+			List<FormattedCharSequence> rows = new ArrayList<>();
+			List<Integer> at = new ArrayList<>();
+			int content = 0;
+			for (Component part : text) {
+				for (FormattedCharSequence row : this.font.split(part, textW)) {
+					rows.add(row);
+					at.add(content);
+					content += Ui.LINE;
+				}
+				content += INFO_GAP;
 			}
+			content -= INFO_GAP;
+			int view = Math.max(Ui.LINE, bottom - top);
+			infoMax = Math.max(0, content - view);
+			infoScroll = Math.clamp(infoScroll, 0, infoMax);
+			graphics.enableScissor(x + 6, top, x + w - 6, bottom);
+			for (int i = 0; i < rows.size(); i++) {
+				int ly = top + at.get(i) - infoScroll;
+				if (ly > top - Ui.LINE && ly < bottom) {
+					graphics.text(this.font, rows.get(i), x + 9, ly, Ui.DIM, false);
+				}
+			}
+			graphics.disableScissor();
+			Ui.scrollbar(graphics, x + w - 9, top, view, view, content, infoScroll);
 		} else {
+			infoShown = null;
+			infoMax = 0;
 			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.web.pick"), x + 9, ty, w - 18, accent);
 		}
-		if (hovered != null) {
-			perkHover(graphics, shown, hovered, mouseX, mouseY);
-		} else if (crest != null) {
+		// a skill's own box is the panel now; a crest, a hub and the foot keep theirs
+		if (hovered == null && crest != null) {
 			Ui.hover(graphics, this.font, Component.translatable("skill.jaymoskingdoms." + crest.key()),
 				Component.translatable("gui.jaymoskingdoms.skills.hint." + crest.key()), mouseX, mouseY);
-		} else if (hubAt(mouseX, mouseY) instanceof SkillWeb.Branch hub) {
+		} else if (hovered == null && hubAt(mouseX, mouseY) instanceof SkillWeb.Branch hub) {
 			int[] count = learnt(shown, hub);
 			Ui.hover(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.branch." + hub.key()),
 				Component.translatable("gui.jaymoskingdoms.skills.hub.learnt", count[0], count[1]), mouseX, mouseY);
-		} else {
+		} else if (hovered == null) {
 			footHover(graphics, mouseX, mouseY);
 		}
-		if (perk != null) {
+		if (perk != null && perk == selected) {
 			int rank = shown.rank(perk);
 			int[] box = learnBox();
 			Component label = rank >= perk.maxRank ? Component.translatable("gui.jaymoskingdoms.skills.web.learnt")
@@ -1331,14 +1360,6 @@ final class SkillScreen extends Screen {
 		Component where = branch == null ? Component.translatable("skill.jaymoskingdoms." + perk.pillar.key())
 			: Component.translatable("gui.jaymoskingdoms.skills.branch." + branch.key());
 		return Component.empty().append(where).append("  " + rank + "/" + perk.maxRank);
-	}
-
-	/** {@code perk}'s hover box: its name, where it sits and its rank, then all it does, costs, needs and leads to. */
-	private void perkHover(GuiGraphicsExtractor graphics, Skills.Progress shown, Skills.Perk perk, int mouseX, int mouseY) {
-		List<Component> text = new ArrayList<>();
-		text.add(where(perk, shown.rank(perk)).copy().withColor(perk.bridge() ? Ui.GOLD : accent(perk.pillar)));
-		describe(text, shown, perk);
-		Ui.hover(graphics, this.font, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), text, mouseX, mouseY);
 	}
 
 	/** What {@code perk} does, costs, needs and leads to, and whether it can be learnt (the right panel's text). */
@@ -2017,6 +2038,11 @@ final class SkillScreen extends Screen {
 		if (onWeb() && scrollY != 0.0 && mouseX < railL() && mouseY >= WEB_HEADER && mouseY < this.height - WEB_FOOTER) {
 			// the left panel's rows, when they don't all fit
 			railScroll = Math.clamp(railScroll - (int)Math.signum(scrollY) * RAIL_STAT_ROW, 0, railMaxScroll());
+			return true;
+		}
+		if (onWeb() && scrollY != 0.0 && mouseX >= this.width - railR() && mouseY >= WEB_HEADER && mouseY < this.height - WEB_FOOTER) {
+			// the right panel's text, when it's longer than the panel
+			infoScroll = Math.clamp(infoScroll - (int)Math.signum(scrollY) * Ui.LINE, 0, infoMax);
 			return true;
 		}
 		if (onWeb() && scrollY != 0.0) {
