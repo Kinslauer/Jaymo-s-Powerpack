@@ -28,7 +28,7 @@ import net.minecraft.world.entity.player.Player;
  * more often near the end, and flies gather at the last. Villagers who hear the cough know it for what it is (Andy:
  * "That's no regular cough").</li>
  * <li><b>Telling a tainted wound.</b> One who knows wounds (any Medicine perk) sees the sickness in a blighted body from the
- * start, as faint grey-green motes about it that only they see, and feels it go into their own wound. A town healer
+ * start, as faint grey-green motes about it that only they see. A town healer
  * who sees a blighted player says so (Andy: "Villagers can do this too").</li>
  * </ul>
  * Sounds and speech bubbles only, never a line of text in chat.
@@ -133,7 +133,8 @@ public final class BlightSigns {
 	/** The motes only the knowing see, and a healer who sees it in {@code player}. */
 	static void tell(ServerLevel level, LivingEntity body, long now) {
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, body.getBoundingBox().inflate(TELL_RANGE),
-			p -> p.isAlive() && knowsWounds(p))) {
+			// (not the blighted one themselves: Andy's survival picks, 2026-12-21, take every hint of their turning away)
+			p -> p != body && p.isAlive() && knowsWounds(p))) {
 			level.sendParticles(p, Fx.mote(MOTE, MOTE_SIZE), false, false, body.getX(), body.getY() + body.getBbHeight() * 0.55, body.getZ(), 3,
 				body.getBbWidth() * 0.4, body.getBbHeight() * 0.25, body.getBbWidth() * 0.4, 0.0);
 		}

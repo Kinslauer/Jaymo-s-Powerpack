@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * A blow from one of {@link Hollows}' turners (a zombie, a witch, a skeleton's arrow, a phantom, a necromancer, any other
  * undead; a vampire's bite is its own, {@link VampirePlayers#bitten}) that a player lives through may leave the blight in
- * them, of the turner's Hollow. It spreads over {@link #TURN_TICKS} (a Minecraft day): hunger first, then weakness and
- * sickness, each stage told once. Lived through, they turn where they stand. Died before that, Jaymo's Powers' death by
+ * them, of the turner's Hollow. It spreads over {@link #TURN_TICKS} (three Minecraft days): hunger first, then weakness and
+ * sickness, with no word of any of it (Andy's survival picks, 2026-12-21). Lived through, they turn where they stand. Died before that, Jaymo's Powers' death by
  * cause asks here first ({@code Mortality.MID_TURNS}): no come-to, no final death, a long black with the Hollow's colour at
  * its edges, and they rise the Hollow they were becoming. A golden apple burns it out while it's still spreading.
  * One who is Hollow already, an android, a vampire (or one bitten) or a werewolf can't take it.
@@ -55,8 +55,11 @@ public final class HollowBlight {
 	/** In the blight's last this-many ticks a bout can wither you a little (once), for this long. */
 	static final long LAST_HOUR = 1000L;
 	static final int WITHER_TICKS = 20 * 4;
-	/** How long the blight takes to turn one (ticks of game time: a Minecraft day). */
-	static final long TURN_TICKS = 24000L;
+	/**
+	 * How long the blight takes to turn one (ticks of game time: three Minecraft days, Andy's survival picks, 2026-12-21: "it
+	 * should take triple the amount of time to turn").
+	 */
+	static final long TURN_TICKS = 72000L;
 	/** The stages (shares of {@link #TURN_TICKS}) at which it shows: hunger, then weakness and sickness. */
 	static final float STAGE_HUNGRY = 0.33F, STAGE_WEAK = 0.66F;
 	/** Out of every this many seconds, a stage's symptom comes on (for this many ticks). */
@@ -193,17 +196,14 @@ public final class HollowBlight {
 	}
 
 	/**
-	 * The blight gets into {@code player}, the {@code turn}'s Hollow. It settles in first ({@link #SETTLE_TICKS}). Andy's pick:
-	 * only one who knows wounds (a Medicine perk) feels it go in; anyone else finds out when the hunger starts.
+	 * The blight gets into {@code player}, the {@code turn}'s Hollow. It settles in first ({@link #SETTLE_TICKS}). (Andy's
+	 * survival picks, 2026-12-21: "i want all the hints to turning removed") nothing tells them it went in, a Medicine perk
+	 * or not: they find out by what it does to them, and by what others see of it ({@link BlightSigns}).
 	 */
 	static void take(ServerPlayer player, Hollows.Turn turn, @Nullable Entity by) {
 		String look = turn.look() == null ? "pallid" : turn.look().key();
 		long now = player.level().getGameTime();
 		player.setAttached(BLIGHT, new Blight(look, turn.line(), now, 0, false, 0L, now + SETTLE_TICKS));
-		if (BlightSigns.knowsWounds(player)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hollow_blight.took").withStyle(ChatFormatting.DARK_GRAY,
-				ChatFormatting.ITALIC));
-		}
 		JaymosKingdoms.LOGGER.info("{} took the Hollow's blight ({}) from {}", player.getScoreboardName(), look,
 			by == null ? "nothing living" : by.getType().getDescriptionId());
 	}
@@ -307,10 +307,9 @@ public final class HollowBlight {
 			}
 			int stage = done >= STAGE_WEAK ? 2 : done >= STAGE_HUNGRY ? 1 : 0;
 			if (stage > blight.told()) {
+				// (no word of it: Andy's survival picks, 2026-12-21, take every hint of the turning away)
 				blight = blight.stage(stage);
 				player.setAttached(BLIGHT, blight);
-				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hollow_blight.stage." + stage)
-					.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 			}
 			symptoms(player, stage, done);
 			BlightSigns.show(player, blight, stage);
@@ -337,16 +336,14 @@ public final class HollowBlight {
 			if (speaking < SPEAK_MAX && player.getRandom().nextInt(SPEAK_EVERY) == 0) {
 				level.playSound(null, z.blockPosition(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 0.6F, 1.0F);
 				speaking++;
-				// (0.7.654) Andy: "you should be spoken to by the zombies". The groan comes with words over its head, to you,
-				// now and then (a speech bubble, no chat), while it stops and looks at you
+				// (0.7.654) it stops and looks at you as it groans. Its words to you went with Andy's survival picks
+				// (2026-12-21: "i want all the hints to turning removed")
 				long now = level.getGameTime();
 				Long last = SPOKE.get(player.getUUID());
 				if ((last == null || now - last >= KIN_GAP || now < last) && z.hasLineOfSight(player)) {
 					SPOKE.put(player.getUUID(), now);
 					z.getNavigation().stop();
 					z.getLookControl().setLookAt(player, 30.0F, 30.0F);
-					Speech.sayTo(player.level(), z, player, Component.translatable("message.jaymoskingdoms.hollow_blight.kin."
-						+ player.getRandom().nextInt(KIN_LINES), player.getDisplayName()), KIN_COLOR);
 				}
 			}
 		}

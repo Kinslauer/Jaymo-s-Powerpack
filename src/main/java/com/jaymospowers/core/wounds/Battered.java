@@ -40,8 +40,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * folk, every humanoid, tamed animals; a mob sleeps it off once it's seen asleep (a villager's night in bed).
  */
 public final class Battered {
-	/** How long it lasts (ticks; half a Minecraft day). */
-	public static final int TICKS = 12000;
+	/** How long it lasts (ticks; five minutes: Andy's survival picks, 2026-12-21, "Battered for 5 minutes, not 10"). */
+	public static final int TICKS = 6000;
 	/** Nothing heals a battered one past this share of their most health. */
 	public static final float HEALTH_CAP = 0.6F;
 	/** Speed and attack damage lost (shares) while the pain isn't dulled. */

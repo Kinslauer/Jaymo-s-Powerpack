@@ -23,8 +23,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Skeleton Lord's curse. Andy: "you shouldn't be able to become a skeleton unless you are cursed by the skeleton lord".
  * <p>
- * His spell (and now and then a blow of his staff, {@link SkeletonLord}) leaves it on a player: an effect icon that stays
- * until it's spent or cured, kept by a mark of its own (so milk doesn't wash it off). Die with it on you (anything but the
+ * His spell (and now and then a blow of his staff, {@link SkeletonLord}) leaves it on a player: an effect, its icon hidden
+ * (Andy's survival picks, 2026-12-21), that stays until it's spent or cured, kept by a mark of its own (so milk doesn't wash
+ * it off). Die with it on you (anything but the
  * void, lava, losing your head or an execution) and Jaymo's Powers' death by cause asks here first ({@code Mortality.MID_TURNS}):
  * the long black with bone-grey at its edges, and you rise a skeleton Hollow. It's the only way to rise a skeleton: ordinary
  * skeletons turn nobody ({@link Hollows#turnOf}). A golden apple eaten while Weakened lifts it, as it burns out the
@@ -68,9 +69,8 @@ public final class SkeletonCurse {
 		player.setAttached(CURSED, true);
 		// (the curse is the only turning they're on the way to now)
 		HollowBlight.clear(player);
+		// (Andy's survival picks, 2026-12-21: "i want all the hints to turning removed") no word of it, and its icon is hidden
 		player.addEffect(icon());
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.skeleton_curse.took").withStyle(ChatFormatting.DARK_GRAY,
-			ChatFormatting.ITALIC));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.SKELETON_AMBIENT, SoundSource.PLAYERS, 0.8F, 0.5F);
 		JaymosKingdoms.LOGGER.info("{} was cursed by the Skeleton Lord", player.getScoreboardName());
 	}
@@ -84,7 +84,7 @@ public final class SkeletonCurse {
 	}
 
 	private static MobEffectInstance icon() {
-		return new MobEffectInstance(EFFECT, MobEffectInstance.INFINITE_DURATION, 0, false, false, true);
+		return new MobEffectInstance(EFFECT, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
 	}
 
 	private static void tick(MinecraftServer server) {

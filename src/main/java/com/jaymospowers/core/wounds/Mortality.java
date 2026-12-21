@@ -212,6 +212,28 @@ public final class Mortality {
 		builder -> builder.persistent(Codec.BOOL));
 
 	/**
+	 * Andy's survival picks (2026-12-21, "Show when your next defeat would be final", his note: "It should be one of the
+	 * death messages"): on one whose next defeat is final ({@link #openInjury}), synced to them. The line they wake to says
+	 * so ({@link #wakeText}). Checked every second; not saved.
+	 */
+	public static final AttachmentType<Boolean> FINAL_NEXT = AttachmentRegistry.create(JaymosPowers.id("mortality_final_next"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL,
+			net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
+
+	/**
+	 * The line a death turned away shows on the black ({@link #WAKE_LINE}, a lang key), read by Powers' client: a wake's line
+	 * also says, when it is so, that the next defeat before they mend is the last ({@link #FINAL_NEXT}).
+	 */
+	public static Component wakeText(@Nullable Player player, String line) {
+		net.minecraft.network.chat.MutableComponent text = Component.translatable(line);
+		if (player != null && player.hasAttached(FINAL_NEXT) && line.startsWith("message.jaymospowers.mortality.wake.")
+			&& !line.endsWith(".turned") && !line.endsWith(".risen")) {
+			text.append(" ").append(Component.translatable("message.jaymospowers.mortality.final_next"));
+		}
+		return text;
+	}
+
+	/**
 	 * Other tests of what counts as a boss (Kingdoms adds its kings, warlords, champions, dragons and Giants: its boss bars).
 	 * Vanilla's bosses are known here already.
 	 */
@@ -1309,6 +1331,14 @@ public final class Mortality {
 				if (player.hasAttached(SURVIVOR) && player.isAlive()) {
 					mending(player);
 				}
+				boolean last = player.isAlive() && openInjury(player);
+				if (last != player.hasAttached(FINAL_NEXT)) {
+					if (last) {
+						player.setAttached(FINAL_NEXT, true);
+					} else {
+						player.removeAttached(FINAL_NEXT);
+					}
+				}
 				// ((0.20.117) not while a Chrono is held back from the death for R: the rewind undoes it. Andy's Chrono pressed R
 				// and was born again anyway: the rebirth had started inside the window)
 				rebirthOwed(server, player);
@@ -1630,6 +1660,10 @@ public final class Mortality {
 			DeathToll.woke(player);
 			player.setAttached(SURVIVOR, true);
 			tendTaken(player, line);
+			// (the line they wake to says at once whether the next defeat is the last: FINAL_NEXT)
+			if (stillOpen(player)) {
+				player.setAttached(FINAL_NEXT, true);
+			}
 		}
 		// (out cold a while more, wherever they are now: then they come round, still hurt)
 		if (Downed.isDowned(player)) {
