@@ -82,9 +82,11 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * A loot chest nobody has opened says "Search" ({@link Peek}). Jaymo's Powers and Kingdoms add their own things and words
  * through Fabric Loader's object share ({@link #PROVIDERS}): an {@code Object[]} of {entity label, entity act, block label,
- * block act}, each may be null: {@code BiFunction<Player, Entity, String>}, {@code BiPredicate<Player, Entity>},
- * {@code BiFunction<Player, BlockPos, String>}, {@code BiPredicate<Player, BlockPos>}. A label is a lang key (or text shown as
- * written); an act answers true if it did the thing.
+ * block act, entity hold}, each may be null (and the last left off): {@code BiFunction<Player, Entity, String>},
+ * {@code BiPredicate<Player, Entity>}, {@code BiFunction<Player, BlockPos, String>}, {@code BiPredicate<Player, BlockPos>},
+ * {@code BiPredicate<Player, Entity>}. A label is a lang key (or text shown as written); an act answers true if it did the
+ * thing. The entity hold is the key kept down on someone after its press ({@link Hold}): Andy (2026-12-21, a captive's chain
+ * that said "Keep holding" while holding X did nothing) a held key keeps working what its press began.
  */
 public final class Interact {
 	/** How far past the player's own reach the target may be (as vanilla's use packets allow). */
@@ -144,6 +146,20 @@ public final class Interact {
 		}
 	}
 
+	/**
+	 * Client to server: the key is still held on entity {@code entity} after its press ({@link InteractKey}'s {@code HOLD_EVERY}
+	 * ticks apart). Only what the press began goes on (a provider's entity hold); nothing else is done again.
+	 */
+	public record Hold(int entity) implements CustomPacketPayload {
+		public static final Type<Hold> TYPE = new Type<>(JaymosKitchen.id("interact_hold"));
+		public static final StreamCodec<FriendlyByteBuf, Hold> CODEC = StreamCodec.of((buf, h) -> buf.writeVarInt(h.entity), buf -> new Hold(buf.readVarInt()));
+
+		@Override
+		public Type<Hold> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: is the container at {@code pos} a loot one nobody has opened yet? */
 	public record Peek(BlockPos pos) implements CustomPacketPayload {
 		public static final Type<Peek> TYPE = new Type<>(JaymosKitchen.id("interact_peek"));
@@ -178,8 +194,10 @@ public final class Interact {
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Use.TYPE, Use.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Peek.TYPE, Peek.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Sealed.TYPE, Sealed.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> use(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> hold(context.player(), payload.entity()));
 		ServerPlayNetworking.registerGlobalReceiver(Peek.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			BlockPos pos = payload.pos();
@@ -369,6 +387,29 @@ public final class Interact {
 		} else {
 			emptyHanded(player, () -> player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit));
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		}
+	}
+
+	/** The key still held on entity {@code id}: a provider's entity hold goes on with what the press began. */
+	@SuppressWarnings("unchecked")
+	private static void hold(ServerPlayer player, int id) {
+		if (!player.isAlive() || player.isSpectator() || player.isSleeping()) {
+			return;
+		}
+		Entity target = player.level().getEntity(id);
+		if (target == null || !target.isAlive() || !player.isWithinEntityInteractionRange(target, REACH_SLACK)) {
+			return;
+		}
+		for (Object[] provider : providers()) {
+			if (provider.length > 4 && provider[4] instanceof BiPredicate<?, ?> act) {
+				try {
+					if (((BiPredicate<Player, Entity>) act).test(player, target)) {
+						return;
+					}
+				} catch (RuntimeException e) {
+					JaymosKitchen.LOGGER.warn("Another mod's interact key hold failed", e);
+				}
+			}
 		}
 	}
 
