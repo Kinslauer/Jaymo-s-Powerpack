@@ -96,6 +96,10 @@ final class SkillScreen extends Screen {
 	/** A node shows its picture from this half size up; perks' names and the gates' names show from these zooms up. */
 	static final int ICON_FROM = 6;
 	static final double NAMES_FROM = 1.0, GATE_NAMES_FROM = 0.6;
+	/** How much wider than the least gap between two skills a skill's name may be: most skills have more room than the least. */
+	static final double NAME_SPREAD = 1.5;
+	/** The zoom a pillar's crest or block in the left panel goes to: its pages and their nearest skills in view. */
+	static final double PILLAR_ZOOM = 0.4;
 	/** How fast the view glides to where it is headed (a share per second, eased). */
 	static final double GLIDE = 10.0;
 	/** The left panel's rows and the title's rules. */
@@ -136,6 +140,10 @@ final class SkillScreen extends Screen {
 	private int footLeft, tabsLeft;
 	/** A spark just given away: its buttons go at once, before the server's word comes back. */
 	private boolean sparkGiven;
+	/** Whether this screen has set its first view yet (a resize or a new tab keeps the view). */
+	private boolean opened;
+	/** A hint aimed the next screen at a perk: it opens there, not on the whole web. */
+	private static boolean aimed;
 
 	SkillScreen() {
 		this(false);
@@ -233,6 +241,7 @@ final class SkillScreen extends Screen {
 				page0();
 				selected = perk;
 				look(spot, OPEN_ZOOM);
+				aimed = true;
 				if (Double.isNaN(zoom)) {
 					panX = targetX;
 					panY = targetY;
@@ -394,8 +403,13 @@ final class SkillScreen extends Screen {
 
 	@Override
 	protected void init() {
-		if (Double.isNaN(zoom)) {
-			open();
+		if (!this.opened) {
+			this.opened = true;
+			if (aimed && !Double.isNaN(zoom)) {
+				aimed = false;
+			} else {
+				open();
+			}
 		}
 		tabs(WEB_HEADER - WEB_BAR + 3);
 		// the buttons along the foot, from the right
@@ -574,16 +588,9 @@ final class SkillScreen extends Screen {
 		targetY = -spot.y() * z;
 	}
 
-	/** The first view: close in on the first rings of your strongest pillar, so every node there reads at once. */
+	/** The first view (Andy's pick): the whole web, every page's hub and name in sight, to scroll in from. */
 	private void open() {
-		Skills.Progress shown = progress();
-		Skills.Pillar best = Skills.Pillar.STRENGTH;
-		for (Skills.Pillar p : ORDER) {
-			if (shown.level(p) > shown.level(best)) {
-				best = p;
-			}
-		}
-		look(SkillWeb.focus(best), OPEN_ZOOM);
+		fit();
 		panX = targetX;
 		panY = targetY;
 		zoom = targetZoom;
@@ -826,7 +833,7 @@ final class SkillScreen extends Screen {
 	/** A name on a dark plate, centred on {@code x} with its top at {@code y}, drawn at {@code scale}. */
 	private void plate(GuiGraphicsExtractor graphics, Component name, int x, int y, float scale, int color) {
 		int tw = this.font.width(name);
-		if (scale < 1F && tw * scale + 6 > SkillWeb.CELL_W * zoom) {
+		if (scale < 1F && tw * scale + 6 > SkillWeb.NAME_ROOM * NAME_SPREAD * zoom) {
 			return;
 		}
 		graphics.pose().pushMatrix();
@@ -837,62 +844,149 @@ final class SkillScreen extends Screen {
 		graphics.pose().popMatrix();
 	}
 
-	private void route(GuiGraphicsExtractor g, SkillWeb.Spot from, SkillWeb.Spot to, int width, int color, boolean bridge) {
-		double x = sx(from), y = sy(from);
-		List<SkillRoutes.Point> points = SkillWeb.route(from, to);
-		for (int i = 1; i < points.size(); i++) {
-			SkillRoutes.Point p = points.get(i);
-			double nx = centerX() + p.x() * SkillWeb.CELL_W * zoom / SkillRoutes.STEP;
-			double ny = centerY() + p.y() * SkillWeb.CELL_H * zoom / SkillRoutes.STEP;
-			if (Math.max(x, nx) >= 0 && Math.min(x, nx) <= this.width && Math.max(y, ny) >= 0 && Math.min(y, ny) <= this.height) {
-				if (bridge) {
-					dashed(g, x, y, nx, ny, width, color);
-				} else {
-					int lo = width / 2, hi = width - lo;
-					g.fill((int)Math.round(Math.min(x, nx)) - lo, (int)Math.round(Math.min(y, ny)) - lo,
-						(int)Math.round(Math.max(x, nx)) + hi, (int)Math.round(Math.max(y, ny)) + hi, color);
-				}
-			}
-			x = nx;
-			y = ny;
+	/** A line between two spots of the web, straight, {@code width} pixels thick; dashed for a bridge's ties. */
+	private void link(GuiGraphicsExtractor g, SkillWeb.Spot from, SkillWeb.Spot to, int width, int color, boolean dashed) {
+		double x0 = sx(from), y0 = sy(from), x1 = sx(to), y1 = sy(to);
+		if (Math.max(x0, x1) < railL() || Math.min(x0, x1) > this.width - railR() || Math.max(y0, y1) < WEB_HEADER
+			|| Math.min(y0, y1) > this.height - WEB_FOOTER) {
+			return;
+		}
+		if (dashed) {
+			dashed(g, x0, y0, x1, y1, width, color);
+		} else {
+			segment(g, x0, y0, x1, y1, width, color);
 		}
 	}
 
-	/** Draw links beneath the nodes and names. */
+	/** A filled disc {@code r} pixels round, drawn a row at a time. */
+	private static void disc(GuiGraphicsExtractor graphics, int x, int y, int r, int color) {
+		for (int dy = -r; dy < r; dy++) {
+			double yy = dy + 0.5;
+			int half = (int)Math.round(Math.sqrt(Math.max(0.0, r * r - yy * yy)));
+			graphics.fill(x - half, y + dy, x + half, y + dy + 1, color);
+		}
+	}
+
+	/** A page's hub's half size on screen: big at every zoom, so the pages read even with the whole web in view. */
+	private int hubSize() {
+		return (int)Math.max(9, Math.min(30, Math.round(22 * zoom)));
+	}
+
+	/** The page whose hub is under the mouse, if any. */
+	private SkillWeb.@Nullable Branch hubAt(double mouseX, double mouseY) {
+		if (!onWeb() || !inWebArea(mouseX, mouseY)) {
+			return null;
+		}
+		int r = hubSize() + 1;
+		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
+			if (hiddenBranch(e.getKey())) {
+				continue;
+			}
+			double dx = sx(e.getValue()) - mouseX, dy = sy(e.getValue()) - mouseY;
+			if (dx * dx + dy * dy <= r * r) {
+				return e.getKey();
+			}
+		}
+		return null;
+	}
+
+	/** How many of a page's skills you have learnt, and how many it has. */
+	private int[] learnt(Skills.Progress shown, SkillWeb.Branch branch) {
+		int have = 0, all = 0;
+		for (java.util.Map.Entry<Skills.Perk, SkillWeb.Branch> e : SkillWeb.BRANCHES.entrySet()) {
+			if (e.getValue() == branch && spot(e.getKey()) != null) {
+				all++;
+				if (shown.rank(e.getKey()) > 0) {
+					have++;
+				}
+			}
+		}
+		return new int[] {have, all};
+	}
+
+	/**
+	 * Each pillar's third of the web washed faintly in its colour (Andy's pick: "like a region on a map"), a row at a time:
+	 * every pillar's wedge is narrower than a half turn, so a row crosses it in one stretch.
+	 */
+	private void zones(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+		double cx = centerX(), cy = centerY(), r = (SkillWeb.reach + 90.0) * zoom;
+		for (Skills.Pillar p : ORDER) {
+			double a0 = Math.toRadians(SkillWeb.from(p)), a1 = Math.toRadians(SkillWeb.to(p));
+			double fx = Math.cos(a0), fy = Math.sin(a0), tx = Math.cos(a1), ty = Math.sin(a1);
+			int color = 0x10000000 | (accent(p) & 0xFFFFFF);
+			int y0 = (int)Math.max(top, Math.floor(cy - r)), y1 = (int)Math.min(bottom, Math.ceil(cy + r));
+			for (int y = y0; y < y1; y += 2) {
+				double dy = y + 1 - cy, w = r * r - dy * dy;
+				if (w <= 0) {
+					continue;
+				}
+				double lo = -Math.sqrt(w), hi = -lo;
+				// inside the wedge: past its first edge (fx*dy - fy*dx >= 0) and short of its last (dx*ty - dy*tx >= 0)
+				double[] edge = {fx * dy, -fy, -dy * tx, ty};
+				for (int k = 0; k < 4; k += 2) {
+					double c = edge[k], m = edge[k + 1];
+					if (Math.abs(m) < 1e-9) {
+						if (c < 0) {
+							lo = hi + 1;
+						}
+					} else if (m > 0) {
+						lo = Math.max(lo, -c / m);
+					} else {
+						hi = Math.min(hi, -c / m);
+					}
+				}
+				if (lo < hi) {
+					graphics.fill((int)Math.max(left, Math.round(cx + lo)), y, (int)Math.min(right, Math.round(cx + hi)), y + 2, color);
+				}
+			}
+			// the pillar's name across its third, like a region's on a map
+			double mid = (a0 + a1) / 2.0, nr = (SkillWeb.reach + 40.0) * zoom;
+			float scale = (float)Math.max(1.5, Math.min(4.0, 6.0 * zoom));
+			Component name = Component.translatable("skill.jaymoskingdoms." + p.key());
+			int tw = this.font.width(name), x = (int)Math.round(cx + nr * Math.cos(mid)), y = (int)Math.round(cy + nr * Math.sin(mid));
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(x, y);
+			graphics.pose().scale(scale, scale);
+			graphics.text(this.font, name, -tw / 2, -4, 0x60000000 | (accent(p) & 0xFFFFFF), false);
+			graphics.pose().popMatrix();
+		}
+	}
+
+	/** The web: the pillars' zones, the links, the skills with their pictures and names, the hubs and the crests. */
 	private void web(GuiGraphicsExtractor graphics, Skills.Progress shown, int mouseX, int mouseY, Skills.@Nullable Perk hovered) {
 		sky(graphics);
 		int left = railL(), right = this.width - railR(), top = WEB_HEADER, bottom = this.height - WEB_FOOTER;
 		graphics.enableScissor(left, top, right, bottom);
 		double cx = centerX(), cy = centerY();
-		// Marks sit between the cells, so the only continuous lines are actual dependencies.
-		double dx = SkillWeb.CELL_W * zoom, dy = SkillWeb.CELL_H * zoom;
-		if (dy >= 18) {
-			for (double x = cx + (Math.ceil((left - cx) / dx - 0.5) + 0.5) * dx; x < right; x += dx) {
-				for (double y = cy + (Math.ceil((top - cy) / dy - 0.5) + 0.5) * dy; y < bottom; y += dy) {
-					graphics.fill((int)x, (int)y, (int)x + 1, (int)y + 1, COLOR_RING);
-				}
-			}
-		}
+		zones(graphics, left, top, right, bottom);
 		// the path lit: to the perk pointed at, or else to the one picked
 		Skills.Perk lead = hovered != null ? hovered : selected;
 		java.util.Set<Skills.Perk> path = lead == null ? java.util.Set.of() : pathTo(lead, shown);
 		int thick = zoom >= 1.2 ? 3 : zoom >= 0.45 ? 2 : 1;
-		// the middle to each crest, each crest to its gates
+		// the middle to each crest, each crest to its hubs
 		for (Skills.Pillar p : Skills.Pillar.values()) {
 			SkillWeb.Spot crest = SkillWeb.CRESTS.get(p);
-			if (crest == null) {
-				continue;
+			if (crest != null) {
+				link(graphics, SkillWeb.HUB, crest, thick + 1, Ui.GOLD, false);
 			}
-			route(graphics, SkillWeb.HUB, crest, thick, Ui.GOLD, false);
 		}
 		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
 			if (hiddenBranch(e.getKey())) {
 				continue;
 			}
-			SkillWeb.Spot crest = SkillWeb.CRESTS.get(e.getKey().pillar);
-			route(graphics, crest, e.getValue(), thick, accent(e.getKey().pillar), false);
+			link(graphics, SkillWeb.CRESTS.get(e.getKey().pillar), e.getValue(), thick + 1, accent(e.getKey().pillar), false);
 		}
-		// the ties: from what a perk needs to it (a root from its branch's gate)
+		// the paths off each hub: to its groups' joints, the joints to their skills, the forks' spine and stems
+		for (SkillWeb.Path p : SkillWeb.PATHS) {
+			if (p.branch() == null || hiddenBranch(p.branch())) {
+				continue;
+			}
+			int accent = accent(p.branch().pillar);
+			boolean lit = p.covers().stream().anyMatch(path::contains), have = p.covers().stream().anyMatch(c -> shown.rank(c) > 0);
+			int color = lit ? COLOR_PATH : have ? Ui.GOLD : darker(accent, 0.6F);
+			link(graphics, p.from(), p.to(), lit || have ? thick : Math.max(1, thick - 1), color, false);
+		}
+		// the ties: from what a perk needs to it
 		for (Skills.Perk perk : Skills.Perk.values()) {
 			SkillWeb.Spot to = spot(perk);
 			if (to == null) {
@@ -900,22 +994,26 @@ final class SkillScreen extends Screen {
 			}
 			int accent = perk.bridge() ? Ui.GOLD : accent(perk.pillar);
 			boolean learnt = shown.rank(perk) > 0;
-			if (!perk.bridge() && perk.requires.stream().noneMatch(n -> SkillWeb.BRANCHES.get(n) == SkillWeb.BRANCHES.get(perk))) {
-				SkillWeb.Spot gate = SkillWeb.GATES.get(SkillWeb.BRANCHES.get(perk));
-				if (gate != null && perk.requires.isEmpty()) {
-					int color = path.contains(perk) ? COLOR_PATH : learnt ? Ui.GOLD : darker(accent, 0.8F);
-					route(graphics, gate, to, learnt || path.contains(perk) ? thick : Math.max(1, thick - 1), color, false);
-				}
-			}
 			for (Skills.Perk need : perk.requires) {
 				SkillWeb.Spot from = spot(need);
 				if (from == null) {
 					continue;
 				}
 				boolean have = shown.rank(need) > 0, lit = path.contains(perk) && path.contains(need);
-				int color = lit ? COLOR_PATH : have && learnt ? Ui.GOLD : have ? darker(accent, 0.8F) : COLOR_LOCKED_RIM;
+				int color = lit ? COLOR_PATH : have && learnt ? Ui.GOLD : have ? darker(accent, 0.8F) : darker(accent, 0.45F);
 				int w = lit || have ? thick : Math.max(1, thick - 1);
-				route(graphics, from, to, w, color, perk.bridge());
+				link(graphics, from, to, w, color, perk.bridge());
+			}
+		}
+		// the paths' joints: small dots
+		int jr = (int)Math.max(1, Math.round(3 * zoom));
+		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> j : SkillWeb.JOINTS) {
+			if (hiddenBranch(j.getKey())) {
+				continue;
+			}
+			int x = (int)Math.round(sx(j.getValue())), y = (int)Math.round(sy(j.getValue()));
+			if (x >= left - 4 && x <= right + 4 && y >= top - 4 && y <= bottom + 4) {
+				graphics.fill(x - jr, y - jr, x + jr, y + jr, darker(accent(j.getKey().pillar), 0.8F));
 			}
 		}
 		// the perks
@@ -967,7 +1065,8 @@ final class SkillScreen extends Screen {
 			}
 			// names, once zoomed in far enough to have room for them
 			boolean marked = perk == hovered || perk == selected;
-			if (marked || zoom >= NAMES_FROM && this.font.width(Component.translatable("skill.jaymoskingdoms.perk." + perk.key())) * 0.75 + 6 <= SkillWeb.CELL_W * zoom) {
+			if (marked || zoom >= NAMES_FROM && this.font.width(Component.translatable("skill.jaymoskingdoms.perk." + perk.key())) * 0.75 + 6
+				<= SkillWeb.NAME_ROOM * NAME_SPREAD * zoom) {
 				plate(graphics, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), x, y + h + (pips ? 8 : 5), marked ? 1.0F : 0.75F,
 					rank > 0 || marked ? Ui.TEXT : open ? Ui.DIM : Ui.HINT);
 			}
@@ -990,28 +1089,25 @@ final class SkillScreen extends Screen {
 				plate(graphics, Component.translatable("skill.jaymoskingdoms." + p.key()), x, y + r + 4, 1.0F, accent(p));
 			}
 		}
+		// the pages' hubs: big round badges with the page's picture, its name always under it
+		SkillWeb.Branch hubHover = hubAt(mouseX, mouseY);
+		int hr = hubSize();
 		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
 			if (hiddenBranch(e.getKey())) {
 				continue;
 			}
-			int x = (int)Math.round(sx(e.getValue())), y = (int)Math.round(sy(e.getValue())), r = (int)Math.max(1, Math.round(4 * zoom));
-			graphics.fill(x - r - 1, y - r - 1, x + r + 1, y + r + 1, 0xFF000000);
-			graphics.fill(x - r, y - r, x + r, y + r, accent(e.getKey().pillar));
-			if (zoom >= GATE_NAMES_FROM) {
-				// the branch's name at its gate too, so it reads from the middle
-				plate(graphics, Component.translatable("gui.jaymoskingdoms.skills.branch." + e.getKey().key()), x, y + r + 3, 0.75F, accent(e.getKey().pillar));
-			}
-		}
-		// the branches' names, past their last ring
-		for (SkillWeb.Label label : SkillWeb.LABELS) {
-			if (label.key().equals(SkillWeb.Branch.NIGHT.key()) && hiddenBranch(SkillWeb.Branch.NIGHT)) {
+			int x = (int)Math.round(sx(e.getValue())), y = (int)Math.round(sy(e.getValue())), accent = accent(e.getKey().pillar);
+			if (x < left - 120 || x > right + 120 || y < top - 60 || y > bottom + 60) {
 				continue;
 			}
-			Component name = Component.translatable("gui.jaymoskingdoms.skills.branch." + label.key());
-			int tw = this.font.width(name), x = (int)Math.round(sx(label.at())), y = (int)Math.round(sy(label.at()));
-			if (tw + 6 <= SkillWeb.CELL_W * zoom) {
-				plate(graphics, name, x, y - 4, 1.0F, accent(label.pillar()));
+			int[] count = learnt(shown, e.getKey());
+			disc(graphics, x, y, hr + 1, 0xFF000000);
+			disc(graphics, x, y, hr, e.getKey() == hubHover ? COLOR_PATH : count[0] > 0 ? Ui.GOLD : accent);
+			disc(graphics, x, y, hr - 2, darker(accent, 0.35F));
+			if (hr >= ICON_FROM + 2) {
+				icon(graphics, SkillIcons.of(e.getKey()), x, y, (int)Math.round(hr * 0.75));
 			}
+			plate(graphics, Component.translatable("gui.jaymoskingdoms.skills.branch." + e.getKey().key()), x, y + hr + 4, 1.0F, accent);
 		}
 		graphics.disableScissor();
 	}
@@ -1207,6 +1303,10 @@ final class SkillScreen extends Screen {
 		} else if (crest != null) {
 			Ui.hover(graphics, this.font, Component.translatable("skill.jaymoskingdoms." + crest.key()),
 				Component.translatable("gui.jaymoskingdoms.skills.hint." + crest.key()), mouseX, mouseY);
+		} else if (hubAt(mouseX, mouseY) instanceof SkillWeb.Branch hub) {
+			int[] count = learnt(shown, hub);
+			Ui.hover(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.branch." + hub.key()),
+				Component.translatable("gui.jaymoskingdoms.skills.hub.learnt", count[0], count[1]), mouseX, mouseY);
 		} else {
 			footHover(graphics, mouseX, mouseY);
 		}
@@ -1827,7 +1927,7 @@ final class SkillScreen extends Screen {
 			// the left panel: a pillar's block goes to its part of the web, the attributes open their page (or tab)
 			for (int i = 0; i < ORDER.length; i++) {
 				if (my >= WEB_HEADER && Ui.over(mx, my, 4, railPillarY(i), railL() - 8, PILLAR_ROW - 2)) {
-					look(SkillWeb.focus(ORDER[i]), Math.max(targetZoom, OPEN_ZOOM));
+					look(SkillWeb.focus(ORDER[i]), Math.max(targetZoom, PILLAR_ZOOM));
 					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 					return true;
 				}
@@ -1877,6 +1977,7 @@ final class SkillScreen extends Screen {
 			if (Math.abs(event.x() - pressX) + Math.abs(event.y() - pressY) < 4.0) {
 				// a click, not a drag: the first on a perk picks it, the second learns it; a crest goes to its pillar
 				Skills.Pillar crest = perk == null ? crestAt(event.x(), event.y()) : null;
+				SkillWeb.Branch hub = perk == null && crest == null ? hubAt(event.x(), event.y()) : null;
 				if (perk != null && perk == perkAt(event.x(), event.y())) {
 					if (perk == selected) {
 						learn(perk);
@@ -1884,7 +1985,11 @@ final class SkillScreen extends Screen {
 						select(perk);
 					}
 				} else if (crest != null) {
-					look(SkillWeb.focus(crest), Math.max(targetZoom, OPEN_ZOOM));
+					look(SkillWeb.focus(crest), Math.max(targetZoom, PILLAR_ZOOM));
+				} else if (hub != null) {
+					// a page's hub: closer in on its skills
+					look(SkillWeb.GATES.get(hub), Math.max(targetZoom, FOCUS_ZOOM));
+					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 				} else if (perk == null) {
 					selected = null;
 				}
