@@ -17859,3 +17859,13 @@ Not tested in game: only built by the PR checks.
 - Subtitles for the cues others can hear (radar, streak, learnt, sentry, jam, Within, Rig lock).
 - Tinkering screens, the expression and weapon wheels and other menus keep their current clicks.
 - Not built here (Fabric's server can't be reached; PR checks compile it); not played.
+
+## 0.37.30 (2026-12-21): Hatchets, daggers and spears block on F (#3951)
+
+- **Block**: a held throwing weapon (Iron Hatchet and the other hatchets, daggers, spears) raises a weapon guard on the guard key (F) and blocks, parries and shows the block pose like any weapon. Before, F raised nothing with one in hand. Letting the guard down throws nothing; right-click still draws it back to throw, and that draw blocks nothing (`ThrowingWeaponItem` `GUARD_RAISE`, `Guard`, `GuardKey`, `HammerChargeBlockMixin`, `HammerPoseMixin`, `HammerFirstPersonMixin`).
+- Built; not played.
+
+## 0.37.31 (2026-12-21): Earlier warning before you go down (#3952)
+
+- **Low health**: the warnings start sooner, so a couple of heavy blows don't take you from fine to downed with nothing between. The dark throbbing edges come in under 45% head or body (was 35%), the world greys from 40% (was 30%), and the heartbeat sounds from under 30% (was 15%) (`PainHud`, `HurtGrey`).
+- Built; not played.
