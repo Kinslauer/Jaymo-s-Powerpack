@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 07:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 14:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,24 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3952 Earlier warning before you go down (Powers, Kingdoms, 2026-12-21)
+- [ ] #3951 Hatchets, daggers and spears block on F (Powers, Kingdoms, Kitchen, 2026-12-21)
+- [ ] #3945 retro sounds - jsfxr cues for menus, lock-ons and power alerts (Powers, 2026-12-21)
+- [ ] #3944 Jade's look-at box switched on again (Powers, 2026-12-21)
+- [ ] #3943 no learning rings at the right edge (Powers, 2026-12-21)
+- [ ] #3942 Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box (Powers, 2026-12-21)
+- [ ] #3941 A body lying on the ground stays where it came to rest (Kitchen, 2026-12-21)
+- [ ] #3940 No blood from burning or uncut bodies, and burning flesh shows charred bone (Powers, Kitchen, 2026-12-21)
+- [ ] #3939 Bleeding and final deaths follow the survival difficulty (Powers, Kitchen, 2026-12-21)
+- [ ] #3938 Four hearts on an empty stomach; hunger and thirst wait while you're downed (Kitchen, 2026-12-21)
+- [ ] #3937 Hard-start warnings listed as hints (Powers, Kingdoms, 2026-12-21)
+- [ ] #3936 Final-death warning on the wake line, shorter battering and knock-outs (Powers, Kingdoms, 2026-12-21)
+- [ ] #3935 Villager foes get their own attack turns at a player (Kingdoms, 2026-12-21)
+- [ ] #3934 Downed: dress your own cuts, tear a rag, rise with a breath (Powers, 2026-12-21)
+- [ ] #3933 Cleave combat for every weapon, and Killing Cleave executions (Powers, Kingdoms, 2026-12-21)
+- [ ] #3932 survival picks 1 - cuts bleed 6 points then scab, heavy bleeds until stemmed, the bleeding sign counts down (Powers, 2026-12-21)
+- [ ] #3931 Geese migrate: they gather in autumn, leave south in Vs, winter in the hot lands and come back in spring (Kingdoms, 2026-12-21)
+- [ ] #3930 Wild geese (Kingdoms, 2026-12-21)
 - [ ] #3929 Bird flocks come in from out of sight instead of appearing mid-air (Kingdoms, 2026-12-21)
 - [ ] #3928 The skill web keeps more room between pages (Kingdoms, 2026-12-21)
 - [ ] #3927 Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (Powers, Kingdoms, 2026-12-21)
@@ -64,25 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3888 War, peace and leaving from the desk (Villager Legion pick w1) (Kingdoms, 2026-12-20)
 - [ ] #3887 company groups on the Companions page, no commands (Kingdoms, 2026-12-20)
 - [ ] #3886 Ranks you can see: plumes, feathers and crests on soldiers' helms (Kingdoms, 2026-12-20)
-- [ ] #3885 The whaler start stops looping: what it tried is kept through its retries (Kingdoms, 2026-12-20)
-- [ ] #3884 A tale's "nearest town" is one you can walk to, never a sky town overhead (Kingdoms, 2026-12-20)
-- [ ] #3883 a click skips place and great-foe entrances with the zoom back into your eyes (Kingdoms, 2026-12-20)
-- [ ] #3882 long 3D hair laid round the body, not through it (Kingdoms, 2026-12-19)
-- [ ] #3881 Written starts and the small structures stand at last (their blocks were read as air) (Kingdoms, 2026-12-19)
-- [ ] #3880 Grab live fish with right-click or the interact key (Powers, 2026-12-19)
-- [ ] #3879 Punches show in first person (First-person Model body) (Powers, 2026-12-19)
-- [ ] #3878 lag picks from Andy's Dec 19 spark profile: shorter sound waits, no geysers, lighter Soft Imprints (Powers, Kingdoms, 2026-12-19)
-- [ ] #3877 A quieter web crosshair and combat lock marks you can follow (Powers, Kitchen, 2026-12-19)
-- [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
-- [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
-- [ ] #3872 Wheels can stay open without holding a key (Powers, 2026-12-19)
-- [ ] #3871 accessibility 3 - blow warning size, shot warnings (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3870 Hide Lightning Flashes softens our flashes too (Powers, 2026-12-19)
-- [ ] #3869 Colour-blind colours reach the Seismic Sense and plan ghosts (Kingdoms, 2026-12-19)
-- [ ] #3868 accessibility 2 - hold a key instead of mashing, mouse-button holds, Left Alt only dodges when bound (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3867 Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3866 accessibility 1 - Flashes setting, violet unblockable cues, colour-blind fight colours, subtitles, Accessibility section (Powers, Kingdoms, Kitchen, 2026-12-19)
-- …and 1621 older ones.
+- …and 1639 older ones.
 
 ## Health
 
