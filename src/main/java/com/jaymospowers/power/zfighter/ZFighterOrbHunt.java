@@ -1031,9 +1031,7 @@ public final class ZFighterOrbHunt {
 			float yaw = (float)(Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
 			int arrow = Math.floorMod(Math.round(Mth.wrapDegrees(yaw - player.getYRot()) / 45.0F), 8);
 			player.sendOverlayMessage(Component.translatable("orbhunt.jaymospowers.ping", ARROWS[arrow], distance).withStyle(ChatFormatting.RED));
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.6F, 0.6F);
-			ZFighterSagaBeats.later(6, () -> player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(),
-				SoundSource.PLAYERS, 0.5F, 0.5F));
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymospowers.core.RetroSounds.RADAR_PING, SoundSource.PLAYERS, 0.6F, 1.0F);
 		}
 	}
 

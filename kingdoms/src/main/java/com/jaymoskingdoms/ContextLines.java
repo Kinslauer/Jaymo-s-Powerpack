@@ -46,7 +46,11 @@ public final class ContextLines {
 	 */
 	public static void registerInteract() {
 		BiFunction<Player, Entity, String> label = ContextLines::talk;
-		FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:interact", new Object[] {label, null, null, null});
+		// (Andy, 2026-12-21: "trouble with freeing captives") the key held on a captive after its press keeps working their
+		// chain loose, as a held right-click does (PrisonTalk#keepWorking): Kitchen's entity hold
+		java.util.function.BiPredicate<Player, Entity> hold = (player, entity) -> entity instanceof Villager v && Captives.bound(v)
+			&& player instanceof net.minecraft.server.level.ServerPlayer sp && PrisonTalk.keepWorking(sp, v);
+		FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:interact", new Object[] {label, null, null, null, hold});
 	}
 
 	/**
@@ -60,6 +64,10 @@ public final class ContextLines {
 		}
 		if (!player.level().isClientSide()) {
 			return "jaymoskingdoms.context.talk";
+		}
+		if (Captives.bound(person) && !Shackles.tethered(player)) {
+			// (Andy, 2026-12-21, the prompt said "greet" on someone in chains) not in chains yourself, the key works theirs loose
+			return "jaymoskingdoms.context.free_chain";
 		}
 		String busy = ContextBusy.why(person.getId());
 		if (busy != null) {

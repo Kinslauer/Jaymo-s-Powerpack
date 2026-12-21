@@ -430,6 +430,7 @@ public final class Within {
 		Meditate.standUp(player);
 		Vec3 at = arrive(player, within, realm, host != null);
 		within.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);
+		within.playSound(null, at.x, at.y, at.z, com.jaymospowers.core.RetroSounds.WITHIN_ARRIVE, SoundSource.PLAYERS, 0.5F, 1.0F);
 		player.sendOverlayMessage(Component.translatable(host != null ? "message.jaymospowers.within.join" : "message.jaymospowers.within.enter",
 			host != null ? host.getDisplayName() : Component.empty()).withStyle(ChatFormatting.AQUA));
 		if (!attuned) {

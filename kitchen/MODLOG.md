@@ -5110,3 +5110,8 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Now a body lying on the ground only checks whether the blocks around it changed (`PhysicsWorld#worldChanged`, which nothing called) and isn't stepped (`RagdollBody#step`, `RigidParts#worldChanged`). In the same replay none woke or moved once asleep; with the ground dug out from under them, all of them still fell. A body floating in water, sat against a wall or in the point solver still looks the old way.
 - The fling itself didn't show in the replay, so a body thrown off by something else isn't covered here.
 - All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
+
+## 0.9.87 (2026-12-21): Interact key held on someone keeps going (#3951)
+
+- **Interact key**: kept down on the person it was pressed on, X tells the server every few ticks (`Interact.Hold`), so another mod can carry on what the press began (Kingdoms: working a captive's chain loose). A provider's new fifth slot is the entity hold (`Interact`, `InteractKey`).
+- Built; not played.

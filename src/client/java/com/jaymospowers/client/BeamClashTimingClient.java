@@ -48,8 +48,8 @@ public final class BeamClashTimingClient {
 			grade = payload.grade();
 			gradeAt = minecraft.level == null ? 0L : minecraft.level.getGameTime();
 			if (minecraft.player != null) {
-				float pitch = grade == BeamClashTiming.PERFECT ? 1.8F : grade == BeamClashTiming.GOOD ? 1.3F : 0.6F;
-				minecraft.player.level().playLocalSound(minecraft.player, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.5F, pitch);
+				float pitch = grade == BeamClashTiming.PERFECT ? 1.0F : grade == BeamClashTiming.GOOD ? 0.8F : 0.5F;
+				minecraft.player.level().playLocalSound(minecraft.player, com.jaymospowers.core.RetroSounds.BEAM_CLASH, SoundSource.PLAYERS, 0.5F, pitch);
 			}
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(BeamClashTimingClient::click);

@@ -27,6 +27,10 @@ abstract class HammerPoseMixin {
 			// (0.18.64) a WeaponMod knife held up as a guard rather than drawn back to throw
 			return ItemUseAnimation.BLOCK;
 		}
+		if (stack.getItem() instanceof com.jaymospowers.armory.ThrowingWeaponItem && com.jaymospowers.armory.ThrowingWeaponItem.guarding(avatar)) {
+			// a dagger, hatchet or spear up as a guard, not drawn back to throw
+			return ItemUseAnimation.BLOCK;
+		}
 		return HammerSlam.isWarhammer(stack.getItem()) ? HammerSlam.pose(avatar) : original.call(stack);
 	}
 }

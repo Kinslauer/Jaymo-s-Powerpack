@@ -158,6 +158,10 @@ public final class GuardKey {
 		if (com.jaymospowers.armory.KnifeGuard.guards(player.getItemInHand(hand).getItem())) {
 			return com.jaymospowers.armory.KnifeGuard.raise(player, hand);
 		}
+		if (player.getItemInHand(hand).getItem() instanceof com.jaymospowers.armory.ThrowingWeaponItem) {
+			// a dagger, hatchet or spear comes up as the guard, never drawn back to throw
+			com.jaymospowers.armory.ThrowingWeaponItem.raising(player, true);
+		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;
 	}
@@ -171,6 +175,7 @@ public final class GuardKey {
 			return false;
 		}
 		ItemStack using = player.getUseItem();
-		return blocks(using) && using.getUseAnimation() == ItemUseAnimation.BLOCK && !HammerSlam.charging(player);
+		return blocks(using) && (using.getUseAnimation() == ItemUseAnimation.BLOCK || com.jaymospowers.armory.ThrowingWeaponItem.guarding(player))
+			&& !HammerSlam.charging(player);
 	}
 }

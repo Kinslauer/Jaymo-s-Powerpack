@@ -133,6 +133,9 @@ shaders off first; a shader pack only adds to it.
 - Footsteps others hear are Kingdoms' `Footsteps`. A new surface or creature that should be heard (or sneak) plugs in
   there.
 - Andy records the voices himself (Google TTS tool, #1780), so new voice lines are his to make.
+- Short retro cues (menu ticks, lock-ons, power alerts) are `core/RetroSounds`, made with jsfxr (Unlicense). A new
+  menu's tick is `RetroSounds.WHEEL_TICK_RIG` (Andy, 2026-12-21: "B only for rig and future menus"). Chiptune stays
+  out of Kingdoms and out of natural world sounds.
 
 ## World building: structures, roads and worldgen
 

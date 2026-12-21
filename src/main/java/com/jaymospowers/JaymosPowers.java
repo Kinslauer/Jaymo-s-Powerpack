@@ -22,6 +22,8 @@ public class JaymosPowers implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PowerEvents.register();
+		// short retro cues for menus, lock-ons and power alerts
+		com.jaymospowers.core.RetroSounds.init();
 		// the nanite body, ported from Adam's Nanotech Body (MIT, licenses/nanotech-body)
 		new com.jaymospowers.power.nanite.NaniteBody().onInitialize();
 		com.jaymospowers.core.BlockCluster.register();
