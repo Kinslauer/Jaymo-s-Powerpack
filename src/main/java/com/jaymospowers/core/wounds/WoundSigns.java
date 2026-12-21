@@ -57,7 +57,9 @@ public final class WoundSigns {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			boolean alive = player.isAlive() && !player.isCreative() && !player.isSpectator();
-			show(player, BLEEDING, alive ? Integer.bitCount(Bleeding.bleeding(player)) : 0);
+			// (Andy's survival picks, 2026-12-21) the bleeding sign counts down to when the cuts close by themselves; a heavy
+			// bleed never does, so it stays without an end
+			show(player, BLEEDING, alive ? Integer.bitCount(Bleeding.bleeding(player)) : 0, alive ? Bleeding.ticksToClose(player) : -1);
 			show(player, HEAVY_BLEEDING, alive ? Integer.bitCount(Bleeding.bleeding(player) & Bleeding.heavyParts(player)) : 0);
 			show(player, BROKEN_BONE, alive ? Integer.bitCount(Breaks.broken(player)) : 0);
 			show(player, LOST_LIMB, alive ? Integer.bitCount(Dismember.missing(player)) : 0);
@@ -66,7 +68,24 @@ public final class WoundSigns {
 
 	/** {@code count} parts: the effect at that level (count 1 is level I), or none. */
 	private static void show(ServerPlayer player, Holder<MobEffect> sign, int count) {
+		show(player, sign, count, -1);
+	}
+
+	/** How far (ticks) a shown countdown may drift from the true one before it's set again. */
+	static final int DRIFT_TICKS = 40;
+
+	/** As {@link #show(ServerPlayer, Holder, int)}, lasting {@code ticks} (a countdown), or for good when it's -1 or 0. */
+	private static void show(ServerPlayer player, Holder<MobEffect> sign, int count, int ticks) {
 		MobEffectInstance shown = player.getEffect(sign);
+		if (count > 0 && ticks > 0) {
+			// (a little past the true end, so the sign never runs out a moment before the cut closes)
+			int want = ticks + CHECK_TICKS;
+			if (shown == null || shown.getAmplifier() != count - 1 || shown.isInfiniteDuration()
+				|| Math.abs(shown.getDuration() - want) > DRIFT_TICKS) {
+				player.forceAddEffect(new MobEffectInstance(sign, want, count - 1, false, false, true), null);
+			}
+			return;
+		}
 		if (count <= 0) {
 			if (shown != null) {
 				player.removeEffect(sign);

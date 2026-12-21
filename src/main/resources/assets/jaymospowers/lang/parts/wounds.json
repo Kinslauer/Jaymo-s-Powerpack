@@ -89,6 +89,8 @@
 	"death.attack.jaymospowers.bleeding.player": "%1$s bled to death from wounds dealt by %2$s",
 	"message.jaymospowers.wounds.bleeding": "%s's bleeding! I need to bind it, or stitch it",
 	"message.jaymospowers.wounds.heavy_bleeding": "%s is bleeding heavily! It'll take %s dressings, a windlass, or a hot blade",
+	"message.jaymospowers.wounds.scabbed": "%s's cut has scabbed over",
+	"message.jaymospowers.wounds.scab_torn": "%s's scab tore open! It's bleeding again",
 	"message.jaymospowers.wounds.packed": "Dressing packed into %s, but it still bleeds: %s more to stem it",
 	"message.jaymospowers.wounds.festering": "%s's festering... spirits or honey on it, or a Potion of Cleansing",
 	"message.jaymospowers.wounds.cleansed": "The festering is cleansed",
