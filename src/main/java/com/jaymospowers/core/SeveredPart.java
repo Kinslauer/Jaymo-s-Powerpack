@@ -89,6 +89,14 @@ public class SeveredPart extends Entity {
 	private static final EntityDataAccessor<Boolean> CLEAN = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
 	/** The variant of its torn end, the same as its stump's on the body (from the body's id), so the two tear alike everywhere. */
 	private static final EntityDataAccessor<Integer> TEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
+	/**
+	 * A head torn off with the whole spine ({@link Dismember#SPINE_CHANCE}): {@link #SPINE_NONE}, {@link #SPINE_HANGING} from
+	 * it, or {@link #SPINE_COMING} out of the body after it (its first {@link #SPINE_COMING_TICKS}). Jaymo's Kitchen draws it
+	 * ({@code client.gore.torn.Spines}); a right-click pulls it off for a bone ({@link #pullSpine}).
+	 */
+	private static final EntityDataAccessor<Byte> SPINE = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BYTE);
+	public static final byte SPINE_NONE = 0, SPINE_HANGING = 1, SPINE_COMING = 2;
+	static final int SPINE_COMING_TICKS = 20;
 	/** Looking for room for a part that would start inside the ground: this far at a time, at most this far up, and to the side (blocks). */
 	static final double FREE_STEP = 0.05, FREE_MOST = 3.0, FREE_SIDE = 1.0;
 	/** The first, smallest step up: out of the sliver of a block a rounded position left it in (blocks). */
@@ -136,6 +144,8 @@ public class SeveredPart extends Entity {
 	static boolean frostNext;
 	/** The next part {@link #spawn}ed was a blade's clean cut (set by {@code Dismember} just before). */
 	static boolean cleanNext;
+	/** The next head {@link #spawn}ed pulled its spine out after it (set by {@code Dismember} just before). */
+	static boolean spineNext;
 	/** How long fire's motes trail off a seared cut end (ticks). */
 	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
@@ -228,9 +238,11 @@ public class SeveredPart extends Entity {
 		severed.frosted = searNext && frostNext;
 		severed.entityData.set(CLEAN, cleanNext);
 		severed.entityData.set(TEAR, body.getUUID().hashCode());
+		severed.entityData.set(SPINE, spineNext && part == Dismember.HEAD ? SPINE_COMING : SPINE_NONE);
 		searNext = false;
 		frostNext = false;
 		cleanNext = false;
+		spineNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -695,6 +707,48 @@ public class SeveredPart extends Entity {
 		return this.entityData.get(TEAR);
 	}
 
+	/** Whether it's a head with its spine still hanging from it. Both sides. */
+	public boolean hasSpine() {
+		return this.entityData.get(SPINE) != SPINE_NONE;
+	}
+
+	/** {@link #SPINE_NONE}, {@link #SPINE_HANGING} or {@link #SPINE_COMING}. Both sides. */
+	public int spine() {
+		return this.entityData.get(SPINE);
+	}
+
+	/**
+	 * Andy (2026-12-21, of a torn-off head's spine: "right clicking the spine should give you a bone, and remove it so you can
+	 * use it as a trophy"). {@code taker} pulls the spine off this head: a bone into their pack (at their feet if it's full),
+	 * a crack, and from then it's a head like any other (picked up, carried, set on a wall, taken into the pack), for everyone.
+	 */
+	public void pullSpine(ServerPlayer taker) {
+		if (!(this.level() instanceof ServerLevel level) || this.isRemoved() || !hasSpine()) {
+			return;
+		}
+		net.minecraft.world.item.ItemStack bone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE);
+		if (!taker.getInventory().add(bone)) {
+			taker.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		this.entityData.set(SPINE, SPINE_NONE);
+		taker.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		float pitch = 1.3F + this.random.nextFloat() * 0.3F;
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK,
+			net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, pitch);
+		if (this.blood != BladeBlood.NO_BLOOD) {
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.SLIME_SQUISH_SMALL,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 0.7F);
+			if (!this.seared) {
+				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY() + 0.1, this.getZ(), 3, 0.05,
+					0.05, 0.05, 0.0);
+			}
+		}
+		// a jolt where it was pulled
+		this.entityData.set(STOOD, false);
+		this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.06, 0.0));
+		this.needsSync = true;
+	}
+
 	/**
 	 * (0.19.62) Andy: "wall trophy heads". A carried head set down while looking at a wall goes up on it (see
 	 * {@link Carry}): nailed there facing out, at {@code at} on the face, and kept for good like a hook's trophy head.
@@ -749,6 +803,10 @@ public class SeveredPart extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (!this.level().isClientSide() && spine() == SPINE_COMING && this.tickCount > SPINE_COMING_TICKS) {
+			// out of the body by now: a spine hanging from the head, for whoever comes to see it later
+			this.entityData.set(SPINE, SPINE_HANGING);
+		}
 		this.layO = this.lay;
 		this.turnO = this.turn;
 		if (this.getVehicle() != null) {
@@ -1154,6 +1212,7 @@ public class SeveredPart extends Entity {
 		builder.define(STOOD, false);
 		builder.define(CLEAN, false);
 		builder.define(TEAR, 0);
+		builder.define(SPINE, SPINE_NONE);
 	}
 
 	@Override
@@ -1175,6 +1234,7 @@ public class SeveredPart extends Entity {
 		this.entityData.set(STOOD, input.getBooleanOr("Stood", false));
 		this.entityData.set(CLEAN, input.getBooleanOr("Clean", false));
 		this.entityData.set(TEAR, input.getIntOr("TearSeed", 0));
+		this.entityData.set(SPINE, input.getBooleanOr("Spine", false) ? SPINE_HANGING : SPINE_NONE);
 		this.bonesTaken = input.getIntOr("BonesTaken", 0);
 		this.cracked = input.getBooleanOr("Cracked", false);
 		this.setNoGravity(pinned());
@@ -1211,6 +1271,9 @@ public class SeveredPart extends Entity {
 			output.putBoolean("Clean", true);
 		}
 		output.putInt("TearSeed", tearSeed());
+		if (hasSpine()) {
+			output.putBoolean("Spine", true);
+		}
 		if (this.bonesTaken > 0) {
 			output.putInt("BonesTaken", this.bonesTaken);
 		}

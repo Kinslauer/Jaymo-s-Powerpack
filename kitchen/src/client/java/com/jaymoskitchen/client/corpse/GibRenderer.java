@@ -153,8 +153,9 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		final @Nullable UvMapping uv;
 		/** The bone through it ({@link #BONE_SKIN}), or null. */
 		@Nullable ModelPart bone;
-		/** A severed part ({@link Gib#LIMB}) drawn torn or cut at its end, or null. */
+		/** A severed part ({@link Gib#LIMB}) drawn torn or cut at its end, or null; and how it was torn. */
 		com.jaymoskitchen.client.gore.torn.TornDraw.@Nullable Loose loose;
+		com.jaymoskitchen.client.gore.torn.@Nullable TornState torn;
 		/** The body it came off, its look and model, to ask once what it's drawn with; null once asked (or for no body). */
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
 		@Nullable EntityRenderState bodyState;
@@ -221,6 +222,10 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		boolean flat;
 		/** Blood is shown: a severed part's torn end's insides are drawn. */
 		boolean gore;
+		/** A head torn off with its spine: the spine hanging from it ({@code client.gore.torn.Spines}), or null. */
+		com.jaymoskitchen.client.gore.torn.Spines.@Nullable Track spine;
+		/** How far it has sunk into the ground at the end of its time (blocks). */
+		double sink;
 	}
 
 	public GibRenderer(EntityRendererProvider.Context context) {
@@ -252,7 +257,26 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		// (a severed part with blood off keeps its torn end's shape, in its skin's own colours)
 		state.gore = com.jaymoskitchen.client.splat.BloodSettings.on();
 		state.flat = gib.flat();
+		state.sink = SINK_DEPTH * state.size * state.sunk;
+		state.spine = null;
+		com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose = piece.loose;
+		if (!state.hidden && gib.hasSpine() && loose != null && loose.neck() != null && piece.torn != null) {
+			// torn off with its spine: it hangs from the head's neck as the head is drawn
+			com.jaymoskitchen.client.gore.torn.Spines.Track spine = com.jaymoskitchen.client.gore.torn.Spines.track(gib.getId(),
+				(gib.limb() & Gib.SPINE_COMING) != 0);
+			spine.at(gib.getX(), gib.getY(), gib.getZ());
+			spine.blood(gib.tint() == com.jaymoskitchen.KitchenBlood.NONE ? -1 : gib.tint());
+			spine.dress(loose.neck(), piece.torn.seed(), piece.torn.kind(), state.gore);
+			state.spine = spine;
+		}
 		this.shadowRadius = state.hidden ? 0.0F : 0.12F * state.size * (1.0F - state.sunk);
+	}
+
+	/** A head with its spine hanging from it is culled by the spine's reach too, not its own little box. */
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(Gib gib, float partialTicks) {
+		net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling(gib, partialTicks);
+		return gib.hasSpine() ? box.inflate(1.0) : box;
 	}
 
 	/**
@@ -348,6 +372,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		Piece piece;
 		if (loose != null) {
 			piece = Piece.of(loose, texture);
+			piece.torn = torn;
 		} else {
 			// a part of a model that can't be torn: its whole box
 			ModelPart own = Severed.part(model.root(), Integer.numberOfTrailingZeros(part));
@@ -440,11 +465,21 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		com.jaymoskitchen.client.gore.torn.TornDraw.Loose loose = piece.loose;
 		if (loose != null) {
 			int light = state.lightCoords;
-			collector.submitCustomGeometry(poseStack, skin, (pose, buffer) ->
-				com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.skin(), pose, buffer, light, -1));
+			com.jaymoskitchen.client.gore.torn.Spines.Track spine = state.spine;
+			double sink = state.sink;
+			collector.submitCustomGeometry(poseStack, skin, (pose, buffer) -> {
+				com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.skin(), pose, buffer, light, -1);
+				if (spine != null) {
+					com.jaymoskitchen.client.gore.torn.Spines.drawLoose(spine, pose, buffer, light, false, sink);
+				}
+			});
 			if (state.gore && !loose.gore().isEmpty()) {
-				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(com.jaymoskitchen.client.gore.torn.TornTile.TEXTURE),
-					(pose, buffer) -> com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.gore(), pose, buffer, light, -1));
+				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(com.jaymoskitchen.client.gore.torn.TornTile.TEXTURE), (pose, buffer) -> {
+					com.jaymoskitchen.client.gore.torn.TornDraw.drawLoose(loose.gore(), pose, buffer, light, -1);
+					if (spine != null) {
+						com.jaymoskitchen.client.gore.torn.Spines.drawLoose(spine, pose, buffer, light, true, sink);
+					}
+				});
 			}
 		}
 		if (piece.part != null) {

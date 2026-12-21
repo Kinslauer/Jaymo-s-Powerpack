@@ -21,10 +21,10 @@ final class TornLink {
 	/** In {@link #begin}'s mask: the torso carries a torn collar. */
 	static final int COLLAR = 256;
 
-	private static final @Nullable MethodHandle SET, KIND, BEGIN, PLANNED, SUBMIT_GORE;
+	private static final @Nullable MethodHandle SET, KIND, BEGIN, PLANNED, SUBMIT_GORE, SPINE;
 
 	static {
-		MethodHandle set = null, kind = null, begin = null, planned = null, submitGore = null;
+		MethodHandle set = null, kind = null, begin = null, planned = null, submitGore = null, spine = null;
 		try {
 			Class<?> bridge = Class.forName("com.jaymoskitchen.client.gore.torn.TornBridge");
 			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
@@ -39,14 +39,22 @@ final class TornLink {
 			BiFunction<Object, Object, @Nullable Object> active = (renderer, state) -> renderer instanceof LivingEntityRenderer<?, ?, ?> living
 				&& state instanceof LivingEntityRenderState livingState ? Dismembered.McaRef.activeModel(living, livingState, living.getModel()) : null;
 			lookup.findStatic(bridge, "activeModel", MethodType.methodType(void.class, BiFunction.class)).invoke(active);
+			try {
+				spine = lookup.findStatic(bridge, "spine", MethodType.methodType(void.class, Object.class, int.class, int.class, int.class, double.class,
+					double.class, double.class));
+			} catch (ReflectiveOperationException e) {
+				// a Kitchen with torn ends but no spines: heads come off without them
+				spine = null;
+			}
 		} catch (Throwable e) {
-			set = kind = begin = planned = submitGore = null;
+			set = kind = begin = planned = submitGore = spine = null;
 		}
 		SET = set;
 		KIND = kind;
 		BEGIN = begin;
 		PLANNED = planned;
 		SUBMIT_GORE = submitGore;
+		SPINE = spine;
 	}
 
 	private TornLink() {
@@ -59,6 +67,21 @@ final class TornLink {
 				SET.invokeExact(state, stumps, neck, severed, clean, seed, kind, gore);
 			} catch (Throwable e) {
 				// (nothing torn this time)
+			}
+		}
+	}
+
+	/**
+	 * Whether the severed head drawn with {@code state} (after {@link #set}) has its spine hanging from it (the Kitchen's
+	 * {@code TornBridge#spine}): {@code spine} 0 none, 1 hanging, 2 still coming out; {@code key} the head's entity id,
+	 * {@code blood} its blood (RGB, -1 for none), {@code x}, {@code y}, {@code z} where its entity is.
+	 */
+	static void spine(Object state, int key, int spine, int blood, double x, double y, double z) {
+		if (SPINE != null) {
+			try {
+				SPINE.invokeExact(state, key, spine, blood, x, y, z);
+			} catch (Throwable e) {
+				// (drawn without it)
 			}
 		}
 	}

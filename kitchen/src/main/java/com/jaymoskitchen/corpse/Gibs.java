@@ -326,6 +326,14 @@ public final class Gibs {
 	 * instead of a lump"); it tumbles, bounces, drips and lies there a minute ({@link #LIMB_LIFE}), then sinks away.
 	 */
 	public static void severed(LivingEntity body, Vec3 at, Vec3 away, int part) {
+		severed(body, at, away, part, true, false);
+	}
+
+	/**
+	 * The same, cut clean by a blade ({@code clean}) or torn off; a head torn off with its spine ({@code spine}) pulls it out
+	 * after it, the spine hanging from it till someone pulls it off for a bone ({@link Gib#interact}).
+	 */
+	public static void severed(LivingEntity body, Vec3 at, Vec3 away, int part, boolean clean, boolean spine) {
 		if (!(body.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -346,8 +354,7 @@ public final class Gibs {
 			(flat.z * 0.8 + Math.sin(angle) * 0.2) * out);
 		gib.setUp(look, goreSize(width), LIMB_LIFE);
 		gib.setPiece(Gib.LIMB, insides.soft() ? insides.blood() : KitchenBlood.RED);
-		// (every part Severing takes is a blade's: cut clean)
-		gib.setLimb(part, true);
+		gib.setLimb(part, clean, spine);
 		level.addFreshEntity(gib);
 	}
 

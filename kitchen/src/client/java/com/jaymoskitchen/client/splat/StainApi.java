@@ -125,6 +125,16 @@ public final class StainApi {
 		}
 	}
 
+	/**
+	 * A drop of {@code color} blood {@code size} big falling from {@code x, y, z} at {@code vx, vy, vz} (blocks a tick), where
+	 * the stains run (the Kitchen's own blood, or Powers' painted in): a torn-off head's spine drips this way.
+	 */
+	public static void drip(double x, double y, double z, double vx, double vy, double vz, int color, float size) {
+		if (on() && SplatClient.engine()) {
+			Drops.add(x, y, z, vx, vy, vz, color & 0xFFFFFF, size);
+		}
+	}
+
 	/** One of Powers' drops seen this frame, drawn as a streak. */
 	public static void streak(double x, double y, double z, double vx, double vy, double vz, int color, float size) {
 		if (on()) {

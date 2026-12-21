@@ -24,6 +24,11 @@ import net.minecraft.world.phys.Vec3;
  * are {@link #MISSING}, as Powers keeps them, so the mobs' fighting (armless, legless, headless) reads them as Powers' own.
  */
 public final class Dismember {
+	/**
+	 * Andy (2026-12-21: "Only when the head is torn, blown or crushed off", "and only a low chance"): a head torn off (never a
+	 * blade's clean chop) pulls the whole spine out after it this often ({@link Severing#sever}). Powers' own is the same.
+	 */
+	public static final float SPINE_CHANCE = 0.2F;
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 	public static final double HEAD_SHARE = 0.22, LEG_SHARE = 0.4;
 	public static final float MOB_HEAD_CHANCE = 0.2F;

@@ -45,9 +45,14 @@ public class Gib extends SpiderLeg {
 	/** Squashed flat by something falling on the body ({@link Gibs#crushed}): drawn wide and thin. */
 	private static final EntityDataAccessor<Boolean> FLAT = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.STRING);
-	/** A {@link #LIMB}'s part (a part bit: head 1, right arm 2, left arm 4, right leg 8, left leg 16), and {@link #CLEAN_CUT} if a blade took it. */
+	/**
+	 * A {@link #LIMB}'s part (a part bit: head 1, right arm 2, left arm 4, right leg 8, left leg 16), {@link #CLEAN_CUT} if a
+	 * blade took it, and for a head torn off with its spine {@link #WITH_SPINE} ({@link #SPINE_COMING} while it's still coming out
+	 * of the body, its first {@link #SPINE_COMING_TICKS}).
+	 */
 	private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.INT);
-	public static final int CLEAN_CUT = 256;
+	public static final int CLEAN_CUT = 256, WITH_SPINE = 512, SPINE_COMING = 1024;
+	static final int SPINE_COMING_TICKS = 20;
 	/** Spilled from a living body (Jaymo's Powers' gore 5): drawn only for players on the Brutal gore preset. */
 	private static final EntityDataAccessor<Boolean> BRUTAL = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 
@@ -106,6 +111,10 @@ public class Gib extends SpiderLeg {
 	public void tick() {
 		double falling = getDeltaMovement().y;
 		super.tick();
+		if (!level().isClientSide() && (limb() & SPINE_COMING) != 0 && this.tickCount > SPINE_COMING_TICKS) {
+			// out of the body by now: a spine hanging from the head, for whoever comes to see it later
+			this.entityData.set(PART, limb() & ~SPINE_COMING);
+		}
 		if (level().isClientSide() && !isRemoved()) {
 			tumble(falling);
 		}
@@ -314,7 +323,52 @@ public class Gib extends SpiderLeg {
 
 	/** A {@link #LIMB}'s part ({@code part}, a part bit) and whether a blade took it ({@code clean}). */
 	public void setLimb(int part, boolean clean) {
-		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0));
+		setLimb(part, clean, false);
+	}
+
+	/** The same, and for a head, whether it was torn off with its spine ({@code spine}), which comes out after it. */
+	public void setLimb(int part, boolean clean, boolean spine) {
+		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0) | (spine && part == 1 ? WITH_SPINE | SPINE_COMING : 0));
+	}
+
+	/** Whether it's a head with its spine still hanging from it. Both sides. */
+	public boolean hasSpine() {
+		return piece() == LIMB && (limb() & WITH_SPINE) != 0;
+	}
+
+	/**
+	 * Andy (2026-12-21, of a torn-off head's spine: "right clicking the spine should give you a bone, and remove it so you can
+	 * use it as a trophy"). {@code player} pulls the spine off the head: a bone into their pack (at their feet if it's full),
+	 * a crack, and the head is a plain head from then on, for everyone.
+	 */
+	@Override
+	public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+		Vec3 location) {
+		if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !hasSpine()) {
+			return net.minecraft.world.InteractionResult.PASS;
+		}
+		if (level() instanceof ServerLevel level) {
+			net.minecraft.world.item.ItemStack bone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE);
+			if (!player.getInventory().add(bone)) {
+				player.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			this.entityData.set(PART, limb() & ~(WITH_SPINE | SPINE_COMING));
+			float pitch = 1.3F + this.random.nextFloat() * 0.3F;
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, pitch);
+			if (tint() != com.jaymoskitchen.KitchenBlood.NONE) {
+				level.playSound(null, getX(), getY(), getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.6F, 0.7F);
+			}
+			// a jolt where it was pulled
+			setDeltaMovement(getDeltaMovement().add(0.0, 0.08, 0.0));
+			this.needsSync = true;
+		}
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public boolean isPickable() {
+		// a head with its spine can be clicked on (to pull the spine off); any other piece is nothing to pick up or grab
+		return !isRemoved() && hasSpine();
 	}
 
 	/** A {@link #LIMB}'s part bit and {@link #CLEAN_CUT}, or 0. */

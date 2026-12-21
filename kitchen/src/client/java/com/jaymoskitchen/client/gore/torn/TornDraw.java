@@ -77,8 +77,8 @@ public final class TornDraw {
 	}
 
 	/** What a box draws this time: its torn skin (and its own faces too, for a torso or a head), and in the second pass its insides. */
-	private record Emit(List<TornMesh.Quad> skin, List<TornMesh.Quad> gore, boolean keepOwn) {
-		static final Emit HIDDEN = new Emit(List.of(), List.of(), false);
+	private record Emit(List<TornMesh.Quad> skin, List<TornMesh.Quad> gore, boolean keepOwn, Spines.@Nullable Track spine) {
+		static final Emit HIDDEN = new Emit(List.of(), List.of(), false, null);
 	}
 
 	/** A limb as read: its box, its outer layer's (null if none), and the shape the tear is cut from. */
@@ -190,7 +190,11 @@ public final class TornDraw {
 			if (piece == TornMesh.Piece.HEAD) {
 				if (rig.head != null && rig.hanging != null) {
 					if (set) {
-						put(rig.head, TornMesh.neck(rig.hanging, torn.seed(), TornMesh.Part.SEVERED, torn.gore(), torn.clean(HEAD), torn.kind()), true);
+						Emit neck = emits(TornMesh.neck(rig.hanging, torn.seed(), TornMesh.Part.SEVERED, torn.gore(), torn.clean(HEAD), torn.kind()),
+							true)[0];
+						// torn off with its spine: it hangs from the skull, drawn with the neck (Spines)
+						Spines.Track spine = state.getData(Spines.TRACK);
+						ACTIVE.put(rig.head, spine != null && Spines.drawable(torn.kind()) ? withSpine(neck, spine, rig.hanging, torn) : neck);
 					}
 					mask |= HEAD;
 				}
@@ -265,13 +269,25 @@ public final class TornDraw {
 		ACTIVE.put(cube, emits(mesh, keepOwn)[0]);
 	}
 
+	/** A severed head's neck {@code neck} drawn with the spine {@code spine} hanging from it (made once per spine and neck). */
+	private static Emit withSpine(Emit neck, Spines.Track spine, TornShape.Neck hanging, TornState torn) {
+		spine.dress(hanging, torn);
+		if (spine.emitBase != neck || !(spine.emit instanceof Emit made)) {
+			Emit fresh = new Emit(neck.skin(), neck.gore(), neck.keepOwn(), spine);
+			spine.emitBase = neck;
+			spine.emit = fresh;
+			return fresh;
+		}
+		return made;
+	}
+
 	/** What {@code mesh}'s boxes draw: its end (with the box's own faces, {@code keepOwn}), and its outer layer's. Made once. */
 	private static Emit[] emits(TornMesh mesh, boolean keepOwn) {
 		if (mesh.drawn instanceof Emit[] made) {
 			return made;
 		}
-		Emit[] fresh = {new Emit(mesh.quads(TornMesh.Layer.SKIN), mesh.quads(TornMesh.Layer.GORE), keepOwn),
-			new Emit(mesh.quads(TornMesh.Layer.SLEEVE), List.of(), false)};
+		Emit[] fresh = {new Emit(mesh.quads(TornMesh.Layer.SKIN), mesh.quads(TornMesh.Layer.GORE), keepOwn, null),
+			new Emit(mesh.quads(TornMesh.Layer.SLEEVE), List.of(), false, null)};
 		mesh.drawn = fresh;
 		return fresh;
 	}
@@ -291,12 +307,18 @@ public final class TornDraw {
 		}
 		if (second) {
 			quads(emit.gore(), pose, buffer, light, OverlayTexture.NO_OVERLAY, -1);
+			if (emit.spine() != null) {
+				Spines.draw(emit.spine(), pose, buffer, light, -1, true);
+			}
 			return true;
 		}
 		if (emit.keepOwn()) {
 			own(cube, pose, buffer, light, overlay, color);
 		}
 		quads(emit.skin(), pose, buffer, light, overlay, color);
+		if (emit.spine() != null) {
+			Spines.draw(emit.spine(), pose, buffer, light, color, false);
+		}
 		return true;
 	}
 
@@ -350,7 +372,7 @@ public final class TornDraw {
 	 * its tear down, and its outer layer; a head's own boxes and the neck under it), its insides' quads, and its middle and
 	 * half its size (model pixels).
 	 */
-	public record Loose(List<TornMesh.Quad> skin, List<TornMesh.Quad> gore, Vector3f middle, Vector3f half) {
+	public record Loose(List<TornMesh.Quad> skin, List<TornMesh.Quad> gore, Vector3f middle, Vector3f half, TornShape.@Nullable Neck neck) {
 	}
 
 	/** {@code model}'s part {@code part} (a part bit) severed as {@code torn} says, or null if that part can't be torn. */
@@ -371,7 +393,8 @@ public final class TornDraw {
 			ModelPart.Cube head = rig.head;
 			return new Loose(skin, neck.quads(TornMesh.Layer.GORE),
 				new Vector3f((head.minX + head.maxX) / 2.0F, (head.minY + head.maxY) / 2.0F + TornTuning.NECK_HANG / 2.0F, (head.minZ + head.maxZ) / 2.0F),
-				new Vector3f((head.maxX - head.minX) / 2.0F, (head.maxY - head.minY + TornTuning.NECK_HANG) / 2.0F, (head.maxZ - head.minZ) / 2.0F));
+				new Vector3f((head.maxX - head.minX) / 2.0F, (head.maxY - head.minY + TornTuning.NECK_HANG) / 2.0F, (head.maxZ - head.minZ) / 2.0F),
+				rig.hanging);
 		}
 		LimbRig limb = rig.limbs[piece.ordinal() + 1];
 		if (limb == null) {
@@ -383,7 +406,8 @@ public final class TornDraw {
 		TornShape.Limb box = limb.box();
 		return new Loose(skin, mesh.quads(TornMesh.Layer.GORE),
 			new Vector3f((box.x0() + box.x1()) / 2.0F, (box.tear() + box.bottom()) / 2.0F, (box.z0() + box.z1()) / 2.0F),
-			new Vector3f((box.x1() - box.x0()) / 2.0F + box.shell(), (box.bottom() - box.tear()) / 2.0F, (box.z1() - box.z0()) / 2.0F + box.shell()));
+			new Vector3f((box.x1() - box.x0()) / 2.0F + box.shell(), (box.bottom() - box.tear()) / 2.0F, (box.z1() - box.z0()) / 2.0F + box.shell()),
+			null);
 	}
 
 	/** {@code part}'s boxes and those hung from it (unturned, {@code depth} deep), at rest, moved by {@code x}, {@code y}, {@code z}. */

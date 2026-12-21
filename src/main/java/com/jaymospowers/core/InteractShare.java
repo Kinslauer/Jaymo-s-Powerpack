@@ -50,8 +50,10 @@ public final class InteractShare {
 				&& !Carry.isCarried(entity)) {
 				return "interact.jaymospowers.grab_fish";
 			}
-			// (Andy's picks, 2026-12-18) a bare-bone limb gives a bone, as right-click does
-			return entity instanceof SeveredPart part ? part.boneLimb() ? "interact.jaymoskitchen.take_bone" : "interact.jaymoskitchen.pick_up" : null;
+			// (Andy's picks, 2026-12-18) a bare-bone limb gives a bone, as right-click does; a head torn off with its spine has the
+			// spine pulled off first (Andy, 2026-12-21)
+			return entity instanceof SeveredPart part ? part.hasSpine() ? "interact.jaymoskitchen.pull_spine"
+				: part.boneLimb() ? "interact.jaymoskitchen.take_bone" : "interact.jaymoskitchen.pick_up" : null;
 		};
 		// (a severed part goes on to Kitchen's own: the right-click of an empty hand)
 		BiPredicate<Player, Entity> entityAct = (player, entity) -> {

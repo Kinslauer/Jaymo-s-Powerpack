@@ -1245,8 +1245,11 @@ public final class Dismembered {
 			int which = part.part();
 			if (BloodSettings.streamerSafe() || Integer.bitCount(which) != 1 || (which & (Dismember.HEAD | Dismember.RIGHT_ARM | Dismember.LEFT_ARM | LEGS)) == 0) {
 				TornLink.clear(bodyState);
+				TornLink.spine(bodyState, part.getId(), 0, -1, 0.0, 0.0, 0.0);
 			} else {
 				TornLink.set(bodyState, 0, false, which, part.clean() ? which : 0, part.tearSeed(), kind.name(), !BloodSettings.off());
+				// a head torn off with its spine: it hangs from the head's neck as the Kitchen draws it
+				TornLink.spine(bodyState, part.getId(), which == Dismember.HEAD ? part.spine() : 0, kind.bloodRgb, part.getX(), part.getY(), part.getZ());
 			}
 		}
 		return kind;
