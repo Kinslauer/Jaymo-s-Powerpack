@@ -17831,3 +17831,9 @@ Not tested in game: only built by the PR checks.
 - **Jade**: its look-at box is drawn at 75% of its size, once per install, and only if it was still at Jade's default size. On a fresh install this happens from the second start, after Jade has written its config (JadePreset).
 - Health and food bars are unchanged: Auto HUD still hides them until they change or fall low.
 - Built locally. Not played in game: check the crosshair while building and mining, where the hints sit next to the learning rings, and the Jade box size.
+
+## 0.37.27 (2026-12-21): no learning rings at the right edge (#3943)
+
+- **Learning moves**: the ring with a move's silhouette no longer shows at the right edge of the screen while a move is being learnt or once it's learnt. Learning itself is unchanged: sightings, blocks and stops still count, and a learnt swing still plays its level-up sound. Context hints at the right edge now sit at the top of that zone.
+- Removed `LearningHud` and `LearningFigure` (client only); `Learning` on the server is untouched.
+- Built in PR checks only; not played.
