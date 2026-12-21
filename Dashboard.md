@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 10:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 14:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3952 Earlier warning before you go down (Powers, Kingdoms, 2026-12-21)
+- [ ] #3951 Hatchets, daggers and spears block on F (Powers, Kingdoms, Kitchen, 2026-12-21)
 - [ ] #3945 retro sounds - jsfxr cues for menus, lock-ons and power alerts (Powers, 2026-12-21)
 - [ ] #3944 Jade's look-at box switched on again (Powers, 2026-12-21)
 - [ ] #3943 no learning rings at the right edge (Powers, 2026-12-21)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3888 War, peace and leaving from the desk (Villager Legion pick w1) (Kingdoms, 2026-12-20)
 - [ ] #3887 company groups on the Companions page, no commands (Kingdoms, 2026-12-20)
 - [ ] #3886 Ranks you can see: plumes, feathers and crests on soldiers' helms (Kingdoms, 2026-12-20)
-- [ ] #3885 The whaler start stops looping: what it tried is kept through its retries (Kingdoms, 2026-12-20)
-- [ ] #3884 A tale's "nearest town" is one you can walk to, never a sky town overhead (Kingdoms, 2026-12-20)
-- …and 1637 older ones.
+- …and 1639 older ones.
 
 ## Health
 
