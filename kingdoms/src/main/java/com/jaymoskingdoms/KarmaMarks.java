@@ -65,7 +65,7 @@ public final class KarmaMarks {
 	static final float LEAN_MOST = 3.0F, MASKED = 1.0F;
 	/** Crows: how high and wide they wheel (and how far ahead of themselves they're sent round), how far off they come in, and how far a shadowed player may get before they give up. */
 	public static final double CROW_HIGH = 14.0, CROW_RADIUS = 7.0, CROW_LEAD = 1.2;
-	static final double CROW_COME = 28.0, CROW_REACH = 64.0;
+	static final double CROW_COME = 28.0, CROW_COME_SPREAD = 16.0, CROW_REACH = 64.0;
 	/** Children: how near a marked player must be to be hidden from (or trailed), how near a grown villager must be to hide behind. */
 	static final double CHILD_RANGE = 12.0, BEHIND_RANGE = 16.0;
 	/** A trailing child keeps this near, and trails for at most this long (ticks) before it loses interest for {@link #TRAIL_REST}. */
@@ -229,9 +229,14 @@ public final class KarmaMarks {
 			if (crow == null) {
 				return;
 			}
-			double a = level.getRandom().nextDouble() * Math.PI * 2.0;
-			crow.snapTo(player.getX() + Math.cos(a) * CROW_COME, player.getY() + CROW_HIGH + 8.0, player.getZ() + Math.sin(a) * CROW_COME,
-				level.getRandom().nextFloat() * 360.0F, 0.0F);
+			// (out of everyone's view, on the wing: it's first seen flying in, not hanging in the sky where it was made)
+			Vec3 at = OutOfView.spot(level, player.position(), CROW_COME, CROW_COME_SPREAD, (int) CROW_HIGH, 6, 16);
+			if (at == null) {
+				return;
+			}
+			Vec3 in = player.position().subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+			crow.snapTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(in.z, in.x)) - 90.0F, 0.0F);
+			crow.setDeltaMovement(in.x * 0.4, 0.05, in.z * 0.4);
 			crow.shadow(player, stage);
 			level.addFreshEntity(crow);
 		}

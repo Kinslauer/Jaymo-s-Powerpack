@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Crows on the fields (Seasonal: The Wicked Harvest's crows, our own take): by day, in dry weather, a flock comes down on
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.AABB;
  * <li>Stewardship: a field with a scarecrow loses next to nothing, and one whose crop is picked in good time has little
  * young crop to lose. Nobody who leaves the crows alone is punished beyond the pecks.</li>
  * </ul>
+ * The flock comes in from out of everyone's view ({@link OutOfView}), {@link #ARRIVE_FAR} or more from the field and over
+ * the treetops, on the wing, and flies down to it ({@link Crow#comeDown}); it's never made in the air over the field.
  */
 public final class FieldCrows {
 	// ---- tuning ----
@@ -37,6 +40,13 @@ public final class FieldCrows {
 	static final int LOOK = 6, LOOK_UP = 2;
 	/** Open crop (blocks) a field needs to draw any flock, and per crow it draws; the biggest flock; the most flock crows near a player. */
 	static final int MIN_OPEN = 10, CROPS_PER_CROW = 10, MOST_IN_FLOCK = 5, MOST_NEAR_PLAYER = 10;
+	/**
+	 * Where a flock comes in from: this far from the field (to this much further), this high over the treetops (to this
+	 * much higher), out of every player's view ({@link OutOfView}); the tries at a hidden spot; how spread out the flock is
+	 * when it comes in (blocks).
+	 */
+	static final double ARRIVE_FAR = 40.0, ARRIVE_SPREAD = 16.0, FLOCK_SPREAD = 4.0;
+	static final int ARRIVE_RISE_MIN = 6, ARRIVE_RISE_SPREAD = 5, ARRIVE_TRIES = 16;
 	/** Daylight, in ticks of the day. */
 	static final long DAWN = 500L, DUSK = 11500L;
 
@@ -101,15 +111,32 @@ public final class FieldCrows {
 			return;
 		}
 		int want = Math.min(MOST_IN_FLOCK, open / CROPS_PER_CROW);
+		if (there.size() >= want) {
+			return;
+		}
+		// (the flock comes in from out of everyone's view, on the wing, and flies down to the field: never made in the air over
+		// it, where it was seen popping out of the sky and fluttering down)
+		Vec3 field = Vec3.atBottomCenterOf(first);
+		Vec3 from = OutOfView.spot(level, field, ARRIVE_FAR, ARRIVE_SPREAD, ARRIVE_RISE_MIN, ARRIVE_RISE_SPREAD, ARRIVE_TRIES);
+		if (from == null) {
+			return;
+		}
 		for (int i = there.size(); i < want; i++) {
+			Vec3 at = from.add((level.getRandom().nextDouble() - 0.5) * FLOCK_SPREAD, (level.getRandom().nextDouble() - 0.5) * FLOCK_SPREAD * 0.5,
+				(level.getRandom().nextDouble() - 0.5) * FLOCK_SPREAD);
+			if (!OutOfView.unseen(level, at)) {
+				continue;
+			}
 			Crow crow = Crow.TYPE.create(level, EntitySpawnReason.EVENT);
 			if (crow == null) {
 				return;
 			}
-			double sx = first.getX() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 8.0;
-			double sz = first.getZ() + 0.5 + (level.getRandom().nextDouble() - 0.5) * 8.0;
-			crow.snapTo(sx, first.getY() + 5.0 + level.getRandom().nextDouble() * 3.0, sz, level.getRandom().nextFloat() * 360.0F, 0.0F);
+			Vec3 land = field.add((level.getRandom().nextDouble() - 0.5) * 8.0, 0.0, (level.getRandom().nextDouble() - 0.5) * 8.0);
+			Vec3 in = land.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+			crow.snapTo(at.x, at.y, at.z, (float)Math.toDegrees(Math.atan2(in.z, in.x)) - 90.0F, 0.0F);
 			crow.joinFlock();
+			crow.comeDown(land);
+			crow.setDeltaMovement(in.x * 0.4, 0.05, in.z * 0.4);
 			level.addFreshEntity(crow);
 		}
 	}
