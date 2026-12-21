@@ -28764,3 +28764,14 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Leaving**: once nobody in town has been sick for a day (or after three days at most) he walks back out the way he came and is gone. If he is killed, another comes a day later if the town is still sick. He speaks in bubbles only.
 - Classes: PlagueDoctors (new; one saved state per town on the overworld, dropped when the town falls or is gone), hooks in Visitors, BlightSpread, Restoration, Murmur, Healing, Bearers, Cafe. Towns are looked at every 30 s, spread out, only with a player within 128 blocks.
 - Built; not played.
+
+## 0.24.11 (2026-12-21): skills: Called Shots is gone (#3919)
+
+- **Called Shots removed (Andy: "remove called shots")**: each move now aims at its own part (Powers), so the perk that let you scroll a lock's aim between body parts is gone from the Might tree. Ranks spent on it count for nothing, so their points come back. A new Marksman starts with Thrower instead. (`Skills.Perk`, `StartingSkills`, `TreeLocks`, `SkillWeb`, `SkillIcons`)
+- Built; not played.
+
+## 0.24.12 (2026-12-21): taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney (#3920)
+
+- **Taverns calm again** (Andy's clip, 2026-12-20: "noone is sitting, cooking, butchering, or doing anything but running around scared"): a tavern's company has goblins and orcs in it, kept from fighting by the truce, but villagers still took them for monsters, so everyone under the roof (the cook and the barkeep too) ran from them and the fright spread. An adventurer at their tavern no longer frightens anyone unless they've just hurt someone. (`Frights.frightful`)
+- **A chimney over every indoor cooking fire** (Andy: "the 1health damage was from actual smoke spilling into the establishment from the stoves, every generated and built cooking instrument built indoors needs to have a chimney above"): Advanced Chimneys' smoke from a lit furnace, smoker, blast furnace, campfire or oven poisons whoever breathes it unless one of its chimneys stands straight on top. Now any of those (and our stove) with a roof over it gets an Advanced Chimneys brick chimney from the block on top of it up through the roof and one block out: in every building drawn from a blueprint (a town's houses, taverns, halls and workshops, whether placed with the town or put up by its builders), and in every structure generated on the surface (vanilla's and other mods' villages too). A furnace stacked on a furnace passes the smoke up, so only the top one gets the chimney; a village fire with its open flue from Hearths needs none. Whatever stood in the way is replaced, a door or bed losing both halves. Buildings already standing in a world are left as they are. (`Flues`, `Blueprint`, `StructureStartMixin`)
+- Built; not played.
