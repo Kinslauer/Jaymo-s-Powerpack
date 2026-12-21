@@ -2,6 +2,7 @@
 	"jaymoskingdoms.context.greet": "greet",
 	"jaymoskingdoms.context.bow": "bow",
 	"jaymoskingdoms.context.talk": "talk",
+	"jaymoskingdoms.context.free_chain": "free them (hold)",
 	"jaymoskingdoms.context.busy.fight": "busy (fighting)",
 	"jaymoskingdoms.context.busy.danger": "busy (running from danger)",
 	"jaymoskingdoms.context.busy.wary": "busy (watching for danger)",
