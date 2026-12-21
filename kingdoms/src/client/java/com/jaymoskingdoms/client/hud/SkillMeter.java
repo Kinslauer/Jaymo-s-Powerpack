@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy: "if there are repeat gains it should wait and show it all as one burn. also it shouldnt show in combat,
  * instead each increased stat should burn in afterward." So a gain isn't shown at once: its track waits until nothing
  * more has come to it for {@link #GATHER_TICKS}, and until the fight is over (nobody hurt near you for
- * {@link #COMBAT_QUIET_TICKS}); then every track that grew burns in, one after another, each with all it gathered. A
+ * {@link #COMBAT_QUIET_TICKS}, nor anything near out for blood, nor a monster near in combat mode); then every track that grew burns in, one after another, each with all it gathered. A
  * fight that starts while the meter is up sends it back out, to pick up where it stopped.
  *
  * <p>Nothing is sent for it: both tracks are attachments already synced to their own player, so the meter watches them
@@ -162,6 +162,12 @@ public final class SkillMeter {
 		}
 	}
 
+	/** Jaymo's Powers' combat mode is on (its {@code BooleanSupplier} in the object share; false without Powers). */
+	private static boolean combatMode() {
+		return FabricLoader.getInstance().getObjectShare().get("jaymospowers:interact_combat_mode") instanceof java.util.function.BooleanSupplier on
+			&& on.getAsBoolean();
+	}
+
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		drainShared();
@@ -175,8 +181,13 @@ public final class SkillMeter {
 			return;
 		}
 		ticks++;
+		// (Andy, 2026-12-21, "Survival Lv.1" sliding in while a froglin circled him between blows: "combat needs more polish")
+		// a fight is on too while anything near is out for blood (its synced aggressive flag), or is a monster with combat
+		// mode on (combat mode alone stays on till Tab, long after a fight)
+		boolean armed = combatMode();
 		if (player.hurtTime > 0 || ticks % COMBAT_CHECK_EVERY == 0 && !player.level().getEntitiesOfClass(LivingEntity.class,
-			player.getBoundingBox().inflate(COMBAT_RANGE), e -> e != player && e.isAlive() && e.hurtTime > 0).isEmpty()) {
+			player.getBoundingBox().inflate(COMBAT_RANGE), e -> e != player && e.isAlive() && (e.hurtTime > 0
+				|| e instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive() || armed && e instanceof net.minecraft.world.entity.monster.Enemy)).isEmpty()) {
 			lastFight = ticks;
 		}
 		if (watched == null || watched.get() != player) {

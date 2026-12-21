@@ -23,10 +23,14 @@ import net.minecraft.util.Mth;
  * pulse in time. Nothing in creative or spectator.
  */
 public final class PainHud {
-	/** Head or body below this fraction hurts: the dark edges. */
-	static final float PAIN_FROM = 0.35F;
+	/**
+	 * Head or body below this fraction hurts: the dark edges. Andy (2026-12-21, downed by a froglin in a couple of blows with
+	 * nothing but the red hit edge first; his pick "a clearer warning before you're downed"): the warnings start earlier, the
+	 * edges and the grey ({@code HurtGrey}) with a little under half left, the heartbeat from under a third.
+	 */
+	static final float PAIN_FROM = 0.45F;
 	/** Head or body below this fraction is critical: the heartbeat. */
-	static final float CRITICAL_FROM = 0.15F;
+	static final float CRITICAL_FROM = 0.3F;
 	/** The pain's edges: colour (RGB), how thick at most (0-255, at nothing left), how wide (a fraction of the screen's height), and how fast they throb. */
 	static final int PAIN = 0x000000, PAIN_ALPHA = 0xB0;
 	static final float PAIN_EDGE = 0.22F, PAIN_THROB = 0.07F;
