@@ -85,6 +85,10 @@ public class SeveredPart extends Entity {
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
 	/** Set down on its end by hand ({@link #standAt}): it stays upright where it was put till something moves it. */
 	private static final EntityDataAccessor<Boolean> STOOD = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
+	/** A blade took it off ({@code Dismember#CLEAN_CUTS}): its end is drawn cut short and even, not torn. */
+	private static final EntityDataAccessor<Boolean> CLEAN = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
+	/** The variant of its torn end, the same as its stump's on the body (from the body's id), so the two tear alike everywhere. */
+	private static final EntityDataAccessor<Integer> TEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
 	/** Looking for room for a part that would start inside the ground: this far at a time, at most this far up, and to the side (blocks). */
 	static final double FREE_STEP = 0.05, FREE_MOST = 3.0, FREE_SIDE = 1.0;
 	/** The first, smallest step up: out of the sliver of a block a rounded position left it in (blocks). */
@@ -130,6 +134,8 @@ public class SeveredPart extends Entity {
 	private boolean frosted;
 	/** The next part {@link #spawn}ed was cut off by a frost beam (with {@link #searNext}, set by {@code Dismember} just before). */
 	static boolean frostNext;
+	/** The next part {@link #spawn}ed was a blade's clean cut (set by {@code Dismember} just before). */
+	static boolean cleanNext;
 	/** How long fire's motes trail off a seared cut end (ticks). */
 	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
@@ -220,8 +226,11 @@ public class SeveredPart extends Entity {
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
 		severed.seared = searNext;
 		severed.frosted = searNext && frostNext;
+		severed.entityData.set(CLEAN, cleanNext);
+		severed.entityData.set(TEAR, body.getUUID().hashCode());
 		searNext = false;
 		frostNext = false;
+		cleanNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -674,6 +683,16 @@ public class SeveredPart extends Entity {
 	/** Whether it was set down standing ({@link #standAt}) and hasn't been moved since. */
 	public boolean stood() {
 		return this.entityData.get(STOOD);
+	}
+
+	/** Whether a blade took it off: its end is drawn cut clean (else torn). */
+	public boolean clean() {
+		return this.entityData.get(CLEAN);
+	}
+
+	/** Its torn end's variant: the body's, so it tears as its stump did. */
+	public int tearSeed() {
+		return this.entityData.get(TEAR);
 	}
 
 	/**
@@ -1133,6 +1152,8 @@ public class SeveredPart extends Entity {
 		builder.define(DRESSED, -1);
 		builder.define(WEAR, 0);
 		builder.define(STOOD, false);
+		builder.define(CLEAN, false);
+		builder.define(TEAR, 0);
 	}
 
 	@Override
@@ -1152,6 +1173,8 @@ public class SeveredPart extends Entity {
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.entityData.set(STOOD, input.getBooleanOr("Stood", false));
+		this.entityData.set(CLEAN, input.getBooleanOr("Clean", false));
+		this.entityData.set(TEAR, input.getIntOr("TearSeed", 0));
 		this.bonesTaken = input.getIntOr("BonesTaken", 0);
 		this.cracked = input.getBooleanOr("Cracked", false);
 		this.setNoGravity(pinned());
@@ -1184,6 +1207,10 @@ public class SeveredPart extends Entity {
 		if (stood()) {
 			output.putBoolean("Stood", true);
 		}
+		if (clean()) {
+			output.putBoolean("Clean", true);
+		}
+		output.putInt("TearSeed", tearSeed());
 		if (this.bonesTaken > 0) {
 			output.putInt("BonesTaken", this.bonesTaken);
 		}

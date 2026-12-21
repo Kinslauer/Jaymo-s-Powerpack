@@ -37,6 +37,12 @@ public final class Dismember {
 	/** The parts this creature has lost (a {@link #HEAD}... bitmask). Saved, synced to everyone. */
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(com.jaymoskitchen.JaymosKitchen.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * Which of the parts in {@link #MISSING} a blade took off (a short, clean cut); the rest were torn off. Saved, synced to
+	 * everyone, for how the stump is drawn ({@code client.gore.torn}).
+	 */
+	public static final AttachmentType<Integer> CLEAN = AttachmentRegistry.create(com.jaymoskitchen.JaymosKitchen.id("clean_cuts"),
+		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	private Dismember() {}
 
@@ -147,6 +153,12 @@ public final class Dismember {
 			points += sum[0];
 		}
 		return points;
+	}
+
+	/** Which of the parts {@code entity} has lost a blade took off ({@link #CLEAN}). */
+	public static int clean(net.minecraft.world.entity.Entity entity) {
+		Integer mask = entity.getAttached(CLEAN);
+		return mask == null ? 0 : mask;
 	}
 
 	/** The parts {@code entity} has lost ({@link #MISSING}). */

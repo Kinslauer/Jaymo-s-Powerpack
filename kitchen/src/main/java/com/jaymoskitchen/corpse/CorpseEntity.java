@@ -131,7 +131,7 @@ public class CorpseEntity extends Entity {
 	private static final EntityDataAccessor<String> LOOK_TAGS = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.STRING);
 	/** Which of a dead player's tags are kept for their look. */
-	static final String[] LOOK_TAG_PREFIXES = {"jaymoskingdoms_heritage_", "jaymoskingdoms_bio_"};
+	static final String[] LOOK_TAG_PREFIXES = {"jaymoskingdoms_heritage_", "jaymoskingdoms_bio_", Corpses.CLEAN_TAG};
 	/**
 	 * Andy (2026-11-25): "if it cannot be opened or has nothing left the context hint for that button should disappear".
 	 * What a tap (once the arrows are out) does to it now, so the hint by the crosshair only offers what will happen:
@@ -1331,6 +1331,33 @@ public class CorpseEntity extends Entity {
 
 	public String look() {
 		return this.entityData.get(LOOK);
+	}
+
+	/** Client: which parts a blade took off the body before it died ({@link Corpses#CLEAN_TAG}), read once; -1 until then. */
+	private int cleanCuts = -1;
+
+	/**
+	 * Client side: the parts (bits as {@link #missing}) a blade took off this body before it died, so their stumps are drawn
+	 * cut clean; the rest were torn off. From a player's kept tags ({@link #lookTags}), or the tags in a mob's look.
+	 */
+	public int cleanCuts() {
+		if (this.cleanCuts < 0) {
+			java.util.Collection<String> tags;
+			if (isPlayerCorpse()) {
+				tags = lookTags();
+			} else {
+				Entity body = clientBody();
+				tags = body == null ? List.of() : body.entityTags();
+			}
+			int clean = 0;
+			for (int i = 0; i < Corpses.PARTS.length; i++) {
+				if (tags.contains(Corpses.CLEAN_TAG + Corpses.PARTS[i])) {
+					clean |= 1 << i;
+				}
+			}
+			this.cleanCuts = clean;
+		}
+		return this.cleanCuts;
 	}
 
 	/** (0.5.5) Who this was when alive (the dead mob's own id, from its look), so its grave can be found. */

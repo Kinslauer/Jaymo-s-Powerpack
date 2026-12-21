@@ -277,6 +277,11 @@ public final class Corpses {
 
 	/** (0.4.37) Prefix of the tags marking parts a body has lost ({@code head}, {@code right_arm}, ...; Jaymo's Powers sets them). */
 	public static final String MISSING_TAG = "jaymoskitchen.missing.";
+	/**
+	 * Beside a {@link #MISSING_TAG}: a blade took that part off (Jaymo's Powers and the Kitchen's own severing set it), so
+	 * the body's stump is drawn cut clean, not torn ({@code client.gore.torn}). The same names follow it.
+	 */
+	public static final String CLEAN_TAG = "jaymoskitchen.clean.";
 	/** The parts ({@link #MISSING_TAG}) nothing gets up without: the head, or a half of the body (head to toe, or shoulder to hip). */
 	private static final String[] FATAL_LOSSES = {"head", "right_side", "left_side", "right_diagonal", "left_diagonal"};
 
@@ -357,7 +362,7 @@ public final class Corpses {
 			}
 		}
 	}
-	private static final String[] PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg"};
+	static final String[] PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg"};
 
 	/** The parts {@code entity} has lost, from its tags, as {@link CorpseEntity#missing()} bits. */
 	public static int missingParts(LivingEntity entity) {

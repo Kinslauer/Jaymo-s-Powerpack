@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.4.37) A body that lost parts before it died (a head, an arm, a leg: see {@code CorpseEntity#missing}) is drawn
- * without them. Set on the body's render state by {@code CorpseRenderer}; the parts are hidden by name right after the
+ * without them (a limb that can tear is drawn as its torn stump instead: {@code client.gore.torn.TornDraw}). Set on the body's render state by {@code CorpseRenderer}; the parts are hidden by name right after the
  * model animates and shown again once it's drawn (see {@code ModelFeatureRendererMixin}), so a model shared by many
  * bodies is never left missing anything. After the game's own names come Jaymo's Kingdoms' Blockbench mobs' (a zombie
  * knight's "hi_head", "arm_right"; a revenant's "neck", "armR0").
@@ -34,6 +34,17 @@ public final class Severed {
 	private static final List<ModelPart> SHOWN = new ArrayList<>();
 
 	private Severed() {
+	}
+
+	/** The model's own part for part bit {@code index} (0 head ... 4 left leg): the first of its names it has, or null. */
+	public static @Nullable ModelPart part(ModelPart root, int index) {
+		for (String name : NAMES[index]) {
+			ModelPart found = find(root, name);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
 	}
 
 	/** The model part names of part bit {@code index} (0 head, 1 right arm, 2 left arm, 3 right leg, 4 left leg). */
@@ -62,8 +73,10 @@ public final class Severed {
 			return;
 		}
 		ModelPart root = model.root();
+		// a lost limb drawn as its torn stump stays shown: its box draws the stump (see TornDraw)
+		int torn = com.jaymoskitchen.client.gore.torn.TornDraw.begin(model, state);
 		for (int i = 0; i < NAMES.length; i++) {
-			if ((missing & 1 << i) != 0) {
+			if ((missing & 1 << i) != 0 && (torn & 1 << i) == 0) {
 				hide(root, NAMES[i]);
 			}
 		}
