@@ -23,8 +23,12 @@ import org.jspecify.annotations.Nullable;
 public final class BoxingFirstPerson {
 	/** Both shoulders, in first person: raised and brought forward toward the eyes (model pixels). */
 	static final float LIFT = 1.0F, AHEAD = 3.0F;
-	/** The punching shoulder's further reach at full extension (model pixels). */
-	static final float PUNCH_AHEAD = 2.0F;
+	/**
+	 * The punching shoulder's further reach at full extension (model pixels). Andy (2026-12-20): "the arms barely extend
+	 * during punches": with the body drawn a quarter block behind the eyes, 2 pixels left the fist hardly past the camera at
+	 * full reach; the shoulder now drives on well ahead with it, as a punch's does.
+	 */
+	static final float PUNCH_AHEAD = 6.0F;
 	/**
 	 * How far under the middle of the view the fist is aimed (model pixels at {@link #AIM_DISTANCE}): the arm rises a
 	 * little less than straight at the crosshair, so you look along the top of the forearm to the fist (straight at it,

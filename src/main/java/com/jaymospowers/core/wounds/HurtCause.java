@@ -37,6 +37,9 @@ import net.minecraft.world.phys.Vec3;
 public final class HurtCause {
 	/** The same cause is logged again after this long (ticks). */
 	static final int REPEAT_TICKS = 200;
+	/** Classes of ours that every hurt passes through on its way (they deal none themselves): {@link #from} skips them. */
+	private static final java.util.Set<String> PASSING = java.util.Set.of("OwnSparks");
+
 	/** Our own packages: the first class of these on the stack dealt the hurt. */
 	private static final String[] OURS = {"com.jaymospowers.", "com.jaymoskingdoms.", "com.jaymoskitchen."};
 
@@ -127,12 +130,14 @@ public final class HurtCause {
 	/**
 	 * The simple name of the first of our classes on the stack below the hurt: the feature that dealt it ("" if none of
 	 * ours did). Mixins don't show (their code runs as the class they're in); a nested class gives its outer class.
+	 * {@link #PASSING} classes are skipped: they wrap every hurt on its way through, so they never dealt one (Andy,
+	 * 2026-12-20: hurt by smoke, he was told of his "own sparks", since OwnSparks wraps every hurtServer).
 	 */
 	static String from() {
 		return StackWalker.getInstance().walk(frames -> frames
 			.map(StackWalker.StackFrame::getClassName)
 			.filter(HurtCause::ours)
-			.filter(name -> !name.equals(HurtCause.class.getName()) && !name.contains(".mixin."))
+			.filter(name -> !name.equals(HurtCause.class.getName()) && !name.contains(".mixin.") && !PASSING.contains(simple(name)))
 			.findFirst()
 			.map(HurtCause::simple)
 			.orElse(""));
