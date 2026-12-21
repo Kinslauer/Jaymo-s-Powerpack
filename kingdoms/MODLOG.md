@@ -28779,3 +28779,22 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 ## 0.24.13 (2026-12-21): Walk slowly off Caps Lock (#3923)
 
 - Walk slowly no longer starts on Caps Lock (Jaymo's Powers' combat mode key now); set a key for it in Controls if you use it.
+
+## 0.24.14 (2026-12-21): The skill web as a star map: big page hubs, short straight links (#3924)
+
+- **Hubs**: every page of the K screen's skill web (Might, Will, Medicine, Thievery and the rest) is a big round badge with its picture and its name, which show at every zoom. Pointing at a hub says how many of its skills you have; clicking one goes closer in. Each pillar's hubs ring its crest, and the 2 and 3 point skills stay a size up.
+- **Links**: straight lines from skill to skill, no grid and no right-angle routing. A page's skills branch outward from its hub, each one step past the skill it needs, with a skill that needs two sitting between them.
+- **Skills that need nothing** hang off their hub in small groups by theme on a short stem each (Might: hand to hand, guard and parry, arms and gear, the fight; Trades: metal, wood, sea, brewing; Foraging, Freerunning likewise), not a long line each from the page's gate.
+- **Weapon Forms' upgrades**: each pick-one pair is a little fork off a spine from the hub.
+- **Bridges** sit halfway between the two skills that open them, clear of other skills, with a short dashed line to each.
+- **Zones**: each pillar's third of the web is washed faintly in its colour with its name written large across it.
+- **Opening**: the screen opens on the whole web; a hint that names a skill still opens on that skill. A pillar's crest or its block in the left panel goes to its hubs.
+- Learnt skills, ranks, points and what each skill needs are unchanged: only where skills are drawn moved. Lift Weapon now sits with Thievery, beside the skill it needs.
+- Layout: client/SkillLayout (worked out once when the screen class loads), SkillWeb, SkillScreen, SkillIcons. The class tree tab is unchanged here.
+- Built in CI only; not played.
+
+## 0.24.15 (2026-12-21): Stance abilities are skills under Weapon Forms (#3927)
+
+- Five new Strength skills on the Combat Arts page, each 1 rank for 2 points, needing Weapon Forms: Side Slip, Take It, Turn Aside, Shoulder Through and Wait and Answer. Each opens that stance ability for guard + attack in Jaymo's Powers (picked at the Within's weapon rack). Seize, the tap grab, needs no skill.
+- Classes: Skills.Perk (STANCE_* appended last, so no saved ranks move), client.SkillIcons; lang part skill-stances.json.
+- Built; not played.

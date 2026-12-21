@@ -17752,3 +17752,11 @@ Andy's picks (2026-12-19, clip 15:41: "the crosshair with web is too busy and co
 - In combat mode, however it came on, F never swaps hands: it's the guard's, so you can block.
 - Middle mouse locks onto whoever is on your crosshair again, in combat mode too; out of combat mode, middle mouse on a foe locks them and puts combat mode on (the hail dot is for people to talk to).
 - The crosshair's pull toward the one you fight only works mid-swing, and not while you're locked on.
+
+## 0.37.18 (2026-12-21): Seize, the tap grab, is a stance ability; the other five need their Kingdoms skills (#3927)
+
+- **Seize** (Andy's picks, Dec 21: "make the old F+M1 grab one of the selectable choices"): a sixth stance ability on F + M1 tapped. The tap starts the grab at once, no half-second hold, and the hands sweep in over 0.3 s (the held grab takes 0.6 s). A miss stumbles you for 0.6 s, twice the held grab's. Everything you can do from the hold is the same. Holding F + M1 and letting go still grabs for everyone.
+- Seize is every new character's stance ability and needs no skill. Side slip, Take it, Turn aside, Shoulder through and Wait and answer each need their Kingdoms skill; at the Within's weapon rack one not learnt is greyed, its hover box naming the skill. A pick not learnt (an older character's Turn aside, say) is Seize until it's learnt. Without Kingdoms all six are open; creative too.
+- Within opponents that fight with your stance ability turn a blow aside when yours is Seize; the dummies' defences are the five that meet a blow, as before.
+- Classes: combat.StanceAbility (Ability.SEIZE, perk(), learnt()), combat.Seize (seize(), QUICK_CHARGE_TICKS, QUICK_STUMBLE_TICKS), core.within.WithinFoes, core.within.WithinDummies, client.combat.WithinEditorScreen.
+- Built; not played.
