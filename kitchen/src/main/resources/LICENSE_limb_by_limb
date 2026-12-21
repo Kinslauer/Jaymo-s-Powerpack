@@ -1,6 +1,6 @@
-The torn stumps, torn necks and torn or cut ends of severed limbs in Jaymo's Kitchen are ported from Limb by Limb
-(https://github.com/sh4de0/limb-by-limb, version 0.2.0), Copyright (C) 2026 sh4de0 and the Limb by Limb contributors,
-licensed under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only).
+The torn stumps, torn necks, torn or cut ends of severed limbs, and the spine a torn-off head pulls out, in Jaymo's
+Kitchen are ported from Limb by Limb (https://github.com/sh4de0/limb-by-limb, version 0.2.0), Copyright (C) 2026 sh4de0
+and the Limb by Limb contributors, licensed under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only).
 
 What was taken, in kitchen/src/client/java/com/jaymoskitchen/client/gore/torn/ (each file starts with a header naming
 the Limb by Limb file it comes from and what was changed):
@@ -10,13 +10,24 @@ the Limb by Limb file it comes from and what was changed):
 - TornShape (from client/gore/BodyShape.java's LimbBox), CubeSkin (client/gore/CubeSkin.java), SkinMap
   (client/gore/SkinMap.java), TornFaces (client/gore/GoreFaces.java), TornTile (client/gore/GoreMaterial.java) and
   TornTuning (the torn ends' part of client/gore/GoreTuning.java).
+- Spine (from client/gore/Spine.java): the spine of a torn-off head, a chain of vertebrae hung from the skull, swinging,
+  bending but never folding, lying on what it falls on, sliding out of the body vertebra by vertebra. Changed: its size
+  from the head as drawn, the body's way a straight line in from the hole, a frame's nodes kept in arrays.
+- SpineMesh (from client/gore/SpineMesh.java): each vertebra, its disc, the shreds of neck, the torn meat and cord at the
+  end, or the same shapes in the chin's skin without gore. Changed: our sheet and faces, any model's chin, a bare-bone
+  spine for a skeleton.
+- SpineTuning (from client/gore/SpineTuning.java and the spine's part of limb/LimbTuning.java), and Spines (derived from
+  client/gore/Decapitations.java and client/gore/HeadRenderer.java): following each torn-off head's spine, its cracks
+  and drips, and drawing it from the head as drawn. Changed: followed by the head entity's id (Jaymo's Powers' severed
+  heads, the Kitchen's gibs), hung from where the head's own model is drawn, simulated only while seen and moving.
 - The gore tiles on the left half of kitchen/src/main/resources/assets/jaymoskitchen/textures/entity/gore/torn.png:
   Limb by Limb's textures/entity/gore.png (made by its tools/gore_textures.py), unchanged. The right half of that sheet
   is Jaymo's Powers' own cut-face art.
 
 Limb by Limb's name, its mod id and its icon are not part of this grant and are not used: nothing here is presented as
 Limb by Limb, and its code lives under Jaymo's Kitchen's own package and asset namespace. The Kitchen and Powers code
-that calls the ported files (TornDraw, TornBodies, TornBridge, TornKind, TornState, and Powers' TornLink) is our own.
+that calls the ported files (TornDraw, TornBodies, TornBridge, TornKind, TornState, and Powers' TornLink; the spine's pull
+for a bone and when a head tears it out) is our own.
 
 Below: the GNU Lesser General Public License, version 3, then the GNU General Public License, version 3, that it builds
 on, as Limb by Limb ships them (its LICENSE and COPYING).

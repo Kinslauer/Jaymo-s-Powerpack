@@ -216,6 +216,10 @@ public final class Interact {
 		if (target instanceof ItemEntity) {
 			return PREFIX + "pick_up";
 		}
+		if (target instanceof com.jaymoskitchen.corpse.Gib gib && gib.hasSpine()) {
+			// a head torn off with its spine: the spine pulled off for a bone (Gib#interact)
+			return PREFIX + "pull_spine";
+		}
 		if (target instanceof AbstractVillager villager && !villager.isBaby()) {
 			return PREFIX + "trade";
 		}

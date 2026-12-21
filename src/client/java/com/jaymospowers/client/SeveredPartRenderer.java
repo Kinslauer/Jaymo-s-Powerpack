@@ -97,6 +97,13 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		return new State();
 	}
 
+	/** A head with its spine hanging from it is culled by the spine's reach too, not its own little box. */
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(SeveredPart entity, float partialTicks) {
+		net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling(entity, partialTicks);
+		return entity.hasSpine() ? box.inflate(1.0) : box;
+	}
+
 	@Override
 	public void extractRenderState(SeveredPart entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);

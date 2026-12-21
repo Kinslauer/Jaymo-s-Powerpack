@@ -32,6 +32,25 @@ public final class TornBridge {
 		render.setData(TornDraw.STATE, new TornState(stumps, neck, severed, clean, seed, TornKind.named(kind), gore));
 	}
 
+	/**
+	 * Whether the severed head drawn with {@code state} (set first with {@link #set}) has its spine hanging from it
+	 * ({@link Spines}): {@code spine} 0 for none, 1 hanging, 2 still coming out of the body; {@code key} the head's entity id,
+	 * {@code blood} its blood (RGB, -1 for none), {@code x}, {@code y}, {@code z} where its entity is this frame.
+	 */
+	public static void spine(Object state, int key, int spine, int blood, double x, double y, double z) {
+		if (!(state instanceof EntityRenderState render)) {
+			return;
+		}
+		if (spine == 0) {
+			render.setData(Spines.TRACK, null);
+			return;
+		}
+		Spines.Track track = Spines.track(key, spine == 2);
+		track.at(x, y, z);
+		track.blood(blood);
+		render.setData(Spines.TRACK, track);
+	}
+
 	/** Gives the torn ends already on {@code state} (a corpse's, set by the Kitchen) the kind {@code kind}. */
 	public static void kind(Object state, String kind) {
 		if (state instanceof EntityRenderState render) {
