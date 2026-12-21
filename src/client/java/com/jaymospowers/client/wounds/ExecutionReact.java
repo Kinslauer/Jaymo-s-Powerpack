@@ -81,9 +81,9 @@ final class ExecutionReact {
 	static @Nullable React of(LivingEntity entity, float partialTicks) {
 		int id = entity.getId();
 		float now = entity.level().getGameTime() + partialTicks;
-		React hoisted = hoisted(entity, partialTicks);
-		if (hoisted != null) {
-			return hoisted;
+		React held = hoisted(entity, partialTicks);
+		if (held != null) {
+			return held;
 		}
 		for (Player player : entity.level().players()) {
 			Finishers.Finish finish = Finishers.of(player);
