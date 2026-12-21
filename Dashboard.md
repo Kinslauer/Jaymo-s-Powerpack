@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 13:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 20:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,15 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3917 A written start no longer waits for ever for its land (Kingdoms, 2026-12-21)
+- [ ] #3916 Horse gaits change the speed again (Kingdoms, 2026-12-21)
+- [ ] #3915 Log what the life story's figure draws, to find its missing heritage looks (Kingdoms, 2026-12-21)
+- [ ] #3914 sculptor and statues (Kingdoms, 2026-12-21)
+- [ ] #3913 Hill villa towns (Kingdoms, 2026-12-21)
+- [ ] #3912 Country villa estates (Kingdoms, 2026-12-21)
+- [ ] #3911 Twelve new banner patterns for sale (Kingdoms, 2026-12-21)
+- [ ] #3910 A new village signpost doesn't load far-off land (Kingdoms, 2026-12-21)
+- [ ] #3908 Villagers shun those who show a catching sickness (Kingdoms, 2026-12-21)
 - [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
 - [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
@@ -73,16 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
 - [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
 - [ ] #3850 The sea swell is off in low-end mode (Kingdoms, 2026-12-19)
-- [ ] #3849 Seven effects share one walk over the level's mobs each frame, and bodies and faces are worked out once (Kingdoms, 2026-12-19)
-- [ ] #3848 Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (Kingdoms, 2026-12-19)
-- [ ] #3847 Realm lookups use a table instead of walking every realm (Kingdoms, 2026-12-19)
-- [ ] #3846 Nanite folk's fighting no longer walks every entity each tick (Powers, Kingdoms, Kitchen, 2026-12-19)
-- [ ] #3845 YUNG's dungeons, ocean monuments and desert and swamp ruins (Powers, Kingdoms, 2026-12-19)
-- [ ] #3844 Soul summons out of sight still count, and can be gathered back (Powers, 2026-12-19)
-- [ ] #3843 Town butchers try again for a carcass once it's moved (Kitchen, 2026-12-19)
-- [ ] #3842 Leaving a world while in the stocks no longer pins you in the next one (Kingdoms, 2026-12-19)
-- [ ] #3841 A hearing's end sends only its own realm's ruler back up (Kingdoms, 2026-12-19)
-- …and 1652 older ones.
+- …and 1661 older ones.
 
 ## Health
 
