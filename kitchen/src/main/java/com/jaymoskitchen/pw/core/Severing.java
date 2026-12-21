@@ -57,6 +57,8 @@ public final class Severing {
 	}
 
 	public static void init() {
+		// the stumps' heartbeat (Tear: Vanilla+ keeps its own clock)
+		com.jaymoskitchen.blood.Tear.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!blocked) {
 				struck(victim, source, taken);
@@ -154,6 +156,12 @@ public final class Severing {
 		Gibs.severed(body, at, away, part, clean, pulled);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.9F, 0.7F);
+		// Limb by Limb's tear (Andy's picks, 2026-12-21): the body jolts away from the wound with a cry and a crack, bits of
+		// flesh burst out and lie about, and the stump spurts with each heartbeat, then drips (client.gore.blood)
+		int color = com.jaymoskitchen.KitchenBlood.of(body);
+		int flags = com.jaymoskitchen.blood.Tear.SOUNDED | (body.isAlive() ? com.jaymoskitchen.blood.Tear.CRY | com.jaymoskitchen.blood.Tear.BEATS : 0)
+			| (color == com.jaymoskitchen.KitchenBlood.NONE ? com.jaymoskitchen.blood.Tear.BONE : com.jaymoskitchen.blood.Tear.FLESH);
+		com.jaymoskitchen.blood.Tear.torn(body, part, color, flags);
 	}
 
 	/** Where on {@code body} the part was: the head at the top, an arm at the shoulders, a leg at the hips. */

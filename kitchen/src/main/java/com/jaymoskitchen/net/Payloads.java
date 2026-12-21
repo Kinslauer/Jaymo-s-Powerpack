@@ -758,5 +758,6 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(PressStep.TYPE, PressStep.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Abandon.TYPE, Abandon.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.jaymoskitchen.blood.Splat.TYPE, com.jaymoskitchen.blood.Splat.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.jaymoskitchen.blood.Tear.TYPE, com.jaymoskitchen.blood.Tear.CODEC);
 	}
 }

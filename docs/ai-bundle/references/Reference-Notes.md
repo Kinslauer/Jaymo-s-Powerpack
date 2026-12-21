@@ -480,3 +480,10 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 ## Hundred Years Warfare (CurseForge / Modrinth `hundred-years-warfare`), checked 2026-12-16
 - By ydmsama. All Rights Reserved (no public source; Fabric/Forge/NeoForge 1.20.1 & 1.21.1, 0.8.1r-fix1). Never copy code or art.
 - Ideas taken for Kingdoms: ground-level settlement discipline with ravine/chasm/walkable-approach rejection (only cellars and mineshafts go deep: `Planner`, `Mines`), autonomous vs manual formation tactics (flank square, archer kiting, ranged shield wall, cavalry cohesion, anchor markers: `Formations`, `FollowersScreen`), and kinetic cannonball wall penetration with bilateral entry/exit tumbling debris scatter (`Bombardment.breach`, `Cannonball`, `ShipShot`).
+
+## Limb by Limb (curseforge.com/minecraft/mc-mods/limb-by-limb), checked 2026-12-21
+- By sh4de0, 0.2.0, Fabric/Forge/NeoForge (Stonecutter, mc26 branch for 26.3), LGPL-3.0-only: its code may be ported with
+  the licence shipped (`kitchen/src/main/resources/LICENSE_limb_by_limb`); its name, mod id and icon may not be used.
+- Andy's six-wave plan: torn stumps (PR #3946, `client/gore/torn`), then blood (this wave: heartbeat spurts and drips, bits
+  of flesh, the jolt with a cry and a crack, the run down the side under a torn arm, Kitchen's `client/gore/blood`).
+  Its own splatters aren't used: the blood lands in Kitchen's stains.
