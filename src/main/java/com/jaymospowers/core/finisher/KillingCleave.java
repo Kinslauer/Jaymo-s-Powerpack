@@ -1,6 +1,7 @@
 package com.jaymospowers.core.finisher;
 
 import com.jaymospowers.combat.Guard;
+import com.jaymospowers.combat.WeaponKind;
 import com.jaymospowers.combat.HeavyHold;
 import com.jaymospowers.combat.Poise;
 import com.jaymospowers.combat.Fighting;
@@ -29,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +43,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Killing Cleave, Kingdoms' Combat Arts perk under Charge ({@code Skills.Perk.KILLING_CLEAVE}, read here by its key).
+ * Killing Cleave, learned separately for each weapon family in Kingdoms.
  * Any held heavy of a player who has it (the string's, {@code combat.Fighting}; not the launcher) becomes the cleave:
  * <ul>
  * <li>armoured: nothing they're hit by flinches them or spoils it while it's wound up and swung ({@link #armoured},
@@ -61,8 +63,9 @@ import net.minecraft.world.phys.Vec3;
  * it later; today only the cleave has it. The stance isn't touched: it's swung from whatever footing you're in.
  */
 public final class KillingCleave {
-	/** The perk's key, Kingdoms' {@code Skills.Perk.KILLING_CLEAVE}. */
-	static final String PERK = "killing_cleave";
+	// Strength keeps the original save key.
+	private static final String STRENGTH = "killing_cleave", STEALTH = "killing_cleave_stealth",
+		SURVIVAL = "killing_cleave_survival", SORCERY = "killing_cleave_sorcery";
 	private static final float EXECUTE_SHARE = 0.2F;
 	// ---- tuning ----
 	/** Ticks between the two blows of a double: long enough to read as two, short enough to be one swing's. */
@@ -92,7 +95,7 @@ public final class KillingCleave {
 	}
 
 	/** A second blow to come: whose, on whom, how hard, and when (game time). */
-	private record Again(ServerPlayer player, LivingEntity target, float damage, long at) {
+	private record Again(ServerPlayer player, LivingEntity target, float damage, long at, String perk) {
 	}
 
 	/** One being executed by the cleave, and since when: no one but its executioner may touch it, nor anyone touch them. */
@@ -128,10 +131,45 @@ public final class KillingCleave {
 
 	// ---- who has it, and when ----------------------------------------------------------------------------------------------
 
-	/** Whether {@code player} has the Killing Cleave (Kingdoms' perk; never without Kingdoms). */
+	/** Empty means this item has no cleave. The editor passes its preview stack, combat passes the striking hand. */
+	static String perk(ItemStack stack) {
+		if (stack.isEmpty() || com.jaymospowers.boxing.BoxingGear.isGear(stack)) {
+			return STEALTH;
+		}
+		if (Boolean.TRUE.equals(KingdomsCompat.call("SpellParts", "magicWeapon", new Class<?>[] {ItemStack.class}, false, stack))) {
+			return SORCERY;
+		}
+		Finishers.Kind finisher = Finishers.kind(stack);
+		if (finisher == Finishers.Kind.GUN) {
+			return STEALTH;
+		}
+		if (finisher == Finishers.Kind.BOW || finisher == Finishers.Kind.CROSSBOW || finisher == Finishers.Kind.SPEAR
+			|| stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS)) {
+			return SURVIVAL;
+		}
+		if (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)) {
+			return "";
+		}
+		WeaponKind kind = WeaponKind.of(stack);
+		if (kind != null) {
+			return switch (kind) {
+				case DAGGER, FIST, CLAW -> STEALTH;
+				case AXE, SPEAR -> SURVIVAL;
+				case SWORD, GREATSWORD, RAPIER, MACE, HAMMER, POLEHAMMER, POLEARM -> STRENGTH;
+				case STAFF -> "";
+			};
+		}
+		return switch (finisher) {
+			case DAGGER -> STEALTH;
+			case AXE -> SURVIVAL;
+			case SWORD, GREATSWORD, BLUNT, FLAIL, POLEARM -> STRENGTH;
+			default -> "";
+		};
+	}
+
 	public static boolean has(Player player) {
-		return Finishers.perkRank(player, PERK) > 0 || Finishers.perkRank(player, "killing_cleave_stealth") > 0
-			|| Finishers.perkRank(player, "killing_cleave_survival") > 0 || Finishers.perkRank(player, "killing_cleave_sorcery") > 0;
+		String key = perk(player.getMainHandItem());
+		return !key.isEmpty() && Finishers.perkRank(player, key) > 0;
 	}
 
 	/**
@@ -217,7 +255,7 @@ public final class KillingCleave {
 		feel(level, player, target, false);
 		if (fullyWound(player) || enraged(player)) {
 			float second = damage > 0.0F ? damage * AGAIN_SHARE : (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * AGAIN_SHARE;
-			AGAINS.put(player.getUUID(), new Again(player, target, second, level.getGameTime() + AGAIN_TICKS));
+			AGAINS.put(player.getUUID(), new Again(player, target, second, level.getGameTime() + AGAIN_TICKS, perk(player.getMainHandItem())));
 			if (target instanceof ServerPlayer victim) {
 				// (held where they are for the second: no swing back between them)
 				Fighting.stun(victim, AGAIN_TICKS + 2);
@@ -261,7 +299,8 @@ public final class KillingCleave {
 	private static void again(ServerLevel level, Again again) {
 		ServerPlayer player = again.player();
 		LivingEntity target = again.target();
-		if (!player.isAlive() || player.level() != level || Downed.isDowned(player) || Finishers.busy(player) || !target.isAlive()
+		if (!player.isAlive() || player.level() != level || !again.perk().equals(perk(player.getMainHandItem()))
+			|| Finishers.perkRank(player, again.perk()) <= 0 || Downed.isDowned(player) || Finishers.busy(player) || !target.isAlive()
 			|| target.isRemoved() || target.level() != level || Downed.isDowned(target) || Finishers.targeted(target)
 			|| player.distanceToSqr(target) > AGAIN_REACH * AGAIN_REACH) {
 			return;
