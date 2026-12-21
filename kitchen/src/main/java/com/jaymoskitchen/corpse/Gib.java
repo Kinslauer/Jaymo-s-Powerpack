@@ -47,11 +47,11 @@ public class Gib extends SpiderLeg {
 	private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.STRING);
 	/**
 	 * A {@link #LIMB}'s part (a part bit: head 1, right arm 2, left arm 4, right leg 8, left leg 16), {@link #CLEAN_CUT} if a
-	 * blade took it, and for a head torn off with its spine {@link #SPINE} ({@link #SPINE_COMING} while it's still coming out
+	 * blade took it, and for a head torn off with its spine {@link #WITH_SPINE} ({@link #SPINE_COMING} while it's still coming out
 	 * of the body, its first {@link #SPINE_COMING_TICKS}).
 	 */
 	private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.INT);
-	public static final int CLEAN_CUT = 256, SPINE = 512, SPINE_COMING = 1024;
+	public static final int CLEAN_CUT = 256, WITH_SPINE = 512, SPINE_COMING = 1024;
 	static final int SPINE_COMING_TICKS = 20;
 	/** Spilled from a living body (Jaymo's Powers' gore 5): drawn only for players on the Brutal gore preset. */
 	private static final EntityDataAccessor<Boolean> BRUTAL = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
@@ -328,12 +328,12 @@ public class Gib extends SpiderLeg {
 
 	/** The same, and for a head, whether it was torn off with its spine ({@code spine}), which comes out after it. */
 	public void setLimb(int part, boolean clean, boolean spine) {
-		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0) | (spine && part == 1 ? SPINE | SPINE_COMING : 0));
+		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0) | (spine && part == 1 ? WITH_SPINE | SPINE_COMING : 0));
 	}
 
 	/** Whether it's a head with its spine still hanging from it. Both sides. */
 	public boolean hasSpine() {
-		return piece() == LIMB && (limb() & SPINE) != 0;
+		return piece() == LIMB && (limb() & WITH_SPINE) != 0;
 	}
 
 	/**
@@ -352,7 +352,7 @@ public class Gib extends SpiderLeg {
 			if (!player.getInventory().add(bone)) {
 				player.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
-			this.entityData.set(PART, limb() & ~(SPINE | SPINE_COMING));
+			this.entityData.set(PART, limb() & ~(WITH_SPINE | SPINE_COMING));
 			float pitch = 1.3F + this.random.nextFloat() * 0.3F;
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, pitch);
 			if (tint() != com.jaymoskitchen.KitchenBlood.NONE) {
