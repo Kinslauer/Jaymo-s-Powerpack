@@ -88,6 +88,10 @@ public final class SpotLife {
 		}
 		boolean wet = DayPlans.wet(level, v.blockPosition());
 		boolean evening = t >= Routines.EVENING;
+		if (!wet && SeatLife.full(v)) {
+			// (as many of the town sitting about as should: out of the rain, anyone may)
+			return;
+		}
 		if (!wet && !evening || v.getRandom().nextInt(wet ? WET_CHANCE : CHANCE) != 0) {
 			return;
 		}

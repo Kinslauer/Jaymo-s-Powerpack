@@ -160,7 +160,7 @@ public final class HearthWork {
 			sitAtTable(level, v, now);
 		} else if (t >= WORK_TO && t < AFTERNOON_TO && v instanceof Aging a && CourtWizards.isElder(level, a)) {
 			sitOn(level, v, SPOT_REACH, s -> s.equals("rocking_chair") || s.equals("armchair"), AFTERNOON_TO, now, t);
-		} else if (t >= WORK_FROM && t < AFTERNOON_TO && !v.isBaby() && v.getRandom().nextInt(BENCH_CHANCE) == 0) {
+		} else if (t >= WORK_FROM && t < AFTERNOON_TO && !v.isBaby() && !SeatLife.full(v) && v.getRandom().nextInt(BENCH_CHANCE) == 0) {
 			sitOn(level, v, BENCH_REACH, s -> s.endsWith("_bench") || s.equals("hay_seat"), t + BENCH_TICKS, now, t);
 		}
 	}

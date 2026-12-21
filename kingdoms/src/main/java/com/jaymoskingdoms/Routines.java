@@ -278,7 +278,8 @@ final class Routines {
 					boolean due = DayPlans.keeps(v) && DayPlans.hasDue(level, v, folk, t);
 					// ((w2) straight from the bell, or a talk there, on to the next thing: BellTime)
 					boolean soon = SOON.remove(v.getUUID());
-					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || soon || level.getRandom().nextFloat() < Needs.startChance(v))) {
+					// (nor while they walk to where they're spending the evening: EveningRoutines)
+					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && !EveningRoutines.underway(v) && (due || soon || level.getRandom().nextFloat() < Needs.startChance(v))) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, f, marks, v, d, now) || t >= NIGHT) {
@@ -458,9 +459,23 @@ final class Routines {
 		if (job.equals("guard") || job.equals("archer")) {
 			return false;
 		}
-		boolean trade = !v.isBaby() && !v.getVillagerData().profession().is(VillagerProfession.NONE)
-			&& !v.getVillagerData().profession().is(VillagerProfession.NITWIT);
-		return !trade || t < WORK_FROM || t >= WORK_TO || noWorkplace(v);
+		return offWork(v, t);
+	}
+
+	/** {@code v} has a trade to be at in working hours (and a workplace for it). */
+	static boolean hasTrade(Villager v) {
+		return !v.isBaby() && !v.getVillagerData().profession().is(VillagerProfession.NONE)
+			&& !v.getVillagerData().profession().is(VillagerProfession.NITWIT) && !noWorkplace(v);
+	}
+
+	/** {@code t} is {@code v}'s own time, whatever they're doing with it: no trade, or its working hours are over. */
+	private static boolean offWork(Villager v, long t) {
+		return t < WORK_FROM || t >= WORK_TO || !hasTrade(v);
+	}
+
+	/** {@link SeatLife}: {@code v}, sitting, still has the time to: not on duty, nor due at their trade. */
+	static boolean ownTime(Villager v, long t) {
+		return v instanceof Worker w && w.role() >= 0 ? Rulers.offDuty(v, w, t) : offWork(v, t);
 	}
 
 	/**
@@ -490,6 +505,8 @@ final class Routines {
 			|| HearthWork.busy(v) || HearthDays.busy(v)
 			// (sat indoors of an evening, or out of the rain: SpotLife)
 			|| SpotLife.busy(v)
+			// (sitting about the town, at the fire, cooking the shared pot or fitting out the square: SeatLife, SharedPot, SquareSeats)
+			|| SeatLife.busy(v) || TownFiresides.sitting(v) || SharedPot.busy(v) || SquareSeats.busy(v)
 			// (carrying water, a dew cloth, snowmelt: WaterChores)
 			|| WaterChores.busy(v)
 			// (a tanner going the round of their yard: TannerWork)

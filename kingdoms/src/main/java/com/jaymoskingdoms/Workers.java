@@ -46,6 +46,10 @@ public final class Workers {
 	/** A worker's day's work (a {@link Folk}'s from its own tick; an MCA villager's from {@link #step}). */
 	static void work(ServerLevel level, Worker w) {
 		if (Folk.isBuilder(w.role())) {
+			if (SquareSeats.busy(w.mob())) {
+				// (setting out benches in the square: his building waits a minute)
+				return;
+			}
 			Builders.tick(level, w);
 		} else if (w.role() == Folk.FARMER) {
 			Farmers.tick(level, w);

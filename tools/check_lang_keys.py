@@ -70,6 +70,8 @@ FAMILIES = [
 	# CaptorTalk: captive questions and the guards' and sellswords' replies.
 	('hail.jaymoskingdoms.act.{0}', [['ask_rules', 'ask_gear']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['ask_rules', 'ask_gear'], ['0', '1', '2', '3']]),
+	# SharedPot: the cook's and the sitters' lines, nextInt(LINES = 4)
+	('sharedpot.jaymoskingdoms.{0}.{1}', [['start', 'ready', 'thanks', 'smell', 'ask', 'answer'], ['0', '1', '2', '3']]),
 	# RecruitingHalls: the recruiter's hail, the offer's words (nextInt(LINES = 3)) and what the recruiter says
 	('hail.jaymoskingdoms.act.{0}', [['recruit_squad']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['recruit_squad'], ['0', '1', '2', '3']]),

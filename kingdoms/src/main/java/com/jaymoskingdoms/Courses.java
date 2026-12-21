@@ -293,7 +293,9 @@ public final class Courses {
 		return Routines.busy(v) || Meals.eating(v) || Outings.busy(v) || WaterChores.busy(v) || Hunters.busy(v) || Neighbours.meeting(v)
 			|| MillHands.busy(v) || MillHorses.leading(v) || Bakers.busy(v)
 			// ((t2) at work going between the spots of their trade's place, and (w2) at the bell: not MCA's stroll round it)
-			|| WorkScenes.working(v) || SitDownTalks.busy(v);
+			|| WorkScenes.working(v) || SitDownTalks.busy(v)
+			// (off to a seat, to the fire, to the evening's place, or at the shared pot)
+			|| SeatLife.busy(v) || TownFiresides.sitting(v) || SharedPot.busy(v) || SquareSeats.busy(v) || EveningRoutines.underway(v);
 	}
 
 	/** ({@code BrainMixin}) {@code body}'s brain begins (or ends, null) its tick. */
