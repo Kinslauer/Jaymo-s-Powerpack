@@ -28755,3 +28755,12 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
   `HungWorks`, `PaintingTheft#takenStatue`, `Painters` (knows), `Professions`, `Jobs`, `TownTrades`, `Buildings`,
   `McaBridge`, `ProvenanceTooltips`. Lang in `lang/parts/sculptor.json`.
 - Built; not played.
+
+## 0.24.10 (2026-12-21): a plague doctor comes to sick towns (#3909)
+
+- **A plague doctor comes**: when a sickness takes hold in a settlement near you (two or more villagers with the Hollow's blight or the Nightfall's plague, or one blighted body lying unburned on its land), a plague doctor walks in from the town's edge: a villager in the beaked mask and the plague doctor's coat, leggings and boots. One per town; he is never one of its people and never catches what he treats.
+- **His rounds**: he goes to each sick villager, who holds still while he stands beside them a few seconds, and cures them (the blight burned out, the plague driven off by Immunity); he goes to each infected body (Jaymo's Kitchen) and sets it alight where it lies, so it never rises. A player's own body is left alone, and he waits out the rain before lighting one.
+- **Treatment for coin**: sneak and use him, as with the town healer, and he offers the healer's services, the full treatment at its usual price among them. A companion with the Murmur is cured beside him as beside a cleric, and an infirmary cot near him counts as tended.
+- **Leaving**: once nobody in town has been sick for a day (or after three days at most) he walks back out the way he came and is gone. If he is killed, another comes a day later if the town is still sick. He speaks in bubbles only.
+- Classes: PlagueDoctors (new; one saved state per town on the overworld, dropped when the town falls or is gone), hooks in Visitors, BlightSpread, Restoration, Murmur, Healing, Bearers, Cafe. Towns are looked at every 30 s, spread out, only with a player within 128 blocks.
+- Built; not played.
