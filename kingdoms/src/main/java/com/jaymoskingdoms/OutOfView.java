@@ -33,6 +33,20 @@ public final class OutOfView {
 	 * if none turned up in {@code tries}.
 	 */
 	public static @Nullable Vec3 spot(ServerLevel level, Vec3 from, double far, double spread, int riseMin, int riseSpread, int tries) {
+		return find(level, from, far, spread, Heightmap.Types.MOTION_BLOCKING, riseMin, riseSpread, tries);
+	}
+
+	/**
+	 * A spot on the ground or the water (not up in the trees) {@code far} to {@code far + spread} blocks from
+	 * {@code from}, in entity-ticking land, that no player can see; null if none turned up in {@code tries}. For birds
+	 * that can't be flown in (a duck walks or swims in from out of view instead).
+	 */
+	public static @Nullable Vec3 ground(ServerLevel level, Vec3 from, double far, double spread, int tries) {
+		return find(level, from, far, spread, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 1, tries);
+	}
+
+	private static @Nullable Vec3 find(ServerLevel level, Vec3 from, double far, double spread, Heightmap.Types surface, int riseMin,
+			int riseSpread, int tries) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < tries; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0;
@@ -41,7 +55,7 @@ public final class OutOfView {
 			if (!Loaded.made(level, x, z)) {
 				continue;
 			}
-			int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+			int ground = level.getHeight(surface, x, z);
 			BlockPos column = new BlockPos(x, ground, z);
 			if (!level.isPositionEntityTicking(column)) {
 				continue;
