@@ -35,6 +35,16 @@ public record Blueprint(String id, int width, int depth, int height, List<Placem
 	public record Spot(BlockPos offset, String role, @Nullable Direction facing) {
 	}
 
+	/**
+	 * Every cooking fire under the building's roof gets a chimney over it ({@link Flues#fit}; Andy, 2026-12-20: "every
+	 * generated and built cooking instrument built indoors needs to have a chimney above"), however the blueprint was drawn.
+	 */
+	public Blueprint {
+		Flues.Fitted fitted = Flues.fit(blocks, height);
+		blocks = fitted.blocks();
+		height = fitted.height();
+	}
+
 	/** A building with no spots marked (the people in it find their places from what's inside, {@link Spots}). */
 	public Blueprint(String id, int width, int depth, int height, List<Placement> blocks) {
 		this(id, width, depth, height, blocks, List.of());
