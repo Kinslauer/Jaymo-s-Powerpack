@@ -131,6 +131,7 @@ public final class HollowBlight {
 		BlightCures.register();
 		BlightSpread.register();
 		BlightQuarantine.register();
+		SickShunning.register();
 		KeepingCells.register();
 		ServerTickEvents.END_SERVER_TICK.register(HollowBlight::tick);
 		PowersCompat.tellMidTurns(HollowBlight::midTurn);

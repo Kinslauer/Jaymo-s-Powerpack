@@ -197,6 +197,7 @@ public final class Healing {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.3, 0.4, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6F, 1.2F);
 		if (healer != null) {
+			SickShunning.treated(player);
 			Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.cot"), Speech.GOLD);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.cot.brewing"));
