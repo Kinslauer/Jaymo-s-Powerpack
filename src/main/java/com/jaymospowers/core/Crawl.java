@@ -215,7 +215,8 @@ public final class Crawl {
 		long now = level.getGameTime();
 		Rolling last = player.getAttached(ROLLING);
 		// a held key chains rolls back to back, so allow a couple of ticks of network jitter
-		if (!player.hasAttached(CRAWLING) || !canCrawl(player) || com.jaymospowers.core.wounds.Downed.passedOut(player) || last != null && now - last.start() < last.ticks() - 2) {
+		if (!player.hasAttached(CRAWLING) || !canCrawl(player) || com.jaymospowers.core.wounds.Downed.passedOut(player) || last != null && now - last.start() < last.ticks() - 2
+			|| com.jaymospowers.core.handicap.PlayerHandicaps.immobile(player)) {
 			return;
 		}
 		Rolling next = nextRoll(last, now, right, rollTicks(player));

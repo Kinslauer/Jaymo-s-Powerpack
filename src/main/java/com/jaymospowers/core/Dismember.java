@@ -2061,7 +2061,12 @@ public final class Dismember {
 	}
 
 	/** Slowed by the legs it's lost (none: back to normal). */
-	static void legs(LivingEntity target, int mask) {
+	public static void legs(LivingEntity target, int mask) {
+		// (Andy's Limb by Limb picks) a player hops on one leg and crawls on none by their own handicaps (HandicapMovement,
+		// Crutches), and a mob by Kitchen's (core/handicap/MobHandicaps): neither carries this flat slowness any more
+		if (target instanceof Player || target instanceof Mob mob && com.jaymospowers.core.handicap.MobHandicaps.update(mob)) {
+			mask = 0;
+		}
 		// (0.18.82) a leg with a prosthetic isn't bare: Prosthetics adds its own, smaller penalty
 		mask &= ~Prosthetics.fitted(target);
 		int legs = ((mask & RIGHT_LEG) != 0 ? 1 : 0) + ((mask & LEFT_LEG) != 0 ? 1 : 0);

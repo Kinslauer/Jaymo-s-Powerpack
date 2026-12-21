@@ -978,9 +978,15 @@ public final class Heritage {
 		return is(player, Kind.EARTHLING) ? 1.0F + (float) ((EARTHLING_XP - 1.0F) * grow(player)) : 1.0F;
 	}
 
+	/** Jaymo's Powers' bodies that reform on their next ability (Regenerators#abilityUsed). */
+	static final String REGENERATORS = "com.jaymospowers.core.handicap.Regenerators";
+
 	/** The heritage key: a Warrior-born's tail, a Bio-built's or Rubber-folk's engulfing, else the kit's ability ({@link HeritageKits#press}). */
 	static void gift(ServerPlayer player) {
 		Kind kind = of(player);
+		// (Andy's Limb by Limb picks, Jaymo's Powers) a Bio-built, Rubber-folk or Verdant down for want of legs gets them back
+		// on their ability, and the key goes on to do what it does
+		PowersCompat.sprintMove(REGENERATORS, "abilityUsed", player);
 		// (Powerborne picks) sprinting: a Divine-born's healing ward, an Emberborn's rise and crash (Jaymo's Powers)
 		if (player.isSprinting() && !player.isShiftKeyDown()) {
 			if ((kind == Kind.DIVINE || PowersCompat.stayedDivine(player)) && PowersCompat.sprintMove("com.jaymospowers.divine.DivineWard", "ward", player)) {

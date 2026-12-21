@@ -89,6 +89,8 @@ public final class LegShots {
 	private static final List<Runnable> PENDING = new ArrayList<>();
 
 	public static void register() {
+		// (Limb by Limb picks) the hop and crawl of a mob on the legs it has left
+		com.jaymoskitchen.handicap.MobHandicaps.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			tickHobbles();
 			if (server.getTickCount() % LEGLESS_CHECK == 0) {
@@ -224,13 +226,18 @@ public final class LegShots {
 	}
 
 	/**
-	 * Andy's Visceral pick (2026-12-01): "a mob that loses a leg crawls on". A mob built like a person with a leg cut off
-	 * (Powers' {@code jaymoskitchen.missing.<leg>} tags) stays down on the ground dragging itself along on its arms, as a
-	 * crawl that never runs out ({@link #CRAWL}, renewed every {@link #LEGLESS_CHECK} ticks), slowed to a crawl.
+	 * Andy's Visceral pick (2026-12-01): "a mob that loses a leg crawls on", made by his Limb by Limb pick (2026-12-21)
+	 * "Mobs hop and crawl too": a mob built like a person with both legs cut off (the {@code jaymoskitchen.missing.<leg>}
+	 * tags, Powers' or Kitchen's) stays down on the ground dragging itself along on its arms, as a crawl that never runs out
+	 * ({@link #CRAWL}, renewed every {@link #LEGLESS_CHECK} ticks); with one leg left it hops on it instead. Its pace and the
+	 * rest are {@link com.jaymoskitchen.handicap.MobHandicaps}' (checked here too, unless Powers checks its own).
 	 */
 	private static void legless(ServerLevel level, net.minecraft.world.entity.Mob mob) {
+		if (!com.jaymoskitchen.handicap.MobHandicaps.powersWorks()) {
+			com.jaymoskitchen.handicap.MobHandicaps.check(mob);
+		}
 		if (!mob.isAlive() || mob.entityTags().contains(com.jaymoskitchen.climate.BodyHeat.DOWNED_TAG) || !(mob.entityTags().contains(LEFT_LEG_GONE) || mob.entityTags().contains(RIGHT_LEG_GONE))
-			|| !com.jaymoskitchen.ragdoll.MobRagdolls.humanoid(mob)) {
+			|| !com.jaymoskitchen.handicap.MobHandicaps.of(mob).isCrawling() || !com.jaymoskitchen.ragdoll.MobRagdolls.humanoid(mob)) {
 			return;
 		}
 		long now = level.getGameTime();
@@ -238,7 +245,6 @@ public final class LegShots {
 		// (already down: its crawl only runs on, so it doesn't ease up and down again; else it goes down as from a leg shot)
 		long length = isCrawling(mob) ? 0xFFF : LEGLESS_CHECK * 2L;
 		mob.setAttached(CRAWL, end << 12 | length);
-		mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, LEGLESS_CHECK * 2 + 5, CRAWL_AMPLIFIER, false, false, false));
 		if (mob.isSprinting()) {
 			mob.setSprinting(false);
 		}

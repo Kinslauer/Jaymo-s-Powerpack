@@ -40,11 +40,13 @@ public final class ArmlessMobs {
 
 	/** Puts {@code mob}'s melee damage modifier in line with the arms, head and legs it still has. */
 	public static void sync(Mob mob) {
+		int gone = Dismember.missing(mob) & ~Dismember.standIn(mob);
+		// (Andy's Limb by Limb picks) its gait on the legs left, and a bow or crossbow only in two hands (Kitchen's)
+		com.jaymospowers.core.handicap.MobHandicaps.sync(mob, gone);
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (damage == null) {
 			return;
 		}
-		int gone = Dismember.missing(mob) & ~Dismember.standIn(mob);
 		int arms = ((gone & Dismember.RIGHT_ARM) != 0 ? 1 : 0) + ((gone & Dismember.LEFT_ARM) != 0 ? 1 : 0);
 		double amount = arms == 0 ? 0.0
 			: arms == 1 ? ONE_ARM

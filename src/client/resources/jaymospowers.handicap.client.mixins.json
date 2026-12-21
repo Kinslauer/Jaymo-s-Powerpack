@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.client.handicap.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"HandicapTravelMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

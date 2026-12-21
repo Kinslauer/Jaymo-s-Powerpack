@@ -228,8 +228,8 @@ public final class CrawlTaps {
 	}
 
 	private static void startRoll(LocalPlayer player, boolean right) {
-		if (com.jaymospowers.core.wounds.Downed.passedOut(player)) {
-			// (0.14.1) passed out: lying still
+		if (com.jaymospowers.core.wounds.Downed.passedOut(player) || com.jaymospowers.core.handicap.PlayerHandicaps.immobile(player)) {
+			// (0.14.1) passed out: lying still; (Limb by Limb pick) nor do you roll with no arms and no legs
 			return;
 		}
 		long now = player.level().getGameTime();

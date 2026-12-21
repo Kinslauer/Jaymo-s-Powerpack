@@ -299,7 +299,7 @@ public final class DownedPose {
 			return false;
 		}
 		// (Andy, 2026-11-22: "NPCs should have all the same capabilities as the player") held to the ground as a player is: both
-		// legs broken, or a leg gone with no cane or crutch in hand
+		// legs broken, or both gone (on one it hops: Andy's Limb by Limb pick)
 		if (com.jaymospowers.core.wounds.Breaks.crawlOnly(entity)) {
 			return true;
 		}

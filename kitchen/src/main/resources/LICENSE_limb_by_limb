@@ -61,6 +61,20 @@ Limb by Limb, and its code lives under Jaymo's Kitchen's own package and asset n
 that calls the ported files (TearClient, TearBridge, RedFlash, com.jaymoskitchen.blood.Tear, Powers' TearLink and
 KitchenTear, and the beats in Powers' Dismember) is our own.
 
+The movement handicaps of missing limbs (hopping on one leg, crawling on none, no movement with no limbs, a mob's hop and
+crawl, and a bow or crossbow only in two hands) are ported from the same Limb by Limb 0.2.0, under the same licence:
+- In Jaymo's Kitchen, kitchen/src/main/java/com/jaymoskitchen/handicap/: Handicaps (from limb/Handicaps.java),
+  HandicapTuning (limb/HandicapTuning.java) and MobHandicaps (server/MobHandicaps.java). Changed: read from the
+  missing-part tags or Jaymo's Powers' mask, worked on change and on a modest check, a mob's hop drawn, a dropped bow
+  falling once, vanilla's melee given to a mob with none.
+- In Jaymo's Powers, src/main/java/com/jaymospowers/core/handicap/: Handicaps (limb/Handicaps.java) and HandicapTuning
+  (limb/HandicapTuning.java); src/client/java/com/jaymospowers/client/handicap/: HandicapMovement
+  (client/handicap/HandicapMovement.java) and mixin/HandicapTravelMixin (mixin/client/LivingEntityMixin.java). Changed:
+  read from Powers' mask with fitted limbs counting, the crawl left to Powers' own (paced by an attribute), a cane or
+  crutch walking instead of hopping, Powers' own movers (flights, freerunning, carrying, the downed) keeping control.
+The rest of the handicap code (Powers' PlayerHandicaps, Regenerators and MobHandicaps bridge, Crutches, Kitchen's HopPose
+and its mixins, the calls from Dismember, LegShots and Severing) is our own.
+
 Below: the GNU Lesser General Public License, version 3, then the GNU General Public License, version 3, that it builds
 on, as Limb by Limb ships them (its LICENSE and COPYING).
 
