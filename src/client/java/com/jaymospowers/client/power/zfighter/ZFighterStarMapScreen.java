@@ -544,6 +544,6 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private void click(float pitch) {
-		this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
+		this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(com.jaymospowers.core.RetroSounds.WHEEL_TICK, pitch, 0.25F));
 	}
 }

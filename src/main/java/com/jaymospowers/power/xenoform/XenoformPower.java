@@ -1365,7 +1365,7 @@ public final class XenoformPower implements Power {
 		}
 		if (!force && XenoJam.jammed(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.jammed").withStyle(ChatFormatting.RED));
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.8F, 0.5F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymospowers.core.RetroSounds.XENO_JAM, SoundSource.PLAYERS, 0.8F, 1.0F);
 			return false;
 		}
 		if (!force && untilReady(player, live) > 0) {

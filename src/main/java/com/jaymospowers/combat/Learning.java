@@ -335,7 +335,7 @@ public final class Learning {
 		player.setAttached(PROGRESS, Map.copyOf(progress));
 		if (learnt && key.startsWith(SWING)) {
 			// (a form or a boxing style is told by its own teacher, with its own sound)
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymospowers.core.RetroSounds.MOVE_LEARNT, SoundSource.PLAYERS, 0.5F, 1.0F);
 		}
 		if (ServerPlayNetworking.canSend(player, Progress.TYPE)) {
 			ServerPlayNetworking.send(player, new Progress(key, now, learnt, PEAKS.getOrDefault(key, NO_PEAK)));

@@ -17,5 +17,12 @@
 	"subtitles.jaymospowers.tell.unblockable": "Unblockable blow coming",
 	"subtitles.cubeanimals.marmot": "Marmot whistles",
 	"subtitles.cubeanimals.capuchin": "Capuchin chatters",
-	"subtitles.cubeanimals.elephant": "Elephant trumpets"
+	"subtitles.cubeanimals.elephant": "Elephant trumpets",
+	"subtitles.jaymospowers.retro.radar_ping": "Radar pings",
+	"subtitles.jaymospowers.retro.streak_ready": "Hit streak ready",
+	"subtitles.jaymospowers.retro.move_learnt": "Move learnt",
+	"subtitles.jaymospowers.retro.sentry_lock": "Sentry drone locks on",
+	"subtitles.jaymospowers.retro.xeno_jam": "Power jammed",
+	"subtitles.jaymospowers.retro.within_arrive": "Arrived within",
+	"subtitles.jaymospowers.retro.lock_on_rig": "Rig locks on"
 }
