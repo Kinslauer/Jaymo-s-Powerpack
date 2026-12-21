@@ -4,7 +4,6 @@ import com.jaymoskitchen.corpse.Corpses;
 import com.jaymoskitchen.corpse.Gibs;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,9 +12,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * (the corpse reads {@link Corpses#MISSING_TAG}).</li>
  * <li>A heavy blow that doesn't kill ({@link #HEAVY_SHARE} of its health or more) can take an arm or a leg
  * ({@link #LIMB_CHANCE}), never the head. It fights on without it: what that hand held falls, and with both arms gone it
- * can only bite (a zombie) or kick; a leg gone slows it hard ({@link #LEG_SPEED}), both all but stop it.</li>
+ * can only bite (a zombie) or kick; on one leg it hops at half speed, on none it crawls
+ * ({@link com.jaymoskitchen.handicap.MobHandicaps}).</li>
  * </ul>
  * Armour over the part ({@link Dismember#armourOn}) lowers the chance, as in Powers. The part flies off as a lump of the
  * body's own flesh with the bone it was cut through (a skull for a head: {@link Gibs#severed}). With Powers installed its
@@ -46,10 +43,6 @@ public final class Severing {
 	public static final float LIMB_CHANCE = 0.12F, HEAVY_SHARE = 0.3F;
 	/** Each armour point over the part takes this share off the chance, at most {@link #ARMOUR_GUARD_MAX} (Powers' own). */
 	public static final float ARMOUR_GUARD = 0.03F, ARMOUR_GUARD_MAX = 0.6F;
-	/** Speed lost with one leg gone and with both (a share of the whole), and jump lost per leg. */
-	public static final double LEG_SPEED = -0.45, LEGS_SPEED = -0.85, LEG_JUMP = -0.5;
-	private static final Identifier SPEED_ID = com.jaymoskitchen.JaymosKitchen.id("lost_legs_speed");
-	private static final Identifier JUMP_ID = com.jaymoskitchen.JaymosKitchen.id("lost_legs_jump");
 	/** The tag names of the parts ({@link Corpses#MISSING_TAG}), by bit. */
 	private static final String[] NAMES = {"head", "right_arm", "left_arm", "right_leg", "left_leg"};
 
@@ -62,9 +55,9 @@ public final class Severing {
 				struck(victim, source, taken);
 			}
 		});
-		// (the legs' slowing isn't saved with the mob: put back when it's loaded)
+		// (the limbs' handicaps aren't saved with the mob: put back when it's loaded)
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity living && (Dismember.missing(living) & Dismember.LEGS) != 0) {
+			if (entity instanceof LivingEntity living && (Dismember.missing(living) & (Dismember.ARMS | Dismember.LEGS)) != 0) {
 				limp(living);
 			}
 		});
@@ -113,7 +106,7 @@ public final class Severing {
 		if ((part & Dismember.ARMS) != 0) {
 			drop(level, body, part, at);
 		}
-		if ((part & Dismember.LEGS) != 0) {
+		if ((part & (Dismember.ARMS | Dismember.LEGS)) != 0) {
 			limp(body);
 		}
 		Gibs.severed(body, at, away, part == Dismember.HEAD);
@@ -145,20 +138,13 @@ public final class Severing {
 		level.addFreshEntity(item);
 	}
 
-	/** Its speed and jump for the legs it has left. */
+	/**
+	 * Its speed, jump and gait for the limbs it has left, and a bow only in two hands (Andy's Limb by Limb picks: half speed
+	 * hopping on one leg, a crawl on none, slower on one arm: {@link com.jaymoskitchen.handicap.MobHandicaps}).
+	 */
 	private static void limp(LivingEntity body) {
-		int legs = Integer.bitCount(Dismember.missing(body) & Dismember.LEGS);
-		if (legs == 0) {
-			return;
-		}
-		AttributeInstance speed = body.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED_ID, legs == 2 ? LEGS_SPEED : LEG_SPEED,
-				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		}
-		AttributeInstance jump = body.getAttribute(Attributes.JUMP_STRENGTH);
-		if (jump != null) {
-			jump.addOrUpdateTransientModifier(new AttributeModifier(JUMP_ID, LEG_JUMP * legs, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (body instanceof Mob mob) {
+			com.jaymoskitchen.handicap.MobHandicaps.update(mob);
 		}
 	}
 }

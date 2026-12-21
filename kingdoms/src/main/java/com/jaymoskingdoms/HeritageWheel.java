@@ -204,6 +204,8 @@ public final class HeritageWheel {
 			send(player);
 			return;
 		}
+		// (Limb by Limb picks) a body that reforms gets its legs back on its ability (Heritage#gift)
+		PowersCompat.sprintMove(Heritage.REGENERATORS, "abilityUsed", player);
 		switch (id) {
 			case KIT -> HeritageKits.press(player);
 			case SEARCH -> StoneSense.search(player);

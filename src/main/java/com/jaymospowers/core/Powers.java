@@ -356,6 +356,10 @@ public final class Powers {
 		if (down && power != null && com.jaymospowers.boxing.PressurePoints.keyShut(player, key)) {
 			return;
 		}
+		if (down && power != null) {
+			// (Andy's Limb by Limb picks) a body that reforms itself stands up again on its next ability: its legs are back
+			com.jaymospowers.core.handicap.Regenerators.abilityUsed(player);
+		}
 		// (0.15.136) a press the body can't make (a severed limb the ability is done with) never starts, and its release
 		// is swallowed too
 		int need = LimbUse.need(power, player, LimbUse.slot(key));
@@ -404,6 +408,9 @@ public final class Powers {
 		if (down && power != null && silenced(player)) {
 			return;
 		}
+		if (down && power != null && player.isAlive()) {
+			com.jaymospowers.core.handicap.Regenerators.abilityUsed(player);
+		}
 		int need = LimbUse.need(power, player, "mode");
 		if (refusedByLimbs(player, MODE_BIT, need, down)) {
 			return;
@@ -442,6 +449,9 @@ public final class Powers {
 		}
 		if (power != null && power.ultimateAnswers(player) && player.isAlive()
 			&& !player.isSpectator()) {
+			if (down) {
+				com.jaymospowers.core.handicap.Regenerators.abilityUsed(player);
+			}
 			int need = LimbUse.need(power, player, "ultimate");
 			if (refusedByLimbs(player, ULTIMATE_BIT, need, down)) {
 				return;
