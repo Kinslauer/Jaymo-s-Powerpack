@@ -101,6 +101,10 @@ final class Jobs {
 					if (hours) {
 						Painters.work(level, f, v, now);
 					}
+				} else if (trade.value() == Professions.SCULPTOR) {
+					if (hours) {
+						Sculptors.work(level, f, v, now);
+					}
 				} else if (trade.value() == Professions.RANCHER) {
 					if (hours) {
 						CivicHalls.workRancher(level, f, v, now);

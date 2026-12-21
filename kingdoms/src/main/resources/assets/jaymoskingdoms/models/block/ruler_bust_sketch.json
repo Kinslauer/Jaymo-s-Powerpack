@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/ruler_bust",
+  "textures": {
+    "stone": "minecraft:block/stone",
+    "plinth": "minecraft:block/cobblestone"
+  }
+}

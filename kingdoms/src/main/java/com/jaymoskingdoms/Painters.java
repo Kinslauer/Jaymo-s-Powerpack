@@ -345,7 +345,8 @@ public final class Painters {
 			if (player.isSpectator() || player.isCreative()) {
 				continue;
 			}
-			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(HANGER_NEAR), Painters::is)) {
+			// (a sculptor knows their own stolen statue in a hand the same way: Sculptors)
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(HANGER_NEAR), x -> is(x) || Sculptors.is(x))) {
 				if (v.isSleeping() || !v.isAlive()) {
 					continue;
 				}
@@ -372,7 +373,8 @@ public final class Painters {
 		if (!CRIED.computeIfAbsent(painter.getUUID(), u -> new java.util.HashSet<>()).add(key)) {
 			return;
 		}
-		Speech.say(level, painter, Component.translatable("message.jaymoskingdoms.painter.knows." + level.getRandom().nextInt(3), title), Speech.RED, 16.0);
+		String who = Sculptors.is(painter) ? "sculptor" : "painter";
+		Speech.say(level, painter, Component.translatable("message.jaymoskingdoms." + who + ".knows." + level.getRandom().nextInt(3), title), Speech.RED, 16.0);
 		Faction f = Theft.lawAt(level, painter.blockPosition());
 		if (f == null) {
 			return;

@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/ruler_bust",
+  "textures": {
+    "stone": "minecraft:block/smooth_stone",
+    "plinth": "minecraft:block/polished_andesite"
+  }
+}

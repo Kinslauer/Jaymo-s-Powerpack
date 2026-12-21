@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/stone_urn",
+  "textures": {
+    "stone": "minecraft:block/calcite",
+    "plinth": "minecraft:block/quartz_block_side"
+  }
+}

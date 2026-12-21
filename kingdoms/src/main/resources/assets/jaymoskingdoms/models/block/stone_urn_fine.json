@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/stone_urn",
+  "textures": {
+    "stone": "minecraft:block/smooth_stone",
+    "plinth": "minecraft:block/polished_andesite"
+  }
+}

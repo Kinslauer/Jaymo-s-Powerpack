@@ -218,11 +218,21 @@ public final class PaintingTheft {
 		}
 		Theft.Weight weight = mark(level, player, painting, stack, f);
 		Theft.commit(player, level, f, Theft.Crime.PAINTING, painting.blockPosition(), weight, true);
-		cry(level, Artworks.work(stack), Artworks.title(painting), f);
+		cry(level, Artworks.work(stack), Artworks.title(painting), f, "masterwork_stolen");
+	}
+
+	/**
+	 * {@code player} took a statue (now {@code stack}) from where it stood at {@code pos} in {@code f}'s court or a
+	 * sculptor's yard ({@link Statues#breaking}): the same theft, mark and news as a work off a wall.
+	 */
+	static void takenStatue(ServerLevel level, ServerPlayer player, Faction f, net.minecraft.core.BlockPos pos, ItemStack stack, Component title) {
+		Theft.Weight weight = mark(level, player, null, stack, f);
+		Theft.commit(player, level, f, Theft.Crime.PAINTING, pos, weight, true);
+		cry(level, Artworks.work(stack), title, f, "statue_stolen");
 	}
 
 	/** Marks what was taken as {@code f}'s and as stolen for good; how bad a theft it is. */
-	private static Theft.Weight mark(ServerLevel level, ServerPlayer player, Painting painting, ItemStack stack, Faction f) {
+	private static Theft.Weight mark(ServerLevel level, ServerPlayer player, @Nullable Painting painting, ItemStack stack, Faction f) {
 		Artworks.Work work = Artworks.work(stack);
 		if (work != null && !work.stolen()) {
 			// (its painter will know it for stolen ever after, cleaned or not)
@@ -239,14 +249,14 @@ public final class PaintingTheft {
 	}
 
 	/** A masterwork gone is news everywhere: every crier tells of it (and every merchant and noble knows it on sight). */
-	private static void cry(ServerLevel level, Artworks.@Nullable Work work, Component title, Faction f) {
+	private static void cry(ServerLevel level, Artworks.@Nullable Work work, Component title, Faction f, String news) {
 		if (work == null || work.gradeOf() != Artworks.Grade.MASTER) {
 			return;
 		}
 		ServerLevel home = Factions.level(level.getServer());
 		for (Faction any : Factions.all(level.getServer())) {
 			if (!any.fallen() && any.type().isRealm()) {
-				TownCrier.town(home, any, "masterwork_stolen", title, Artworks.painterName(work), Component.literal(f.name()));
+				TownCrier.town(home, any, news, title, Artworks.painterName(work), Component.literal(f.name()));
 			}
 		}
 	}
@@ -293,7 +303,7 @@ public final class PaintingTheft {
 			ServerLevel level = server.getLevel(p.dimension());
 			if (player != null && f != null && level != null) {
 				Theft.commit(player, level, f, Theft.Crime.PAINTING, p.pos(), p.weight(), true);
-				cry(level, p.work(), p.title(), f);
+				cry(level, p.work(), p.title(), f, "masterwork_stolen");
 			}
 		}
 		if (now % 100 != 0) {
