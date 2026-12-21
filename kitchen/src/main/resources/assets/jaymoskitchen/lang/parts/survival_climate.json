@@ -1,4 +1,5 @@
 {
 	"gamerule.jaymoskitchen.stamina": "Sprint stamina (sprinting spends wind, not food)",
+	"gamerule.jaymoskitchen.survival_difficulty": "Survival difficulty (1 easier, 2 normal, 3 harder: hunger, thirst, cold and heat, and with Jaymo's Powers bleeding and final deaths)",
 	"message.jaymoskitchen.stamina.winded": "Winded: catch your breath"
 }

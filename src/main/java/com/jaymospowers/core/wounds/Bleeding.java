@@ -1184,7 +1184,8 @@ public final class Bleeding {
 		boolean harmless = downed || body instanceof Player player && (player.isCreative() || player.isSpectator());
 		float harmed;
 		try {
-			harmed = (float) harm.applyAsDouble(body);
+			// (and, on a player, as the survival setting says: Kitchen's SurvivalPreset)
+			harmed = (float) harm.applyAsDouble(body) * (body instanceof Player ? com.jaymospowers.power.web.KitchenCompat.survivalScale() : 1.0F);
 		} catch (RuntimeException e) {
 			harmed = 1.0F;
 		}

@@ -18,6 +18,36 @@ public final class KitchenCompat {
 	private KitchenCompat() {
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle survivalScale;
+	private static boolean survivalScaleLooked;
+
+	/**
+	 * Kitchen's survival setting ({@code SurvivalPreset.scale}, Andy's survival picks, 2026-12-21): what survival's harshness
+	 * is multiplied by now (0.5 Easier, 1 Normal, 1.5 Harder). 1 without Kitchen, or with one too old.
+	 */
+	public static float survivalScale() {
+		if (!LOADED) {
+			return 1.0F;
+		}
+		if (!survivalScaleLooked) {
+			survivalScaleLooked = true;
+			try {
+				survivalScale = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.hardcore.SurvivalPreset"),
+					"scale", java.lang.invoke.MethodType.methodType(float.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				survivalScale = null;
+			}
+		}
+		if (survivalScale != null) {
+			try {
+				return (float) survivalScale.invoke();
+			} catch (Throwable e) {
+				survivalScale = null;
+			}
+		}
+		return 1.0F;
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle bodyTop;
 	private static boolean bodyTopLooked;
 
