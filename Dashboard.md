@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 08:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3939 Bleeding and final deaths follow the survival difficulty (Powers, Kitchen, 2026-12-21)
+- [ ] #3938 Four hearts on an empty stomach; hunger and thirst wait while you're downed (Kitchen, 2026-12-21)
+- [ ] #3937 Hard-start warnings listed as hints (Powers, Kingdoms, 2026-12-21)
 - [ ] #3936 Final-death warning on the wake line, shorter battering and knock-outs (Powers, Kingdoms, 2026-12-21)
 - [ ] #3935 Villager foes get their own attack turns at a player (Kingdoms, 2026-12-21)
 - [ ] #3934 Downed: dress your own cuts, tear a rag, rise with a breath (Powers, 2026-12-21)
@@ -79,10 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3880 Grab live fish with right-click or the interact key (Powers, 2026-12-19)
 - [ ] #3879 Punches show in first person (First-person Model body) (Powers, 2026-12-19)
 - [ ] #3878 lag picks from Andy's Dec 19 spark profile: shorter sound waits, no geysers, lighter Soft Imprints (Powers, Kingdoms, 2026-12-19)
-- [ ] #3877 A quieter web crosshair and combat lock marks you can follow (Powers, Kitchen, 2026-12-19)
-- [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
-- [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
-- …and 1628 older ones.
+- …and 1631 older ones.
 
 ## Health
 
