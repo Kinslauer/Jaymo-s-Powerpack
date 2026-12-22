@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 20:27). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 21:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,7 +20,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/kenshi-npc-interactions|kenshi-npc-interactions]] · 💻 Odysseus · running
 
 
 ## In review
@@ -33,6 +32,7 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
+- [ ] [[Agents/kenshi-npc-interactions|kenshi-npc-interactions]] · 💻 Odysseus · stalled
 
 
 ## Done
