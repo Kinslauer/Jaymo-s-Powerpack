@@ -12,8 +12,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 /**
  * Andy's dialogue review (2026-12-21): every line of MCA's own a villager says is made by {@link Messenger#getTranslatable}.
@@ -21,6 +25,9 @@ import org.spongepowered.asm.mixin.Mixin;
  */
 @Mixin(VillagerEntityMCA.class)
 abstract class McaStockTalkMixin implements Messenger {
+	@Unique
+	private static final String CHORE_TAKEN = "chore.success";
+
 	@Override
 	public MutableComponent getTranslatable(Player target, String phrase, Object... params) {
 		MutableComponent stock = Messenger.super.getTranslatable(target, phrase, params);
@@ -36,5 +43,18 @@ abstract class McaStockTalkMixin implements Messenger {
 		String ours = StockTalk.line(player, villager.getRandom(), phrase, types, trade,
 			villager.getVillagerBrain().getPersonality().getId().getPath());
 		return ours == null ? stock : Component.translatable(ours, words.getArgs());
+	}
+
+	/** (MCA's "I'll do that chore" skips {@link #getTranslatable}, so it's put through it here) */
+	@Override
+	public Component sendChatMessage(Component message, Entity receiver) {
+		return Messenger.super.sendChatMessage(receiver instanceof ServerPlayer player && message.getContents() instanceof TranslatableContents words
+			&& CHORE_TAKEN.equals(words.getKey()) ? this.getTranslatable(player, CHORE_TAKEN) : message, receiver);
+	}
+
+	/** (a child struck: MCA tells everyone near as an event, one line and no villager's voice to it) */
+	@ModifyConstant(method = "hurtServer", constant = @Constant(stringValue = "villager.baby_hit"))
+	private String jaymoskingdoms$childStruck(String phrase) {
+		return StockTalk.PREFIX + phrase + ".a.0";
 	}
 }

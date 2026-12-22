@@ -278,8 +278,8 @@ public final class RefusalHints {
 	/** The gesture for MCA's refusal line {@code key} ({@code gift.meats.fail/2}, {@code interaction.relationship.fail.married/1}...), or null. */
 	static @Nullable String gestureFor(String key) {
 		int slash = key.indexOf('/');
-		String k = slash < 0 ? key : key.substring(0, slash);
-		if (k.endsWith("dialogue.busy") || StockTalk.isFor(k, "dialogue.busy")) {
+		String k = StockTalk.topic(slash < 0 ? key : key.substring(0, slash));
+		if (k.endsWith("dialogue.busy")) {
 			return "tired";
 		}
 		if (k.contains("gift.") && (k.endsWith(".fail") || k.contains(".fail."))) {
