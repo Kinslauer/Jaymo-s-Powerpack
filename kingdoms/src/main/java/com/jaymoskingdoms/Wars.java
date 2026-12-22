@@ -663,10 +663,13 @@ public final class Wars {
 		}
 	}
 
-	/** Standing kingdoms at the head of their own side (no overlord), with a ruler on the throne. */
+	/**
+	 * Standing kingdoms at the head of their own side (no overlord), with a ruler on the throne. (Walled-city pick c4) Not
+	 * the free cities: they keep out of the realms' rivalries and wars, till a realm at war turns on one ({@link FreeCities}).
+	 */
 	static List<Faction> heads(MinecraftServer server) {
-		return Factions.all(server).stream().filter(f -> f.type() == FactionType.KINGDOM && !f.fallen() && f.overlord() < 0 && f.leader().isPresent())
-			.toList();
+		return Factions.all(server).stream().filter(f -> f.type() == FactionType.KINGDOM && !f.fallen() && f.overlord() < 0 && f.leader().isPresent()
+			&& !FreeCities.free(server, f.id())).toList();
 	}
 
 	/** Now and then a king at peace looks at his rivals: a weaker one near enough, and he declares. */

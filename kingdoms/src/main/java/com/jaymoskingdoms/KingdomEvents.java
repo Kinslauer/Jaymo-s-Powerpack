@@ -220,6 +220,8 @@ public final class KingdomEvents {
 			founded = SeatCompounds.found(level, bell.get(), village.start());
 		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null) {
 			founded = foundIn(level, bell.get(), village.start());
+			// (walled-city pick c4) now and then a walled capital is a free city instead
+			FreeCities.consider(level, founded);
 			if (founded == null) {
 				// no building there fit for a king: no lone castle either, so the town is left and a kingdom is looked for further out
 				NOT_VILLAGE.put(key, now + NOT_VILLAGE_TICKS);
