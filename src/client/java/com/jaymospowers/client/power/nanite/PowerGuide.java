@@ -178,10 +178,17 @@ public final class PowerGuide {
 				Txt.s("power.thrust.cost", "%s (%s boosting). If it runs out in the air, the glider catches you.",
 					energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.THRUST * second),
 					amount(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_BOOST * second))),
-			power(NanoFeatures.GRAPPLE, "grapple", "Grapple arm", Txt.s("power.grapple.how", "right-click a far block with an empty hand"),
-				"Your arm shoots out as a strand of cubes, grabs on and reels you in (up to 32 blocks). At a ledge you're pulled up over"
-					+ " the edge. Jump or crouch lets go.",
-				Txt.s("power.grapple.cost", "%s energy a shot.", amount(com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE))),
+			power(NanoFeatures.GRAPPLE, "grapple", "Grapple arm", Txt.s("power.grapple.how2", "hold right-click at a far block or mob with an empty hand"
+					+ " (suited up, crouch as you do), or double-click a mob to pull it to you"),
+				"Your arm shoots out as a strand of cubes (up to 64 blocks), grabs a block or a mob, and holds on until you let go of the button."
+					+ " If that's up above you, you swing from it the way you look, and the strand keeps your feet off the ground; if it's about"
+					+ " level with you, it pulls you along to it. Let go early in the upswing to go fast, later to go high: you keep your speed."
+					+ " Hold jump to pull yourself all the way in (at a ledge you're pulled up over the edge), crouch to let out more strand. Under a"
+					+ " ceiling you hang there, and a mob that flies carries you along. In the air, aimed at the sky, it grabs the best spot ahead of"
+					+ " you, and it works underwater too. Double-click a mob to pull it to you instead: it locks on to a hostile one near your aim and"
+					+ " squeezes it on the way, and if you keep holding, it stays in your grip. A golem is too heavy for that.",
+				Txt.s("power.grapple.cost2", "%s energy a shot, and a little more while it pulls you in or you keep a mob in your grip. Swinging is free.",
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE))),
 			power(NanoFeatures.WALL, "wall", "Arm shield", Txt.s("power.wall.how", "hold %s", wallKey),
 				Txt.s("power.wall.more", "Suit up with empty hands. Guard grows a forearm shield. Use fires a tagging dart. Crouch to use the grapple instead."),
 				Txt.s("power.wall.cost", "2 energy per block, 5 per dart.")),

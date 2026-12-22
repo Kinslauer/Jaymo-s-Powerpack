@@ -40,5 +40,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   of its hidden jabs and right-clicks, which our boxing and Better Combat would fight with; its other ways of showing them and its slow upgrades are left out.
 - What a mace, an elytra and a lightning rod do from inside you (MaceSmash, ElytraServer, ElytraShape, FireworkLook, LightningRodServer,
   OverchargeLook, BreakCheck and their three mixins). Our firework bursts into an amethyst star or your shield's banner, with no picture to pick.
+- The grapple arm that holds on (GrappleRules, GrappleHold, YankRules, YankServer, SwingCamera, and the filled-in strand and leaning body in GrappleStrand
+  and GrappleLook), at 64 blocks of reach and with our own arm's look.
 
 Thank you, Adam.

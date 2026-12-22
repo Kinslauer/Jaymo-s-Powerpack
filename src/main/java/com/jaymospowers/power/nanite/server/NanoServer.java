@@ -137,6 +137,11 @@ public final class NanoServer {
 		int grappleTicks;
 		/** Was the grapple arm fired from the legs form? (Then you land back in it.) */
 		boolean grappleFromLegs;
+		/** Is the arm still hauling them along (see GrappleRules.hauls)? And have they let go of crouch since it fired? */
+		boolean grappleHauls;
+		boolean grappleCrouchFree;
+		/** When a grapple shot was last paid for (the world's clock): a double-click at a mob gets its first click's back. */
+		long grapplePaid = Long.MIN_VALUE / 2;
 		/** How long you've been pushing into a climbable wall in the legs form (ticks; the legs rise after CLIMB_PUSH / CLIMB_WALK). */
 		int climbPush;
 		/** When jump was last held (the player's own tick count). */
@@ -200,6 +205,7 @@ public final class NanoServer {
 		LavaShellServer.init();
 		SwarmShotServer.init();
 		CocoonServer.init();
+		YankServer.init();
 		LightningRodServer.init();
 		InsideServer.init();
 		WorldRules.init();
@@ -449,9 +455,12 @@ public final class NanoServer {
 			}
 			case NanoPayloads.Action.UNGRAPPLE -> {
 				if (state.form() == NanoForm.GRAPPLE) {
-					setForm(player, state.withForm(NanoForm.HUMAN));
+					setForm(player, state.withForm(afterGrapple(player, state)));
 				}
 			}
+			case NanoPayloads.Action.YANK_PULL -> YankServer.pull(player);
+			case NanoPayloads.Action.YANK_HOLD -> YankServer.hold(player);
+			case NanoPayloads.Action.UNYANK -> YankServer.letGo(player);
 			case NanoPayloads.Action.GRAPPLE_ARRIVED -> {
 				if (state.form() == NanoForm.GRAPPLE) {
 					setForm(player, arrive(player, state));
@@ -650,29 +659,38 @@ public final class NanoServer {
 
 	/**
 	 * The grapple arm: an empty hand right-clicked at a far block. The world checks the spot for itself (in
-	 * reach, in plain sight from where you are) before the arm goes. Firing again while it pulls grabs the new spot.
+	 * reach, in plain sight from where you are) before the arm goes. Firing again while it holds grabs the new spot.
 	 */
-	private static void grapple(final ServerPlayer player, final Vec3 point) {
+	public static void grapple(final ServerPlayer player, final Vec3 point) {
 		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
 			return; // someone's Unbound has these nanites shaken loose
 		}
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
-		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying || player.isInWater()
-			|| form != NanoForm.HUMAN && form != NanoForm.GLIDER && form != NanoForm.THRUST && !NanoArms.legsForm(form) && form != NanoForm.GRAPPLE) {
+		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying
+			|| !com.jaymospowers.power.nanite.form.YankRules.from(form) && form != NanoForm.GRAPPLE) {
 			return;
 		}
 		final Vec3 eye = player.getEyePosition();
 		final Vec3 toward = point.subtract(eye);
 		final double length = toward.length();
-		if (length < 1.0 || length > GrappleRules.RANGE + 2.0) {
+		if (length < 1.0 || length > GrappleRules.range() + 2.0) {
 			return;
 		}
 		// (the blocks' own shapes, not the ones a player who can slip through leaves and bars gets: those still hold the arm)
-		final net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(
-			eye, eye.add(toward.scale((length + 1.5) / length)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
-			net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
-		if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || hit.getLocation().distanceTo(point) > 1.5) {
+		net.minecraft.world.phys.BlockHitResult hit = null;
+		for (int k = 0; k <= 4 && hit == null; k++) {
+			// (swinging, you've moved on by the time the world hears of it: from where your eyes were a moment ago too)
+			final Vec3 from = eye.subtract(player.getKnownMovement().scale(k));
+			final Vec3 way = point.subtract(from);
+			final net.minecraft.world.phys.BlockHitResult seen = player.level().clip(new net.minecraft.world.level.ClipContext(
+				from, from.add(way.scale((way.length() + 1.5) / Math.max(0.1, way.length()))), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+			if (seen.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && seen.getLocation().distanceTo(point) <= 1.5) {
+				hit = seen;
+			}
+		}
+		if (hit == null) {
 			return;
 		}
 		if (!spend(player, EnergyRules.GRAPPLE)) {
@@ -681,12 +699,50 @@ public final class NanoServer {
 		if (player.isFallFlying()) {
 			player.stopFallFlying();
 		}
-		counters(player).grappleTicks = 0;
-		if (form != NanoForm.GRAPPLE) {
-			counters(player).grappleFromLegs = NanoArms.legsForm(form);
-		}
+		fired(player, form, 0);
+		counters(player).grapplePaid = player.level().getGameTime();
 		setForm(player, state.asGrapple(new GrappleHold(hit.getLocation(), hit.getBlockPos(), hit.getDirection(), player.level().getGameTime())));
 		play(player, NanoSounds.GRAPPLE_SHOOT, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+	}
+
+	/** The arm's gone out {@code ticks} ago, from this form. */
+	private static void fired(final ServerPlayer player, final NanoForm from, final int ticks) {
+		final Counters counters = counters(player);
+		counters.grappleTicks = ticks;
+		counters.grappleHauls = true;
+		counters.grappleCrouchFree = false;
+		if (from != NanoForm.GRAPPLE) {
+			counters.grappleFromLegs = NanoArms.legsForm(from);
+		}
+	}
+
+	/** A double-click pulling a mob, whose first click went for the block behind it: that one's paid back. */
+	static void grappleRefund(final ServerPlayer player) {
+		final Counters counters = counters(player);
+		if (player.level().getGameTime() - counters.grapplePaid <= GrappleRules.DOUBLE + 4 && EnergyRules.fair(player)) {
+			NanoAttachments.setEnergy(player, Math.max(NanoAttachments.energy(player),
+				Math.min(EnergyRules.MAX, NanoAttachments.energy(player) + EnergyRules.GRAPPLE)));
+		}
+		counters.grapplePaid = Long.MIN_VALUE / 2;
+	}
+
+	/** One click at a mob, held (see YankServer): you're put on its strand as the grapple arm, the arm already out ({@code ticks} ago). */
+	static boolean holdMob(final ServerPlayer player, final GrappleHold hold, final int ticks) {
+		final NanoState state = NanoAttachments.get(player);
+		if (!com.jaymospowers.power.nanite.form.YankRules.from(state.form()) && state.form() != NanoForm.GRAPPLE) {
+			return false;
+		}
+		if (player.isFallFlying()) {
+			player.stopFallFlying();
+		}
+		fired(player, state.form(), ticks);
+		setForm(player, state.asGrapple(hold));
+		return true;
+	}
+
+	/** What letting go of the grapple arm's hold leaves you as: fired from the legs form, you land back in it. */
+	private static NanoForm afterGrapple(final ServerPlayer player, final NanoState state) {
+		return counters(player).grappleFromLegs && state.feature(NanoFeatures.LEGS) ? NanoForm.LEGS : NanoForm.HUMAN;
 	}
 
 	/**
@@ -716,15 +772,14 @@ public final class NanoServer {
 		return state.feature(NanoFeatures.SIX_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.SIX_LEGS);
 	}
 
-	/** Pulled all the way there: up against a wall your nanite legs rise and take hold of it; anywhere else you're just you again. */
+	/** Reeled in all the way up against a wall: your nanite legs rise and take hold of it; anywhere else you're just you again. */
 	private static NanoState arrive(final ServerPlayer player, final NanoState state) {
 		final GrappleHold hold = state.grapple().orElse(null);
 		if (hold != null && GrappleRules.wall(player.level(), hold) && state.feature(NanoFeatures.LEGS) && canRise(player, state) && ClimbRules.canHold(player)
 			&& ClimbRules.wall(player) != null) {
 			return state.withForm(NanoForm.RISEN);
 		}
-		// (fired from the legs form: you land back in it)
-		return state.withForm(counters(player).grappleFromLegs && state.feature(NanoFeatures.LEGS) ? NanoForm.LEGS : NanoForm.HUMAN);
+		return state.withForm(afterGrapple(player, state));
 	}
 
 	/** What someone looks like right now (a player copying someone else's skin is copied as they look). */
@@ -1035,6 +1090,7 @@ public final class NanoServer {
 		}
 		counters.lastX = player.getX();
 		counters.lastZ = player.getZ();
+		YankServer.tick(player);
 	}
 
 	/**
@@ -1155,21 +1211,33 @@ public final class NanoServer {
 		final Input input = player.getLastClientInput();
 		counters.jumpWasDown = input.jump();
 
-		// The grapple arm: it pulls until you get there (your game says when), you let go, or it gives up.
+		// The grapple arm: it holds on until you let go (your game says when), the block or mob it has hold of is gone, or you're
+		// somehow far past its reach.
 		// Nothing pulls you down while it holds you, so no fall builds up.
 		if (form == NanoForm.GRAPPLE) {
 			counters.grappleTicks++;
 			player.resetFallDistance();
 			final GrappleHold hold = state.grapple().orElse(null);
-			if (hold == null || !state.feature(NanoFeatures.GRAPPLE) || player.isPassenger() || player.getAbilities().flying
-				|| counters.grappleTicks > GrappleRules.TIMEOUT || !Loaded.made(player.level(), hold.block())
-				|| player.level().getBlockState(hold.block()).getCollisionShape(player.level(), hold.block()).isEmpty()) {
-				return state.withForm(NanoForm.HUMAN);
+			final Vec3 anchor = hold == null ? null : GrappleRules.anchor(player.level(), hold);
+			if (hold == null || anchor == null || !state.feature(NanoFeatures.GRAPPLE) || player.isPassenger() || player.getAbilities().flying
+				|| !Loaded.made(player.level(), BlockPos.containing(anchor))
+				|| !hold.onMob() && player.level().getBlockState(hold.block()).getCollisionShape(player.level(), hold.block()).isEmpty()
+				|| player.getEyePosition().distanceTo(anchor) > GrappleRules.range() + GrappleRules.LOST) {
+				return state.withForm(afterGrapple(player, state));
 			}
-			if (counters.grappleTicks == GrappleRules.SHOOT) {
+			if (counters.grappleTicks == GrappleRules.shoot(player)) {
 				// the hand grabs hold: a clank where it grabbed
-				player.level().playSound(null, hold.point().x, hold.point().y, hold.point().z, NanoSounds.GRAPPLE_LATCH, SoundSource.PLAYERS, 0.9F,
+				player.level().playSound(null, anchor.x, anchor.y, anchor.z, NanoSounds.GRAPPLE_LATCH, SoundSource.PLAYERS, 0.9F,
 					0.95F + player.getRandom().nextFloat() * 0.1F);
+			}
+			// reeling in (jump held, not there yet) costs a little energy as it goes, and so does being hauled along (to something
+			// too level with you to swing from, till it isn't, or you crouch: see GrappleRules.HAUL)
+			counters.grappleCrouchFree |= !input.shift();
+			if (counters.grappleTicks > GrappleRules.shoot(player)) {
+				counters.grappleHauls &= !(input.shift() && counters.grappleCrouchFree) && GrappleRules.hauls(player, hold, anchor);
+				if (counters.grappleHauls || input.jump() && !GrappleRules.arrived(player, hold)) {
+					drain(player, GrappleRules.REEL_COST);
+				}
 			}
 			return state;
 		}

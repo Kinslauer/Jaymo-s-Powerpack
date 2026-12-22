@@ -61,6 +61,17 @@ public abstract class AvatarRendererMixin {
 			: rise != 0.0 ? original.add(0.0, rise, 0.0) : original;
 	}
 
+	/** Hanging from the grapple arm's strand: the whole body leans along it, from its hands (see GrappleLook.lean). */
+	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("HEAD"))
+	private void nanotech$hangFromStrand(final AvatarRenderState state, final PoseStack poseStack, final float bodyRot, final float scale, final CallbackInfo ci) {
+		final org.joml.Vector3f lean = ((FabricRenderState) state).getData(CloudRegistry.LEAN);
+		if (lean != null) {
+			poseStack.translate(0.0F, (float) com.jaymospowers.power.nanite.form.GrappleRules.HANDS, 0.0F);
+			poseStack.rotate(com.jaymospowers.client.power.nanite.look.GrappleLook.turn(lean));
+			poseStack.translate(0.0F, (float) -com.jaymospowers.power.nanite.form.GrappleRules.HANDS, 0.0F);
+		}
+	}
+
 	/** How much of the view's catching up on a step the body does too (all of it would sink its feet into the ledge). */
 	@org.spongepowered.asm.mixin.Unique
 	private static final double FLOW_BODY = 0.0;
@@ -300,6 +311,7 @@ public abstract class AvatarRendererMixin {
 		// the grapple arm: reaching out to the spot it grabbed
 		final com.jaymospowers.client.power.nanite.look.GrappleLook.Pose grapplePose = com.jaymospowers.client.power.nanite.look.GrappleLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.GRAPPLE, grapplePose);
+		((FabricRenderState) state).setData(CloudRegistry.LEAN, com.jaymospowers.client.power.nanite.look.GrappleLook.lean(player, partialTicks));
 		// a barrage: both arms pounding out ahead
 		((FabricRenderState) state).setData(CloudRegistry.BARRAGE, com.jaymospowers.power.nanite.form.PunchRules.barraging(player)
 			? (float) (player.level().getGameTime() % 24000L) + partialTicks : null);

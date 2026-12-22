@@ -85,6 +85,13 @@ public final class VoxelStretch {
 	 */
 	private static final float OCTO_STRUTS = 3.0F, OCTO_KNUCKLE = 0.9F, OCTO_KNUCKLE_SIZE = 1.35F, OCTO_ROD = 0.55F, OCTO_ROD_SIZE = 0.85F,
 		OCTO_BEND = 0.12F;
+	/** Longer than this (model pixels), it bows out no further: a strand you're hanging from is pulled taut. */
+	private static final float OCTO_BENT = 80.0F;
+
+	/** How far the elbow bows the arm out, this far {@code along} a chain so long (model pixels). */
+	public static float bow(final float along, final float chain, final float wave) {
+		return OCTO_BEND * Math.min(chain, OCTO_BENT) * (float) Math.sin(Math.PI * along / chain) * (1.0F - wave);
+	}
 
 	public static boolean stretches(final ModelPart part) {
 		return reachFor(part) != null;
@@ -177,7 +184,7 @@ public final class VoxelStretch {
 			sideZ *= knuckle ? 1.0F : OCTO_ROD;
 			joint = knuckle ? OCTO_KNUCKLE_SIZE : OCTO_ROD_SIZE;
 			final float outward = box[0] < 0.0F ? -1.0F : 1.0F;
-			sideX += outward * OCTO_BEND * chain * (float) Math.sin(Math.PI * along / chain) * (1.0F - reach.wave());
+			sideX += outward * bow(along, chain, reach.wave());
 		}
 		cube[0] = box[0] + sideX;
 		cube[1] = handStart + chain - along;

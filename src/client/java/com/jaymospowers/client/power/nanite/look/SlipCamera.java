@@ -60,6 +60,22 @@ public final class SlipCamera {
 		}
 	}
 
+	/** Works something out looking past every slip-through block, if this player can slip through them. */
+	static double lookingPast(final Player player, final Vec3 start, final java.util.function.DoubleSupplier what) {
+		if (eye != null || !SlipRules.canSlip(player)) {
+			return what.getAsDouble();
+		}
+		eye = start;
+		all = true;
+		thread = Thread.currentThread();
+		try {
+			return what.getAsDouble();
+		} finally {
+			eye = null;
+			all = false;
+		}
+	}
+
 	/** Is this block out of the camera's way right now? */
 	public static boolean looksPast(final BlockState state, final BlockPos pos) {
 		final Vec3 at = eye;
