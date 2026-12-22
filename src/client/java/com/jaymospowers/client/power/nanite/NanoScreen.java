@@ -155,6 +155,16 @@ public final class NanoScreen extends OptionsSubScreen {
 				Txt.t("screen.suit_lights.about", "The color of your suit's light lines, eye slits and glow, and of its heads-up display.")));
 		this.list.addSmall(suitSteps(), null);
 
+		this.list.addHeader(Txt.t("screen.visor", "Visor (with the suit's helmet on)").withStyle(ChatFormatting.AQUA));
+		this.list.addSmall(
+			lookSwitch("skyview", "Sky view", "Up in the air, creatures out in the open below you are marked, and villages and nests named."
+				+ " Gliding or falling, a ring shows where you'll come down.", NanoSettings.skyView, value -> NanoSettings.skyView = value),
+			lookSwitch("clock", "Clock and place names", "The time under ARM, and the name of a land as you come into it.",
+				NanoSettings.visorClock, value -> NanoSettings.visorClock = value));
+		this.list.addSmall(
+			lookSwitch("threats", "Threat arrows", "A red arrow round your crosshair to each creature after you that you can't see, within 24 blocks.",
+				NanoSettings.threats, NanoSettings::setThreats), null);
+
 		this.list.addHeader(Txt.t("screen.look_only_on_your_screen", "Look (only on your screen)").withStyle(ChatFormatting.AQUA));
 		this.list.addSmall(
 			lookSwitch("body", "Cube body", "Your body and other players' drawn as cubes. Off: the normal look (powers still work).",

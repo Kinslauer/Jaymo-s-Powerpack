@@ -44,5 +44,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   and GrappleLook), at 64 blocks of reach and with our own arm's look.
 - Going straight from form to form (FormSwitch), the building platform (PlatformShape and its part of NanoServer; whoever stands on it riding along is
   ours), riding Lattice (LatticeRideRules, LatticeRide, the lattice_crackle sounds) and slipping through any gap (SlipRules, SlipGaps).
+- The visor (SkyView, VisorZoom, ThreatArrows, HorizonMarks, the clock and place names in SuitHud), the lava warning (LavaSense), and the scan's lava, water,
+  cave sketch and home (ScanPulse, HomeServer). The zoom itself is our own; its threat arrows start off, and markers and listening are left out.
 
 Thank you, Adam.

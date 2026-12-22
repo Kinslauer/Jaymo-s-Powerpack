@@ -215,6 +215,8 @@ public final class NanoServer {
 		LavaShellServer.init();
 		SwarmShotServer.init();
 		CocoonServer.init();
+		HomeServer.init();
+		ThreatServer.init();
 		YankServer.init();
 		LightningRodServer.init();
 		InsideServer.init();
@@ -550,8 +552,11 @@ public final class NanoServer {
 				// your game drew the pulse (it checked there was enough); the world takes what it costs
 				if (state.feature(NanoFeatures.SCAN) && !player.isSpectator()) {
 					spend(player, EnergyRules.SCAN);
+					HomeServer.scanned(player);
 				}
 			}
+			case NanoPayloads.Action.THREATS_ON -> ThreatServer.want(player, true);
+			case NanoPayloads.Action.THREATS_OFF -> ThreatServer.want(player, false);
 			case NanoPayloads.Action.DECOY -> DecoyPower.toggle(player);
 			case NanoPayloads.Action.SIZE -> SizePower.toggle(player);
 			case NanoPayloads.Action.SIZE_GIANT -> SizePower.toggle(player, false);
@@ -1499,7 +1504,7 @@ public final class NanoServer {
 		// Old saves can still carry the retired form.
 		if (form == NanoForm.WALL) return state.withForm(NanoForm.HUMAN);
 
-		// The building platform : stays put under you; jump held raises it, crouch held lowers it, a block a second.
+		// The building platform: stays put under you; jump held raises it, crouch held lowers it, a block a second.
 		// Off it (pushed, the power switched off, another world, riding): it comes in.
 		if (counters.platformDrop > -1000 && (form != NanoForm.HUMAN && form != NanoForm.PLATFORM || player.isInWater()
 			|| player.tickCount - counters.platformDrop > PLATFORM_DROP)) {

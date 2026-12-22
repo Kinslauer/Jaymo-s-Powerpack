@@ -64,6 +64,11 @@ public final class SneakZoom {
 	/** This zoom is through a worn spyglass (read as it starts; kept until the view is all the way out). */
 	private static boolean glass;
 
+	/** How far in the plain zoom goes, now and a tick ago: eased, as the nanite visor's steps change it while you're zoomed. */
+	private static float times = ZOOM, timesOld = ZOOM;
+	/** The field of view the world was last drawn with (degrees), for what has to point at places in it. */
+	private static float drawnFov = 70.0F;
+
 	private SneakZoom() {
 	}
 
@@ -179,7 +184,8 @@ public final class SneakZoom {
 		float eased = shown * shown * (3.0F - 2.0F * shown);
 		// (a brass eyepiece with its lens down zooms further: client.implant.EyepieceClient)
 		return 1.0F / Mth.lerp(eased, 1.0F, glass ? SPYGLASS_ZOOM
-			: com.jaymospowers.client.implant.EyepieceClient.lensDown() ? com.jaymospowers.client.implant.EyepieceClient.ZOOM : ZOOM);
+			: com.jaymospowers.client.implant.EyepieceClient.lensDown() ? com.jaymospowers.client.implant.EyepieceClient.ZOOM
+			: Mth.lerp(partialTicks, timesOld, times));
 	}
 
 	/**
@@ -197,6 +203,26 @@ public final class SneakZoom {
 		}
 	}
 
+	/** Zoomed in with our own zoom, not through a worn spyglass (the nanite visor's steps and rangefinder: {@code VisorZoom}). */
+	public static boolean plainZoom() {
+		return zooming && !glass;
+	}
+
+	/** How far in our own zoom is, 0 to 1 (0 through a worn spyglass). */
+	public static float plainAmount() {
+		return glass ? 0.0F : Mth.lerp(partialTicks(), progressOld, progress);
+	}
+
+	/** The field of view the world was last drawn with (degrees). */
+	public static float drawnFov() {
+		return drawnFov;
+	}
+
+	/** How far in the plain zoom should go: the nanite visor's pick with the suit's helmet on, or {@link #ZOOM}. */
+	private static float wantedTimes() {
+		return com.jaymospowers.client.power.nanite.look.VisorZoom.ours() ? com.jaymospowers.client.power.nanite.look.VisorZoom.level() : ZOOM;
+	}
+
 	/** This frame's share of the way to the next tick (for {@code ZoomFovMixin}). */
 	public static float partialTicks() {
 		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -208,11 +234,12 @@ public final class SneakZoom {
 	 * in play can be told apart from one that never started.
 	 */
 	public static void noteFov(float in, float out) {
+		drawnFov = out;
 		if (!zooming) {
 			noted = false;
 		} else if (!noted && progress >= 1.0F && progressOld >= 1.0F) {
 			noted = true;
-			JaymosPowers.LOGGER.info("Zoom: fully in, the camera's field of view {} drawn at {} (x{})", in, out, glass ? SPYGLASS_ZOOM : ZOOM);
+			JaymosPowers.LOGGER.info("Zoom: fully in, the camera's field of view {} drawn at {} (x{})", in, out, glass ? SPYGLASS_ZOOM : times);
 		}
 	}
 
@@ -237,6 +264,11 @@ public final class SneakZoom {
 				player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
 			}
 			raise(false);
+		}
+		timesOld = times;
+		times = progress <= 0.0F ? wantedTimes() : Mth.lerp(0.4F, times, wantedTimes());
+		if (progress <= 0.0F) {
+			timesOld = times;
 		}
 		float step = 1.0F / (glass ? SPYGLASS_EASE_TICKS : EASE_TICKS);
 		progressOld = progress;
