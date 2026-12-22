@@ -29084,3 +29084,50 @@ Not tested in game: only built by the PR checks.
 - **Held wind-up**: a fighter draws its swing back to where it starts and holds it there until the blow, a heavy blow drawn further back (`PalMobAnimator`; `MobSwing` carries the wind-up and whether it's heavy).
 - Monsters that know their weapon swing from all its angles (its offered swings too); green ones keep their basic two.
 - Built; not played.
+
+## 0.24.43 (2026-12-22): city gates - walled cities shut at night, manned towers, a watch on the walls (#3969)
+
+- **Gates** (`CityGates`): a walled city's gates stand open by day and shut at dusk, and the moment a siege of the city
+  starts. Shut, the portcullis comes down at the passage's outer end and heavy plank doors close behind it; the chains and
+  doors are heard from the guard room. By night a player on foot at a gate is let through, and it shuts again behind them;
+  never while the city is besieged. A shutting leaf never closes on someone standing in it.
+- **Manned wall**: every tower roof becomes one of the realm's archers' posts, so it takes on archers for them
+  (`WalledTowns.post`, `WallArchers`) and a prosperous realm sets its bolt throwers there (`WallEngines`). Each gate's guard
+  room is the first post a standing guard takes, facing out of the gate. One town guard in three walks the wall walk as
+  the watch, a stop halfway along each stretch between towers (`GuardBeats`, `CityWallPlan.rampart`).
+- **Engine yard**: a wealthy realm keeps a trebuchet on open ground behind the wall beside a gate, crewed by one of its
+  archers. While the city is besieged it throws at the besiegers' engines outside the wall (`SiegeEngine` wall aim,
+  `CityGates.enemyEngine`). It goes if the realm grows poorer. Bolt throwers no longer count the trebuchet toward their
+  number.
+- **Fix to the walls**: arrow slits in the gallery and the towers were two blocks high, so a person could climb out
+  through them (the walk-through found a way out of a lake town with every gate shut). They are one block high now, at
+  the eyes of someone stood in the gallery.
+- `tools/city_walls/WallWalk.java` now also checks every tower post, guard room and watch stop can be reached, and shuts
+  every gate to check nothing outside can be: 240 rings pass.
+- Built; not played. Not checked in game: guards taking the guard rooms and the wall walk (their way up is the gatehouse
+  and tower stairs), the trebuchet finding open ground, and the sounds.
+
+## 0.24.44 (2026-12-22): carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (#3967)
+
+- **Taking hold (`LogCarry`, `LogCarryClient`):** hold right click (0.8 s, a bar fills under the crosshair) on a lying log with nothing in your main hand: a fallen tree, one already settled into blocks (it wakes), or one the Felled mod brought down (it becomes ours). Every log counts, branches too, and its leaves shake off as it's lifted. Your off hand is put away while you hold it and comes back after (also if you die or log out holding it). One log at a time.
+- **Alone:** everyone shoulders 2 logs; Might 20, 40 and 60, a Strength effect, Packhorse, a Z Fighter and a big form or big body each add one, never more than 5. It goes on your right shoulder, sticking out ahead and behind, or (tap right click) across your arms at the waist. Heavier than that, you take its nearer end and drag it slowly: walking backwards with both hands on it, or (tap right click) forward with it over your shoulder. A dragged log scrapes along, bumps up a block, no higher, and stops at a wall.
+- **In twos and more:** any size. Take hold of a log someone already holds and you take the end you're nearer (or where you stand along it): both lift it onto a shoulder, each end following its carrier. Pull more than 1.5 blocks further apart (or closer) than its length and whoever pulled away loses grip; the other is left dragging it, or carrying it if it's light enough. A third and fourth can take hold along the middle, and every extra pair of hands makes it go quicker (pairs 80% pace for a short log down to half for the biggest, +8% each helper).
+- **Moving with it:** no sprinting; no jumping unless you're strong (Might 60) or an ape or giant (you still step up a block). It swings round with you and knocks people aside as it turns or meets them (a blow if it's moving fast). It won't pass through walls: a long one stops you at a doorway until you turn it lengthways. Carrying and dragging spend wind (Kitchen's stamina), dragging most, a pair sharing it: winded alone you set it down, winded dragging it won't budge for a moment, winded in a pair your end drops.
+- **Setting it down, heaving, swinging:** tap left click to set it down: it's lowered onto whatever is under it and lies there (across a gap too, as a bridge), turning to blocks after 30 s as any fallen tree does. Hold right click to charge a heave and let go to throw it ahead (further the stronger you are): it strikes whoever it lands on. The strong (Might 60), apes and giants hold left click to swing it in a wide sweep that strikes everyone it passes through; the strong swing once and it falls from their hands (Andy's pick), apes and giants keep hold and swing again. Not strong enough, holding left click sets it down.
+- **A ram:** two or more carrying a log run it into a door, gate or trapdoor and it breaks in a few blows (wood 3, iron 6). Breaking in is a crime where a realm's law holds (`Theft.rammed`: burglary), unless you're at war with its owners.
+- **Drawn:** every screen draws a carried log in its carriers' hands as they move, frame by frame; carriers' poses (both hands up on the shoulder, forearms under it, hauling it backwards, leaning into a drag over the shoulder, swinging) in third person and with your bare hands on it in first person (`LogCarryPose`, `LogCarryFirstPersonMixin`). A new loading hint (446) tells you how.
+- **Fixed:** the Eternal Starlight portal ruins' vine processor (`portal_ruins_vines`) used the old block state form 26.3 no longer reads, so a bare Kingdoms server couldn't load its worldgen.
+- **Game tests:** Kingdoms now has its own game tests (`gradlew runGametest` in kingdoms/, with Powers and Kitchen built first): `LogCarryTests` (shoulder, drag, Strength and giants, two from the ends and a pair pulled apart, set down with the off hand back, heave, one at a time, a weak swing sets it down).
+- Built; game tests run on a bare server; not played in a live client or server session (the poses, first-person hands and the feel of the paces are untested by eye).
+
+## 0.24.45 (2026-12-22): folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (#3971)
+
+- **Home whole (`LogHauls`, `Gatherers`, `Lumberjacks`):** a town's woodcutter and a farmstead's lumberjack no longer break the tree they fell straight into an armful. It comes down whole and lies there (it doesn't fall on them). Once the stump's out and the sapling is in, they take it up by the same limits as players: on the shoulder at its middle if it's light enough for them, else by the end nearer home. They carry it home, to the town's stores or the lumberjack's woodpile, then set it down and saw it up (strokes and sawing sounds, longer for a bigger tree) into the logs they always brought. The town's woodcutter puts them straight in the stores; the lumberjack stacks his pile, the rest going in the chests. Leaves shake off as it's lifted, so their bag no longer gets the leaves' saplings and sticks; they still bring the stump's sticks and plant a sapling where the tree stood.
+- **Too long for one:** they ask the nearest free grown neighbour within 24 blocks (a villager at leisure, or an idle worker of the same realm; not a guard) to take its other end, and wait up to 15 s for them. Two of them carry it between them; the lead stops for the helper if they fall behind. With no one to help, they drag it, forward over the shoulder.
+- **Stuck:** if they get no nearer for 20 s, or lose hold of it more than 3 times, they saw it up where it lies and take the armful home as before. They do the same with a tree caught leaning. Attacked, they drop it.
+- **Strength:** woodcutters (a town's or a lumberjack), guards and builders carry as Might 40 (4 logs alone); other grown folk carry as Might 20 (3); children can't take hold.
+- **"Give me a hand" (hail, `Hails.Act.GIVE_HAND`):** offered to a grown townsperson when you hold a log, or stand within 6 blocks of one lying there that's long enough for two. A companion always helps. One who likes you (10 MCA hearts) and isn't busy helps for nothing. Anyone else wants a coin (a bit, into their purse); with no coin, they won't. They go to the log's far end, take hold once you have it, and follow your lead, keeping its length behind you, until you set it down. Then they let go too.
+- **A ram is a player's:** folk carrying a log home walk round a shut door; only a log with a player among its carriers breaks doors in.
+- A hauler's or helper's own doings wait while they carry (`Workers.step`, the folk's step, `VillagerWorkMixin`). Their main hand is emptied for the log and given back after.
+- **Game tests:** `LogHaulTests`: folk carry by their trade; a woodcutter carries his log home and saws it up there; a long log gets a neighbour on its other end; a hailed hand takes the far end and lets go when you set it down. All 12 Kingdoms game tests pass.
+- Built and game-tested on a bare server. Not played: how folk walk with a log through real towns and woods, and how pairs keep together round corners, are untested by eye.

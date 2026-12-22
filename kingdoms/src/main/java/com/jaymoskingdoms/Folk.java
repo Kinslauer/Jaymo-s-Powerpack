@@ -710,6 +710,8 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 			}
 			// (0.7.42) one of a ship's crew at their station: they fight from her, and nothing else
 			Corsairs.crewTick(level, this);
+		} else if (LogHauls.brainStep(this)) {
+			// carrying a felled log home, or lending a hand with one: LogHauls walks them, their work (and bed) waits
 		} else if (!Rickshaws.onDuty(this) && Homes.tick(level, this)) {
 			// (0.5.5) bedtime: its work waits till morning
 		} else if (!this.shying) {

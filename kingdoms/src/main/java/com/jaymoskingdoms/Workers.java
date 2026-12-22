@@ -136,6 +136,10 @@ public final class Workers {
 			// (and one at a grave they keep, or seeing the one they mourned again: Mourners)
 			return true;
 		}
+		if (LogHauls.brainStep(mob)) {
+			// carrying a felled log home, or lending someone a hand with one (LogHauls walks them): its brain waits
+			return true;
+		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;

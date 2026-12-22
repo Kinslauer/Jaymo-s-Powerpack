@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.FallingTree;
+import com.jaymoskingdoms.LogCarry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
@@ -38,6 +39,8 @@ public final class FallingTreeRenderer extends EntityRenderer<FallingTree, Falli
 		List<? extends MovingBlockRenderState> blocks = List.of();
 		List<FallingTree.Piece> pieces = List.of();
 		Quaternionf turn = new Quaternionf();
+		/** Carried: how far from where the world has it it's drawn (in its carriers' hands as they are this frame). */
+		double dx, dy, dz;
 	}
 
 	/** What a tree draws, worked out from its pieces and where it is: rebuilt only when either changes. */
@@ -82,7 +85,18 @@ public final class FallingTreeRenderer extends EntityRenderer<FallingTree, Falli
 		Shape shape = this.shape(entity);
 		state.blocks = shape.blocks();
 		state.pieces = shape.pieces();
-		state.turn = FallingTree.turn(Mth.lerp(partialTicks, entity.leanO, entity.lean()), entity.heading());
+		LogCarry.Place carried = LogCarryClient.place(entity, partialTicks);
+		if (carried != null) {
+			state.turn = FallingTree.turn(carried.lean(), carried.heading());
+			state.dx = carried.pos().x - state.x;
+			state.dy = carried.pos().y - state.y;
+			state.dz = carried.pos().z - state.z;
+			return;
+		}
+		state.dx = state.dy = state.dz = 0.0;
+		// (its heading turns smoothly between ticks, as a carried log's does when it's set down)
+		float heading = entity.headingO + Mth.wrapDegrees((entity.heading() - entity.headingO) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partialTicks;
+		state.turn = FallingTree.turn(Mth.lerp(partialTicks, entity.leanO, entity.lean()), heading);
 	}
 
 	/** The tree's shape as it is now: the one kept, unless its pieces or its place have changed since. */
@@ -149,6 +163,7 @@ public final class FallingTreeRenderer extends EntityRenderer<FallingTree, Falli
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
+		poseStack.translate(state.dx, state.dy, state.dz);
 		poseStack.rotate(state.turn);
 		for (int i = 0; i < state.blocks.size(); i++) {
 			FallingTree.Piece p = state.pieces.get(i);

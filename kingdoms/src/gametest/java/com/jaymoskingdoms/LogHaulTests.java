@@ -1,0 +1,157 @@
+package com.jaymoskingdoms;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.conczin.mca.registry.EntitiesMCA;
+import net.conczin.mca.server.world.data.PlayerSaveData;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Andy's log-carry picks n1 and n2 (2026-12-22, {@link LogHauls}): folk carry by their trade's strength, a woodcutter carries
+ * his felled tree home whole and saws it up there, a long one gets a free neighbour on its other end, and a townsperson
+ * asked for a hand takes the other end and lets go when you set it down.
+ */
+public final class LogHaulTests {
+	private static final int SIZE = 8;
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** A stone floor across the test's ground. */
+	private static void floor(final GameTestHelper helper) {
+		for (int x = 0; x < SIZE; x++) {
+			for (int z = 0; z < SIZE; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	/** A fallen oak of {@code logs} logs lying from {@code x, z} toward +x, at rest. */
+	private static FallingTree log(final GameTestHelper helper, final int logs, final int x, final int z) {
+		final List<FallingTree.Piece> pieces = new ArrayList<>();
+		for (int i = 0; i < logs; i++) {
+			pieces.add(new FallingTree.Piece(Block.getId(Blocks.OAK_LOG.defaultBlockState()), 0, i, 0));
+		}
+		final Vec3 cut = helper.absoluteVec(new Vec3(x + 0.5, 1.5, z + 0.5)).subtract(0.5, 0.0, 0.0);
+		final FallingTree tree = FallingTree.adopt(helper.getLevel(), cut, pieces, 0.0F);
+		check(helper, tree != null, "the log was made");
+		tree.layFlat();
+		return tree;
+	}
+
+	/** One of MCA's townsfolk, grown, at {@code x, z}. */
+	private static Villager townsperson(final GameTestHelper helper, final int x, final int z) {
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(x, 1, z));
+		check(helper, !v.isBaby(), "a grown townsperson");
+		final Vec3 feet = helper.absoluteVec(new Vec3(x + 0.5, 1.0, z + 0.5));
+		v.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		return v;
+	}
+
+	@GameTest
+	public void folkCarryByTheirTrade(final GameTestHelper helper) {
+		final Mob zombie = (Mob)helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+		zombie.setNoAi(true);
+		check(helper, LogCarry.limit(zombie) == 3, "other grown folk carry as Might 20: 3 logs (got %s)", LogCarry.limit(zombie));
+		final Villager woodcutter = (Villager)helper.spawn(EntityTypes.VILLAGER, new BlockPos(4, 1, 4));
+		woodcutter.setNoAi(true);
+		woodcutter.setVillagerData(woodcutter.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.wrapAsHolder(Professions.WOODCUTTER)));
+		check(helper, LogHauls.strongTrade(woodcutter), "a woodcutter's trade is a strong one");
+		check(helper, LogCarry.limit(woodcutter) == 4, "woodcutters carry as Might 40: 4 logs (got %s)", LogCarry.limit(woodcutter));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 800)
+	public void aWoodcutterCarriesHisLogHomeAndSawsItUp(final GameTestHelper helper) {
+		floor(helper);
+		final FallingTree tree = log(helper, 2, 1, 6);
+		final Villager v = townsperson(helper, 1, 3);
+		final BlockPos home = helper.absolutePos(new BlockPos(6, 1, 1));
+		final List<ItemStack> got = new ArrayList<>();
+		final LogHauls.Haul haul = LogHauls.haul(helper.getLevel(), v, tree, () -> home, got::add);
+		check(helper, LogHauls.brainStep(v), "their brain waits while they're at it");
+		final boolean[] carried = new boolean[1];
+		helper.onEachTick(() -> {
+			if (LogCarry.held(v) == tree) {
+				carried[0] = true;
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, haul.end() != LogHauls.End.LOST && haul.end() != LogHauls.End.AWAY, "the haul went wrong (%s)", haul.end());
+			check(helper, haul.end() == LogHauls.End.HOME, "sawn up at home");
+			check(helper, carried[0], "it was carried, not sawn where it lay");
+			check(helper, !tree.isAlive(), "the log's gone, sawn up");
+			final int logs = got.stream().filter(s -> s.is(Items.OAK_LOG)).mapToInt(ItemStack::getCount).sum();
+			check(helper, logs == 2, "the logs they always brought (%s)", logs);
+			check(helper, v.position().distanceTo(Vec3.atBottomCenterOf(home)) < LogHauls.HOME_REACH + 1.5, "by the stores (%s)", v.position());
+			check(helper, !LogHauls.brainStep(v), "and back to their own ways");
+		});
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aLongLogGetsANeighboursHand(final GameTestHelper helper) {
+		floor(helper);
+		final FallingTree tree = log(helper, 7, 0, 6);
+		final Villager hauler = townsperson(helper, 1, 4);
+		townsperson(helper, 6, 2);
+		final BlockPos home = helper.absolutePos(new BlockPos(1, 1, 1));
+		final LogHauls.Haul haul = LogHauls.haul(helper.getLevel(), hauler, tree, () -> home, s -> {
+		});
+		helper.succeedWhen(() -> {
+			check(helper, haul.end() == LogHauls.End.GOING, "the haul gave up (%s)", haul.end());
+			check(helper, tree.load != null && tree.load.of(hauler) != null, "the hauler holds it");
+			check(helper, tree.load.hands.size() == 2, "a neighbour has the other end (hands %s)", tree.load.hands.size());
+			check(helper, tree.load.far == null, "carried between them, not dragged");
+			LogHauls.cancel(haul);
+		});
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aHailedHandTakesTheOtherEnd(final GameTestHelper helper) {
+		floor(helper);
+		final FallingTree tree = log(helper, 6, 0, 5);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		PlayerSaveData.get(player).setEntityDataSet(true);
+		final Vec3 feet = helper.absoluteVec(new Vec3(0.6, 1.0, 4.3));
+		player.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		final Villager v = townsperson(helper, 6, 1);
+		check(helper, LogHauls.handOffered(player, v), "by a log, you can ask for a hand");
+		check(helper, LogCarry.take(helper.getLevel(), tree, player), "you take up one end");
+		check(helper, tree.load.far != null, "alone you drag it");
+		check(helper, LogHauls.startHelp(helper.getLevel(), v, player, tree) != null, "they come to help");
+		final long[] setDownAt = {-1L};
+		helper.onEachTick(() -> {
+			if (setDownAt[0] < 0L) {
+				if (tree.load == null || tree.load.of(v) == null) {
+					return;
+				}
+				check(helper, tree.load.far == null, "carried between you");
+				final float[] span = LogCarry.span(tree.pieces());
+				check(helper, tree.load.of(v).t == span[1], "at its far end (%s)", tree.load.of(v).t);
+				// set down: their part's done
+				LogCarry.letGo(helper.getLevel(), tree, player);
+				setDownAt[0] = helper.getTick();
+			} else if (helper.getTick() - setDownAt[0] >= 2L) {
+				check(helper, !LogHauls.helping(v) && !LogCarry.holds(v), "set down, they let go too");
+				helper.succeed();
+			}
+		});
+	}
+}

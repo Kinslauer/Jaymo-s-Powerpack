@@ -1,0 +1,20 @@
+{
+  "gui.jaymoskingdoms.story.hint.446": "Hold right click on a fallen log with an empty hand to lift it. The strong shoulder longer ones alone; any log goes between two. Too heavy, and you drag it. Tap left click to set it down.",
+  "hail.jaymoskingdoms.act.give_hand": "Give me a hand",
+  "hail.jaymoskingdoms.you.give_hand.0": "Grab the other end of this, would you?",
+  "hail.jaymoskingdoms.you.give_hand.1": "This log's too much for one. Take an end?",
+  "hail.jaymoskingdoms.you.give_hand.2": "Lend me your back a moment. It's heavy.",
+  "hail.jaymoskingdoms.you.give_hand.3": "Help me shift this timber?",
+  "loghand.jaymoskingdoms.yes.0": "Course. I've got this end.",
+  "loghand.jaymoskingdoms.yes.1": "Lift on three, then. You lead.",
+  "loghand.jaymoskingdoms.yes.2": "Happy to. Where's it going?",
+  "loghand.jaymoskingdoms.paid.0": "For a coin? Fine, I'll take the end.",
+  "loghand.jaymoskingdoms.paid.1": "That'll do. Lead on, and mind my toes.",
+  "loghand.jaymoskingdoms.paid.2": "A bit for my back. Fair enough.",
+  "loghand.jaymoskingdoms.poor.0": "Not for nothing. A coin, and I'll help.",
+  "loghand.jaymoskingdoms.poor.1": "I've my own work. Pay me a bit and it can wait.",
+  "loghand.jaymoskingdoms.poor.2": "My back's worth a coin, friend.",
+  "loghand.jaymoskingdoms.no.0": "There's no room for me on that.",
+  "loghand.jaymoskingdoms.no.1": "I can't just now.",
+  "loghand.jaymoskingdoms.no.2": "Not now. Ask someone else."
+}
