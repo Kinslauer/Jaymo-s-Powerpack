@@ -516,6 +516,7 @@ public final class Rulers {
 		rally(level, mob, f);
 		if (Arrests.judging(mob)) {
 			// a captive brought before them: they stand and give judgement
+			GroundSeats.standUp(mob);
 			mob.getNavigation().stop();
 			return true;
 		}
@@ -532,6 +533,9 @@ public final class Rulers {
 		}
 		if (mob.isSleeping() || McaCompat.busy(mob) || Quests.listening(mob) || mob instanceof net.minecraft.world.entity.npc.villager.Villager v
 			&& Neighbours.meeting(v) || threatened(level, mob, f)) {
+			if (!McaCompat.busy(mob) && !Quests.listening(mob)) {
+				GroundSeats.standUp(mob);
+			}
 			round.stop();
 			return false;
 		}
@@ -539,6 +543,7 @@ public final class Rulers {
 			// (0.7.175) Andy: "allow them to maintain and build relationships with their people". Their hours off: they
 			// live as their townsfolk do (MCA's day, our routines and neighbours), free of the throne's few blocks,
 			// and sleep in their own bed
+			GroundSeats.standUp(mob);
 			round.leave(level);
 			if (mob.hasHome() && mob.getHomeRadius() < Royals.ROAM_RADIUS) {
 				mob.setHomeTo(f.seat(), Royals.ROAM_RADIUS);
@@ -546,16 +551,27 @@ public final class Rulers {
 			return false;
 		}
 		if (round.canUse()) {
+			GroundSeats.standUp(mob);
 			round.tick();
 			return true;
 		}
-		// at the throne: they hold court there
-		if (Factions.keep(s, f.id()) == null) {
+		// at the throne: they hold court there, sat on it (Andy's pick r4: on the room's own throne if it has one)
+		Castle.Keep keep = Factions.keep(s, f.id());
+		if (keep == null) {
 			return false;
 		}
 		mob.getNavigation().stop();
+		if (!GroundSeats.sitting(mob) && mob.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(keep.throne())) <= SIT_REACH * SIT_REACH) {
+			Rooms.Sit sit = Rooms.sitBefore(level, keep.throne());
+			if (sit != null) {
+				GroundSeats.sitOn(mob, sit.seat(), sit.height(), sit.yaw());
+			}
+		}
 		return true;
 	}
+
+	/** How near the spot before the throne a ruler sits down on it (blocks). */
+	static final double SIT_REACH = 1.5;
 
 	/** (0.7.175) A villager ruler's own hours (time of day {@code t}): their meal, after court, and the night. */
 	static boolean offDuty(long t) {

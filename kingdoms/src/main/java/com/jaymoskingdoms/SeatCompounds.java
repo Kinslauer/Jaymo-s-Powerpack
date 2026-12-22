@@ -721,6 +721,19 @@ public final class SeatCompounds {
 			this.lived = tag.getBooleanOr("lived", true);
 		}
 
+		/** The pattern book it was drawn from, the corner of its lowest layer, and how it was turned (for {@link RoomMarks}). */
+		String book() {
+			return this.book;
+		}
+
+		BlockPos origin() {
+			return this.origin;
+		}
+
+		Rotation rotation() {
+			return this.rotation;
+		}
+
 		/** Book {@code b}'s castle as a lived-in seat ({@link #at(Structure.GenerationContext, Library.Book, ChunkPos, double, boolean)}). */
 		static @Nullable BookCastle at(Structure.GenerationContext context, Library.Book b, ChunkPos middle, double toward) {
 			return at(context, b, middle, toward, true);

@@ -625,7 +625,7 @@ public final class VillageStyles {
 			all.addAll(built);
 			return w.withBuilt(all);
 		});
-		Seats.Room room = Seats.room(level, new Seats.Building(keepBox, "keep"), bell);
+		Seats.Room room = Seats.court(level, new Seats.Building(keepBox, "keep"), bell);
 		Castle.Keep keep;
 		if (room != null) {
 			keep = Seats.keep(level, kingdom, room, bell, true, true);

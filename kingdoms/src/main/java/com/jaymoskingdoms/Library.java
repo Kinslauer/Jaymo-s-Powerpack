@@ -663,7 +663,7 @@ final class Library {
 		GrandSeats.footing(level, box, corner.getY());
 		Holds.guard(server, kingdom.id(), box);
 		// the throne on its main floor, the panic room under it, archers on the walls round it (as a village seat's)
-		Seats.Room room = Seats.room(level, new Seats.Building(box, "jaymoskingdoms:castle/" + b.id()), bell);
+		Seats.Room room = Seats.court(level, new Seats.Building(box, "jaymoskingdoms:castle/" + b.id()), bell);
 		Castle.Keep keep;
 		if (room != null) {
 			keep = Seats.keep(level, kingdom, room, bell, true, true);

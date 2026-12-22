@@ -393,7 +393,7 @@ public final class BlossomVillages {
 			return w.withBuilt(all);
 		});
 		// the seat in the keep's great room; without one (it couldn't be read) the kingdom's own castle beside the town
-		Seats.Room room = Seats.room(level, new Seats.Building(keepBox, "blossom_tenshu"), bell);
+		Seats.Room room = Seats.court(level, new Seats.Building(keepBox, "blossom_tenshu"), bell);
 		Castle.Keep keep;
 		if (room != null) {
 			keep = Seats.keep(level, kingdom, room, bell, true, true);

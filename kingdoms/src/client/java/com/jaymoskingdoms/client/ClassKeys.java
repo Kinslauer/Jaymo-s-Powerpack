@@ -180,6 +180,13 @@ final class ClassKeys {
 				minecraft.gui.setScreen(new ShapeWheelScreen(imbue, payload.slices()));
 			}
 		});
+		// the Room Marker's wheel, for the room the player used it on
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.RoomMarks.Open.TYPE, (payload, context) -> {
+			Minecraft minecraft = context.client();
+			if (minecraft.player != null && (minecraft.gui.screen() == null || minecraft.gui.screen() instanceof RoomMarkerScreen)) {
+				minecraft.gui.setScreen(new RoomMarkerScreen(payload.cell(), payload.kind(), payload.marked()));
+			}
+		});
 		// (0.7.49) an imbued blade says whose element it carries and for how long, in anyone's hands
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			Spellcraft.Charge charge = Spellcraft.charge(stack);
