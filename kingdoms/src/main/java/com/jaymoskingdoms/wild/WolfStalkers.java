@@ -197,6 +197,14 @@ public final class WolfStalkers {
 		return wolfish(mob) || mob.getType().builtInRegistryHolder().is(STALKERS);
 	}
 
+	/**
+	 * A beast of the stalking kinds (a wolf, a {@link #STALKERS} beast, or one of {@link StalkWays#ours}), whether or not
+	 * it's stalking anyone yet: the crouch overlay (Andy's pick c5) never shows one to a player who can't feel stalkers.
+	 */
+	public static boolean stalkerKind(Mob mob) {
+		return kind(mob) || StalkWays.ours(mob);
+	}
+
 	/** One of the wolves this began with, which keep their own rules. */
 	static boolean wolfish(Mob mob) {
 		return mob instanceof Wolf || mob instanceof FeralWolf;

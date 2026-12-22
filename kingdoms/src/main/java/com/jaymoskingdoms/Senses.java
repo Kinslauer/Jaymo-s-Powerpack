@@ -39,11 +39,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.AbstractDragonSittingPhase;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
@@ -191,6 +193,11 @@ public final class Senses {
 
 	/** The gauge's states. */
 	public static final int IDLE = 0, NOTICING = 1, SEARCHING = 2, SPOTTED = 3;
+	/**
+	 * (Andy's crouch overlay pick c3) One on the noticers' list ({@link Noticers}) who hasn't noticed you but could: they
+	 * have you in their view cone with a clear line to you. Never the gauge's own state.
+	 */
+	public static final int WATCHING = 4;
 
 	/** Heeding (Hearing): how long a mob stands and looks toward a faint sound (ticks), and how long and how near (blocks) a second one there brings it over. */
 	static final int HEED_TICKS = 60, HEED_MEMORY = 200;
@@ -262,22 +269,32 @@ public final class Senses {
 	/**
 	 * Server → player: the stealth meter beside the gauge: how far their noise carries (blocks, to 63), how lit they are
 	 * (0 to 15), whether they're bleeding, and how they're speaking ({@link Hearing#QUIET} to {@link Hearing#SHOUT}).
+	 * <p>(Andy's crouch overlay pick t4) And {@code ways}: which of the things that change how easily they're seen count
+	 * just now, as bits: helping them hide ({@link #CROUCHED}, {@link #STILL_NOW}, {@link #COVERED}, {@link #WEATHER},
+	 * {@link #DARK}) and giving them away ({@link #TORCH}, {@link #SPRINTING}, {@link #KNOWN_FACE}, {@link #LIT_UP}).
 	 */
-	public record Meter(int noise, int light, boolean bleeding, int voice) implements CustomPacketPayload {
+	public record Meter(int noise, int light, boolean bleeding, int voice, int ways) implements CustomPacketPayload {
 		public static final Type<Meter> TYPE = new Type<>(JaymosKingdoms.id("stealth_meter"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Meter> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeByte(p.noise);
 				buf.writeByte(p.light << 4 | (p.bleeding ? 8 : 0) | p.voice);
+				buf.writeShort(p.ways);
 			},
 			buf -> {
 				int noise = buf.readByte() & 0xFF;
 				int b = buf.readByte() & 0xFF;
-				return new Meter(noise, b >> 4, (b & 8) != 0, b & 7);
+				return new Meter(noise, b >> 4, (b & 8) != 0, b & 7, buf.readShort() & 0xFFFF);
 			});
+		/** Helping them hide: crouched, standing still, in cover (grass, bushes, leaves), rain or mist, the dark. */
+		public static final int CROUCHED = 1, STILL_NOW = 2, COVERED = 4, WEATHER = 8, DARK = 16;
+		/** Giving them away: a light in hand, sprinting, a face someone watching knows, lit up. */
+		public static final int TORCH = 32, SPRINTING = 64, KNOWN_FACE = 128, LIT_UP = 256;
+		/** The light (0 to 15) at or under which they count as in the dark. */
+		public static final int DARK_AT = 3;
 
-		int packed() {
-			return this.noise << 16 | this.light << 8 | (this.bleeding ? 8 : 0) | this.voice;
+		long packed() {
+			return (long) this.ways << 32 | this.noise << 16 | this.light << 8 | (this.bleeding ? 8 : 0) | this.voice;
 		}
 
 		@Override
@@ -324,7 +341,7 @@ public final class Senses {
 	private static final Map<UUID, Vec3> HEADING = new HashMap<>();
 	/** Player → the gauge last sent, and the meter. */
 	private static final Map<UUID, Integer> SENT = new HashMap<>();
-	private static final Map<UUID, Integer> METERED = new HashMap<>();
+	private static final Map<UUID, Long> METERED = new HashMap<>();
 	/** Player → {target entity id, game time} of their last sneak attack (one blow, hurt twice, counts once). */
 	private static final Map<UUID, long[]> STRUCK = new HashMap<>();
 	/** (0.7.136) Player → ticks spent sneaking past monsters toward the next Stealth experience. */
@@ -1308,6 +1325,9 @@ public final class Senses {
 		// (Andy's stealth picks u1, u4) each one noticing them, and the first that has spotted them
 		java.util.List<Noticers.Notice> notices = new java.util.ArrayList<>();
 		Mob spotter = null;
+		// (Andy's crouch overlay picks c3, t4) crouched, those who could spot them come too; and whether one watching knows their face
+		boolean low = crouchedLow(player);
+		boolean known = false;
 		if (!touched(player) && player.isAlive() && player.level() instanceof ServerLevel level) {
 			boolean feels = feelsStalkers(player);
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(GAUGE_RANGE),
@@ -1353,9 +1373,14 @@ public final class Senses {
 					}
 				}
 				if (ms == IDLE) {
+					if (low && (feels || !com.jaymoskingdoms.wild.WolfStalkers.stalkerKind(mob)) && couldSpot(mob, player)) {
+						notices.add(new Noticers.Notice(mob, WATCHING, 0));
+						known |= Looks.knows(mob, player);
+					}
 					continue;
 				}
 				notices.add(new Noticers.Notice(mob, ms, mf));
+				known |= Looks.knows(mob, player);
 				if (ms == SPOTTED) {
 					state = SPOTTED;
 				} else if (ms == SEARCHING) {
@@ -1380,7 +1405,44 @@ public final class Senses {
 		if ((last == null ? 0 : last) != packed) {
 			ServerPlayNetworking.send(player, new Gauge(state, fill));
 		}
-		meter(player);
+		meter(player, known);
+	}
+
+	/**
+	 * (Andy's crouch overlay pick c1: "crouch not sneak") Whether {@code player} is down low enough for the crouch overlay:
+	 * the Sneak bit down (Jaymo's Powers' low crouch and kneel hold it) or prone. The client shows the ring only in
+	 * the low crouch and prone; a plain sneak here only costs the server a few more sight lines.
+	 */
+	static boolean crouchedLow(ServerPlayer player) {
+		return player.isShiftKeyDown() || PowersCompat.prone(player);
+	}
+
+	/**
+	 * (Andy's crouch overlay pick c3) Whether {@code mob}, which hasn't noticed {@code player}, could spot them: a monster, a
+	 * person who fights or a golem (no peaceful beast, and none of the player's own), within its
+	 * sight (its follow range, at most {@link #GAUGE_RANGE}), in its view cone (or close by) and not steeply above its look,
+	 * with a clear line to them. Light, sneaking and the rest of {@link #sight} don't come into it: that's how far it
+	 * would notice them, which the eye's fill already shows.
+	 */
+	static boolean couldSpot(Mob mob, ServerPlayer player) {
+		if (mob.isSleeping() || mob.isNoAi() || !(mob instanceof Enemy || GuardWatch.person(mob) || mob instanceof AbstractGolem)) {
+			return false;
+		}
+		// (nor their own: a follower, a hired hand, a pet or a servant, or one on their team)
+		if (mob.isAlliedTo(player) || mob instanceof OwnableEntity owned && owned.getOwner() == player || Followers.takesOrders(mob, player)) {
+			return false;
+		}
+		double range = GAUGE_RANGE;
+		if (mob.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE)) {
+			range = Math.min(range, Math.max(mob.getAttributeValue(Attributes.FOLLOW_RANGE), HEARD));
+		}
+		if (mob.distanceToSqr(player) > range * range) {
+			return false;
+		}
+		if (!close(mob, player) && (!inCone(mob, player) || steeplyAbove(mob, player))) {
+			return false;
+		}
+		return mob.hasLineOfSight(player);
 	}
 
 	/**
@@ -1391,21 +1453,60 @@ public final class Senses {
 		return Skills.rank(player, Skills.Perk.SIXTH_SENSE) > 0 || Skills.of(player).level(Skills.Pillar.STEALTH) >= FEEL_STALKERS_LEVEL;
 	}
 
-	/** The stealth meter: how far {@code player}'s noise carries, how lit they are, whether they bleed or talk; sent when it changes. */
-	private static void meter(ServerPlayer player) {
+	/**
+	 * The stealth meter: how far {@code player}'s noise carries, how lit they are, whether they bleed or talk, and (Andy's
+	 * crouch overlay pick t4) what's helping them hide or giving them away ({@code known}: one watching them knows their
+	 * face); sent when it changes.
+	 */
+	private static void meter(ServerPlayer player, boolean known) {
 		Meter m;
 		if (touched(player) || !player.isAlive()) {
-			m = new Meter(0, 0, false, Hearing.QUIET);
+			m = new Meter(0, 0, false, Hearing.QUIET, 0);
 		} else {
 			BlockPos eyes = BlockPos.containing(player.getEyePosition());
-			int light = Math.max(player.level().getMaxLocalRawBrightness(eyes), Awareness.heldLight(player));
+			int held = Awareness.heldLight(player);
+			int light = Mth.clamp(Math.max(player.level().getMaxLocalRawBrightness(eyes), held), 0, 15);
 			int noise = (int) Math.min(63L, Math.round(Hearing.noiseOf(player)));
-			m = new Meter(noise, Mth.clamp(light, 0, 15), Awareness.bleeding(player), Hearing.voiceOf(player.getUUID()));
+			m = new Meter(noise, light, Awareness.bleeding(player), Hearing.voiceOf(player.getUUID()), ways(player, light, held, known));
 		}
-		Integer last = METERED.put(player.getUUID(), m.packed());
+		Long last = METERED.put(player.getUUID(), m.packed());
 		if (last == null || last != m.packed()) {
 			ServerPlayNetworking.send(player, m);
 		}
+	}
+
+	/** {@link Meter#ways}: the same things {@link #sight} weighs, as bits (lit up counts the light that gives you away). */
+	private static int ways(ServerPlayer player, int light, int held, boolean known) {
+		int ways = 0;
+		if (player.isCrouching()) {
+			ways |= Meter.CROUCHED;
+		}
+		if (!MOVING.getOrDefault(player.getUUID(), true)) {
+			ways |= Meter.STILL_NOW;
+		}
+		if (RogueExtras.inCover(player)) {
+			ways |= Meter.COVERED;
+		}
+		ServerLevel level = player.level();
+		if (level.isRainingAt(player.blockPosition()) || Mist.sight(level, player.getEyePosition()) < 1.0) {
+			ways |= Meter.WEATHER;
+		}
+		if (light <= Meter.DARK_AT && !player.isOnFire() && !player.hasEffect(MobEffects.GLOWING)) {
+			ways |= Meter.DARK;
+		}
+		if (held > 0) {
+			ways |= Meter.TORCH;
+		}
+		if (player.isSprinting()) {
+			ways |= Meter.SPRINTING;
+		}
+		if (known) {
+			ways |= Meter.KNOWN_FACE;
+		}
+		if (light >= Noticers.LIT || player.isOnFire() || player.hasEffect(MobEffects.GLOWING)) {
+			ways |= Meter.LIT_UP;
+		}
+		return ways;
 	}
 
 	/**

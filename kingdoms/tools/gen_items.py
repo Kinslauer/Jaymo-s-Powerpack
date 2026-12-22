@@ -2,7 +2,8 @@
 
 plot_stake: a pointed wooden stake with a little red pennant tied on near the top.
 awareness_eye (0.7.111): the stealth gauge's eye, four frames.
-stealth_meter (medieval picks, Hearing): the stealth meter's six 8x8 icons beside the eye.
+stealth_meter (medieval picks, Hearing): the stealth meter's 8x8 icons beside the eye, and the crouch overlay's
+  helping and giving-away icons under it (crouched, still, cover, rain, dark, torch, sprint).
 hidden_blade (0.7.101): a brown leather bracer with a spring blade run out of it, vanilla style (handle bottom-left, blade
 top-right, no black outlines, light from the top-left, vanilla's own iron ramp).
 horse_handbook (0.7.305): the Horsekeeper's Handbook, a brown leather book with a gold horseshoe on its cover and the
@@ -268,6 +269,70 @@ METER_ICONS = [
      ".owwwwo.",
      "..oooo..",
      "........"],
+    # (crouch overlay pick t4) what helps you hide and what gives you away, drawn pale so the row can tint them
+    # 8: crouched, a figure low on bent knees
+    ["........",
+     "...ww...",
+     "...ww...",
+     "..wwww..",
+     ".w.ww.w.",
+     "..wwww..",
+     ".ww..ww.",
+     ".w....w."],
+    # 9: standing still, a pause mark
+    ["........",
+     ".ww..ww.",
+     ".ww..ww.",
+     ".ww..ww.",
+     ".ww..ww.",
+     ".ww..ww.",
+     ".ww..ww.",
+     "........"],
+    # 10: in cover, a leaf
+    [".....ww.",
+     "...wwww.",
+     "..ww.ww.",
+     ".ww.www.",
+     ".w.www..",
+     ".wwww...",
+     "w.......",
+     "........"],
+    # 11: rain or fog, a cloud and its rain
+    ["........",
+     "..www...",
+     ".wwwwww.",
+     "wwwwwwww",
+     ".wwwwww.",
+     "........",
+     ".w..w..w",
+     "w..w..w."],
+    # 12: the dark, a crescent moon
+    ["...www..",
+     "..ww....",
+     ".ww.....",
+     ".ww.....",
+     ".ww.....",
+     "..ww....",
+     "...www..",
+     "........"],
+    # 13: a light in your hand, a torch
+    ["...w....",
+     "..www...",
+     "..www...",
+     "...w....",
+     "...o....",
+     "...o....",
+     "...o....",
+     "...o...."],
+    # 14: sprinting, a figure leaning into a run with speed lines behind
+    ["....ww..",
+     "....ww..",
+     "ww.www..",
+     "...w.ww.",
+     "ww.ww...",
+     "..w..w..",
+     ".w....w.",
+     "........"],
 ]
 METER_COLOURS = {
     "o": (0x1a, 0x14, 0x14, 255), "w": (0xe8, 0xe8, 0xe0, 255), "y": (0xf2, 0xd2, 0x7a, 255),
@@ -276,8 +341,9 @@ METER_COLOURS = {
 
 
 def stealth_meter():
-    """stealth_meter (medieval picks, Hearing): an 8x64 sheet of the stealth meter's icons (original art): noise, light,
-    blood, whisper, talk, shout, above, seen before."""
+    """stealth_meter (medieval picks, Hearing): a sheet of the stealth meter's 8x8 icons, one under another (original
+    art): noise, light, blood, whisper, talk, shout, above, seen before, then the crouch overlay's crouched, still, cover,
+    rain, dark, torch, sprint."""
     img = Image.new("RGBA", (8, 8 * len(METER_ICONS)), (0, 0, 0, 0))
     px = img.load()
     for i, rows in enumerate(METER_ICONS):
