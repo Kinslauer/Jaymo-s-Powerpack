@@ -41,6 +41,8 @@ public final class NanoSettings {
 		/** The suit's colors (SuitColors numbers: 0 the suit's own, 1 to 16 the dyes white to black). */
 		int suitPlates = 0;
 		int suitLights = 0;
+		/** The footsteps the suit leaves (SuitColors.STEPS_*: none, prints, sparks, ripples). */
+		int suitSteps = 0;
 	}
 
 	/** Reads the saved settings (if there are any). */
@@ -70,6 +72,7 @@ public final class NanoSettings {
 			cubeMannequins = saved.cubeMannequins;
 			suitPlates = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitPlates);
 			suitLights = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitLights);
+			suitSteps = com.jaymospowers.power.nanite.form.SuitColors.validSteps(saved.suitSteps);
 			final int level = com.jaymospowers.client.power.nanite.voxel.VoxelLevels.byName(saved.quality == null ? "" : saved.quality);
 			quality = level >= 0 ? level : com.jaymospowers.client.power.nanite.voxel.VoxelLevels.NORMAL;
 		} catch (IOException | RuntimeException e) {
@@ -96,6 +99,7 @@ public final class NanoSettings {
 		saved.cubeMannequins = cubeMannequins;
 		saved.suitPlates = suitPlates;
 		saved.suitLights = suitLights;
+		saved.suitSteps = suitSteps;
 		saved.quality = com.jaymospowers.client.power.nanite.voxel.VoxelLevels.NAMES[quality];
 		try {
 			Files.createDirectories(FILE.getParent());
@@ -141,11 +145,18 @@ public final class NanoSettings {
 	/** The suit's colors, plates and lights (SuitColors numbers); everyone sees them. */
 	public static volatile int suitPlates = 0;
 	public static volatile int suitLights = 0;
+	public static volatile int suitSteps = 0;
 
 	/** Picks the suit's colors: kept here, and the world told (so everyone sees them). */
 	public static void setSuitColors(final int plates, final int lights) {
 		suitPlates = com.jaymospowers.power.nanite.form.SuitColors.valid(plates);
 		suitLights = com.jaymospowers.power.nanite.form.SuitColors.valid(lights);
+		NanoInput.sendSuitColors();
+	}
+
+	/** The footsteps your suit leaves (Andy's nanite mob pick f5), kept here and told to the world with the colors. */
+	public static void setSuitSteps(final int steps) {
+		suitSteps = com.jaymospowers.power.nanite.form.SuitColors.validSteps(steps);
 		NanoInput.sendSuitColors();
 	}
 

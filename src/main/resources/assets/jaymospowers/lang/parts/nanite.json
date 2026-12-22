@@ -865,5 +865,12 @@
 	"subtitles.jaymosnanites.nanite_swarm.hurt": "Nanite Swarm scatters",
 	"subtitles.jaymosnanites.nanite_swarm.death": "Nanite Swarm falls apart",
 	"subtitles.jaymosnanites.nanite_swarm.sting": "Nanite Swarm bites",
-	"jaymosnanites.nano_server.wild_wont_leave": "The wild nanites won't come out"
+	"jaymosnanites.nano_server.wild_wont_leave": "The wild nanites won't come out",
+	"jaymosnanites.chamber.wild_wont_go": "The wild nanites won't go in. The Mad Tinkerer might settle them",
+	"jaymosnanites.screen.suit_steps": "Footsteps",
+	"jaymosnanites.screen.suit_steps.none": "None",
+	"jaymosnanites.screen.suit_steps.prints": "Glowing prints",
+	"jaymosnanites.screen.suit_steps.sparks": "Sparks",
+	"jaymosnanites.screen.suit_steps.ripples": "Ripples",
+	"jaymosnanites.screen.suit_steps.about": "What your steps leave behind while you walk suited up, in your lights' color: glowing prints that fade, a few sparks kicked up, or a ring spreading across the ground like a step on water. Not while crouching."
 }

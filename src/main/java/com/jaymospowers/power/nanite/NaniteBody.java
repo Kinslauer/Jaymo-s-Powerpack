@@ -81,11 +81,12 @@ public class NaniteBody implements ModInitializer {
 	}
 
 	/**
-	 * Whether wild nanites (out of a falling star) are in {@code player}: one who dies with them in wakes the Swarm, as a
-	 * Tinkerer does (Kingdoms' Swarms, Andy's nanite mob pick s4).
+	 * Whether nanites that came in wild (out of a falling star) are in {@code player}, still wild or settled by the Mad
+	 * Tinkerer since (Andy's pick f7: the Swarm way stays): one who dies with them in wakes the Swarm, as a Tinkerer does
+	 * (Kingdoms' Swarms, Andy's nanite mob pick s4).
 	 */
 	public static boolean wild(final net.minecraft.world.entity.player.Player player) {
-		return NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
+		return NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.wild.WildNanites.cameWild(player);
 	}
 
 	/** Whether Tock (the nanites) lives in {@code player}: they absorbed them. */

@@ -152,6 +152,7 @@ public final class NanoScreen extends OptionsSubScreen {
 				Txt.t("screen.suit_plates.about", "The color of your suit's armor plates, mask and gauntlets.")),
 			suitColor(false, NanoSettings.suitLights, Txt.t("screen.suit_lights", "Lights"),
 				Txt.t("screen.suit_lights.about", "The color of your suit's light lines, eye slits and glow, and of its heads-up display.")));
+		this.list.addSmall(suitSteps(), null);
 
 		this.list.addHeader(Txt.t("screen.look_only_on_your_screen", "Look (only on your screen)").withStyle(ChatFormatting.AQUA));
 		this.list.addSmall(
@@ -248,6 +249,22 @@ public final class NanoScreen extends OptionsSubScreen {
 					NanoSettings.setSuitColors(NanoSettings.suitPlates, v);
 				}
 			});
+	}
+
+	/** The footsteps your suit leaves while you walk in it (Andy's nanite mob pick f5): none, or one of the three, in its lights' color. */
+	private static AbstractWidget suitSteps() {
+		return CycleButton.<Integer>builder(steps -> switch (steps) {
+				case com.jaymospowers.power.nanite.form.SuitColors.STEPS_PRINTS -> Txt.t("screen.suit_steps.prints", "Glowing prints");
+				case com.jaymospowers.power.nanite.form.SuitColors.STEPS_SPARKS -> Txt.t("screen.suit_steps.sparks", "Sparks");
+				case com.jaymospowers.power.nanite.form.SuitColors.STEPS_RIPPLES -> Txt.t("screen.suit_steps.ripples", "Ripples");
+				default -> Txt.t("screen.suit_steps.none", "None");
+			}, NanoSettings.suitSteps)
+			.withValues(List.of(com.jaymospowers.power.nanite.form.SuitColors.STEPS_NONE, com.jaymospowers.power.nanite.form.SuitColors.STEPS_PRINTS,
+				com.jaymospowers.power.nanite.form.SuitColors.STEPS_SPARKS, com.jaymospowers.power.nanite.form.SuitColors.STEPS_RIPPLES))
+			.withTooltip(v -> Tooltip.create(Txt.t("screen.suit_steps.about",
+				"What your steps leave behind while you walk suited up, in your lights' color: glowing prints that fade, a few sparks kicked up,"
+				+ " or a ring spreading across the ground like a step on water. Not while crouching.")))
+			.create(Txt.t("screen.suit_steps", "Footsteps"), (button, v) -> NanoSettings.setSuitSteps(v));
 	}
 
 	private static AbstractWidget lookSwitch(final String id, final String name, final String about, final boolean value,

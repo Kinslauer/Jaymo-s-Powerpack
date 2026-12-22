@@ -732,7 +732,7 @@ public final class NanoInput {
 	public static void sendSuitColors() {
 		// (a world with an older version of the mod doesn't know suit colors: nothing to tell it)
 		if (ClientPlayNetworking.canSend(NanoPayloads.SuitColorPick.TYPE)) {
-			ClientPlayNetworking.send(new NanoPayloads.SuitColorPick(com.jaymospowers.power.nanite.form.SuitColors.pack(NanoSettings.suitPlates, NanoSettings.suitLights)));
+			ClientPlayNetworking.send(new NanoPayloads.SuitColorPick(com.jaymospowers.power.nanite.form.SuitColors.pack(NanoSettings.suitPlates, NanoSettings.suitLights, NanoSettings.suitSteps)));
 		}
 	}
 

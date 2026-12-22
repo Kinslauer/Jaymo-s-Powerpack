@@ -120,6 +120,13 @@ public abstract class AvatarRendererMixin {
 			original.call(collector, arm, poseStack, renderType, light, overlay, uvMapping);
 			return;
 		}
+		// a wild host's suit (Andy's nanite mob pick f6): your arm in it, once it has poured that far
+		final boolean wild = com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
+		if (wild && com.jaymospowers.client.power.nanite.look.WildSuitLook.firstPersonArm(player, arm,
+			arm == ((AvatarRenderer<?>) (Object) this).getModel().rightArm || arm == ((AvatarRenderer<?>) (Object) this).getModel().rightSleeve,
+			poseStack, collector, light)) {
+			return;
+		}
 		final float time = VoxelSubmit.clockTicks();
 		final TileTextures.Tiles tiles = TileTextures.of(skinTexture);
 		final float halfU = tiles != null ? tiles.halfU() : 0.0F;
@@ -127,7 +134,8 @@ public abstract class AvatarRendererMixin {
 		final ModelPart mainArm = ((AvatarRenderer<?>) (Object) this).getModel().getArm(toolPose.left() ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
 		final VoxelRenderer.Tool tool = toolPose.any() && arm == mainArm ? new VoxelRenderer.Tool(arm, toolPose, true, true) : null;
 		// suited up: your arm's cubes are plates too
-		final SuitRenderer.Frame suit = SuitRenderer.arm(((AvatarRenderer<?>) (Object) this).getModel(), SuitLook.update(player), skinTexture);
+		// (never the Rig plates on a wild host)
+		final SuitRenderer.Frame suit = SuitRenderer.arm(((AvatarRenderer<?>) (Object) this).getModel(), wild ? SuitLook.Pose.OFF : SuitLook.update(player), skinTexture);
 		// your decoy is out: your arm is see-through too (half its cubes away, and no dark inside)
 		final float splitOff = com.jaymospowers.power.nanite.form.DecoyRules.out(player) ? 0.5F : 0.0F;
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tiles != null ? tiles.id() : skinTexture), (pose, buffer) -> {
@@ -240,13 +248,17 @@ public abstract class AvatarRendererMixin {
 		final com.jaymospowers.client.power.nanite.look.MimicLook.Sweep sweep =
 			com.jaymospowers.client.power.nanite.look.MimicLook.update(player, state.skin.body().texturePath(), partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.MIMIC, sweep);
-		((FabricRenderState) state).setData(CloudRegistry.SUIT, suitPose);
+		// wild nanites wear their own suit, glossy black and veined, never the Rig plates (Andy's nanite mob pick f6, WildSuitLook)
+		final boolean wild = com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
+		((FabricRenderState) state).setData(com.jaymospowers.client.power.nanite.look.WildSuitLook.KEY,
+			wild ? com.jaymospowers.client.power.nanite.look.WildSuitLook.of(player) : null);
+		((FabricRenderState) state).setData(CloudRegistry.SUIT, wild ? SuitLook.Pose.OFF : suitPose);
 		// suited up: a nanite piece in every armor slot left empty (also with the cube look off, as plain armor)
 		((FabricRenderState) state).setData(CloudRegistry.NANITE_ARMOR,
-			suitPose.any() || nano.suited() ? SuitLook.armor(player, suitPose) : 0);
+			!wild && (suitPose.any() || nano.suited()) ? SuitLook.armor(player, suitPose) : 0);
 		// the pieces with suit enchantments on them shimmer, the way enchanted armor glints
 		int glint = 0;
-		if (suitPose.any() || nano.suited()) {
+		if (!wild && (suitPose.any() || nano.suited())) {
 			for (net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment
 				: com.jaymospowers.power.nanite.form.SuitEnchants.active(player, com.jaymospowers.power.nanite.form.SuitEnchants.Part.ARMOR).keySet()) {
 				glint |= com.jaymospowers.power.nanite.form.SuitEnchants.pieces(enchantment);

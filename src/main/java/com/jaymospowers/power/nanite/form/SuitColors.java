@@ -8,7 +8,8 @@ import net.minecraft.world.item.DyeColor;
  * and the gauntlets) and one for the lights (the light lines, the eye slits and the glow). Each is 0 for the suit's
  * own (graphite plates, nanite-cyan lights) or 1 to 16 for one of the game's sixteen dye colors, in the dyes' own
  * order (white, orange, magenta... black). Both travel together as one number: plates in the low byte, lights in the
- * next.
+ * next. The byte above carries the footsteps the suit leaves (Andy's nanite mob pick f5): none, prints, sparks or ripples,
+ * drawn in the lights' color.
  */
 public final class SuitColors {
 	private SuitColors() {
@@ -32,6 +33,22 @@ public final class SuitColors {
 		return valid(plates) | valid(lights) << 8;
 	}
 
+	/** The footsteps the suit leaves: none, or one of the three (see {@link #steps}). */
+	public static final int STEPS_NONE = 0, STEPS_PRINTS = 1, STEPS_SPARKS = 2, STEPS_RIPPLES = 3;
+
+	public static int pack(final int plates, final int lights, final int steps) {
+		return pack(plates, lights) | validSteps(steps) << 16;
+	}
+
+	/** The footsteps in a packed number ({@link #STEPS_NONE} to {@link #STEPS_RIPPLES}). */
+	public static int steps(final int packed) {
+		return validSteps((packed >> 16) & 0xFF);
+	}
+
+	public static int validSteps(final int steps) {
+		return steps >= STEPS_NONE && steps <= STEPS_RIPPLES ? steps : STEPS_NONE;
+	}
+
 	/** Anything out of range (an older or a tampered message) is the suit's own color. */
 	public static int valid(final int index) {
 		return index >= 0 && index < COUNT ? index : 0;
@@ -39,7 +56,7 @@ public final class SuitColors {
 
 	/** A packed pair with every out-of-range part put right. */
 	public static int clean(final int packed) {
-		return pack(packed & 0xFF, (packed >> 8) & 0xFF);
+		return pack(packed & 0xFF, (packed >> 8) & 0xFF, steps(packed));
 	}
 
 	/** The dye for a color number (1 to 16), or null for the suit's own. */
