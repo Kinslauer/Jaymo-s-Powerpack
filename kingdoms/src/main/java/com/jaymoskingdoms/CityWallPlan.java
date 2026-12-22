@@ -82,7 +82,7 @@ final class CityWallPlan {
 
 	// What a column is
 	static final int C_NONE = 0, C_BAND = 1, C_TOWER = 2, C_GATE = 3, C_CAUSEWAY = 4, C_APPROACH = 5, C_BERM = 6, C_DITCH = 7, C_BANK = 8,
-		C_STOOP = 9;
+		C_STOOP = 9, C_BRIDGE = 10;
 
 	/** A column of the ring, as {@link #classify} finds it. */
 	static final class Cell {
@@ -130,6 +130,13 @@ final class CityWallPlan {
 	private int[] slits;
 	/** Hatches down from the walk into the gallery, one midway along each stretch between towers and gates (x, z, facing). */
 	private int[] hatches = new int[0];
+	/**
+	 * (walled-city pick g2) Posterns, a small door out through the foot of a tower midway between two gates, and the plank
+	 * footbridge over the ditch before it: per postern its tower, the door's dx, dz on the tower's outer face, the way out
+	 * (nx, nz), the bridge's length (columns out from the face) and where its tops start in {@link #bridgeTops}.
+	 */
+	private int[] posterns = new int[0];
+	static final int POSTERN_FIELDS = 7;
 
 	CityWallPlan(int cx, int cz, float[] r, int[] top, boolean[] moat, int water, int[] gates, int[] towers, int wealth, long seed) {
 		this.cx = cx;
@@ -143,6 +150,7 @@ final class CityWallPlan {
 		this.wealth = wealth;
 		this.seed = seed;
 		this.fitTowers();
+		this.fitPosterns();
 		this.fitHatches();
 	}
 
@@ -279,6 +287,10 @@ final class CityWallPlan {
 		for (int i = 0; i < this.hatches.length; i += 3) {
 			this.hatches[i] += dx;
 			this.hatches[i + 1] += dz;
+		}
+		// (posterns are kept relative to their towers; their bridges' tops are heights)
+		for (int i = 0; i < this.bridgeTops.length; i++) {
+			this.bridgeTops[i] += dy;
 		}
 	}
 
@@ -533,7 +545,9 @@ final class CityWallPlan {
 		for (int i = 0; i < n; i++) {
 			radii[i] = (float)r[i];
 		}
-		return new CityWallPlan(cx, cz, radii, top, moat, level, gates, towers, wealth, seed);
+		CityWallPlan plan = new CityWallPlan(cx, cz, radii, top, moat, level, gates, towers, wealth, seed);
+		plan.bridges(ground);
+		return plan;
 	}
 
 	/**
@@ -704,6 +718,23 @@ final class CityWallPlan {
 				return true;
 			}
 		}
+		for (int p = 0; p < this.posternCount(); p++) {
+			int t = this.posterns[p * POSTERN_FIELDS], bx = this.posterns[p * POSTERN_FIELDS + 1], bz = this.posterns[p * POSTERN_FIELDS + 2];
+			int nx = this.posterns[p * POSTERN_FIELDS + 3], nz = this.posterns[p * POSTERN_FIELDS + 4], len = this.posterns[p * POSTERN_FIELDS + 5];
+			int rx = x - (this.towers[t * 7] + bx), rz = z - (this.towers[t * 7 + 1] + bz);
+			int k = nx != 0 ? rx * nx : rz * nz;
+			if (k >= 1 && k <= len && (nx != 0 ? rz == 0 : rx == 0)) {
+				c.kind = C_BRIDGE;
+				c.index = p;
+				c.k = k;
+				double a = theta(ox, oz);
+				c.theta = a;
+				c.radius = this.radius(a);
+				c.d = Math.hypot(ox, oz) - c.radius;
+				c.spoke = wrap((int)Math.round(a / (2.0 * Math.PI) * SPOKES));
+				return true;
+			}
+		}
 		for (int t = 0; this.stoops != null && t < this.stoops.length; t++) {
 			int[] st = this.stoops[t];
 			for (int i = 0; i < st.length; i += 3) {
@@ -761,6 +792,7 @@ final class CityWallPlan {
 			case C_CAUSEWAY, C_APPROACH -> Math.min(ground, this.road(c, ground)) - 1;
 			case C_DITCH -> Math.min(ground, this.ditchFloor(c, ground));
 			case C_STOOP -> Math.min(ground, this.stoop(c, ground));
+			case C_BRIDGE -> this.overDitch(c) ? Math.min(ground, this.ditchFloor(c, ground)) : Math.min(ground, this.bridge(c));
 			default -> ground + 1;
 		};
 	}
@@ -774,6 +806,7 @@ final class CityWallPlan {
 			case C_CAUSEWAY, C_APPROACH -> Math.max(ground, this.road(c, ground)) + 3;
 			case C_DITCH -> Math.max(ground, this.water == NONE ? ground : this.water);
 			case C_STOOP -> Math.max(ground, this.stoop(c, ground) + 2);
+			case C_BRIDGE -> Math.max(ground, this.bridge(c) + 2);
 			default -> this.water + 1;
 		};
 	}
@@ -795,6 +828,7 @@ final class CityWallPlan {
 				int h = this.stoop(c, ground);
 				yield y <= h ? (y > ground ? FILL : KEEP) : AIR;
 			}
+			case C_BRIDGE -> this.bridgeBlock(c, y, ground, wet);
 			default -> !wet && y > ground && y <= this.water + 1 ? FILL : KEEP;
 		};
 	}
@@ -1300,6 +1334,228 @@ final class CityWallPlan {
 	int stoop(Cell c, int ground) {
 		int g = this.towers[c.index * 7 + 3];
 		return c.k == 1 ? g : Math.max(g - 1, Math.min(g + 1, ground));
+	}
+
+	// ---- posterns (walled-city pick g2) ------------------------------------------------------------------------------
+
+	/**
+	 * The towers that could hold a postern, between each two gates: those nearest midway (round the ring) whose outer face
+	 * has room for a door at the tower's ground floor clear of the stair (gap, tower, dx, dz, nx, nz each). Which of them get
+	 * one is down to the land ({@link #bridges}).
+	 */
+	private final List<int[]> posternRoom = new ArrayList<>();
+
+	private void fitPosterns() {
+		int gates = this.gateCount();
+		if (gates < 2 || this.towerCount() == 0) {
+			return;
+		}
+		int[] gs = new int[gates];
+		for (int g = 0; g < gates; g++) {
+			gs[g] = this.gates[g * 4];
+		}
+		Arrays.sort(gs);
+		for (int i = 0; i < gates; i++) {
+			int from = gs[i], to = i + 1 < gates ? gs[i + 1] : gs[0] + SPOKES;
+			int mid = wrap((from + to) / 2);
+			Integer[] order = new Integer[this.towerCount()];
+			for (int t = 0; t < order.length; t++) {
+				order[t] = t;
+			}
+			Arrays.sort(order, (p, q) -> Integer.compare(arc(this.towers[p * 7 + 2], mid), arc(this.towers[q * 7 + 2], mid)));
+			int found = 0;
+			for (int t : order) {
+				int s = this.towers[t * 7 + 2];
+				if (found >= 3 || arc(s, mid) > (to - from) / 3) {
+					break;
+				}
+				if (arc(s, from) < 12 || arc(s, to) < 12) {
+					continue;
+				}
+				int[] door = this.posternDoor(t);
+				if (door != null) {
+					this.posternRoom.add(new int[] {i, t, door[0], door[1], door[2], door[3]});
+					found++;
+				}
+			}
+		}
+	}
+
+	/** Spokes between {@code a} and {@code b}, the short way round. */
+	private static int arc(int a, int b) {
+		int d = Math.floorMod(a - b, SPOKES);
+		return Math.min(d, SPOKES - d);
+	}
+
+	/** Where in tower {@code t}'s outer face a postern's door fits (dx, dz, nx, nz), or null. */
+	private int @Nullable [] posternDoor(int t) {
+		int tx = this.towers[t * 7], tz = this.towers[t * 7 + 1], g = this.towers[t * 7 + 3], roof = this.towers[t * 7 + 4], phase = this.towers[t * 7 + 6];
+		int rx = tx - this.cx, rz = tz - this.cz;
+		int dir = 0;
+		for (int k = 1; k < 4; k++) {
+			if (DX[k] * rx + DZ[k] * rz > DX[dir] * rx + DZ[dir] * rz) {
+				dir = k;
+			}
+		}
+		int nx = DX[dir], nz = DZ[dir];
+		for (int along : new int[] {0, -1, 1}) {
+			int bx = nx != 0 ? nx * TOWER_HALF : along, bz = nz != 0 ? nz * TOWER_HALF : along;
+			if (opens(g, roof, phase, ringIndex(bx - nx, bz - nz), g)) {
+				return new int[] {bx, bz, nx, nz};
+			}
+		}
+		return null;
+	}
+
+	/** The longest a postern's footbridge runs, out from its door. */
+	static final int BRIDGE_MOST = 24;
+
+	/**
+	 * The posterns the land allows, one between each two gates where any fits: its footbridge runs straight out from the
+	 * door, level across the ditch (over a moat's water), and then a block up or down a step to meet the land past the
+	 * bank. A tower whose bridge would run into a lake, or not meet the land within {@link #BRIDGE_MOST}, gets none.
+	 */
+	void bridges(Ground ground) {
+		List<Integer> fields = new ArrayList<>(), tops = new ArrayList<>();
+		Cell c = new Cell();
+		int done = -1;
+		for (int[] room : this.posternRoom) {
+			if (room[0] == done) {
+				continue;
+			}
+			int t = room[1], bx = room[2], bz = room[3], nx = room[4], nz = room[5];
+			int x0 = this.towers[t * 7] + bx, z0 = this.towers[t * 7 + 1] + bz;
+			int prev = this.towers[t * 7 + 3];
+			List<Integer> mine = new ArrayList<>();
+			int len = 0;
+			for (int k = 1; k <= BRIDGE_MOST; k++) {
+				int x = x0 + nx * k, z = z0 + nz * k;
+				if (this.classify(x, z, c) && (c.kind == C_GATE || c.kind == C_CAUSEWAY || c.kind == C_APPROACH || c.kind == C_TOWER
+					|| c.kind == C_STOOP || c.kind == C_BAND)) {
+					break;
+				}
+				double off = this.offset(x, z);
+				int floor = ground.floor(x, z);
+				boolean ditch = off >= BERM_OUT && off < DITCH_OUT;
+				boolean moat = this.water != NONE && this.moat[wrap((int)Math.round(theta(x - this.cx, z - this.cz) / (2.0 * Math.PI) * SPOKES))];
+				if (!ditch && ground.surface(x, z) > floor) {
+					// (it would run into a lake)
+					break;
+				}
+				int want = ditch ? (moat ? this.water + 1 : prev) : floor;
+				int h = Math.max(prev - 1, Math.min(prev + 1, want));
+				mine.add(h);
+				prev = h;
+				if (off >= BANK_OUT + 1.0 && Math.abs(h - floor) <= 1) {
+					len = k;
+					break;
+				}
+			}
+			if (len == 0) {
+				continue;
+			}
+			fields.addAll(List.of(t, bx, bz, nx, nz, len, tops.size()));
+			tops.addAll(mine);
+			done = room[0];
+		}
+		this.setPosterns(fields.stream().mapToInt(Integer::intValue).toArray(), tops.stream().mapToInt(Integer::intValue).toArray());
+	}
+
+	/** The posterns this ring has ({@link #bridges}, or as saved with its piece): their doors open in their towers' faces. */
+	void setPosterns(int[] fields, int[] tops) {
+		this.posterns = fields;
+		this.bridgeTops = tops;
+		for (int p = 0; p < this.posternCount(); p++) {
+			int t = fields[p * POSTERN_FIELDS];
+			int[] grown = Arrays.copyOf(this.doors[t], this.doors[t].length + 3);
+			grown[grown.length - 3] = fields[p * POSTERN_FIELDS + 1];
+			grown[grown.length - 2] = fields[p * POSTERN_FIELDS + 2];
+			grown[grown.length - 1] = this.towers[t * 7 + 3];
+			this.doors[t] = grown;
+		}
+	}
+
+	/** Each postern's footbridge's tops, column by column out from its door. */
+	int[] bridgeTops = new int[0];
+
+	int posternCount() {
+		return this.posterns.length / POSTERN_FIELDS;
+	}
+
+	/** The posterns' fields, as saved with the wall's piece. */
+	int[] posternFields() {
+		return this.posterns;
+	}
+
+	/** Postern {@code p}'s floor (its tower's ground floor). */
+	int posternFloor(int p) {
+		return this.towers[this.posterns[p * POSTERN_FIELDS] * 7 + 3];
+	}
+
+	/** The tower postern {@code p} goes out through. */
+	int posternTower(int p) {
+		return this.posterns[p * POSTERN_FIELDS];
+	}
+
+	/** The world x, z of the column {@code k} out from postern {@code p}'s door (0: the doorway itself, in the tower's face). */
+	int[] posternAt(int p, int k) {
+		int t = this.posterns[p * POSTERN_FIELDS];
+		int x = this.towers[t * 7] + this.posterns[p * POSTERN_FIELDS + 1] + this.posterns[p * POSTERN_FIELDS + 3] * k;
+		int z = this.towers[t * 7 + 1] + this.posterns[p * POSTERN_FIELDS + 2] + this.posterns[p * POSTERN_FIELDS + 4] * k;
+		return new int[] {x, z};
+	}
+
+	/** Postern {@code p}'s bridge's length (columns out from the door). */
+	int posternReach(int p) {
+		return this.posterns[p * POSTERN_FIELDS + 5];
+	}
+
+	/** Where one stands at the far end of postern {@code p}'s bridge: x, y, z. */
+	int[] posternEnd(int p) {
+		int[] xz = this.posternAt(p, this.posternReach(p));
+		return new int[] {xz[0], this.bridgeTops[this.posterns[p * POSTERN_FIELDS + 6] + this.posternReach(p) - 1] + 1, xz[1]};
+	}
+
+	/** The two blocks postern {@code p}'s door fills when barred: x, y, z triples. */
+	int[] posternLeaf(int p) {
+		int[] xz = this.posternAt(p, 0);
+		int floor = this.posternFloor(p);
+		return new int[] {xz[0], floor + 1, xz[1], xz[0], floor + 2, xz[1]};
+	}
+
+	/** The top of bridge column {@code c}. */
+	int bridge(Cell c) {
+		return this.bridgeTops[this.posterns[c.index * POSTERN_FIELDS + 6] + c.k - 1];
+	}
+
+	/** Whether bridge column {@code c} spans the ditch. */
+	private boolean overDitch(Cell c) {
+		double off = this.offset(c.x, c.z);
+		return off >= BERM_OUT && off < DITCH_OUT;
+	}
+
+	private int bridgeBlock(Cell c, int y, int ground, boolean wet) {
+		int h = this.bridge(c);
+		if (y > h) {
+			return y <= Math.max(ground, h + 2) ? AIR : KEEP;
+		}
+		if (!this.overDitch(c)) {
+			if (y == h) {
+				return h > ground ? PLANKS : KEEP;
+			}
+			return y > ground ? FILL : KEEP;
+		}
+		if (y == h) {
+			return PLANKS;
+		}
+		if (wet) {
+			return KEEP;
+		}
+		int f = this.ditchFloor(c, ground);
+		if (this.water != NONE && this.moat[c.spoke]) {
+			return y <= f ? (y > ground ? FILL : KEEP) : y <= this.water ? WATER : AIR;
+		}
+		return y <= f ? KEEP : AIR;
 	}
 
 	// ---- causeways, approaches and the ditch -------------------------------------------------------------------------

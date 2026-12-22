@@ -44,7 +44,11 @@ import org.jspecify.annotations.Nullable;
  * if the realm grows poorer.</li>
  * <li><b>Under siege</b> ({@link CitySieges}): a gate the besiegers' men inside the wall have thrown open stands open
  * while the siege lasts ({@link #force}), and one whose portcullis or doors the ram brought down stands open
- * ({@link #broken}).</li>
+ * ({@link #broken}) until the realm's builders mend it ({@link CityMending}).</li>
+ * <li><b>Posterns</b> (pick g2): each small door out through a tower's foot is barred with planks, opened only while the
+ * city's men sally out through it and come back ({@link CitySallies}).</li>
+ * <li><b>Shut to an enemy</b> (pick s5): while a player at war with the realm is about the city, its gates stay shut and
+ * nobody is let through by night: they must get through the wall.</li>
  * </ul>
  */
 final class CityGates {
@@ -57,6 +61,8 @@ final class CityGates {
 	static final int YARD_IN = 13, YARD_BESIDE = 16, YARD_HALF = 2, YARD_ROOM = 7;
 	/** How far round a besieged city's trebuchet looks for the enemy's engines (blocks). */
 	static final double ENGINE_REACH = 96.0;
+	/** A player at war with the realm this far out past the wall's mean ring (blocks) keeps its gates shut. */
+	static final double ENEMY_NEAR = 48.0;
 
 	/** Each walled city's wall, as last found (by settlement, with the seat it was found for). */
 	private record Found(long seat, CityWalls.Wall wall) {
@@ -73,6 +79,9 @@ final class CityGates {
 	 * lasts; and gates whose portcullis or doors a siege broke, standing open (by their portcullis's foot).
 	 */
 	private static final Set<Long> FORCED = new HashSet<>(), BROKEN = new HashSet<>();
+	/** Posterns opened for a sally (by their door's foot), and whether each was last barred. */
+	private static final Set<Long> SALLYING = new HashSet<>();
+	private static final Map<Long, Boolean> BARRED = new HashMap<>();
 
 	private CityGates() {
 	}
@@ -92,6 +101,8 @@ final class CityGates {
 			MANNED.clear();
 			FORCED.clear();
 			BROKEN.clear();
+			SALLYING.clear();
+			BARRED.clear();
 		});
 	}
 
@@ -122,9 +133,12 @@ final class CityGates {
 			if (wall == null) {
 				continue;
 			}
-			boolean besieged = Sieges.of(f.id()) != null;
+			boolean besieged = Sieges.of(f.id()) != null || enemyNear(level, f, wall.plan);
 			for (int g = 0; g < wall.plan.gateCount(); g++) {
 				gate(level, wall, g, night || besieged, besieged, now);
+			}
+			for (int p = 0; p < wall.plan.posternCount(); p++) {
+				postern(level, wall, p);
 			}
 			if ((now + f.id() * 37L) % YARD_CHECK == 0) {
 				man(level, f, wall);
@@ -185,6 +199,58 @@ final class CityGates {
 			SoundSource.BLOCKS, 1.0F, 0.5F);
 		level.playSound(null, doors[6] + 0.5, doors[7], doors[8] + 0.5, shut ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN,
 			SoundSource.BLOCKS, 1.0F, 0.6F);
+	}
+
+	/** Postern {@code p} barred, or opened for a sally ({@link #sally}). */
+	private static void postern(ServerLevel level, CityWalls.Wall wall, int p) {
+		int[] leaf = wall.plan.posternLeaf(p);
+		BlockPos foot = new BlockPos(leaf[0], leaf[1], leaf[2]);
+		if (!Loaded.made(level, foot)) {
+			return;
+		}
+		long key = foot.asLong();
+		boolean barred = !SALLYING.contains(key);
+		BlockState planks = CityWalls.PALETTES.get(Math.max(0, Math.min(CityWalls.PALETTES.size() - 1, wall.palette))).planks();
+		Boolean was = BARRED.get(key);
+		if (was == null) {
+			was = level.getBlockState(foot).is(planks.getBlock());
+			BARRED.put(key, was);
+		}
+		if (was == barred) {
+			return;
+		}
+		BARRED.put(key, barred);
+		set(level, leaf, barred ? planks : null, planks.getBlock());
+		level.playSound(null, foot, barred ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.7F);
+	}
+
+	/** (walled-city pick g2) Postern {@code p} of {@code f}'s city opened for a sally ({@code open}), or barred again. */
+	static void sally(ServerLevel level, Faction f, int p, boolean open) {
+		CityWalls.Wall wall = wall(level, f);
+		if (wall == null || p < 0 || p >= wall.plan.posternCount()) {
+			return;
+		}
+		int[] leaf = wall.plan.posternLeaf(p);
+		long key = BlockPos.asLong(leaf[0], leaf[1], leaf[2]);
+		if (open) {
+			SALLYING.add(key);
+		} else {
+			SALLYING.remove(key);
+		}
+		postern(level, wall, p);
+	}
+
+	/** (pick s5) A player at war with realm {@code f} about its city: its gates stay shut against them. */
+	private static boolean enemyNear(ServerLevel level, Faction f, CityWallPlan plan) {
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || !p.isAlive()) {
+				continue;
+			}
+			if (plan.offset(p.getBlockX(), p.getBlockZ()) < ENEMY_NEAR && Wars.enemy(p, f)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -264,6 +330,25 @@ final class CityGates {
 		if (wall != null && g >= 0 && g < wall.plan.gateCount()) {
 			BROKEN.add(key(wall.plan, g));
 		}
+	}
+
+	/** (pick s3) Gate {@code g} of {@code f}'s city mended by its builders: it shuts and opens again as before. */
+	static void mended(ServerLevel level, Faction f, int g) {
+		CityWalls.Wall wall = wall(level, f);
+		if (wall != null && g >= 0 && g < wall.plan.gateCount()) {
+			BROKEN.remove(key(wall.plan, g));
+		}
+	}
+
+	/** A gate broken in a siege before the server last stopped, by its key ({@link CityMending}'s books): it stands open still. */
+	static void stillBroken(long key) {
+		BROKEN.add(key);
+	}
+
+	/** Gate {@code g}'s key in {@code f}'s city, or 0 with no wall known. */
+	static long gateKey(ServerLevel level, Faction f, int g) {
+		CityWalls.Wall wall = wall(level, f);
+		return wall == null || g < 0 || g >= wall.plan.gateCount() ? 0L : key(wall.plan, g);
 	}
 
 	/** The settlement whose city wall (its band, a tower or a gatehouse) stands at {@code pos}, of those found this run; or null. */

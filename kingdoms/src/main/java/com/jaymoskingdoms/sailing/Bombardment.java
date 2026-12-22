@@ -286,6 +286,8 @@ public final class Bombardment {
 		if (state.isAir() || state.getBlock() instanceof LiquidBlock || !allowed(level, pos, state)) {
 			return false;
 		}
+		// (walled-city pick s4) a player's ram (or theirs) on a realm's wall, not at war with it: a crime
+		com.jaymoskingdoms.WallCrimes.struck(level, pos, by);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5 - dir.x * 0.5, pos.getY() + 0.5, pos.getZ() + 0.5 - dir.z * 0.5,
 			12, 0.3, 0.3, 0.3, 0.15);
 		boolean once = soft(level, pos, state) || state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.FENCE_GATES)
@@ -358,6 +360,8 @@ public final class Bombardment {
 		if (crater.strip() != Strip.FIRE) {
 			// (walled-city pick s1) a shot that lands at the front of a besieged city's wall batters it toward a breach
 			com.jaymoskingdoms.CitySieges.struck(level, at, by);
+			// (pick s4) a player's shot on a realm's wall or land, not at war with it: a crime
+			com.jaymoskingdoms.WallCrimes.struck(level, BlockPos.containing(at), by);
 		}
 		if (crater.strip() == Strip.FIRE) {
 			ignite(level, at, crater.radius());

@@ -1,8 +1,10 @@
 package com.jaymoskingdoms;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import com.jaymoskingdoms.WarData.War;
@@ -116,7 +118,7 @@ public final class CitySieges {
 		 */
 		CityWallPlan.@Nullable Assault assault;
 		int filled;
-		final Set<Long> fill = new HashSet<>();
+		final Map<Long, BlockState> fill = new HashMap<>();
 		long fillAt;
 
 		Front(CityWalls.@Nullable Wall wall, int ring, int spoke, int gate, double ox, double oz, BlockPos top, BlockPos foot, BlockPos rally) {
@@ -380,8 +382,8 @@ public final class CitySieges {
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(p), LivingEntity::isAlive)) {
 					e.teleportTo(e.getX(), stand, e.getZ());
 				}
+				front.fill.putIfAbsent(p.asLong(), level.getBlockState(p));
 				level.setBlock(p, earth, Block.UPDATE_ALL);
-				front.fill.add(p.asLong());
 			}
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.GRAVEL_PLACE, SoundSource.HOSTILE, 1.0F, 0.8F);
 		}

@@ -412,7 +412,7 @@ final class WalledTowns {
 	}
 
 	/** Stone a realm's walls are raised from: cobblestone, cobbled deepslate, blackstone, stone. */
-	private static boolean wallStone(ItemStack stack) {
+	static boolean wallStone(ItemStack stack) {
 		return stack.is(ItemTags.STONE_CRAFTING_MATERIALS) || stack.is(Items.STONE);
 	}
 

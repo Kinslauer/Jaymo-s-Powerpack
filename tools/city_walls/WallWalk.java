@@ -14,7 +14,8 @@ import javax.imageio.ImageIO;
  * (rolling hills, a slope, steep hills, a lake), places every block of them into a block grid as the wall piece does, then walks it
  * from the town's middle the way a player could (a block up at a time with headroom, ladders, down three) and reports
  * what can't be reached: tower roofs and floors, the wall walk, the gallery, the land outside each gate, and where the
- * realm's archers, gate guards and watch stand ({@code CityGates}); then shuts every gate and checks the town is closed in;
+ * realm's archers, gate guards and watch stand ({@code CityGates}), and the far end of each postern's footbridge; then
+ * shuts every gate, bars every postern and checks the town is closed in;
  * then lays a siege on each side ({@code CitySieges}): fills the ditch and heaps the ramp before the front, brings the front
  * down, and checks the town can be walked into from where the party rallies (counting the fronts too tall for a ladder).
  *
@@ -29,7 +30,7 @@ public final class WallWalk {
 	static final byte AIR = 0, SOLID = 1, WATER = 2, STAIR = 3, TORCH = 4, LANTERN = 5, BARS = 6, FENCE = 7, SLAB = 8, HATCH = 9, LADDER = 10;
 	static byte[] vox;
 	/** Siege fronts tried, and those too tall for a ladder and for the great tower. */
-	static final int[] FRONTS = {0}, TALL = {0, 0};
+	static final int[] FRONTS = {0}, TALL = {0, 0}, POSTERNS = {0};
 	static int[] floor = new int[W * W], surface = new int[W * W];
 
 	static int idx(int x, int y, int z) {
@@ -64,6 +65,7 @@ public final class WallWalk {
 			}
 		}
 		System.out.println(failed == 0 ? "all reachable" : failed + " rings with parts out of reach");
+		System.out.println(POSTERNS[0] + " posterns out over the ditch");
 		System.out.println(FRONTS[0] + " siege fronts breached into the town; " + TALL[0] + " too tall for ladders, " + TALL[1] + " for the great tower");
 		System.exit(failed == 0 ? 0 : 1);
 	}
@@ -212,7 +214,25 @@ public final class WallWalk {
 			}
 			stop++;
 		}
-		// every gate shut (portcullis down, doors closed): nothing outside the wall can be reached from the town
+		// (walled-city pick g2) each postern leads out over its bridge to the land past the bank
+		for (int p = 0; p < plan.posternCount(); p++) {
+			int[] end = plan.posternEnd(p);
+			if (!seen.get(idx(end[0], end[1], end[2]))) {
+				out.add("postern " + p + " leads nowhere");
+			}
+			POSTERNS[0]++;
+		}
+		// every gate shut (portcullis down, doors closed) and every postern barred: nothing outside the wall can be reached from the town
+		for (int p = 0; p < plan.posternCount(); p++) {
+			int[] leaf = plan.posternLeaf(p);
+			for (int i = 0; i < leaf.length; i += 3) {
+				if (get(leaf[i], leaf[i + 1], leaf[i + 2]) != AIR) {
+					out.add("postern " + p + " not clear");
+					break;
+				}
+				set(leaf[i], leaf[i + 1], leaf[i + 2], SOLID);
+			}
+		}
 		for (int g = 0; g < plan.gateCount(); g++) {
 			for (boolean doors : new boolean[] {false, true}) {
 				int[] leaf = plan.gateLeaf(g, doors);
@@ -274,7 +294,7 @@ public final class WallWalk {
 		if (pngs != null) {
 			draw(pngs + "/wall-" + seed + "-" + land + ".png");
 		}
-		String what = plan.gateCount() + " gates, " + plan.towerCount() + " towers, walk " + walk + ", gallery " + gallery + ", fronts " + fronts + (tall > 0 ? " (" + tall + " too tall for ladders)" : "")
+		String what = plan.gateCount() + " gates, " + plan.towerCount() + " towers, " + plan.posternCount() + " posterns, walk " + walk + ", gallery " + gallery + ", fronts " + fronts + (tall > 0 ? " (" + tall + " too tall for ladders)" : "")
 			+ (plan.water != CityWallPlan.NONE ? ", moat" : "");
 		return out.isEmpty() ? "ok (" + what + ")" : "FAIL " + out + " (" + what + ")";
 	}

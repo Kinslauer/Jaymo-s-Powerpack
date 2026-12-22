@@ -454,7 +454,9 @@ public final class Sieges {
 		Sappers.end(level, party);
 		Escalade.end(level, party);
 		CitySieges.end(level, party);
-		// (what's left unmended when it's over stays broken)
+		// (walled-city pick s3) a walled city's breaches, the earth in its ditch and its broken gate are its builders' to mend
+		CityMending.after(level, party);
+		// (what's left unmended when it's over stays broken, but for a walled city's)
 		for (Map.Entry<Long, BlockState> e : party.breaches.entrySet()) {
 			SiegeScars.breachDone(BlockPos.of(e.getKey()), e.getValue(), false);
 		}
