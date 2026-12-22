@@ -447,7 +447,9 @@ public final class Planner {
 		// (0.5.11) once every other kind of building is up to its full count, the builders wall the settlement in
 		// (0.5.14) not a fiefdom: it lives to supply its overlord, not to hold out ({@link Focus})
 		// (0.7.490) not a walled town past its first tier: its own rings wall it in ({@link WalledTowns})
-		if (only == null && Focus.walled(server, f) && !WalledTowns.walled(server, f) && utilitiesDone(server, f) || only != null && Enclosure.piece(only)) {
+		// nor a city the world ringed with a wall ({@link CityWalls})
+		if (only == null && Focus.walled(server, f) && !WalledTowns.walled(server, f) && !CityWalls.ringed(level, f) && utilitiesDone(server, f)
+			|| only != null && Enclosure.piece(only)) {
 			Enclosure.Piece piece = Enclosure.next(level, f);
 			Blueprint.Entry wallEntry = piece == null ? null : entry(f, piece.entry());
 			if (piece != null && wallEntry != null) {

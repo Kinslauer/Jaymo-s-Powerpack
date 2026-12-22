@@ -980,6 +980,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.savage.Savage.register();
 		// kingdoms' seats the world generates whole: a castle with its square, garden, barracks and homes round it
 		SeatCompounds.register();
+		// a city wall round each seat compound and big Epic town as the world makes it
+		CityWalls.register();
 		LostCastles.register();
 		ReadySteadings.register();
 		HauntedManors.register();
