@@ -56,7 +56,7 @@ final class Manhunters {
 	static final int SCAN_TICKS = 80, STEP_TICKS = 10;
 	static final int MIN_BOUNTY_PRICE = 14;
 	static final double REALM_HUNT_RANGE = 420.0, SPAWN_MIN = 30.0, SPAWN_MAX = 44.0;
-	static final double HAIL_AT = 10.0, DELIVER_AT = 18.0;
+	static final double HAIL_AT = Menus.REACH - 1.0, DELIVER_AT = 18.0;
 	static final double CAMP_BORDER_MIN = 22.0, CAMP_BORDER_MAX = 230.0;
 	static final long HUNT_COOLDOWN = 24000L * 2, BOUGHT_OFF_TICKS = 24000L;
 	static final long CATCHER_COOLDOWN = 20L * 60 * 8;
@@ -135,6 +135,10 @@ final class Manhunters {
 		int tick = server.getTickCount();
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
+		if (tick % 1200 == 0) {
+			NEXT_CATCH.values().removeIf(until -> until <= now);
+			NEXT_HUNT.values().removeIf(until -> until <= now);
+		}
 		if (tick % STEP_TICKS == 3) {
 			if (!HUNTS.isEmpty()) {
 				stepHunts(server, level, now);
@@ -164,7 +168,7 @@ final class Manhunters {
 			return;
 		}
 		Bounties.Bounty bounty = Bounties.anyOn(server, player);
-		if (bounty == null || bounty.price() < MIN_BOUNTY_PRICE) {
+		if (bounty == null || bounty.price() < MIN_BOUNTY_PRICE || player.blockPosition().distSqr(bounty.last()) > 64.0 * 64.0) {
 			return;
 		}
 		Faction court = Factions.get(server, bounty.court());
@@ -175,7 +179,7 @@ final class Manhunters {
 			|| player.distanceToSqr(Vec3.atCenterOf(court.seat())) < 36.0 * 36.0) {
 			return;
 		}
-		BlockPos spawn = findApproachSpot(level, player.blockPosition(), court.seat(), level.getRandom());
+		BlockPos spawn = findApproachSpot(level, player.blockPosition(), bounty.last(), level.getRandom());
 		if (spawn == null) {
 			return;
 		}
@@ -207,7 +211,7 @@ final class Manhunters {
 			ServerPlayer player = server.getPlayerList().getPlayer(h.quarry);
 			Faction court = Factions.get(server, h.courtId);
 			if (player == null || player.level() != level || !player.isAlive() || court == null || court.fallen()
-				|| !h.lead.isAlive() || Downed.isDowned(h.lead) || now - h.startedAt > MAX_EXPEDITION_TICKS) {
+				|| Bounties.on(server, player, h.courtId) == null || !h.lead.isAlive() || Downed.isDowned(h.lead) || now - h.startedAt > MAX_EXPEDITION_TICKS) {
 				if (h.lead.isAlive()) {
 					PowersCompat.npcLetGo(h.lead);
 				}
@@ -255,8 +259,8 @@ final class Manhunters {
 							Speech.sayTo(level, h.lead, player,
 								Component.translatable("manhunt.jaymoskingdoms.bounty.lifted." + level.getRandom().nextInt(LINES), court.name()),
 								Speech.YELLOW);
-						} else {
-							deliverToCells(server, level, player, court, h);
+						} else if (PowersCompat.isCarried(player)) {
+							h.phase = Phase.DONE;
 						}
 					} else {
 						driveHunterAttack(level, h.lead, player);
@@ -283,8 +287,7 @@ final class Manhunters {
 						h.partner.getNavigation().moveTo(h.lead, 1.05);
 					}
 					boolean nearSeat = h.lead.distanceToSqr(Vec3.atCenterOf(court.seat())) <= DELIVER_AT * DELIVER_AT;
-					boolean uncontested = now - h.startedAt > 20L * 45 && noRescuersNear(level, player, h.lead);
-					if (nearSeat || uncontested) {
+					if (nearSeat) {
 						PowersCompat.npcLetGo(h.lead);
 						deliverToCells(server, level, player, court, h);
 					}
@@ -342,7 +345,7 @@ final class Manhunters {
 		hunter.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		if (hunter.distanceToSqr(target) > 5.2) {
 			hunter.getNavigation().moveTo(target, 1.18);
-		} else if (hunter.tickCount % 18 == 0) {
+		} else if (hunter.hasLineOfSight(target) && hunter.tickCount % 20 < STEP_TICKS) {
 			hunter.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			target.hurtServer(level, level.damageSources().mobAttack(hunter),
 				Math.max(4.0F, (float)hunter.getAttributeValue(Attributes.ATTACK_DAMAGE)));
@@ -351,7 +354,9 @@ final class Manhunters {
 
 	private static void deliverToCells(MinecraftServer server, ServerLevel level, ServerPlayer player, Faction court, BountyHunt h) {
 		h.phase = Phase.DONE;
-		Bounties.broughtIn(level, player, court.id(), h.lead);
+		if (!Bounties.broughtIn(level, player, court.id(), h.lead)) {
+			return;
+		}
 		Busts.lockUp(level, player, court, level.getGameTime() + 24000L, Component.translatable("manhunt.jaymoskingdoms.bounty.charge"));
 	}
 
@@ -392,7 +397,8 @@ final class Manhunters {
 		Faction best = null;
 		double bestD = CAMP_BORDER_MAX * CAMP_BORDER_MAX;
 		for (Faction c : Factions.all(server, FactionType.BARBARIAN)) {
-			if (c.fallen() || c.seat() == null) {
+			if (c.fallen() || c.seat() == null || !(Camps.BARBARIAN.equals(Camps.kind(server, c.id()))
+				|| Camps.orc(server, c.id()) || Camps.pirate(server, c.id()))) {
 				continue;
 			}
 			double d = c.seat().distSqr(at);
@@ -405,7 +411,7 @@ final class Manhunters {
 	}
 
 	private static @Nullable LivingEntity findDownedPrize(ServerLevel level, ServerPlayer viewer, Faction camp, long now) {
-		if (Downed.isDowned(viewer) && !PowersCompat.isCarried(viewer) && !StoryHard.shackled(viewer)
+		if (!HUNTS.containsKey(viewer.getUUID()) && Downed.isDowned(viewer) && !PowersCompat.isCarried(viewer) && !StoryHard.shackled(viewer)
 			&& now >= NEXT_CATCH.getOrDefault(viewer.getUUID(), 0L)
 			&& MARCHES.stream().noneMatch(m -> m.prize == viewer)) {
 			// Leave immediate camp melee to TakenAlive (16 blocks); catchers claim unattended road aftermath.
@@ -458,7 +464,7 @@ final class Manhunters {
 				continue;
 			}
 			if (!m.carrying) {
-				if (!Downed.isDowned(m.prize)) {
+				if (!Downed.isDowned(m.prize) || PowersCompat.isCarried(m.prize)) {
 					// Prize stood back up before they reached them; catchers move off.
 					cleanupMarch(m);
 					it.remove();
@@ -481,20 +487,24 @@ final class Manhunters {
 					m.carrying = true;
 					m.bargainAt = now + 20L * 8;
 				} else {
-					finishCampCapture(level, camp, m);
 					cleanupMarch(m);
 					it.remove();
 				}
 				continue;
 			}
-			// Overland march toward camp seat, with mid-march bargain / knife-slip / rescue hail window!
+			if (!PowersCompat.isCarried(m.prize) || !Downed.isDowned(m.prize)) {
+				PowersCompat.npcLetGo(m.lead);
+				cleanupMarch(m);
+				it.remove();
+				continue;
+			}
 			marchToward(m.lead, camp.seat(), 1.02);
 			if (m.partner != null && m.partner.isAlive()) {
 				m.partner.getNavigation().moveTo(m.lead, 1.02);
 			}
 			if (!m.offeredBargain && now >= m.bargainAt) {
 				ServerPlayer negotiator = m.prize instanceof ServerPlayer sp ? sp
-					: level.getNearestPlayer(m.lead.getX(), m.lead.getY(), m.lead.getZ(), 11.0, false) instanceof ServerPlayer near ? near : null;
+					: level.getNearestPlayer(m.lead.getX(), m.lead.getY(), m.lead.getZ(), Menus.REACH - 1.0, false) instanceof ServerPlayer near ? near : null;
 				if (negotiator != null && !Menus.asking(negotiator)) {
 					offerMarchBargain(level, camp, m, negotiator);
 				}
@@ -524,7 +534,7 @@ final class Manhunters {
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("manhunt.jaymoskingdoms.catcher.opt.ransom", Money.text(negotiator, ransom)),
 			Money.canPay(negotiator, ransom), p -> {
-				if (Money.charge(p, ransom)) {
+				if (m.carrying && MARCHES.contains(m) && Money.charge(p, ransom)) {
 					PowersCompat.npcLetGo(m.lead);
 					m.prize.addTag("jaymospowers_revive");
 					Speech.sayTo(level, m.lead, p,
@@ -535,6 +545,7 @@ final class Manhunters {
 			}));
 		if (self && hasBlade) {
 			choices.add(Menus.Choice.of(Component.translatable("manhunt.jaymoskingdoms.catcher.opt.cut_free"), p -> {
+				if (!m.carrying || !MARCHES.contains(m) || !carriesHiddenCutter(p)) return;
 				if (level.getRandom().nextFloat() < 0.65F) {
 					PowersCompat.npcLetGo(m.lead);
 					p.addTag("jaymospowers_revive");
@@ -542,6 +553,7 @@ final class Manhunters {
 					level.playSound(null, p.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.8F, 1.2F);
 					Speech.say(level, m.lead,
 						Component.translatable("manhunt.jaymoskingdoms.catcher.slipped." + random.nextInt(LINES)), Speech.RED, 18.0);
+					cleanupMarch(m);
 					MARCHES.remove(m);
 				} else {
 					Speech.sayTo(level, m.lead, p,
@@ -646,7 +658,7 @@ final class Manhunters {
 		return v;
 	}
 
-	private static void marchToward(Mob carrier, BlockPos goal, double speed) {
+	static void marchToward(Mob carrier, BlockPos goal, double speed) {
 		Vec3 from = carrier.position();
 		Vec3 to = Vec3.atBottomCenterOf(goal);
 		Vec3 step = to.subtract(from);
@@ -656,17 +668,10 @@ final class Manhunters {
 			if (carrier.level().isLoaded(hop)) {
 				hop = carrier.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hop);
 				carrier.getNavigation().moveTo(hop.getX() + 0.5, hop.getY(), hop.getZ() + 0.5, speed);
-				return;
 			}
+			return;
 		}
 		carrier.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, speed);
-	}
-
-	private static boolean noRescuersNear(ServerLevel level, ServerPlayer captive, Mob carrier) {
-		return level.getEntitiesOfClass(ServerPlayer.class, carrier.getBoundingBox().inflate(24.0),
-				p -> p != captive && p.isAlive() && !p.isSpectator() && !Downed.isDowned(p)).isEmpty()
-			&& level.getEntitiesOfClass(Villager.class, carrier.getBoundingBox().inflate(20.0),
-				v -> v.isAlive() && Company.ownedBy(v, captive) && !Downed.isDowned(v)).isEmpty();
 	}
 
 	private static void cleanupHunt(BountyHunt h) {

@@ -790,6 +790,11 @@ public final class Camps {
 			// (0.7.433) a tribe's king, killed by one with a sworn captain to crown: the seat is theirs, the camp stands
 			return;
 		}
+		clearCamp(level, chief, campId, source.getEntity() instanceof ServerPlayer p ? p : null);
+	}
+
+	/** A live handover also breaks the camp, without awarding a slain chief's trophies. */
+	static void clearCamp(ServerLevel level, LivingEntity chief, int campId, @Nullable ServerPlayer killer) {
 		MinecraftServer server = level.getServer();
 		Faction camp = Factions.get(server, campId);
 		if (camp == null || camp.fallen() || camp.type() != FactionType.BARBARIAN) {
@@ -799,7 +804,6 @@ public final class Camps {
 		boolean pirates = pirate(server, camp.id()), sky = SkyPirates.KIND.equals(kind(server, camp.id()));
 		String site = IllagerSites.clearedKey(server, camp.id());
 		String cleared = site != null ? site : sky ? "sky_cove" : pirates ? "pirate_cove" : orcs ? "orc_camp" : goblins ? "goblin_village" : illagers ? "illager_camp" : "camp";
-		ServerPlayer killer = source.getEntity() instanceof ServerPlayer p ? p : null;
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms." + cleared + ".cleared",
 			camp.name(),
 			killer == null ? Component.translatable("message.jaymoskingdoms.someone") : killer.getDisplayName()).withStyle(ChatFormatting.GOLD));

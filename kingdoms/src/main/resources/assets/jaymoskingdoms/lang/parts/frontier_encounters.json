@@ -196,7 +196,7 @@
   "tavern.jaymoskingdoms.merc.opt.escort_1": "Bodyguard me on the road — 1 day (%s)",
   "tavern.jaymoskingdoms.merc.opt.escort_3": "Bodyguard me on the road — 3 days (%s)",
   "tavern.jaymoskingdoms.merc.opt.home_2": "March to guard my home — 2 days (%s)",
-  "tavern.jaymoskingdoms.merc.opt.home_5": "March to guard my home — 5 days (%s)",
+  "tavern.jaymoskingdoms.merc.opt.home_3": "March to guard my home — 3 days (%s)",
   "tavern.jaymoskingdoms.merc.signed.escort.0": "Coin counted. Form on their heels, lads — nobody touches the client.",
   "tavern.jaymoskingdoms.merc.signed.escort.1": "Contract's live. Lead the road; we'll clear what jumps out of it.",
   "tavern.jaymoskingdoms.merc.signed.escort.2": "Straps tight — we walk beside you till the paid sun drops.",
@@ -322,6 +322,9 @@
   "frontier.jaymoskingdoms.envoy.tribute.war.1": "Then we take the whole house off your corpse!",
   "frontier.jaymoskingdoms.envoy.tribute.war.2": "Raiders, forward — take everything!",
 
+  "outpost.jaymoskingdoms.town.open": "The seat of %s is yours to claim. Shall I muster the watch?",
+  "outpost.jaymoskingdoms.town.claim": "Take the crown and post a garrison",
+  "outpost.jaymoskingdoms.town.wait": "Give me time to decide",
   "outpost.jaymoskingdoms.fell.open": "%s's leader is down! Do we garrison this ground, hand it to an allied crown, or leave it burned?",
   "outpost.jaymoskingdoms.fell.opt.garrison": "Claim & garrison as our forward outpost",
   "outpost.jaymoskingdoms.fell.opt.ally": "Hand over to %s's garrison (+%s)",
@@ -345,6 +348,7 @@
   "work_orders.jaymoskingdoms.menu.open": "Standing work orders: %s",
   "work_orders.jaymoskingdoms.menu.top_or_off": "%s (active — pick to move first, or turn off if first)",
   "work_orders.jaymoskingdoms.menu.enable": "Enable %s (put at top)",
+  "work_orders.jaymoskingdoms.menu.assign": "Assign these orders to my company",
   "work_orders.jaymoskingdoms.menu.reset": "Reset to default order & close",
   "work_orders.jaymoskingdoms.ack": "Understood — we'll work down the list whenever the yard is quiet."
 }

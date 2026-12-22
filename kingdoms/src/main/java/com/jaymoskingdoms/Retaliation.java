@@ -86,6 +86,7 @@ final class Retaliation {
 		long nextPunch;
 		/** (gb-customs) a northern duel: one on one, and no crime. */
 		boolean duel;
+		boolean settled;
 		/** (Hails) they threw the first punch over words: one on one, and no crime of the player's. */
 		boolean provoked;
 		/** They started it (a hothead's scrap, a fight picked over words): it lasts till they're beaten or can't get at you. */
@@ -490,6 +491,14 @@ final class Retaliation {
 		}
 	}
 
+	/** A fair bout may finish inside the punch callback. Let the tick release its own iterators. */
+	static void settleBout(ServerPlayer player, UUID opponent) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl != null && brawl.duel && brawl.first.equals(opponent)) {
+			brawl.settled = true;
+		}
+	}
+
 	private static void end(ServerLevel level, @Nullable ServerPlayer player, Brawl brawl, @Nullable String message) {
 		for (UUID id : brawl.brawlers.keySet()) {
 			calm(level, id);
@@ -517,7 +526,7 @@ final class Retaliation {
 			var e = it.next();
 			Brawl brawl = e.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
-			boolean over = player == null || !player.isAlive() || player.isCreative() || player.isSpectator() || player.level() != level;
+			boolean over = brawl.settled || player == null || !player.isAlive() || player.isCreative() || player.isSpectator() || player.level() != level;
 			boolean cooled = brawl.theirs ? now - brawl.lastContact > UNREACHED_TICKS : now - brawl.lastBlow > COOL_TICKS;
 			if (!over && (Downed.isDowned(player) || cooled)) {
 				// down, or long enough since the last blow (one they started: since they could last get at you): they leave you be
@@ -552,7 +561,7 @@ final class Retaliation {
 					calm(level, be.getKey());
 					continue;
 				}
-				if (!HavenGrowth.sworn(mob) && mob.getHealth() < mob.getMaxHealth() * Temperaments.fleeShare(mob, FLEE_SHARE)) {
+				if (!TavernLife.brawlingBarehanded(player, mob) && !HavenGrowth.sworn(mob) && mob.getHealth() < mob.getMaxHealth() * Temperaments.fleeShare(mob, FLEE_SHARE)) {
 					// ((0.7.490) a haven's sworn fights on)
 					// badly hurt: they run (and vanilla's panic takes them)
 					b.remove();

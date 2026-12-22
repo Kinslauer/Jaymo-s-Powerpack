@@ -653,7 +653,7 @@ final class Frontierfolk {
 				continue;
 			}
 			if (!ev.hailed) {
-				if (ev.envoy.distanceTo(player) > 8.5) {
+				if (ev.envoy.distanceTo(player) > Menus.REACH - 1.0) {
 					ev.envoy.getNavigation().moveTo(player, 1.05);
 					for (Mob g : ev.escort) {
 						if (g.isAlive()) {
@@ -661,8 +661,9 @@ final class Frontierfolk {
 						}
 					}
 				} else if (!Menus.asking(player)) {
-					ENVOYS.set(i, new EnvoyVisit(ev.kind, ev.player, ev.envoy, ev.escort, ev.factionId, ev.home, ev.spawnedAt, true));
-					hailHomeholder(server, level, player, f, ev);
+					EnvoyVisit hailed = new EnvoyVisit(ev.kind, ev.player, ev.envoy, ev.escort, ev.factionId, ev.home, ev.spawnedAt, true);
+					ENVOYS.set(i, hailed);
+					hailHomeholder(server, level, player, f, hailed);
 				}
 			}
 		}

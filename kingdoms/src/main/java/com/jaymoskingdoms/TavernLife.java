@@ -70,7 +70,7 @@ final class TavernLife {
 	static final int ROUND_PRICE = 4, BRAWL_WAGER = 3;
 	static final int VET_FINE = 12, SCOUT_COMPASS_COST = 8, APPRENTICE_TAB = 10, APPRENTICE_IRON = 4, SURGEON_WOOL = 4;
 	static final int BODYGUARD_1D_COST = 6, BODYGUARD_3D_COST = 15;
-	static final int OUTPOST_2D_COST = 12, OUTPOST_5D_COST = 26;
+	static final int OUTPOST_2D_COST = 12, OUTPOST_3D_COST = 17;
 	static final long HECKLE_GAP = 20L * 60 * 7, BANTER_GAP = 20L * 60 * 3;
 	static final double TAVERN_RADIUS = 16.0, SPEECH_RANGE = 16.0;
 	static final int LINES = 3;
@@ -98,6 +98,9 @@ final class TavernLife {
 	/** On a tavern captain waiting for hire. */
 	static final AttachmentType<Long> FOR_HIRE_CAPTAIN = AttachmentRegistry.create(JaymosKingdoms.id("merc_for_hire"),
 		builder -> builder.persistent(Codec.LONG));
+
+	private static final AttachmentType<ItemStack> STOWED = AttachmentRegistry.create(JaymosKingdoms.id("brawl_weapon"),
+		builder -> builder.persistent(ItemStack.CODEC));
 
 	private record ActiveBrawl(UUID player, UUID opponent, boolean specialistTrial, long startedAt) {
 	}
@@ -153,6 +156,7 @@ final class TavernLife {
 					if (!bareHanded(sp)) {
 						// Drawing steel mid-brawl shatters the tavern truce!
 						BRAWLS.remove(sp.getUUID());
+						closeBout(level, sp, b);
 						Speech.say(level, entity,
 							Component.translatable("tavern.jaymoskingdoms.brawl.foul." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH_RANGE);
 						return true;
@@ -167,6 +171,9 @@ final class TavernLife {
 		});
 
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Villager v && v.hasAttached(STOWED)) {
+				restoreWeapon(level, v);
+			}
 			if (entity instanceof Villager v && v.hasAttached(CONTRACT) && !CONTRACTED.contains(v)) {
 				CONTRACTED.add(v);
 			}
@@ -178,7 +185,10 @@ final class TavernLife {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(TavernLife::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			BRAWLS.remove(handler.player.getUUID());
+			ActiveBrawl b = BRAWLS.remove(handler.player.getUUID());
+			if (b != null) {
+				closeBout(Factions.level(server), handler.player, b);
+			}
 			NEXT_HECKLE.remove(handler.player.getUUID());
 			NEXT_BANTER.remove(handler.player.getUUID());
 		});
@@ -315,7 +325,7 @@ final class TavernLife {
 				long fine = Money.worth(VET_FINE);
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.veteran.opt.pay", Money.text(player, fine)),
 					Money.canPay(player, fine), p -> {
-						if (Money.charge(p, fine)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && Money.charge(p, fine)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
@@ -326,7 +336,7 @@ final class TavernLife {
 				boolean hasSupplies = countWoolOrPotion(player) >= SURGEON_WOOL;
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.surgeon.opt.supply", SURGEON_WOOL),
 					hasSupplies, p -> {
-						if (takeWoolOrPotion(p, SURGEON_WOOL)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && takeWoolOrPotion(p, SURGEON_WOOL)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
@@ -336,13 +346,13 @@ final class TavernLife {
 				boolean hasCompass = player.getInventory().contains(s -> s.is(Items.COMPASS));
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.scout.opt.compass"),
 					hasCompass, p -> {
-						if (takeItem(p, Items.COMPASS, 1)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && takeItem(p, Items.COMPASS, 1)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.scout.opt.redeem", Money.text(player, price)),
 					Money.canPay(player, price), p -> {
-						if (Money.charge(p, price)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && Money.charge(p, price)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
@@ -352,13 +362,13 @@ final class TavernLife {
 				boolean hasIron = countItem(player, Items.IRON_INGOT) >= APPRENTICE_IRON;
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.apprentice.opt.iron", APPRENTICE_IRON),
 					hasIron, p -> {
-						if (takeItem(p, Items.IRON_INGOT, APPRENTICE_IRON)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && takeItem(p, Items.IRON_INGOT, APPRENTICE_IRON)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
 				choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.spec.apprentice.opt.tab", Money.text(player, tab)),
 					Money.canPay(player, tab), p -> {
-						if (Money.charge(p, tab)) {
+						if (spec.equals(v.getAttached(SPECIALIST)) && Money.charge(p, tab)) {
 							recruitSpecialist(level, p, v, spec);
 						}
 					}));
@@ -479,37 +489,70 @@ final class TavernLife {
 	}
 
 	private static void startFairBrawl(ServerLevel level, ServerPlayer player, Villager opponent, boolean specialistTrial) {
-		// Stash any weapon the villager held during the fistfight so it stays bare-handed.
+		if (!bareHanded(player) || BRAWLS.containsKey(player.getUUID()) || Retaliation.brawling(opponent)
+			|| specialistTrial && !"veteran".equals(opponent.getAttached(SPECIALIST))
+			|| !Retaliation.pickFight(player, level, opponent)) {
+			return;
+		}
 		ItemStack held = opponent.getMainHandItem();
 		if (!held.isEmpty()) {
+			opponent.setAttached(STOWED, held);
 			opponent.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		}
 		BRAWLS.put(player.getUUID(), new ActiveBrawl(player.getUUID(), opponent.getUUID(), specialistTrial, level.getGameTime()));
-		Retaliation.pickFight(player, level, opponent);
 		Speech.say(level, opponent,
 			Component.translatable("tavern.jaymoskingdoms.brawl.start." + level.getRandom().nextInt(LINES)), Speech.YELLOW, SPEECH_RANGE);
 	}
 
 	private static void stepBrawls(MinecraftServer server, ServerLevel level, long now) {
-		for (Iterator<ActiveBrawl> it = BRAWLS.values().iterator(); it.hasNext();) {
-			ActiveBrawl b = it.next();
+		for (ActiveBrawl b : List.copyOf(BRAWLS.values())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(b.player);
 			Entity opp = level.getEntity(b.opponent);
 			if (player == null || !(opp instanceof LivingEntity living) || !living.isAlive() || player.distanceToSqr(living) > 22.0 * 22.0
-				|| now - b.startedAt > 20L * 90) {
-				it.remove();
+				|| player.level() != level || !player.isAlive() || now - b.startedAt > 20L * 90) {
+				BRAWLS.remove(b.player);
+				closeBout(level, player, b);
 				continue;
 			}
 			if (Downed.isDowned(living)) {
 				finishBrawl(level, player, living, true, b);
 			} else if (Downed.isDowned(player)) {
 				finishBrawl(level, player, living, false, b);
+			} else if (!Retaliation.brawlingWith(living, player)) {
+				BRAWLS.remove(b.player);
+				closeBout(level, player, b);
+			}
+		}
+	}
+
+	private static void restoreWeapon(ServerLevel level, Villager v) {
+		ItemStack held = v.getAttached(STOWED);
+		if (held != null) {
+			v.removeAttached(STOWED);
+			if (v.getMainHandItem().isEmpty()) {
+				v.setItemSlot(EquipmentSlot.MAINHAND, held);
+			} else {
+				v.spawnAtLocation(level, held);
+			}
+		}
+	}
+
+	private static void closeBout(ServerLevel level, @Nullable ServerPlayer player, ActiveBrawl b) {
+		if (player != null) {
+			Retaliation.settleBout(player, b.opponent);
+		}
+		if (level.getEntity(b.opponent) instanceof Villager v) {
+			restoreWeapon(level, v);
+			if (player != null && bareHanded(player)) {
+				if (v.getLastHurtByMob() == player) v.setLastHurtByMob(null);
+				if (player.getLastHurtMob() == v) player.setLastHurtMob(null);
 			}
 		}
 	}
 
 	private static void finishBrawl(ServerLevel level, ServerPlayer player, @Nullable LivingEntity opponent, boolean playerWon, ActiveBrawl b) {
 		BRAWLS.remove(player.getUUID());
+		closeBout(level, player, b);
 		if (opponent instanceof Mob m) {
 			m.setAggressive(false);
 			m.setTarget(null);
@@ -522,7 +565,6 @@ final class TavernLife {
 		player.addTag(Downed.BANDAGED_TAG);
 		if (playerWon) {
 			if (b.specialistTrial && opponent instanceof Villager v && "veteran".equals(v.getAttached(SPECIALIST))) {
-				outfitSpecialist(v, "veteran");
 				recruitSpecialist(level, player, v, "veteran");
 				return;
 			}
@@ -543,7 +585,7 @@ final class TavernLife {
 		Introductions.learn(player, captain);
 		BlockPos home = findPlayerHome(level, player);
 		long esc1 = Money.worth(BODYGUARD_1D_COST), esc3 = Money.worth(BODYGUARD_3D_COST);
-		long out2 = Money.worth(OUTPOST_2D_COST), out5 = Money.worth(OUTPOST_5D_COST);
+		long out2 = Money.worth(OUTPOST_2D_COST), out3 = Money.worth(OUTPOST_3D_COST);
 		Component open = Component.translatable("tavern.jaymoskingdoms.merc.open." + level.getRandom().nextInt(LINES));
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.merc.opt.escort_1", Money.text(player, esc1)),
@@ -556,10 +598,10 @@ final class TavernLife {
 					signMercSquad(level, p, captain, "home", home, 24000L * 2, out2);
 				}
 			}));
-		choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.merc.opt.home_5", Money.text(player, out5)),
-			home != null && Money.canPay(player, out5), p -> {
+		choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.merc.opt.home_3", Money.text(player, out3)),
+			home != null && Money.canPay(player, out3), p -> {
 				if (home != null) {
-					signMercSquad(level, p, captain, "home", home, 24000L * 5, out5);
+					signMercSquad(level, p, captain, "home", home, 24000L * 3, out3);
 				}
 			}));
 		choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.opt.leave"), p -> {
@@ -592,7 +634,8 @@ final class TavernLife {
 
 	private static void signMercSquad(ServerLevel level, ServerPlayer player, Villager captain, String mode, BlockPos post,
 		long duration, long cost) {
-		if (!Money.charge(player, cost)) {
+		if (!captain.hasAttached(FOR_HIRE_CAPTAIN) || captain.hasAttached(CONTRACT) || Company.soldier(captain)
+			|| Downed.isDowned(captain) || !Money.charge(player, cost)) {
 			return;
 		}
 		long until = level.getGameTime() + duration;
@@ -661,7 +704,7 @@ final class TavernLife {
 				v.getLookControl().setLookAt(threat, 30.0F, 30.0F);
 				if (v.distanceToSqr(threat) > 6.25) {
 					v.getNavigation().moveTo(threat, 1.15);
-				} else if (v.tickCount % 18 == 0) {
+				} else if (v.hasLineOfSight(threat)) {
 					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 					threat.hurtServer(level, level.damageSources().mobAttack(v),
 						Math.max(4.5F, (float)v.getAttributeValue(Attributes.ATTACK_DAMAGE)));
@@ -678,10 +721,10 @@ final class TavernLife {
 				} else if (dSqr > 25.0) {
 					v.getNavigation().moveTo(employer, 1.1);
 				}
-			} else if (level.isPositionEntityTicking(c.post())) {
+			} else if ("home".equals(c.mode())) {
 				v.setHomeTo(c.post(), 24);
 				if (v.distanceToSqr(Vec3.atCenterOf(c.post())) > 22.0 * 22.0) {
-					v.getNavigation().moveTo(c.post().getX() + 0.5, c.post().getY(), c.post().getZ() + 0.5, 1.0);
+					Manhunters.marchToward(v, c.post(), 1.0);
 				}
 			}
 		}

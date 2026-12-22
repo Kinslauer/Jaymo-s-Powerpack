@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
 final class RoadParleys {
 	/** Server tick pacing and scan ranges (blocks). */
 	static final int SCAN_TICKS = 30, STEP_TICKS = 10;
-	static final double HIGHWAY_RANGE = 18.0, HIGHWAY_HALT_AT = 11.0;
+	static final double HIGHWAY_RANGE = 18.0, HIGHWAY_HALT_AT = Menus.REACH - 1.0;
 	static final double GATE_OUTER = 44.0, GATE_INNER = 24.0, GATE_GUARD_REACH = 22.0;
 	static final double PATROL_MIN = 38.0, PATROL_MAX = 148.0, PATROL_GUARD_REACH = 18.0;
 	/** Cooldowns (ticks) so encounters feel grounded and never nag on every step. */
@@ -94,7 +94,7 @@ final class RoadParleys {
 
 	private static final Map<UUID, HoldUp> ACTIVE = new HashMap<>();
 	private static final Map<UUID, Long> NEXT_HIGHWAY = new HashMap<>();
-	private static final Map<String, Long> SAFE_PASS = new HashMap<>();
+	private static final Map<UUID, Map<UUID, Long>> SAFE_PASS = new HashMap<>();
 	private static final Map<String, Long> GATE_CLEARED = new HashMap<>();
 	private static final Map<String, Long> PATROL_SEEN = new HashMap<>();
 
@@ -128,7 +128,10 @@ final class RoadParleys {
 			return;
 		}
 		if (tick % (SCAN_TICKS * 200) == 7) {
-			SAFE_PASS.values().removeIf(until -> now >= until);
+			SAFE_PASS.values().removeIf(pass -> {
+				pass.values().removeIf(until -> now >= until);
+				return pass.isEmpty();
+			});
 			GATE_CLEARED.values().removeIf(until -> now >= until);
 			PATROL_SEEN.values().removeIf(until -> now >= until);
 		}
@@ -219,10 +222,6 @@ final class RoadParleys {
 			return false;
 		}
 		int campId = campIdOf(leader);
-		String passKey = (campId >= 0 ? "camp:" + campId : "band:" + leader.getUUID()) + "|" + player.getUUID();
-		if (now < SAFE_PASS.getOrDefault(passKey, 0L)) {
-			return false;
-		}
 		Faction camp = campId >= 0 ? Factions.get(server, campId) : null;
 		boolean starving = camp != null && !Bandits.wears(leader)
 			&& (Storage.loaded(level, camp) && Storage.food(level, camp) < 4 || level.getRandom().nextFloat() < 0.35F);
@@ -232,7 +231,7 @@ final class RoadParleys {
 			m.getNavigation().stop();
 			m.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		}
-		HoldUp hold = new HoldUp(kind, player.getUUID(), leader, List.copyOf(outlaws), campId, passKey, now);
+		HoldUp hold = new HoldUp(kind, player.getUUID(), leader, List.copyOf(outlaws), campId, "", now);
 		ACTIVE.put(player.getUUID(), hold);
 		NEXT_HIGHWAY.put(player.getUUID(), now + SHAKEDOWN_GAP);
 
@@ -246,9 +245,8 @@ final class RoadParleys {
 					hold.resolved = true;
 					ACTIVE.remove(p.getUUID());
 					if (takeEdible(p, RATION_NEED)) {
-						SAFE_PASS.put(passKey, level.getGameTime() + SAFE_PASS_TICKS);
 						Speech.sayTo(level, leader, p, Component.translatable("parley.jaymoskingdoms.starving.fed." + random.nextInt(LINES)), Speech.YELLOW);
-						standDownBand(hold.band);
+						standDownBand(p, hold.band);
 					}
 				}),
 				Menus.Choice.of(Component.translatable("parley.jaymoskingdoms.highway.opt.bluff"), p -> resolveBluff(server, level, p, hold)),
@@ -267,10 +265,9 @@ final class RoadParleys {
 					hold.resolved = true;
 					ACTIVE.remove(p.getUUID());
 					if (Money.charge(p, toll)) {
-						SAFE_PASS.put(passKey, level.getGameTime() + SAFE_PASS_TICKS);
 						level.playSound(null, leader.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.NEUTRAL, 0.7F, 1.2F);
 						Speech.sayTo(level, leader, p, Component.translatable("parley.jaymoskingdoms.highway.paid." + random.nextInt(LINES)), Speech.YELLOW);
-						standDownBand(hold.band);
+						standDownBand(p, hold.band);
 					}
 				}),
 				Menus.Choice.of(Component.translatable("parley.jaymoskingdoms.highway.opt.bluff"), p -> resolveBluff(server, level, p, hold)),
@@ -285,7 +282,7 @@ final class RoadParleys {
 	}
 
 	private static boolean highwayChallenger(MinecraftServer server, Mob m, ServerPlayer player, long now) {
-		if (!m.isAlive() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m)) {
+		if (!m.isAlive() || Parleys.spares(m, player) || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m)) {
 			return false;
 		}
 		if (m.getLastHurtByMob() == player && m.tickCount - m.getLastHurtByMobTimestamp() < 120) {
@@ -324,19 +321,33 @@ final class RoadParleys {
 			v -> v.isAlive() && Company.ownedBy(v, player)).size();
 		menace += allies * 0.14 - Math.max(0, hold.band.size() - 2) * 0.08;
 		if (level.getRandom().nextDouble() < Math.max(0.12, Math.min(0.88, menace))) {
-			SAFE_PASS.put(hold.flag, level.getGameTime() + SAFE_PASS_TICKS);
 			AttributePractice.talked(player);
 			Speech.sayTo(level, hold.leader, player,
 				Component.translatable("parley.jaymoskingdoms.highway.backed_down." + level.getRandom().nextInt(LINES)), Speech.WHITE);
-			standDownBand(hold.band);
+			standDownBand(player, hold.band);
 		} else {
 			escalate(server, level, player, hold, level.getGameTime());
 		}
 	}
 
-	private static void standDownBand(List<Mob> band) {
+	static boolean hearing(ServerPlayer player, LivingEntity attacker) {
+		HoldUp h = ACTIVE.get(player.getUUID());
+		if (h != null && !h.resolved && h.band.contains(attacker)) {
+			return true;
+		}
+		Map<UUID, Long> pass = SAFE_PASS.get(player.getUUID());
+		if (pass == null) return false;
+		if (attacker.getLastHurtByMob() == player && attacker.tickCount - attacker.getLastHurtByMobTimestamp() < 40) {
+			pass.remove(attacker.getUUID());
+			return false;
+		}
+		return pass.getOrDefault(attacker.getUUID(), 0L) > player.level().getGameTime();
+	}
+
+	private static void standDownBand(ServerPlayer player, List<Mob> band) {
 		for (Mob m : band) {
 			if (m.isAlive()) {
+				SAFE_PASS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(m.getUUID(), player.level().getGameTime() + SAFE_PASS_TICKS);
 				m.setTarget(null);
 				m.setAggressive(false);
 			}
@@ -386,7 +397,7 @@ final class RoadParleys {
 		if (now < GATE_CLEARED.getOrDefault(gateKey, 0L) || ForgedPapers.passed(player, f)) {
 			return false;
 		}
-		if (!strictGateRealm(server, f) && !PowersCompat.carrying(player) && !Identities.masked(player)) {
+		if (!strictGateRealm(server, f)) {
 			return false;
 		}
 		String flag = gateRedFlag(level, player, f);
@@ -395,6 +406,10 @@ final class RoadParleys {
 		}
 		PathfinderMob guard = nearestGuard(level, player, f, GATE_GUARD_REACH);
 		if (guard == null || Liars.bribed(guard, player)) {
+			return false;
+		}
+		if (guard.distanceTo(player) > Menus.REACH - 1.0) {
+			guard.getNavigation().moveTo(player, 1.1);
 			return false;
 		}
 		HoldUp hold = new HoldUp(Kind.GATE, player.getUUID(), guard, List.of(guard), f.id(), flag, now);
@@ -599,6 +614,10 @@ final class RoadParleys {
 		}
 		PathfinderMob patrol = nearestGuard(level, player, f, PATROL_GUARD_REACH);
 		if (patrol == null) {
+			return false;
+		}
+		if (patrol.distanceTo(player) > Menus.REACH - 1.0) {
+			patrol.getNavigation().moveTo(player, 1.1);
 			return false;
 		}
 		HoldUp hold = new HoldUp(Kind.PATROL, player.getUUID(), patrol, List.of(patrol), f.id(), reason, now);

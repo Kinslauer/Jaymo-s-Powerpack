@@ -32,6 +32,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -135,7 +136,7 @@ final class OutpostRule {
 				return InteractionResult.PASS;
 			}
 			Villager steward = level.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(24.0),
-				v -> v.isAlive() && Company.ownedBy(v, sp)).stream().findFirst().orElse(null);
+				v -> v.isAlive() && Company.ownedBy(v, sp) && v.distanceTo(sp) <= Menus.REACH).stream().findFirst().orElse(null);
 			if (steward != null) {
 				openWorkOrdersMenu(level, sp, steward);
 				return InteractionResult.SUCCESS;
@@ -151,31 +152,70 @@ final class OutpostRule {
 		int tick = server.getTickCount();
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
-		if (tick % WORK_EVERY == 23) {
-			stepWorkOrders(server, level, now);
+		if (tick % 5 == 3 && level.hasAttached(WORK_ORDERS)) {
+			stepWorkOrders(server, level, tick);
 		}
 		if (tick % TERRITORY_EVERY == 41) {
+			SPLINTER_COOLDOWN.values().removeIf(until -> now >= until);
 			stepOutposts(server, level, now);
 		}
 	}
 
 	// ---- 13. Capturing & garrisoning camps or towns, with leader-fall world shifts ---------------------------------
 
-	/** Called from {@link Camps#chiefSlain} when a hostile camp's leader falls. */
-	static void campFell(ServerLevel level, Faction camp, @Nullable ServerPlayer killer) {
+	static void leaderCaptured(ServerLevel level, ServerPlayer player, LivingEntity prisoner) {
 		MinecraftServer server = level.getServer();
-		ServerPlayer commander = killer != null ? killer
-			: level.getNearestPlayer(camp.seat().getX(), camp.seat().getY(), camp.seat().getZ(), 36.0, false) instanceof ServerPlayer p ? p : null;
+		for (Faction site : Factions.all(server)) {
+			if (site.fallen() || site.leader().filter(prisoner.getUUID()::equals).isEmpty()) continue;
+			if (site.type() == FactionType.BARBARIAN) {
+				Camps.clearCamp(level, prisoner, site.id(), player);
+			} else if (site.type().isRealm()) {
+				Factions.update(server, site.id(), f -> f.withLeader(java.util.Optional.empty())
+					.withSuccessionAt(level.getGameTime() + KingdomEvents.SUCCESSION_TICKS));
+				Wardens.rulerFell(level, site);
+				if (Wars.rulerFell(level, site, level.damageSources().playerAttack(player))) {
+					Crowns.offerConquest(server, site, player);
+				}
+			}
+			return;
+		}
+	}
+
+	/** The crown service still decides who has a valid claim and consumes it exactly once. */
+	static void offerTown(ServerLevel level, Faction town, ServerPlayer victor) {
+		if (Menus.asking(victor) || victor.level() != level) return;
+		Villager envoy = speaker(level, victor);
+		if (envoy == null) return;
+		Menus.ask(victor, envoy, Component.translatable("outpost.jaymoskingdoms.town.open", town.name()), List.of(
+			Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.town.claim"), p -> {
+				Faction current = Factions.get(level.getServer(), town.id());
+				if (current != null) Crowns.claim(p, current);
+			}),
+			Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.town.wait"), p -> {})));
+	}
+
+	static void townClaimed(ServerLevel level, Faction town, ServerPlayer victor) {
+		// The lord may claim from afar. Muster only once the seat is ticking again.
+		recordSite(level, new OutpostSite(town.id(), town.name(), town.seat(), "muster",
+			victor.getStringUUID(), town.id(), -1L, false, -1L));
+	}
+
+	static void campFell(ServerLevel level, Faction camp, @Nullable ServerPlayer killer) {
 		long now = level.getGameTime();
-		if (commander == null) {
+		if (killer == null) {
 			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "splinter", "", -1, -1L, false, now + SPLINTER_DURATION));
 			return;
 		}
-		// Find an accompanying Company lieutenant or spawn a scout envoy to hail the victor about the fallen site's fate!
-		Villager envoy = level.getEntitiesOfClass(Villager.class, commander.getBoundingBox().inflate(24.0),
-			v -> v.isAlive() && !Downed.isDowned(v) && Company.ownedBy(v, commander)).stream().findFirst().orElse(null);
+		// A live handover may happen far away at court. Let the victor return to the site to post guards.
+		recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "awaiting", killer.getStringUUID(),
+			-1, -1L, false, now + SPLINTER_DURATION));
+	}
+
+	private static @Nullable Villager speaker(ServerLevel level, ServerPlayer commander) {
+		Villager envoy = level.getEntitiesOfClass(Villager.class, commander.getBoundingBox().inflate(Menus.REACH),
+			v -> v.isAlive() && !Downed.isDowned(v) && v.distanceTo(commander) <= Menus.REACH && Company.ownedBy(v, commander)).stream().findFirst().orElse(null);
 		if (envoy == null) {
-			BlockPos spot = Construction.standable(level, camp.seat().offset(2, 0, 2), 3);
+			BlockPos spot = Construction.standable(level, commander.blockPosition().offset(2, 0, 2), 3);
 			if (spot != null) {
 				VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
 				if (McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof Villager v) {
@@ -185,12 +225,19 @@ final class OutpostRule {
 				}
 			}
 		}
-		if (envoy == null) {
-			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "splinter", "", -1, -1L, false, now + SPLINTER_DURATION));
-			return;
-		}
-		Faction ally = Factions.realmNear(server, camp.seat(), 480.0);
-		Villager speaker = envoy;
+		return envoy;
+	}
+
+	private static boolean offerCamp(ServerLevel level, OutpostSite camp, ServerPlayer commander) {
+		Villager speaker = speaker(level, commander);
+		if (speaker == null) return false;
+		MinecraftServer server = level.getServer();
+		Faction own = Factions.of(server, commander.getUUID());
+		Faction ally = Factions.all(server).stream().filter(f -> f.type().isRealm() && !f.fallen()
+			&& f.seat().distSqr(camp.seat()) <= 480.0 * 480.0
+			&& (own != null ? own.id() != f.id() && Relations.between(own, f) == Relation.ALLIED
+				: Reputation.get(commander, f.id()) >= 400))
+			.min(Comparator.comparingDouble(f -> f.seat().distSqr(camp.seat()))).orElse(null);
 		Component words = Component.translatable("outpost.jaymoskingdoms.fell.open", camp.name());
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.fell.opt.garrison"), p -> {
@@ -220,9 +267,14 @@ final class OutpostRule {
 				Component.translatable("outpost.jaymoskingdoms.fell.razed", camp.name()), Speech.WHITE);
 		}));
 		Menus.ask(commander, speaker, words, choices);
+		return Menus.askedBy(commander, speaker);
 	}
 
 	private static void recordSite(ServerLevel level, OutpostSite site) {
+		if ("player_garrison".equals(site.state()) || "ally_garrison".equals(site.state())) {
+			Camps.CampData data = Camps.data(level.getServer(), site.id());
+			if (data != null) Camps.putData(level.getServer(), site.id(), data.withRot(List.of(), level.getGameTime()));
+		}
 		List<OutpostSite> next = new ArrayList<>(level.getAttachedOrElse(OUTPOSTS, List.of()));
 		next.removeIf(s -> s.id() == site.id());
 		next.add(site);
@@ -265,6 +317,19 @@ final class OutpostRule {
 		boolean changed = false;
 		List<OutpostSite> next = new ArrayList<>(sites.size());
 		for (OutpostSite s : sites) {
+			if ("awaiting".equals(s.state())) {
+				ServerPlayer victor = server.getPlayerList().getPlayer(UUID.fromString(s.owner()));
+				if (now < s.splinterUntil() && (victor == null || victor.level() != level || !victor.isAlive() || victor.isSpectator()
+					|| Downed.isDowned(victor) || Menus.asking(victor) || !level.isPositionEntityTicking(s.seat())
+					|| victor.blockPosition().distSqr(s.seat()) > 36.0 * 36.0 || !offerCamp(level, s, victor))) {
+					next.add(s);
+					continue;
+				}
+				// No answer leaves the remnants on the road. A choice replaces this entry.
+				next.add(new OutpostSite(s.id(), s.name(), s.seat(), "splinter", s.owner(), -1, -1L, false, now + SPLINTER_DURATION));
+				changed = true;
+				continue;
+			}
 			if ("splinter".equals(s.state())) {
 				if (now >= s.splinterUntil()) {
 					changed = true;
@@ -276,6 +341,13 @@ final class OutpostRule {
 			}
 			// Drive outpost garrison guards against nearby enemies
 			if (level.isPositionEntityTicking(s.seat())) {
+				if ("muster".equals(s.state())) {
+					spawnGarrisonGuards(level, s.seat(), 3);
+					next.add(new OutpostSite(s.id(), s.name(), s.seat(), "player_garrison", s.owner(), s.realmId(),
+						now + COUNTER_ATTACK_DELAY, false, -1L));
+					changed = true;
+					continue;
+				}
 				driveOutpostGarrison(level, s);
 				if ("player_garrison".equals(s.state()) && !s.counterDefeated() && s.counterAt() > 0 && now >= s.counterAt()) {
 					ServerPlayer near = level.getNearestPlayer(s.seat().getX(), s.seat().getY(), s.seat().getZ(), 72.0, false) instanceof ServerPlayer p ? p : null;
@@ -404,6 +476,7 @@ final class OutpostRule {
 
 	private static void openWorkOrdersMenu(ServerLevel level, ServerPlayer player, Villager worker) {
 		List<String> cur = new ArrayList<>(ordersOf(level, player.getUUID()));
+		boolean assigned = level.getAttachedOrElse(WORK_ORDERS, Map.of()).containsKey(player.getStringUUID());
 		String summary = cur.stream()
 			.map(id -> Component.translatable("work_orders.jaymoskingdoms.task." + id).getString())
 			.reduce((a, b) -> a + " -> " + b).orElse("");
@@ -435,7 +508,7 @@ final class OutpostRule {
 				openWorkOrdersMenu(level, p, worker);
 			}));
 		}
-		choices.add(Menus.Choice.of(Component.translatable("work_orders.jaymoskingdoms.menu.reset"), p -> {
+		choices.add(Menus.Choice.of(Component.translatable(assigned ? "work_orders.jaymoskingdoms.menu.reset" : "work_orders.jaymoskingdoms.menu.assign"), p -> {
 			setOrders(level, p.getUUID(), DEFAULT_ORDERS);
 			Speech.sayTo(level, worker, p, Component.translatable("work_orders.jaymoskingdoms.ack"), Speech.YELLOW);
 		}));
@@ -444,16 +517,17 @@ final class OutpostRule {
 		Menus.askNow(player, worker, words, List.of(), choices);
 	}
 
-	private static void stepWorkOrders(MinecraftServer server, ServerLevel level, long now) {
+	private static void stepWorkOrders(MinecraftServer server, ServerLevel level, int tick) {
 		if (Company.LOADED.isEmpty()) {
 			return;
 		}
 		for (Villager worker : List.copyOf(Company.LOADED.values())) {
-			if (!worker.isAlive() || worker.isRemoved() || worker.level() != level || Downed.isDowned(worker) || worker.isSleeping()) {
+			if (Math.floorMod(worker.getId(), WORK_EVERY / 5) != (tick % WORK_EVERY) / 5
+				|| !worker.isAlive() || worker.isRemoved() || worker.level() != level || Downed.isDowned(worker) || worker.isSleeping()) {
 				continue;
 			}
 			Company.Soldier s = worker.getAttached(Company.SOLDIER);
-			if (s == null) {
+			if (s == null || !level.getAttachedOrElse(WORK_ORDERS, Map.of()).containsKey(s.owner())) {
 				continue;
 			}
 			UUID ownerId;
@@ -508,7 +582,8 @@ final class OutpostRule {
 			case "cook" -> doCookStores(level, worker, stores);
 			case "mend" -> doMendGear(level, worker, stores);
 			default -> {
-				if (home != null && worker.distanceToSqr(Vec3.atCenterOf(home)) > 18.0 * 18.0) {
+				if (home != null && worker.blockPosition().distSqr(home) <= HOME_LEASH * HOME_LEASH
+					&& worker.distanceToSqr(Vec3.atCenterOf(home)) > WORK_RADIUS * WORK_RADIUS) {
 					worker.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.9);
 				}
 				yield true;
@@ -519,6 +594,7 @@ final class OutpostRule {
 	private static boolean doTendCrops(ServerLevel level, Villager worker, List<Container> stores) {
 		BlockPos base = worker.blockPosition();
 		for (BlockPos p : BlockPos.betweenClosed(base.offset(-10, -2, -10), base.offset(10, 2, 10))) {
+			if (!level.isLoaded(p)) continue;
 			BlockState state = level.getBlockState(p);
 			if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
 				BlockPos target = p.immutable();
@@ -574,19 +650,7 @@ final class OutpostRule {
 		return false;
 	}
 
-	private static boolean doCookStores(ServerLevel level, Villager worker, List<Container> stores) {
-		if (stores.isEmpty()) {
-			return false;
-		}
-		BlockPos heat = findNearbyBlock(level, worker.blockPosition(), 12, state -> {
-			Block b = state.getBlock();
-			return b instanceof CampfireBlock && state.getValueOrElse(CampfireBlock.LIT, false)
-				|| b instanceof SmokerBlock || b instanceof FurnaceBlock;
-		});
-		if (heat == null) {
-			return false;
-		}
-		Map<Item, Item> recipes = Map.of(
+	private static final Map<Item, Item> RECIPES = Map.of(
 			Items.BEEF, Items.COOKED_BEEF,
 			Items.PORKCHOP, Items.COOKED_PORKCHOP,
 			Items.MUTTON, Items.COOKED_MUTTON,
@@ -595,10 +659,35 @@ final class OutpostRule {
 			Items.SALMON, Items.COOKED_SALMON,
 			Items.POTATO, Items.BAKED_POTATO
 		);
+
+	private static boolean doCookStores(ServerLevel level, Villager worker, List<Container> stores) {
+		if (stores.isEmpty()) {
+			return false;
+		}
+		boolean ready = false;
+		for (Container c : stores) {
+			for (int i = 0; i < c.getContainerSize(); i++) {
+				ItemStack stack = c.getItem(i);
+				if (RECIPES.containsKey(stack.getItem()) || stack.is(Items.WHEAT) && countInContainer(c, Items.WHEAT) >= 3) {
+					ready = true;
+					break;
+				}
+			}
+			if (ready) break;
+		}
+		if (!ready) return false;
+		BlockPos heat = findNearbyBlock(level, worker.blockPosition(), 12, state -> {
+			Block b = state.getBlock();
+			return b instanceof CampfireBlock && state.getValueOrElse(CampfireBlock.LIT, false)
+				|| b instanceof SmokerBlock || b instanceof FurnaceBlock;
+		});
+		if (heat == null) {
+			return false;
+		}
 		for (Container c : stores) {
 			for (int slot = 0; slot < c.getContainerSize(); slot++) {
 				ItemStack s = c.getItem(slot);
-				Item cooked = recipes.get(s.getItem());
+				Item cooked = RECIPES.get(s.getItem());
 				if (cooked != null && !s.isEmpty()) {
 					if (worker.distanceToSqr(Vec3.atCenterOf(heat)) > 6.25) {
 						worker.getNavigation().moveTo(heat.getX() + 0.5, heat.getY(), heat.getZ() + 0.5, 0.95);
@@ -629,11 +718,6 @@ final class OutpostRule {
 	}
 
 	private static boolean doMendGear(ServerLevel level, Villager worker, List<Container> stores) {
-		BlockPos anvil = findNearbyBlock(level, worker.blockPosition(), 12, state -> state.getBlock() instanceof AnvilBlock);
-		if (anvil == null) {
-			return false;
-		}
-		// Check worker's own or nearby squadmate's damaged gear
 		ItemStack damaged = findDamagedEquipment(worker);
 		if (damaged == null || stores.isEmpty()) {
 			return false;
@@ -643,6 +727,8 @@ final class OutpostRule {
 		if (ironBox == null) {
 			return false;
 		}
+		BlockPos anvil = findNearbyBlock(level, worker.blockPosition(), 12, state -> state.getBlock() instanceof AnvilBlock);
+		if (anvil == null) return false;
 		if (worker.distanceToSqr(Vec3.atCenterOf(anvil)) > 6.25) {
 			worker.getNavigation().moveTo(anvil.getX() + 0.5, anvil.getY(), anvil.getZ() + 0.5, 0.95);
 			return true;
@@ -668,7 +754,7 @@ final class OutpostRule {
 
 	private static @Nullable BlockPos findNearbyBlock(ServerLevel level, BlockPos center, int r, java.util.function.Predicate<BlockState> test) {
 		for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -2, -r), center.offset(r, 3, r))) {
-			if (test.test(level.getBlockState(p))) {
+			if (level.isLoaded(p) && test.test(level.getBlockState(p))) {
 				return p.immutable();
 			}
 		}
@@ -714,18 +800,18 @@ final class OutpostRule {
 		ItemStack rem = stack.copy();
 		for (Container c : stores) {
 			for (int i = 0; i < c.getContainerSize() && !rem.isEmpty(); i++) {
+				if (!c.canPlaceItem(i, rem)) continue;
 				ItemStack cur = c.getItem(i);
+				if (!cur.isEmpty() && !ItemStack.isSameItemSameComponents(cur, rem)) continue;
+				int add = Math.min(rem.getCount(), c.getMaxStackSize(rem) - cur.getCount());
+				if (add <= 0) continue;
 				if (cur.isEmpty()) {
-					c.setItem(i, rem.copy());
-					c.setChanged();
-					return ItemStack.EMPTY;
-				}
-				if (ItemStack.isSameItemSameComponents(cur, rem) && cur.getCount() < cur.getMaxStackSize()) {
-					int add = Math.min(rem.getCount(), cur.getMaxStackSize() - cur.getCount());
+					c.setItem(i, rem.split(add));
+				} else {
 					cur.grow(add);
 					rem.shrink(add);
-					c.setChanged();
 				}
+				c.setChanged();
 			}
 		}
 		return rem;
