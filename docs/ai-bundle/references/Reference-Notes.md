@@ -487,3 +487,7 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 - Andy's six-wave plan: torn stumps (PR #3946, `client/gore/torn`), then blood (this wave: heartbeat spurts and drips, bits
   of flesh, the jolt with a cry and a crack, the run down the side under a torn arm, Kitchen's `client/gore/blood`).
   Its own splatters aren't used: the blood lands in Kitchen's stains.
+
+## KenshiCraft 0.6.1j (`kenshicraft-0.6.1j-curseforge.jar`, curseforge.com/minecraft/mc-mods/kenshicraft), checked 2026-12-21
+- By M3098 (`kenshicraft.ru`), Forge 1.20.1 total conversion (3,643 classes, native Jolt JNI + ImGui), All Rights Reserved (unmodified modpack redistribution with credit only; `META-INF/NOTICE-AUTHOR.txt` forbids decompiling or cloning from the jar).
+- Verdict: ideas only — no code, assets, texts or licensed names read from decompiled classes or copied. Built Andy's 14 clean-room frontier NPC & territory picks natively in Kingdoms (`RoadParleys`, `Manhunters`, `TavernLife`, `Frontierfolk`, `OutpostRule`).

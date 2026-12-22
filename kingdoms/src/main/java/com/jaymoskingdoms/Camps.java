@@ -864,6 +864,7 @@ public final class Camps {
 				Relations.set(server, camp.id(), other.id(), Relation.NEUTRAL);
 			}
 		}
+		OutpostRule.campFell(level, camp, killer);
 		CampData data = data(server, camp.id());
 		BlockPos center = data != null ? data.center() : camp.seat();
 		List<Long> rot = new ArrayList<>();

@@ -1,0 +1,733 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.money.Money;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.SmokerBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Territory occupation shifts and standing player-haven work orders:
+ * <ul>
+ * <li><b>Camp &amp; seat occupation and leader-fall world shifts:</b> when a hostile camp chief falls, the conqueror
+ * gets a hail choice to claim and garrison the site as a forward outpost (facing a counter-siege wave to cement control),
+ * hand it over to the nearest allied realm for an occupation bounty and garrison, or raze it into splinter road ambushes.</li>
+ * <li><b>Standing work orders for hired folk at a player home or haven:</b> hired {@link Company} folk near a player's
+ * home or supply chests run an ordered 5-chore priority queue (crops, hauling, cooking, anvil mending, perimeter watch),
+ * configured directly on the follower or home lectern/supply chest with no slash commands.</li>
+ * </ul>
+ */
+final class OutpostRule {
+	static final int WORK_EVERY = 40, TERRITORY_EVERY = 100;
+	static final int HANDOVER_BOUNTY = 18;
+	static final long COUNTER_ATTACK_DELAY = 24000L;
+	static final long SPLINTER_DURATION = 24000L * 3;
+	static final double WORK_RADIUS = 18.0, HOME_LEASH = 36.0;
+	static final int LINES = 3;
+
+	/** Default ordered chore priorities for a hired worker at home. */
+	static final List<String> DEFAULT_ORDERS = List.of("crops", "haul", "cook", "mend", "watch");
+
+	record OutpostSite(int id, String name, BlockPos seat, String state, String owner, int realmId, long counterAt,
+		boolean counterDefeated, long splinterUntil) {
+		static final Codec<OutpostSite> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("id").forGetter(OutpostSite::id),
+			Codec.STRING.fieldOf("name").forGetter(OutpostSite::name),
+			BlockPos.CODEC.fieldOf("seat").forGetter(OutpostSite::seat),
+			Codec.STRING.fieldOf("state").forGetter(OutpostSite::state),
+			Codec.STRING.optionalFieldOf("owner", "").forGetter(OutpostSite::owner),
+			Codec.INT.optionalFieldOf("realm_id", -1).forGetter(OutpostSite::realmId),
+			Codec.LONG.optionalFieldOf("counter_at", -1L).forGetter(OutpostSite::counterAt),
+			Codec.BOOL.optionalFieldOf("counter_defeated", false).forGetter(OutpostSite::counterDefeated),
+			Codec.LONG.optionalFieldOf("splinter_until", -1L).forGetter(OutpostSite::splinterUntil)
+		).apply(i, OutpostSite::new));
+	}
+
+	static final AttachmentType<List<OutpostSite>> OUTPOSTS = AttachmentRegistry.create(
+		JaymosKingdoms.id("captured_outposts"),
+		builder -> builder.persistent(OutpostSite.CODEC.listOf()));
+
+	/** Per player UUID: ordered list of enabled work-order task ids ("crops", "haul", "cook", "mend", "watch"). */
+	static final AttachmentType<Map<String, List<String>>> WORK_ORDERS = AttachmentRegistry.create(
+		JaymosKingdoms.id("haven_work_orders"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())));
+
+	private static final Map<UUID, Long> SPLINTER_COOLDOWN = new HashMap<>();
+
+	private OutpostRule() {
+	}
+
+	static void register() {
+		Identifier entityPhase = JaymosKingdoms.id("outpost_work_orders_talk");
+		UseEntityCallback.EVENT.addPhaseOrdering(entityPhase, Event.DEFAULT_PHASE);
+		UseEntityCallback.EVENT.register(entityPhase, (player, world, hand, entity, hit) -> {
+			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)
+				|| !(world instanceof ServerLevel level) || !sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty()
+				|| !(entity instanceof Villager v) || !v.isAlive() || !Company.ownedBy(v, sp)) {
+				return InteractionResult.PASS;
+			}
+			openWorkOrdersMenu(level, sp, v);
+			return InteractionResult.SUCCESS;
+		});
+
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)
+				|| !(world instanceof ServerLevel level) || !sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty()) {
+				return InteractionResult.PASS;
+			}
+			BlockPos pos = hit.getBlockPos();
+			Company.Roll roll = Company.roll(level.getServer(), sp.getStringUUID());
+			boolean supplyChest = roll.supply().contains(pos.asLong());
+			boolean homeLectern = level.getBlockState(pos).getBlock() instanceof LecternBlock && nearPlayerHome(level, sp, pos);
+			if (!supplyChest && !homeLectern) {
+				return InteractionResult.PASS;
+			}
+			Villager steward = level.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(24.0),
+				v -> v.isAlive() && Company.ownedBy(v, sp)).stream().findFirst().orElse(null);
+			if (steward != null) {
+				openWorkOrdersMenu(level, sp, steward);
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
+
+		ServerTickEvents.END_SERVER_TICK.register(OutpostRule::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SPLINTER_COOLDOWN.clear());
+	}
+
+	private static void tick(MinecraftServer server) {
+		int tick = server.getTickCount();
+		ServerLevel level = Factions.level(server);
+		long now = level.getGameTime();
+		if (tick % WORK_EVERY == 23) {
+			stepWorkOrders(server, level, now);
+		}
+		if (tick % TERRITORY_EVERY == 41) {
+			stepOutposts(server, level, now);
+		}
+	}
+
+	// ---- 13. Capturing & garrisoning camps or towns, with leader-fall world shifts ---------------------------------
+
+	/** Called from {@link Camps#chiefSlain} when a hostile camp's leader falls. */
+	static void campFell(ServerLevel level, Faction camp, @Nullable ServerPlayer killer) {
+		MinecraftServer server = level.getServer();
+		ServerPlayer commander = killer != null ? killer
+			: level.getNearestPlayer(camp.seat().getX(), camp.seat().getY(), camp.seat().getZ(), 36.0, false) instanceof ServerPlayer p ? p : null;
+		long now = level.getGameTime();
+		if (commander == null) {
+			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "splinter", "", -1, -1L, false, now + SPLINTER_DURATION));
+			return;
+		}
+		// Find an accompanying Company lieutenant or spawn a scout envoy to hail the victor about the fallen site's fate!
+		Villager envoy = level.getEntitiesOfClass(Villager.class, commander.getBoundingBox().inflate(24.0),
+			v -> v.isAlive() && !Downed.isDowned(v) && Company.ownedBy(v, commander)).stream().findFirst().orElse(null);
+		if (envoy == null) {
+			BlockPos spot = Construction.standable(level, camp.seat().offset(2, 0, 2), 3);
+			if (spot != null) {
+				VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
+				if (McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof Villager v) {
+					v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+					v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+					envoy = v;
+				}
+			}
+		}
+		if (envoy == null) {
+			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "splinter", "", -1, -1L, false, now + SPLINTER_DURATION));
+			return;
+		}
+		Faction ally = Factions.realmNear(server, camp.seat(), 480.0);
+		Villager speaker = envoy;
+		Component words = Component.translatable("outpost.jaymoskingdoms.fell.open", camp.name());
+		List<Menus.Choice> choices = new ArrayList<>();
+		choices.add(Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.fell.opt.garrison"), p -> {
+			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "player_garrison",
+				p.getStringUUID(), -1, level.getGameTime() + COUNTER_ATTACK_DELAY, false, -1L));
+			spawnGarrisonGuards(level, camp.seat(), 3);
+			Speech.sayTo(level, speaker, p,
+				Component.translatable("outpost.jaymoskingdoms.fell.garrisoned", camp.name()), Speech.YELLOW);
+			level.playSound(null, camp.seat(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+		}));
+		if (ally != null && !ally.fallen()) {
+			long reward = Money.worth(HANDOVER_BOUNTY);
+			choices.add(Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.fell.opt.ally", ally.name(), Money.text(ally, reward)), p -> {
+				recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "ally_garrison",
+					p.getStringUUID(), ally.id(), -1L, true, -1L));
+				spawnGarrisonGuards(level, camp.seat(), 3);
+				Money.pay(p, ally, reward);
+				Reputation.change(p, ally, 20);
+				Speech.sayTo(level, speaker, p,
+					Component.translatable("outpost.jaymoskingdoms.fell.handed_over", ally.name()), Speech.YELLOW);
+			}));
+		}
+		choices.add(Menus.Choice.of(Component.translatable("outpost.jaymoskingdoms.fell.opt.raze"), p -> {
+			recordSite(level, new OutpostSite(camp.id(), camp.name(), camp.seat(), "splinter",
+				p.getStringUUID(), -1, -1L, false, level.getGameTime() + SPLINTER_DURATION));
+			Speech.sayTo(level, speaker, p,
+				Component.translatable("outpost.jaymoskingdoms.fell.razed", camp.name()), Speech.WHITE);
+		}));
+		Menus.ask(commander, speaker, words, choices);
+	}
+
+	private static void recordSite(ServerLevel level, OutpostSite site) {
+		List<OutpostSite> next = new ArrayList<>(level.getAttachedOrElse(OUTPOSTS, List.of()));
+		next.removeIf(s -> s.id() == site.id());
+		next.add(site);
+		level.setAttached(OUTPOSTS, List.copyOf(next));
+	}
+
+	private static void spawnGarrisonGuards(ServerLevel level, BlockPos seat, int count) {
+		VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
+		for (int i = 0; i < count; i++) {
+			BlockPos spot = Construction.standable(level, seat.offset((i - 1) * 2, 0, i % 2 == 0 ? 2 : -2), 3);
+			if (spot == null) {
+				continue;
+			}
+			if (McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof VillagerEntityMCA g) {
+				g.addTag("jaymoskingdoms.outpost_guard");
+				g.addTag("jaymospowers_downable");
+				g.setPersistenceRequired();
+				g.setHomeTo(seat, 22);
+				AttributeInstance hp = g.getAttribute(Attributes.MAX_HEALTH);
+				if (hp != null) {
+					hp.setBaseValue(32.0);
+					g.setHealth(32.0F);
+				}
+				AttributeInstance dmg = g.getAttribute(Attributes.ATTACK_DAMAGE);
+				if (dmg != null) {
+					dmg.setBaseValue(5.5);
+				}
+				g.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i == 2 ? Items.CROSSBOW : Items.IRON_SWORD));
+				g.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+				g.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET));
+			}
+		}
+	}
+
+	private static void stepOutposts(MinecraftServer server, ServerLevel level, long now) {
+		List<OutpostSite> sites = level.getAttachedOrElse(OUTPOSTS, List.of());
+		if (sites.isEmpty()) {
+			return;
+		}
+		boolean changed = false;
+		List<OutpostSite> next = new ArrayList<>(sites.size());
+		for (OutpostSite s : sites) {
+			if ("splinter".equals(s.state())) {
+				if (now >= s.splinterUntil()) {
+					changed = true;
+					continue;
+				}
+				trySpawnSplinterAmbush(level, s, now);
+				next.add(s);
+				continue;
+			}
+			// Drive outpost garrison guards against nearby enemies
+			if (level.isPositionEntityTicking(s.seat())) {
+				driveOutpostGarrison(level, s);
+				if ("player_garrison".equals(s.state()) && !s.counterDefeated() && s.counterAt() > 0 && now >= s.counterAt()) {
+					ServerPlayer near = level.getNearestPlayer(s.seat().getX(), s.seat().getY(), s.seat().getZ(), 72.0, false) instanceof ServerPlayer p ? p : null;
+					if (near != null) {
+						launchCounterSiege(level, s, near);
+						next.add(new OutpostSite(s.id(), s.name(), s.seat(), s.state(), s.owner(), s.realmId(), -1L, true, -1L));
+						changed = true;
+						continue;
+					}
+				}
+			}
+			next.add(s);
+		}
+		if (changed) {
+			level.setAttached(OUTPOSTS, List.copyOf(next));
+		}
+	}
+
+	private static void driveOutpostGarrison(ServerLevel level, OutpostSite site) {
+		AABB area = new AABB(site.seat()).inflate(28.0);
+		List<Villager> guards = level.getEntitiesOfClass(Villager.class, area,
+			v -> v.isAlive() && !Downed.isDowned(v) && v.entityTags().contains("jaymoskingdoms.outpost_guard"));
+		if (guards.isEmpty()) {
+			return;
+		}
+		Mob threat = level.getEntitiesOfClass(Mob.class, area,
+				m -> m.isAlive() && !Downed.isDowned(m) && (m instanceof Enemy && !(m instanceof Villager) || m.entityTags().contains("jaymoskingdoms.counter_raider")))
+			.stream().findFirst().orElse(null);
+		for (Villager g : guards) {
+			if (threat != null) {
+				g.getLookControl().setLookAt(threat, 30.0F, 30.0F);
+				if (g.distanceToSqr(threat) > 6.25) {
+					g.getNavigation().moveTo(threat, 1.15);
+				} else {
+					g.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					threat.hurtServer(level, level.damageSources().mobAttack(g), 5.5F);
+				}
+			} else if (g.distanceToSqr(Vec3.atCenterOf(site.seat())) > 20.0 * 20.0) {
+				g.getNavigation().moveTo(site.seat().getX() + 0.5, site.seat().getY(), site.seat().getZ() + 0.5, 1.0);
+			}
+		}
+	}
+
+	private static void launchCounterSiege(ServerLevel level, OutpostSite site, ServerPlayer defender) {
+		VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 4; i++) {
+			double angle = (Math.PI * 2.0 * i) / 4.0;
+			BlockPos col = site.seat().offset((int)Math.round(Math.cos(angle) * 26.0), 0, (int)Math.round(Math.sin(angle) * 26.0));
+			if (!level.isPositionEntityTicking(col)) {
+				continue;
+			}
+			BlockPos spot = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col), 3);
+			if (spot != null && McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof VillagerEntityMCA r) {
+				r.addTag("jaymoskingdoms.counter_raider");
+				r.addTag("jaymospowers_downable");
+				r.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i % 2 == 0 ? Items.IRON_AXE : Items.IRON_SWORD));
+				r.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+				r.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Bandits.MASK != null ? Bandits.MASK : Items.LEATHER_HELMET));
+				r.setAggressive(true);
+				r.setTarget(defender);
+				r.getNavigation().moveTo(site.seat().getX() + 0.5, site.seat().getY(), site.seat().getZ() + 0.5, 1.15);
+				if (i == 0) {
+					Speech.say(level, r,
+						Component.translatable("outpost.jaymoskingdoms.counter.shout." + random.nextInt(LINES)), Speech.RED, 28.0);
+				}
+			}
+		}
+		level.playSound(null, site.seat(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.5F, 0.9F);
+		defender.sendOverlayMessage(Component.translatable("outpost.jaymoskingdoms.counter.alert", site.name()).withStyle(ChatFormatting.RED));
+	}
+
+	private static void trySpawnSplinterAmbush(ServerLevel level, OutpostSite site, long now) {
+		for (ServerPlayer player : level.players()) {
+			if (!player.isAlive() || player.isCreative() || player.isSpectator() || Downed.isDowned(player)) {
+				continue;
+			}
+			double dSqr = player.distanceToSqr(Vec3.atCenterOf(site.seat()));
+			if (dSqr < 45.0 * 45.0 || dSqr > 190.0 * 190.0 || now < SPLINTER_COOLDOWN.getOrDefault(player.getUUID(), 0L)) {
+				continue;
+			}
+			if (level.getRandom().nextFloat() >= 0.08F) {
+				continue;
+			}
+			SPLINTER_COOLDOWN.put(player.getUUID(), now + 20L * 60 * 6);
+			VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
+			for (int i = 0; i < 2; i++) {
+				BlockPos col = player.blockPosition().offset(i == 0 ? 18 : -16, 0, 16);
+				if (!level.isPositionEntityTicking(col)) {
+					continue;
+				}
+				BlockPos spot = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col), 3);
+				if (spot != null && McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof VillagerEntityMCA r) {
+					r.addTag("jaymospowers_downable");
+					r.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+					r.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Bandits.BANDANA != null ? Bandits.BANDANA : Items.LEATHER_HELMET));
+					r.setAggressive(true);
+					r.setTarget(player);
+					if (i == 0) {
+						Speech.say(level, r,
+							Component.translatable("outpost.jaymoskingdoms.splinter.shout." + level.getRandom().nextInt(LINES), site.name()),
+							Speech.RED, 22.0);
+					}
+				}
+			}
+		}
+	}
+
+	// ---- 14. Standing work orders for hired folk at a player home or haven -----------------------------------------
+
+	private static boolean nearPlayerHome(ServerLevel level, ServerPlayer player, BlockPos pos) {
+		BlockPos home = TavernLife.findPlayerHome(level, player);
+		return home != null && home.distSqr(pos) <= HOME_LEASH * HOME_LEASH;
+	}
+
+	static List<String> ordersOf(ServerLevel level, UUID owner) {
+		List<String> saved = level.getAttachedOrElse(WORK_ORDERS, Map.of()).get(owner.toString());
+		return saved == null || saved.isEmpty() ? DEFAULT_ORDERS : saved;
+	}
+
+	private static void setOrders(ServerLevel level, UUID owner, List<String> orders) {
+		Map<String, List<String>> all = new HashMap<>(level.getAttachedOrElse(WORK_ORDERS, Map.of()));
+		all.put(owner.toString(), List.copyOf(orders));
+		level.setAttached(WORK_ORDERS, Map.copyOf(all));
+	}
+
+	private static void openWorkOrdersMenu(ServerLevel level, ServerPlayer player, Villager worker) {
+		List<String> cur = new ArrayList<>(ordersOf(level, player.getUUID()));
+		String summary = cur.stream()
+			.map(id -> Component.translatable("work_orders.jaymoskingdoms.task." + id).getString())
+			.reduce((a, b) -> a + " -> " + b).orElse("");
+		Component words = Component.translatable("work_orders.jaymoskingdoms.menu.open", summary);
+		List<Menus.Choice> choices = new ArrayList<>();
+		for (String task : DEFAULT_ORDERS) {
+			if ("watch".equals(task)) {
+				continue;
+			}
+			boolean on = cur.contains(task);
+			Component label = Component.translatable(on ? "work_orders.jaymoskingdoms.menu.top_or_off" : "work_orders.jaymoskingdoms.menu.enable",
+				Component.translatable("work_orders.jaymoskingdoms.task." + task));
+			choices.add(Menus.Choice.of(label, p -> {
+				List<String> updated = new ArrayList<>(ordersOf(level, p.getUUID()));
+				if (updated.contains(task)) {
+					if (updated.getFirst().equals(task)) {
+						updated.remove(task);
+					} else {
+						updated.remove(task);
+						updated.addFirst(task);
+					}
+				} else {
+					updated.addFirst(task);
+				}
+				if (!updated.contains("watch")) {
+					updated.add("watch");
+				}
+				setOrders(level, p.getUUID(), updated);
+				openWorkOrdersMenu(level, p, worker);
+			}));
+		}
+		choices.add(Menus.Choice.of(Component.translatable("work_orders.jaymoskingdoms.menu.reset"), p -> {
+			setOrders(level, p.getUUID(), DEFAULT_ORDERS);
+			Speech.sayTo(level, worker, p, Component.translatable("work_orders.jaymoskingdoms.ack"), Speech.YELLOW);
+		}));
+		choices.add(Menus.Choice.of(Component.translatable("tavern.jaymoskingdoms.opt.leave"), p -> {
+		}));
+		Menus.askNow(player, worker, words, List.of(), choices);
+	}
+
+	private static void stepWorkOrders(MinecraftServer server, ServerLevel level, long now) {
+		if (Company.LOADED.isEmpty()) {
+			return;
+		}
+		for (Villager worker : List.copyOf(Company.LOADED.values())) {
+			if (!worker.isAlive() || worker.isRemoved() || worker.level() != level || Downed.isDowned(worker) || worker.isSleeping()) {
+				continue;
+			}
+			Company.Soldier s = worker.getAttached(Company.SOLDIER);
+			if (s == null) {
+				continue;
+			}
+			UUID ownerId;
+			try {
+				ownerId = UUID.fromString(s.owner());
+			} catch (IllegalArgumentException e) {
+				continue;
+			}
+			// Drop chores immediately if any enemy is nearby!
+			if (!level.getEntitiesOfClass(Mob.class, worker.getBoundingBox().inflate(18.0),
+				m -> m.isAlive() && m instanceof Enemy && !(m instanceof Villager)).isEmpty()) {
+				continue;
+			}
+			List<Container> stores = findWorkerStores(server, level, ownerId, worker.blockPosition());
+			ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
+			BlockPos home = owner != null ? TavernLife.findPlayerHome(level, owner) : null;
+			if (stores.isEmpty() && (home == null || worker.blockPosition().distSqr(home) > HOME_LEASH * HOME_LEASH)) {
+				continue;
+			}
+			// Skip if actively following the owner out on the road far from home
+			if (owner != null && owner.level() == level && home != null
+				&& owner.blockPosition().distSqr(home) > HOME_LEASH * HOME_LEASH && worker.distanceToSqr(owner) < 20.0 * 20.0) {
+				continue;
+			}
+			for (String task : ordersOf(level, ownerId)) {
+				if (runWorkTask(level, worker, task, stores, home)) {
+					break;
+				}
+			}
+		}
+	}
+
+	private static List<Container> findWorkerStores(MinecraftServer server, ServerLevel level, UUID ownerId, BlockPos around) {
+		List<Container> out = new ArrayList<>();
+		Company.Roll roll = Company.roll(server, ownerId.toString());
+		for (long packed : roll.supply()) {
+			BlockPos pos = BlockPos.of(packed);
+			if (pos.distSqr(around) <= HOME_LEASH * HOME_LEASH && level.isPositionEntityTicking(pos)) {
+				BlockEntity be = level.getBlockEntity(pos);
+				if (be instanceof Container c) {
+					out.add(c);
+				}
+			}
+		}
+		return out;
+	}
+
+	private static boolean runWorkTask(ServerLevel level, Villager worker, String task, List<Container> stores, @Nullable BlockPos home) {
+		return switch (task) {
+			case "crops" -> doTendCrops(level, worker, stores);
+			case "haul" -> doHaulDrops(level, worker, stores);
+			case "cook" -> doCookStores(level, worker, stores);
+			case "mend" -> doMendGear(level, worker, stores);
+			default -> {
+				if (home != null && worker.distanceToSqr(Vec3.atCenterOf(home)) > 18.0 * 18.0) {
+					worker.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.9);
+				}
+				yield true;
+			}
+		};
+	}
+
+	private static boolean doTendCrops(ServerLevel level, Villager worker, List<Container> stores) {
+		BlockPos base = worker.blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(base.offset(-10, -2, -10), base.offset(10, 2, 10))) {
+			BlockState state = level.getBlockState(p);
+			if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
+				BlockPos target = p.immutable();
+				if (worker.distanceToSqr(Vec3.atCenterOf(target)) > 6.25) {
+					worker.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.95);
+					return true;
+				}
+				List<ItemStack> drops = Block.getDrops(state, level, target, null, worker, new ItemStack(Items.IRON_HOE));
+				level.setBlock(target, crop.getStateForAge(0), 3);
+				worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				level.playSound(null, target, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.7F, 1.0F);
+				boolean replanted = false;
+				for (ItemStack d : drops) {
+					if (!replanted && (d.is(Items.WHEAT_SEEDS) || d.is(Items.CARROT) || d.is(Items.POTATO) || d.is(Items.BEETROOT_SEEDS))) {
+						d.shrink(1);
+						replanted = true;
+					}
+					if (!d.isEmpty()) {
+						depositToStores(stores, level, target, d);
+					}
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean doHaulDrops(ServerLevel level, Villager worker, List<Container> stores) {
+		if (stores.isEmpty()) {
+			return false;
+		}
+		ItemEntity drop = level.getEntitiesOfClass(ItemEntity.class, worker.getBoundingBox().inflate(14.0),
+			e -> e.isAlive() && !e.hasPickUpDelay() && !e.getItem().isEmpty()).stream()
+			.min(Comparator.comparingDouble(e -> e.distanceToSqr(worker))).orElse(null);
+		if (drop == null) {
+			return false;
+		}
+		if (worker.distanceToSqr(drop) > 5.0) {
+			worker.getNavigation().moveTo(drop, 1.0);
+			return true;
+		}
+		ItemStack stack = drop.getItem().copy();
+		ItemStack rem = putIntoContainers(stores, stack);
+		if (rem.getCount() < drop.getItem().getCount()) {
+			worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			if (rem.isEmpty()) {
+				drop.discard();
+			} else {
+				drop.setItem(rem);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	private static boolean doCookStores(ServerLevel level, Villager worker, List<Container> stores) {
+		if (stores.isEmpty()) {
+			return false;
+		}
+		BlockPos heat = findNearbyBlock(level, worker.blockPosition(), 12, state -> {
+			Block b = state.getBlock();
+			return b instanceof CampfireBlock && state.getValueOrElse(CampfireBlock.LIT, false)
+				|| b instanceof SmokerBlock || b instanceof FurnaceBlock;
+		});
+		if (heat == null) {
+			return false;
+		}
+		Map<Item, Item> recipes = Map.of(
+			Items.BEEF, Items.COOKED_BEEF,
+			Items.PORKCHOP, Items.COOKED_PORKCHOP,
+			Items.MUTTON, Items.COOKED_MUTTON,
+			Items.CHICKEN, Items.COOKED_CHICKEN,
+			Items.COD, Items.COOKED_COD,
+			Items.SALMON, Items.COOKED_SALMON,
+			Items.POTATO, Items.BAKED_POTATO
+		);
+		for (Container c : stores) {
+			for (int slot = 0; slot < c.getContainerSize(); slot++) {
+				ItemStack s = c.getItem(slot);
+				Item cooked = recipes.get(s.getItem());
+				if (cooked != null && !s.isEmpty()) {
+					if (worker.distanceToSqr(Vec3.atCenterOf(heat)) > 6.25) {
+						worker.getNavigation().moveTo(heat.getX() + 0.5, heat.getY(), heat.getZ() + 0.5, 0.95);
+						return true;
+					}
+					s.shrink(1);
+					c.setChanged();
+					worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, heat, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.8F, 1.1F);
+					depositToStores(stores, level, heat, new ItemStack(cooked));
+					return true;
+				}
+			}
+			// Bake 3 wheat into bread
+			int wheat = countInContainer(c, Items.WHEAT);
+			if (wheat >= 3) {
+				if (worker.distanceToSqr(Vec3.atCenterOf(heat)) > 6.25) {
+					worker.getNavigation().moveTo(heat.getX() + 0.5, heat.getY(), heat.getZ() + 0.5, 0.95);
+					return true;
+				}
+				takeFromContainer(c, Items.WHEAT, 3);
+				worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				depositToStores(stores, level, heat, new ItemStack(Items.BREAD));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean doMendGear(ServerLevel level, Villager worker, List<Container> stores) {
+		BlockPos anvil = findNearbyBlock(level, worker.blockPosition(), 12, state -> state.getBlock() instanceof AnvilBlock);
+		if (anvil == null) {
+			return false;
+		}
+		// Check worker's own or nearby squadmate's damaged gear
+		ItemStack damaged = findDamagedEquipment(worker);
+		if (damaged == null || stores.isEmpty()) {
+			return false;
+		}
+		Container ironBox = stores.stream().filter(c -> countInContainer(c, Items.IRON_INGOT) > 0 || countInContainer(c, Items.LEATHER) > 0)
+			.findFirst().orElse(null);
+		if (ironBox == null) {
+			return false;
+		}
+		if (worker.distanceToSqr(Vec3.atCenterOf(anvil)) > 6.25) {
+			worker.getNavigation().moveTo(anvil.getX() + 0.5, anvil.getY(), anvil.getZ() + 0.5, 0.95);
+			return true;
+		}
+		if (!takeFromContainer(ironBox, Items.IRON_INGOT, 1)) {
+			takeFromContainer(ironBox, Items.LEATHER, 1);
+		}
+		damaged.setDamageValue(Math.max(0, damaged.getDamageValue() - Math.max(25, damaged.getMaxDamage() / 3)));
+		worker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, anvil, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.65F, 1.1F);
+		return true;
+	}
+
+	private static @Nullable ItemStack findDamagedEquipment(Villager worker) {
+		for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			ItemStack s = worker.getItemBySlot(slot);
+			if (!s.isEmpty() && s.isDamageableItem() && s.getDamageValue() > s.getMaxDamage() / 5) {
+				return s;
+			}
+		}
+		return null;
+	}
+
+	private static @Nullable BlockPos findNearbyBlock(ServerLevel level, BlockPos center, int r, java.util.function.Predicate<BlockState> test) {
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -2, -r), center.offset(r, 3, r))) {
+			if (test.test(level.getBlockState(p))) {
+				return p.immutable();
+			}
+		}
+		return null;
+	}
+
+	private static int countInContainer(Container c, Item item) {
+		int n = 0;
+		for (int i = 0; i < c.getContainerSize(); i++) {
+			ItemStack s = c.getItem(i);
+			if (s.is(item)) {
+				n += s.getCount();
+			}
+		}
+		return n;
+	}
+
+	private static boolean takeFromContainer(Container c, Item item, int count) {
+		if (countInContainer(c, item) < count) {
+			return false;
+		}
+		int left = count;
+		for (int i = 0; i < c.getContainerSize() && left > 0; i++) {
+			ItemStack s = c.getItem(i);
+			if (s.is(item)) {
+				int t = Math.min(left, s.getCount());
+				s.shrink(t);
+				left -= t;
+			}
+		}
+		c.setChanged();
+		return true;
+	}
+
+	private static void depositToStores(List<Container> stores, ServerLevel level, BlockPos fallbackPos, ItemStack stack) {
+		ItemStack rem = putIntoContainers(stores, stack);
+		if (!rem.isEmpty()) {
+			Block.popResource(level, fallbackPos.above(), rem);
+		}
+	}
+
+	private static ItemStack putIntoContainers(List<Container> stores, ItemStack stack) {
+		ItemStack rem = stack.copy();
+		for (Container c : stores) {
+			for (int i = 0; i < c.getContainerSize() && !rem.isEmpty(); i++) {
+				ItemStack cur = c.getItem(i);
+				if (cur.isEmpty()) {
+					c.setItem(i, rem.copy());
+					c.setChanged();
+					return ItemStack.EMPTY;
+				}
+				if (ItemStack.isSameItemSameComponents(cur, rem) && cur.getCount() < cur.getMaxStackSize()) {
+					int add = Math.min(rem.getCount(), cur.getMaxStackSize() - cur.getCount());
+					cur.grow(add);
+					rem.shrink(add);
+					c.setChanged();
+				}
+			}
+		}
+		return rem;
+	}
+}
