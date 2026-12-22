@@ -64,6 +64,20 @@ public final class NanoAttachments {
 		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
 	);
 
+	/** On the overworld: every Nanite Cocoon in the world, by its owner's id (see server.CocoonServer). */
+	public static final AttachmentType<java.util.Map<String, java.util.List<net.minecraft.core.GlobalPos>>> COCOONS_WORLD = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons_world"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+			net.minecraft.core.GlobalPos.CODEC.listOf()))
+	);
+	/** Your own Nanite Cocoons: a copy of the world's list, for your energy and your own game (the scan, the beams over them). */
+	public static final AttachmentType<java.util.List<net.minecraft.core.GlobalPos>> COCOONS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons"),
+		builder -> builder
+			.copyOnDeath()
+			.syncWith(net.minecraft.core.GlobalPos.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(8)), AttachmentSyncPredicate.targetOnly())
+	);
+
 	/** On the overworld: the powers switched off for everyone in this world (see WorldPowers), kept with the world. */
 	public static final AttachmentType<Long> WORLD_OFF = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_off"),

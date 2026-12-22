@@ -21,6 +21,8 @@ public final class NanoDamage {
 	public static final ResourceKey<DamageType> NANITES = key("nanites");
 	/** A Nanite Swarm picking at someone (see mob.NaniteSwarm). */
 	public static final ResourceKey<DamageType> NANITE_SWARM = key("nanite_swarm");
+	/** A swarm shot's stings (see server.SwarmShotServer). */
+	public static final ResourceKey<DamageType> SWARM_STING = key("swarm_sting");
 	/** The Unbound's spear: through armour and shields. */
 	public static final ResourceKey<DamageType> UNBINDING = key("unbinding");
 	/**
@@ -29,7 +31,8 @@ public final class NanoDamage {
 	 * "was blown up by" as two kinds.)
 	 */
 	private static final java.util.Map<ResourceKey<DamageType>, ResourceKey<DamageType>> BY = java.util.Map.of(
-		NANITES, key("nanites_by"));
+		NANITES, key("nanites_by"),
+		SWARM_STING, key("swarm_sting_by"));
 
 	private static ResourceKey<DamageType> key(final String name) {
 		return ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, name));

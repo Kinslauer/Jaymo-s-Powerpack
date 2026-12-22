@@ -85,6 +85,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Your body too</b> (g1, g2): a player's body, and a player down and out cold, are robbed of up to
  * {@link TakenGear#MOST} of their best things, which he wears and keeps ({@link TakenGear}). A player's body draws a band
  * on its own ({@link #PLAYER_WEIGHT}), and one lying where nobody is may be robbed unseen ({@link #unseen}).</li>
+ * <li><b>A cocoon of nanites</b> (Andy's nanite pick s5, 2026-12-22: "looters can cut it open, given time"): what a player
+ * who died with nanites in them carried is in a cocoon beside a bare body. It draws a band as that body would; one looter
+ * saws at it till it comes apart, keeps the best of it as he would off the body, and leaves the rest lying
+ * ({@link #cutCocoon}). One left where nobody is may be cut open unseen, after {@link #UNSEEN_COCOON}.</li>
  * </ul>
  */
 public final class Looters {
@@ -138,6 +142,8 @@ public final class Looters {
 	static final float UNSEEN_CHANCE = 0.5F;
 	static final int UNSEEN_CHECK = 600;
 	static final double UNSEEN_CLEAR = 64.0;
+	/** The same for a cocoon of nanites, tougher work: once it has lain this long (ticks). */
+	static final long UNSEEN_COCOON = 12000L;
 	/** A body looked at for an unseen robbing (saved with it). */
 	static final String UNSEEN_TAG = "jaymoskingdoms.looter_unseen";
 	/** Gone home: back in the world once his home is in play with no player this near (blocks), or after this long (ticks) whatever. */
@@ -184,6 +190,8 @@ public final class Looters {
 		final Set<Integer> robbedFrom = new HashSet<>();
 		Stage stage = Stage.CREEP;
 		@Nullable UUID body;
+		/** The cocoon of nanites he's after, when it isn't a body. */
+		@Nullable BlockPos cocoon;
 		int robbing, robbed;
 		long stageAt;
 		final long until;
@@ -298,6 +306,35 @@ public final class Looters {
 			return KitchenCompat.isFreeCorpse(body) && KitchenCompat.playerBodyHas(body, TakenGear::worth);
 		}
 		return KitchenCompat.isFreeCorpse(body) && KitchenCompat.hasValuables(body);
+	}
+
+	/** The cocoons of nanites round {@code at} that no looter is at yet. */
+	private static List<BlockPos> cocoons(ServerLevel level, Vec3 at, double range, double up) {
+		List<BlockPos> found = new ArrayList<>();
+		for (BlockPos pos : PowersCompat.cocoons(level)) {
+			Vec3 to = Vec3.atBottomCenterOf(pos).subtract(at);
+			if (Math.abs(to.x) <= range && Math.abs(to.z) <= range && Math.abs(to.y) <= up && Underworld.denAt(level, Vec3.atBottomCenterOf(pos)) == null
+				&& PLOTS.values().stream().noneMatch(p -> pos.equals(p.cocoon))) {
+				found.add(pos);
+			}
+		}
+		return found;
+	}
+
+	/** {@code who} is through a cocoon of nanites: the best of it his to wear and keep, the rest left lying round it. */
+	private static void cutCocoon(ServerLevel level, Mob who, BlockPos pos) {
+		UUID owner = PowersCompat.cocoonOwner(level, pos);
+		String name = PowersCompat.cocoonOwnerName(level, pos);
+		List<ItemStack> things = new ArrayList<>(PowersCompat.lootCocoon(level, pos));
+		things.sort((a, b) -> Integer.compare(TakenGear.worth(b), TakenGear.worth(a)));
+		List<ItemStack> best = new ArrayList<>();
+		while (owner != null && best.size() < TakenGear.MOST && !things.isEmpty() && TakenGear.worth(things.getFirst()) > 0) {
+			best.add(things.removeFirst());
+		}
+		TakenGear.keep(level, who, best, owner, name);
+		for (ItemStack rest : things) {
+			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, rest);
+		}
 	}
 
 	/** (g1, g2) {@code who} takes the best of what's on a player's body, to wear and keep. */
@@ -425,25 +462,36 @@ public final class Looters {
 				continue;
 			}
 			body.addTag(UNSEEN_TAG);
-			BlockPos field = body.blockPosition();
-			TakenGear.Home home = peopled(level, field) ? nearestHome(level, field) : null;
-			if (home == null || level.getRandom().nextFloat() >= UNSEEN_CHANCE || !KitchenCompat.playerBodyHas(body, TakenGear::worth)) {
-				continue;
+			if (KitchenCompat.playerBodyHas(body, TakenGear::worth) && passesBy(level, body.blockPosition(), now, who -> robBody(level, who, body))) {
+				JaymosKingdoms.LOGGER.info("A looter robbed a player's body at {} unseen and went home", body.blockPosition());
 			}
-			// he was here and gone: made where the body lies, robs it, and is straight off home
-			PathfinderMob who = home.den() ? fromDen(level, field, field, home.id(), level.getRandom()) : fromCamp(level, field, field, home.id(), level.getRandom());
-			if (who == null) {
-				continue;
-			}
-			who.setAttached(TakenGear.HOME, home);
-			robBody(level, who, body);
-			Plot p = new Plot(who.getUUID(), field, who.position(), false, now, now);
-			p.home = home;
-			if (!goHome(level, p, who, now)) {
-				McaCompat.vanish(who);
-			}
-			JaymosKingdoms.LOGGER.info("A looter robbed a player's body at {} unseen and went home", field);
 		}
+		for (BlockPos pos : cocoons(level, Vec3.ZERO, Double.MAX_VALUE, Double.MAX_VALUE)) {
+			if (PowersCompat.cocoonAge(level, pos) >= UNSEEN_COCOON && level.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, UNSEEN_CLEAR, false) == null
+				&& PowersCompat.passCocoon(level, pos) && passesBy(level, pos, now, who -> cutCocoon(level, who, pos))) {
+				JaymosKingdoms.LOGGER.info("A looter cut open a player's nanite cocoon at {} unseen and went home", pos);
+			}
+		}
+	}
+
+	/** One of the nearest home's people may have been at {@code field} and gone ({@link #UNSEEN_CHANCE}): made there, robs, and is straight off home. */
+	private static boolean passesBy(ServerLevel level, BlockPos field, long now, java.util.function.Consumer<PathfinderMob> robs) {
+		TakenGear.Home home = peopled(level, field) ? nearestHome(level, field) : null;
+		if (home == null || level.getRandom().nextFloat() >= UNSEEN_CHANCE) {
+			return false;
+		}
+		PathfinderMob who = home.den() ? fromDen(level, field, field, home.id(), level.getRandom()) : fromCamp(level, field, field, home.id(), level.getRandom());
+		if (who == null) {
+			return false;
+		}
+		who.setAttached(TakenGear.HOME, home);
+		robs.accept(who);
+		Plot p = new Plot(who.getUUID(), field, who.position(), false, now, now);
+		p.home = home;
+		if (!goHome(level, p, who, now)) {
+			McaCompat.vanish(who);
+		}
+		return true;
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -518,22 +566,29 @@ public final class Looters {
 			if (player.isSpectator()) {
 				continue;
 			}
-			List<Entity> bodies = level.getEntities((Entity)null, player.getBoundingBox().inflate(FIELD_SIGHT, 16.0, FIELD_SIGHT), Looters::lootable);
+			// what lies here, and how much each counts for: bodies, and cocoons of nanites (as the player's body beside one would)
+			Map<Vec3, Integer> bodies = new HashMap<>();
+			for (Entity b : level.getEntities((Entity)null, player.getBoundingBox().inflate(FIELD_SIGHT, 16.0, FIELD_SIGHT), Looters::lootable)) {
+				bodies.merge(b.position(), weight(b), Integer::sum);
+			}
+			for (BlockPos pos : cocoons(level, player.position(), FIELD_SIGHT, 16.0)) {
+				bodies.merge(Vec3.atBottomCenterOf(pos), PLAYER_WEIGHT, Integer::sum);
+			}
 			int weight = 0;
-			for (Entity b : bodies) {
-				weight += weight(b);
+			for (int w : bodies.values()) {
+				weight += w;
 			}
 			if (weight < FIELD_BODIES) {
 				continue;
 			}
 			// the body with the most others round it is the field's heart
-			Entity heart = null;
+			Vec3 heart = null;
 			int most = 0;
-			for (Entity b : bodies) {
+			for (Vec3 b : bodies.keySet()) {
 				int n = 0;
-				for (Entity o : bodies) {
-					if (o.distanceToSqr(b) <= FIELD_SPREAD * FIELD_SPREAD) {
-						n += weight(o);
+				for (Map.Entry<Vec3, Integer> o : bodies.entrySet()) {
+					if (o.getKey().distanceToSqr(b) <= FIELD_SPREAD * FIELD_SPREAD) {
+						n += o.getValue();
 					}
 				}
 				if (n > most) {
@@ -544,7 +599,7 @@ public final class Looters {
 			if (heart == null || most < FIELD_BODIES || random.nextFloat() >= (night ? NIGHT_CHANCE : DAY_CHANCE)) {
 				continue;
 			}
-			BlockPos field = heart.blockPosition();
+			BlockPos field = BlockPos.containing(heart);
 			if (bandNear(level, field) || lootedNear(field) || !peopled(level, field)) {
 				continue;
 			}
@@ -607,10 +662,15 @@ public final class Looters {
 		l.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BUNDLE));
 		l.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
 		l.setAttached(TakenGear.HOME, home);
-		Plot p = new Plot(l.getUUID(), field, l.position(), false, now, now + WORK_TICKS);
-		p.home = home;
-		PLOTS.put(l.getUUID(), p);
+		work(l, home, field, now);
 		return true;
+	}
+
+	/** {@code who} sets to robbing what lies round {@code field}, and takes it home to {@code home} (null: he has none). */
+	static void work(PathfinderMob who, TakenGear.@Nullable Home home, BlockPos field, long now) {
+		Plot p = new Plot(who.getUUID(), field, who.position(), false, now, now + WORK_TICKS);
+		p.home = home;
+		PLOTS.put(who.getUUID(), p);
 	}
 
 	/** (f1, f2) The nearest camp (barbarians', road bandits' or a pirate cove) or speakeasy within {@link #HOME_REACH} of {@code field}, or null. */
@@ -793,6 +853,7 @@ public final class Looters {
 		if (Downed.isDowned(who)) {
 			// (0.7.132) down: he lies there till he's got up, or carried off to a guard
 			p.body = null;
+			p.cocoon = null;
 			return true;
 		}
 		if (p.stage == Stage.CREEP || p.stage == Stage.ROB) {
@@ -807,20 +868,30 @@ public final class Looters {
 		}
 		switch (p.stage) {
 			case CREEP -> {
+				if (p.cocoon != null && PowersCompat.cocoonOwner(level, p.cocoon) == null) {
+					p.cocoon = null;
+				}
 				Entity body = p.body == null ? null : level.getEntity(p.body);
-				if (body == null || !stillThere(body) || Bearers.claimed(body.getUUID())) {
+				if (p.cocoon == null && (body == null || !stillThere(body) || Bearers.claimed(body.getUUID()))) {
 					p.body = null;
 					body = next(level, p, who);
-					if (body == null) {
+					if (body != null) {
+						p.body = body.getUUID();
+					} else {
+						// (the bodies first: a cocoon is slow work)
+						p.cocoon = cocoons(level, Vec3.atCenterOf(p.field), LOOT_REACH, 8.0).stream()
+							.min(java.util.Comparator.comparingDouble(pos -> pos.distToCenterSqr(who.position()))).orElse(null);
+					}
+					if (body == null && p.cocoon == null) {
 						leave(p, who, now);
 						return true;
 					}
-					p.body = body.getUUID();
 				}
+				Vec3 to = p.cocoon != null ? Vec3.atBottomCenterOf(p.cocoon) : body.position();
 				who.setPose(Pose.CROUCHING);
-				if (who.distanceToSqr(body) > REACH * REACH) {
+				if (who.distanceToSqr(to) > REACH * REACH) {
 					if (who.getNavigation().isDone() || now % 20 == 0) {
-						who.getNavigation().moveTo(body.getX(), body.getY(), body.getZ(), CREEP);
+						who.getNavigation().moveTo(to.x, to.y, to.z, CREEP);
 					}
 					return true;
 				}
@@ -829,6 +900,26 @@ public final class Looters {
 				p.robbing = 0;
 			}
 			case ROB -> {
+				if (p.cocoon != null) {
+					if (PowersCompat.cocoonOwner(level, p.cocoon) == null || who.distanceToSqr(Vec3.atBottomCenterOf(p.cocoon)) > (REACH + 1.0) * (REACH + 1.0)) {
+						p.stage = Stage.CREEP;
+						return true;
+					}
+					who.getNavigation().stop();
+					who.setPose(Pose.CROUCHING);
+					who.getLookControl().setLookAt(Vec3.atCenterOf(p.cocoon));
+					p.robbing += 5;
+					if (p.robbing % RUMMAGE_EVERY < 5) {
+						who.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					}
+					if (PowersCompat.cutCocoon(level, p.cocoon)) {
+						cutCocoon(level, who, p.cocoon);
+						p.robbed++;
+						p.cocoon = null;
+						p.stage = Stage.CREEP;
+					}
+					return true;
+				}
 				Entity body = p.body == null ? null : level.getEntity(p.body);
 				if (body == null || !stillThere(body) || who.distanceToSqr(body) > (REACH + 1.0) * (REACH + 1.0)) {
 					p.stage = Stage.CREEP;
@@ -960,6 +1051,7 @@ public final class Looters {
 		p.stage = Stage.RUN;
 		p.stageAt = now;
 		p.body = null;
+		p.cocoon = null;
 		who.setPose(Pose.STANDING);
 		if (threat instanceof Player player && KINDRED.containsKey(player.getUUID())) {
 			return;
@@ -976,6 +1068,7 @@ public final class Looters {
 			p.stage = Stage.LEAVE;
 			p.stageAt = now;
 			p.body = null;
+			p.cocoon = null;
 		}
 	}
 

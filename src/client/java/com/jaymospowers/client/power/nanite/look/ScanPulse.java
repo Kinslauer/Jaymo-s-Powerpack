@@ -247,6 +247,11 @@ public final class ScanPulse {
 		return Math.min(Math.min(1.0F, since / 0.15F), (HOLD - since) / FADE);
 	}
 
+	/** How strongly what the last pulse found shows, for something it finds however far (0: no pulse holds; see CocoonLook). */
+	static float showing() {
+		return lit(0.0F);
+	}
+
 	/** Every tick: the lit ores (drawn through walls). (The ring is its nanites, see Dust.) */
 	public static void tick(final Minecraft minecraft) {
 		final float t = seconds();

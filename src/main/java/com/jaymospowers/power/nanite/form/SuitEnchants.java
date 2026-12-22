@@ -662,7 +662,7 @@ public final class SuitEnchants {
 		Map.entry(Enchantments.SHARPNESS, "Blade hits do more damage to everything."),
 		Map.entry(Enchantments.SMITE, "Blade hits do much more damage to the undead (zombies, skeletons and the like)."),
 		Map.entry(Enchantments.BANE_OF_ARTHROPODS, "Blade hits do much more damage to spiders and other bugs, and slow them down."),
-		Map.entry(Enchantments.IMPALING, "Blade hits do much more damage to sea creatures (guardians, squid, fish)."),
+		Map.entry(Enchantments.IMPALING, "Blade hits do much more damage to sea creatures (guardians, squid, fish), and so do the swarm shot's stings."),
 		Map.entry(Enchantments.FIRE_ASPECT, "Blade hits set things on fire."),
 		Map.entry(Enchantments.KNOCKBACK, "Blade hits throw things farther back."),
 		Map.entry(Enchantments.LOOTING, "Mobs you kill with the blade drop more."),
@@ -672,14 +672,14 @@ public final class SuitEnchants {
 		Map.entry(Enchantments.DENSITY, "Superhero landings hit harder the farther you fell."),
 		Map.entry(Enchantments.BREACH, "Superhero landings go through armor."),
 		Map.entry(Enchantments.WIND_BURST, "A superhero landing that hits something bounces you back up into the air, like a mace."),
-		Map.entry(Enchantments.POWER, "The kinetic blast hits harder, and so do blocks you throw (a quarter a level) and the long punch (a tenth a level)."),
-		Map.entry(Enchantments.PUNCH, "The kinetic blast throws things farther, and so do blocks you throw and the long punch."),
-		Map.entry(Enchantments.FLAME, "The kinetic blast, blocks you throw and the long punch set what they hit on fire."),
-		Map.entry(Enchantments.CHANNELING, "In a thunderstorm, the kinetic blast calls lightning down on what it hits (out under the sky)."),
-		Map.entry(Enchantments.QUICK_CHARGE, "Hits you take charge up the kinetic blast faster."),
-		Map.entry(Enchantments.MULTISHOT, "The kinetic blast spreads out wider."),
-		Map.entry(Enchantments.PIERCING, "The kinetic blast reaches farther, the long punch goes on through to one more behind (a level), and it and blocks you throw knock a raised shield aside."),
-		Map.entry(Enchantments.INFINITY, "Throwing blocks you've lifted costs no energy (you still need some).")
+		Map.entry(Enchantments.POWER, "The kinetic blast hits harder, and so do blocks you throw (a quarter a level), the long punch (a tenth a level) and the swarm shot's stings (half again a level)."),
+		Map.entry(Enchantments.PUNCH, "The kinetic blast throws things farther, and so do blocks you throw and the long punch. The swarm shot's last sting knocks its mob back."),
+		Map.entry(Enchantments.FLAME, "The kinetic blast, the swarm shot, blocks you throw and the long punch set what they hit on fire."),
+		Map.entry(Enchantments.CHANNELING, "In a thunderstorm, the kinetic blast and the swarm shot call lightning down on what they hit (out under the sky)."),
+		Map.entry(Enchantments.QUICK_CHARGE, "Hits you take charge up the kinetic blast faster, and the swarm shot flies and stings faster."),
+		Map.entry(Enchantments.MULTISHOT, "The kinetic blast spreads out wider, and the swarm shot sends two more swarms at two more monsters near your aim."),
+		Map.entry(Enchantments.PIERCING, "The kinetic blast reaches farther, the long punch goes on through to one more behind (a level), the swarm shot goes on to one more monster near the last (a level), and the long punch and blocks you throw knock a raised shield aside."),
+		Map.entry(Enchantments.INFINITY, "The swarm shot and throwing blocks you've lifted cost no energy (you still need some).")
 	);
 
 	/** The order they're shown in (the game's own, more or less; ones that clash next to each other). */

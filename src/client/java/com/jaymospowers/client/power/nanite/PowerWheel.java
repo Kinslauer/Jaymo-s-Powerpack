@@ -1032,6 +1032,13 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				charged ? null : Txt.s("wheel.blast.why_not", "Take some hits first to charge up"), icon(Items.WIND_CHARGE), () -> act(NanoPayloads.Action.KINETIC_KEY))
 				.quick(quick(Gestures.BLAST, Txt.s("wheel.blast.gesture", "%s + punch", crouch), NanoInput.BLAST_KEY)));
 		}
+		if (state.feature(NanoFeatures.SWARM_SHOT) && com.jaymospowers.power.nanite.form.SwarmShotRules.throwsFrom(form)) {
+			final int most = com.jaymospowers.power.nanite.form.SwarmShotRules.MAX_OUT;
+			slots.add(priced(player, new Slot(Txt.s("wheel.swarm_shot", "Swarm shot"), Txt.s("wheel.swarm_shot.does",
+				"Throw a ball of nanites at what you're looking at: it stings a mob for a second and brings back anything lying there."),
+				com.jaymospowers.client.power.nanite.look.SwarmShotLook.out(player.getId()) >= most ? Txt.s("swarm_shot.all_out", "All %s swarms are out", most) : null,
+				icon(Items.SNOWBALL), () -> NanoInput.swarmShot(player)), com.jaymospowers.power.nanite.form.EnergyRules.SWARM_SHOT, 0.0F));
+		}
 		if (state.feature(NanoFeatures.SCAN)) {
 			slots.add(priced(player, new Slot(Txt.s("wheel.scan", "Scan pulse"), Txt.s("wheel.scan.does", "Light up ores and creatures nearby, through walls."),
 				ScanPulse.ready() ? null : Txt.s("wheel.scan.why_not", "Still recharging"),

@@ -317,4 +317,12 @@ public abstract class PlayerMixin {
 		return (Object) this instanceof ServerPlayer player
 			? com.jaymospowers.power.nanite.server.SuitSkin.hit(player, source, damage) : damage;
 	}
+
+	/** Dying with nanites in you where no body is left to keep your things: into a Nanite Cocoon instead of spilling (see CocoonServer). */
+	@WrapOperation(method = "dropEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;dropAll()V"))
+	private void nanotech$cocoon(final net.minecraft.world.entity.player.Inventory inventory, final Operation<Void> original) {
+		if (!((Object) this instanceof ServerPlayer player) || !com.jaymospowers.power.nanite.server.CocoonServer.gather(player)) {
+			original.call(inventory);
+		}
+	}
 }

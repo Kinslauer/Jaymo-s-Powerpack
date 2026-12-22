@@ -31,7 +31,7 @@ public final class NanoOpening {
 	public static final long CRISIS = NanoFeatures.FOUR_LEGS | NanoFeatures.SIX_LEGS;
 	/** The rest, in the order they open (the barrage first, where the wall climber was: Andy's pick u1). */
 	public static final long[] ORDER = {NanoFeatures.BARRAGE, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.ARROWS, NanoFeatures.BRIDGE,
-		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LAVA_SHELL, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
+		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.SWARM_SHOT, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LAVA_SHELL, NanoFeatures.COCOON, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
 		NanoFeatures.SAY, NanoFeatures.CHAMELEON, NanoFeatures.KINETIC, NanoFeatures.DECOY, NanoFeatures.MIMIC,
 		NanoFeatures.MOB_COPY, NanoFeatures.SIZE, NanoFeatures.SEEDS};
 	/** Days of use for each power to open: at most, and at least. */
