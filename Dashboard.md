@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 08:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 09:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
 - [ ] #3977 Chunky gives way while your land loads anywhere in view (Kingdoms, 2026-12-22)
 - [ ] #3976 free walled cities (Kingdoms, 2026-12-22)
 - [ ] #3975 fallen walled cities become ruins (Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3913 Hill villa towns (Kingdoms, 2026-12-21)
 - [ ] #3912 Country villa estates (Kingdoms, 2026-12-21)
 - [ ] #3911 Twelve new banner patterns for sale (Kingdoms, 2026-12-21)
-- [ ] #3910 A new village signpost doesn't load far-off land (Kingdoms, 2026-12-21)
-- …and 1659 older ones.
+- …and 1660 older ones.
 
 ## Health
 
