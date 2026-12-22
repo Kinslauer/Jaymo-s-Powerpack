@@ -547,5 +547,17 @@
       "jaymosnanites:unbound_shaken2"
     ],
     "subtitle": "subtitles.jaymosnanites.unbound_shaken"
+  },
+  "inside_in": {
+    "sounds": [
+      "jaymosnanites:inside_in"
+    ],
+    "subtitle": "subtitles.jaymosnanites.inside_in"
+  },
+  "inside_out": {
+    "sounds": [
+      "jaymosnanites:inside_out"
+    ],
+    "subtitle": "subtitles.jaymosnanites.inside_out"
   }
 }

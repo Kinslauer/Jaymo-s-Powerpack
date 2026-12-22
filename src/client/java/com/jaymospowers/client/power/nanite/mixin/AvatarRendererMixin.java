@@ -249,6 +249,14 @@ public abstract class AvatarRendererMixin {
 		((FabricRenderState) state).setData(CloudRegistry.NANO, nano);
 		final ToolLook.Pose tool = ToolLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.TOOL, tool);
+		// what's inside you shows on your body, and a thing still printing in a hand isn't drawn there until it's done
+		((FabricRenderState) state).setData(CloudRegistry.INSIDE, com.jaymospowers.client.power.nanite.look.InsideOnBody.of(player, tool));
+		if (com.jaymospowers.client.power.nanite.look.TakeLook.hidesHeld(player, false)) {
+			(player.getMainArm() == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
+		}
+		if (com.jaymospowers.client.power.nanite.look.TakeLook.hidesHeld(player, true)) {
+			(player.getMainArm() == HumanoidArm.RIGHT ? state.leftHandItemState : state.rightHandItemState).clear();
+		}
 		final SuitLook.Pose suitPose = SuitLook.update(player);
 		// a copied skin: the change runs down the body when it happens
 		final com.jaymospowers.client.power.nanite.look.MimicLook.Sweep sweep =

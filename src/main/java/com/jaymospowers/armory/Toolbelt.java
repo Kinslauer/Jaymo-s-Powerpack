@@ -117,7 +117,7 @@ public final class Toolbelt {
 	 * worn belt would take; never a belt, nor a hip purse or lantern (those work from a worn belt only).
 	 */
 	public static boolean fits(ItemStack stack) {
-		return !stack.isEmpty() && !ToolBeltCompat.isBelt(stack) && !Baubles.hipItem(stack)
+		return !stack.isEmpty() && !com.jaymospowers.power.nanite.server.InsideHand.is(stack) && !ToolBeltCompat.isBelt(stack) && !Baubles.hipItem(stack)
 			&& (stack.getMaxStackSize() == 1 || ToolBeltCompat.holds(stack));
 	}
 

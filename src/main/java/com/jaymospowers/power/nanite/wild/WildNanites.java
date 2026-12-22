@@ -373,6 +373,7 @@ public final class WildNanites {
 	public static void leave(final ServerPlayer player, final WildStrain strain) {
 		final ServerLevel level = (ServerLevel) player.level();
 		final NanoState state = NanoAttachments.get(player);
+		com.jaymospowers.power.nanite.server.InsideServer.handBack(player);
 		NanoServer.setForm(player, state.withForm(com.jaymospowers.power.nanite.form.NanoForm.HUMAN).withSuited(false).withAbsorbed(false));
 		setStrain(player, null);
 		player.removeAttached(ENTRY);
