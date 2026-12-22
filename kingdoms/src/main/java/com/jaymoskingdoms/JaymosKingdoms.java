@@ -982,6 +982,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SeatCompounds.register();
 		// a city wall round each seat compound and big Epic town as the world makes it
 		CityWalls.register();
+		CityGates.register();
 		LostCastles.register();
 		ReadySteadings.register();
 		HauntedManors.register();

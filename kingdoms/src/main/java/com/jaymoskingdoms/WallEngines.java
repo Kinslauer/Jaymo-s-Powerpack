@@ -64,8 +64,10 @@ final class WallEngines {
 			List<BlockPos> posts = new ArrayList<>(keep.posts());
 			// (the same posts for the same kingdom every time, in another order than its cannons take them)
 			posts.sort(Comparator.comparingInt(p -> Math.floorMod(p.hashCode() * 53 + f.id() * 7, 1013)));
+			// (only bolt throwers count toward its number: a walled city's yard trebuchet is CityGates')
+			int bolts = (int)have.stream().filter(e -> e instanceof BoltThrower).count();
 			for (BlockPos spot : posts) {
-				if (have.size() >= want) {
+				if (bolts >= want) {
 					break;
 				}
 				Vec3 at = Vec3.atBottomCenterOf(spot);
@@ -82,6 +84,7 @@ final class WallEngines {
 				bolt.setOnWall(f.id());
 				level.addFreshEntity(bolt);
 				have.add(bolt);
+				bolts++;
 				JaymosKingdoms.LOGGER.debug("{} set a bolt thrower at {}", f.name(), spot);
 			}
 			for (SiegeEngine e : have) {
@@ -102,7 +105,7 @@ final class WallEngines {
 	}
 
 	/** An archer for {@code engine}, hired onto it and counted in its kingdom's roster. */
-	private static void hire(ServerLevel level, Faction f, SiegeEngine engine) {
+	static void hire(ServerLevel level, Faction f, SiegeEngine engine) {
 		Folk archer = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.STRUCTURE);
 		if (archer == null) {
 			return;
