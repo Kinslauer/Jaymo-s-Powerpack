@@ -85,7 +85,7 @@ public final class Replies {
 		register(new Topic(FOREIGN, k -> k.equals(Languages.FOREIGN_LINE), w -> false, null));
 		register(new Topic(REBUFF, k -> k.contains("greet.negative"), words("hmph", "ugh", "meh", "go away", "leave me alone", "bother someone else",
 			"what now", "you again", "misfortune", "what do you want", "what is it", "stares you down", "*grunts"), null));
-		register(new Topic(DANGER, k -> false, words("creeper", "zombie", "skeleton", "spider", "monster", "undead", "pillager", "illager", "raid",
+		register(new Topic(DANGER, k -> false, words("creeper", "viper", "snake", "zombie", "skeleton", "spider", "monster", "undead", "pillager", "illager", "raid",
 			"witch", "phantom", "wolves", "bandit", "enderman", "endermen", "slime", "beast", "drowned", "careful", "watch out", "be safe",
 			"stay safe", "dangerous", "lock your door", "lock the door", "eerie", "creepy crawl", "stick close to the village", "stray too far"),
 			Replies::danger));
@@ -240,6 +240,13 @@ public final class Replies {
 		if (QUESTION.equals(topic)) {
 			return question(player, who);
 		}
+		if (GENERAL.equals(topic)) {
+			// (Andy's dialogue review) "Is that so?" gets one more thing out of them, on what they opened with
+			Component more = GoOn.more(who, player);
+			if (more != null) {
+				return more;
+			}
+		}
 		String key = "talk_reply.jaymoskingdoms." + topic + "." + tone(player, who);
 		Integer ways = WAYS.get(topic);
 		if (ways != null) {
@@ -310,8 +317,10 @@ public final class Replies {
 		Component name = Recollections.nameTo(player, who);
 		LivingEntity nearest = null;
 		double best = DANGER_RANGE * DANGER_RANGE;
+		// (Andy: the desert's folk count its vipers)
+		boolean desert = Vipers.country(who);
 		for (LivingEntity e : who.level().getEntitiesOfClass(LivingEntity.class, who.getBoundingBox().inflate(DANGER_RANGE),
-			e -> e instanceof Enemy && e.isAlive())) {
+			e -> (e instanceof Enemy || desert && Vipers.is(e)) && e.isAlive())) {
 			double d = e.distanceToSqr(who);
 			if (d < best) {
 				best = d;
@@ -321,7 +330,7 @@ public final class Replies {
 		if (nearest == null) {
 			return Component.translatable("talk_reply.jaymoskingdoms.danger.none." + tone, name);
 		}
-		return Component.translatable("talk_reply.jaymoskingdoms.danger.seen." + tone, name, nearest.getType().getDescription(),
+		return Component.translatable("talk_reply.jaymoskingdoms.danger.seen." + tone, name, Vipers.is(nearest) ? Vipers.name() : nearest.getType().getDescription(),
 			Sightings.direction(who.blockPosition(), nearest.blockPosition()));
 	}
 

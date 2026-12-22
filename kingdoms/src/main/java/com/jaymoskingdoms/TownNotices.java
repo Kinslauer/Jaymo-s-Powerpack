@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -94,6 +95,11 @@ final class TownNotices {
 			return new N(key, Quest.LEAD, animal, min, max, emeralds);
 		}
 
+		/** A bounty on so many of a beast ({@link Quests#matches}'s target); {@code emeralds}: what each is worth. */
+		static N slay(String key, String target, int min, int max, int emeralds) {
+			return new N(key, Quest.SLAY, target, min, max, emeralds);
+		}
+
 		static N news(String key) {
 			return new N(key, -1, "", 0, 0, 0);
 		}
@@ -123,6 +129,10 @@ final class TownNotices {
 			return help() ? Careers.Job.of(key.substring(5)) : null;
 		}
 	}
+
+	/** The bounty on vipers' key; how much likelier it's the one posted with a viper about. */
+	private static final String VIPERS = "land.desert.vipers";
+	private static final int VIPERS_ABOUT = 4;
 
 	/** Each villager type's notices (vanilla's seven; any other reads as plains). */
 	private static final Map<String, List<N>> NOTICES = Map.of(
@@ -188,6 +198,10 @@ final class TownNotices {
 			N.gather("land.badlands.gold", "minecraft:gold_nugget", 9, 18, 0),
 			N.gather("land.badlands.clay", "minecraft:terracotta", 16, 32, 0),
 			N.news("land.badlands.mine"))),
+		// (Andy, 2026-12-21: the desert's folk "place bounties for" the vipers about their towns: Vipers)
+		new Land(b -> Vipers.any() && b.is(ConventionalBiomeTags.IS_DESERT), List.of(
+			N.slay(VIPERS, Vipers.TARGET, 3, 5, 1),
+			N.news("land.desert.boots"))),
 		new Land(b -> b.is(BiomeTags.IS_FOREST), List.of(
 			N.gather("land.forest.mushrooms", "minecraft:brown_mushroom", 6, 12, 0),
 			N.gather("land.forest.honey", "minecraft:honeycomb", 3, 6, 0))),
@@ -392,14 +406,16 @@ final class TownNotices {
 			return null;
 		}
 		// (errands of a decree's trade are likelier while it's up)
+		// (and a bounty on vipers is, with one about the town)
+		int vipers = free.stream().anyMatch(n -> n.key().equals(VIPERS)) && Vipers.nearest(poster, Vipers.ABOUT) != null ? VIPERS_ABOUT : 1;
 		int total = 0;
 		for (N n : free) {
-			total += weight(n, decrees);
+			total += weight(n, decrees, vipers);
 		}
 		int roll = random.nextInt(total);
 		N n = free.get(free.size() - 1);
 		for (N each : free) {
-			roll -= weight(each, decrees);
+			roll -= weight(each, decrees, vipers);
 			if (roll < 0) {
 				n = each;
 				break;
@@ -409,8 +425,8 @@ final class TownNotices {
 		return n.errand() ? BoardTerms.dated(key, 1, random) : key;
 	}
 
-	private static int weight(N n, java.util.Set<String> decrees) {
-		return n.errand() ? Decrees.weight(decrees, Decrees.ofGoods(n.target(), n.kind() == Quest.LEAD)) : 1;
+	private static int weight(N n, java.util.Set<String> decrees, int vipers) {
+		return n.kind() == Quest.SLAY ? Decrees.weight(decrees, "hunters") * vipers : n.errand() ? Decrees.weight(decrees, Decrees.ofGoods(n.target(), n.kind() == Quest.LEAD)) : 1;
 	}
 
 	private static Component title(N n) {
@@ -565,7 +581,7 @@ final class TownNotices {
 		// (village mods 4) a second ask maybe, and pay to match what it all is worth, part of it in goods if it asks two things
 		MinecraftServer server = level.getServer();
 		String also = BoardTerms.also(goodsPool(giver), n.target(), random);
-		long asked = (n.kind() == Quest.LEAD ? Economy.beastWorth(n.target()) : Economy.worth(server, n.target())) * count
+		long asked = (n.kind() == Quest.SLAY ? Money.worth(n.emeralds()) : n.kind() == Quest.LEAD ? Economy.beastWorth(n.target()) : Economy.worth(server, n.target())) * count
 			+ BoardTerms.alsoWorth(server, also);
 		long milli = Math.round(asked * ERRAND_SHARE) + ERRAND_LABOUR + random.nextInt(ERRAND_JITTER);
 		if (n.key().startsWith("far.")) {

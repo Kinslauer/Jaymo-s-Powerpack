@@ -1374,6 +1374,10 @@ public final class Quests {
 		if (target.equals("*monster")) {
 			return entity instanceof Enemy;
 		}
+		if (target.equals(Vipers.TARGET)) {
+			// (Andy: the desert towns' bounties on vipers) any of the animal mods' snakes
+			return Vipers.is(entity);
+		}
 		if (target.equals("*purist_raider")) {
 			// (0.7.439) one of a purist party raiding a haven
 			return BorderClashes.puristRaider(entity);

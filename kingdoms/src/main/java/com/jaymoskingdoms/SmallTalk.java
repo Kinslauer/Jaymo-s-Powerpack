@@ -124,6 +124,14 @@ public final class SmallTalk {
 		if (nearMud(level, v.blockPosition())) {
 			topics.add("mud");
 		}
+		// (Andy: the desert's folk complain of the vipers; more so with one about)
+		if (Vipers.country(v)) {
+			topics.add(Vipers.TOPIC);
+			if (Vipers.nearest(v, Vipers.ABOUT) != null) {
+				topics.add(Vipers.TOPIC);
+				topics.add(Vipers.TOPIC);
+			}
+		}
 		// (the freshest first: a festival, then what they're short of, else the sky or their day)
 		if (topics.getFirst().equals("festival") || need != null) {
 			return topics.getFirst();

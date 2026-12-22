@@ -185,7 +185,7 @@
   "talk.jaymoskingdoms.word.gear_knight.a.i_say": "I'm only passing through.",
   "talk.jaymoskingdoms.word.gear_knight.b.i_say": "There might well be.",
   "talk.jaymoskingdoms.word.gear_knight.c.i_say": "That's not yours to know.",
-  "talk.jaymoskingdoms.word.gear_knight_gilded.a.i_say": "I'm somebody's son, as it happens.",
+  "talk.jaymoskingdoms.word.gear_knight_gilded.a.i_say": "I'm somebody's %7$s, as it happens.",
   "talk.jaymoskingdoms.word.gear_knight_gilded.b.i_say": "A very lucky thief, then.",
   "talk.jaymoskingdoms.word.gear_knight_gilded.c.i_say": "I'm only a knight.",
   "talk.jaymoskingdoms.word.gear_knight_guard.a.i_say": "I serve no one, as yet.",

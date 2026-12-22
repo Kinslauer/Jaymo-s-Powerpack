@@ -1531,7 +1531,13 @@ public final class Approaches {
 					McaCompat.hearts(a.mob, player, RUDE_HEARTS);
 					Reputation.change(player, f, RUDE_REP);
 				}
-				reply(level, a, "talk.jaymoskingdoms.question." + a.variant + ".reply." + tone, option == 2 ? Speech.RED : Speech.WHITE);
+				String answer = "talk.jaymoskingdoms.question." + a.variant + ".reply." + tone;
+				if (option == 0 && TalkAsk.put(a.mob, player, Component.translatable(answer))) {
+					// (Andy's dialogue review: a letter you offer to read is handed to you)
+					Recollections.replied(a.mob, player, answer, null);
+				} else {
+					reply(level, a, answer, option == 2 ? Speech.RED : Speech.WHITE);
+				}
 			}
 			case HUNGRY -> {
 				ItemStack food = food(player);
