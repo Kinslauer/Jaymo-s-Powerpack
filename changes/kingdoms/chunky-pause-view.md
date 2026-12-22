@@ -1,4 +1,0 @@
-# Chunky gives way while your land loads anywhere in view
-- **Chunky pauses for you again**: the world's pre-generation now pauses whenever any chunk inside a player's view (their view distance, held to the server's, less the outermost ring) hasn't loaded yet, and carries on 5 s after everyone's land is in. It used to look only 2 chunks round each player, land that's always loaded by the time you walk onto it, so on the fresh Deck world (2026-12-22) it never paused once while Andy crossed new land (the Deck log has no "Paused Chunky" line all session, and 37 "standing on air" lines where his ground hadn't arrived yet).
-- `PregenPacing.waiting(player)` reads the player's own `ChunkTrackingView` (the chunks the server sends them); the "Paused Chunky" log line is written once per pause, not every second while the task drains.
-- Built; not played.
