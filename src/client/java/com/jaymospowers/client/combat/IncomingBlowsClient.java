@@ -12,6 +12,7 @@ import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.combat.IncomingBlows;
+import com.jaymospowers.combat.SwingPaths;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -85,6 +86,15 @@ import org.joml.Vector3fc;
  * blow meets your guard ({@link IncomingBlows.Met}) the cue shows how it went for {@link #MET_TICKS}: blocked, its shape
  * flashes steel blue with a ring bursting out of it; parried, gold, a perfect parry white with a second, gold ring; past
  * the guard (your stance on another line, or knocked aside), red, and the shape breaks apart. At the screen's edge the glow flashes the same colour.
+ * <p>
+ * Andy (2026-12-22, of KenshiCraft): "i like how the npcs clearly indicate their attack directions, but i dont want the
+ * rigid attack directions". His picks c1-c7: a blow from anyone in view draws the path its swing really takes on them
+ * ({@link #arcPoints}, {@link #drawArc}): a thin curved streak along the blade's way, faint where it starts and an
+ * arrowhead where it ends, at its true angle and curve (a thrust a short dart), in place of the arrow or line shape. The
+ * timing and colours are as before, and so is the flash of how it met your guard. Only the one it's aimed at sees it (the
+ * cue is only sent to them), a player's swing shows the same, each fighter in view draws its own, a feint's arc snaps to
+ * the new path, and blows from anyone off the screen keep the edge glow. His pick p1: the gold window is as long as your
+ * guard's line is close to the blow's ({@link Guard#apart}): whole on it, shorter beside it, none on the opposite line.
  */
 public final class IncomingBlowsClient {
 	/**
@@ -170,21 +180,46 @@ public final class IncomingBlowsClient {
 	/** A cue past the guard: how far its dots fly apart and drop as it fades (pixels). */
 	static final float BREAK_SPREAD = 9.0F, BREAK_DROP = 7.0F;
 
+	/**
+	 * The swing-path arc (Andy's picks c1-c7, 2026-12-22): how high on the swinger its middle is (share of their height),
+	 * its size (share of their height, least and most in blocks), how far a high or low cut's middle leans up or down, how
+	 * flat it's drawn toward you (share of its depth kept), its points, and how far off the screen a swinger may stand and
+	 * still have it drawn (pixels).
+	 */
+	static final double ARC_HEIGHT = 0.62, ARC_RADIUS_SHARE = 0.42, ARC_RADIUS_LEAST = 0.55, ARC_RADIUS_MOST = 2.4, ARC_LIFT = 0.6, ARC_DEPTH = 0.45;
+	static final int ARC_POINTS = 18, ARC_MARGIN = 8;
+	/** A thrust's dart: where it starts toward its hand's side and how far toward you it ends (shares of the arc's size), its points. */
+	static final double THRUST_FROM = 0.55, THRUST_REACH = 0.35;
+	static final int THRUST_POINTS = 6;
+	/** The arc's light where the blade starts (share of its end's), and as the wind-up starts and just before it goes solid (c3). */
+	static final float ARC_TAIL = 0.2F, ARC_FAINT_START = 0.3F, ARC_FAINT_END = 0.6F;
+	/** Its arrowhead: each wing's length (pixels) and spread (radians). */
+	static final int ARC_HEAD = 6;
+	static final float ARC_HEAD_ANGLE = 0.5F;
+
 	/** One blow coming at you; once it has met your guard, how ({@link IncomingBlows#BLOCKED} and on) and when. */
 	private static final class Cue {
 		private final int attacker, ticks, line;
 		private final long start;
 		private final boolean heavy, yellow;
+		/** The path its swing takes (Andy's picks c1-c7), or null for one made from its line as it's drawn. */
+		private final SwingPaths.@org.jspecify.annotations.Nullable Path path;
 		private int met = -1;
 		private long metAt;
 
-		Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow, int line) {
+		Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow, int line, int path) {
 			this.attacker = attacker;
 			this.start = start;
 			this.ticks = ticks;
 			this.heavy = heavy;
 			this.yellow = yellow;
 			this.line = line;
+			this.path = SwingPaths.unpack(path);
+		}
+
+		/** The line it comes on: told, else its path's, else the middle. */
+		int blowLine() {
+			return this.line != IncomingBlows.NO_LINE ? this.line : this.path != null ? this.path.line() : GuardStances.MID;
 		}
 
 		int attacker() {
@@ -253,7 +288,7 @@ public final class IncomingBlowsClient {
 		if (CUES.size() >= MAX_CUES) {
 			CUES.remove(0);
 		}
-		CUES.add(new Cue(payload.attacker(), now, ticks, payload.heavy(), payload.yellow(), payload.line()));
+		CUES.add(new Cue(payload.attacker(), now, ticks, payload.heavy(), payload.yellow(), payload.line(), payload.path()));
 		if (payload.tell()) {
 			tell(level, living, payload.heavy());
 		}
@@ -294,8 +329,8 @@ public final class IncomingBlowsClient {
 					continue;
 				}
 				Guard.Shown shown = player.getAttached(Guard.SHOWN);
-				int perfect = Guard.PERFECT_TICKS[shown != null ? shown.keen() : 0];
-				boolean window = !landed && !cue.heavy() && cue.ticks() - elapsed <= perfect;
+				int perfect = Guard.perfectTicks(Guard.PERFECT_TICKS[shown != null ? shown.keen() : 0], apart(player, cue));
+				boolean window = !landed && !cue.heavy() && perfect > 0 && cue.ticks() - elapsed <= perfect;
 				rgb = cue.heavy() ? RED : window ? GOLD : cue.yellow() ? YELLOW : WHITE;
 				boolean pulse = !landed && second(cue) && FlashSettings.blinkLit((long) elapsed, PULSE_PERIOD / 2);
 				alpha = landed ? (FlashSettings.tamed() || ((int) elapsed & 1) == 0 ? 255 : 90) : pulse ? 100 : 255;
@@ -450,13 +485,14 @@ public final class IncomingBlowsClient {
 			float share = Mth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
 			Guard.Shown shown = player.getAttached(Guard.SHOWN);
 			int keen = shown != null ? shown.keen() : 0;
-			int perfect = Guard.PERFECT_TICKS[keen];
+			// (Andy's pick p1) the gold window by how close your guard's line is to the blow's: whole, shorter, or none
+			int perfect = Guard.perfectTicks(Guard.PERFECT_TICKS[keen], apart(player, cue));
 			boolean landed = elapsed >= cue.ticks();
 			// once it met your guard: how, and how long ago
 			float since = cue.met >= 0 ? now - cue.metAt + partial : -1.0F;
 			// the parry window (Andy's accessibility pick b2, 2026-12-19: an unblockable blow shows its window too, since a
 			// parry is its only answer short of a dodge)
-			boolean window = cue.met < 0 && !landed && !cue.heavy() && cue.ticks() - elapsed <= perfect;
+			boolean window = cue.met < 0 && !landed && !cue.heavy() && perfect > 0 && cue.ticks() - elapsed <= perfect;
 			int rgb;
 			if (cue.met >= 0) {
 				rgb = metColor(cue.met);
@@ -490,6 +526,23 @@ public final class IncomingBlowsClient {
 				form = 1.0F;
 			}
 			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
+			// (Andy's picks c1-c7, 2026-12-22) a blow from anyone in view draws its swing's path on them; blows from off the
+			// screen keep the edge glow
+			float[][] arc = arcPoints(attacker, eye, cue.path != null ? cue.path : SwingPaths.onLine(cue.blowLine(), com.jaymospowers.combat.Sides.RIGHT),
+				partial, w, h);
+			if (arc != null) {
+				int solidFrom = cue.ticks() - AttackTells.SHAPE_SOLID;
+				float faint = cue.met >= 0 || landed || elapsed >= solidFrom ? 1.0F
+					: Mth.lerp(Mth.clamp(elapsed / Math.max(1, solidFrom), 0.0F, 1.0F), ARC_FAINT_START, ARC_FAINT_END);
+				drawArc(graphics, arc, rgb, Math.round(alpha * faint), window, cue.yellow() && cue.met < 0, pulse, cue.met, since);
+				if (sense && cue.met < 0) {
+					// (a danger sense still flashes and crackles at the edge it's toward)
+					float[] way = way(attacker, eye, yaw, partial, w, h);
+					long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / Math.max(BOLT_FLICKER, FlashSettings.tamed() ? FlashSettings.SOFT_HALF_TICKS : 0));
+					atEdge(graphics, xs, ys, null, way[0], way[1], w, h, share, 0.0F, rgb, alpha, pulse, window, elapsed, seed, -1, -1.0F);
+				}
+				continue;
+			}
 			if (locked != null && locked.getId() == cue.attacker() && (MARK_ON_LOCK || !onScreen)) {
 				// its told line from the start, whole and at full strength (a line not known shows as the middle one)
 				int near = cue.line != IncomingBlows.NO_LINE ? cue.line : form < 0.0F ? GuardStances.MID : line;
@@ -503,6 +556,182 @@ public final class IncomingBlowsClient {
 				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / Math.max(BOLT_FLICKER, FlashSettings.tamed() ? FlashSettings.SOFT_HALF_TICKS : 0));
 				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, cue.met >= 0 ? 1.0F : share, form, rgb, alpha, pulse, window, elapsed,
 					sense && cue.met < 0 ? seed : -1L, cue.met, since);
+			}
+		}
+	}
+
+	/**
+	 * How far your guard's line is from {@code cue}'s blow (Andy's pick p1: {@link Guard#apart}): 0 on its line, 1 beside
+	 * it, 2 opposite, a shield in hand taken into account as the server does.
+	 */
+	private static int apart(LocalPlayer player, Cue cue) {
+		net.minecraft.world.item.ItemStack held = player.getUseItem();
+		if (com.jaymospowers.combat.Sides.greatShield(held) || com.jaymospowers.combat.Sides.poleaxe(held)) {
+			return 0;
+		}
+		int flicked = com.jaymospowers.combat.Sides.of(player);
+		int guard = com.jaymospowers.combat.Sides.valid(flicked) ? com.jaymospowers.combat.Sides.line(flicked)
+			: GuardStances.lineOf(GuardStances.stance(player));
+		int apart = Guard.apart(guard, cue.blowLine());
+		return com.jaymospowers.combat.Sides.smallShield(held) ? Math.max(0, apart - 1) : apart;
+	}
+
+	/**
+	 * The points (on the screen) of {@code path} drawn on {@code attacker} as you see them, from where the blade starts to
+	 * where it ends; null when the attacker isn't in view (its blow keeps the edge glow then). The path is laid round their
+	 * chest, {@link #ARC_RADIUS_SHARE} of their height out, in the upright facing you: a cut sweeps from its start, out
+	 * toward you at its middle (higher for a high blow, lower for a low one), to its end; a thrust is a short dart from its
+	 * hand's side into their middle ({@link SwingPaths}'s clock: 0 up, 90 their right).
+	 */
+	private static float @org.jspecify.annotations.Nullable [][] arcPoints(Entity attacker, Vec3 eye, SwingPaths.Path path, float partial, int w, int h) {
+		Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+		double height = attacker.getBbHeight();
+		Vec3 chest = attacker.getPosition(partial).add(0.0, height * ARC_HEIGHT, 0.0);
+		float[] middle = screen(camera, chest, w, h);
+		if (middle == null || middle[0] < -ARC_MARGIN || middle[1] < -ARC_MARGIN || middle[0] > w + ARC_MARGIN || middle[1] > h + ARC_MARGIN) {
+			return null;
+		}
+		Vec3 toward = eye.subtract(chest);
+		if (toward.lengthSqr() < 1.0E-4) {
+			return null;
+		}
+		toward = toward.normalize();
+		Vec3 right = toward.cross(new Vec3(0.0, 1.0, 0.0));
+		right = right.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
+		Vec3 up = right.cross(toward).normalize();
+		double radius = Mth.clamp(height * ARC_RADIUS_SHARE, ARC_RADIUS_LEAST, ARC_RADIUS_MOST);
+		Vec3 centre = chest.add(toward.scale(attacker.getBbWidth() * 0.5 + 0.1));
+		Vec3[] along;
+		if (path.thrust()) {
+			Vec3 start = centre.add(clock(up, right, path.from()).scale(radius * THRUST_FROM));
+			Vec3 end = centre.add(toward.scale(radius * THRUST_REACH));
+			along = new Vec3[THRUST_POINTS];
+			for (int i = 0; i < along.length; i++) {
+				along[i] = start.lerp(end, i / (double) (along.length - 1));
+			}
+		} else {
+			Vec3 from = clock(up, right, path.from()), to = clock(up, right, path.to());
+			Vec3 mid = toward.add(up.scale(path.line() == GuardStances.HIGH ? ARC_LIFT : path.line() == GuardStances.LOW ? -ARC_LIFT : 0.0)).normalize();
+			along = new Vec3[ARC_POINTS];
+			for (int i = 0; i < along.length; i++) {
+				double s = i / (double) (along.length - 1);
+				Vec3 d = s < 0.5 ? slerp(from, mid, s * 2.0) : slerp(mid, to, (s - 0.5) * 2.0);
+				// (flattened toward you, so a foe up close doesn't throw its middle past the camera)
+				double in = d.dot(toward);
+				d = d.subtract(toward.scale(in * (1.0 - ARC_DEPTH)));
+				along[i] = centre.add(d.scale(radius));
+			}
+		}
+		float[][] out = new float[along.length][];
+		for (int i = 0; i < along.length; i++) {
+			out[i] = screen(camera, along[i], w, h);
+			if (out[i] == null) {
+				return null;
+			}
+		}
+		return out;
+	}
+
+	/** The way to {@code degrees} on a swinger's clock (0 up, 90 their right), from their {@code up} and {@code right}. */
+	private static Vec3 clock(Vec3 up, Vec3 right, float degrees) {
+		float a = degrees * Mth.DEG_TO_RAD;
+		return up.scale(Mth.cos(a)).add(right.scale(Mth.sin(a)));
+	}
+
+	/** Part way ({@code t}) round from one way ({@code a}) to another ({@code b}), both of length one. */
+	private static Vec3 slerp(Vec3 a, Vec3 b, double t) {
+		double dot = Mth.clamp(a.dot(b), -1.0, 1.0);
+		double angle = Math.acos(dot);
+		if (angle < 1.0E-3) {
+			return a.lerp(b, t).normalize();
+		}
+		double sin = Math.sin(angle);
+		return a.scale(Math.sin((1.0 - t) * angle) / sin).add(b.scale(Math.sin(t * angle) / sin));
+	}
+
+	/** Where {@code point} is on a {@code w} by {@code h} screen ({@code {x, y}}), or null behind the camera. */
+	private static float @org.jspecify.annotations.Nullable [] screen(Camera camera, Vec3 point, int w, int h) {
+		Vec3 d = point.subtract(camera.position());
+		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
+		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
+		if (z < 0.05) {
+			return null;
+		}
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+		double ox = -(d.x * left.x() + d.y * left.y() + d.z * left.z()) / z / (tan * w / h) * w / 2.0;
+		double oy = -(d.x * up.x() + d.y * up.y() + d.z * up.z()) / z / tan * h / 2.0;
+		return new float[] {(float)(w / 2.0 + ox), (float)(h / 2.0 + oy)};
+	}
+
+	/**
+	 * The swing's path drawn on the screen along {@code points} (Andy's picks c1-c3): a thin streak in {@code rgb}, faint
+	 * where the blade starts and full at its end, with an arrowhead there; on a faint dark edge. In the parry window
+	 * ({@code window}) it's thicker; an unblockable blow ({@code doubled}) is two thin strokes; a second blow close behind
+	 * ({@code pulse}) a pixel thicker. Once it met your guard ({@code result} 0 or more, {@code since} ticks ago): blocked or
+	 * parried, a ring bursts from its head (two for a perfect parry); past the guard, it breaks and drops.
+	 */
+	private static void drawArc(GuiGraphicsExtractor graphics, float[][] points, int rgb, int alpha, boolean window, boolean doubled, boolean pulse,
+		int result, float since) {
+		if (alpha <= 2) {
+			return;
+		}
+		int n = points.length;
+		float t = result >= 0 ? Mth.clamp(since / MET_TICKS, 0.0F, 1.0F) : 0.0F;
+		boolean broken = result == IncomingBlows.PAST;
+		float[][] at = new float[n][2];
+		for (int i = 0; i < n; i++) {
+			float s = i / (float)(n - 1);
+			at[i][0] = points[i][0];
+			at[i][1] = points[i][1] + (broken ? BREAK_DROP * t * t * (0.4F + s) : 0.0F);
+		}
+		int thick = CueSize.px(window ? WINDOW_THICK : NEAR_THICK) + (pulse ? 1 : 0);
+		int stroke = doubled ? Math.max(1, thick / 2) : thick;
+		float apartPx = doubled ? stroke + 1.0F : 0.0F;
+		for (int pass = 0; pass < 2; pass++) {
+			boolean edge = pass == 0;
+			for (int i = 0; i < n - 1; i++) {
+				if (broken && i % 3 == 2) {
+					continue;
+				}
+				float s = (i + 1) / (float)(n - 1);
+				int a = Math.round(alpha * Mth.lerp(s, ARC_TAIL, 1.0F));
+				int argb = edge ? (a / 2) << 24 | SHADOW : Math.min(255, a) << 24 | rgb;
+				int size = edge ? stroke + 2 : stroke;
+				float dx = at[i + 1][0] - at[i][0], dy = at[i + 1][1] - at[i][1];
+				float length = Mth.sqrt(dx * dx + dy * dy);
+				float nx = length > 0.01F ? -dy / length : 0.0F, ny = length > 0.01F ? dx / length : 0.0F;
+				for (int k = doubled ? -1 : 0; k <= (doubled ? 1 : 0); k += 2) {
+					float ox = nx * apartPx * 0.5F * k, oy = ny * apartPx * 0.5F * k;
+					line(graphics, Math.round(at[i][0] + ox), Math.round(at[i][1] + oy), Math.round(at[i + 1][0] + ox), Math.round(at[i + 1][1] + oy),
+						size, argb);
+				}
+			}
+			// the arrowhead at the blade's end
+			float[] tip = at[n - 1], back = at[Math.max(0, n - 3)];
+			float dx = tip[0] - back[0], dy = tip[1] - back[1];
+			float length = Mth.sqrt(dx * dx + dy * dy);
+			if (length > 0.01F && !broken) {
+				dx /= length;
+				dy /= length;
+				float head = CueSize.px(ARC_HEAD) + (window ? 1 : 0);
+				int argb = edge ? (alpha / 2) << 24 | SHADOW : Math.min(255, alpha) << 24 | rgb;
+				int size = edge ? thick + 2 : thick;
+				for (int k = -1; k <= 1; k += 2) {
+					float c = Mth.cos(ARC_HEAD_ANGLE), sn = Mth.sin(ARC_HEAD_ANGLE) * k;
+					float wx = -(dx * c - dy * sn), wy = -(dx * sn + dy * c);
+					line(graphics, Math.round(tip[0]), Math.round(tip[1]), Math.round(tip[0] + wx * head), Math.round(tip[1] + wy * head), size, argb);
+				}
+			}
+		}
+		if (result >= 0 && !broken) {
+			// the ring bursts out from its head and fades
+			float out = 1.0F - (1.0F - t) * (1.0F - t);
+			int half = Math.round(Mth.lerp(out, MET_RING_START, MET_RING_END));
+			int x = Math.round(at[n - 1][0]), y = Math.round(at[n - 1][1]);
+			ring(graphics, x, y, half + 1, alpha / 2 << 24 | SHADOW);
+			ring(graphics, x, y, half, alpha << 24 | rgb);
+			if (result == IncomingBlows.PERFECT) {
+				ring(graphics, x, y, Math.round(half * 1.5F), alpha << 24 | CombatColours.shown(GOLD));
 			}
 		}
 	}

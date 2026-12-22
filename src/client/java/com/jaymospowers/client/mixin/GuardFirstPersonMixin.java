@@ -65,6 +65,10 @@ abstract class GuardFirstPersonMixin {
 				} else {
 					rPitch = (met.parried() ? -6.0F : 10.0F) * k;
 				}
+				if (!Float.isNaN(met.angle())) {
+					// (Andy's pick p2) over toward where the blade came in
+					rx += Mth.sin(met.angle() * Mth.DEG_TO_RAD) * 0.06F * k;
+				}
 			}
 		}
 		GuardHold.pose(player, stack, pose, side, new float[] {track[0] + rx, track[1] + ry, rz},

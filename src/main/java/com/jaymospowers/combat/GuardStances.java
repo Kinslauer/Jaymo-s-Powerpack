@@ -287,8 +287,8 @@ public final class GuardStances {
 	}
 
 	/**
-	 * The line {@code player}'s blow at {@code victim} comes on: the part they aim at (a picked lock-on region, else their
-	 * crosshair). Locked on to {@code victim} with no region picked, the key the blow was steered by leans it instead (Andy's
+	 * The line {@code player}'s blow at {@code victim} comes on: a move's own target's, else the path of the swing they just
+	 * threw ({@link SwingPaths#recent}), else the part they aim at (a picked lock-on region, else their crosshair). Locked on to {@code victim} with no region picked, the key the blow was steered by leans it instead (Andy's
 	 * pick a6, 2026-12-17): W, A and D the middle, S the thrust's own line, low when it's pointed down, else high.
 	 */
 	public static int playerLine(Player player, LivingEntity victim) {
@@ -301,6 +301,12 @@ public final class GuardStances {
 				case LEGS -> LOW;
 				default -> MID;
 			};
+		}
+		// (Andy's pick p3, 2026-12-22) a swing thrown just now comes on its own path's line: the W/A/D/S key that steered
+		// it picked that swing (SwingPaths). A thrust still goes in where it's pointed, as below
+		SwingPaths.Path swung = SwingPaths.recent(player);
+		if (swung != null && !swung.thrust()) {
+			return swung.line();
 		}
 		if (com.jaymospowers.core.LockOn.target(player) == victim && com.jaymospowers.core.LockOnRegions.aimedLimb(player, victim) == null) {
 			int steer = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);

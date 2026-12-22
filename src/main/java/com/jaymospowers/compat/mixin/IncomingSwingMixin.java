@@ -33,10 +33,11 @@ abstract class IncomingSwingMixin {
 		int upswing = packet.upswingTicks();
 		double range = packet.weaponRange();
 		String animation = packet.animationName();
+		boolean mirrored = packet.animatedHand() != null && packet.animatedHand().isOffHand();
 		server.execute(() -> {
 			// the line this swing will cut across a body
 			com.jaymospowers.core.wounds.SwingCuts.note(player, animation, player.level().getGameTime());
-			IncomingBlows.swing(player, upswing, range);
+			IncomingBlows.swing(player, upswing, range, animation, mirrored);
 			Exertion.swung(player, true);
 			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, Math.round(packet.length())));
 		});

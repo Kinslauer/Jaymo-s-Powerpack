@@ -573,6 +573,8 @@ public final class AttackTells {
 	 */
 	public static int lineForSwing(Mob mob, LivingEntity target, long landsAt, String animation, boolean mirrored) {
 		SwingPaths.Path path = SwingPaths.of(animation, mirrored);
+		// (Andy's pick c1) the cue at the one it's aimed at draws this swing's path
+		SwingPaths.note(mob, path);
 		Integer held = GuardStances.heldLine(mob);
 		int line = held != null ? held : path.line();
 		GuardStances.aimSwing(mob, line, landsAt, path.side());

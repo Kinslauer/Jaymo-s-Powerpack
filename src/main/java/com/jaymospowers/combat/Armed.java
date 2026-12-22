@@ -30,8 +30,10 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>{@link #kind}: a weapon in the hand is a one-handed blade, a two-handed one, or a polearm. Tools you dig with
  * (picks, shovels, hoes) and gear worn on the fists aren't weapons here.</li>
- * <li>{@link #MET}: the last blow a body's weapon guard met, and on which line (high, low, hanging), for everyone to
- * see the guard move to it. Set from {@link ClashFx#met}, so players' guards, parries and fighters' parries all show.</li>
+ * <li>{@link #MET}: the last blow a body's weapon guard met, and on which line (high, low, hanging, across), for everyone to
+ * see the guard move to it. Set from {@link ClashFx#met}, so players' guards, parries and fighters' parries all show.
+ * Since Andy's pick p2 (2026-12-22) the line and the turn are read off the blow's swing path ({@link SwingPaths}), so a
+ * blocked slant looks blocked.</li>
  * </ul>
  */
 public final class Armed {
@@ -57,15 +59,20 @@ public final class Armed {
 		ONE_HAND, TWO_HAND, POLE
 	}
 
-	/** The lines a guard meets a blow on. */
-	public static final int HIGH = 0, LOW = 1, HANGING = 2;
+	/** The lines a guard meets a blow on; {@link #ACROSS}: the plain guard across the body, turned to the blade. */
+	public static final int HIGH = 0, LOW = 1, HANGING = 2, ACROSS = 3;
 
-	/** The last blow met: when (game time), on which line, and whether it was parried (not only blocked). */
-	public record Met(long time, int line, boolean parried) {
+	/**
+	 * The last blow met: when (game time), on which line, whether it was parried (not only blocked), and where the blade came
+	 * in on the defender's own clock (degrees: 0 above, 90 their right, 180 below, 270 their left; NaN: straight in, or
+	 * not known), so the guard turns to it (Andy's pick p2, 2026-12-22).
+	 */
+	public record Met(long time, int line, boolean parried, float angle) {
 		public static final StreamCodec<ByteBuf, Met> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Met::time,
 			ByteBufCodecs.VAR_INT, Met::line,
 			ByteBufCodecs.BOOL, Met::parried,
+			ByteBufCodecs.FLOAT, Met::angle,
 			Met::new);
 	}
 
@@ -139,12 +146,35 @@ public final class Armed {
 		if (!guard.has(DataComponents.WEAPON)) {
 			return;
 		}
-		// (a melee blow's source position is the attacker's feet: judge by where their weapon comes from)
-		double y = attacker != null ? attacker.getEyeY() : from != null ? from.y : defender.getEyeY();
+		long now = defender.level().getGameTime();
+		if (attacker != null) {
+			// (Andy's pick p2, 2026-12-22) the guard goes to where the blade really came in: its swing's path (SwingPaths),
+			// seen from the front, so their right is the defender's left
+			SwingPaths.Path path = SwingPaths.current(attacker, GuardStances.against(defender, attacker));
+			if (path.thrust()) {
+				defender.setAttached(MET, new Met(now, ACROSS, parried, Float.NaN));
+				return;
+			}
+			float angle = (360.0F - path.from()) % 360.0F;
+			int line;
+			if (path.line() == GuardStances.HIGH) {
+				line = HIGH;
+			} else if (path.line() == GuardStances.LOW) {
+				line = LOW;
+			} else {
+				// a cut at the middle: on the weapon hand's side the guard turns across to it, on the other it hangs over to it
+				boolean toRight = angle > 0.0F && angle < 180.0F;
+				line = toRight == (defender.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) ? ACROSS : HANGING;
+			}
+			defender.setAttached(MET, new Met(now, line, parried, angle));
+			return;
+		}
+		// (an arrow: judge by where it came from)
+		double y = from != null ? from.y : defender.getEyeY();
 		double rel = y - defender.getY();
 		double height = defender.getBbHeight();
 		Met last = defender.getAttached(MET);
 		int line = rel > height * HIGH_ABOVE ? HIGH : rel < height * LOW_BELOW ? LOW : last != null && last.line() == HIGH ? HANGING : HIGH;
-		defender.setAttached(MET, new Met(defender.level().getGameTime(), line, parried));
+		defender.setAttached(MET, new Met(now, line, parried, Float.NaN));
 	}
 }
