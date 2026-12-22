@@ -652,6 +652,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			tabs.add(new Tab(Txt.s("wheel.tab.suit", "Suit"), pieces, null));
 		}
 		if (NanoAttachments.get(player).absorbed()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.growth", "Growth"), growthSlots(player), null));
 			for (SuitEnchants.Part part : SuitEnchants.Part.values()) {
 				final List<Slot> enchantments = enchantSlots(player, part);
 				if (!enchantments.isEmpty()) {
@@ -718,6 +719,39 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			final boolean worn = (on & bit) == bit;
 			slots.add(new Slot(worn ? Txt.s("wheel.piece_off", "%s off", name) : Txt.s("wheel.piece_on", "%s on", name), does[i], null,
 				icon(icons[i]), () -> act(action), null, worn, null).quick(press(NanoInput.PIECE_KEYS[i])));
+		}
+		return slots;
+	}
+
+	/**
+	 * The growth page: the five things your nanites grow by eating (Upgrades), what each does now and would do next, and what
+	 * that takes. Picking one feeds it from anywhere in your inventory.
+	 */
+	static List<Slot> growthSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		final int packed = com.jaymospowers.power.nanite.form.Upgrades.of(player);
+		for (com.jaymospowers.power.nanite.form.Upgrades.Track track : com.jaymospowers.power.nanite.form.Upgrades.Track.values()) {
+			final int level = com.jaymospowers.power.nanite.form.Upgrades.level(packed, track);
+			final String plain = com.jaymospowers.power.nanite.server.UpgradeServer.name(track).getString();
+			final String name = level > 0 ? plain + " " + com.jaymospowers.power.nanite.server.UpgradeServer.roman(level) : plain;
+			final String now = com.jaymospowers.power.nanite.server.UpgradeServer.effect(track, level).getString();
+			final Item food = track.nextFood(level);
+			final ItemStack picture = icon(food != null ? food : track.food);
+			picture.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, level > 0);
+			if (food == null) {
+				slots.add(new Slot(name, Txt.s("wheel.growth.now", "Now: %s.", now), null, picture, () -> { }, null, null,
+					Txt.s("wheel.growth.best", "As good as it gets.")));
+				continue;
+			}
+			final int cost = track.nextCost(level);
+			final int have = player.getInventory().countItem(food);
+			final String fed = new ItemStack(food).getHoverName().getString();
+			final String next = com.jaymospowers.power.nanite.server.UpgradeServer.effect(track, level + 1).getString();
+			slots.add(new Slot(name, Txt.s("wheel.growth.does", "Now: %s. Next: %s.", now, next),
+				have >= cost || player.isCreative() ? null : Txt.s("wheel.growth.why_not", "Needs %s %s (you have %s)", cost, fed, have), picture,
+				() -> act(NanoPayloads.Action.GROW + track.ordinal()),
+				Txt.s("wheel.growth.gesture", "crouch + %s holding it", key(NanoInput.SUIT_KEY)), null,
+				Txt.s("wheel.growth.feed", "Pick it to feed them %s %s (you have %s).", cost, fed, have)));
 		}
 		return slots;
 	}
@@ -860,7 +894,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				.quick(quick(Gestures.THRUST, Txt.s("wheel.thrusters.gesture", "%s twice in the air, holding the second", jump), NanoInput.THRUST_KEY)),
 				Txt.s("wheel.thrusters.cost", "Costs %s (%s on the boosters).",
 					PowerGuide.energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.LIMBS * 20.0F),
-					amount(com.jaymospowers.power.nanite.form.EnergyRules.LIMBS_BOOST * 20.0F)), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.LIMBS_BOOST * 20.0F * com.jaymospowers.power.nanite.form.EnergyRules.boostShare(player))), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
 		}
 		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {
 			slots.add(priced(player, new Slot(Txt.s("wheel.thrusters", "Thrusters"), Txt.s("wheel.thrusters.does", "Fly where you look (from the ground you hop up first)."),
@@ -869,7 +903,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				.quick(quick(Gestures.THRUST, Txt.s("wheel.thrusters.gesture", "%s twice in the air, holding the second", jump), NanoInput.THRUST_KEY)),
 				Txt.s("wheel.thrusters.cost", "Costs %s (%s on the boosters).",
 					PowerGuide.energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.THRUST * 20.0F),
-					amount(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_BOOST * 20.0F)), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_BOOST * 20.0F * com.jaymospowers.power.nanite.form.EnergyRules.boostShare(player))), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
 		}
 		if (form == NanoForm.HUMAN) {
 			if (state.feature(NanoFeatures.GLIDER)) {

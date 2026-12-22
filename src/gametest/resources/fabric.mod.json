@@ -8,6 +8,7 @@
 		"fabric-gametest": [
 			"com.jaymospowers.test.NaniteTests",
 			"com.jaymospowers.test.NaniteMobTests",
+			"com.jaymospowers.test.NaniteGrowthTests",
 			"com.jaymospowers.test.UnboundTests",
 			"com.jaymospowers.test.FishTests",
 			"com.jaymospowers.test.TailHoldTests",

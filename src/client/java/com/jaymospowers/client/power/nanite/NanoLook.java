@@ -50,7 +50,8 @@ public final class NanoLook {
 
 	/** How full this player's nanite energy is (0 to 1; full where powers cost nothing). */
 	public static float energy(final Player player) {
-		return com.jaymospowers.power.nanite.form.EnergyRules.energy(player) / com.jaymospowers.power.nanite.form.EnergyRules.MAX;
+		return com.jaymospowers.power.nanite.form.EnergyRules.fair(player)
+			? com.jaymospowers.power.nanite.form.EnergyRules.energy(player) / com.jaymospowers.power.nanite.form.EnergyRules.max(player) : 1.0F;
 	}
 
 	/**

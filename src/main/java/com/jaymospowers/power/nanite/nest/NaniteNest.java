@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * it. The more moss, the more of them.</li>
  * <li><b>Killing it.</b> Nothing mines the heart. Cold does it: powder snow against its open sides, or ice or snow on all
  * four ({@link #coldness}), kept there for {@link #FREEZE_STEPS} seconds while its creatures come to stop you. Then the
- * heart breaks (leaving what it was made of, and the star under it), the cold runs out through the nest and freezes its
+ * heart breaks (leaving a Swarm Heart and what else it was made of, and the star under it), the cold runs out through the nest and freezes its
  * creatures, the spire falls in from the top and the moss goes back to the ground it grew on.</li>
  * </ul>
  * It grows, and breeds, only with a player near; nothing of it is looked at on land that isn't loaded.
@@ -503,6 +503,7 @@ public final class NaniteNest {
 		}
 		level.removeBlock(heart, false);
 		final RandomSource random = level.getRandom();
+		Block.popResource(level, heart, new ItemStack(NanoItems.SWARM_HEART));
 		Block.popResource(level, heart, new ItemStack(NanoItems.SEED_NANITES, 6 + random.nextInt(7)));
 		Block.popResource(level, heart, new ItemStack(Gadgets.GLOW_NANITES, 2 + random.nextInt(3)));
 		Block.popResource(level, heart, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 4 + random.nextInt(5)));

@@ -15,15 +15,16 @@ import net.minecraft.world.entity.player.Player;
  *
  * Refilling: fast (20 a second, so empty to full in five seconds), half a second after you last spent any, whenever
  * you're on something (not up in the air). It comes from the minerals you've fed the nanites ({@link Minerals}), not
- * your food: with none left in store, it doesn't refill.
+ * your food: with none left in store, it doesn't refill. It comes a little faster out in the sun ({@link #SUN}).
+ *
+ * Nanites fed the right things grow ({@link Upgrades}): they hold more, refill faster, scan farther, boost cheaper and
+ * land cheaper. So ask this class for a player's own numbers ({@link #max}, {@link #refill}) rather than its constants.
  */
 public final class EnergyRules {
 	private EnergyRules() {
 	}
 
 	public static final float MAX = 100.0F;
-	/** Refill per tick (20 a second: empty to full in five seconds). */
-	public static final float REFILL = 1.0F;
 	/** No refill for this long after spending any (ticks). */
 	public static final int REFILL_DELAY = 10;
 	/** At or under this, the bar shows amber and a heads-up goes out. */
@@ -55,8 +56,36 @@ public final class EnergyRules {
 	public static final float SEED_LIFT = 1.0F;
 	public static final float SEED_PER_BLOCK = 0.1F;
 	public static final float SEED_THROW = 1.0F;
-	/** A soft landing (and a ball's bounce, and a superhero landing): energy per point of fall damage it soaks up (1 a heart). */
-	public static final float CUSHION_PER_DAMAGE = 0.5F;
+
+	/** Out in the sun, the refill's extra a second. */
+	public static final float SUN = 2.0F;
+
+	/** The most energy {@code player}'s nanites hold: 100, more with Capacity fed to them (where powers cost energy). */
+	public static float max(final Player player) {
+		return Upgrades.ceiling(Upgrades.level(player, Upgrades.Track.CAPACITY));
+	}
+
+	/** How much refills a tick: more with Refill fed to them, and a little more out in the sun. */
+	public static float refill(final Player player) {
+		return (Upgrades.refill(Upgrades.level(player, Upgrades.Track.REFILL)) + (sunny(player) ? SUN : 0.0F)) / 20.0F;
+	}
+
+	/** Out in the sun's light: the sky over your head, by day, and clear weather. */
+	public static boolean sunny(final Player player) {
+		final net.minecraft.world.level.Level level = player.level();
+		return level.dimensionType().hasSkyLight() && level.isBrightOutside() && !level.isRaining()
+			&& level.canSeeSky(net.minecraft.core.BlockPos.containing(player.getEyePosition()));
+	}
+
+	/** What the boosters cost, as a share of the usual: less with Thrust fed to them. */
+	public static float boostShare(final Player player) {
+		return Upgrades.boost(Upgrades.level(player, Upgrades.Track.THRUST)) / Upgrades.boost(0);
+	}
+
+	/** Energy for each point of fall damage a landing soaks up: less with Toughness fed to them. */
+	public static float perDamage(final Player player) {
+		return Upgrades.perDamage(Upgrades.level(player, Upgrades.Track.TOUGHNESS));
+	}
 
 	/** Do this player's powers cost energy (survival or adventure, in a world that hasn't switched costs off)? */
 	public static boolean fair(final Player player) {
@@ -73,10 +102,11 @@ public final class EnergyRules {
 		return !fair(player) || NanoAttachments.energy(player) >= cost - 1.0E-3F;
 	}
 
-	/** What staying in this form (and size) costs per tick right now (0: nothing, and the pool refills). */
-	public static float upkeep(final NanoState state, final int size, final boolean boosting) {
+	/** What staying in this form (and size) costs {@code player} per tick right now (0: nothing, and the pool refills). */
+	public static float upkeep(final Player player, final NanoState state, final int size, final boolean boosting) {
 		float upkeep = switch (state.form()) {
-			case THRUST -> ThrustRules.limbs(state) ? boosting ? LIMBS_BOOST : LIMBS : boosting ? THRUST_BOOST : THRUST;
+			case THRUST -> ThrustRules.limbs(state) ? boosting ? LIMBS_BOOST * boostShare(player) : LIMBS
+				: boosting ? THRUST_BOOST * boostShare(player) : THRUST;
 			case SWARM -> SWARM;
 			case WALL -> WALL;
 			case MOB -> MOB;

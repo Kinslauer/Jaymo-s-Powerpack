@@ -76,9 +76,9 @@ public final class SuitEnchants {
 		Enchantments.KNOCKBACK, Enchantments.LOOTING, Enchantments.SWEEPING_EDGE, Enchantments.UNBREAKING, Enchantments.MENDING);
 	/** The mace's: the superhero landing is a smash from a height. */
 	private static final Set<ResourceKey<Enchantment>> LAND = Set.of(Enchantments.DENSITY, Enchantments.BREACH, Enchantments.WIND_BURST);
-	/** The bow's and the crossbow's (and the trident's lightning): the kinetic blast is what the nanites shoot. */
+	/** The bow's and the crossbow's (and the trident's lightning): the kinetic blast, thrown blocks and the long punch are what the nanites shoot. */
 	private static final Set<ResourceKey<Enchantment>> SHOT = Set.of(Enchantments.POWER, Enchantments.PUNCH, Enchantments.FLAME,
-		Enchantments.CHANNELING, Enchantments.QUICK_CHARGE, Enchantments.MULTISHOT, Enchantments.PIERCING);
+		Enchantments.CHANNELING, Enchantments.QUICK_CHARGE, Enchantments.MULTISHOT, Enchantments.PIERCING, Enchantments.INFINITY);
 
 	/** The suit's pieces, head to feet. */
 	public static final EquipmentSlot[] PIECES = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -130,7 +130,7 @@ public final class SuitEnchants {
 				return Part.BLAST;
 			}
 			if (key.identifier().getNamespace().equals("minecraft") && !armorOne(enchantment)) {
-				return null; // the fishing rod's, Infinity, Loyalty, Riptide, Lunge
+				return null; // the fishing rod's, Loyalty, Riptide, Lunge
 			}
 		}
 		// armor enchantments (and another mod's that go on armor), then another mod's for swords or tools
@@ -158,9 +158,6 @@ public final class SuitEnchants {
 	private static Component whyNot(final Holder<Enchantment> enchantment) {
 		if (enchantment.is(EnchantmentTags.CURSE)) {
 			return Txt.t("suit.why_not.curse", "curses don't stick to nanites");
-		}
-		if (enchantment.is(Enchantments.INFINITY)) {
-			return Txt.t("suit.why_not.infinity", "nothing in the suit uses up arrows");
 		}
 		if (enchantment.is(Enchantments.LOYALTY)) {
 			return Txt.t("suit.why_not.loyalty", "your nanites always come back to you anyway");
@@ -671,17 +668,18 @@ public final class SuitEnchants {
 		Map.entry(Enchantments.LOOTING, "Mobs you kill with the blade drop more."),
 		Map.entry(Enchantments.SWEEPING_EDGE, "Blade hits sweep: the mobs next to the one you hit get hurt too (more with each level)."),
 		Map.entry(Enchantments.UNBREAKING, "The tools and swords your hand copies wear out slower (where tools have to be earned)."),
-		Map.entry(Enchantments.MENDING, "Experience you pick up mends the tools and swords your hand copies (where tools have to be earned)."),
+		Map.entry(Enchantments.MENDING, "Experience you pick up mends the tools and swords your hand copies (where tools have to be earned), and up to half of what's left tops up your energy."),
 		Map.entry(Enchantments.DENSITY, "Superhero landings hit harder the farther you fell."),
 		Map.entry(Enchantments.BREACH, "Superhero landings go through armor."),
 		Map.entry(Enchantments.WIND_BURST, "A superhero landing that hits something bounces you back up into the air, like a mace."),
-		Map.entry(Enchantments.POWER, "The kinetic blast hits harder."),
-		Map.entry(Enchantments.PUNCH, "The kinetic blast throws things farther."),
-		Map.entry(Enchantments.FLAME, "The kinetic blast sets what it hits on fire."),
+		Map.entry(Enchantments.POWER, "The kinetic blast hits harder, and so do blocks you throw (a quarter a level) and the long punch (a tenth a level)."),
+		Map.entry(Enchantments.PUNCH, "The kinetic blast throws things farther, and so do blocks you throw and the long punch."),
+		Map.entry(Enchantments.FLAME, "The kinetic blast, blocks you throw and the long punch set what they hit on fire."),
 		Map.entry(Enchantments.CHANNELING, "In a thunderstorm, the kinetic blast calls lightning down on what it hits (out under the sky)."),
 		Map.entry(Enchantments.QUICK_CHARGE, "Hits you take charge up the kinetic blast faster."),
 		Map.entry(Enchantments.MULTISHOT, "The kinetic blast spreads out wider."),
-		Map.entry(Enchantments.PIERCING, "The kinetic blast reaches farther.")
+		Map.entry(Enchantments.PIERCING, "The kinetic blast reaches farther, the long punch goes on through to one more behind (a level), and it and blocks you throw knock a raised shield aside."),
+		Map.entry(Enchantments.INFINITY, "Throwing blocks you've lifted costs no energy (you still need some).")
 	);
 
 	/** The order they're shown in (the game's own, more or less; ones that clash next to each other). */
@@ -692,7 +690,7 @@ public final class SuitEnchants {
 		Enchantments.BANE_OF_ARTHROPODS, Enchantments.IMPALING, Enchantments.FIRE_ASPECT, Enchantments.KNOCKBACK, Enchantments.LOOTING,
 		Enchantments.SWEEPING_EDGE, Enchantments.UNBREAKING, Enchantments.MENDING, Enchantments.DENSITY, Enchantments.BREACH, Enchantments.WIND_BURST,
 		Enchantments.POWER, Enchantments.PUNCH, Enchantments.FLAME, Enchantments.CHANNELING, Enchantments.QUICK_CHARGE, Enchantments.MULTISHOT,
-		Enchantments.PIERCING);
+		Enchantments.PIERCING, Enchantments.INFINITY);
 
 	/** Where this one comes in the order (another mod's come last). */
 	public static int order(final Holder<Enchantment> enchantment) {

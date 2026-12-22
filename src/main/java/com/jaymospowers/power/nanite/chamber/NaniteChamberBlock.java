@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The Nanite Chamber (Andy's nanite suit pick v1): a squat gunmetal tank with a glass waist. With an empty hand, a host pours
- * their swarm into it to leave it at home, and its owner takes it back the same way; redstone fed to it charges the swarm inside.
+ * their swarm into it to leave it at home, and its owner takes it back the same way; redstone fed to it charges the swarm inside, and what nanites grow on (Upgrades) makes it grow.
  * Who it holds and the rest is kept by {@link NaniteChamber}: the block only shows whether a swarm is in it ({@link #FULL}).
  */
 public class NaniteChamberBlock extends Block {
@@ -53,10 +53,16 @@ public class NaniteChamberBlock extends Block {
 		return SHAPE;
 	}
 
-	/** Redstone (dust or a block) charges the swarm resting inside. */
+	/** What nanites grow on is fed to the swarm resting inside; redstone (dust or a block) charges it. */
 	@Override
 	protected InteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final Player player,
 		final InteractionHand hand, final BlockHitResult hit) {
+		if (com.jaymospowers.power.nanite.form.Upgrades.food(stack)) {
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
+				NaniteChamber.grow(serverPlayer, server, pos, stack);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (NaniteChamber.chargeWorth(stack) <= 0.0F) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}

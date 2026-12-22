@@ -60,10 +60,11 @@ public final class PowerGuide {
 
 	/** What energy is, in a line (for the powers screen and /nano help). */
 	public static String energy() {
-		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
-			+ " ones you stay in take a little every second. It refills when you stop using powers and stand on something, a bit"
-			+ " slower when you're hungry, and it uses up food like sprinting does. In creative, or with /nanoworld costs off,"
-			+ " everything is free.");
+		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most until they grow. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
+			+ " ones you stay in take a little every second. It refills when you stop using powers and stand on something, a"
+			+ " little faster out in the sun, from the minerals you've fed them: right-click holding redstone, glowstone dust, amethyst,"
+			+ " lapis, quartz, an emerald or a diamond. Fed other things (the wheel's Growth page), they grow: more energy, a faster"
+			+ " refill, a farther scan, cheaper boosters, softer landings. In creative, or with /nanoworld costs off, everything is free.");
 	}
 
 	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String cost) {
@@ -179,7 +180,7 @@ public final class PowerGuide {
 				"", Txt.s("guide.cost_line", "%s.", perBlock(com.jaymospowers.power.nanite.form.EnergyRules.BRIDGE_PER_BLOCK))),
 			power(NanoFeatures.SCAN, "scan", "Scan", press(NanoInput.SCAN_KEY),
 				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds. Only you see it.",
-				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8).",
+				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8), farther as their Scan grows.",
 					amount(com.jaymospowers.power.nanite.form.EnergyRules.SCAN))),
 			power(NanoFeatures.SUIT, "suit", "Suit", press(NanoInput.SUIT_KEY),
 				Txt.s("power.suit.more", "Your nanites build armor in every armor slot you've left empty (as strong as iron), plus a mask: air under water, night"
@@ -268,7 +269,8 @@ public final class PowerGuide {
 
 	/** What a soft landing costs: "1 energy for each heart it saves", or "2 energy for each half heart it saves". */
 	private static String heartCost() {
-		final float perHalfHeart = com.jaymospowers.power.nanite.form.EnergyRules.CUSHION_PER_DAMAGE;
+		final net.minecraft.world.entity.player.Player self = net.minecraft.client.Minecraft.getInstance().player;
+		final float perHalfHeart = self != null ? com.jaymospowers.power.nanite.form.EnergyRules.perDamage(self) : com.jaymospowers.power.nanite.form.Upgrades.perDamage(0);
 		return perHalfHeart >= 1.0F ? Txt.s("guide.energy_half_heart", "%s energy for each half heart it saves", amount(perHalfHeart))
 			: Txt.s("guide.energy_heart", "%s energy for each heart it saves", amount(perHalfHeart * 2.0F));
 	}

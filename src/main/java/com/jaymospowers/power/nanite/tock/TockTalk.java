@@ -96,7 +96,7 @@ public final class TockTalk {
 			TockMind.chime(player);
 		} else if (line.equals("report") || line.equals("status") || line.startsWith("energy")) {
 			// with a Rig Mind in you too, Tock answers "report"; "mind report" still reaches the Mind
-			TockMind.say(player, "talk.report", Math.round(EnergyRules.energy(player) / EnergyRules.MAX * 100.0F));
+			TockMind.say(player, "talk.report", Math.round(EnergyRules.energy(player) / EnergyRules.max(player) * 100.0F));
 		} else if (addressed) {
 			TockMind.say(player, "talk.unknown");
 		} else {

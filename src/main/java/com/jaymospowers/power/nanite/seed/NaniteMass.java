@@ -147,6 +147,8 @@ public final class NaniteMass extends Entity {
 	private float liftYaw;
 	private int age;
 	private final Set<Integer> struck = new HashSet<>();
+	/** The bow's enchantments its thrower's suit had on when it was thrown. */
+	private com.jaymospowers.power.nanite.server.ShotEnchants shot = com.jaymospowers.power.nanite.server.ShotEnchants.NONE;
 	/** Being set down: where each block goes (water: where it pours from), the turn they go in, and where it all ends up. */
 	private @Nullable List<BlockPos> placeSpots;
 	private @Nullable BlockPos pourFrom;
@@ -297,12 +299,14 @@ public final class NaniteMass extends Entity {
 				if (hit.isSensitiveToWater()) {
 					hit.hurtServer(level, source, 3.0F);
 				}
-				hit.knockback(0.5 + 0.02 * blocks.count(), -motion.x, -motion.z, source, 0.0F);
+				hit.knockback(0.5 + 0.02 * blocks.count() + this.shot.thrownPush(), -motion.x, -motion.z, source, 0.0F);
 				this.settle(level, this.position());
 				return;
 			}
-			hit.hurtServer(level, source, Math.min(12.0F, 2.0F + 0.6F * blocks.count()));
-			hit.knockback(0.6 + 0.04 * blocks.count(), -motion.x, -motion.z, source, 0.0F);
+			this.shot.pierce(level, hit);
+			hit.hurtServer(level, source, Math.min(12.0F, 2.0F + 0.6F * blocks.count()) * this.shot.thrownPower());
+			this.shot.burn(hit);
+			hit.knockback(0.6 + 0.04 * blocks.count() + this.shot.thrownPush(), -motion.x, -motion.z, source, 0.0F);
 		}
 		if (this.age > 400 || this.getY() < level.getMinY()) {
 			this.settle(level, this.position());
@@ -822,6 +826,7 @@ public final class NaniteMass extends Entity {
 		this.entityData.set(MODE, THROWN);
 		this.age = 0;
 		this.struck.clear();
+		this.shot = com.jaymospowers.power.nanite.server.ShotEnchants.of(player);
 	}
 
 	/** Sent back home. */

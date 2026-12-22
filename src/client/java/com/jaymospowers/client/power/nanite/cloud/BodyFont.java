@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * The pixel letters and pictures the body can spell out ({@code /nano say}, {@code /nano emote}).
  * Letters are 7 pixels tall; pictures come with their own colors (the face is read from your skin).
  */
-final class BodyFont {
+public final class BodyFont {
 	private BodyFont() {
 	}
 
@@ -25,7 +25,7 @@ final class BodyFont {
 	private static final int LINE_LENGTH = 8;
 
 	/** A picture to build: its size, and every filled pixel (x from the left, y from the top) with its color (0 = keep the cube's own). */
-	record Picture(int width, int height, int[] xs, int[] ys, int[] colors) {
+	public record Picture(int width, int height, int[] xs, int[] ys, int[] colors) {
 		int count() {
 			return this.xs.length;
 		}
@@ -94,7 +94,7 @@ final class BodyFont {
 	}
 
 	/** Text, laid out on one or two centered lines. */
-	static Picture text(final String text) {
+	public static Picture text(final String text) {
 		final List<String> lines = lines(text);
 		int width = 0;
 		for (String line : lines) {

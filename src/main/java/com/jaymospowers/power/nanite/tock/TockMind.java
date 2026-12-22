@@ -280,7 +280,7 @@ public final class TockMind {
 					sayNow(player, state, now, "energy.out", 0.9F);
 					return;
 				}
-			} else if (energy < EnergyRules.MAX * LOW && now - state.lastLow >= REPEAT) {
+			} else if (energy < EnergyRules.max(player) * LOW && now - state.lastLow >= REPEAT) {
 				state.lastLow = now;
 				sayNow(player, state, now, "energy.low", 1.0F);
 				return;

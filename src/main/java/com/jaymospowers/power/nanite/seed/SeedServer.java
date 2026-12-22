@@ -208,7 +208,7 @@ public final class SeedServer {
 				}
 			}
 			case SeedPayloads.Act.THROW -> {
-				if (mass != null && NanoServer.spend(player, EnergyRules.SEED_THROW)) {
+				if (mass != null && NanoServer.spendShot(player, EnergyRules.SEED_THROW)) {
 					mass.launch(player);
 					CARRYING.remove(player.getUUID());
 					player.level().playSound(null, mass.blockPosition(), NanoSounds.SCATTER, SoundSource.PLAYERS, 0.8F, 0.75F);
