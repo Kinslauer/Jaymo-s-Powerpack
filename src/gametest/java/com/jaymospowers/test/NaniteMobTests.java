@@ -10,6 +10,7 @@ import com.jaymospowers.power.nanite.mob.NaniteSwarm;
 import com.jaymospowers.power.nanite.mob.Swarms;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoState;
+import com.jaymospowers.power.nanite.form.SuitColors;
 import com.jaymospowers.power.nanite.wild.WildNanites;
 import com.jaymospowers.power.nanite.wild.WildRivals;
 import com.jaymospowers.power.nanite.wild.WildStrain;
@@ -142,6 +143,7 @@ public final class NaniteMobTests {
 		check(helper, NanoAttachments.get(player).absorbed() && WildNanites.strain(player) == WildStrain.AMETHYST, "the player has amethyst wild nanites in them");
 		check(helper, swarm.isRemoved(), "the swarm went into them");
 		check(helper, !WildNanites.takeable(player), "someone with nanites isn't taken again");
+		check(helper, NanoAttachments.get(player).suited(), "their suit pours over the player at once");
 		helper.succeed();
 	}
 
@@ -207,6 +209,60 @@ public final class NaniteMobTests {
 		check(helper, WildNanites.prey(helper.getLevel(), swarm) == pig, "with no player about, a crimson swarm goes for anything living");
 		swarm.sinkInto(helper.getLevel(), pig);
 		check(helper, NaniteMobs.is(pig) && WildNanites.strain(pig) == WildStrain.CRIMSON, "the pig is a crimson nanite mob");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void whereAWildSwarmWentInIsReadFromTheSideItCameFrom(final GameTestHelper helper) {
+		final ServerPlayer player = survivor(helper);
+		final Vec3 feet = helper.absoluteVec(new Vec3(3.5, 1.0, 3.5));
+		player.setPos(feet);
+		player.yBodyRot = 0.0F; // (facing south: the right hand is to the west)
+		check(helper, WildNanites.partFacing(player, feet.add(0.0, 1.7, 0.0)) == WildNanites.HEAD, "from above, the head");
+		check(helper, WildNanites.partFacing(player, feet.add(0.0, 1.0, 1.0)) == WildNanites.BODY, "from in front, the body");
+		check(helper, WildNanites.partFacing(player, feet.add(-1.0, 1.0, 0.0)) == WildNanites.RIGHT_ARM, "from the west, the right arm");
+		check(helper, WildNanites.partFacing(player, feet.add(1.0, 1.0, 0.0)) == WildNanites.LEFT_ARM, "from the east, the left arm");
+		check(helper, WildNanites.partFacing(player, feet.add(-0.5, 0.2, 0.0)) == WildNanites.RIGHT_LEG, "low from the west, the right leg");
+		player.yBodyRot = 90.0F; // (facing west: the right hand is to the north)
+		check(helper, WildNanites.partFacing(player, feet.add(0.0, 1.0, -1.0)) == WildNanites.RIGHT_ARM, "turned west, the north side is the right arm");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theMadTinkererSettlesWildNanites(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = survivor(helper);
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		final BlockPos chamber = helper.absolutePos(new BlockPos(5, 1, 3));
+		check(helper, !WildNanites.settle(player, chamber), "nothing wild in them: nothing to settle");
+		NanoAttachments.set(player, NanoState.DEFAULT.withAbsorbed(true));
+		WildNanites.setStrain(player, WildStrain.CRIMSON);
+		check(helper, com.jaymospowers.power.nanite.NaniteBody.wild(player), "wild nanites open the Swarm way");
+		check(helper, !WildNanites.tinkererTrusts(player, null), "a stranger isn't trusted");
+		com.jaymospowers.power.nanite.TockGift.decline(player);
+		check(helper, WildNanites.tinkererTrusts(player, null), "someone who turned his Tock down is");
+		player.removeAttached(com.jaymospowers.power.nanite.TockGift.DECLINED);
+		check(helper, WildNanites.tinkererTrusts(player, null), "and still is once the gift has come back");
+		final int opened = com.jaymospowers.power.nanite.form.NanoOpening.opened(player);
+		check(helper, WildNanites.settle(player, chamber), "they settle");
+		check(helper, !WildNanites.wild(player) && NanoAttachments.get(player).absorbed(), "tame now, and still in the player");
+		check(helper, com.jaymospowers.power.nanite.form.NanoOpening.opened(player) == opened, "every power they'd opened stays");
+		check(helper, com.jaymospowers.power.nanite.NaniteBody.wild(player), "and so does the Swarm way");
+		WildNanites.look(player);
+		check(helper, com.jaymospowers.power.nanite.NaniteBody.wild(player), "it lasts");
+		NanoAttachments.set(player, NanoAttachments.get(player).withAbsorbed(false));
+		WildNanites.look(player);
+		check(helper, !WildNanites.cameWild(player), "let out, they're plain nanites from then on");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void suitFootstepsTravelWithTheColours(final GameTestHelper helper) {
+		final int packed = SuitColors.pack(3, 5, SuitColors.STEPS_RIPPLES);
+		check(helper, SuitColors.plates(packed) == 3 && SuitColors.lights(packed) == 5, "the colours come back");
+		check(helper, SuitColors.steps(SuitColors.clean(packed)) == SuitColors.STEPS_RIPPLES, "and so do the footsteps");
+		check(helper, SuitColors.steps(SuitColors.pack(3, 5)) == SuitColors.STEPS_NONE, "none unless picked");
+		check(helper, SuitColors.steps(SuitColors.clean(9 << 16)) == SuitColors.STEPS_NONE, "a number that names none is none");
 		helper.succeed();
 	}
 

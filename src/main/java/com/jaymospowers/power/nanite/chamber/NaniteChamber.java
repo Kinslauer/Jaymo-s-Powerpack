@@ -245,6 +245,11 @@ public final class NaniteChamber {
 				: Txt.t("chamber.nothing_in_you", "There are no nanites in you to pour in"));
 			return false;
 		}
+		if (com.jaymospowers.power.nanite.wild.WildNanites.wild(player)) {
+			// (wild ones won't go in: only the Mad Tinkerer can settle them, at a chamber, Andy's pick f7)
+			player.sendOverlayMessage(Txt.t("chamber.wild_wont_go", "The wild nanites won't go in. The Mad Tinkerer might settle them"));
+			return false;
+		}
 		if (state.form() != NanoForm.HUMAN || com.jaymospowers.power.nanite.form.BackLegs.out(player)) {
 			player.sendOverlayMessage(Txt.t("chamber.change_back", "Change back into yourself first"));
 			return false;

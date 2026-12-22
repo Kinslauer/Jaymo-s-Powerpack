@@ -98,6 +98,28 @@ public final class WildNanites {
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "wild_spared"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath()
 	);
+	/**
+	 * Where on a player the wild swarm went in ({@link #HEAD} to {@link #LEFT_LEG}): their suit pours over them from there
+	 * (Andy's pick f6). Everyone's game knows it; kept as long as the strain.
+	 */
+	public static final AttachmentType<Integer> ENTRY = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "wild_entry"),
+		builder -> builder
+			.persistent(com.mojang.serialization.Codec.INT)
+			.copyOnDeath()
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+	/** The body's parts, for {@link #ENTRY}. */
+	public static final int HEAD = 0, BODY = 1, RIGHT_ARM = 2, LEFT_ARM = 3, RIGHT_LEG = 4, LEFT_LEG = 5;
+	/**
+	 * Wild nanites the Mad Tinkerer settled in a Nanite Chamber (Andy's pick f7, {@link #settle}): tame now (no pulse, the
+	 * plain Rig-plate suit, no starving out, they can be let out), but they came out of the sky, so the Swarm way stays
+	 * open to whoever carries them ({@link NaniteBody#wild}). Kept with the nanites (it goes into a chamber and back with them).
+	 */
+	public static final AttachmentType<Boolean> SETTLED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "wild_settled"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath()
+	);
 	/** When (game time) a wild host's nanite energy ran out; none while they have some. */
 	public static final AttachmentType<Long> STARVED = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "wild_starved"),
@@ -130,6 +152,38 @@ public final class WildNanites {
 
 	public static boolean wild(final @Nullable Entity entity) {
 		return strain(entity) != null;
+	}
+
+	/** Whether the nanites in {@code player} came in wild: still wild, or settled by the Mad Tinkerer since. */
+	public static boolean cameWild(final Player player) {
+		return wild(player) || Boolean.TRUE.equals(player.getAttached(SETTLED));
+	}
+
+	/** Where on {@code player} the wild swarm went in ({@link #HEAD} to {@link #LEFT_LEG}; the body if nobody knows). */
+	public static int entry(final Entity player) {
+		final Integer part = player.getAttached(ENTRY);
+		return part != null && part >= HEAD && part <= LEFT_LEG ? part : BODY;
+	}
+
+	/**
+	 * The part of {@code player} nearest {@code from} (where the swarm came at them from), as {@link #ENTRY} keeps it: the
+	 * head up top, the legs low down, an arm out to either side, the body in the middle.
+	 */
+	public static int partFacing(final Player player, final Vec3 from) {
+		final double up = (from.y - player.getY()) / Math.max(0.1, player.getBbHeight());
+		final double yaw = Math.toRadians(player.yBodyRot);
+		// (the body's own right: facing +z at yaw 0, its right hand is toward -x)
+		final double right = -(from.x - player.getX()) * Math.cos(yaw) - (from.z - player.getZ()) * Math.sin(yaw);
+		if (up > 0.78) {
+			return HEAD;
+		}
+		if (up < 0.4) {
+			return right >= 0.0 ? RIGHT_LEG : LEFT_LEG;
+		}
+		if (Math.abs(right) > 0.3) {
+			return right > 0.0 ? RIGHT_ARM : LEFT_ARM;
+		}
+		return BODY;
 	}
 
 	public static void setStrain(final Entity entity, final @Nullable WildStrain strain) {
@@ -224,9 +278,12 @@ public final class WildNanites {
 		if (strain == null || !takeable(player)) {
 			return;
 		}
-		NanoServer.setForm(player, NanoOpening.fresh(player, NanoAttachments.get(player).withAbsorbed(true)));
+		// (where it went in and its strain first: the suit pours over them from there at once, f6)
+		player.setAttached(ENTRY, partFacing(player, swarm.getBoundingBox().getCenter()));
 		setStrain(player, strain);
+		NanoServer.setForm(player, NanoOpening.fresh(player, NanoAttachments.get(player).withAbsorbed(true)).withSuited(true));
 		player.removeAttached(STARVED);
+		player.removeAttached(SETTLED);
 		final Vec3 at = player.getBoundingBox().getCenter();
 		level.sendParticles(new DustParticleOptions(strain.color, 1.0F), at.x, at.y, at.z, 40, 0.4, 0.8, 0.4, 0.02);
 		level.sendParticles(new DustParticleOptions(NaniteMobs.BLACK, 1.0F), at.x, at.y, at.z, 30, 0.4, 0.8, 0.4, 0.02);
@@ -241,6 +298,7 @@ public final class WildNanites {
 	// ---------------------------------------------------------------- in a host
 
 	private static void tick(final MinecraftServer server) {
+		pourBack(server);
 		if (server.getTickCount() % CHECK_EVERY != 0) {
 			return;
 		}
@@ -253,12 +311,19 @@ public final class WildNanites {
 	public static void look(final ServerPlayer player) {
 		final WildStrain strain = strain(player);
 		if (strain == null) {
+			if (player.hasAttached(SETTLED) && !NanoAttachments.get(player).absorbed()
+				&& com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) == com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE) {
+				// settled nanites let out (as an item, or a new life): what goes back in is plain nanites
+				// (resting in a chamber they keep it: it went in with them, and comes back out with them)
+				player.removeAttached(SETTLED);
+			}
 			return;
 		}
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.absorbed()) {
-			// (gone some other way: tamed in a Nanite Chamber, or a new life)
+			// (gone some other way, a new life)
 			setStrain(player, null);
+			player.removeAttached(ENTRY);
 			player.removeAttached(STARVED);
 			return;
 		}
@@ -302,6 +367,7 @@ public final class WildNanites {
 		final NanoState state = NanoAttachments.get(player);
 		NanoServer.setForm(player, state.withForm(com.jaymospowers.power.nanite.form.NanoForm.HUMAN).withSuited(false).withAbsorbed(false));
 		setStrain(player, null);
+		player.removeAttached(ENTRY);
 		player.removeAttached(STARVED);
 		player.setAttached(SPARED, true);
 		final NaniteSwarm swarm = release(level, player.getBoundingBox().getCenter(), strain);
@@ -311,5 +377,84 @@ public final class WildNanites {
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), NanoSounds.EXPEL, SoundSource.PLAYERS, 1.0F, 0.6F);
 		NaniteBody.event("wild nanites ({}) starved out of {}", strain, player.getName().getString());
+	}
+
+	// ---------------------------------------------------------------- settled by the Mad Tinkerer
+
+	/**
+	 * The Mad Tinkerer settles the wild nanites in {@code player} in the Nanite Chamber at {@code chamber} (Andy's pick f7):
+	 * they stream out into it and back, tame. They stop pulsing and wear the plain Rig-plate suit from now on; the powers
+	 * they've opened stay, and so does the Swarm way ({@link #SETTLED}). Returns whether there were wild nanites to settle.
+	 */
+	public static boolean settle(final ServerPlayer player, final BlockPos chamber) {
+		final WildStrain strain = strain(player);
+		if (strain == null || !NanoAttachments.get(player).absorbed()) {
+			return false;
+		}
+		final ServerLevel level = (ServerLevel) player.level();
+		final Vec3 at = Vec3.atCenterOf(chamber);
+		// out into the chamber now, and back a moment later (pourBack), in the Rig plates if they had the suit on
+		com.jaymospowers.power.nanite.chamber.NaniteChamber.stream(level, player, at, true);
+		final NanoState state = NanoAttachments.get(player);
+		POURING_BACK.put(player.getUUID(), new PourBack(level.dimension(), at, level.getServer().getTickCount() + POUR_BACK_TICKS, state.suited()));
+		NanoServer.setForm(player, state.withSuited(false));
+		setStrain(player, null);
+		player.removeAttached(ENTRY);
+		player.removeAttached(STARVED);
+		player.setAttached(SETTLED, true);
+		level.sendParticles(new DustParticleOptions(strain.color, 1.0F), at.x, at.y + 0.4, at.z, 24, 0.3, 0.4, 0.3, 0.02);
+		level.playSound(null, chamber, NanoSounds.EXPEL, SoundSource.BLOCKS, 0.9F, 0.8F);
+		NaniteBody.event("the Mad Tinkerer settled {}'s wild nanites ({})", player.getName().getString(), strain);
+		return true;
+	}
+
+	/** How long (ticks) settled nanites rest in the chamber before they pour back. */
+	public static final int POUR_BACK_TICKS = 30;
+
+	/** Nanites being settled: the chamber they're in, when (server tick) they come back, and whether the suit goes back on. */
+	private record PourBack(net.minecraft.resources.ResourceKey<Level> dimension, Vec3 at, int due, boolean suited) {
+	}
+
+	/** By player; each is taken off within {@link #POUR_BACK_TICKS}, whether they're still here or not. */
+	private static final java.util.Map<java.util.UUID, PourBack> POURING_BACK = new java.util.HashMap<>();
+
+	/** Settled nanites whose moment in the chamber is up stream back into their host. (Only the look: they never stopped being theirs.) */
+	private static void pourBack(final MinecraftServer server) {
+		if (POURING_BACK.isEmpty()) {
+			return;
+		}
+		POURING_BACK.entrySet().removeIf(entry -> {
+			final PourBack back = entry.getValue();
+			if (server.getTickCount() < back.due()) {
+				return false;
+			}
+			final ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player != null && player.isAlive() && player.level().dimension() == back.dimension()) {
+				final ServerLevel level = (ServerLevel) player.level();
+				final Vec3 at = back.at();
+				com.jaymospowers.power.nanite.chamber.NaniteChamber.stream(level, player, at, false);
+				level.sendParticles(new DustParticleOptions(NaniteMobs.AMETHYST, 1.0F), at.x, at.y + 0.4, at.z, 24, 0.3, 0.4, 0.3, 0.02);
+				level.playSound(null, at.x, at.y, at.z, NanoSounds.ABSORB, SoundSource.BLOCKS, 1.0F, 1.2F);
+				level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.8F, 0.8F);
+				final NanoState state = NanoAttachments.get(player);
+				if (back.suited() && state.absorbed()) {
+					NanoServer.setForm(player, state.withSuited(true));
+				}
+			}
+			return true;
+		});
+	}
+
+	/**
+	 * Does the Mad Tinkerer trust {@code player} enough to let wild nanites near his chamber (f7: "his trust is needed
+	 * first")? He does if they're a Tinkerer by calling, passed his test by turning down his Tock, were rebuilt by him, or (a
+	 * villager of MCA's or the game's) he likes them well, the same trust a villager needs to fuse with a fighter.
+	 */
+	public static boolean tinkererTrusts(final ServerPlayer player, final @Nullable LivingEntity tinkerer) {
+		return player.isCreative() || com.jaymospowers.compat.KingdomsCompat.tinkerer(player)
+			|| com.jaymospowers.power.nanite.TockGift.passed(player)
+			|| com.jaymospowers.power.zfighter.ZFighterAndroid.stage(player) >= com.jaymospowers.power.zfighter.ZFighterAndroid.DONE
+			|| tinkerer instanceof net.minecraft.world.entity.npc.villager.Villager villager
+				&& com.jaymospowers.power.zfighter.ZFighterVillagerFusion.trusts(villager, player);
 	}
 }

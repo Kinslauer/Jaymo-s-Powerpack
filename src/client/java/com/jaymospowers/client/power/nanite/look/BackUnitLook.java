@@ -77,7 +77,9 @@ public final class BackUnitLook {
 		if (!state.absorbed() || player.isInvisible() || player.isSpectator() || !NanoLook.drawsCubes(player)) {
 			return false;
 		}
-		if (com.jaymospowers.rig.RigImplant.in(player) || com.jaymospowers.rig.RigOcto.wears(player)) {
+		if (com.jaymospowers.rig.RigImplant.in(player) || com.jaymospowers.rig.RigOcto.wears(player)
+			|| com.jaymospowers.power.nanite.wild.WildNanites.wild(player)) {
+			// (wild nanites have no back unit: their suit pours from where they went in, WildSuitLook)
 			return false;
 		}
 		return state.form() != NanoForm.HUMAN || BackLegs.four(player) || SuitLook.update(player).any();

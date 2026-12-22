@@ -112,6 +112,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
 			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
+			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
 			com.jaymospowers.power.nanite.form.WorldPowers.setFlags(0);
 		});
@@ -143,6 +144,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			com.jaymospowers.client.power.nanite.look.NaniteMobTells.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.SheepWool.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.FootstepLook.tick(minecraft);
 			FormClock.tick(minecraft);
 			NanoInput.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FlowLook.tick(minecraft);
@@ -199,6 +201,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new com.jaymospowers.client.power.nanite.look.ThrustJets(jetParent(avatar)));
 				helper.register(com.jaymospowers.client.power.nanite.look.NaniteArmor.layer(jetParent(avatar), context));
+				helper.register(new com.jaymospowers.client.power.nanite.look.WildSuitLook.Layer(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrappleStrand(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrabStrand(jetParent(avatar)));
 			} else if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> living) {
@@ -228,6 +231,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.MassSwarms::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.Dust::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.StrandLook::draw);
+		// footsteps of light: wild nanites' strains and the Tinkerer's suit (Andy's nanite mob picks f4, f5)
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FootstepLook::draw);
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
 
