@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 01:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -12,7 +12,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Agents/kenshi-npc-interactions|kenshi-npc-interactions]]: stalled, last change 2026-12-21. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/kenshi-npc-interactions|kenshi-npc-interactions]]: stalled, last change 2026-12-22. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
@@ -22,6 +22,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3962 last stock lines - gifts, courting, homes, chores, cries and news in our own words (Kingdoms, 2026-12-22)
 - [ ] #3961 fists punch twice as fast (Powers, Kingdoms, 2026-12-22)
 - [ ] #3960 the night at court: the ruler to bed, two watches, true labels (Kingdoms, 2026-12-22)
 - [ ] #3959 court held in the throne room: buildings read room by room, and the Room Marker (Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3898 Streets on the town plan, laid by the builders (Kingdoms, 2026-12-20)
 - [ ] #3897 Scouts who report back - patrols send word of camps, raids and great foes (Kingdoms, 2026-12-20)
 - [ ] #3896 Growth ladder in the Faction tab (Kingdoms, 2026-12-20)
-- [ ] #3895 town plan: a realm map you plan from, on the building plan and the mason's table (Kingdoms, 2026-12-20)
-- …and 1645 older ones.
+- …and 1646 older ones.
 
 ## Health
 
