@@ -11,7 +11,7 @@ public final class WorldPowers {
 	}
 
 	/** The power bits switched off here (on the server: this world's; in a player's game: the world they're playing in). */
-	public static volatile int off = 0;
+	public static volatile long off = 0L;
 	/** Costs switched off for everyone here: every power free, as in creative (/nanoworld costs off). */
 	public static volatile boolean freePlay = false;
 
@@ -19,7 +19,7 @@ public final class WorldPowers {
 	public static final int FREE_PLAY = 1;
 
 	/** Does this world let anyone use this power (and powers at all)? */
-	public static boolean allows(final int bit) {
+	public static boolean allows(final long bit) {
 		return (off & NanoFeatures.MASTER) == 0 && (off & bit) == 0;
 	}
 

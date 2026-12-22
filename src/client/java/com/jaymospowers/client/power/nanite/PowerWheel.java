@@ -72,6 +72,11 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		Slot quick(final @Nullable String how) {
 			return new Slot(this.name, this.does, this.whyNot, this.icon, this.use, how, this.lit, this.note);
 		}
+
+		/** The same, greyed out, with why. */
+		Slot blocked(final String why) {
+			return new Slot(this.name, this.does, why, this.icon, this.use, this.shortcut, this.lit, this.note);
+		}
 	}
 
 	/** One page of the wheel: your powers, or the suit enchantments on one part of you. */
@@ -839,9 +844,30 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		java.util.Map.entry(Enchantments.PIERCING, Items.SPECTRAL_ARROW)
 	);
 
-	/** What's on the wheel in the form you're in: getting back to your own body first, then forms, then powers. */
+	/**
+	 * What's on the wheel in the form you're in: getting back to your own body first, then forms, then powers. Chilled
+	 * (see ChillRules), the powers the cold stops still show, greyed out, so you can see what's waiting for you.
+	 */
 	static List<Slot> slotsFor(final LocalPlayer player) {
 		final NanoState state = NanoAttachments.get(player);
+		if (!state.chilled()) {
+			return slotsFor(player, state);
+		}
+		final java.util.Map<String, Slot> working = new java.util.LinkedHashMap<>();
+		for (Slot slot : slotsFor(player, state)) {
+			working.putIfAbsent(slot.name(), slot);
+		}
+		final String cold = Txt.s("wheel.busy.chilled", "Too cold: your nanites are chilled");
+		final List<Slot> all = new ArrayList<>();
+		for (Slot slot : slotsFor(player, state.withChill(0L))) {
+			final Slot still = working.remove(slot.name());
+			all.add(still != null ? still : slot.blocked(cold));
+		}
+		all.addAll(working.values());
+		return all;
+	}
+
+	private static List<Slot> slotsFor(final LocalPlayer player, final NanoState state) {
 		final NanoForm form = state.form();
 		final List<Slot> slots = new ArrayList<>();
 		final boolean grounded = player.onGround();

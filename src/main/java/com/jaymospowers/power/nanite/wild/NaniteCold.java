@@ -22,8 +22,8 @@ import net.minecraft.world.entity.Mob;
  * powder snow freezes a Nanite Swarm, a nanite mob or one of a nest's creatures stiff for a moment. Frozen, it can't move,
  * think, bite or shoot, a flying one sinks to the ground, and the frost bites it as it bites anything frozen through. One
  * chill right after another is shorter, so a stack of snowballs can't hold one for ever; fire thaws it at once. Mobs that
- * never freeze (a stray, a snow golem, a polar bear) don't mind, nanites in them or not. A player's own nanites aren't
- * touched.
+ * never freeze (a stray, a snow golem, a polar bear) don't mind, nanites in them or not. A player's own
+ * nanites chill their own way (see form.ChillRules).
  * <p>
  * Frozen means the game's own "frozen through" ({@link Entity#isFullyFrozen}): the frost is saved, synced (it shivers) and
  * thawed by fire the way the game does it, and any other cold that freezes a mob through stuns nanites too.

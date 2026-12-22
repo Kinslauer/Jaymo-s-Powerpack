@@ -96,6 +96,12 @@ public record BodyGlow(float core, float scanHeight, float scanWidth, float scan
 		return new BodyGlow(core, scanHeight, scanWidth, scanStrength, feetY, violet, com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS);
 	}
 
+	/** A lava shell this hot (0 to 1): molten light between the cubes, over whatever light they had. */
+	public BodyGlow molten(final float heat) {
+		return heat <= 0.0F || !NanoSettings.glow ? this
+			: new BodyGlow(Math.max(this.core, 1.2F * heat), this.scanHeight, this.scanWidth, this.scanStrength, this.feetY, 0.0F, LavaShellLook.MOLTEN);
+	}
+
 	/** Below this share of a full pool the nanites are nearly out: their light stutters, and a resting body shows its cubes now and then. */
 	public static final float LOW = 0.15F;
 

@@ -33,16 +33,16 @@ public final class NanoScreen extends OptionsSubScreen {
 
 	/** A power switch, and when you last clicked it (it's left alone a moment, until the world has answered). */
 	private static final class Switch {
-		final int bit;
+		final long bit;
 		@Nullable CycleButton<Boolean> button;
 		int clickedAt = -100;
 
-		Switch(final int bit) {
+		Switch(final long bit) {
 			this.bit = bit;
 		}
 	}
 
-	private CycleButton<Boolean> switchFor(final int bit, final Component name, final Component tip, final boolean live) {
+	private CycleButton<Boolean> switchFor(final long bit, final Component name, final Component tip, final boolean live) {
 		final Switch entry = new Switch(bit);
 		// switched off for everyone in this world by whoever runs it: shown, but not yours to switch
 		final boolean worldOff = !com.jaymospowers.power.nanite.form.WorldPowers.allows(bit);
@@ -86,9 +86,9 @@ public final class NanoScreen extends OptionsSubScreen {
 		this.layout.setHeaderHeight(this.layout.getHeaderHeight() + com.jaymospowers.client.menu.MenuTabs.ROOM);
 	}
 
-	private static boolean on(final int bit) {
+	private static boolean on(final long bit) {
 		final var player = Minecraft.getInstance().player;
-		return player != null && NanoAttachments.get(player).feature(bit);
+		return player != null && NanoAttachments.get(player).switchedOn(bit);
 	}
 
 	/** Can powers be switched here (a world with the mod, and you in it)? */
@@ -109,6 +109,7 @@ public final class NanoScreen extends OptionsSubScreen {
 		if (me == null || com.jaymospowers.power.nanite.form.EnergyRules.fair(me)) {
 			this.list.addHeader(Txt.t("screen.in_survival_powers_run_on", "In survival, powers run on energy: your cubes' light dims as it runs down.").withStyle(ChatFormatting.GRAY));
 			this.list.addHeader(Txt.t("screen.it_refills_from_minerals", "It refills from the minerals you eat. Point at a power to see its cost.").withStyle(ChatFormatting.GRAY));
+			this.list.addHeader(Txt.t("screen.cold", "Cold (a snowball, powder snow) chills them: the big reshaping powers stop a moment.").withStyle(ChatFormatting.GRAY));
 		}
 		this.list.addBig(switchFor(NanoFeatures.MASTER, Txt.t("screen.all_powers", "All powers"),
 			Txt.t("screen.every_power_at_once_off", "Every power at once. Off: you keep the cube look, but no forms or powers."), live));
@@ -284,8 +285,8 @@ public final class NanoScreen extends OptionsSubScreen {
 		}
 		final NanoState state = NanoAttachments.get(this.minecraft.player);
 		for (Switch entry : this.switches) {
-			if (entry.button != null && this.ticks - entry.clickedAt > 20 && entry.button.getValue() != state.feature(entry.bit)) {
-				entry.button.setValue(state.feature(entry.bit));
+			if (entry.button != null && this.ticks - entry.clickedAt > 20 && entry.button.getValue() != state.switchedOn(entry.bit)) {
+				entry.button.setValue(state.switchedOn(entry.bit));
 			}
 		}
 	}

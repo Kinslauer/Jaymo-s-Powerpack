@@ -254,7 +254,7 @@ public final class NaniteMobTests {
 		check(helper, WildNanites.tinkererTrusts(player, null), "someone who turned his Tock down is");
 		player.removeAttached(com.jaymospowers.power.nanite.TockGift.DECLINED);
 		check(helper, WildNanites.tinkererTrusts(player, null), "and still is once the gift has come back");
-		final int opened = com.jaymospowers.power.nanite.form.NanoOpening.opened(player);
+		final long opened = com.jaymospowers.power.nanite.form.NanoOpening.opened(player);
 		check(helper, WildNanites.settle(player, chamber), "they settle");
 		check(helper, !WildNanites.wild(player) && NanoAttachments.get(player).absorbed(), "tame now, and still in the player");
 		check(helper, com.jaymospowers.power.nanite.form.NanoOpening.opened(player) == opened, "every power they'd opened stays");

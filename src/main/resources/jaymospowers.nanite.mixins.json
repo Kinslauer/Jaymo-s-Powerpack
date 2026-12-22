@@ -39,6 +39,8 @@
 		"NaniteTradesMixin",
 		"NaniteTridentMixin",
 		"NaniteZombieMixin",
+		"NaniteArrowThroughMixin",
+		"AbstractArrowAccessor",
 		"BeeAccessor",
 		"FoxAccessor"
 	],

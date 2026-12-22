@@ -76,6 +76,15 @@ public final class SlipRules {
 		return state.feature(NanoFeatures.SLIP) && slipForm(state.form());
 	}
 
+	/** Chilled part way through something: only the cold is stopping this player (they still get back out of it). */
+	private static boolean chilledIn(final Player player) {
+		if (player.isSpectator() || player.isPassenger() || player.level().isClientSide() && !FormRules.clientHasPowers.getAsBoolean()) {
+			return false;
+		}
+		final NanoState state = NanoAttachments.get(player);
+		return state.chilled() && state.switchedOn(NanoFeatures.SLIP) && slipForm(state.form());
+	}
+
 	// ---------------------------------------------------------------- your own game's side (the player it moves)
 
 	/** Past the push (or already inside one): bars, fences and the holes in doors let you through. */
@@ -103,12 +112,18 @@ public final class SlipRules {
 	 */
 	public static void clientTick(final Player player, final Vec3 travelInput) {
 		if (!canSlip(player)) {
-			through = false;
 			sinking = false;
 			pushTicks = 0;
 			sinkTicks = 0;
-			wasInsideHard = false;
 			wasInsideSoft = false;
+			// chilled part way through: still let out the way you were going (but into nothing new)
+			through = through && chilledIn(player) && touching(player.level(), player.getBoundingBox().deflate(1.0E-3), true) != null;
+			wasInsideHard = through;
+			if (through) {
+				final Vec3 motion = player.getDeltaMovement();
+				player.setDeltaMovement(motion.x * SQUEEZE_KEEP, motion.y, motion.z * SQUEEZE_KEEP);
+				clientInsideAt = player.level().getGameTime();
+			}
 			return;
 		}
 		final Level level = player.level();
@@ -183,7 +198,9 @@ public final class SlipRules {
 	/** The collision shape this player gets for one of these blocks ({@code original}: its normal one). */
 	public static VoxelShape shape(final BlockState state, final BlockPos pos, final CollisionContext context, final Player player, final VoxelShape original) {
 		if (!canSlip(player)) {
-			return original;
+			// chilled part way through it: only the one you're in lets you out
+			return chilledIn(player) && (!player.level().isClientSide() || player.isLocalPlayer() && through)
+				&& !context.isAbove(original, pos, false) && inside(original, pos, player) ? Shapes.empty() : original;
 		}
 		// a cell's bars and doors, and a locked door, hold a body; the scout swarm gets through (HeldRules)
 		if (NanoAttachments.get(player).form() != NanoForm.SWARM && HeldRules.holdsBody(player, state, player.level(), pos)) {
@@ -204,6 +221,17 @@ public final class SlipRules {
 			return sinking ? Shapes.empty() : original;
 		}
 		return through || state.is(SOFT) ? Shapes.empty() : original;
+	}
+
+	/** Is this player part way into this shape, standing here? */
+	private static boolean inside(final VoxelShape shape, final BlockPos pos, final Player player) {
+		final AABB box = player.getBoundingBox().deflate(1.0E-3);
+		for (AABB part : shape.toAabbs()) {
+			if (part.move(pos).intersects(box)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -121,6 +121,23 @@ public final class CloudRegistry {
 		FRAMES.computeIfAbsent(entityId, PlayerFrame::new).pendingSplat = new PlayerFrame.Splat(speed, dirX, dirZ, System.nanoTime());
 	}
 
+	/** The arrows lately shown slipping through someone (player and arrow), so each shows once, whichever side says so first. */
+	private static final java.util.Set<Long> PARTED = java.util.Collections.newSetFromMap(new java.util.LinkedHashMap<>(64, 0.75F, false) {
+		@Override
+		protected boolean removeEldestEntry(final java.util.Map.Entry<Long, Boolean> eldest) {
+			return this.size() > 64;
+		}
+	});
+
+	/** An arrow slipped through this player's body: the cubes part round it the next time they're drawn. */
+	public static void part(final int entityId, final int arrowId, final double x, final double y, final double z, final float dirX, final float dirY,
+		final float dirZ) {
+		if (!PARTED.add(((long) entityId << 32) | (arrowId & 0xFFFFFFFFL))) {
+			return; // (already showing)
+		}
+		FRAMES.computeIfAbsent(entityId, PlayerFrame::new).pendingPart = new PlayerFrame.Part(x, y, z, dirX, dirY, dirZ, System.nanoTime());
+	}
+
 	/** A superhero landing arrived from the world: it plays the next time that player is drawn (and the pose starts now). */
 	public static void slam(final int entityId, final float power, final float radius) {
 		if (!player(entityId)) {

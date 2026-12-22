@@ -147,8 +147,12 @@ public abstract class LivingEntityRendererMixin {
 			);
 			return;
 		}
+		// chilled: a frosty blue; in a lava shell: glowing hot (the armor glows by its own heat, see SuitRenderer)
+		final float frost = com.jaymospowers.client.power.nanite.look.ChillLook.frost(frame.nano);
+		final float heat = com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(frame.entityId);
 		VoxelSubmit.submitModel(
-			collector, model, state, poseStack, renderType, drawType, light, overlay, color, uvMapping, outlineColor, avatar.ageInTicks, com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
+			collector, model, state, poseStack, renderType, drawType, com.jaymospowers.client.power.nanite.look.LavaShellLook.light(light, heat), com.jaymospowers.client.power.nanite.look.ChillLook.frostOverlay(overlay, frost),
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.hot(com.jaymospowers.client.power.nanite.look.ChillLook.frosted(color, frost), heat), uvMapping, outlineColor, avatar.ageInTicks, com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
 			tiles, frame.glow, true, frame.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
 		);
 	}
