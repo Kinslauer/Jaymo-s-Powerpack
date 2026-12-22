@@ -86,7 +86,9 @@ import org.jspecify.annotations.Nullable;
  * <li>Up to {@link #PARRY_TICKS} it's a parry: nothing taken, a smaller shove and stun, a lighter riposte.</li>
  * <li>(Andy's KingdomCome picks d1-d3) the windows are the same for everyone ({@link #PERFECT_TICKS}), a shield's longer
  * ({@link #SHIELD_PERFECT_BONUS}), with no lock-on bonus, and the guard must face the blow's side to parry it at all
- * ({@link #facesBlow}).</li>
+ * ({@link #facesBlow}). Since Andy's pick p1 (2026-12-22) that's by closeness ({@link #apart}): the guard on the blow's
+ * line has the whole perfect window, on the line beside it a shorter one ({@link #BESIDE_SHARE}), on the opposite line
+ * none, and it only blocks.</li>
  * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) is parried only on a
  * raise timed tight to it ({@link #RED_PARRY_TICKS}, a perfect parry); any later and the guard only blocks it.</li>
  * <li>A yellow blow ({@link #UNBLOCKABLE_TAG}: a zombie's lunge, a spider's pounce) can't be blocked, only parried (the
@@ -589,17 +591,19 @@ public final class Guard {
 		if (raise.eager || shot || red && projectile) {
 			return Timing.BLOCK;
 		}
-		if (!projectile && attacker != null && !facesBlow(player, attacker, player.getUseItem())) {
-			// (Andy's pick d3) a guard not facing the blow's side only blocks it, however well timed
+		// (Andy's pick p1, 2026-12-22) how far the guard's line is from the blow's: the opposite line only blocks it, however
+		// well timed; the line beside it has a shorter perfect parry
+		int apart = projectile || attacker == null ? 0 : apart(player, attacker, player.getUseItem());
+		if (apart >= 2) {
 			return Timing.BLOCK;
 		}
 		int keen = PassiveBlocks.keenTiming(player);
 		if (red) {
 			// a red blow: only a raise timed tight to it parries it, and then perfectly; otherwise it's blocked as ever
-			return held <= RED_PARRY_TICKS[keen] ? Timing.PERFECT : Timing.BLOCK;
+			return held <= perfectTicks(RED_PARRY_TICKS[keen], apart) ? Timing.PERFECT : Timing.BLOCK;
 		}
 		int shield = ShieldCraft.isShield(player.getUseItem()) ? SHIELD_PERFECT_BONUS : 0;
-		if (held <= PERFECT_TICKS[keen] + shield) {
+		if (held <= perfectTicks(PERFECT_TICKS[keen] + shield, apart)) {
 			return Timing.PERFECT;
 		}
 		if (!projectile && held <= PARRY_TICKS[keen] + shield) {
@@ -613,8 +617,43 @@ public final class Guard {
 	 * blow comes from ({@link Sides#meets}): a small shield meets any side but the opposite, a great shield or a poleaxe any.
 	 */
 	public static boolean facesBlow(LivingEntity defender, LivingEntity attacker, ItemStack held) {
-		int need = Sides.toMeet(attacker, GuardStances.against(defender, attacker));
-		return Sides.meets(Sides.facing(defender), need, Sides.smallShield(held), Sides.greatShield(held) || Sides.poleaxe(held));
+		return apart(defender, attacker, held) < 2;
+	}
+
+	/**
+	 * Andy's pick p1 (2026-12-22, of KenshiCraft, wanting clear directions but not rigid ones): how far {@code defender}'s
+	 * guard is from {@code attacker}'s blow, with {@code held} raised: 0 on its line, 1 on the line beside it (a high guard
+	 * against a middle cut; or the right line but a flicked side that doesn't face it), 2 the opposite line (high against
+	 * low). A small shield sits one closer; a great shield or a poleaxe meets anything. The raised guard still blocks the
+	 * blow whole; this only sets the perfect parry ({@link #perfectTicks}), and the opposite line has none.
+	 */
+	public static int apart(LivingEntity defender, LivingEntity attacker, ItemStack held) {
+		if (Sides.greatShield(held) || Sides.poleaxe(held)) {
+			return 0;
+		}
+		int blow = GuardStances.lineOf(GuardStances.against(defender, attacker));
+		int flicked = Sides.of(defender);
+		int guard = Sides.valid(flicked) ? Sides.line(flicked) : GuardStances.lineOf(GuardStances.stance(defender));
+		int apart = apart(guard, blow);
+		if (apart == 0 && Sides.valid(flicked)
+			&& !Sides.meets(flicked, Sides.toMeet(attacker, GuardStances.against(defender, attacker)), false, false)) {
+			// (Andy's pick d3, when flicking sides) the right line but the other side: beside it
+			apart = 1;
+		}
+		return Sides.smallShield(held) ? Math.max(0, apart - 1) : apart;
+	}
+
+	/** How far apart a guard on {@code guardLine} and a blow on {@code blowLine} are: 0 the same line, 1 beside, 2 opposite. */
+	public static int apart(int guardLine, int blowLine) {
+		return Math.min(2, Math.abs(GuardStances.lineOf(guardLine) - GuardStances.lineOf(blowLine)));
+	}
+
+	/** The share of the perfect parry's window a guard on the line beside the blow's gets (Andy's pick p1). */
+	public static final float BESIDE_SHARE = 0.5F;
+
+	/** A perfect parry's window of {@code ticks}, for a guard {@code apart} from the blow ({@link #apart}): whole, shorter, none. */
+	public static int perfectTicks(int ticks, int apart) {
+		return apart <= 0 ? ticks : apart == 1 ? Math.max(1, Math.round(ticks * BESIDE_SHARE)) : 0;
 	}
 
 	/**

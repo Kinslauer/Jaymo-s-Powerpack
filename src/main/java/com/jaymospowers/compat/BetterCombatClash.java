@@ -741,9 +741,10 @@ public final class BetterCombatClash {
 		 */
 		private static void send(ServerPlayer player, String animation, boolean twoHanded, boolean offHand, float length, float upswing, int impact,
 			double range) {
-			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
 			// (2026-12-17) a stock swing is drawn as our own of its shape (combat.StockSwings)
 			animation = com.jaymospowers.combat.StockSwings.remap(player, offHand ? player.getOffhandItem() : player.getMainHandItem(), animation, upswing);
+			// (the one it's aimed at sees the path of the swing drawn: Andy's pick c6)
+			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range, animation, offHand && !twoHanded);
 			// (2026-12-17) the longsword's smear on its fast cuts, as its attack lists it (combat.Longswords); then its own
 			// one-handed swing when it is held in one hand
 			net.bettercombat.network.Packets.SwingParticles particles = trail(offHand ? player.getOffhandItem() : player.getMainHandItem(), animation);
@@ -894,7 +895,7 @@ public final class BetterCombatClash {
 		static void play(ServerPlayer player, String animation, int impact, double range) {
 			float upswing = 1.0F / 2.0F;
 			float length = impact / upswing;
-			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
+			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range, animation, false);
 			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
 				net.bettercombat.logic.AnimatedHand.TWO_HANDED, animation, length, upswing, (float)range, impact,
 				net.bettercombat.network.Packets.SwingParticles.EMPTY);

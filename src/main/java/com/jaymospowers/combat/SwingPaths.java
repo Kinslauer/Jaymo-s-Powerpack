@@ -2,6 +2,10 @@ package com.jaymospowers.combat;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,6 +25,12 @@ import org.jspecify.annotations.Nullable;
  * to their left. A mirrored swing (an off hand's blade) starts on the other side.
  * <p>The angles ({@link Path#from}, {@link Path#to}) are on a clock round the swinger as seen from behind them, in degrees:
  * 0 straight up, 90 their right, 180 straight down, 270 their left.
+ * <p>Each swing's path is noted on the swinger as it starts ({@link #note}): a Kingdoms fighter's
+ * ({@code AttackTells.lineForSwing}) and a player's ({@code IncomingBlows.swing}). The cue for the blow carries it to the one
+ * it's aimed at ({@link #current}, {@link #pack}), who sees it drawn as an arc on the swinger (Andy's picks c1-c7), and a
+ * player's blow is met on its line and side ({@code GuardStances.playerLine}, {@code Sides.toMeet}; his pick p3). A blow
+ * with no swing noted (a plain monster's, a feint's turned blade, a training partner held to one line) comes on a path
+ * made for its line, from the swinger's weapon side ({@link #onLine}).
  */
 public final class SwingPaths {
 	/**
@@ -33,6 +43,16 @@ public final class SwingPaths {
 
 	/** A path for a swing whose animation says nothing: a flat cut from the right. */
 	static final Path PLAIN = new Path(GuardStances.MID, Sides.RIGHT, 90.0F, 270.0F, false);
+	/** {@link #pack} for no path. */
+	public static final int NONE = -1;
+	/** How long (ticks) a noted swing counts as the one coming. */
+	static final int FRESH = 40;
+
+	/** A swing's path noted on its swinger, and when (game time). */
+	private record Noted(Path path, long at) {
+	}
+
+	private static final Map<LivingEntity, Noted> NOTED = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
 	private SwingPaths() {
 	}
@@ -51,6 +71,67 @@ public final class SwingPaths {
 	/** {@link #of}'s side: public for Kingdoms (by reflection). */
 	public static int sideOf(@Nullable String animation, boolean mirrored) {
 		return of(animation, mirrored).side();
+	}
+
+	/** {@code swinger} starts a swing on {@code path} (server side). */
+	public static void note(LivingEntity swinger, Path path) {
+		NOTED.put(swinger, new Noted(path, swinger.level().getGameTime()));
+	}
+
+	/** The path of the swing {@code swinger} started in the last {@link #FRESH} ticks, or null. */
+	public static @Nullable Path recent(@Nullable LivingEntity swinger) {
+		Noted noted = swinger == null || NOTED.isEmpty() ? null : NOTED.get(swinger);
+		if (noted == null) {
+			return null;
+		}
+		long since = swinger.level().getGameTime() - noted.at();
+		return since >= 0 && since <= FRESH ? noted.path() : null;
+	}
+
+	/**
+	 * The path of {@code swinger}'s blow coming on {@code line} ({@code IncomingBlows.NO_LINE}: any): its noted swing's if
+	 * that's on the line, else one made for the line from the same side (a feint's turned blade, a training partner held to
+	 * a line), else from its weapon side.
+	 */
+	public static Path current(LivingEntity swinger, int line) {
+		Path noted = recent(swinger);
+		boolean any = line < GuardStances.LOW || line > GuardStances.HIGH;
+		if (noted != null && (any || noted.line() == line)) {
+			return noted;
+		}
+		int side = noted != null ? noted.side() : swinger.getMainArm() == HumanoidArm.LEFT ? Sides.LEFT : Sides.RIGHT;
+		return onLine(any ? GuardStances.MID : line, side);
+	}
+
+	/**
+	 * A path on {@code line} from {@code side} (the swinger's own; up or down: their weapon's usual right): a slant down for
+	 * the high line, a flat cut for the middle, a rising cut for the low.
+	 */
+	public static Path onLine(int line, int side) {
+		boolean left = side == Sides.LEFT;
+		if (line >= GuardStances.HIGH) {
+			return side == Sides.UP ? new Path(GuardStances.HIGH, Sides.UP, 0.0F, 180.0F, false)
+				: left ? new Path(GuardStances.HIGH, Sides.LEFT, 330.0F, 150.0F, false) : new Path(GuardStances.HIGH, Sides.RIGHT, 30.0F, 210.0F, false);
+		}
+		if (line <= GuardStances.LOW) {
+			return left ? new Path(GuardStances.LOW, Sides.DOWN, 210.0F, 30.0F, false) : new Path(GuardStances.LOW, Sides.DOWN, 150.0F, 330.0F, false);
+		}
+		return left ? new Path(GuardStances.MID, Sides.LEFT, 270.0F, 90.0F, false) : PLAIN;
+	}
+
+	/** {@code path} in one int for a packet: its angles (whole degrees), whether it's a thrust, and its line. */
+	public static int pack(Path path) {
+		int from = Math.floorMod(Math.round(path.from()), 360), to = Math.floorMod(Math.round(path.to()), 360);
+		return from | to << 9 | (path.thrust() ? 1 : 0) << 18 | (path.line() - GuardStances.LOW) << 19;
+	}
+
+	/** {@link #pack}'s path back ({@link #NONE}: null); its side isn't carried ({@link Sides#NONE}). */
+	public static @Nullable Path unpack(int packed) {
+		if (packed < 0) {
+			return null;
+		}
+		int line = (packed >> 19 & 3) + GuardStances.LOW;
+		return new Path(line, Sides.NONE, packed & 511, packed >> 9 & 511, (packed >> 18 & 1) == 1);
 	}
 
 	private static Path read(@Nullable String animation) {

@@ -193,9 +193,17 @@ public final class Sides {
 		return line >= GuardStances.HIGH ? UP : line <= GuardStances.LOW ? DOWN : MIDDLE;
 	}
 
-	/** The side {@code defender} must face to meet {@code attacker}'s blow on {@code line}: theirs mirrored, else the line's. */
+	/**
+	 * The side {@code defender} must face to meet {@code attacker}'s blow on {@code line}: theirs mirrored (a player's, the
+	 * side the swing they just threw starts on), else the line's.
+	 */
 	public static int toMeet(LivingEntity attacker, int line) {
 		int theirs = of(attacker);
+		// (Andy's pick p3, 2026-12-22) a player's blow comes from the side their swing starts on (SwingPaths)
+		SwingPaths.Path swung = attacker instanceof Player ? SwingPaths.recent(attacker) : null;
+		if (swung != null && valid(swung.side())) {
+			theirs = swung.side();
+		}
 		if (valid(theirs) && GuardStances.lineOf(line(theirs)) == GuardStances.lineOf(line)) {
 			return mirror(theirs);
 		}
