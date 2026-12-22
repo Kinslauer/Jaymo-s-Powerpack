@@ -29286,3 +29286,10 @@ Not tested in game: only built by the PR checks.
 - **Settings** (H menu, Settings, HUD): Stealth ring On/Off, Stealth ring size (Small, Normal, Large), Stealth eye size (Normal, Large, Largest). The ring follows Colour-blind colours and Blow warning size, and a red arc blinks only with Flashes on Full. It's held in under the eye on a big GUI scale.
 - `StealthRing` + `StealthHudSettings` (client, new), `SensesClient`, `KingdomsSettings`; `Senses.couldSpot` / `WATCHING` / `Meter.ways`, `Noticers.MOST` 8, `Pickpocket.Odds`, `PowersCompat.prone`, `WolfStalkers.stalkerKind`; 7 new icons in `stealth_meter.png` (`gen_items.py`). The idea is KenshiCraft's (all rights reserved): no code or art of its is used. Game tests: `CrouchOverlayTests`.
 - Built, game tests pass; not played. The look was only checked in a drawn mock-up of the layout, not in the game.
+
+## 0.24.55 (2026-12-22): Looters cut open nanite cocoons (#3988)
+
+- New: a player who dies with nanites in them leaves their things in a cocoon, and looters come for it as they would for the body. Bodies come first. Then one looter kneels at the cocoon and saws at it for about 30 seconds, so there's time to chase them off, and it slowly knits shut again if you do.
+- New: once it's open they take the best three things, marked as yours so you can hunt them down for them as before, and the rest is left lying there.
+- New: a cocoon left where nobody is can be cut open unseen by the nearest camp or speakeasy, after 10 minutes. Each one is only risked once.
+- Classes: Looters, PowersCompat. Built and game tested (LooterCocoonTests: a looter walks up, cuts for at least 30 seconds, keeps a sword marked as the owner's and leaves the dirt). Not played, and the unseen robbery wasn't tested.
