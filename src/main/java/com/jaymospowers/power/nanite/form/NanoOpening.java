@@ -27,11 +27,13 @@ public final class NanoOpening {
 	public static final long STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT
 		| NanoFeatures.LEGS | NanoFeatures.PUNCH;
 	public static final long ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME | NanoFeatures.LIGHTNING;
+	/** Open to every host, but switched off until you switch it on: eating junk (Andy's nanite pick h3). */
+	public static final long OFF_AT_FIRST = NanoFeatures.JUNK;
 	/** The powers only a crisis opens (never {@link #ORDER}'s days of use). */
 	public static final long CRISIS = NanoFeatures.FOUR_LEGS | NanoFeatures.SIX_LEGS;
 	/** The rest, in the order they open (the barrage first, where the wall climber was: Andy's pick u1). */
-	public static final long[] ORDER = {NanoFeatures.BARRAGE, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.ARROWS, NanoFeatures.BRIDGE, NanoFeatures.PLATFORM,
-		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.SWARM_SHOT, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LAVA_SHELL, NanoFeatures.COCOON, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
+	public static final long[] ORDER = {NanoFeatures.BARRAGE, NanoFeatures.PULL, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.ARROWS, NanoFeatures.BRIDGE, NanoFeatures.PLATFORM,
+		NanoFeatures.REACH, NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.SWARM_SHOT, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LAVA_SHELL, NanoFeatures.COCOON, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
 		NanoFeatures.SAY, NanoFeatures.CHAMELEON, NanoFeatures.KINETIC, NanoFeatures.DECOY, NanoFeatures.MIMIC,
 		NanoFeatures.MOB_COPY, NanoFeatures.SIZE, NanoFeatures.SEEDS};
 	/** Days of use for each power to open: at most, and at least. */
@@ -56,10 +58,10 @@ public final class NanoOpening {
 	/** The powers open to {@code player} (all of them in creative). */
 	public static long opened(final Player player) {
 		if (player.isCreative()) {
-			return NanoFeatures.ALL;
+			return NanoFeatures.ALL | OFF_AT_FIRST;
 		}
 		// (the starters are always open, also to a host from before one joined them)
-		return player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | ALWAYS | STARTER;
+		return player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | ALWAYS | STARTER | OFF_AT_FIRST;
 	}
 
 	public static boolean open(final Player player, final long bit) {

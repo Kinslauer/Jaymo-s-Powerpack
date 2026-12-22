@@ -681,7 +681,46 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** A player started drawing in a drop: the thread of cubes between them (see server PullServer, client PullLook). */
+	public record Pull(int player, int item) implements CustomPacketPayload {
+		public static final Type<Pull> TYPE = new Type<>(id("pull"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Pull> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Pull::player, ByteBufCodecs.VAR_INT, Pull::item, Pull::new);
+
+		@Override
+		public Type<Pull> type() {
+			return TYPE;
+		}
+	}
+
+	/** What your nanites pick up, leave and eat, as set in the pickup screen. */
+	public record PickupSet(com.jaymospowers.power.nanite.pickup.PickupFilter filter) implements CustomPacketPayload {
+		public static final Type<PickupSet> TYPE = new Type<>(id("pickup_set"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, PickupSet> CODEC = com.jaymospowers.power.nanite.pickup.PickupFilter.STREAM_CODEC
+			.map(PickupSet::new, PickupSet::filter);
+
+		@Override
+		public Type<PickupSet> type() {
+			return TYPE;
+		}
+	}
+
+	/** Your nanites ate some junk: how much of that kind today (the junk screen shows it). */
+	public record JunkAte(net.minecraft.world.item.Item item, int today) implements CustomPacketPayload {
+		public static final Type<JunkAte> TYPE = new Type<>(id("junk_ate"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, JunkAte> CODEC = StreamCodec.composite(
+			ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM), JunkAte::item, ByteBufCodecs.VAR_INT, JunkAte::today, JunkAte::new);
+
+		@Override
+		public Type<JunkAte> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(Pull.TYPE, Pull.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PickupSet.TYPE, PickupSet.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(JunkAte.TYPE, JunkAte.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Home.TYPE, Home.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Threats.TYPE, Threats.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SwarmShot.TYPE, SwarmShot.CODEC);

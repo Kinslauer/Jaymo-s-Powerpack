@@ -675,6 +675,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			tabs.add(new Tab(Txt.s("wheel.tab.take_out", "Take out"), takeOut, null));
 		}
 		if (NanoAttachments.get(player).absorbed()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.gathering", "Gathering"), gatherSlots(player), null));
 			tabs.add(new Tab(Txt.s("wheel.tab.growth", "Growth"), growthSlots(player), null));
 			for (SuitEnchants.Part part : SuitEnchants.Part.values()) {
 				final List<Slot> enchantments = enchantSlots(player, part);
@@ -835,6 +836,30 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				null, icon(com.jaymospowers.power.nanite.item.NanoItems.NANITES), () -> inside(NanoPayloads.InsideAct.KEEP, keep ? 0 : 1), null, keep, null));
 		}
 		return slots;
+	}
+
+	/** What your nanites do with things lying around: draw them in, leave them, eat them; and how far your arm stretches. */
+	static List<Slot> gatherSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		slots.add(new Slot(Txt.s("wheel.gather.pickup", "What they pick up"), Txt.s("wheel.gather.pickup.does",
+			"Every kind of thing there is: what your nanites draw in to you, what they leave alone, and what they eat."), null, icon(Items.HOPPER),
+			() -> Minecraft.getInstance().gui.setScreen(new com.jaymospowers.client.power.nanite.pickup.PickupScreen(null))));
+		slots.add(gatherSwitch(player, NanoFeatures.PULL, Txt.s("wheel.gather.pull", "Drops come to you"),
+			Txt.s("wheel.gather.pull.does", "What's lying within 3 blocks comes to you along a thread of cubes. Never what a person dropped or owns."), Items.STRING));
+		slots.add(gatherSwitch(player, NanoFeatures.JUNK, Txt.s("wheel.gather.junk", "Eat junk"),
+			Txt.s("wheel.gather.junk.does", "You keep one stack of each kind of junk. What you pick up past that, your nanites eat (cobblestone, dirt, gravel and such)."),
+			Items.COBBLESTONE));
+		slots.add(gatherSwitch(player, NanoFeatures.REACH, Txt.s("wheel.gather.reach", "Long reach"),
+			Txt.s("wheel.gather.reach.does", "You reach blocks 2 farther off, to dig, build and use them. Not for hitting."), Items.SPYGLASS));
+		return slots;
+	}
+
+	private static Slot gatherSwitch(final LocalPlayer player, final long bit, final String name, final String does, final net.minecraft.world.item.Item icon) {
+		final boolean open = com.jaymospowers.power.nanite.form.NanoOpening.open(player, bit);
+		final boolean on = open && NanoAttachments.get(player).switchedOn(bit);
+		return new Slot(name, does, open ? null : Txt.s("wheel.gather.not_open", "Not open to you yet"), icon(icon),
+			() -> NanoInput.send(new NanoPayloads.Toggle(bit, !on)), null, on,
+			on ? Txt.s("wheel.enchant_on", "On: pick it to switch it off.") : Txt.s("wheel.enchant_off", "Off: pick it to switch it on."));
 	}
 
 	private static void inside(final int act, final int value) {
