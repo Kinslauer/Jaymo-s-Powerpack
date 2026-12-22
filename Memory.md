@@ -1375,3 +1375,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 kenshi-npc-interactions: The running status changed to stalled due to an unknown stop.
 - 2026-12-22 kenshi-npc-interactions: No sign of work for 30 minutes.
 - 2026-12-22 kenshi-npc-interactions: Task marked stalled because the runner stopped.
+- 2026-12-22 interact-reach: Kitchen built using live block and entity reach even between scan ticks.
+- 2026-12-22 interact-reach: Held X drops its target when leaving reach.
+- 2026-12-22 interact-reach: Passed 21 checks using extracted reach predicates without a client or server run.
+- 2026-12-22 kenshi-npc-interactions: Fourteen selected encounters and settlement systems were added to the team.
+- 2026-12-22 kenshi-npc-interactions: Road challenges now start with a hail, while town conquest uses existing crown rules.
+- 2026-12-22 kenshi-npc-interactions: Hired company work orders operate on an opt-in basis for the team.
