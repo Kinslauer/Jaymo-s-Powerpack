@@ -1,7 +1,7 @@
 # talk dialogue review - no more dead ends, "Is that so?", vipers, limbs and gender
 - **Reworded**: 121 talk lines that made no sense, promised something the game never gives, or ended on a question nobody
   could answer (Andy's edits on the dialogue review page, and the suggested fix for the rest).
-- **They ask, you answer** (`TalkAsk`): 41 lines that ask or dare you something now put it to you, with one reply of yours and
+- **They ask, you answer** (`TalkAsk`): 40 lines that ask or dare you something now put it to you, with one reply of yours and
   one more answer of theirs, or you let it go. Any line gets it by having `<key>.ask`, `.ask.i_say` and `.ask.said` in the
   lang file (`talk-asks.json`). Works for talk replies, the ends of conversations, talk openings, bubbles, typed chat,
   approaches and a workmate's greeting on the job screen (`Careers`).

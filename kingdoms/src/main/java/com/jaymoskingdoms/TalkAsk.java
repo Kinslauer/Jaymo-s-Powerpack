@@ -36,7 +36,7 @@ public final class TalkAsk {
 
 	/** Whether {@code line} waits on an answer of yours. */
 	static boolean asks(@Nullable Component line) {
-		return line != null && line.getContents() instanceof TranslatableContents t && Language.getInstance().has(t.getKey() + ASK);
+		return line != null && line.getContents() instanceof TranslatableContents t && Language.getInstance().has(t.getKey() + ASK + SAID);
 	}
 
 	/** What they say once you've answered {@code line}; null if it doesn't ask. */
