@@ -402,6 +402,9 @@ public final class NaniteMobTricks {
 
 	/** Every tick, for every mob in the world (a nanite spider or slime may do its trick). */
 	public static void mobTick(final ServerLevel level, final net.minecraft.world.entity.Mob mob) {
+		if (com.jaymospowers.power.nanite.wild.NaniteCold.tick(level, mob)) {
+			return; // (nanites frozen stiff do nothing)
+		}
 		if (NaniteMobs.is(mob)) {
 			NaniteAbilities.tick(level, mob);
 			com.jaymospowers.power.nanite.wild.WildNanites.mobTick(level, mob);

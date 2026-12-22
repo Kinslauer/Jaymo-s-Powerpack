@@ -1,0 +1,16 @@
+{
+	"variants": {
+		"frost=0": {
+			"model": "jaymosnanites:block/nest_heart"
+		},
+		"frost=1": {
+			"model": "jaymosnanites:block/nest_heart_frost_1"
+		},
+		"frost=2": {
+			"model": "jaymosnanites:block/nest_heart_frost_2"
+		},
+		"frost=3": {
+			"model": "jaymosnanites:block/nest_heart_frost_3"
+		}
+	}
+}

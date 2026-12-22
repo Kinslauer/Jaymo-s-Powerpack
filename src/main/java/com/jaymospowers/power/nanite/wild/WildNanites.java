@@ -49,7 +49,9 @@ import org.jspecify.annotations.Nullable;
  * takes them again ({@link #SPARED}). It can't be shrugged off any other way (no expelling it).</li>
  * <li><b>Strains in a host</b> (f2): crimson pushes a player to rage in a fight and burns through a mob it's in; silver
  * slowly mends whoever it's in.</li>
- * <li><b>Weaknesses</b> (s7): the Nanite Swarm's own (fire burns it up, water breaks it apart, arrows mostly go through).</li>
+ * <li><b>Weaknesses</b> (s7): the Nanite Swarm's own (fire burns it up, water breaks it apart, arrows mostly go through), and cold, which freezes any
+ * nanites stiff for a moment ({@link NaniteCold}).</li>
+ * <li><b>A nest</b> (s6) takes root on the star they fell in ({@link com.jaymospowers.power.nanite.nest.NaniteNest}).</li>
  * <li><b>Rivals</b> (s8): wild nanites and symbiotes go for each other, and the winner takes in the loser
  * ({@link WildRivals}).</li>
  * </ul>
@@ -141,6 +143,8 @@ public final class WildNanites {
 			}
 		});
 		WildRivals.init();
+		NaniteCold.init();
+		com.jaymospowers.power.nanite.nest.NaniteNest.init();
 	}
 
 	// ---------------------------------------------------------------- who carries which
@@ -210,7 +214,11 @@ public final class WildNanites {
 		if (level.dimension() != Level.OVERWORLD || level.getRandom().nextInt(ONE_IN) != 0) {
 			return false;
 		}
-		return release(level, Vec3.atCenterOf(at).add(0.0, 1.0, 0.0), WildStrain.roll(level.getRandom())) != null;
+		// (s6) and a nest takes root on the star
+		final boolean wreck = level.getBlockState(at.above()).is(com.jaymospowers.power.xenoform.StarWreckBlock.WRECK);
+		com.jaymospowers.power.nanite.nest.NaniteNest.seed(level, wreck ? at.above() : at); // (or on what's left of its ship)
+		// (beside the nest's heart, not in it)
+		return release(level, Vec3.atCenterOf(at).add(2.0, 2.0, 0.0), WildStrain.roll(level.getRandom())) != null;
 	}
 
 	/** A wild swarm of {@code strain} let loose at {@code at}, kept in the world (it never wanders off as monsters do). */

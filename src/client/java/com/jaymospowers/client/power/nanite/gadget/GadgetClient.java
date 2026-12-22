@@ -30,6 +30,7 @@ public final class GadgetClient {
 		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.NANITE_ARROW_ENTITY, NaniteArrowRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.nanite.mob.Swarms.NANITE_SWARM,
 			com.jaymospowers.client.power.nanite.look.NaniteSwarmRenderer::new);
+		com.jaymospowers.client.power.nanite.nest.NestClient.init();
 		// a Naniteball's nanites on creatures
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(NaniteCoatLook::draw);
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> NaniteCoatLook.clear());

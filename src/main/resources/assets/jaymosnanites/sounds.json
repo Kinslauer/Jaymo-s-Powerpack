@@ -289,5 +289,137 @@
       }
     ],
     "subtitle": "subtitles.jaymosnanites.nanite_swarm.sting"
+  },
+  "shardling_ambient": {
+    "sounds": [
+      "jaymosnanites:shardling_ambient"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shardling_ambient"
+  },
+  "shardling_charge": {
+    "sounds": [
+      "jaymosnanites:shardling_charge"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shardling_charge"
+  },
+  "shardling_volley": {
+    "sounds": [
+      "jaymosnanites:shardling_volley"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shardling_volley"
+  },
+  "shardling_hurt": {
+    "sounds": [
+      "jaymosnanites:shardling_hurt1",
+      "jaymosnanites:shardling_hurt2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shardling_hurt"
+  },
+  "shardling_death": {
+    "sounds": [
+      "jaymosnanites:shardling_death"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shardling_death"
+  },
+  "shard_hit": {
+    "sounds": [
+      "jaymosnanites:shard_hit1",
+      "jaymosnanites:shard_hit2",
+      "jaymosnanites:shard_hit3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.shard_hit"
+  },
+  "sentry_hum": {
+    "sounds": [
+      "jaymosnanites:sentry_hum"
+    ],
+    "subtitle": "subtitles.jaymosnanites.sentry_hum"
+  },
+  "sentry_alarm": {
+    "sounds": [
+      "jaymosnanites:sentry_alarm"
+    ],
+    "subtitle": "subtitles.jaymosnanites.sentry_alarm"
+  },
+  "sentry_hurt": {
+    "sounds": [
+      "jaymosnanites:sentry_hurt1",
+      "jaymosnanites:sentry_hurt2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.sentry_hurt"
+  },
+  "sentry_death": {
+    "sounds": [
+      "jaymosnanites:sentry_death"
+    ],
+    "subtitle": "subtitles.jaymosnanites.sentry_death"
+  },
+  "storm_sentry_charge": {
+    "sounds": [
+      "jaymosnanites:storm_sentry_charge"
+    ],
+    "subtitle": "subtitles.jaymosnanites.storm_sentry_charge"
+  },
+  "lurker_ambient": {
+    "sounds": [
+      "jaymosnanites:lurker_ambient1",
+      "jaymosnanites:lurker_ambient2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_ambient"
+  },
+  "lurker_open": {
+    "sounds": [
+      "jaymosnanites:lurker_open1",
+      "jaymosnanites:lurker_open2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_open"
+  },
+  "lurker_close": {
+    "sounds": [
+      "jaymosnanites:lurker_close1",
+      "jaymosnanites:lurker_close2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_close"
+  },
+  "lurker_bite": {
+    "sounds": [
+      "jaymosnanites:lurker_bite1",
+      "jaymosnanites:lurker_bite2",
+      "jaymosnanites:lurker_bite3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_bite"
+  },
+  "lurker_hurt": {
+    "sounds": [
+      "jaymosnanites:lurker_hurt1",
+      "jaymosnanites:lurker_hurt2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_hurt"
+  },
+  "lurker_hurt_closed": {
+    "sounds": [
+      "jaymosnanites:lurker_hurt_closed1",
+      "jaymosnanites:lurker_hurt_closed2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_hurt_closed"
+  },
+  "lurker_death": {
+    "sounds": [
+      "jaymosnanites:lurker_death"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lurker_death"
+  },
+  "lattice_charge": {
+    "sounds": [
+      "jaymosnanites:lattice_charge"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lattice_charge"
+  },
+  "lattice_fade": {
+    "sounds": [
+      "jaymosnanites:lattice_fade1",
+      "jaymosnanites:lattice_fade2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lattice_fade"
   }
 }

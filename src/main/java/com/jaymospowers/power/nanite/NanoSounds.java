@@ -96,6 +96,28 @@ public final class NanoSounds {
 	public static final SoundEvent NANITE_SWARM_DEATH = register("nanite_swarm.death");
 	public static final SoundEvent NANITE_SWARM_STING = register("nanite_swarm.sting");
 
+	/** A nanite nest's creatures (nest.NestMobs) and its spire dimming. */
+	public static final SoundEvent SHARDLING_AMBIENT = register("shardling_ambient");
+	public static final SoundEvent SHARDLING_CHARGE = register("shardling_charge");
+	public static final SoundEvent SHARDLING_VOLLEY = register("shardling_volley");
+	public static final SoundEvent SHARDLING_HURT = register("shardling_hurt");
+	public static final SoundEvent SHARDLING_DEATH = register("shardling_death");
+	public static final SoundEvent SHARD_HIT = register("shard_hit");
+	public static final SoundEvent SENTRY_HUM = register("sentry_hum");
+	public static final SoundEvent SENTRY_ALARM = register("sentry_alarm");
+	public static final SoundEvent SENTRY_HURT = register("sentry_hurt");
+	public static final SoundEvent SENTRY_DEATH = register("sentry_death");
+	public static final SoundEvent STORM_SENTRY_CHARGE = register("storm_sentry_charge");
+	public static final SoundEvent LURKER_AMBIENT = register("lurker_ambient");
+	public static final SoundEvent LURKER_OPEN = register("lurker_open");
+	public static final SoundEvent LURKER_CLOSE = register("lurker_close");
+	public static final SoundEvent LURKER_BITE = register("lurker_bite");
+	public static final SoundEvent LURKER_HURT = register("lurker_hurt");
+	public static final SoundEvent LURKER_HURT_CLOSED = register("lurker_hurt_closed");
+	public static final SoundEvent LURKER_DEATH = register("lurker_death");
+	public static final SoundEvent LATTICE_CHARGE = register("lattice_charge");
+	public static final SoundEvent LATTICE_FADE = register("lattice_fade");
+
 	public static void init() {
 		// the fields above register themselves when this class loads
 	}
