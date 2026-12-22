@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 04:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 04:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3971 folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (Kingdoms, 2026-12-22)
+- [ ] #3970 realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (Kingdoms, 2026-12-22)
 - [ ] #3969 city gates - walled cities shut at night, manned towers, a watch on the walls (Kingdoms, 2026-12-22)
 - [ ] #3968 Swing-path arcs, parry by closeness (Powers, 2026-12-22)
 - [ ] #3967 carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3905 combat isolate - combat mode on strike and Tab, flick sides off, middle guard on F, short heavies held raised (Powers, 2026-12-21)
 - [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
-- [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
-- …and 1653 older ones.
+- …and 1654 older ones.
 
 ## Health
 
