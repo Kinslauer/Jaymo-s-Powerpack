@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "jaymospowers:resonance_sonic_boom",
-    "jaymospowers:lash_wrap"
+    "jaymospowers:lash_wrap",
+    "jaymosnanites:nanites",
+    "jaymosnanites:nanites_by",
+    "jaymosnanites:nanite_swarm"
   ]
 }

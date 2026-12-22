@@ -3,61 +3,61 @@
     "sounds": [
       "jaymosnanites:shift"
     ],
-    "subtitle": "subtitles.nanotechbody.shift"
+    "subtitle": "subtitles.jaymosnanites.shift"
   },
   "glide": {
     "sounds": [
       "jaymosnanites:glide"
     ],
-    "subtitle": "subtitles.nanotechbody.glide"
+    "subtitle": "subtitles.jaymosnanites.glide"
   },
   "grab": {
     "sounds": [
       "jaymosnanites:grab"
     ],
-    "subtitle": "subtitles.nanotechbody.grab"
+    "subtitle": "subtitles.jaymosnanites.grab"
   },
   "strand": {
     "sounds": [
       "jaymosnanites:strand"
     ],
-    "subtitle": "subtitles.nanotechbody.strand"
+    "subtitle": "subtitles.jaymosnanites.strand"
   },
   "hit": {
     "sounds": [
       "jaymosnanites:hit"
     ],
-    "subtitle": "subtitles.nanotechbody.hit"
+    "subtitle": "subtitles.jaymosnanites.hit"
   },
   "splat": {
     "sounds": [
       "jaymosnanites:splat"
     ],
-    "subtitle": "subtitles.nanotechbody.splat"
+    "subtitle": "subtitles.jaymosnanites.splat"
   },
   "absorb": {
     "sounds": [
       "jaymosnanites:absorb"
     ],
-    "subtitle": "subtitles.nanotechbody.absorb"
+    "subtitle": "subtitles.jaymosnanites.absorb"
   },
   "expel": {
     "sounds": [
       "jaymosnanites:expel"
     ],
-    "subtitle": "subtitles.nanotechbody.expel"
+    "subtitle": "subtitles.jaymosnanites.expel"
   },
   "powerdown": {
     "sounds": [
       "jaymosnanites:powerdown"
     ],
-    "subtitle": "subtitles.nanotechbody.powerdown"
+    "subtitle": "subtitles.jaymosnanites.powerdown"
   },
   "bounce": {
     "sounds": [
       "jaymosnanites:bounce"
     ],
-    "subtitle": "subtitles.nanotechbody.bounce"
+    "subtitle": "subtitles.jaymosnanites.bounce"
   },
   "roll": {
     "sounds": [
@@ -66,19 +66,19 @@
         "stream": false
       }
     ],
-    "subtitle": "subtitles.nanotechbody.roll"
+    "subtitle": "subtitles.jaymosnanites.roll"
   },
   "scatter": {
     "sounds": [
       "jaymosnanites:scatter"
     ],
-    "subtitle": "subtitles.nanotechbody.scatter"
+    "subtitle": "subtitles.jaymosnanites.scatter"
   },
   "gather": {
     "sounds": [
       "jaymosnanites:gather"
     ],
-    "subtitle": "subtitles.nanotechbody.gather"
+    "subtitle": "subtitles.jaymosnanites.gather"
   },
   "swarm": {
     "sounds": [
@@ -87,162 +87,207 @@
         "stream": false
       }
     ],
-    "subtitle": "subtitles.nanotechbody.swarm"
+    "subtitle": "subtitles.jaymosnanites.swarm"
   },
   "wall_up": {
     "sounds": [
       "jaymosnanites:wall_up"
     ],
-    "subtitle": "subtitles.nanotechbody.wall_up"
+    "subtitle": "subtitles.jaymosnanites.wall_up"
   },
   "wall_hit": {
     "sounds": [
       "jaymosnanites:wall_hit"
     ],
-    "subtitle": "subtitles.nanotechbody.wall_hit"
+    "subtitle": "subtitles.jaymosnanites.wall_hit"
   },
   "scan": {
     "sounds": [
       "jaymosnanites:scan"
     ],
-    "subtitle": "subtitles.nanotechbody.scan"
+    "subtitle": "subtitles.jaymosnanites.scan"
   },
   "suit_up": {
     "sounds": [
       "jaymosnanites:suit_up"
     ],
-    "subtitle": "subtitles.nanotechbody.suit_up"
+    "subtitle": "subtitles.jaymosnanites.suit_up"
   },
   "suit_down": {
     "sounds": [
       "jaymosnanites:suit_down"
     ],
-    "subtitle": "subtitles.nanotechbody.suit_down"
+    "subtitle": "subtitles.jaymosnanites.suit_down"
   },
   "thrust_start": {
     "sounds": [
       "jaymosnanites:thrust_start"
     ],
-    "subtitle": "subtitles.nanotechbody.thrust_start"
+    "subtitle": "subtitles.jaymosnanites.thrust_start"
   },
   "thrust_loop": {
     "sounds": [
       "jaymosnanites:thrust_loop"
     ],
-    "subtitle": "subtitles.nanotechbody.thrust_loop"
+    "subtitle": "subtitles.jaymosnanites.thrust_loop"
   },
   "thrust_stop": {
     "sounds": [
       "jaymosnanites:thrust_stop"
     ],
-    "subtitle": "subtitles.nanotechbody.thrust_stop"
+    "subtitle": "subtitles.jaymosnanites.thrust_stop"
   },
   "mimic": {
     "sounds": [
       "jaymosnanites:mimic"
     ],
-    "subtitle": "subtitles.nanotechbody.mimic"
+    "subtitle": "subtitles.jaymosnanites.mimic"
   },
   "unmimic": {
     "sounds": [
       "jaymosnanites:unmimic"
     ],
-    "subtitle": "subtitles.nanotechbody.unmimic"
+    "subtitle": "subtitles.jaymosnanites.unmimic"
   },
   "grapple_shoot": {
     "sounds": [
       "jaymosnanites:grapple_shoot"
     ],
-    "subtitle": "subtitles.nanotechbody.grapple_shoot"
+    "subtitle": "subtitles.jaymosnanites.grapple_shoot"
   },
   "grapple_latch": {
     "sounds": [
       "jaymosnanites:grapple_latch"
     ],
-    "subtitle": "subtitles.nanotechbody.grapple_latch"
+    "subtitle": "subtitles.jaymosnanites.grapple_latch"
   },
   "grapple_reel": {
     "sounds": [
       "jaymosnanites:grapple_reel"
     ],
-    "subtitle": "subtitles.nanotechbody.grapple_reel"
+    "subtitle": "subtitles.jaymosnanites.grapple_reel"
   },
   "grapple_release": {
     "sounds": [
       "jaymosnanites:grapple_release"
     ],
-    "subtitle": "subtitles.nanotechbody.grapple_release"
+    "subtitle": "subtitles.jaymosnanites.grapple_release"
   },
   "chameleon_on": {
     "sounds": [
       "jaymosnanites:chameleon_on"
     ],
-    "subtitle": "subtitles.nanotechbody.chameleon_on"
+    "subtitle": "subtitles.jaymosnanites.chameleon_on"
   },
   "chameleon_off": {
     "sounds": [
       "jaymosnanites:chameleon_off"
     ],
-    "subtitle": "subtitles.nanotechbody.chameleon_off"
+    "subtitle": "subtitles.jaymosnanites.chameleon_off"
   },
   "landing_slam": {
     "sounds": [
       "jaymosnanites:landing_slam"
     ],
-    "subtitle": "subtitles.nanotechbody.landing_slam"
+    "subtitle": "subtitles.jaymosnanites.landing_slam"
   },
   "kinetic_charge": {
     "sounds": [
       "jaymosnanites:kinetic_charge"
     ],
-    "subtitle": "subtitles.nanotechbody.kinetic_charge"
+    "subtitle": "subtitles.jaymosnanites.kinetic_charge"
   },
   "kinetic_full": {
     "sounds": [
       "jaymosnanites:kinetic_full"
     ],
-    "subtitle": "subtitles.nanotechbody.kinetic_full"
+    "subtitle": "subtitles.jaymosnanites.kinetic_full"
   },
   "kinetic_blast": {
     "sounds": [
       "jaymosnanites:kinetic_blast"
     ],
-    "subtitle": "subtitles.nanotechbody.kinetic_blast"
+    "subtitle": "subtitles.jaymosnanites.kinetic_blast"
   },
   "decoy_split": {
     "sounds": [
       "jaymosnanites:decoy_split"
     ],
-    "subtitle": "subtitles.nanotechbody.decoy_split"
+    "subtitle": "subtitles.jaymosnanites.decoy_split"
   },
   "decoy_return": {
     "sounds": [
       "jaymosnanites:decoy_return"
     ],
-    "subtitle": "subtitles.nanotechbody.decoy_return"
+    "subtitle": "subtitles.jaymosnanites.decoy_return"
   },
   "size_grow": {
     "sounds": [
       "jaymosnanites:size_grow"
     ],
-    "subtitle": "subtitles.nanotechbody.size_grow"
+    "subtitle": "subtitles.jaymosnanites.size_grow"
   },
   "size_shrink": {
     "sounds": [
       "jaymosnanites:size_shrink"
     ],
-    "subtitle": "subtitles.nanotechbody.size_shrink"
+    "subtitle": "subtitles.jaymosnanites.size_shrink"
   },
   "energy_low": {
     "sounds": [
       "jaymosnanites:energy_low"
     ],
-    "subtitle": "subtitles.nanotechbody.energy_low"
+    "subtitle": "subtitles.jaymosnanites.energy_low"
   },
   "energy_out": {
     "sounds": [
       "jaymosnanites:energy_out"
     ],
-    "subtitle": "subtitles.nanotechbody.energy_out"
+    "subtitle": "subtitles.jaymosnanites.energy_out"
+  },
+  "nanite_swarm.ambient": {
+    "sounds": [
+      {
+        "name": "jaymosnanites:swarm",
+        "volume": 0.55,
+        "pitch": 0.8
+      },
+      {
+        "name": "jaymosnanites:swarm",
+        "volume": 0.5,
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.jaymosnanites.nanite_swarm.ambient"
+  },
+  "nanite_swarm.hurt": {
+    "sounds": [
+      {
+        "name": "jaymosnanites:scatter",
+        "volume": 0.8,
+        "pitch": 1.25
+      }
+    ],
+    "subtitle": "subtitles.jaymosnanites.nanite_swarm.hurt"
+  },
+  "nanite_swarm.death": {
+    "sounds": [
+      {
+        "name": "jaymosnanites:scatter",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.jaymosnanites.nanite_swarm.death"
+  },
+  "nanite_swarm.sting": {
+    "sounds": [
+      {
+        "name": "jaymosnanites:hit",
+        "volume": 0.5,
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.jaymosnanites.nanite_swarm.sting"
   }
 }

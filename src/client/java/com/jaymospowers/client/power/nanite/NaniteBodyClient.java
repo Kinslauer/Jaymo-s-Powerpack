@@ -48,6 +48,16 @@ import net.minecraft.network.chat.Component;
  *   /nano emote <picture>        the same with a picture (heart, smile, star, or your own face)
  */
 public class NaniteBodyClient implements ClientModInitializer {
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static net.minecraft.client.renderer.entity.layers.RenderLayer naniteLayer(final net.minecraft.client.renderer.entity.LivingEntityRenderer living) {
+		return new com.jaymospowers.client.power.nanite.look.NaniteMobLayer(living);
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static net.minecraft.client.renderer.entity.layers.RenderLayer swallowedLayer(final net.minecraft.client.renderer.entity.SlimeRenderer slime) {
+		return new com.jaymospowers.client.power.nanite.look.SwallowedLook((net.minecraft.client.renderer.entity.RenderLayerParent) slime);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		com.jaymospowers.client.power.nanite.cloud.CloudCapture.register();
@@ -79,6 +89,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 				}
 			}
 		});
+		// a nanite spider's strand (see StrandLook)
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Blast.TYPE, (payload, context) ->
@@ -99,6 +111,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.SuitSealClient.clear();
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
+			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
 			com.jaymospowers.power.nanite.form.WorldPowers.setFlags(0);
 		});
@@ -128,6 +141,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SoftLanding.TYPE, (payload, context) ->
 			CloudRegistry.softLanding(payload.entityId(), payload.power()));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			com.jaymospowers.client.power.nanite.look.NaniteMobTells.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.SheepWool.tick(minecraft);
 			FormClock.tick(minecraft);
 			NanoInput.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FlowLook.tick(minecraft);
@@ -161,6 +176,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.NaniteMobTells.register();
 		com.jaymospowers.client.power.nanite.look.SuitSealClient.init();
 		com.jaymospowers.client.power.nanite.look.BackUnitLook.init();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
@@ -185,6 +201,13 @@ public class NaniteBodyClient implements ClientModInitializer {
 				helper.register(com.jaymospowers.client.power.nanite.look.NaniteArmor.layer(jetParent(avatar), context));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrappleStrand(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrabStrand(jetParent(avatar)));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> living) {
+				// nanite mobs' loose cubes, on every other kind of creature
+				helper.register(naniteLayer(living));
+				if (renderer instanceof net.minecraft.client.renderer.entity.SlimeRenderer slime) {
+					// what a nanite slime has swallowed, in its jelly
+					helper.register(swallowedLayer(slime));
+				}
 			}
 		});
 		// the grapple arm's strand in first person (your arm is out of sight, so it's drawn out in the world)
@@ -204,6 +227,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.SeedLook::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.MassSwarms::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.Dust::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.StrandLook::draw);
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
 

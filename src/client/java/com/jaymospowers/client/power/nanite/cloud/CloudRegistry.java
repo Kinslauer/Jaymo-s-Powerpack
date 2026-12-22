@@ -22,6 +22,13 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<PlayerFrame.Hit> HIT = RenderStateDataKey.create(() -> "jaymosnanites hit");
 	/** Whether this player is made of nanites (absorbed them, or the world doesn't have the mod at all). */
 	public static final RenderStateDataKey<Boolean> CUBES = RenderStateDataKey.create(() -> "jaymosnanites cubes");
+	/** A nanite mob (its entity id; see NaniteMobLayer). */
+	public static final RenderStateDataKey<Integer> NANITE_MOB = RenderStateDataKey.create(() -> "jaymosnanites nanite mob");
+	/** A nanite sheep's wool, the color of the ground under it (see SheepWool); none for the game's own. */
+	public static final RenderStateDataKey<Integer> WOOL = RenderStateDataKey.create(() -> "jaymosnanites nanite wool");
+	/** What a nanite slime has swallowed, ready to draw (see SwallowedLook). */
+	public static final RenderStateDataKey<java.util.List<net.minecraft.client.renderer.item.ItemStackRenderState>> SWALLOWED =
+		RenderStateDataKey.create(() -> "jaymosnanites swallowed");
 	/** Clinging to a wall: which wall, and how far along the climb (for the pose and the strands). */
 	/** A barrage under way: its clock (ticks), so both arms pound away (BarrageLook). */
 	public static final RenderStateDataKey<Float> BARRAGE = RenderStateDataKey.create(() -> "jaymosnanites barrage");

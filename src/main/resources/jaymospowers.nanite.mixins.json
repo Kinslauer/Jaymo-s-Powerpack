@@ -25,7 +25,21 @@
 		"ChameleonVisibilityMixin",
 		"MendingMixin",
 		"BackLegsBraceMixin",
-		"BackLegsCurrentMixin"
+		"BackLegsCurrentMixin",
+		"NaniteAbilityMixin",
+		"NaniteAxolotlMixin",
+		"NaniteBarterMixin",
+		"NaniteBreedMixin",
+		"NaniteCreeperMixin",
+		"NaniteEggMixin",
+		"NaniteMobTickMixin",
+		"NaniteSkeletonMixin",
+		"NaniteSnowballMixin",
+		"NaniteTradesMixin",
+		"NaniteTridentMixin",
+		"NaniteZombieMixin",
+		"BeeAccessor",
+		"FoxAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

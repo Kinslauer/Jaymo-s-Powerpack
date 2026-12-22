@@ -431,11 +431,29 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** A nanite spider's strand of cubes: from the spider to whoever it reels in (entity ids), when it was shot and for how long it pulls (ticks). */
+	public record Strand(int from, int to, int shoot, int total) implements CustomPacketPayload {
+		public static final Type<Strand> TYPE = new Type<>(id("strand"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Strand> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Strand::from,
+			ByteBufCodecs.VAR_INT, Strand::to,
+			ByteBufCodecs.VAR_INT, Strand::shoot,
+			ByteBufCodecs.VAR_INT, Strand::total,
+			Strand::new
+		);
+
+		@Override
+		public Type<Strand> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Spill.TYPE, Spill.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LegFx.TYPE, LegFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Splat.TYPE, Splat.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Strand.TYPE, Strand.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);

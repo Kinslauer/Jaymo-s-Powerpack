@@ -48,6 +48,12 @@ public class NaniteBody implements ModInitializer {
 		com.jaymospowers.power.nanite.tock.TockMind.init();
 		com.jaymospowers.power.nanite.tock.TockWorks.init();
 		TockGift.init();
+		// nanite mobs (Nanotech Body's): their tricks, nanites jumping mob to mob, eggs, loot and the Nanite Swarm
+		com.jaymospowers.power.nanite.mob.NaniteMobs.init();
+		// the kinds of data they keep with the world, known before a world loads (one first named later misses what was saved)
+		java.util.Objects.requireNonNull(com.jaymospowers.power.nanite.mob.NaniteMobs.NANITE);
+		java.util.Objects.requireNonNull(com.jaymospowers.power.nanite.mob.NaniteMobTricks.BURIED);
+		java.util.Objects.requireNonNull(com.jaymospowers.power.nanite.mob.NaniteAbilities.LIVES);
 		LOG.info("Nanites loaded");
 	}
 

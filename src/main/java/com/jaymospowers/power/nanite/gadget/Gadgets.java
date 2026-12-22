@@ -97,6 +97,25 @@ public final class Gadgets {
 	/** A Nanite Tag: put on a creature, it tags it for good. */
 	public static final Item NANITE_TAG = item("nanite_tag", NaniteTagItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
+	// ---------------------------------------------------------------- the Naniteball
+
+	/** A Naniteball: thrown like a snowball, its nanites eat at what it hits (see NaniteballRules). */
+	public static final Item NANITEBALL = item("naniteball", NaniteballItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+	public static final net.minecraft.world.entity.EntityType<Naniteball> NANITEBALL_ENTITY = entity("naniteball",
+		net.minecraft.world.entity.EntityType.Builder.<Naniteball>of(Naniteball::new, net.minecraft.world.entity.MobCategory.MISC)
+			.sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+
+	/** A blob of a nanite creeper's goo (see NaniteGoo): no item of its own. */
+	public static final net.minecraft.world.entity.EntityType<NaniteGoo> NANITE_GOO_ENTITY = entity("nanite_goo",
+		net.minecraft.world.entity.EntityType.Builder.<NaniteGoo>of(NaniteGoo::new, net.minecraft.world.entity.MobCategory.MISC)
+			.sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
+
+	/** Nanite Arrows: shot from a bow, their nanites eat at what they hit (nanite skeletons shoot them too). */
+	public static final Item NANITE_ARROW = item("nanite_arrow", NaniteArrowItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final net.minecraft.world.entity.EntityType<NaniteArrow> NANITE_ARROW_ENTITY = entity("nanite_arrow",
+		net.minecraft.world.entity.EntityType.Builder.<NaniteArrow>of(NaniteArrow::new, net.minecraft.world.entity.MobCategory.MISC)
+			.sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20));
+
 	// ---------------------------------------------------------------- the Nanite Brush
 
 	/** The Nanite Brush: repaints wool, concrete, glass and the like in the dye in your other hand (see NanitePaint). */
@@ -125,10 +144,15 @@ public final class Gadgets {
 		Recall.init();
 		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(TRACKER_DART);
 		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(TRACKER_ARROW);
+		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(NANITEBALL);
+		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(NANITE_ARROW);
+		NaniteEating.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.accept(NANITE_DIGGER);
 			output.accept(TRACKER_DART);
 			output.accept(TRACKER_ARROW);
+			output.accept(NANITEBALL);
+			output.accept(NANITE_ARROW);
 			output.accept(NANITE_TAG);
 			output.accept(NANITE_BRUSH);
 			// (no Glow Nanites item nor Recall, Andy's nanite picks H8 and H12: the glow panels are only built into places, Q10)
