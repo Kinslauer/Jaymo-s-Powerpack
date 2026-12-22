@@ -120,7 +120,8 @@ public final class PowerGuide {
 				Txt.s("power.cushion.cost", "%s; without enough, the rest of the fall hurts.", heartCost())),
 			power(NanoFeatures.BOAT, "boat", "Boat", Txt.s("power.boat.how", "happens by itself in water"),
 				"Floating at the top of water, you become a boat with oars and move fast. Press jump to get out and swim as yourself (a"
-					+ " quick tap of jump gets you back in), or crouch to dive. It ends on dry land.", null),
+					+ " quick tap of jump gets you back in), or crouch to dive. It ends on dry land. A friend can right-click you to ride in the"
+					+ " back while you steer, and a companion or a pet that follows you climbs in by itself.", null),
 			power(NanoFeatures.TOOLS, "tools", "Bare-hand tools", Txt.s("power.tools.how", "dig or hit with an empty hand"),
 				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works up on"
 					+ " six legs, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"

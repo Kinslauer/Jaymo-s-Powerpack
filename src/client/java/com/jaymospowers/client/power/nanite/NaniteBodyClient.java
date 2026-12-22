@@ -326,6 +326,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.TakeLook::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FireworkLook::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.PullLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.ShareStream::draw);
 		com.jaymospowers.client.power.nanite.look.ReachLook.init();
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();

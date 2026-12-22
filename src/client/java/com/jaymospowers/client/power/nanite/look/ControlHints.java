@@ -192,6 +192,9 @@ public final class ControlHints {
 				title.append(Txt.s("hint.title.boat", "Boat"));
 				lines.add(new Line(jump, Txt.s("hint.does.get_out_and_swim", "get out and swim")));
 				lines.add(new Line(crouch, Txt.s("hint.does.dive_under_and_swim", "dive under and swim")));
+				if (player.isVehicle()) {
+					lines.add(new Line(Txt.s("hint.keys.movement", "Movement keys"), Txt.s("hint.does.you_steer", "you steer for you both")));
+				}
 			}
 			case MOB -> {
 				title.append(Txt.s("hint.title.mob_copy", "Mob copy"));
@@ -290,6 +293,22 @@ public final class ControlHints {
 				title.append(Txt.s("hint.title.enchanted_book", "Enchanted book"));
 			}
 			lines.add(0, book);
+		}
+		// sharing energy, empty-handed: giving now (how to stop), or crouched at a friend with nanites (how to start)
+		if (state.absorbed() && !NanoInput.SUIT_KEY.isUnbound() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
+			final String how = Txt.s("wheel.inside.gesture", "crouch + %s", key(NanoInput.SUIT_KEY));
+			Line share = null;
+			if (NanoAttachments.sharing(player) != 0) {
+				share = new Line(how, Txt.s("hint.does.share_stop", "stop sharing energy"));
+			} else if (player.isShiftKeyDown() && ShareStream.aimed(player) instanceof net.minecraft.world.entity.player.Player friend) {
+				share = new Line(how, Txt.s("hint.does.share", "share your energy with %s", friend.getName().getString()));
+			}
+			if (share != null) {
+				if (title.isEmpty()) {
+					title.append(Txt.s("hint.title.share", "Suit to suit"));
+				}
+				lines.add(0, share);
+			}
 		}
 		if (own && lines.isEmpty() && !NanoSettings.wheelUsed && !NanoInput.WHEEL_KEY.isUnbound()) {
 			// new to the powers: where to find them all (until the wheel's been opened once)

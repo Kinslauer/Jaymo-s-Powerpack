@@ -48,5 +48,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   cave sketch and home (ScanPulse, HomeServer). The zoom itself is our own; its threat arrows start off, and markers and listening are left out.
 - Gathering (PullServer, JunkServer, ReachPower, PickupFilter, PickupScreen, PickupGroups, PullLook, ReachLook). Whose a thing on the ground is
   (Belongings) is our own; taking whole veins and hurrying crops along are left out.
+- With friends (ShareRules, ShareServer, ShareStream, BoatRide, BoatSeatPositionMixin, BoatRiderLeaveMixin). Pets and companions climbing into
+  the boat are our own.
 
 Thank you, Adam.
