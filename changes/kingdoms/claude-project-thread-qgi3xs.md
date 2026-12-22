@@ -16,4 +16,5 @@
   a wheel. The mark is kept for that building's plan in `config/jaymoskingdoms/room_marks.json`, so every building made
   from it reads that room the same, and a realm seated there moves its court at once. The pack can ship marks of its own
   in `data/<namespace>/room_marks/`. A marked room always wins over what the reader would call it. `RoomMarks`.
-- Built; not played. The room reader was checked only against the castle from Andy's clip, read from his map cache.
+- Built; not played. The room reader has not run in the game: its rules were only tried on the castle from Andy's clip,
+  read from his map cache.
