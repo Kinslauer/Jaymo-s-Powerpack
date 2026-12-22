@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 18:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 00:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -82,7 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3892 Call to arms - a town's bell arms its folk for a day (Kingdoms, 2026-12-20)
 - [ ] #3891 Player realms wall up as they grow (Kingdoms, 2026-12-20)
 - [ ] #3890 Recall Horn - call everyone of yours home from far off (Kingdoms, 2026-12-20)
-- …and 1643 older ones.
+- …and 1640 older ones.
 
 ## Health
 
