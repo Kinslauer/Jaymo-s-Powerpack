@@ -13,7 +13,8 @@ import javax.imageio.ImageIO;
  * A walk-through of city walls ({@code CityWallPlan}) outside the game: lays rings round made-up towns on made-up land
  * (rolling hills, a slope, steep hills, a lake), places every block of them into a block grid as the wall piece does, then walks it
  * from the town's middle the way a player could (a block up at a time with headroom, ladders, down three) and reports
- * what can't be reached: tower roofs and floors, the wall walk, the gallery, and the land outside each gate.
+ * what can't be reached: tower roofs and floors, the wall walk, the gallery, the land outside each gate, and where the
+ * realm's archers, gate guards and watch stand ({@code CityGates}); then shuts every gate and checks the town is closed in.
  *
  * <pre>
  *   javac -cp &lt;jspecify jar&gt; -d /tmp/wallwalk kingdoms/src/main/java/com/jaymoskingdoms/CityWallPlan.java tools/city_walls/WallWalk.java
@@ -184,6 +185,47 @@ public final class WallWalk {
 			// (not counted where the land outside is lake)
 			if (ground.surface(ox, oz) == ground.floor(ox, oz) && !seen.get(idx(ox, ground.floor(ox, oz) + 1, oz))) {
 				out.add("outside gate " + g);
+			}
+		}
+		// where the realm's folk stand in play (CityGates, GuardBeats): every tower post, guard room and stop on the watch's round
+		for (int t = 0; t < plan.towerCount(); t++) {
+			int[] p = plan.towerPost(t);
+			if (!seen.get(idx(p[0], p[1], p[2]))) {
+				out.add("tower post " + t);
+			}
+		}
+		for (int g = 0; g < plan.gateCount(); g++) {
+			int[] p = plan.guardRoom(g);
+			if (!seen.get(idx(p[0], p[1], p[2]))) {
+				out.add("guard room " + g);
+			}
+		}
+		int stop = 0;
+		for (int[] p : plan.rampart()) {
+			if (!seen.get(idx(p[0], p[1], p[2]))) {
+				out.add("watch stop " + stop);
+			}
+			stop++;
+		}
+		// every gate shut (portcullis down, doors closed): nothing outside the wall can be reached from the town
+		for (int g = 0; g < plan.gateCount(); g++) {
+			for (boolean doors : new boolean[] {false, true}) {
+				int[] leaf = plan.gateLeaf(g, doors);
+				for (int i = 0; i < leaf.length; i += 3) {
+					if (get(leaf[i], leaf[i + 1], leaf[i + 2]) != AIR) {
+						out.add("gate " + g + (doors ? " doors" : " portcullis") + " not clear");
+						break;
+					}
+					set(leaf[i], leaf[i + 1], leaf[i + 2], doors ? SOLID : BARS);
+				}
+			}
+		}
+		BitSet shut = walk(plan.cx, ground.floor(plan.cx, plan.cz) + 1, plan.cz);
+		for (int g = 0; g < plan.gateCount(); g++) {
+			int k = plan.gates[g * 4 + 1], u = plan.gates[g * 4 + 3] + 25;
+			int ox = plan.cx + CityWallPlan.DX[k] * u, oz = plan.cz + CityWallPlan.DZ[k] * u;
+			if (shut.get(idx(ox, ground.floor(ox, oz) + 1, oz))) {
+				out.add("outside gate " + g + " reached while shut");
 			}
 		}
 		if (pngs != null) {

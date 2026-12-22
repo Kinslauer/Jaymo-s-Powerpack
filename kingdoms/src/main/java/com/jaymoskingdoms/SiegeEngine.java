@@ -598,10 +598,17 @@ public abstract class SiegeEngine extends Entity {
 			}
 		}
 		LivingEntity foe = Rulers.target(gunner);
-		if (foe == null || !foe.isAlive()) {
-			return;
+		Vec3 at;
+		if (foe != null && foe.isAlive()) {
+			at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+		} else {
+			// (a walled city's yard trebuchet, with no foe of its own in sight, answers the besiegers' engines: CityGates)
+			Entity engine = this instanceof Trebuchet ? CityGates.enemyEngine(level, this) : null;
+			if (engine == null) {
+				return;
+			}
+			at = engine.position().add(0.0, engine.getBbHeight() * 0.5, 0.0);
 		}
-		Vec3 at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
 		Vec3 from = this.muzzle(this.getYRot(), this.lay());
 		double dx = at.x - from.x, dz = at.z - from.z;
 		float want = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);

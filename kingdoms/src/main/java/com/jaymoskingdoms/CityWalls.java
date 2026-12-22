@@ -171,9 +171,15 @@ public final class CityWalls {
 
 	/** The city wall round {@code pos}, if its town's chunks are loaded and one rings it. */
 	static @Nullable CityWallPlan around(ServerLevel level, BlockPos pos) {
+		Wall wall = wallAround(level, pos);
+		return wall != null ? wall.plan : null;
+	}
+
+	/** The city wall whose ring holds {@code pos}, if its town's chunks are loaded and one rings it. */
+	static @Nullable Wall wallAround(ServerLevel level, BlockPos pos) {
 		StructureStart start = Loaded.structureAt(level, pos, CityWalls::walls);
 		Wall wall = start.isValid() ? wallOf(start) : null;
-		return wall != null && wall.plan.inside(pos.getX(), pos.getZ()) ? wall.plan : null;
+		return wall != null && wall.plan.inside(pos.getX(), pos.getZ()) ? wall : null;
 	}
 
 	/**

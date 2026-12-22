@@ -843,7 +843,7 @@ final class WalledTowns {
 	 * New tower tops ({@code posts}) are among realm {@code f}'s archers' posts ({@link WallArchers}, its keep's), and one
 	 * archer's place opens for every two, so the realm takes on archers to man them ({@link Economy}). Nothing without a keep.
 	 */
-	private static void post(MinecraftServer server, Faction f, List<BlockPos> posts) {
+	static void post(MinecraftServer server, Faction f, List<BlockPos> posts) {
 		Castle.Keep keep = Factions.keep(server, f.id());
 		if (keep == null || posts.isEmpty()) {
 			return;

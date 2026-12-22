@@ -52,13 +52,15 @@ final class GuardBeats {
 	static final int ASK_EVERY = 40, GIVE_UP = 600;
 	/** A town's stops and posts are looked for again after this long (ticks); doors are sought this far round the bell. */
 	static final int LOOK_AGAIN = 6000, DOORS = 20, EDGE = 28;
+	/** In a walled city, one guard in this many walks the wall walk as the watch ({@link CityGates}). */
+	static final int WATCH_ONE_IN = 3;
 	/** One guard in this many stands at a post; one with none free looks again this often (ticks). */
 	static final int STANDS_ONE_IN = 3, POST_AGAIN = 200;
 	/** (Andy's stealth pick b2) On alert a guard keeps within this of its partner (blocks); one further than the far bound walks alone. */
 	static final double PAIR_NEAR = 2.5, PAIR_FAR = 64.0;
 
 	/** A town's beat and its posts (where to stand, and the way out it faces). */
-	private record Town(List<BlockPos> beat, List<Post> posts, List<Post> wall, long at) {
+	private record Town(List<BlockPos> beat, List<Post> posts, List<Post> wall, List<BlockPos> rampart, long at) {
 	}
 
 	private record Post(BlockPos at, Vec3 out) {
@@ -133,7 +135,9 @@ final class GuardBeats {
 		if (walk.post != null) {
 			return keep(level, guard, walk, now);
 		}
-		return beat(level, guard, town, walk, now);
+		// (in a walled city one guard in WATCH_ONE_IN keeps the watch on the wall walk instead: CityGates)
+		boolean watch = !town.rampart().isEmpty() && Math.floorMod(guard.getUUID().getLeastSignificantBits(), WATCH_ONE_IN) == 0;
+		return beat(level, guard, watch ? town.rampart() : town.beat(), walk, now);
 	}
 
 	/** {@code guard} is let go: their post is free for another. */
@@ -199,8 +203,8 @@ final class GuardBeats {
 	}
 
 	/** On the beat: to the next stop; there, a stand and a look about (Pondering's scan), then on. */
-	private static boolean beat(ServerLevel level, PathfinderMob guard, Town town, Walk walk, long now) {
-		if (town.beat().isEmpty()) {
+	private static boolean beat(ServerLevel level, PathfinderMob guard, List<BlockPos> stops, Walk walk, long now) {
+		if (stops.isEmpty()) {
 			return false;
 		}
 		PathfinderMob lead = TownAlert.on(level, walk.realm) ? lead(guard, walk) : null;
@@ -218,25 +222,25 @@ final class GuardBeats {
 			}
 			return true;
 		}
-		if (walk.stop < 0 || walk.stop >= town.beat().size()) {
+		if (walk.stop < 0 || walk.stop >= stops.size()) {
 			// (from the stop nearest them)
 			int best = 0;
-			for (int i = 1; i < town.beat().size(); i++) {
-				if (town.beat().get(i).distSqr(guard.blockPosition()) < town.beat().get(best).distSqr(guard.blockPosition())) {
+			for (int i = 1; i < stops.size(); i++) {
+				if (stops.get(i).distSqr(guard.blockPosition()) < stops.get(best).distSqr(guard.blockPosition())) {
 					best = i;
 				}
 			}
 			walk.stop = best;
 			walk.since = now;
 		}
-		BlockPos stop = town.beat().get(walk.stop);
+		BlockPos stop = stops.get(walk.stop);
 		Vec3 at = Vec3.atBottomCenterOf(stop);
 		if (walk.standUntil >= 0) {
 			if (now < walk.standUntil) {
 				guard.getNavigation().stop();
 				return true;
 			}
-			next(walk, town, now);
+			next(walk, stops.size(), now);
 			return true;
 		}
 		if (guard.position().distanceToSqr(at) <= THERE * THERE) {
@@ -247,7 +251,7 @@ final class GuardBeats {
 			return true;
 		}
 		if (now - walk.since > GIVE_UP) {
-			next(walk, town, now);
+			next(walk, stops.size(), now);
 			return true;
 		}
 		ask(guard, walk, at, now);
@@ -275,8 +279,8 @@ final class GuardBeats {
 		return lead.distanceToSqr(guard) <= PAIR_FAR * PAIR_FAR ? lead : null;
 	}
 
-	private static void next(Walk walk, Town town, long now) {
-		walk.stop = (walk.stop + 1) % town.beat().size();
+	private static void next(Walk walk, int stops, long now) {
+		walk.stop = (walk.stop + 1) % stops;
 		walk.since = now;
 		walk.standUntil = -1L;
 		walk.nextAsk = 0L;
@@ -350,7 +354,22 @@ final class GuardBeats {
 			}
 		}
 		posts.addAll(doors(level, bell));
-		town = new Town(List.copyOf(beat), List.copyOf(posts), List.copyOf(wall), now);
+		List<BlockPos> rampart = new ArrayList<>();
+		CityWalls.Wall city = CityGates.wall(level, f);
+		if (city != null) {
+			// (a walled city: a guard in each gate's guard room, first of the posts, facing out; the watch's round of the walk)
+			List<Post> rooms = new ArrayList<>();
+			for (int g = 0; g < city.plan.gateCount(); g++) {
+				int[] p = city.plan.guardRoom(g);
+				int k = city.plan.gateOut(g);
+				rooms.add(new Post(new BlockPos(p[0], p[1], p[2]), new Vec3(CityWallPlan.DX[k], 0, CityWallPlan.DZ[k])));
+			}
+			posts.addAll(0, rooms);
+			for (int[] p : city.plan.rampart()) {
+				rampart.add(new BlockPos(p[0], p[1], p[2]));
+			}
+		}
+		town = new Town(List.copyOf(beat), List.copyOf(posts), List.copyOf(wall), List.copyOf(rampart), now);
 		TOWNS.put(f.id(), town);
 		return town;
 	}

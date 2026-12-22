@@ -154,6 +154,97 @@ final class CityWallPlan {
 		return this.towers.length / 7;
 	}
 
+	// ---- in play: where gates shut, guards stand and the watch walks -------------------------------------------------
+
+	/** The way gate {@code g} faces out (0 east, 1 south, 2 west, 3 north). */
+	int gateOut(int g) {
+		return this.gates[g * 4 + 1];
+	}
+
+	/** Gate {@code g}'s passage floor. */
+	int gateFloor(int g) {
+		return this.gates[g * 4 + 2];
+	}
+
+	/** The world x, z of the point {@code a} blocks out from gate {@code g}'s inner face, {@code v} across its passage. */
+	int[] gateAt(int g, int a, int v) {
+		int k = this.gates[g * 4 + 1], u = this.gates[g * 4 + 3] + a;
+		return new int[] {this.cx + DX[k] * u - DZ[k] * v, this.cz + DZ[k] * u + DX[k] * v};
+	}
+
+	/**
+	 * The blocks gate {@code g}'s portcullis fills when let down ({@code doors} false), or its doors when shut (true): x, y, z
+	 * triples, a plane across the passage. The portcullis's teeth, which always show under the guard room, are left out.
+	 */
+	int[] gateLeaf(int g, boolean doors) {
+		int a = doors ? 1 : GATE_DEPTH - 2, floor = this.gateFloor(g);
+		int[] out = new int[(2 * PASSAGE_HALF + 1) * 5 * 3];
+		int i = 0;
+		for (int v = -PASSAGE_HALF; v <= PASSAGE_HALF; v++) {
+			int[] xz = this.gateAt(g, a, v);
+			for (int y = floor + 1; y <= floor + 5; y++) {
+				out[i++] = xz[0];
+				out[i++] = y;
+				out[i++] = xz[1];
+			}
+		}
+		return out;
+	}
+
+	/** Where gate {@code g}'s guard stands in the guard room over the passage, by the murder holes: x, y, z. */
+	int[] guardRoom(int g) {
+		int[] xz = this.gateAt(g, 4, 1);
+		return new int[] {xz[0], this.gateFloor(g) + 8, xz[1]};
+	}
+
+	/** Where an archer stands on tower {@code t}'s roof: on its landing, a block out from the newel toward the land outside. */
+	int[] towerPost(int t) {
+		int x = this.towers[t * 7], z = this.towers[t * 7 + 1], roof = this.towers[t * 7 + 4];
+		int ox = x - this.cx, oz = z - this.cz;
+		int k = Math.abs(ox) >= Math.abs(oz) ? (ox >= 0 ? 0 : 2) : (oz >= 0 ? 1 : 3);
+		return new int[] {x + DX[k], roof + 1, z + DZ[k]};
+	}
+
+	/** A point on the wall walk at {@code spoke}, in the middle of the walk: x, y (standing), z. */
+	int[] walkAt(int spoke) {
+		double a = spoke * 2.0 * Math.PI / SPOKES;
+		Cell c = new Cell();
+		int[] fallback = null;
+		for (double d : new double[] {WALK_OUT / 2.0, 1.0, 2.4, 0.4, 3.0}) {
+			int x = (int)Math.floor(this.cx + Math.cos(a) * (this.r[spoke] + d)), z = (int)Math.floor(this.cz + Math.sin(a) * (this.r[spoke] + d));
+			if (!this.classify(x, z, c)) {
+				continue;
+			}
+			if (c.kind == C_BAND && c.d < WALK_OUT) {
+				// (the walk's floor is its own column's: the walk steps a block at a time round a slope)
+				return new int[] {x, this.top[c.spoke] + 1, z};
+			} else if (c.kind == C_GATE && fallback == null) {
+				fallback = new int[] {x, this.gateFloor(c.index) + HIGH + 1, z};
+			}
+		}
+		return fallback != null ? fallback : new int[] {(int)Math.floor(this.cx + Math.cos(a) * (this.r[spoke] + 1.7)), this.top[spoke] + 1,
+			(int)Math.floor(this.cz + Math.sin(a) * (this.r[spoke] + 1.7))};
+	}
+
+	/** The watch's round of the wall walk: a stop halfway along each stretch between two towers, in order round the ring. */
+	List<int[]> rampart() {
+		int n = this.towerCount();
+		List<int[]> out = new ArrayList<>();
+		if (n == 0) {
+			return out;
+		}
+		int[] spokes = new int[n];
+		for (int t = 0; t < n; t++) {
+			spokes[t] = this.towers[t * 7 + 2];
+		}
+		Arrays.sort(spokes);
+		for (int t = 0; t < n; t++) {
+			int from = spokes[t], to = t + 1 < n ? spokes[t + 1] : spokes[0] + SPOKES;
+			out.add(this.walkAt(wrap((from + to) / 2)));
+		}
+		return out;
+	}
+
 	/** Moved with its piece. */
 	void shift(int dx, int dy, int dz) {
 		this.cx += dx;
@@ -724,7 +815,8 @@ final class CityWallPlan {
 			}
 			return AIR;
 		}
-		if (d >= GALLERY_OUT && (y == t - 5 || y == t - 4) && spaced(c.theta * (c.radius + (GALLERY_OUT + THICK) / 2.0), SLIT_SPACING, 0.6)) {
+		// (a block high, at the eyes of one stood in the gallery: nothing taller than a child gets through)
+		if (d >= GALLERY_OUT && y == t - 5 && spaced(c.theta * (c.radius + (GALLERY_OUT + THICK) / 2.0), SLIT_SPACING, 0.6)) {
 			return AIR;
 		}
 		return this.masonry(y, ground);
@@ -853,7 +945,8 @@ final class CityWallPlan {
 			}
 			if ((dx == 0 || dz == 0) && (this.slits[t] >> this.faceOf(dx, dz) & 1) != 0) {
 				int up = y - g - 4;
-				if (up >= 0 && y < roof - 2 && Math.floorMod(up, 5) <= 1) {
+				// (a block high: an arrow goes through, nobody climbs out)
+				if (up >= 0 && y < roof - 2 && Math.floorMod(up, 5) == 1) {
 					return AIR;
 				}
 			}
