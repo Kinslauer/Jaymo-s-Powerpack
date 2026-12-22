@@ -190,3 +190,59 @@ java {
 jar {
 	from(file("../LICENSE")) { rename { "LICENSE_jaymos" } }
 }
+
+// Game tests for Kingdoms (carrying logs first): gradlew runGametest starts a bare server with Kingdoms and only what it
+// needs (Fabric API, GeckoLib, Villagers Trading Plus, MCA, Player Animation Library, and Powers and Kitchen built from
+// this checkout first: CI builds them before), runs every test in src/gametest (entrypoint "fabric-gametest") and
+// stops, failing if one did. The whole dev pack isn't loaded, so it's quick enough for every PR (pr-checks.yml).
+configurations {
+	gametestMods {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
+}
+dependencies {
+	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
+	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
+	// (Kingdoms starts its MCA hooks whatever's loaded: the pack always has MCA)
+	gametestMods fileTree("../libs") { include "mca-fabric-*.jar" }
+	// Kingdoms' loot and recipes name Powers' and Kitchen's items, so a world can't load without them: Powers and Kitchen as
+	// built from this checkout (the root project's jar, kitchen/'s, else the Kitchen jar in libs/), and what they need
+	// (as the root build's own game tests have it)
+	gametestMods fileTree("../build/libs") { include "jaymos-powers-*.jar"; exclude "*-sources.jar" }
+	gametestMods fileTree("../kitchen/build/libs").isEmpty() ? fileTree("../libs") { include "jaymos-kitchen-*.jar" }
+		: fileTree("../kitchen/build/libs") { include "jaymos-kitchen-*.jar"; exclude "*-sources.jar" }
+	gametestMods "maven.modrinth:balm:26.3.0.3+fabric-26.3"
+	gametestMods "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3"
+	gametestMods "maven.modrinth:trinkets-updated:GjCPLWaf"
+	gametestMods "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2"
+	gametestMods "maven.modrinth:ambient-creatures:sJb88U80"
+	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
+	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
+}
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) + sourceSets.main.output +
+			configurations.gametestMods
+	}
+}
+loom {
+	mods {
+		"jaymoskingdoms-test" {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Xmx1536M"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+	}
+}

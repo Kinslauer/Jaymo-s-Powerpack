@@ -134,3 +134,52 @@ jobs:
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true
+
+  # Kingdoms' own game tests (kingdoms/src/gametest, carrying logs first): a bare server with Kingdoms, Powers and Kitchen
+  # built from this checkout and only the mods they need, every test run, red if one fails. Only when Kingdoms changed.
+  kingdoms-gametests:
+    name: Kingdoms game tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did Kingdoms change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^kingdoms/'; then
+            echo "kingdoms=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changed.outputs.kingdoms == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.changed.outputs.kingdoms == 'true'
+        with:
+          cache-read-only: false
+      - name: Fetch Gradle
+        if: steps.changed.outputs.kingdoms == 'true'
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Build Kitchen
+        if: steps.changed.outputs.kingdoms == 'true'
+        working-directory: kitchen
+        run: sh ./gradlew jar --no-daemon --stacktrace
+      - name: Build Powers
+        if: steps.changed.outputs.kingdoms == 'true'
+        run: sh ./gradlew jar --no-daemon --stacktrace
+      - name: Run the game tests
+        if: steps.changed.outputs.kingdoms == 'true'
+        working-directory: kingdoms
+        run: sh ./gradlew runGametest --no-daemon --stacktrace
+      - name: Show what failed
+        if: failure()
+        run: grep -E "required tests|jaymoskingdoms-test:" kingdoms/build/gametest/logs/latest.log || true

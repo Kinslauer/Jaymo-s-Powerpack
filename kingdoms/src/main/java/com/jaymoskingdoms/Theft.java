@@ -553,6 +553,29 @@ public final class Theft {
 		return true;
 	}
 
+	/**
+	 * {@code player} helped run a log into the door, gate or trapdoor at {@code pos} until it broke ({@link LogCarry}): breaking
+	 * in, wherever a realm's law holds (a home, its storehouse, its gate), unless they're at war with it (Andy's pick n3).
+	 * Their own door, or a homestead's they may break, is no crime. True if it was one.
+	 */
+	public static boolean rammed(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+		Crime crime = blockCrime(player, level, pos, state, level.getBlockEntity(pos));
+		Faction owner = Factions.storageOwner(level.getServer(), pos);
+		Faction f = owner != null ? owner : lawAt(level, pos);
+		if (crime == null) {
+			if (f == null || f.fallen() || f.type() == FactionType.BARBARIAN || exempt(player, f) || Placed.byPlayer(player, level, pos, state)
+				|| Homesteads.mayBreak(player, level, pos, state, level.getBlockEntity(pos))) {
+				return false;
+			}
+			crime = Crime.BURGLARY;
+		}
+		if (f == null) {
+			return false;
+		}
+		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
+		return true;
+	}
+
 	/** The crime breaking the block at {@code pos} is for {@code player}, or null if it's none (also asked before the break, {@link Vows}). */
 	static @Nullable Crime blockCrime(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
 		// (gb-tent) and the land's own blocks in your own homestead are yours (never anyone's goods there)

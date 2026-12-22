@@ -21,6 +21,8 @@ import net.minecraft.client.Minecraft;
  * When a film ends, and when a talk's camera does ({@link DialogueCinematic}, whose clicks are its own while it runs), a
  * button still held stays dead until it's let go, and (his note: "and for a few seconds after so buffered clicks are
  * swallowed") every click is swallowed for {@link #GRACE_MS} more. Jaymo's Powers gates its own scenes the same way.
+ * <p>
+ * Holding a log ({@link LogCarryClient}) the hands are off too: its clicks set it down, swing it, change grip or heave it.
  */
 public final class HandsOff {
 	/** How long clicks stay swallowed after a film ends (ms, wall clock: films run on real time). */
@@ -58,7 +60,8 @@ public final class HandsOff {
 		if (peeking) {
 			return false;
 		}
-		if (on) {
+		if (on || LogCarryClient.holding()) {
+			// (holding a log, the clicks are the log's: LogCarryClient)
 			return true;
 		}
 		if (latched) {
@@ -69,6 +72,11 @@ public final class HandsOff {
 			latched = false;
 		}
 		return System.currentTimeMillis() < graceUntil;
+	}
+
+	/** A button still held stays dead until it's let go (a log just set down or thrown: {@link LogCarryClient}). */
+	public static void latch() {
+		latched = true;
 	}
 
 	/** {@code key} as it really is, for whatever reads it through a film (its skip, a barrage's beat, the latch above). */
