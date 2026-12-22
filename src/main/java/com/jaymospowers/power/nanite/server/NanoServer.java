@@ -246,6 +246,9 @@ public final class NanoServer {
 	// ---------------------------------------------------------------- requests
 
 	private static void disguise(final ServerPlayer player, final BlockPos pos) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.feature(NanoFeatures.BLOCK) || player.isSpectator()) {
 			return;
@@ -278,6 +281,9 @@ public final class NanoServer {
 	}
 
 	private static void action(final ServerPlayer player, final int action) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		if (state.absorbed()) {
 			com.jaymospowers.power.nanite.form.NanoOpening.used(player); // (B5) a day of use toward the next power
@@ -348,7 +354,9 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.UNSWARM -> {
-				if (state.form() == NanoForm.SWARM) {
+				if (com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+					com.jaymospowers.power.nanite.unbound.Unbound.end(player); // The Unbound first, back to the scout swarm
+				} else if (state.form() == NanoForm.SWARM) {
 					if (FormRules.roomToStand(player)) {
 						setForm(player, state.withForm(NanoForm.HUMAN));
 					} else {
@@ -357,6 +365,12 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.DART -> SuitSkin.fire(player);
+			case NanoPayloads.Action.UNBOUND -> com.jaymospowers.power.nanite.unbound.Unbound.begin(player);
+			case NanoPayloads.Action.UNBOUND_FIRE -> com.jaymospowers.power.nanite.unbound.Unbound.fire(player, true);
+			case NanoPayloads.Action.UNBOUND_UNFIRE -> com.jaymospowers.power.nanite.unbound.Unbound.fire(player, false);
+			case NanoPayloads.Action.UNBOUND_AIM -> com.jaymospowers.power.nanite.unbound.Unbound.aim(player, true);
+			case NanoPayloads.Action.UNBOUND_UNAIM -> com.jaymospowers.power.nanite.unbound.Unbound.aim(player, false);
+			case NanoPayloads.Action.UNBOUND_SPLIT -> com.jaymospowers.power.nanite.unbound.Unbound.split(player);
 			// (Andy's nanite suit picks a1, f9) the pod: your resting swarm called to you, sent to a friend, or called back off them
 			case NanoPayloads.Action.POD_CALL -> com.jaymospowers.power.nanite.chamber.NanitePod.call(player);
 			case NanoPayloads.Action.POD_SEND -> com.jaymospowers.power.nanite.chamber.NanitePod.send(player);
@@ -511,6 +525,9 @@ public final class NanoServer {
 
 	/** Body text: the whole body flows up into giant letters (or a picture) above you for a few seconds. */
 	private static void say(final ServerPlayer player, final String raw) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.feature(NanoFeatures.SAY) || player.isSpectator()) {
 			return;
@@ -538,6 +555,9 @@ public final class NanoServer {
 	 * Your name tag stays your own, so nobody is really fooled for long. Like chat, it shows in the server's log.
 	 */
 	private static void mimic(final ServerPlayer player, final int entityId) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.feature(NanoFeatures.MIMIC) || player.isSpectator()) {
 			return;
@@ -562,6 +582,9 @@ public final class NanoServer {
 	 * that were after you and watched you change. Like chat, it shows in the server's log.
 	 */
 	public static void copyMob(final ServerPlayer player, final int entityId) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.feature(NanoFeatures.MOB_COPY) || player.isSpectator() || player.isPassenger() || player.isFallFlying()
 			|| state.form() != NanoForm.HUMAN && state.form() != NanoForm.MOB) {
@@ -606,6 +629,9 @@ public final class NanoServer {
 	 * reach, in plain sight from where you are) before the arm goes. Firing again while it pulls grabs the new spot.
 	 */
 	private static void grapple(final ServerPlayer player, final Vec3 point) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			return; // someone's Unbound has these nanites shaken loose
+		}
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
 		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying || player.isInWater()
@@ -792,6 +818,9 @@ public final class NanoServer {
 	 * you're in, safely. Returns the state to go on with.
 	 */
 	private static NanoState energy(final ServerPlayer player, NanoState state, final Counters counters) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			return state; // (The Unbound took it all: what shows is its core)
+		}
 		if (!EnergyRules.fair(player)) {
 			if (NanoAttachments.energy(player) < EnergyRules.MAX) {
 				NanoAttachments.setEnergy(player, EnergyRules.MAX); // free here: always full (and full when costs come back)
@@ -906,7 +935,15 @@ public final class NanoServer {
 			state = autoForms(player, state, counters);
 		}
 
-		state = blend(player, state, counters);
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
+			// someone's Unbound close by: out of whatever they were in, and no copies or blending in
+			if (state.form() != NanoForm.HUMAN && FormRules.roomToStand(player)) {
+				state = state.withForm(NanoForm.HUMAN);
+			}
+			state = state.withMimic(java.util.Optional.empty());
+		} else {
+			state = blend(player, state, counters);
+		}
 		state = energy(player, state, counters);
 		setForm(player, state);
 		// (what actually happened: a change with no room for it didn't)

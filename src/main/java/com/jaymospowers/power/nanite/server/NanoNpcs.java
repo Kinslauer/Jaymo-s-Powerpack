@@ -123,6 +123,10 @@ public final class NanoNpcs {
 
 	/** One tick of a nanite body's fighting: the long punch, a barrage after it, and (Swarm folk) rising over a wall. */
 	private static void fight(final ServerLevel level, final Mob mob) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(mob)) {
+			mob.removeAttached(RISEN); // (someone's Unbound close by: nothing but fists till it's past)
+			return;
+		}
 		final LivingEntity foe = mob.getTarget();
 		if (swarm(mob)) {
 			rise(level, mob, foe);

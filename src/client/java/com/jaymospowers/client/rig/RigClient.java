@@ -292,14 +292,15 @@ public final class RigClient {
 			scanHeld = 0;
 		}
 		// C (no power: the ultimate key answers nothing else): park or call the suit
-		boolean call = screenFree && powerless && (wearing || RigCall.parked(player)) && JaymosPowersClient.ultimateKey().isDown();
+		boolean unbound = com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player); // (the nanites' ultimate has C)
+		boolean call = screenFree && powerless && !unbound && (wearing || RigCall.parked(player)) && JaymosPowersClient.ultimateKey().isDown();
 		if (call && !callWasDown) {
 			// Sneak + C with the suit on: leave it standing sentry here
 			send(player.isShiftKeyDown() && wearing ? RigNet.SENTRY : RigNet.CALL);
 		}
 		callWasDown = call;
 		// C with no power and no suit to call: Jaymo's Kingdoms' answer, if it has one (a fire Sorcerer's Rain of Fire)
-		boolean otherC = screenFree && powerless && !wearing && !RigCall.parked(player) && JaymosPowersClient.ultimateKey().isDown();
+		boolean otherC = screenFree && powerless && !unbound && !wearing && !RigCall.parked(player) && JaymosPowersClient.ultimateKey().isDown();
 		if (otherC && !powerlessCWas
 			&& net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(POWERLESS_ULTIMATE) instanceof Runnable answer) {
 			answer.run();

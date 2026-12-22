@@ -678,7 +678,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.17.194) a Z Fighter's C is held back a moment: a tap goes through, held it opens the form menu
 		boolean ultimateHeld = com.jaymospowers.client.power.zfighter.ZFighterFormMenu.filter(minecraft, player, ultimateKey.isDown(),
 			seized || minecraft.gui.screen() != null);
-		boolean ultimate = power != null && power.ultimateAnswers(player)
+		// (Andy's nanite mob pick u2) Back + C as the scout swarm, and C as The Unbound, are the nanites'
+		boolean ultimate = power != null && power.ultimateAnswers(player) && !com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player)
 			&& !seized && minecraft.gui.screen() == null && (ultimateHeld || tapped[TAP_ULTIMATE] > 0);
 		if (ultimate != ultimateWasDown) {
 			ultimateWasDown = ultimate;

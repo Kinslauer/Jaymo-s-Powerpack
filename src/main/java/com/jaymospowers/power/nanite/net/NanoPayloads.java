@@ -118,6 +118,13 @@ public final class NanoPayloads {
 		public static final int POD_CALL = 77;
 		public static final int POD_SEND = 78;
 		public static final int POD_RECALL = 79;
+		/** (Andy's nanite mob picks u1 to u10) The Unbound: into it, its stream on and off, right click down and up, into three and back. */
+		public static final int UNBOUND = 80;
+		public static final int UNBOUND_FIRE = 81;
+		public static final int UNBOUND_UNFIRE = 82;
+		public static final int UNBOUND_AIM = 83;
+		public static final int UNBOUND_UNAIM = 84;
+		public static final int UNBOUND_SPLIT = 85;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =

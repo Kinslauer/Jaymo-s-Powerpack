@@ -118,6 +118,20 @@ public final class NanoSounds {
 	public static final SoundEvent LATTICE_CHARGE = register("lattice_charge");
 	public static final SoundEvent LATTICE_FADE = register("lattice_fade");
 
+	// The Unbound (Nanotech Body's hive swarm)
+	public static final SoundEvent UNBOUND_RISE = register("unbound_rise");
+	public static final SoundEvent UNBOUND_ROAR = register("unbound_roar");
+	public static final SoundEvent UNBOUND_HURT = register("unbound_hurt");
+	public static final SoundEvent UNBOUND_DEATH = register("unbound_death");
+	public static final SoundEvent UNBOUND_STREAM = register("unbound_stream");
+	public static final SoundEvent UNBOUND_DIVE = register("unbound_dive");
+	public static final SoundEvent UNBOUND_SPLIT = register("unbound_split");
+	public static final SoundEvent UNBOUND_JOIN = register("unbound_join");
+	public static final SoundEvent UNBOUND_AMBIENT = register("unbound_ambient");
+	public static final SoundEvent UNBOUND_LANCE = register("unbound_lance");
+	public static final SoundEvent UNBOUND_LANCE_CHARGE = register("unbound_lance_charge");
+	public static final SoundEvent UNBOUND_SHAKEN = register("unbound_shaken");
+
 	public static void init() {
 		// the fields above register themselves when this class loads
 	}

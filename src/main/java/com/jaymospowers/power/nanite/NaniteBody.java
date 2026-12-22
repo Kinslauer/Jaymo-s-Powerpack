@@ -52,6 +52,8 @@ public class NaniteBody implements ModInitializer {
 		com.jaymospowers.power.nanite.mob.NaniteMobs.init();
 		// wild nanites: out of falling stars, hunting, taking players and mobs, starving out, rivals of the symbiotes
 		com.jaymospowers.power.nanite.wild.WildNanites.init();
+		// The Unbound, the scout swarm's ultimate
+		com.jaymospowers.power.nanite.unbound.Unbound.init();
 		LOG.info("Nanites loaded");
 	}
 

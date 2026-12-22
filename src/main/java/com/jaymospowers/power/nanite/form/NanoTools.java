@@ -78,7 +78,7 @@ public final class NanoTools {
 
 	/** Would an empty hand be a nano tool right now (whatever's in the hand)? */
 	public static boolean on(final Player player) {
-		if (player.isSpectator()) {
+		if (player.isSpectator() || com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
 			return false;
 		}
 		final NanoState state = NanoAttachments.get(player);
