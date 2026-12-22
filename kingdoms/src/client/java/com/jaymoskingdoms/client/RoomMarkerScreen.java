@@ -79,10 +79,10 @@ final class RoomMarkerScreen extends Screen {
 	private static ItemStack icon(String kind) {
 		Item item = switch (kind) {
 			case "throne_room" -> Items.GOLDEN_HELMET;
-			case "great_hall" -> Items.RED_BANNER;
+			case "great_hall" -> Items.BANNER.pick(net.minecraft.world.item.DyeColor.RED);
 			case "kitchen" -> Items.SMOKER;
-			case "royal_bedchamber" -> Items.PURPLE_BED;
-			case "bedroom" -> Items.WHITE_BED;
+			case "royal_bedchamber" -> Items.BED.pick(net.minecraft.world.item.DyeColor.PURPLE);
+			case "bedroom" -> Items.BED.pick(net.minecraft.world.item.DyeColor.WHITE);
 			case "barracks" -> Items.IRON_SWORD;
 			case "guard_room" -> Items.SHIELD;
 			case "chapel" -> Items.CANDLE;
