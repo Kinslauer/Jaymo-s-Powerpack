@@ -50,6 +50,8 @@ public class NaniteBody implements ModInitializer {
 		TockGift.init();
 		// nanite mobs (Nanotech Body's): their tricks, nanites jumping mob to mob, eggs, loot and the Nanite Swarm
 		com.jaymospowers.power.nanite.mob.NaniteMobs.init();
+		// wild nanites: out of falling stars, hunting, taking players and mobs, starving out, rivals of the symbiotes
+		com.jaymospowers.power.nanite.wild.WildNanites.init();
 		LOG.info("Nanites loaded");
 	}
 
@@ -76,6 +78,14 @@ public class NaniteBody implements ModInitializer {
 	/** Whether every nanite power is open to {@code player} (Andy's pick B4: it wakes the Swarm heritage; Kingdoms reads it). */
 	public static boolean mastered(final net.minecraft.world.entity.player.Player player) {
 		return NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.form.NanoOpening.mastered(player);
+	}
+
+	/**
+	 * Whether wild nanites (out of a falling star) are in {@code player}: one who dies with them in wakes the Swarm, as a
+	 * Tinkerer does (Kingdoms' Swarms, Andy's nanite mob pick s4).
+	 */
+	public static boolean wild(final net.minecraft.world.entity.player.Player player) {
+		return NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
 	}
 
 	/** Whether Tock (the nanites) lives in {@code player}: they absorbed them. */

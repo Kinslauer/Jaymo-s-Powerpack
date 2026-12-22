@@ -29,7 +29,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Swarm (Andy's nanite picks B2 to B7, Q2, Q3, Q8, Q9 and Q12, 2026-12-09): a body part nanite and a mind kept as a stack.
  * <ul>
- * <li><b>How it wakes</b> (B3, B4): in a Tinkerer who dies with the Mad Tinkerer's nanites in them (the swarm kept a copy), or
+ * <li><b>How it wakes</b> (B3, B4): in a Tinkerer who dies with the Mad Tinkerer's nanites in them (the swarm kept a copy),
+ * in anyone who dies with wild nanites in them (out of a falling star: Andy's nanite mob pick s4, 2026-12-22), or in a Tinkerer
  * who has opened every nanite power (Jaymo's Powers' {@code NaniteBody.mastered}). It never brings a body back: it opens the
  * heritage for later lives. That waking is kept on the world, not the body, so it outlasts the end of a life (a new life wipes
  * everything that is the body's).</li>
@@ -123,7 +124,7 @@ public final class Swarms {
 		overworld.setAttached(STACKS, Map.copyOf(all));
 	}
 
-	/** Someone died: with the nanites in them, the swarm keeps a copy (Q8); a Tinkerer so, the Swarm wakes in them (B3). */
+	/** Someone died: with the nanites in them, the swarm keeps a copy (Q8); a Tinkerer so, or anyone wild nanites took, the Swarm wakes in them (B3, s4). */
 	private static void died(ServerPlayer dead) {
 		if (!PowersCompat.hostsTock(dead)) {
 			return;
@@ -131,7 +132,7 @@ public final class Swarms {
 		MinecraftServer server = dead.level().getServer();
 		Stack was = stack(server, dead.getUUID());
 		CompoundTag face = McaCompat.faceOf(dead);
-		boolean woke = was.woke() || Classes.is(dead, Classes.PlayerClass.TINKERER);
+		boolean woke = was.woke() || Classes.is(dead, Classes.PlayerClass.TINKERER) || PowersCompat.wildNanites(dead);
 		put(server, dead.getUUID(), new Stack(woke, face != null ? Optional.of(face) : was.death(), face != null ? server.overworld().getGameTime() : was.deathAt(),
 			was.upload(), was.uploadAt()));
 		if (woke) {

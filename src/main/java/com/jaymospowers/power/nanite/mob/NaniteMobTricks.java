@@ -404,6 +404,7 @@ public final class NaniteMobTricks {
 	public static void mobTick(final ServerLevel level, final net.minecraft.world.entity.Mob mob) {
 		if (NaniteMobs.is(mob)) {
 			NaniteAbilities.tick(level, mob);
+			com.jaymospowers.power.nanite.wild.WildNanites.mobTick(level, mob);
 		}
 		final net.minecraft.world.entity.EntityType<?> type = mob.getType();
 		if (type == net.minecraft.world.entity.EntityTypes.SPIDER || type == net.minecraft.world.entity.EntityTypes.CAVE_SPIDER) {

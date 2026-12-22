@@ -19,6 +19,8 @@ public abstract class NaniteMobStateMixin {
 		at = @At("TAIL"))
 	private void nanotech$naniteMob(final LivingEntity entity, final LivingEntityRenderState state, final float partialTick, final CallbackInfo ci) {
 		((FabricRenderState) state).setData(CloudRegistry.NANITE_MOB, !(entity instanceof Player) && NaniteMobs.is(entity) ? entity.getId() : null);
+		final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(entity);
+		((FabricRenderState) state).setData(CloudRegistry.WILD, strain != null ? strain.color : null);
 		final java.util.List<net.minecraft.world.item.ItemStack> swallowed = entity.getAttached(com.jaymospowers.power.nanite.mob.NaniteMobTricks.SWALLOWED);
 		((FabricRenderState) state).setData(CloudRegistry.SWALLOWED, swallowed == null || swallowed.isEmpty() ? null
 			: com.jaymospowers.client.power.nanite.look.SwallowedLook.drawn(entity, swallowed));

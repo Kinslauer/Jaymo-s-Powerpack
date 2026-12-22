@@ -24,6 +24,8 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<Boolean> CUBES = RenderStateDataKey.create(() -> "jaymosnanites cubes");
 	/** A nanite mob (its entity id; see NaniteMobLayer). */
 	public static final RenderStateDataKey<Integer> NANITE_MOB = RenderStateDataKey.create(() -> "jaymosnanites nanite mob");
+	/** Wild nanites in it: their strain's colour (see wild.WildStrain), which its glints pulse up to from black. */
+	public static final RenderStateDataKey<Integer> WILD = RenderStateDataKey.create(() -> "jaymosnanites wild");
 	/** A nanite sheep's wool, the color of the ground under it (see SheepWool); none for the game's own. */
 	public static final RenderStateDataKey<Integer> WOOL = RenderStateDataKey.create(() -> "jaymosnanites nanite wool");
 	/** What a nanite slime has swallowed, ready to draw (see SwallowedLook). */

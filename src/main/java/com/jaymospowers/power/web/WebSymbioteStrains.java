@@ -186,10 +186,18 @@ public final class WebSymbioteStrains {
 		return entity instanceof WebSymbioteBlob || WebInhabit.isHost(entity) || WebBehemoth.isHost(entity);
 	}
 
-	/** {@code a} and {@code b} are rival symbiotes: one red, the other black or white. */
+	/**
+	 * {@code a} and {@code b} are rivals: rival symbiotes (one red, the other black or white), or a symbiote and wild
+	 * nanites (Andy's nanite mob pick s8, see power.nanite.wild.WildRivals).
+	 */
 	public static boolean rivals(@Nullable Entity a, @Nullable Entity b) {
-		return a != null && b != null && a != b && symbiotic(a) && symbiotic(b)
-			&& (of(a) == WebSymbioteStrain.RED) != (of(b) == WebSymbioteStrain.RED);
+		if (a == null || b == null || a == b) {
+			return false;
+		}
+		if (com.jaymospowers.power.nanite.wild.WildRivals.rivals(a, b)) {
+			return true;
+		}
+		return symbiotic(a) && symbiotic(b) && (of(a) == WebSymbioteStrain.RED) != (of(b) == WebSymbioteStrain.RED);
 	}
 
 	/** The colour its whispers are written in. */

@@ -864,5 +864,6 @@
 	"subtitles.jaymosnanites.nanite_swarm.ambient": "Nanite Swarm hums",
 	"subtitles.jaymosnanites.nanite_swarm.hurt": "Nanite Swarm scatters",
 	"subtitles.jaymosnanites.nanite_swarm.death": "Nanite Swarm falls apart",
-	"subtitles.jaymosnanites.nanite_swarm.sting": "Nanite Swarm bites"
+	"subtitles.jaymosnanites.nanite_swarm.sting": "Nanite Swarm bites",
+	"jaymosnanites.nano_server.wild_wont_leave": "The wild nanites won't come out"
 }
