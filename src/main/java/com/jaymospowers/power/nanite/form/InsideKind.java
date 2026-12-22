@@ -3,6 +3,8 @@ package com.jaymospowers.power.nanite.form;
 import com.jaymospowers.combat.WeaponKind;
 import com.jaymospowers.power.arsenal.ArsenalRelics;
 import com.jaymospowers.power.arsenal.Summoned;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -33,7 +35,11 @@ public enum InsideKind {
 	BOW("bow", "Bow"),
 	CROSSBOW("crossbow", "Crossbow"),
 	SHIELD("shield", "Shield"),
-	SHULKER_BOX("shulker_box", "Shulker box");
+	SHULKER_BOX("shulker_box", "Shulker box"),
+	/** With one inside, the glider flies the way it does (see {@link FormRules#elytraInside}). */
+	ELYTRA("elytra", "Elytra"),
+	/** Any of its copper looks: in a storm it draws the lightning to you, and grounds it (see server.LightningRodServer). */
+	LIGHTNING_ROD("lightning_rod", "Lightning rod");
 
 	public static final int COUNT = values().length;
 
@@ -108,6 +114,12 @@ public enum InsideKind {
 		if (stack.is(ItemTags.SHULKER_BOXES) || Block.byItem(stack.getItem()) instanceof ShulkerBoxBlock) {
 			return SHULKER_BOX;
 		}
+		if (stack.is(Items.ELYTRA) || stack.has(DataComponents.GLIDER)) {
+			return ELYTRA;
+		}
+		if (Block.byItem(stack.getItem()).defaultBlockState().is(BlockTags.LIGHTNING_RODS)) {
+			return LIGHTNING_ROD;
+		}
 		// the pack's own weapons that carry none of the game's tags (a stack of throwing knives isn't one thing: it stays out)
 		final WeaponKind weapon = stack.getMaxStackSize() == 1 ? WeaponKind.of(stack) : null;
 		return weapon == null ? null : switch (weapon) {
@@ -119,8 +131,8 @@ public enum InsideKind {
 		};
 	}
 
-	/** Can it form in your hand (everything but the pocket's box, which opens instead)? */
+	/** Can it form in your hand (not the pocket's box, which opens instead, nor what works from inside you)? */
 	public boolean forms() {
-		return this != SHULKER_BOX;
+		return this != SHULKER_BOX && this != ELYTRA && this != LIGHTNING_ROD;
 	}
 }

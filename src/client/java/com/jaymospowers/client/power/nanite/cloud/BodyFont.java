@@ -26,7 +26,7 @@ public final class BodyFont {
 
 	/** A picture to build: its size, and every filled pixel (x from the left, y from the top) with its color (0 = keep the cube's own). */
 	public record Picture(int width, int height, int[] xs, int[] ys, int[] colors) {
-		int count() {
+		public int count() {
 			return this.xs.length;
 		}
 	}
@@ -215,6 +215,58 @@ public final class BodyFont {
 			}
 			default -> null;
 		};
+	}
+
+	/** The nanites' own amethyst, a darker edge and its palest shade. */
+	private static final int NANITE = 0xFFD27FFF;
+	private static final int NANITE_DARK = 0xFF8E48C8;
+	private static final int NANITE_PALE = 0xFFF2E6FF;
+
+	/** A digital firework's picture (see FireworkLook): the banner on the shield inside them, or a star of amethyst. */
+	public static Picture firework(final net.minecraft.world.item.ItemStack shield) {
+		final int[] banner = shield.isEmpty() ? null : BannerPicture.of(shield);
+		if (banner == null) {
+			return grid(new String[] {
+				".....O.....",
+				"....OYO....",
+				"....OYO....",
+				"...OYYYO...",
+				"OOOOYWYOOOO",
+				".OYYYWYYYO.",
+				"..OYYYYYO..",
+				"..OYYOYYO..",
+				".OYYO.OYYO.",
+				".OYO...OYO.",
+				".OO.....OO.",
+			}, Map.of('Y', NANITE, 'O', NANITE_DARK, 'W', NANITE_PALE));
+		}
+		// half size: a cube for each 2 x 2 of the banner's pixels
+		final int w = BannerPicture.WIDTH / 2;
+		final int h = BannerPicture.HEIGHT / 2;
+		final List<int[]> pixels = new ArrayList<>();
+		final int[] colors = new int[w * h];
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+				colors[y * w + x] = average(banner, x * 2, y * 2);
+				pixels.add(new int[] {x, y});
+			}
+		}
+		return build(w, h, pixels, colors);
+	}
+
+	private static int average(final int[] banner, final int x0, final int y0) {
+		int r = 0;
+		int g = 0;
+		int b = 0;
+		for (int dy = 0; dy < 2; dy++) {
+			for (int dx = 0; dx < 2; dx++) {
+				final int argb = banner[(y0 + dy) * BannerPicture.WIDTH + x0 + dx];
+				r += argb >> 16 & 0xFF;
+				g += argb >> 8 & 0xFF;
+				b += argb & 0xFF;
+			}
+		}
+		return 0xFF000000 | (r / 4) << 16 | (g / 4) << 8 | b / 4;
 	}
 
 	private static Picture grid(final String[] rows, final Map<Character, Integer> palette) {

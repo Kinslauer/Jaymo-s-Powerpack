@@ -56,7 +56,7 @@ public final class InsideOnBody extends RenderLayer<AvatarRenderState, PlayerMod
 
 	/** Weapons, worn on the back in this order, and tools, worn on the forearms. */
 	private static final InsideKind[] WEAPONS = {InsideKind.SWORD, InsideKind.MACE, InsideKind.SPEAR, InsideKind.TRIDENT, InsideKind.BOW,
-		InsideKind.CROSSBOW};
+		InsideKind.CROSSBOW, InsideKind.LIGHTNING_ROD};
 	private static final InsideKind[] RIGHT_TOOLS = {InsideKind.PICKAXE, InsideKind.SHOVEL, InsideKind.HOE};
 	private static final InsideKind[] LEFT_TOOLS = {InsideKind.AXE, InsideKind.SHEARS, InsideKind.HOE};
 
@@ -71,8 +71,8 @@ public final class InsideOnBody extends RenderLayer<AvatarRenderState, PlayerMod
 		final List<Shown> items = new ArrayList<>();
 		for (InsideKind kind : InsideKind.values()) {
 			final ItemStack stack = look.get(kind);
-			if (stack.isEmpty() || look.out(kind)) {
-				continue;
+			if (stack.isEmpty() || look.out(kind) || kind == InsideKind.ELYTRA) {
+				continue; // (an elytra shows as its wings when you glide)
 			}
 			if (TakeLook.arriving(player, kind)) {
 				continue; // (just taken in: still on its way up your arm)

@@ -1593,7 +1593,11 @@ public final class CubeCloud {
 				? FormShapes.block(newBlock, BlockPos.containing(frame.worldX, frame.worldY + 0.5, frame.worldZ))
 				: FormShapes.squeeze();
 			case BOAT -> FormShapes.boat();
-			case GLIDER -> FormShapes.glider();
+			case GLIDER -> {
+				// (with an elytra inside, the elytra's own wings, in cubes)
+				final FormShape elytra = ElytraShape.forPlayer(frame);
+				yield elytra != null ? elytra : FormShapes.glider();
+			}
 			case CUSHION -> FormShapes.cushion();
 			case SQUEEZE -> FormShapes.squeeze();
 			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE -> null;

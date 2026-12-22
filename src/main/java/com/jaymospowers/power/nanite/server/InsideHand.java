@@ -151,7 +151,9 @@ public final class InsideHand {
 			return;
 		}
 		if (!kind.forms()) {
-			PocketServer.open(player);
+			if (kind == InsideKind.SHULKER_BOX) {
+				PocketServer.open(player);
+			}
 			return;
 		}
 		if (!NanoTools.handsFree(state.form())) {

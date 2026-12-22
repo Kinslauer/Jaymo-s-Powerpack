@@ -122,11 +122,14 @@ public abstract class LivingEntityMixin {
 	@Unique
 	private Vec3 nanotech$lastFlight = Vec3.ZERO;
 
-	/** Gliding with no elytra means the nanite glider: use its own, gentler flight instead of the elytra dive. */
+	/**
+	 * Gliding with no elytra means the nanite glider: use its own, gentler flight instead of the elytra dive (with an elytra
+	 * inside your nanites, the elytra's own flight).
+	 */
 	@Inject(method = "updateFallFlyingMovement", at = @At("HEAD"), cancellable = true)
 	private void nanotech$gliderFlight(final Vec3 movement, final CallbackInfoReturnable<Vec3> cir) {
 		this.nanotech$lastFlight = movement;
-		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player)) {
+		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player) && FormRules.elytraInside(player).isEmpty()) {
 			cir.setReturnValue(FormRules.glide(player, movement));
 		}
 	}

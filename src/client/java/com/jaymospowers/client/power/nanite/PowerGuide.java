@@ -110,7 +110,9 @@ public final class PowerGuide {
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.GLIDER, "glider", "Glider", Txt.s("power.glider.how", "jump while falling"),
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
-					+ " (A real elytra wins.)", null),
+					+ " (A real elytra wins.) With an elytra inside you it flies as that elytra does, opens anywhere in the air, and wears it;"
+					+ " sprint boosts it, and a firework of your cubes bursts behind you and hurts what's near it.",
+				Txt.s("power.glider.cost", "free; each boost takes %s energy.", amount(com.jaymospowers.power.nanite.form.EnergyRules.ELYTRA_BOOST))),
 			power(NanoFeatures.CUSHION, "cushion", "Soft landing", Txt.s("power.cushion.how", "happens by itself"),
 				Txt.s("power.cushion.more", "Land a fall of more than 3 blocks and your cubes soak it up: you dip, a ripple runs out across the ground, and you keep"
 					+ " going without getting hurt.") + Txt.s("power.cushion.chilled", " Chilled, they only soak up half of it."), "",
@@ -121,8 +123,8 @@ public final class PowerGuide {
 			power(NanoFeatures.TOOLS, "tools", "Bare-hand tools", Txt.s("power.tools.how", "dig or hit with an empty hand"),
 				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works up on"
 					+ " six legs, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"
-					+ " on the ground. The power wheel's Inside page (or crouch and the suit key) takes in a tool, weapon, shield, bow or"
-					+ " shulker box you hold: your bare hand then works with it, each prints in your hand when you pick it, and its"
+					+ " on the ground. The power wheel's Inside page (or crouch and the suit key) takes in a tool, weapon, shield, bow,"
+					+ " shulker box, elytra or lightning rod you hold: your bare hand then works with it, each prints in your hand when you pick it, and its"
 					+ " enchantments work for your nanites. They stay in when you die, a tenth worn; the box doesn't.",
 				Txt.s("power.tools.cost", "your arm copies the best tool (or sword) you carry, enchantments and all, and that tool wears down as if you"
 					+ " used it (never its last use). Carrying none, it works like stone tools.")),
@@ -218,7 +220,8 @@ public final class PowerGuide {
 			power(NanoFeatures.LANDING, "landing", "Superhero landing", Txt.s("power.landing.how", "hold crouch as you land a big fall"),
 				"Fall more than 4 blocks holding crouch, or come down out of the sky on thrusters or the glider holding crouch: you"
 					+ " land on one knee with a shockwave that throws back everything near you and hurts monsters. The higher you came"
-					+ " from, the harder it hits. No fall damage.",
+					+ " from, the harder it hits. No fall damage. With a mace inside you it's a mace's smash: it hits as hard as the mace"
+					+ " would for that fall, farther out the higher you came from, and the soft ground gives in a crater. Pets, townsfolk and golems are spared.",
 				Txt.s("power.landing.cost", "soaking the fall takes energy, like a soft landing.")),
 			power(NanoFeatures.KINETIC, "kinetic", "Kinetic charge", Txt.s("power.kinetic.how", "take hits, then crouch and punch"),
 				"Hits you take charge your cubes, in any form, and so do shots that hit your arm shield (they glow violet as it fills)."
@@ -281,7 +284,13 @@ public final class PowerGuide {
 					+ " that with a blade, and looters who find it will cut into it as well. Near it you see a beam of light over it, and a scan"
 					+ " shows it however far off it is. Up to %s at once: past that your things stay on your body.",
 					com.jaymospowers.power.nanite.server.CocoonServer.CUT_TICKS / 20, com.jaymospowers.power.nanite.server.CocoonServer.MOST), "",
-				Txt.s("power.cocoon.cost", "holds %s of your energy until it's opened.", amount(com.jaymospowers.power.nanite.form.EnergyRules.COCOON)))
+				Txt.s("power.cocoon.cost", "holds %s of your energy until it's opened.", amount(com.jaymospowers.power.nanite.form.EnergyRules.COCOON))),
+			power(NanoFeatures.LIGHTNING, "lightning", "Draw lightning", Txt.s("power.lightning.how", "take a lightning rod in, then stand out in a thunderstorm"),
+				"Out under the sky in a thunderstorm, lightning that would strike within 48 blocks of you strikes you instead. The rod"
+					+ " grounds it through your cubes, so it doesn't hurt you or set you alight: your energy goes 50 past its most and drains"
+					+ " back down over 30 seconds, your kinetic charge fills, and sparks run over you. It's still lightning: it lights fires,"
+					+ " and hits anyone near you. With Channeling, a kinetic blast while you're overcharged calls down all its bolts, storm or"
+					+ " not. Off, the rod only grounds lightning that happens to hit you.", null)
 		);
 	}
 

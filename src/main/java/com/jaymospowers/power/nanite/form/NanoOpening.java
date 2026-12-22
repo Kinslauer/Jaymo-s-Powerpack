@@ -26,7 +26,7 @@ public final class NanoOpening {
 	/** What a new host starts with; and the switches that aren't powers of their own (always open). */
 	public static final long STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT
 		| NanoFeatures.LEGS | NanoFeatures.PUNCH;
-	public static final long ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME;
+	public static final long ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME | NanoFeatures.LIGHTNING;
 	/** The powers only a crisis opens (never {@link #ORDER}'s days of use). */
 	public static final long CRISIS = NanoFeatures.FOUR_LEGS | NanoFeatures.SIX_LEGS;
 	/** The rest, in the order they open (the barrage first, where the wall climber was: Andy's pick u1). */
@@ -68,7 +68,7 @@ public final class NanoOpening {
 
 	/** Whether every power is open to {@code player} (their own, not creative's). */
 	public static boolean mastered(final Player player) {
-		return ((player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | STARTER) & NanoFeatures.ALL) == NanoFeatures.ALL;
+		return ((player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | STARTER | ALWAYS) & NanoFeatures.ALL) == NanoFeatures.ALL;
 	}
 
 	/** A new host: the starter powers, switched on; everything else waits. */

@@ -768,7 +768,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			final com.jaymospowers.power.nanite.form.InsideKind kind = com.jaymospowers.power.nanite.form.InsideKind.of(held);
 			final ItemStack had = kind == null ? ItemStack.EMPTY : inside.get(kind);
 			slots.add(new Slot(Txt.s("wheel.inside.take_in", "Take it in"),
-				kind == null ? Txt.s("wheel.inside.take_in.does", "The tool, weapon, shield, bow or shulker box you're holding breaks into cubes and goes into you.")
+				kind == null ? Txt.s("wheel.inside.take_in.does", "The tool, weapon, shield, bow, shulker box, elytra or lightning rod you're holding breaks into cubes and goes into you.")
 					: had.isEmpty() ? Txt.s("wheel.inside.take_in.held", "%s breaks into cubes and goes into you.", held.getHoverName().getString())
 					: Txt.s("wheel.inside.take_in.swap", "%s goes into you, and %s comes out.", held.getHoverName().getString(), had.getHoverName().getString()),
 				kind != null ? null : held.isEmpty() ? Txt.s("wheel.inside.take_in.empty", "Hold something for them to take in")
@@ -782,6 +782,23 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				continue;
 			}
 			final String name = stack.getHoverName().getString();
+			if (kind == com.jaymospowers.power.nanite.form.InsideKind.ELYTRA) {
+				final boolean worn = FormRules.elytraInside(player).isEmpty();
+				slots.add(new Slot(name, Txt.s("wheel.inside.elytra.does", "Your glider flies as it does, and %s in the air boosts it.",
+					key(Minecraft.getInstance().options.keySprint)), worn ? Txt.s("wheel.inside.elytra.worn", "Worn out: mend it to fly on it again")
+					: Txt.s("wheel.inside.elytra.why_not", "It works from inside you: jump in the air to open it"), stack.copy(), () -> { }, null, null,
+					stack.isDamageableItem() ? Txt.s("wheel.inside.uses", "%s of %s uses left.", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()) : null));
+				continue;
+			}
+			if (kind == com.jaymospowers.power.nanite.form.InsideKind.LIGHTNING_ROD) {
+				final boolean drawing = state.switchedOn(NanoFeatures.LIGHTNING);
+				slots.add(new Slot(Txt.s("wheel.inside.lightning", "Draw lightning"), Txt.s("wheel.inside.lightning.does",
+					"In a thunderstorm, out under the sky, lightning near you strikes you instead: the rod grounds it, and it overcharges you."
+						+ " Off: the rod only grounds what happens to hit you."), null, stack.copy(),
+					() -> NanoInput.send(new NanoPayloads.Toggle(NanoFeatures.LIGHTNING, !drawing)), null, drawing,
+					drawing ? Txt.s("wheel.enchant_on", "On: pick it to switch it off.") : Txt.s("wheel.enchant_off", "Off: pick it to switch it on.")));
+				continue;
+			}
 			if (!kind.forms()) {
 				slots.add(new Slot(Txt.s("wheel.inside.pocket", "Open %s", name),
 					Txt.s("wheel.inside.pocket.does", "The box inside you, opened wherever you are."), null, stack.copy(),
