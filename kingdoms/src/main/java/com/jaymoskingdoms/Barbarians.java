@@ -296,7 +296,9 @@ public final class Barbarians {
 	/** {@code camp} takes in outlaws: a barbarian camp of the plain kind (a chief and his raiders) or a pirate cove. */
 	static boolean sparingCamp(MinecraftServer server, int camp) {
 		Faction f = Factions.get(server, camp);
-		return f != null && f.type() == FactionType.BARBARIAN && (Camps.BARBARIAN.equals(Camps.kind(server, camp)) || Camps.pirate(server, camp));
+		// ((walled-city pick k1) and a band's siege camp before a walled city: you may join its side)
+		return f != null && f.type() == FactionType.BARBARIAN && (Camps.BARBARIAN.equals(Camps.kind(server, camp)) || Camps.pirate(server, camp)
+			|| SiegeCamps.is(server, camp));
 	}
 
 	/**

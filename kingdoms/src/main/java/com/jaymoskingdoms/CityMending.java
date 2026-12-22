@@ -223,6 +223,24 @@ final class CityMending {
 		dirty = true;
 	}
 
+	/**
+	 * (walled-city pick k1) A band's siege camp before {@code f}'s wall is broken up ({@link SiegeCamps}): what its stones
+	 * broke there, round {@code spoke} of {@code wall}, is the realm's to mend.
+	 */
+	static void after(ServerLevel level, Faction f, CityWallPlan wall, int spoke, Map<Long, BlockState> broken) {
+		if (f.fallen() || broken.isEmpty() || level != Factions.level(level.getServer())) {
+			return;
+		}
+		Work w = WORK.computeIfAbsent(f.id(), id -> new Work());
+		broken.forEach(w.blocks::putIfAbsent);
+		if (w.scaffoldAt == 0L) {
+			double[] in = wall.out(spoke, -1.5);
+			w.scaffoldAt = BlockPos.asLong((int)Math.floor(in[0]), 0, (int)Math.floor(in[1]));
+		}
+		w.since = level.getGameTime();
+		dirty = true;
+	}
+
 	/** Whether realm {@code f} has mending still to do. */
 	static boolean mending(int f) {
 		Work w = WORK.get(f);
