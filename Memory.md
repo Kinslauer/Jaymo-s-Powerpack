@@ -1373,3 +1373,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 kenshi-npc-interactions: Zero code or assets from KenshiCraft are currently used.
 - 2026-12-21 kenshi-npc-interactions: Work stalled after 30 minutes with no visible progress.
 - 2026-12-21 kenshi-npc-interactions: The running status changed to stalled due to an unknown stop.
+- 2026-12-22 kenshi-npc-interactions: No sign of work for 30 minutes.
+- 2026-12-22 kenshi-npc-interactions: Task marked stalled because the runner stopped.
