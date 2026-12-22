@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Build all 14 KenshiCraft-inspired clean-room NPC & frontier interactions (Andy's picks 2026-12-21)
 branch: claude/kenshi-npc-interactions
 with: 
@@ -37,3 +37,4 @@ owns:
 
 ## Done
 Pending build.
+- 2026-12-21 21:07 No sign of work for 30 min: marked stalled (whoever ran it stopped).
