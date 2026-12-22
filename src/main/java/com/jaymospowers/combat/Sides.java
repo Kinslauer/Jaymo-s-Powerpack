@@ -319,6 +319,43 @@ public final class Sides {
 		show(body, side);
 	}
 
+	/**
+	 * {@code GuardStances#aimSwing}: {@code body}'s blow on {@code line} is coming till {@code until}, from {@code side}: where
+	 * the swing it throws starts (Andy's pick t1, 2026-12-22: the side is the swing's, not a rule's). Its weapon ends on the
+	 * other side, as a swing carries it over, so its middle side flips to there ({@link #npcNext}). A side that isn't one of
+	 * the four falls back to the line's ({@link #npcBlow}).
+	 */
+	static void npcSwing(LivingEntity body, int line, long until, int side) {
+		if (!valid(side)) {
+			npcBlow(body, line, until);
+			return;
+		}
+		if (body instanceof Player || body.level().isClientSide()) {
+			return;
+		}
+		long now = body.level().getGameTime();
+		NpcBlow out = NPC_BLOWS.get(body);
+		if (out != null && out.line() == line && out.side() == side && now <= out.until()) {
+			NPC_BLOWS.put(body, new NpcBlow(side, line, Math.max(out.until(), until)));
+			return;
+		}
+		NPC_BLOWS.put(body, new NpcBlow(side, line, until));
+		int after = flip(side);
+		if (after == LEFT || after == RIGHT) {
+			NPC_MIDDLE.put(body, after);
+		}
+		show(body, side);
+	}
+
+	/**
+	 * Kingdoms (by reflection): the side {@code body}'s weapon is on now, so its next blow comes from there if it keeps the
+	 * old left-right flip as a habit (Andy's pick t2, 2026-12-22: a skilled duellist does, the rest swing from any side):
+	 * {@link #LEFT} or {@link #RIGHT}.
+	 */
+	public static int npcNext(LivingEntity body) {
+		return middleOf(body);
+	}
+
 	/** Blows that are over hand the side back to the guard's line (or take it away from one with no guard). */
 	private static void sweep() {
 		for (Iterator<Map.Entry<LivingEntity, NpcBlow>> it = NPC_BLOWS.entrySet().iterator(); it.hasNext();) {

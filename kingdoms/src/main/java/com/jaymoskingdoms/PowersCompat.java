@@ -2189,6 +2189,110 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- (Andy's picks t1-t2, 2026-12-22) a blow's line and side from the swing it throws: Powers' SwingPaths ---------------
+
+	private static boolean lookedForPaths;
+	private static java.lang.invoke.@Nullable MethodHandle lineForSwing, wantedLine, swingLine, swingSide, nextSide;
+
+	private static void lookForPaths() {
+		if (lookedForPaths) {
+			return;
+		}
+		lookedForPaths = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> tells = Class.forName("com.jaymospowers.combat.AttackTells");
+			lineForSwing = lookup.findStatic(tells, "lineForSwing", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class,
+				long.class, String.class, boolean.class));
+			wantedLine = lookup.findStatic(tells, "wantedLine", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class));
+			Class<?> paths = Class.forName("com.jaymospowers.combat.SwingPaths");
+			java.lang.invoke.MethodType of = java.lang.invoke.MethodType.methodType(int.class, String.class, boolean.class);
+			swingLine = lookup.findStatic(paths, "lineOf", of);
+			swingSide = lookup.findStatic(paths, "sideOf", of);
+			nextSide = lookup.findStatic(Class.forName("com.jaymospowers.combat.Sides"), "npcNext",
+				java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			lineForSwing = null;
+			wantedLine = null;
+			swingLine = null;
+			swingSide = null;
+			nextSide = null;
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' swing paths", e);
+		}
+	}
+
+	/**
+	 * (Powers' {@code AttackTells.lineForSwing}) {@code mob}'s blow at {@code target} comes on the line and from the side of
+	 * the swing it throws ({@code animation}, {@code mirrored} for an off hand's blade) until {@code landsAt}; returns the
+	 * line. Without the swing paths, as {@link #lineFor}; {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int lineForSwing(Mob mob, LivingEntity target, long landsAt, String animation, boolean mirrored) {
+		lookForPaths();
+		if (lineForSwing == null) {
+			return lineFor(mob, target, landsAt);
+		}
+		try {
+			return (int) lineForSwing.invoke(mob, target, landsAt, animation, mirrored);
+		} catch (Throwable e) {
+			return lineFor(mob, target, landsAt);
+		}
+	}
+
+	/** (Powers' {@code AttackTells.wantedLine}) The line {@code mob} wants its next swing at {@code target} on, or {@link Integer#MIN_VALUE} for any. */
+	public static int wantedLine(Mob mob, LivingEntity target) {
+		lookForPaths();
+		if (wantedLine == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) wantedLine.invoke(mob, target);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code SwingPaths.lineOf}) The line a swing playing {@code animation} comes on, or {@link Integer#MIN_VALUE} without Powers. */
+	public static int swingLine(@Nullable String animation, boolean mirrored) {
+		lookForPaths();
+		if (swingLine == null || animation == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) swingLine.invoke(animation, mirrored);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code SwingPaths.sideOf}) The side ({@link #SIDE_UP} and on) a swing playing {@code animation} starts on, or {@link Integer#MIN_VALUE}. */
+	public static int swingSide(@Nullable String animation, boolean mirrored) {
+		lookForPaths();
+		if (swingSide == null || animation == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) swingSide.invoke(animation, mirrored);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code Sides.npcNext}) The side ({@link #SIDE_LEFT} or {@link #SIDE_RIGHT}) {@code body}'s weapon is on now, or {@link Integer#MIN_VALUE}. */
+	public static int nextSide(LivingEntity body) {
+		lookForPaths();
+		if (nextSide == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) nextSide.invoke(body);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
 	/**
 	 * A blow's tell on its {@code line} (Powers' {@code AttackTells.tellLine}): the star at the line's height, the line's
 	 * shape (up arrow, down arrow, straight line), and the incoming cue on {@code target}'s crosshair, landing in {@code windup}
