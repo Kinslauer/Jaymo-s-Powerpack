@@ -458,6 +458,11 @@ public final class GuardStances {
 		HELD.put(mob, Mth.clamp(line, LOW, HIGH));
 	}
 
+	/** The line {@code mob} is held to ({@link #hold}), or null. */
+	public static @Nullable Integer heldLine(Mob mob) {
+		return HELD.get(mob);
+	}
+
 	/** {@code mob}'s blows pick their lines again ({@link #hold}). Public for Kingdoms. */
 	public static void release(Mob mob) {
 		HELD.remove(mob);
@@ -473,6 +478,15 @@ public final class GuardStances {
 		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
 		// (Andy's KingdomCome pick n1) a person's blow comes from a side, shown on it, and flips it
 		Sides.npcBlow(mob, Mth.clamp(line, LOW, HIGH), until);
+	}
+
+	/**
+	 * {@code mob}'s coming blow is on {@code line} until {@code until} (game time), from {@code side} (its own: where the swing
+	 * it throws starts, {@link SwingPaths}). Andy's pick t1 (2026-12-22): the swing decides the side, not a rule.
+	 */
+	public static void aimSwing(LivingEntity mob, int line, long until, int side) {
+		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
+		Sides.npcSwing(mob, Mth.clamp(line, LOW, HIGH), until, side);
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */

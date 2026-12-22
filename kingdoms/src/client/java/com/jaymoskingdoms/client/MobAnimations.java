@@ -53,7 +53,8 @@ public final class MobAnimations {
 				// (a feint drawn back: MobCombat.feint)
 				PalMobAnimator.stop(payload.entityId());
 			} else if (PAL) {
-				PalMobAnimator.play(payload.entityId(), payload.animation(), payload.length(), payload.mirror());
+				PalMobAnimator.play(payload.entityId(), payload.animation(), payload.length(), payload.mirror(), payload.upswing(),
+					payload.windup(), payload.heavy());
 			}
 		});
 		NpcRollPose.register();

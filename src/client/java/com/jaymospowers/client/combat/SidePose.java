@@ -16,7 +16,8 @@ import net.minecraft.world.entity.player.Player;
  * the lock's dot). A player flicking sides ({@link Sides}) carries their stance that way, laid over whatever stance they
  * stand in: the shoulders turned and the weapon arm drawn up for a blow from the left or right, both arms up for one from
  * above, the body sunk and the arms low for one from below. Off while they swing or guard. Small and eased; the numbers
- * are a first guess, unplayed. People holding a side show it the same way (Andy's pick n1).
+ * are a first guess, unplayed. People holding a side showed it the same way (Andy's pick n1) until his pick t3 (2026-12-22):
+ * now a person's held wind-up shows where its blow comes from, and they don't lean ({@link #NPC_LEAN}).
  */
 public final class SidePose {
 	// ===== the knobs ================================================================================================
@@ -28,6 +29,8 @@ public final class SidePose {
 	static final float DOWN_ARM = 0.2F, DOWN_LEAN = 0.12F, DOWN_DROP = 0.8F;
 	/** How quick it comes and goes. */
 	static final float SPEED = 1.2F;
+	/** Whether people (not players) lean to their weapon's side too: off since Andy's pick t3 (2026-12-22). */
+	static final boolean NPC_LEAN = false;
 	// ================================================================================================================
 
 	/** On a fighter's render state: who, the side held ({@link Sides#NONE}: eases out), which hand holds the weapon. */
@@ -43,8 +46,9 @@ public final class SidePose {
 	/** From the living renderer's extractRenderState. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		int side = Sides.of(entity);
-		if (!(entity instanceof Player) && side == Sides.NONE && BLEND.peek(entity.getId()) == null) {
-			// (Andy's pick n1: people show their side too; one with none and nothing easing out costs nothing)
+		if (!(entity instanceof Player) && (!NPC_LEAN || side == Sides.NONE && BLEND.peek(entity.getId()) == null)) {
+			// (Andy's pick n1 had people show their side too; his pick t3, 2026-12-22, drops it: their swing's own held wind-up
+			// shows where a blow comes from, and a lean drawn by a rule could disagree with it)
 			state.setData(KEY, null);
 			return;
 		}

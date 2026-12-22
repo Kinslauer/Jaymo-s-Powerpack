@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,12 +51,36 @@ final class PalMobAnimator {
 	private PalMobAnimator() {
 	}
 
+	// ===== the wind-up hold (Andy's pick t3, 2026-12-22) ==================================================================
+	/**
+	 * Where in its wind-up a swing is held: this share of the way to its blow (the swing's own frames), as far back as the
+	 * clips draw the weapon before they start to bring it round.
+	 */
+	static final float HOLD_AT = 0.6F;
+	/** How fast the draw back and the release run (the clip's own frames a tick: 1 is its own pace). */
+	static final float DRAW_PACE = 1.0F, RELEASE_PACE = 1.0F;
+	/** A heavy (red) swing draws the weapon this much further back while it's held (its arms' and body's turn from rest). */
+	static final float HEAVY_DRAW = 1.25F;
+	/** Ticks the heavy draw eases in and out over. */
+	static final float HEAVY_EASE = 4.0F;
+	// ====================================================================================================================
+
 	/** A mob's controller, its speed (the stretch), its mirror (an off-hand blade's swing), and a bone to read each part through. */
 	private static final class Playing {
 		final HumanoidAnimationController controller;
 		final SpeedModifier speed = new SpeedModifier(1.0F);
 		final MirrorModifier mirror = new MirrorModifier();
 		final PlayerAnimBone[] bones = new PlayerAnimBone[BONES.length];
+		/**
+		 * The wind-up hold, if this swing has one ({@code windup} > 0): the clip's frames to the blow ({@code hit}), where it
+		 * is held ({@code peak}), its frames from the hold to the blow ({@code release}), how fast its recovery runs, the
+		 * swing's ticks so far, and whether it's heavy (drawn further).
+		 */
+		int windup, elapsed;
+		float hit, peak, release, after;
+		boolean heavy;
+		/** This frame's extra draw of a held heavy swing (0 to 1), set as it's extracted. */
+		float draw;
 
 		Playing() {
 			this.controller = newController();
@@ -120,8 +145,14 @@ final class PalMobAnimator {
 		PLAYING.remove(entityId);
 	}
 
-	/** Starts {@code animation} on the mob, stretched over {@code length} ticks; {@code mirror}ed (left for right) for an off-hand blade. */
-	static void play(int entityId, String animation, int length, boolean mirror) {
+	/**
+	 * Starts {@code animation} on the mob, stretched over {@code length} ticks; {@code mirror}ed (left for right) for an
+	 * off-hand blade. With a {@code windup} (ticks to its blow; 0: none) the swing isn't just slowed through its wind-up: it is
+	 * drawn back at its own pace to where it starts to come round ({@link #HOLD_AT}), held there, and let go just in time to
+	 * land its blow ({@code upswing}: the share of the clip where the blow falls), so the body shows where it comes from
+	 * (Andy's pick t3, 2026-12-22). A {@code heavy} one is drawn further back while held.
+	 */
+	static void play(int entityId, String animation, int length, boolean mirror, float upswing, int windup, boolean heavy) {
 		Identifier id = Identifier.tryParse(animation);
 		if (id == null) {
 			return;
@@ -145,7 +176,49 @@ final class PalMobAnimator {
 		float animLength = anim.data().<Number>get("endTick").map(Number::floatValue).orElse(anim.length());
 		playing.speed.speed = Math.max(0.05F, animLength / Math.max(1, length));
 		playing.mirror.enabled = mirror;
+		playing.windup = 0;
+		playing.heavy = heavy;
+		if (windup > 0 && length > windup && upswing > 0.0F && upswing < 1.0F) {
+			playing.windup = windup;
+			playing.elapsed = 0;
+			playing.hit = animLength * upswing;
+			playing.peak = playing.hit * HOLD_AT;
+			playing.release = playing.hit - playing.peak;
+			playing.after = Math.max(0.05F, (animLength - playing.hit) / (length - windup));
+			playing.speed.speed = Math.max(0.0F, frameAt(playing, 1) - frameAt(playing, 0));
+		}
 		playing.controller.triggerAnimation(anim);
+	}
+
+	/**
+	 * Where in its clip (frames) a held swing is {@code t} ticks in: drawn back at {@link #DRAW_PACE} to its {@code peak}, held,
+	 * let go at {@link #RELEASE_PACE} to reach its blow at its wind-up's end, then on through its recovery. A wind-up too short
+	 * to hold in is only stretched, as before.
+	 */
+	private static float frameAt(Playing p, int t) {
+		float draw = p.peak / DRAW_PACE, release = p.release / RELEASE_PACE;
+		if (t >= p.windup) {
+			return p.hit + (t - p.windup) * p.after;
+		}
+		if (draw + release > p.windup) {
+			return p.hit * t / p.windup;
+		}
+		if (t <= draw) {
+			return t * DRAW_PACE;
+		}
+		float letGo = p.windup - release;
+		return t <= letGo ? p.peak : p.peak + (t - letGo) * RELEASE_PACE;
+	}
+
+	/** How far a held heavy swing is drawn further back just now (0 to 1), {@code partialTicks} into the tick. */
+	private static float heavyDraw(Playing p, float partialTicks) {
+		if (!p.heavy || p.windup <= 0) {
+			return 0.0F;
+		}
+		float t = p.elapsed + partialTicks, release = p.release / RELEASE_PACE;
+		float in = Mth.clamp(t / HEAVY_EASE, 0.0F, 1.0F);
+		float out = Mth.clamp((p.windup - release - t) / HEAVY_EASE + 1.0F, 0.0F, 1.0F);
+		return Math.min(in, out);
 	}
 
 	/** Starts or continues a Fiery clip. A finished one-off with the same key is not restarted on the next frame. */
@@ -292,10 +365,16 @@ final class PalMobAnimator {
 		for (Iterator<Map.Entry<Integer, Playing>> it = PLAYING.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<Integer, Playing> entry = it.next();
 			Entity entity = level.getEntity(entry.getKey());
-			HumanoidAnimationController controller = entry.getValue().controller;
+			Playing playing = entry.getValue();
+			HumanoidAnimationController controller = playing.controller;
 			if (!(entity instanceof LivingEntity living) || !living.isAlive() || !controller.isActive()) {
 				it.remove();
 				continue;
+			}
+			if (playing.windup > 0) {
+				// (the held wind-up: this tick's pace is how far its clip moves on to the next tick's frame)
+				playing.speed.speed = Math.max(0.0F, frameAt(playing, playing.elapsed + 1) - frameAt(playing, playing.elapsed));
+				playing.elapsed++;
 			}
 			controller.tick(new AnimationData(velocity(living), 1.0F, false));
 		}
@@ -308,6 +387,7 @@ final class PalMobAnimator {
 			return null;
 		}
 		playing.controller.setupAnim(new AnimationData(velocity(entity), partialTicks, false));
+		playing.draw = heavyDraw(playing, partialTicks);
 		return playing;
 	}
 
@@ -326,6 +406,14 @@ final class PalMobAnimator {
 			PlayerAnimBone bone = RenderUtil.copyVanillaPart(part, playing.bones[i]);
 			playing.controller.get3DTransform(bone);
 			RenderUtil.translatePartToBone(part, bone, part.getInitialPose());
+			if (playing.draw > 0.0F && (i == 1 || i == 2 || i == 3)) {
+				// (a held heavy swing: the body and arms turned further from rest, the weapon drawn further back)
+				float k = 1.0F + (HEAVY_DRAW - 1.0F) * playing.draw;
+				net.minecraft.client.model.geom.PartPose rest = part.getInitialPose();
+				part.xRot = rest.xRot() + (part.xRot - rest.xRot()) * k;
+				part.yRot = rest.yRot() + (part.yRot - rest.yRot()) * k;
+				part.zRot = rest.zRot() + (part.zRot - rest.zRot()) * k;
+			}
 		}
 	}
 
