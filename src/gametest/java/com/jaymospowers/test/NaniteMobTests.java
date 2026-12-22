@@ -11,11 +11,20 @@ import com.jaymospowers.power.nanite.mob.Swarms;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoState;
 import com.jaymospowers.power.nanite.form.SuitColors;
+import com.jaymospowers.power.nanite.nest.Lurker;
+import com.jaymospowers.power.nanite.nest.NaniteNest;
+import com.jaymospowers.power.nanite.nest.NestBlocks;
+import com.jaymospowers.power.nanite.nest.NestHeartBlock;
+import com.jaymospowers.power.nanite.nest.NestMobs;
+import com.jaymospowers.power.nanite.nest.Sentry;
+import com.jaymospowers.power.nanite.wild.NaniteCold;
 import com.jaymospowers.power.nanite.wild.WildNanites;
 import com.jaymospowers.power.nanite.wild.WildRivals;
 import com.jaymospowers.power.nanite.wild.WildStrain;
 import com.jaymospowers.power.web.WebSymbioteBlob;
 import com.jaymospowers.power.web.WebSymbioteStrains;
+import com.jaymospowers.power.xenoform.FallenStarBlock;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameType;
@@ -33,12 +42,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * Game tests for nanite mobs (Nanotech Body's, Andy's nanite mob picks 2026-12-22): nanites jumping mob to mob when one
  * dies, which mobs can never take them, nanite spawn eggs, a nanite trader's wares and a Naniteball's coat; and wild
- * nanites (out of falling stars): their strains, taking a player, starving out, keeping their strain mob to mob, rivals.
+ * nanites (out of falling stars): their strains, taking a player, starving out, keeping their strain mob to mob, rivals;
+ * the nest they raise where they fell, its creatures, and the cold that freezes them.
  */
 public final class NaniteMobTests {
 	@GameTest(maxTicks = 100)
@@ -263,6 +274,129 @@ public final class NaniteMobTests {
 		check(helper, SuitColors.steps(SuitColors.clean(packed)) == SuitColors.STEPS_RIPPLES, "and so do the footsteps");
 		check(helper, SuitColors.steps(SuitColors.pack(3, 5)) == SuitColors.STEPS_NONE, "none unless picked");
 		check(helper, SuitColors.steps(SuitColors.clean(9 << 16)) == SuitColors.STEPS_NONE, "a number that names none is none");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100, skyAccess = true) // (the moss reads the ground from the sky down, and the spire stands out of the top)
+	public void aNestGrowsFreezesAndGivesTheGroundBack(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				for (int y = 0; y < 2; y++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+				}
+			}
+		}
+		final BlockPos star = helper.absolutePos(new BlockPos(4, 1, 4)), heart = star.above();
+		level.setBlock(star, FallenStarBlock.FALLEN_STAR.defaultBlockState(), Block.UPDATE_ALL);
+		check(helper, NaniteNest.seed(level, star), "a nest takes root on the star");
+		check(helper, level.getBlockState(heart).is(NestBlocks.HEART), "its heart on the star");
+		NaniteNest.Nest nest = NaniteNest.at(level, heart);
+		final int mass = nest.mass();
+		check(helper, mass > 0 && moss(level, heart) == mass, "the crater floor its own, and counted");
+		for (int i = 0; i < 60; i++) {
+			nest = NaniteNest.grow(level, nest);
+		}
+		check(helper, nest.height() == nest.tall() && level.getBlockState(heart.above(nest.tall())).is(NestBlocks.LATTICE), "the spire up, Lattice at its tip");
+		check(helper, nest.mass() > mass, "the moss spread");
+		check(helper, moss(level, heart) == nest.mass(), "and was counted");
+
+		// one bucket of powder snow isn't enough, and it thaws once it's taken away
+		level.setBlock(heart.north(), Blocks.POWDER_SNOW.defaultBlockState(), Block.UPDATE_ALL);
+		check(helper, NaniteNest.feel(level, nest).frost() == 0, "one side of powder snow isn't cold enough");
+		level.setBlock(heart.south(), Blocks.POWDER_SNOW.defaultBlockState(), Block.UPDATE_ALL);
+		nest = NaniteNest.feel(level, nest);
+		check(helper, nest.frost() == 1 && level.getBlockState(heart).getValue(NestHeartBlock.FROST) == 1, "two sides freeze it, and it shows");
+		level.removeBlock(heart.north(), false);
+		nest = NaniteNest.feel(level, nest);
+		check(helper, nest.frost() == 0 && level.getBlockState(heart).getValue(NestHeartBlock.FROST) == 0, "it thaws");
+
+		// ice on every side, kept there
+		for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			level.setBlock(heart.relative(side), Blocks.PACKED_ICE.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		for (int i = 0; i < 20 && nest.dying() < 0; i++) {
+			nest = NaniteNest.feel(level, nest);
+		}
+		check(helper, nest.dying() == 0 && level.getBlockState(heart).isAir(), "frozen through, the heart breaks");
+		check(helper, level.getBlockState(star).is(FallenStarBlock.FALLEN_STAR), "the star's still there");
+		check(helper, !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(heart).inflate(3.0),
+			item -> item.getItem().is(NanoItems.SEED_NANITES)).isEmpty(), "it leaves Seed Nanites");
+		for (int i = 0; i < 200 && (nest = NaniteNest.at(level, heart)) != null; i++) {
+			NaniteNest.die(level, nest);
+		}
+		check(helper, NaniteNest.at(level, heart) == null, "the nest's gone");
+		check(helper, moss(level, heart) == 0, "no moss left");
+		for (BlockPos p : BlockPos.betweenClosed(heart.offset(-1, 0, -1), heart.offset(1, 16, 1))) {
+			check(helper, !level.getBlockState(p).is(NestBlocks.LATTICE) && !level.getBlockState(p).is(Blocks.DEEPSLATE_TILES), "nor any of the spire");
+		}
+		helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 1, 6));
+		helper.succeed();
+	}
+
+	/** Bloom Moss in a wide box round {@code heart}. */
+	private static int moss(final ServerLevel level, final BlockPos heart) {
+		int count = 0;
+		for (BlockPos p : BlockPos.betweenClosed(heart.offset(-10, -4, -10), heart.offset(10, 4, 10))) {
+			if (level.getBlockState(p).is(NestBlocks.BLOOM_MOSS)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	@GameTest(maxTicks = 140)
+	public void coldStunsNanitesForAMomentAndLessEachTime(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		final Mob plain = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 6));
+		NaniteMobs.set(zombie, true);
+		NaniteMobs.set(plain, false);
+		check(helper, !NaniteCold.chill(level, plain), "a plain pig doesn't mind");
+		check(helper, NaniteCold.chill(level, zombie) && NaniteCold.frozen(zombie), "a nanite zombie freezes");
+		final int first = zombie.getTicksFrozen();
+		zombie.setTicksFrozen(0);
+		NaniteCold.chill(level, zombie);
+		check(helper, NaniteCold.frozen(zombie) && zombie.getTicksFrozen() < first, "the next, right after, is shorter");
+		final ServerPlayer player = survivor(helper);
+		check(helper, !NaniteCold.nanites(player), "a player's own nanites are left alone");
+		helper.runAfterDelay(110, () -> {
+			check(helper, !NaniteCold.frozen(zombie), "it wears off");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void aSentryCallsShardlingsAndALurkerWakes(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final Mob sentry = helper.spawn(NestMobs.SENTRY, new BlockPos(2, 2, 2));
+		final Mob shardling = helper.spawn(NestMobs.SHARDLING, new BlockPos(5, 2, 5));
+		final Mob thief = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(2, 1, 6));
+		shardling.setTarget(null);
+		check(helper, sentry.hurtServer(level, level.damageSources().mobAttack(thief), 1.0F), "the Sentry's struck");
+		check(helper, ((Sentry) sentry).alarmed() > 0, "it raises the alarm");
+		check(helper, shardling.getTarget() == thief, "the Shardling comes for whoever struck it");
+		final Lurker lurker = (Lurker) helper.spawn(NestMobs.LURKER, new BlockPos(6, 1, 2));
+		lurker.setHidden(true);
+		check(helper, Lurker.disguised(lurker), "shut, a Lurker's a block of moss");
+		lurker.hurtServer(level, level.damageSources().mobAttack(thief), 1.0F);
+		check(helper, !Lurker.disguised(lurker) && lurker.getTarget() == thief, "struck, it wakes and goes for them");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void nestCreaturesNeverSpawnOnTheirOwn(final GameTestHelper helper) {
+		helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElements().forEach(biome -> {
+			final var spawns = biome.value().getAttributes().applyModifier(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS,
+				net.minecraft.world.level.biome.MobSpawnSettings.EMPTY);
+			for (net.minecraft.world.entity.MobCategory category : spawns.definedCategories()) {
+				spawns.getMobsInCategory(category).unwrap().forEach(spawner -> check(helper,
+					spawner.value().type() != NestMobs.SHARDLING && spawner.value().type() != NestMobs.SENTRY && spawner.value().type() != NestMobs.LURKER,
+					"no nest creature in " + biome.key().identifier()));
+			}
+		});
 		helper.succeed();
 	}
 

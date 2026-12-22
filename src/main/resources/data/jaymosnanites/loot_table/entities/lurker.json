@@ -1,0 +1,36 @@
+{
+	"type": "minecraft:entity",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymosnanites:bloom_moss"
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymosnanites:seed_nanites"
+				}
+			],
+			"condition": {
+				"type": "minecraft:all_of",
+				"terms": [
+					{
+						"type": "minecraft:killed_by_player"
+					},
+					{
+						"type": "minecraft:random_chance",
+						"chance": 0.15
+					}
+				]
+			}
+		}
+	],
+	"random_sequence": "jaymosnanites:entities/lurker"
+}

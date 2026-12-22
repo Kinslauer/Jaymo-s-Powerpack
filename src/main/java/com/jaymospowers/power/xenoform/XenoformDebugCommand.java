@@ -86,6 +86,19 @@ final class XenoformDebugCommand {
 						c.getSource().sendSuccess(() -> Component.literal("A hive has taken root."), false);
 						return 1;
 					}))
+				.then(Commands.literal("nest")
+					.executes(c -> {
+						// a nanite nest on a star 12 blocks ahead (no fall: for testing)
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						net.minecraft.core.BlockPos ground = player.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+							net.minecraft.core.BlockPos.containing(player.position().add(look.scale(12.0)))).below();
+						player.level().setBlock(ground, FallenStarBlock.FALLEN_STAR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+						com.jaymospowers.power.nanite.nest.NaniteNest.seed(player.level(), ground);
+						c.getSource().sendSuccess(() -> Component.literal("A nanite nest has taken root."), false);
+						return 1;
+					}))
 				.then(Commands.literal("hiveboss")
 					.executes(c -> {
 						// a hive 12 blocks ahead with its red one already risen (for testing the fight)

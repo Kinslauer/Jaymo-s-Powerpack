@@ -19,8 +19,13 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   NaniteSwarmRenderer, bloom/Outlines), the Naniteball, Nanite Arrow and nanite goo (`gadget`), NanoDamage, Versions,
   the swarm's sounds and the naniteball, nanite arrow and swarm egg textures.
 - Its Footsteps of light (`look/FootstepLook`), with wild nanite mobs and hosts leaving them too.
+- From its Bloom (`power.nanite.nest`): the Shardling, Sentry and Lurker with their models, looks, sounds and drops, and the
+  Bloom Moss, Lattice, Cube Bloom and Bloom Core blocks (the core is our nest's heart). Its biome, the biome's world
+  generation, saplings and pots are not ported: the nest that grows them (NaniteNest) is our own. Nor are the creatures'
+  own drops (Shardling Crystal, Sentry Lens, Lurker Jaw) and what they craft. Cyan is amethyst here too.
+- Its Cold (`power.nanite.wild.NaniteCold`), for nanite mobs, swarms and nest creatures only, not players' nanites.
 - Changed: no nanite mob or swarm comes into the world on its own (they spread from wild nanites that fall from the sky),
-  their names stay their own, their glints pulse from black to amethyst, and the snowballs thrown at nanite bodies
-  (part of its Cold, not ported) are left out.
+  their names stay their own, their glints pulse from black to amethyst, and mobs throwing snowballs at nanite
+  bodies are left out.
 
 Thank you, Adam.
