@@ -12,6 +12,7 @@
 			"com.jaymospowers.test.NaniteColdTests",
 			"com.jaymospowers.test.NaniteCocoonTests",
 			"com.jaymospowers.test.NaniteInsideTests",
+			"com.jaymospowers.test.NaniteSmashElytraRodTests",
 			"com.jaymospowers.test.UnboundTests",
 			"com.jaymospowers.test.FishTests",
 			"com.jaymospowers.test.TailHoldTests",

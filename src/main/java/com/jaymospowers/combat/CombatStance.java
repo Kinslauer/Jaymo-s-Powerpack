@@ -54,14 +54,28 @@ public final class CombatStance {
 		}
 	}
 
+	/** A power is asking whether it may break a block (the server's thread only): combat mode only stops hands and tools. */
+	private static boolean byPower;
+
 	private CombatStance() {
+	}
+
+	/** Asks {@code ask} (the game's "may this block be broken" check) for a power's own blow, which combat mode doesn't stop. */
+	public static boolean byPower(java.util.function.BooleanSupplier ask) {
+		boolean before = byPower;
+		byPower = true;
+		try {
+			return ask.getAsBoolean();
+		} finally {
+			byPower = before;
+		}
 	}
 
 	public static void init() {
 		// Only the explicit mode counts here. Stance fallbacks must never disable ordinary mining.
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
 			!level.isClientSide() && Boolean.TRUE.equals(player.getAttached(MODE)) ? InteractionResult.FAIL : InteractionResult.PASS);
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Boolean.TRUE.equals(player.getAttached(MODE)));
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> byPower || !Boolean.TRUE.equals(player.getAttached(MODE)));
 
 		PayloadTypeRegistry.serverboundPlay().register(Mode.TYPE, Mode.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Mode.TYPE, (payload, context) -> {

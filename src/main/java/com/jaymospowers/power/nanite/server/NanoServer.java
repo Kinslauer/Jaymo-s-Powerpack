@@ -200,6 +200,7 @@ public final class NanoServer {
 		LavaShellServer.init();
 		SwarmShotServer.init();
 		CocoonServer.init();
+		LightningRodServer.init();
 		InsideServer.init();
 		WorldRules.init();
 		// the long punch and the barrage (Andy 2026-12-10), and the nanite folk using them
@@ -518,6 +519,7 @@ public final class NanoServer {
 			}
 			// (Andy's nanite suit picks x1, x5, x7, r2) the four back legs
 			case NanoPayloads.Action.BACK_LEGS -> BackLegsServer.toggle(player);
+			case NanoPayloads.Action.ELYTRA_BOOST -> ElytraServer.boost(player);
 			case NanoPayloads.Action.ALL_OUT -> BackLegsServer.toggleAllOut(player);
 			case NanoPayloads.Action.TUG -> BackLegsServer.tug(player);
 			case NanoPayloads.Action.UNTUG -> BackLegsServer.untug(player);
@@ -920,6 +922,10 @@ public final class NanoServer {
 			counters.lowWarned = false;
 		}
 		final float most = EnergyRules.max(player);
+		if (energy > most && !NanoAttachments.overcharged(player)) {
+			energy = most; // (a cocoon holds part of the pool, or they left while overcharged)
+			NanoAttachments.setEnergy(player, energy);
+		}
 		if (energy < most && player.tickCount - counters.lastSpend >= EnergyRules.REFILL_DELAY && grounded(player, state)) {
 			// (Andy's nanite note on I1, pick Q3) the pool refills from the minerals the host has eaten, not their food
 			final float added = com.jaymospowers.power.nanite.form.Minerals.draw(player, Math.min(EnergyRules.refill(player), most - energy));
@@ -981,6 +987,7 @@ public final class NanoServer {
 		}
 		DecoyPower.tick(server);
 		SwarmShotServer.tick(server);
+		ElytraServer.tick(server);
 		SizePower.tick(server);
 		DropGrab.forget();
 	}
@@ -1127,6 +1134,7 @@ public final class NanoServer {
 			return state.withForm(NanoForm.HUMAN);
 		}
 		if (form == NanoForm.GLIDER) {
+			ElytraServer.wear(player); // (gliding on an elytra inside wears it)
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
 			// gliding into a tall wall while pushing toward it: the legs pour out, catch hold of it and climb (glide, grab, climb in one go)
 			if (player.getLastClientInput().forward() && state.feature(NanoFeatures.LEGS) && canRise(player, state) && (counters.gestures & Gestures.CLIMB) != 0
@@ -1456,8 +1464,10 @@ public final class NanoServer {
 		final int powerLevel = com.jaymospowers.power.nanite.form.SuitEnchants.level(player, part, net.minecraft.world.item.enchantment.Enchantments.POWER);
 		final int punch = com.jaymospowers.power.nanite.form.SuitEnchants.level(player, part, net.minecraft.world.item.enchantment.Enchantments.PUNCH);
 		final boolean flame = com.jaymospowers.power.nanite.form.SuitEnchants.level(player, part, net.minecraft.world.item.enchantment.Enchantments.FLAME) > 0;
+		// (overcharged by lightning, Channeling needs no storm, and calls down all its bolts: see the end)
+		final boolean overcharged = NanoAttachments.overcharged(player);
 		final boolean channeling = com.jaymospowers.power.nanite.form.SuitEnchants.level(player, part, net.minecraft.world.item.enchantment.Enchantments.CHANNELING) > 0
-			&& level.isThundering();
+			&& (level.isThundering() || overcharged);
 		final double range = KineticRules.range(power) * (1.0 + 0.15 * piercing);
 		final double halfAngle = multishot > 0 ? KineticRules.MULTISHOT_HALF_ANGLE : KineticRules.HALF_ANGLE;
 		final Vec3 eye = player.getEyePosition();
@@ -1511,6 +1521,30 @@ public final class NanoServer {
 			}
 			thrown++;
 		}
+		// overcharged, with Channeling: the rest of its bolts come down too, on the ground across the blast (beyond the
+		// clear space round you, out under the sky)
+		if (channeling && overcharged) {
+			final net.minecraft.util.RandomSource random = level.getRandom();
+			for (int tries = 0; bolts < KineticRules.MAX_BOLTS && tries < KineticRules.MAX_BOLTS * 4; tries++) {
+				final double yaw = Math.toRadians((random.nextDouble() * 2.0 - 1.0) * halfAngle);
+				final double along = KineticRules.BOLT_CLEAR + random.nextDouble() * Math.max(1.0, range - KineticRules.BOLT_CLEAR);
+				final Vec3 way = new Vec3(flat.x * Math.cos(yaw) - flat.z * Math.sin(yaw), 0.0, flat.x * Math.sin(yaw) + flat.z * Math.cos(yaw));
+				final net.minecraft.core.BlockPos spot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+					net.minecraft.core.BlockPos.containing(player.position().add(way.scale(along))));
+				if (!level.canSeeSky(spot)) {
+					continue;
+				}
+				final net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level,
+					net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+				if (bolt != null) {
+					bolt.snapTo(Vec3.atBottomCenterOf(spot));
+					bolt.setCause(player);
+					level.addFreshEntity(bolt);
+					bolts++;
+				}
+			}
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER, SoundSource.WEATHER, 5.0F, 0.8F);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), NanoSounds.KINETIC_BLAST, SoundSource.PLAYERS, 0.8F + 0.6F * power, 1.1F - 0.25F * power);
 		if (flame) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7F, 1.1F);
@@ -1545,25 +1579,27 @@ public final class NanoServer {
 	}
 
 	/**
-	 * The superhero landing: everything near you is thrown back (monsters are hurt too; other players only where players
-	 * can hurt each other), the ground's dust flies up in a ring, and everyone sees your legs burst out across the ground.
+	 * The superhero landing: everything near you but pets, townsfolk and the like (Friendly) is thrown back (monsters are hurt
+	 * too; other players only where players can hurt each other; with a mace inside, everything it hits), the ground's dust flies up in a ring, and everyone sees your legs burst out across the ground.
 	 */
 	private static void slam(final ServerPlayer player, final double fallDistance) {
 		final ServerLevel level = player.level();
 		final float power = LandingRules.power(fallDistance);
-		final double radius = LandingRules.radius(power);
+		// with a mace inside: a real smash (see MaceSmash), its damage the mace's own, over an area that grows with the fall
+		final ItemStack mace = MaceSmash.mace(player);
+		final boolean smash = !mace.isEmpty();
+		final double radius = smash ? MaceSmash.radius(fallDistance) : LandingRules.radius(power);
 		final net.minecraft.world.damagesource.DamageSource source = player.damageSources().playerAttack(player);
 		// the landing's enchantments (see SuitEnchants): Density hits harder the farther you fell, Breach gets through armor
 		// (the hits count as made with them, so the game works armor out its own way), Wind Burst bounces you back up
-		final ItemStack landing = com.jaymospowers.power.nanite.form.SuitEnchants.landing(player);
+		final ItemStack landing = smash ? MaceSmash.weapon(player, mace) : com.jaymospowers.power.nanite.form.SuitEnchants.landing(player);
 		final int density = com.jaymospowers.power.nanite.form.SuitEnchants.level(player, com.jaymospowers.power.nanite.form.SuitEnchants.Part.LANDING,
 			net.minecraft.world.item.enchantment.Enchantments.DENSITY);
 		int thrown = 0;
 		com.jaymospowers.power.nanite.form.SuitEnchants.strike(player, landing);
 		try {
 			for (net.minecraft.world.entity.LivingEntity target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-				player.getBoundingBox().inflate(radius, 2.0, radius), e -> e != player && e.isAlive() && !e.isSpectator()
-					&& !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+				player.getBoundingBox().inflate(radius, 2.0, radius), e -> MaceSmash.hits(player, e))) {
 				final double dx = target.getX() - player.getX();
 				final double dz = target.getZ() - player.getZ();
 				final double distance = Math.sqrt(dx * dx + dz * dz);
@@ -1571,8 +1607,9 @@ public final class NanoServer {
 					continue;
 				}
 				final double near = 1.0 - distance / radius;
-				final float damage = LandingRules.damage(power, near) + LandingRules.density(density, fallDistance, near);
-				if (target instanceof net.minecraft.world.entity.monster.Enemy || target instanceof net.minecraft.world.entity.player.Player) {
+				final float damage = smash ? MaceSmash.damage(mace, fallDistance, density, near)
+					: LandingRules.damage(power, near) + LandingRules.density(density, fallDistance, near);
+				if (smash || target instanceof net.minecraft.world.entity.monster.Enemy || target instanceof net.minecraft.world.entity.player.Player) {
 					target.hurtServer(level, source, damage);
 				}
 				// thrown away from where you landed, and up off the ground
@@ -1587,6 +1624,13 @@ public final class NanoServer {
 		}
 		if (landing != null && thrown > 0) {
 			windBurst(player, landing); // (like a mace's, only when it hits something: no bouncing on forever on empty ground)
+		}
+		if (smash) {
+			if (thrown > 0) {
+				MaceSmash.wear(player, mace);
+			}
+			MaceSmash.crater(player, fallDistance);
+			MaceSmash.sound(player, fallDistance);
 		}
 		// (the ground's dust and the ring of nanites racing out over it are drawn by players' games, see LandingLook); and the
 		// pack's one landing look on top, in the nanites' amethyst (Andy's nanite picks D2, F3, Q7: every power lands with it)

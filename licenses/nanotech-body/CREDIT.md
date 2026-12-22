@@ -38,5 +38,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
 - Taking things in (Inside, InsideKind, InsideLook, InsideServer, PocketServer, TakeLook, InsideOnBody, BannerPicture, the CarryingNanites and
   TakeHands mixins, the lent enchantments in SuitEnchants, and its two sounds). Forming a thing in the hand (InsideHand) is our own, in place
   of its hidden jabs and right-clicks, which our boxing and Better Combat would fight with; its other ways of showing them and its slow upgrades are left out.
+- What a mace, an elytra and a lightning rod do from inside you (MaceSmash, ElytraServer, ElytraShape, FireworkLook, LightningRodServer,
+  OverchargeLook, BreakCheck and their three mixins). Our firework bursts into an amethyst star or your shield's banner, with no picture to pick.
 
 Thank you, Adam.

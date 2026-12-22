@@ -116,7 +116,11 @@ public final class ControlHints {
 				}
 			}
 			case GLIDER -> {
-				title.append(Txt.s("hint.title.glider", "Glider"));
+				final boolean elytra = !com.jaymospowers.power.nanite.form.FormRules.elytraInside(player).isEmpty();
+				title.append(elytra ? Txt.s("hint.title.glider_elytra", "Glider (elytra)") : Txt.s("hint.title.glider", "Glider"));
+				if (elytra) {
+					lines.add(new Line(key(keys.keySprint), Txt.s("hint.does.boost", "boost")));
+				}
 				lines.add(new Line(Txt.s("hint.keys.look_down_up", "Look down / up"), Txt.s("hint.does.dive_float", "dive / float")));
 				if (com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 					final String start = starter(com.jaymospowers.power.nanite.form.Gestures.THRUST, jump, NanoInput.THRUST_KEY);

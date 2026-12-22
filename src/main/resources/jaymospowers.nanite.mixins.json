@@ -47,7 +47,10 @@
 		"AbstractArrowAccessor",
 		"BeeAccessor",
 		"NaniteItemEntityAccessor",
-		"FoxAccessor"
+		"FoxAccessor",
+		"FireworkLifetimeAccessor",
+		"LightningTargetMixin",
+		"ThunderHitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

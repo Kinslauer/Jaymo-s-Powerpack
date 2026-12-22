@@ -37,6 +37,8 @@ public final class EnergyRules {
 	/** The limb thrusters (ThrustRules): cruder, so dearer to stay up on than the real ones (about a minute on a full pool). */
 	public static final float LIMBS = 1.5F / 20.0F;
 	public static final float LIMBS_BOOST = 3.0F / 20.0F;
+	/** A boost on the elytra inside you (see server.ElytraServer). */
+	public static final float ELYTRA_BOOST = 10.0F;
 	public static final float SWARM_START = 1.0F;
 	public static final float SWARM = 0.5F / 20.0F;
 	public static final float WALL_START = 1.0F;
@@ -71,6 +73,15 @@ public final class EnergyRules {
 	public static float max(final Player player) {
 		final java.util.List<net.minecraft.core.GlobalPos> cocoons = player.getAttached(NanoAttachments.COCOONS);
 		return Upgrades.ceiling(Upgrades.level(player, Upgrades.Track.CAPACITY)) - (cocoons != null ? COCOON * cocoons.size() : 0.0F);
+	}
+
+	/** How far past the most a strike of lightning on a rod inside you overcharges you, drained in this many ticks (30 seconds). */
+	public static final float OVERCHARGE = 50.0F;
+	public static final int OVERCHARGE_DRAIN_TICKS = 600;
+
+	/** The most energy there can be right now: the most, or more while overcharged. */
+	public static float top(final Player player) {
+		return max(player) + (NanoAttachments.overcharged(player) ? OVERCHARGE : 0.0F);
 	}
 
 	/** How much refills a tick: more with Refill fed to them, and a little more out in the sun. */

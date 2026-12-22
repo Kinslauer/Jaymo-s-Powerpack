@@ -93,6 +93,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SwarmFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.SwarmShotLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.InsideFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.TakeLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Firework.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.FireworkLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.UpgradeFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.UpgradeLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
@@ -128,6 +129,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
 			com.jaymospowers.client.power.nanite.look.UpgradeLook.clear();
 			com.jaymospowers.client.power.nanite.look.TakeLook.clear();
+			com.jaymospowers.client.power.nanite.look.FireworkLook.clear();
 			com.jaymospowers.client.power.nanite.look.LavaShellLook.clear();
 			com.jaymospowers.client.power.nanite.look.SwarmShotLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
@@ -164,6 +166,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.FootstepLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.UpgradeLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.TakeLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.FireworkLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.OverchargeLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.ChillLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.LavaShellLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.SwarmShotLook.tick(minecraft);
@@ -294,6 +298,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.UpgradeLook::draw);
 		// a thing breaking into cubes and going in, or printing out of your hand
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.TakeLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FireworkLook::draw);
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
 		com.jaymospowers.client.power.nanite.unbound.UnboundClient.init();

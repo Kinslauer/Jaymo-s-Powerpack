@@ -348,9 +348,14 @@ public final class Storms {
 			return;
 		}
 		// a lightning rod nearby takes it ((nd-lightning) in the worst storms, one from further off)
+		// (a nanite host with a rod inside them, further off still)
+		BlockPos host = com.jaymoskingdoms.PowersCompat.rodHost(level, top);
+		if (host != null) {
+			top = host;
+		}
 		BlockPos seekFrom = top;
-		BlockPos rod = worst ? HighGround.rod(level, top) : null;
-		if (rod == null) {
+		BlockPos rod = worst && host == null ? HighGround.rod(level, top) : null;
+		if (rod == null && host == null) {
 			rod = BlockPos.betweenClosedStream(seekFrom.offset(-8, -6, -8), seekFrom.offset(8, 10, 8))
 				.filter(p -> com.jaymoskingdoms.Loaded.made(level, p) && level.getBlockState(p).is(BlockTags.LIGHTNING_RODS)).findFirst().map(BlockPos::immutable).orElse(null);
 		}

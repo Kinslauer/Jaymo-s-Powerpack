@@ -104,7 +104,7 @@ public final class InsideServer {
 		final InteractionHand hand = takeable(player);
 		if (hand == null) {
 			player.sendOverlayMessage(player.getMainHandItem().isEmpty()
-				? Txt.t("inside.hold_something", "Hold a tool, weapon, shield, bow or shulker box for them to take in")
+				? Txt.t("inside.hold_something", "Hold a tool, weapon, shield, bow, shulker box, elytra or lightning rod for them to take in")
 				: Txt.t("inside.cant_take", "Your nanites can't take that in"));
 			return;
 		}

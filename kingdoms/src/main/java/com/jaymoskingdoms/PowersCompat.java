@@ -8053,6 +8053,32 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle rodHost;
+	private static boolean lookedForRodHost;
+
+	/**
+	 * Where a storm's bolt headed for {@code target} is drawn to a player with a lightning rod inside their nanites (Powers'
+	 * {@code LightningRodServer.host}, Andy's nanite pick u3), or null for no such player near enough.
+	 */
+	public static net.minecraft.core.@Nullable BlockPos rodHost(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos target) {
+		if (!lookedForRodHost) {
+			lookedForRodHost = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					rodHost = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.server.LightningRodServer"), "host",
+						java.lang.invoke.MethodType.methodType(net.minecraft.core.BlockPos.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lightning rod inside a host (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return rodHost == null ? null : (net.minecraft.core.BlockPos)rodHost.invokeExact(level, target);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
 	private static final java.util.Map<String, java.util.Optional<java.lang.invoke.MethodHandle>> COCOONS = new java.util.HashMap<>();
 
 	/** Powers' {@code CocoonServer.<name>(level, ...)}, looked up once each; {@code none} without Powers, or with one too old. */

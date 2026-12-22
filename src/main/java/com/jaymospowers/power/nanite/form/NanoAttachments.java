@@ -46,13 +46,26 @@ public final class NanoAttachments {
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all())
 	);
 
+	/**
+	 * Overcharged: struck by lightning with a rod inside you, your energy went past its ceiling (see server.LightningRodServer).
+	 * Sent to everyone (the sparks over your cubes), not kept when you log out.
+	 */
+	public static final AttachmentType<Boolean> OVERCHARGED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "overcharged"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
+	);
+
+	public static boolean overcharged(final Player player) {
+		return Boolean.TRUE.equals(player.getAttached(OVERCHARGED));
+	}
+
 	public static float energy(final Player player) {
 		final Float energy = player.getAttached(ENERGY);
 		return energy != null ? energy : EnergyRules.MAX;
 	}
 
 	public static void setEnergy(final Player player, final float energy) {
-		final float clamped = Math.max(0.0F, Math.min(EnergyRules.max(player), energy));
+		final float clamped = Math.max(0.0F, Math.min(EnergyRules.top(player), energy));
 		if (Math.abs(clamped - energy(player)) > 1.0E-4F || player.getAttached(ENERGY) == null) {
 			player.setAttached(ENERGY, clamped);
 		}

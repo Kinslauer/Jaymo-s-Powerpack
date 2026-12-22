@@ -341,6 +341,7 @@ public final class NanoInput {
 			}
 		}
 		jumpWasDown = jumpDown;
+		boostTick(minecraft, player);
 		if (thrustPending >= 0) {
 			if (!jumpDown || player.onGround() || state.form() != NanoForm.HUMAN) {
 				thrustPending = -1; // let go (or landed) too soon: that was just two hops
@@ -621,6 +622,33 @@ public final class NanoInput {
 		};
 	}
 
+	/** Was the sprint key held down at the end of the last tick (a click while it's held is only its key repeating)? */
+	private static boolean sprintWasDown;
+
+	/** Gliding on the elytra inside you: a fresh press of sprint is a boost, a rocket's push, if there's the energy for it. */
+	private static void boostTick(final Minecraft minecraft, final LocalPlayer player) {
+		final boolean down = sprintHeld(minecraft);
+		if (down && !sprintWasDown && minecraft.gui.screen() == null && FormRules.elytraBoostable(player)) {
+			if (com.jaymospowers.power.nanite.form.EnergyRules.affords(player, com.jaymospowers.power.nanite.form.EnergyRules.ELYTRA_BOOST)) {
+				send(new NanoPayloads.Action(NanoPayloads.Action.ELYTRA_BOOST));
+			} else {
+				label(Txt.s("label.boost_no_energy", "Not enough energy to boost"));
+			}
+		}
+		sprintWasDown = down;
+	}
+
+	/**
+	 * Is the sprint key held down right now, the key itself (with Toggle Sprint on, the game's own idea of it is whether
+	 * you're sprinting, not the key)?
+	 */
+	private static boolean sprintHeld(final Minecraft minecraft) {
+		final com.mojang.blaze3d.platform.InputConstants.Key key = com.mojang.blaze3d.platform.InputConstants.getKey(minecraft.options.keySprint.saveString());
+		final boolean raw = key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD && key.getValue() >= 0
+			&& com.mojang.blaze3d.platform.InputConstants.isKeyDown(key.getValue());
+		return raw || !minecraft.options.toggleSprint().get() && minecraft.options.keySprint.isDown();
+	}
+
 	/**
 	 * A jump press, for the thrusters: two quick presses in the air light them (creative players' two quick presses
 	 * already switch on the game's own flying, so they light them from a glide instead), one press while gliding
@@ -649,7 +677,9 @@ public final class NanoInput {
 			lastJumpTap = -100;
 			send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
 		} else if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && state.form() == NanoForm.HUMAN && quickAir && !player.onGround()
-			&& !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger() && !FormRules.hasRealGlider(player)) {
+			&& !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger() && !FormRules.hasRealGlider(player)
+			&& (FormRules.elytraInside(player).isEmpty() || !state.feature(NanoFeatures.GLIDER))) {
+			// (with an elytra inside, the second press opens it instead, and one more lights them)
 			// two quick presses, the second one in the air: well clear of the ground they light at once; just above it, the
 			// second one has to be held a moment (see the tick), so the next hop of someone bounding along never lights them
 			// (switched off, they light from their own key instead; jumping twice still turns them off)

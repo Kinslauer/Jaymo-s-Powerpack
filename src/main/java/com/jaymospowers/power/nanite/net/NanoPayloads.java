@@ -129,6 +129,8 @@ public final class NanoPayloads {
 		public static final int FEED = 86;
 		/** The wheel's Growth page: feed a track from anywhere in your inventory (this plus the track's order, five of them). */
 		public static final int GROW = 87;
+		/** Sprint pressed while gliding on the elytra inside you: a boost (see server.ElytraServer). */
+		public static final int ELYTRA_BOOST = 92;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -393,6 +395,22 @@ public final class NanoPayloads {
 	}
 
 	/**
+	 * World to players: a digital firework (a boost on the elytra inside, see FireworkLook): a stream of the player's cubes
+	 * shoots from where they boosted to where it bursts ({@code ticks} from now) into a picture, and streams back to them.
+	 */
+	public record Firework(int playerId, net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 at, int ticks) implements CustomPacketPayload {
+		public static final Type<Firework> TYPE = new Type<>(id("firework"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Firework> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Firework::playerId, net.minecraft.world.phys.Vec3.STREAM_CODEC, Firework::from,
+			net.minecraft.world.phys.Vec3.STREAM_CODEC, Firework::at, ByteBufCodecs.VAR_INT, Firework::ticks, Firework::new);
+
+		@Override
+		public Type<Firework> type() {
+			return TYPE;
+		}
+	}
+
+	/**
 	 * A thing going into a player's nanites ({@code in}), coming out ({@code out}, into their hand when {@code toHand}), or
 	 * both at once (a swap), for everyone's game to show (TakeLook): lifting off the palm and spiralling up the arm into
 	 * them, or pouring down the arm and printing in the hand.
@@ -608,6 +626,7 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(InsideAct.TYPE, InsideAct.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(InsideFx.TYPE, InsideFx.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Firework.TYPE, Firework.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(UpgradeFx.TYPE, UpgradeFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SoftLanding.TYPE, SoftLanding.CODEC);
