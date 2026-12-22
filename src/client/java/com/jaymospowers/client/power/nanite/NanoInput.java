@@ -24,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Turns key presses into form requests (the world double-checks every request):
@@ -206,6 +207,33 @@ public final class NanoInput {
 			}
 		}
 		return true;
+	}
+
+	/** Can you throw a swarm shot right now (as far as your own game can tell: the world checks again)? */
+	static boolean swarmShotFree(final LocalPlayer player, final NanoState state) {
+		return state.feature(NanoFeatures.SWARM_SHOT) && com.jaymospowers.power.nanite.form.SwarmShotRules.throwsFrom(state.form()) && !player.isSpectator()
+			&& ClientPlayNetworking.canSend(NanoPayloads.SwarmShot.TYPE);
+	}
+
+	/**
+	 * Off the wheel (and ] again, which picks the last thing again): a swarm shot at what you're looking at, the thing under (or
+	 * right by) the crosshair, else the spot you're looking at.
+	 */
+	static void swarmShot(final LocalPlayer player) {
+		final NanoState state = NanoAttachments.get(player);
+		if (!swarmShotFree(player, state)) {
+			cold(state, NanoFeatures.SWARM_SHOT);
+			return;
+		}
+		final Vec3 eye = player.getEyePosition();
+		final Vec3 look = player.getViewVector(1.0F);
+		final BlockHitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye,
+			eye.add(look.scale(com.jaymospowers.power.nanite.form.SwarmShotRules.RANGE)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		final net.minecraft.world.entity.Entity target = com.jaymospowers.power.nanite.form.SwarmShotRules.aim(player, eye, look,
+			wall.getType() == HitResult.Type.BLOCK ? wall.getLocation() : null, false);
+		// (the world checks the rest: energy, how many are out; it says so if it can't)
+		send(new NanoPayloads.SwarmShot(target != null ? target.getId() : -1));
 	}
 
 	/** Has the use button (right-click) been let go since the grapple arm last fired? Holding it down doesn't keep firing. */

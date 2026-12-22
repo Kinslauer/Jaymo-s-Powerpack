@@ -31,6 +31,9 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   scout swarm's ultimate for a player. The boss itself and its Hive are not ported (the Swarm Heart comes from a frozen nest instead).
 - Changed: no nanite mob or swarm comes into the world on its own (they spread from wild nanites that fall from the sky),
   their names stay their own, and their glints pulse from black to amethyst.
+- Its Swarm Shot (SwarmShotRules, SwarmShotServer, ShotHits, Friendly, SwarmShotLook), thrown from the wheel only, and its Nanite Cocoon
+  (CocoonServer, NaniteCocoonBlock, NaniteCocoonBlockEntity, CocoonLook, the block's model and texture, recoloured amethyst), which takes
+  what Kitchen's body would have held and can be cut open by strangers and looters here.
 - What nanites grow by being fed (Upgrades, UpgradeServer, UpgradeLook, ItemPicture from its TakeLook), the Swarm Heart (item and texture, recoloured amethyst), Mending on energy and the bow's enchantments on thrown blocks.
 
 Thank you, Adam.

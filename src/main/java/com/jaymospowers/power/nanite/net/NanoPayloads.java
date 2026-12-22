@@ -514,7 +514,47 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** Player to world: throw a swarm shot, at this entity if your game had one under the crosshair (else -1; see SwarmShotRules). */
+	public record SwarmShot(int entityId) implements CustomPacketPayload {
+		public static final Type<SwarmShot> TYPE = new Type<>(id("swarm_shot"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SwarmShot> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, SwarmShot::entityId, SwarmShot::new);
+
+		@Override
+		public Type<SwarmShot> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: a swarm shot starts something new ({@code phase}: SwarmShotRules.FLY, STING, BACK or GONE), where it is
+	 * and where it's headed, what it's bringing back (three things at most, to draw), and what its thrower's enchantments give
+	 * it (SwarmShotRules.flags). Players' games fly it in between.
+	 */
+	public record SwarmFx(int swarm, int ownerId, int targetId, byte phase, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 point,
+		java.util.List<net.minecraft.world.item.ItemStack> carried, int flags) implements CustomPacketPayload {
+		public static final Type<SwarmFx> TYPE = new Type<>(id("swarm_fx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SwarmFx> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, SwarmFx::swarm,
+			ByteBufCodecs.VAR_INT, SwarmFx::ownerId,
+			ByteBufCodecs.VAR_INT, SwarmFx::targetId,
+			ByteBufCodecs.BYTE, SwarmFx::phase,
+			net.minecraft.world.phys.Vec3.STREAM_CODEC, SwarmFx::at,
+			net.minecraft.world.phys.Vec3.STREAM_CODEC, SwarmFx::point,
+			net.minecraft.world.item.ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(3)), SwarmFx::carried,
+			ByteBufCodecs.VAR_INT, SwarmFx::flags,
+			SwarmFx::new
+		);
+
+		@Override
+		public Type<SwarmFx> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(SwarmShot.TYPE, SwarmShot.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SwarmFx.TYPE, SwarmFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArrowThrough.TYPE, ArrowThrough.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LavaShell.TYPE, LavaShell.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Spill.TYPE, Spill.CODEC);

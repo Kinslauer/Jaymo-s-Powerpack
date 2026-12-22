@@ -8053,6 +8053,70 @@ public final class PowersCompat {
 		}
 	}
 
+	private static final java.util.Map<String, java.util.Optional<java.lang.invoke.MethodHandle>> COCOONS = new java.util.HashMap<>();
+
+	/** Powers' {@code CocoonServer.<name>(level, ...)}, looked up once each; {@code none} without Powers, or with one too old. */
+	private static Object cocoon(String name, Class<?> gives, Object none, net.minecraft.server.level.ServerLevel level, net.minecraft.core.@Nullable BlockPos pos) {
+		java.lang.invoke.MethodHandle handle = COCOONS.computeIfAbsent(name, n -> {
+			if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				return java.util.Optional.empty();
+			}
+			try {
+				java.lang.invoke.MethodType type = pos == null ? java.lang.invoke.MethodType.methodType(gives, net.minecraft.server.level.ServerLevel.class)
+					: java.lang.invoke.MethodType.methodType(gives, net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class);
+				return java.util.Optional.of(java.lang.invoke.MethodHandles.publicLookup()
+					.findStatic(Class.forName("com.jaymospowers.power.nanite.server.CocoonServer"), n, type));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite cocoons (older Powers?)", e);
+				return java.util.Optional.empty();
+			}
+		}).orElse(null);
+		if (handle == null) {
+			return none;
+		}
+		try {
+			return pos == null ? handle.invoke(level) : handle.invoke(level, pos);
+		} catch (Throwable e) {
+			return none;
+		}
+	}
+
+	/** The nanite cocoons (a dead player's things, closed up by their nanites) lying in loaded land. */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.minecraft.core.BlockPos> cocoons(net.minecraft.server.level.ServerLevel level) {
+		return (java.util.List<net.minecraft.core.BlockPos>)cocoon("loaded", java.util.List.class, java.util.List.of(), level, null);
+	}
+
+	/** Whose things are in the cocoon at {@code pos}, or null (none there any more). */
+	public static java.util.@Nullable UUID cocoonOwner(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (java.util.UUID)cocoon("owner", java.util.UUID.class, null, level, pos);
+	}
+
+	public static String cocoonOwnerName(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (String)cocoon("ownerName", String.class, "", level, pos);
+	}
+
+	/** How long the cocoon at {@code pos} has lain there (ticks). */
+	public static long cocoonAge(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Long)cocoon("age", long.class, 0L, level, pos);
+	}
+
+	/** Looters came by it with nobody there: true the one time they get to try it. */
+	public static boolean passCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Boolean)cocoon("passed", boolean.class, false, level, pos);
+	}
+
+	/** One of the folk cuts at the cocoon at {@code pos} (call it every few ticks): true once it's cut through. */
+	public static boolean cutCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Boolean)cocoon("chip", boolean.class, false, level, pos);
+	}
+
+	/** The cocoon at {@code pos} comes apart: everything that was in it. */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.minecraft.world.item.ItemStack> lootCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (java.util.List<net.minecraft.world.item.ItemStack>)cocoon("loot", java.util.List.class, java.util.List.of(), level, pos);
+	}
+
 	/** Whether every nanite power is open to {@code player} (Powers' {@code NaniteBody.mastered}): it wakes the Swarm in a Tinkerer. */
 	public static boolean nanitesMastered(Player player) {
 		lookForNanites();

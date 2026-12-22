@@ -162,7 +162,7 @@ public final class GrabStrand extends RenderLayer<AvatarRenderState, PlayerModel
 	}
 
 	/** Drops drawn the way the game draws an item lying in the world, from {@code at} (where its bottom is), spinning. */
-	private static void drawDrops(final LevelRenderContext context, final ClientLevel level, final Vec3 eye, final Vec3 at, final List<ItemStack> items,
+	static void drawDrops(final LevelRenderContext context, final ClientLevel level, final Vec3 eye, final Vec3 at, final List<ItemStack> items,
 		final int seed, final float age, final float size) {
 		final Minecraft minecraft = Minecraft.getInstance();
 		final PoseStack poseStack = context.poseStack();

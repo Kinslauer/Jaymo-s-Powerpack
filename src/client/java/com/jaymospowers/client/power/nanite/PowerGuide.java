@@ -222,6 +222,14 @@ public final class PowerGuide {
 				"Hits you take charge your cubes, in any form, and so do shots that hit your arm shield (they glow violet as it fills)."
 					+ " Crouch and punch to let it all out as a blast in front of you, on the ground, on thrusters or gliding. The more you"
 					+ " stored, the farther and harder it hits.", null),
+			power(NanoFeatures.SWARM_SHOT, "swarmshot", "Swarm shot", Txt.s("power.swarmshot.how", "aim, then pick it on the power wheel"),
+				Txt.s("power.swarmshot.more", "Throw a ball of your nanites at what you're looking at, up to %s blocks off. It curves in on a mob, bursts"
+					+ " into a swarm that stings it four times in a second, then flies back into you. Aimed at things lying on the ground,"
+					+ " or at a mob it kills, it brings back up to %s of them. It hits an end crystal or a fireball the way an arrow would,"
+					+ " and rings a bell. It leaves townsfolk, golems, pets and your party alone unless you're fighting them. Up to %s can be"
+					+ " out at once.", (int) com.jaymospowers.power.nanite.form.SwarmShotRules.RANGE, com.jaymospowers.power.nanite.form.SwarmShotRules.FETCH_MAX,
+					com.jaymospowers.power.nanite.form.SwarmShotRules.MAX_OUT), "",
+				Txt.s("guide.energy", "%s energy", amount(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_SHOT)) + "."),
 			power(NanoFeatures.DECOY, "decoy", "Decoy", press(NanoInput.DECOY_KEY),
 				Txt.s("power.decoy.more", "Half your cubes step off as a running copy of you that monsters chase instead. You're see-through until it comes back"
 					+ " (after 12 seconds, when you %s, or when it's torn apart). Works while gliding, flying"
@@ -263,7 +271,15 @@ public final class PowerGuide {
 					+ " pushes you up and back toward where you last stood. When it comes down your nanites put out the flames. Then it"
 					+ " needs 30 seconds before it can come back, so it saves you from a slip, not a swim. It needs at least %s energy"
 					+ " to come up, and cracks if your energy runs out.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.LEAST)), "",
-				Txt.s("power.lavashell.cost", "%s energy a second while it's up.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.COST)))
+				Txt.s("power.lavashell.cost", "%s energy a second while it's up.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.COST))),
+			power(NanoFeatures.COCOON, "cocoon", "Nanite cocoon", Txt.s("power.cocoon.how", "happens by itself, when you die"),
+				Txt.s("power.cocoon.more", "Die, and your nanites close round everything you carried in a cocoon beside your body. Nothing burns it, breaks"
+					+ " it or blows it up, and in lava or a long fall it forms on solid ground near by. Right-click it to take everything back. Your"
+					+ " team can open it too, and your party while you're in the game. Anyone else has to hold right-click and cut it open, about %s seconds bare-handed and half"
+					+ " that with a blade, and looters who find it will cut into it as well. Near it you see a beam of light over it, and a scan"
+					+ " shows it however far off it is. Up to %s at once: past that your things stay on your body.",
+					com.jaymospowers.power.nanite.server.CocoonServer.CUT_TICKS / 20, com.jaymospowers.power.nanite.server.CocoonServer.MOST), "",
+				Txt.s("power.cocoon.cost", "holds %s of your energy until it's opened.", amount(com.jaymospowers.power.nanite.form.EnergyRules.COCOON)))
 		);
 	}
 

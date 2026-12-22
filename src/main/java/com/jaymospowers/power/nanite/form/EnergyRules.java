@@ -51,6 +51,7 @@ public final class EnergyRules {
 	public static final float DECOY = 8.0F;
 	public static final float SCAN = 8.0F;
 	public static final float GRAPPLE = 1.0F;
+	public static final float SWARM_SHOT = 4.0F;
 	public static final float BRIDGE_PER_BLOCK = 0.25F;
 	/** Seeded things: lifting a mass (and a little for each block of it), and throwing it. Carrying it is free. */
 	public static final float SEED_LIFT = 1.0F;
@@ -60,9 +61,16 @@ public final class EnergyRules {
 	/** Out in the sun, the refill's extra a second. */
 	public static final float SUN = 2.0F;
 
-	/** The most energy {@code player}'s nanites hold: 100, more with Capacity fed to them (where powers cost energy). */
+	/** What each Nanite Cocoon of yours still out there holds of your energy (see server.CocoonServer). */
+	public static final float COCOON = 30.0F;
+
+	/**
+	 * The most energy {@code player}'s nanites hold: 100, more with Capacity fed to them (where powers cost energy), less what
+	 * their cocoons hold until they're opened.
+	 */
 	public static float max(final Player player) {
-		return Upgrades.ceiling(Upgrades.level(player, Upgrades.Track.CAPACITY));
+		final java.util.List<net.minecraft.core.GlobalPos> cocoons = player.getAttached(NanoAttachments.COCOONS);
+		return Upgrades.ceiling(Upgrades.level(player, Upgrades.Track.CAPACITY)) - (cocoons != null ? COCOON * cocoons.size() : 0.0F);
 	}
 
 	/** How much refills a tick: more with Refill fed to them, and a little more out in the sun. */

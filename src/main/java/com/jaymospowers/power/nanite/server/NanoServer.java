@@ -198,6 +198,8 @@ public final class NanoServer {
 		DecoyPower.init();
 		ChillServer.init();
 		LavaShellServer.init();
+		SwarmShotServer.init();
+		CocoonServer.init();
 		WorldRules.init();
 		// the long punch and the barrage (Andy 2026-12-10), and the nanite folk using them
 		com.jaymospowers.power.nanite.form.PunchRules.init();
@@ -973,6 +975,7 @@ public final class NanoServer {
 			tickPlayer(player);
 		}
 		DecoyPower.tick(server);
+		SwarmShotServer.tick(server);
 		SizePower.tick(server);
 		DropGrab.forget();
 	}
