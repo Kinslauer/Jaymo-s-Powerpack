@@ -9,9 +9,10 @@ import net.minecraft.world.entity.player.Player;
  * How fast fists go (Andy, 2026-12-18: "i need unarmed combat to be a bit quicker overall and scale with stat ... unarmed
  * punches should swing closer to vanilla's cadence, increasing or decreasing respectively from there"). His picks:
  * <ul>
- * <li>One punch every {@link #SLOWEST} ticks at Finesse 0 down to {@link #QUICKEST} at Finesse 100, so a little under
- * vanilla's five at the middle (six at Finesse 25, vanilla's five at 50). Finesse alone: a boxing style's level no longer
- * changes the pace.</li>
+ * <li>One punch every {@link #SLOWEST} ticks at Finesse 0 down to {@link #QUICKEST} at Finesse 100 (never quicker than
+ * two ticks: one to land, one to come home). Finesse alone: a boxing style's level no longer changes the pace. (Andy,
+ * 2026-12-22: "can you double the base fist attack speed?": twice the pace of his 12-18 picks, which went seven ticks at
+ * Finesse 0 to three at 100, six at 25 and vanilla's five at 50; now three and a half at 25, two and a half at 50.)</li>
  * <li>"armor also decreases speed without might, so boxers have to stay light or be strong": every point of armour and
  * toughness worn past {@link #FREE_ARMOUR} (a full set of leather) makes each punch {@link #PER_ARMOUR} slower, and each
  * point of Might carries {@link #MIGHT_CARRIES} of those points.</li>
@@ -21,18 +22,19 @@ import net.minecraft.world.entity.player.Player;
  * half pace ({@link #GASSED}).</li>
  * <li>Each punch's wind is cut by the share the pace went up ({@link #windShare}), so a second of punching costs about what
  * it did; its damage is the same.</li>
- * <li>NPC fist fighters punch at vanilla's {@link #NPC} (Kingdoms' MobCombat asks {@link #npcTicks}).</li>
+ * <li>NPC fist fighters punch at {@link #NPC}, twice vanilla's pace as players' fists are twice theirs (Kingdoms'
+ * MobCombat keeps its own FIST_UPSWING and FIST_REST to match).</li>
  * </ul>
  * Who it's for ({@link #fists}): bare fists in combat mode with or without a style, boxing's wrist pieces, and fighting
  * knuckles. A Z Fighter's bare hands are his own art's and keep their pace.
  */
 public final class FistPace {
-	/** Ticks a punch takes at Finesse 0 and at Finesse 100. */
-	public static final float SLOWEST = 7.0F, QUICKEST = 3.0F;
-	/** The Finesse taken without Kingdoms (no attributes): six ticks a punch. */
+	/** Ticks a punch takes at Finesse 0 and at Finesse 100 (Andy, 2026-12-22: twice as quick as the 7 and 3 of 12-18). */
+	public static final float SLOWEST = 3.5F, QUICKEST = 1.5F;
+	/** The Finesse taken without Kingdoms (no attributes): three ticks a punch. */
 	static final int NO_ATTRIBUTES = 25;
-	/** Vanilla's: a full-strength punch every five ticks (attack speed 4). For NPCs. */
-	public static final int NPC = 5;
+	/** NPCs' punch, start to the next (ticks): twice vanilla's full-strength punch every five (Andy, 2026-12-22). */
+	public static final float NPC = 2.5F;
 	/** Where in its turn a punch lands (the rest is its recovery). */
 	public static final float LAND = 0.4F;
 	/** A whiff's recovery, as a share of a landed punch's. */
@@ -94,8 +96,8 @@ public final class FistPace {
 		return Math.min(1.0F, cycle(player) / WIND_REFERENCE);
 	}
 
-	/** Kingdoms' MobCombat: a bare-handed NPC's punch, start to the next (ticks). */
-	public static int npcTicks() {
+	/** A bare-handed NPC's punch, start to the next (ticks; Kingdoms' MobCombat keeps its own to match). */
+	public static float npcTicks() {
 		return NPC;
 	}
 }

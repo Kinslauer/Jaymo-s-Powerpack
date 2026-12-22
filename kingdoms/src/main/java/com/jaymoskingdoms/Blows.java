@@ -65,6 +65,11 @@ public final class Blows {
 	static final float CRIT_DAMAGE = 1.5F;
 	/** A charge never quicker than this (ticks), whatever the weapon. */
 	static final int LEAST_CHARGE = 4;
+	/**
+	 * (Andy, 2026-12-22: "can you double the base fist attack speed?") Bare fists' charge (ticks): a punch, up and done, is
+	 * two at the quickest, so MobCombat's own fist pace sets the rhythm (twice vanilla's, as players' fists).
+	 */
+	static final int FIST_CHARGE = 2;
 	/** ml-reach: a foe this close (a share of its reach) after a blow is stepped back from, to this share; for at most this long (ticks), within this long of the blow. */
 	static final double CLOSE_SHARE = 0.6, HOLD_SHARE = 0.85;
 	static final int BACK_MOST = 12, BACK_WINDOW = 16;
@@ -194,9 +199,12 @@ public final class Blows {
 		return mob.getBbWidth() / 2.0 + (range != null ? range.effectiveMaxRange(mob) : GAME_REACH);
 	}
 
-	/** Whether a swing may come {@code since} ticks after the last: a full charge since, or a counter after a block. */
+	/**
+	 * Whether a swing may come {@code since} ticks after the last: a full charge since, or a counter after a block. Bare
+	 * fists keep their own quick pace instead ({@link #FIST_CHARGE}, MobCombat's FIST_UPSWING and FIST_REST).
+	 */
 	static boolean charged(Mob mob, long since) {
-		return since >= fullCharge(mob) || MobShields.countering(mob);
+		return since >= (mob.getMainHandItem().isEmpty() ? FIST_CHARGE : fullCharge(mob)) || MobShields.countering(mob);
 	}
 
 	/** A full charge with its weapon (ticks): a player's attack-strength time, 20 over the attack speed. */
