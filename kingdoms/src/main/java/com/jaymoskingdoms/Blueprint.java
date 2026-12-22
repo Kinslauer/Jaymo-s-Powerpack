@@ -40,7 +40,7 @@ public record Blueprint(String id, int width, int depth, int height, List<Placem
 	 * generated and built cooking instrument built indoors needs to have a chimney above"), however the blueprint was drawn.
 	 */
 	public Blueprint {
-		Flues.Fitted fitted = Flues.fit(blocks, height);
+		Flues.Fitted fitted = Flues.fit(blocks, width, depth, height);
 		blocks = fitted.blocks();
 		height = fitted.height();
 	}

@@ -12,6 +12,7 @@
 	"license": ["GPL-3.0-only", "LicenseRef-All-Rights-Reserved"],
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": ["com.jaymoskingdoms.AdChimneysPreset"],
 		"main": ["com.jaymoskingdoms.JaymosKingdoms"],
 		"client": ["com.jaymoskingdoms.client.JaymosKingdomsClient"],
 		"server": ["com.jaymoskingdoms.JaymosKingdomsServer"],

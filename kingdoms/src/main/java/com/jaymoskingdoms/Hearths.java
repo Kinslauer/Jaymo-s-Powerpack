@@ -27,7 +27,8 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
  * <li>a hearth: whatever catches (planks, logs, wool, hay, leaves...) within {@link #HEARTH} blocks of it, and in the
  * floor within {@link #APRON}, becomes stone brick of the same shape (stairs stay stairs, slabs stay slabs); carpets
  * near it are taken up;</li>
- * <li>if there's a roof over it, a chimney: a stone brick hood from two blocks above the fire up through the roof,
+ * <li>if there's a roof over it, a chimney (not for a campfire in a big room, a hall: {@link Flues#bigRoom}; its
+ * hearth only): a stone brick hood from two blocks above the fire up through the roof,
  * standing {@link #STACK} blocks proud of the roof, open at the top.</li>
  * <li>(0.7.90) a clear flue: everything straight over the fire (a ceiling, floors, the roof) is cut away, so its smoke
  * (Advanced Chimneys' poisons whoever breathes it) rises out instead of filling the house. A fire too deep under a
@@ -97,7 +98,10 @@ public final class Hearths {
 			if (!shared) {
 				chimneyed.add(fire);
 			}
-			hearth(level, fire, !shared);
+			// a campfire in a hall is open enough: its hearth, but no hood or flue (Andy, 2026-12-21: "the compfire in the hall
+			// doesnt need a chimney ... campfires dont generally have those")
+			boolean hall = level.getBlockState(fire).is(BlockTags.CAMPFIRES) && Flues.bigRoom(Flues.world(level, chunk), fire);
+			hearth(level, fire, !shared && !hall);
 		}
 	}
 
