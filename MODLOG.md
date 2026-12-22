@@ -18253,3 +18253,17 @@ Not tested in game: only built by the PR checks.
 - New: overcharged, a kinetic blast with Channeling calls down all its bolts, storm or not.
 - Fix: soft landings and superhero landings did not soak up fall damage in survival. The Wind power's fall rule cut in ahead of them, for every player. Now they cost energy and spare your health, as they were meant to.
 - Classes: MaceSmash, BreakCheck, ElytraServer, LightningRodServer, FormRules, InsideKind, InsideHand, NanoServer, EnergyRules, NanoAttachments, NanoFeatures, NanoOpening, NanoPayloads, LivingEntityMixin, LightningTargetMixin, ThunderHitMixin, FireworkLifetimeAccessor, WindFallMixin, CombatStance, ElytraShape, FireworkLook, OverchargeLook, BodyFont, CubeCloud, InsideOnBody, NanoInput, PowerWheel, PowerGuide, ControlHints. Built and game tested (NaniteSmashElytraRodTests, 7 tests). The pull toward the rod and the 30 seconds of overcharge were also seen in a test game. How the elytra wings, the firework, the crater and the sparks look hasn't been seen, and none of it has been played in the full pack.
+
+## 0.37.54 (2026-12-22): The nanite grapple arm holds on: swing, hang and pull (#3991)
+
+- Changed: the grapple arm now holds on for as long as you hold right-click, instead of zipping you to the spot and letting go. Suited up, crouch as you click, as before.
+- New: grab something up above you and you swing from it the way you look. The strand takes itself in to keep your feet off the ground, and when you let go you fly on with the speed you have. Grab something level with you and it pulls you along to it.
+- New: hold jump to pull yourself all the way in (over a ledge, up to a wall your six legs then take hold of, or up under a ceiling, where you hang). Hold crouch to let out more strand.
+- New: one click held on a mob hangs you from it, and a flying one carries you along. A double-click pulls the mob to you instead: it locks on to a monster near your aim, squeezes it for half a heart every half second, and keeps it in your grip while you hold the button.
+- New: golems and other big mobs are too heavy to pull. Bosses, someone else's pets, tied mobs and ridden mobs can't be pulled either, but all of them can hold you.
+- New: in the air, aimed at open sky, the arm picks the best spot ahead of you to swing from, and a few glints show where. It works underwater too.
+- Changed: it reaches 64 blocks (it was 32). It still costs 1 energy a shot. Being pulled in, or keeping a mob in your grip, costs 1 more a second, and swinging is free.
+- New: your body leans along the strand, long strands are filled in with more cubes, the view widens with speed, and the third-person camera follows your swing instead of jumping in and out behind trees.
+- New: picked from the power wheel, with no button to hold, it holds on until you right-click.
+- Changed: a strand longer than 5 blocks no longer bows out further, so it looks taut when you hang from it.
+- Classes: GrappleRules, GrappleHold, YankRules, YankServer, NanoServer, NanoPayloads, NanoDamage, PlayerMixin, NanoInput, GrappleUseMixin, GrappleLook, GrappleStrand, VoxelStretch, SwingCamera, SlipCamera, SlipCameraMixin, ClimbCameraMixin, ThrustLook, FieldOfViewMixin, AvatarRendererMixin, LoopSounds, PowerWheel, PowerGuide, ControlHints. Built and game tested (NaniteGrappleTests, 5 tests: a swing, pulling in, hanging, letting out, the reach, the double-click pull, hanging from a mob, pets). The controls, the feel of the swing and all of the looks haven't been seen in a game yet.
