@@ -47,10 +47,14 @@ public enum WildStrain {
 
 	/** Its colour at {@code time} (seconds, or any steady clock): from near-black up to its own colour and back, about every two seconds. */
 	public int pulse(final double time) {
-		final float t = 0.5F + 0.5F * (float) Math.sin(time * Math.PI);
-		final int r = (int) (0x14 + (((this.color >> 16) & 0xFF) - 0x14) * t);
-		final int g = (int) (0x0C + (((this.color >> 8) & 0xFF) - 0x0C) * t);
-		final int b = (int) (0x1A + ((this.color & 0xFF) - 0x1A) * t);
-		return (r << 16) | (g << 8) | b;
+		return pulsed(this.color, 0.5F + 0.5F * (float) Math.sin(time * Math.PI)) & 0xFFFFFF;
+	}
+
+	/** A strain's {@code color} this far up from near-black (0 to 1; opaque). */
+	public static int pulsed(final int color, final float t) {
+		final int r = (int) (0x14 + (((color >> 16) & 0xFF) - 0x14) * t);
+		final int g = (int) (0x0C + (((color >> 8) & 0xFF) - 0x0C) * t);
+		final int b = (int) (0x1A + ((color & 0xFF) - 0x1A) * t);
+		return 0xFF000000 | (r << 16) | (g << 8) | b;
 	}
 }

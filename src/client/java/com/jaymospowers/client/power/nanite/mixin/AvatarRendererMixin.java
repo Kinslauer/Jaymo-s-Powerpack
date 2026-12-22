@@ -252,6 +252,9 @@ public abstract class AvatarRendererMixin {
 		final boolean wild = com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
 		((FabricRenderState) state).setData(com.jaymospowers.client.power.nanite.look.WildSuitLook.KEY,
 			wild ? com.jaymospowers.client.power.nanite.look.WildSuitLook.of(player) : null);
+		final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(player);
+		((FabricRenderState) state).setData(CloudRegistry.WILD, strain != null ? strain.color : null);
+		((FabricRenderState) state).setData(CloudRegistry.WILD_ENTRY, strain != null ? com.jaymospowers.power.nanite.wild.WildNanites.entry(player) : null);
 		((FabricRenderState) state).setData(CloudRegistry.SUIT, wild ? SuitLook.Pose.OFF : suitPose);
 		// suited up: a nanite piece in every armor slot left empty (also with the cube look off, as plain armor)
 		((FabricRenderState) state).setData(CloudRegistry.NANITE_ARMOR,

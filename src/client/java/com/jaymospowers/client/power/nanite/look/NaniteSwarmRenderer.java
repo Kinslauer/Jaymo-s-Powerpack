@@ -7,6 +7,7 @@ import com.jaymospowers.client.power.nanite.cloud.CloudDraw;
 import com.jaymospowers.client.power.nanite.seed.CubeBatch;
 import com.jaymospowers.client.power.nanite.seed.SeedLook;
 import com.jaymospowers.power.nanite.mob.NaniteSwarm;
+import com.jaymospowers.power.nanite.wild.WildStrain;
 import net.minecraft.client.Minecraft;
 import com.jaymospowers.client.power.nanite.bloom.Outlines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,6 +32,8 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 	/** How many cubes, how many of them lit, and how big (half their size, smallest and the most added). */
 	private static final int CUBES = 46;
 	private static final float LIT = 0.2F;
+	/** A wild swarm lights more of them: the pulse from black to its strain's colour is how you tell it. */
+	private static final float WILD_LIT = 0.4F;
 	private static final float HALF = 0.032F;
 	private static final float HALF_MORE = 0.026F;
 	/** How far out they go, calm (most of them nearer than this), and spread out over someone. */
@@ -81,7 +84,7 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 		state.time = (entity.tickCount + partialTicks) / 20.0F;
 		state.spread = entity.spread(partialTicks);
 		state.hurt = entity.hurtTime > 0 ? (entity.hurtTime - partialTicks) / 10.0F : 0.0F;
-		final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(entity);
+		final WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(entity);
 		state.wild = strain != null ? strain.color : -1;
 		state.dying = entity.deathTime > 0 ? Math.min(1.0F, (entity.deathTime + partialTicks) / 20.0F) : 0.0F;
 		final Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
@@ -155,7 +158,7 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 			if (ex * ex + ey * ey + ez * ez < NOT_IN_YOUR_EYE * NOT_IN_YOUR_EYE) {
 				continue;
 			}
-			final boolean lit = hash(id, i * 11L + 10) < LIT;
+			final boolean lit = hash(id, i * 11L + 10) < (state.wild >= 0 ? WILD_LIT : LIT);
 			final int[] greys = state.wild >= 0 ? WILD_GREYS : SeedLook.GOO;
 			final int color = greys[(int) (hash(id, i * 11L + 11) * greys.length) % greys.length];
 			cubes.add(new Cube(x, y, z, half, color, lit, heat, 0.5F + 0.5F * (float) Math.sin(t * 7.0F + i * 1.9F)));
@@ -170,6 +173,10 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 			for (Cube cube : cubes) {
 				if (!cube.lit() && cube.heat() <= 0.0F) {
 					batch.cube(buffer, cube.x(), cube.y(), cube.z(), cube.half(), cube.color(), light, overlay, true);
+				} else if (state.wild >= 0 && cube.heat() <= 0.0F) {
+					// (solid, at full light: light added over a bright day washes out to white, and the strain couldn't be told)
+					batch.cube(buffer, cube.x(), cube.y(), cube.z(), cube.half(), WildStrain.pulsed(state.wild, cube.pulse()), LightCoordsUtil.FULL_BRIGHT,
+						overlay, false);
 				}
 			}
 		});
@@ -179,7 +186,7 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 			final Vector3f axis = new Vector3f();
 			final float[] axes = new float[9];
 			for (Cube cube : cubes) {
-				if (!cube.lit() && cube.heat() <= 0.0F) {
+				if (cube.heat() <= 0.0F && (!cube.lit() || state.wild >= 0)) {
 					continue;
 				}
 				final float half = cube.half() * 0.85F;
@@ -195,9 +202,7 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 					final float glow = cube.heat();
 					Glow.box(buffer, p.x, p.y, p.z, axes, Glow.color(0.95F * glow, 0.6F * glow, 0.0F, glow > 0.6F ? 0xFFB347 : 0xFF6A1C));
 				} else {
-					Glow.box(buffer, p.x, p.y, p.z, axes, state.wild >= 0
-						? Glow.color(0.95F * cube.pulse(), 0.3F * cube.pulse(), 0.0F, state.wild) // (black up to the strain's colour)
-						: Glow.color(0.55F + 0.35F * cube.pulse(), 0.5F));
+					Glow.box(buffer, p.x, p.y, p.z, axes, Glow.color(0.55F + 0.35F * cube.pulse(), 0.5F));
 				}
 			}
 		});
