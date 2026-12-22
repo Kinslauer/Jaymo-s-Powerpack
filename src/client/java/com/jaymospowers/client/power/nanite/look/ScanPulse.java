@@ -275,8 +275,11 @@ public final class ScanPulse {
 		return distance != null && lit(distance) > 0.0F;
 	}
 
-	/** Its outline color: red if it would hurt you, gold for players, green for the rest. */
+	/** Its outline color: amethyst for nanite mobs, red if it would hurt you, gold for players, green for the rest. */
 	public static int color(final Entity entity) {
+		if (!(entity instanceof Player) && com.jaymospowers.power.nanite.mob.NaniteMobs.is(entity)) {
+			return com.jaymospowers.power.nanite.mob.NaniteMobs.AMETHYST;
+		}
 		if (entity instanceof Enemy) {
 			return 0xFF4040;
 		}

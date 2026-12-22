@@ -24,6 +24,15 @@ public final class GadgetClient {
 		EntityRendererRegistry.register(ThrownNaniteFoam.TYPE, ThrownItemRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.TRACKER_DART_ENTITY, ThrownItemRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.TRACKER_ARROW_ENTITY, TrackerArrowRenderer::new);
+		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.NANITEBALL_ENTITY, ThrownItemRenderer::new);
+		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.NANITE_GOO_ENTITY,
+			context -> new ThrownItemRenderer<>(context, 0.75F, false));
+		EntityRendererRegistry.register(com.jaymospowers.power.nanite.gadget.Gadgets.NANITE_ARROW_ENTITY, NaniteArrowRenderer::new);
+		EntityRendererRegistry.register(com.jaymospowers.power.nanite.mob.Swarms.NANITE_SWARM,
+			com.jaymospowers.client.power.nanite.look.NaniteSwarmRenderer::new);
+		// a Naniteball's nanites on creatures
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(NaniteCoatLook::draw);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> NaniteCoatLook.clear());
 		ClientTickEvents.END_CLIENT_TICK.register(GadgetClient::tick);
 		// Glow Nanites' cool light
 		ClientTickEvents.END_CLIENT_TICK.register(CoolLight::tick);
@@ -35,6 +44,7 @@ public final class GadgetClient {
 			return;
 		}
 		hubs(minecraft);
+		naniteballs(minecraft);
 		for (Player player : minecraft.level.players()) {
 			if (player.isUsingItem() && player.getUseItem().getItem() instanceof com.jaymospowers.power.nanite.gadget.RecallTonicItem) {
 				tonic(minecraft, player);
@@ -62,6 +72,18 @@ public final class GadgetClient {
 			for (int i = 0; i < 3; i++) {
 				final Vec3 off = new Vec3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().scale(round);
 				SeedLook.stream(to.add(off), to, 1, SILVER, 0.5F, 0.0, 0.05F, 0.25F, close ? 0.01F : 0.022F);
+			}
+		}
+	}
+
+	/** Naniteballs in flight leave a little trail of grey nanites dropping off them. */
+	private static void naniteballs(final Minecraft minecraft) {
+		final Vec3 eye = minecraft.gameRenderer.mainCamera().position();
+		for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+			if (entity instanceof com.jaymospowers.power.nanite.gadget.Naniteball ball && ball.position().distanceToSqr(eye) < 48.0 * 48.0) {
+				final Vec3 at = ball.position().add(0.0, 0.1, 0.0);
+				final Vec3 drop = at.add((Math.random() - 0.5) * 0.12, -0.12 - Math.random() * 0.1, (Math.random() - 0.5) * 0.12);
+				SeedLook.stream(at, drop, 2, com.jaymospowers.client.power.nanite.seed.SeedLook.GOO, 0.25F, 0.08, 0.0F, 0.35F, 0.022F);
 			}
 		}
 	}

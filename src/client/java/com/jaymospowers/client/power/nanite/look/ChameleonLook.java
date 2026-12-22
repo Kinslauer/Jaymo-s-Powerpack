@@ -398,6 +398,15 @@ public final class ChameleonLook {
 		return 3;
 	}
 
+	/**
+	 * One pixel of a block's side, where a point is on it (a and b, 0 to 1 across the side, read the way the chameleon reads
+	 * them: across x then z on the top, across x then up the south side), with its biome's tint; 0 where it's see-through.
+	 * For a nanite sheep's wool (see SheepWool).
+	 */
+	public static int pixel(final BlockState state, final BlockPos pos, final Direction face, final double a, final double b) {
+		return Mips.get(mips(picture(state, pos), pos), faceIndex(face), 0, a, b);
+	}
+
 	/** Forget the block pictures (a resource reload can change them). */
 	public static void clear() {
 		synchronized (PALETTES) {

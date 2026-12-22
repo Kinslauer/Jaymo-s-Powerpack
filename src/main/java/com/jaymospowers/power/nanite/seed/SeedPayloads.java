@@ -109,6 +109,20 @@ public final class SeedPayloads {
 		public static final int CURTAIN_SHUT = 18;
 		/** An echo stepping out of the air as pouring cubes that fuse into it (state: its entity id). */
 		public static final int ECHO_POUR = 19;
+		/** A Naniteball bursting where it hit (here; state: 1 if it was in water). */
+		public static final int NANITEBALL_HIT = 20;
+		/** A Naniteball's nanites crawling over a creature, eating at it (state: its entity id). */
+		public static final int NANITEBALL_COATED = 21;
+		/** ...or over a block, eating it away (state: how far they've got, percent). */
+		public static final int NANITEBALL_EATING = 22;
+		/** ...spreading out through the water from where it hit (here; state: how far, tenths of a block). */
+		public static final int NANITEBALL_SPREAD = 23;
+		/** ...burning off in lava, all at once (here; state: the entity id they were on, or -1 for a ball in lava). */
+		public static final int NANITEBALL_FIZZ = 24;
+		/** ...or catching fire on a creature: they burn off over about a second (state: its entity id). */
+		public static final int NANITEBALL_BURN = 25;
+		/** A nanite zombie digging into the ground or out of it: its nanites churning there (state: its entity id). */
+		public static final int NANITE_DIG = 26;
 		public static final Type<Effect> TYPE = new Type<>(id("seed_effect"));
 		public static final StreamCodec<ByteBuf, Effect> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Effect::kind,

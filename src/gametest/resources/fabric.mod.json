@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.NaniteTests",
+			"com.jaymospowers.test.NaniteMobTests",
 			"com.jaymospowers.test.FishTests",
 			"com.jaymospowers.test.TailHoldTests",
 			"com.jaymospowers.test.EarlyGunTests"

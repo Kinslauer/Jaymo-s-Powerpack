@@ -13,4 +13,13 @@ Jaymo's Powers ports its code, textures, sounds and shader under that licence, c
   free nanites on joining, its default keys are unbound, and the gestures that clash with the pack's moves start off.
 - Not ported: its other languages, its icon and its Mod Menu hook.
 
+Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c3927, 22 Dec 2026), same licence:
+- Nanite mobs (`power.nanite.mob`: NaniteMobs, NaniteAbilities, NaniteMobTricks, NaniteLoot, NaniteEggs, WoolMix,
+  NaniteSwarm, Swarms) with their mixins, looks (NaniteMobLayer, NaniteMobTells, SheepWool, StrandLook, SwallowedLook,
+  NaniteSwarmRenderer, bloom/Outlines), the Naniteball, Nanite Arrow and nanite goo (`gadget`), NanoDamage, Versions,
+  the swarm's sounds and the naniteball, nanite arrow and swarm egg textures.
+- Changed: no nanite mob or swarm comes into the world on its own (they spread from wild nanites that fall from the sky),
+  their names stay their own, their glints pulse from black to amethyst, and the snowballs thrown at nanite bodies
+  (part of its Cold, not ported) are left out.
+
 Thank you, Adam.

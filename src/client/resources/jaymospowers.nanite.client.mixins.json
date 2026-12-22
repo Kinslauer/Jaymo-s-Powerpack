@@ -35,7 +35,10 @@
 		"SlipCameraMixin",
 		"SlipCameraShapeMixin",
 		"McaBodyCubesMixin",
-		"BackLegsMotionMixin"
+		"BackLegsMotionMixin",
+		"NaniteMobStateMixin",
+		"SheepWoolColorMixin",
+		"SheepWoolMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

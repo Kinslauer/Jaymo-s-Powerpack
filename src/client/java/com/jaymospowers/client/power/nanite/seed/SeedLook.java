@@ -49,7 +49,7 @@ public final class SeedLook {
 	 * The game's own clock (seconds): the effects move at the game's pace, stop while it's paused, and never jump when a
 	 * clock wraps around.
 	 */
-	private static double now() {
+	public static double now() {
 		final Minecraft minecraft = Minecraft.getInstance();
 		final net.minecraft.client.multiplayer.ClientLevel level = minecraft.level;
 		if (level == null) {
@@ -433,6 +433,77 @@ public final class SeedLook {
 						: new Bit(ax, ay, az, bx, by, bz, t + delay, life, color, half, lit, 0.0F));
 				}
 			}
+			case SeedPayloads.Effect.NANITEBALL_HIT -> {
+				// a Naniteball bursting: a splat of grey nanites (a few lit) flung out from where it hit (slower in water)
+				final Vec3 at = within(pos, stateId);
+				final boolean wet = (stateId >> 12 & 1) == 1;
+				for (int i = 0; i < 26; i++) {
+					final Vec3 out = new Vec3(RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5).normalize()
+						.scale((0.3 + RANDOM.nextDouble() * 0.55) * (wet ? 0.7 : 1.0));
+					final boolean lit = i % 4 == 0;
+					bits.add(new Bit(at.x, at.y, at.z, at.x + out.x, at.y + out.y, at.z + out.z, t + RANDOM.nextFloat() * 0.05F,
+						(wet ? 0.45F : 0.28F) + RANDOM.nextFloat() * 0.2F, lit ? 0 : GOO[RANDOM.nextInt(GOO.length)],
+						lit ? 0.026F : 0.03F + RANDOM.nextFloat() * 0.016F, lit, wet ? 0.0F : 0.12F + RANDOM.nextFloat() * 0.2F));
+				}
+			}
+			case SeedPayloads.Effect.NANITEBALL_COATED -> com.jaymospowers.client.power.nanite.gadget.NaniteCoatLook.coated(stateId);
+			case SeedPayloads.Effect.NANITEBALL_EATING -> {
+				// nanites crawling over the block, more of them the further they've got
+				final int count = 5 + Math.min(100, Math.max(0, stateId)) / 9;
+				for (int i = 0; i < count; i++) {
+					final Vec3 a = onSurface(pos);
+					final Vec3 b = a.add((RANDOM.nextDouble() - 0.5) * 0.5, (RANDOM.nextDouble() - 0.5) * 0.5, (RANDOM.nextDouble() - 0.5) * 0.5);
+					final boolean lit = i % 5 == 0;
+					bits.add(new Bit(a.x, a.y, a.z, b.x, b.y, b.z, t + RANDOM.nextFloat() * 0.25F, 0.35F + RANDOM.nextFloat() * 0.25F,
+						lit ? 0 : GOO[RANDOM.nextInt(GOO.length)], lit ? 0.024F : 0.03F + RANDOM.nextFloat() * 0.012F, lit, 0.0F));
+				}
+			}
+			case SeedPayloads.Effect.NANITEBALL_SPREAD -> {
+				// the water carrying the nanites out from where it hit, as far as they reach
+				final Vec3 at = within(pos, stateId & 0xFFF);
+				final double far = (stateId >> 12) / 10.0;
+				for (int i = 0; i < 70; i++) {
+					final Vec3 out = new Vec3(RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5, RANDOM.nextDouble() - 0.5).normalize()
+						.scale(far * (0.35 + RANDOM.nextDouble() * 0.65));
+					final boolean lit = i % 3 == 0;
+					bits.add(new Bit(at.x, at.y, at.z, at.x + out.x, at.y + out.y, at.z + out.z, t + RANDOM.nextFloat() * 0.12F,
+						0.6F + RANDOM.nextFloat() * 0.35F, lit ? 0 : GOO[RANDOM.nextInt(GOO.length)], lit ? 0.028F : 0.03F + RANDOM.nextFloat() * 0.015F,
+						lit, 0.0F));
+				}
+			}
+			case SeedPayloads.Effect.NANITEBALL_BURN -> com.jaymospowers.client.power.nanite.gadget.NaniteCoatLook.burning(stateId);
+			case SeedPayloads.Effect.NANITE_DIG -> {
+				// a nanite zombie digging in or out: its nanites swirling round it where it meets the ground, a few rising
+				if (minecraft.level.getEntity(stateId) instanceof net.minecraft.world.entity.Entity body) {
+					final double gx = body.getX();
+					final double gz = body.getZ();
+					final double gy = pos.getY() + 0.05;
+					final double round = body.getBbWidth() * 0.8 + 0.25;
+					for (int i = 0; i < 18; i++) {
+						final double from = RANDOM.nextDouble() * Math.PI * 2.0;
+						final double to = from + 0.8 + RANDOM.nextDouble();
+						final boolean lit = i % 4 == 0;
+						bits.add(new Bit(gx + Math.cos(from) * round, gy + RANDOM.nextDouble() * 0.25, gz + Math.sin(from) * round,
+							gx + Math.cos(to) * round * 0.55, gy + 0.1 + RANDOM.nextDouble() * (lit ? 0.9 : 0.4), gz + Math.sin(to) * round * 0.55,
+							t + RANDOM.nextFloat() * 0.2F, 0.4F + RANDOM.nextFloat() * 0.25F, lit ? 0 : GOO[RANDOM.nextInt(GOO.length)],
+							lit ? 0.026F : 0.032F + RANDOM.nextFloat() * 0.014F, lit, 0.1F));
+					}
+				}
+			}
+			case SeedPayloads.Effect.NANITEBALL_FIZZ -> {
+				// burnt up in lava: the coat goes to embers at once, and a puff of embers drifts up and goes out
+				com.jaymospowers.client.power.nanite.gadget.NaniteCoatLook.burnt(stateId);
+				final net.minecraft.world.entity.Entity body = stateId >= 0 ? minecraft.level.getEntity(stateId) : null;
+				final net.minecraft.world.phys.AABB box = body != null ? body.getBoundingBox() : new net.minecraft.world.phys.AABB(pos).deflate(0.3);
+				for (int i = 0; i < 22; i++) {
+					final double fx = box.minX + RANDOM.nextDouble() * box.getXsize();
+					final double fy = box.minY + RANDOM.nextDouble() * box.getYsize();
+					final double fz = box.minZ + RANDOM.nextDouble() * box.getZsize();
+					bits.add(new Bit(fx, fy, fz, fx + (RANDOM.nextDouble() - 0.5) * 0.4, fy + 0.5 + RANDOM.nextDouble() * 0.6,
+						fz + (RANDOM.nextDouble() - 0.5) * 0.4, t + RANDOM.nextFloat() * 0.1F, 0.35F + RANDOM.nextFloat() * 0.25F,
+						EMBERS[RANDOM.nextInt(EMBERS.length)], 0.024F + RANDOM.nextFloat() * 0.012F, false, 0.0F));
+				}
+			}
 			default -> {
 			}
 		}
@@ -441,6 +512,17 @@ public final class SeedLook {
 				BITS.addAll(bits);
 			}
 		}
+	}
+
+	/** A Naniteball's grey nanites (the not-lit ones). */
+	public static final int[] GOO = {0xFF2A2F35, 0xFF3A4048, 0xFF4E565F, 0xFF646D77, 0xFF8C96A0};
+	/** Nanites burning: ember colors. */
+	private static final int[] EMBERS = {0xFFFF8A2A, 0xFFFFB347, 0xFFE0521C, 0xFF4E565F};
+
+	/** A spot inside the block: its sixteenths across, up and along in the low 12 bits (see NaniteEating.within). */
+	private static Vec3 within(final BlockPos pos, final int packed) {
+		return new Vec3(pos.getX() + ((packed >> 8 & 15) + 0.5) / 16.0, pos.getY() + ((packed >> 4 & 15) + 0.5) / 16.0,
+			pos.getZ() + ((packed & 15) + 0.5) / 16.0);
 	}
 
 	/** The recall vials' nanites: violet and silver. */
