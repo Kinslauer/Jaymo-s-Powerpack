@@ -14,11 +14,25 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Bars, fences, leaves and the holes in doors let a nanite body stream through them (see SlipRules). */
+/** Bars, fences, leaves, the holes in doors, and any gap a block leaves let a nanite body stream through them (see SlipRules). */
 @Mixin(BlockBehaviour.BlockStateBase.class)
-public abstract class BlockStateSlipMixin {
+public abstract class BlockStateSlipMixin implements com.jaymospowers.power.nanite.form.SlipGaps {
 	@Shadow
 	protected abstract BlockState asState();
+
+	/** Its gaps (see SlipRules.shapeGaps), worked out the first time anyone asks; -1 until then. */
+	@org.spongepowered.asm.mixin.Unique
+	private int nanotech$gaps = -1;
+
+	@Override
+	public int nanotech$gaps() {
+		int gaps = this.nanotech$gaps;
+		if (gaps < 0) {
+			gaps = SlipRules.shapeGaps(this.asState());
+			this.nanotech$gaps = gaps;
+		}
+		return gaps;
+	}
 
 	@ModifyReturnValue(
 		method = "getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
@@ -36,7 +50,7 @@ public abstract class BlockStateSlipMixin {
 				: original;
 		}
 		final BlockState state = this.asState();
-		if (!state.is(SlipRules.THROUGH)) {
+		if (!SlipRules.slips(state)) {
 			return original;
 		}
 		return SlipRules.shape(state, pos, context, player, original);

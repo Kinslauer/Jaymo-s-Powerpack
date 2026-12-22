@@ -339,4 +339,17 @@ public final class NanoAttachments {
 	public static void set(final Player player, final NanoState state) {
 		player.setAttached(STATE, state);
 	}
+
+	/**
+	 * Riding the Lattice as the scout swarm (see LatticeRideRules): the world says so, and both sides let you through Lattice
+	 * while it does. Sent to you alone, not kept when you log out.
+	 */
+	public static final AttachmentType<Boolean> LATTICE_RIDE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "lattice_ride"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
+	);
+
+	public static boolean latticeRiding(final Player player) {
+		return Boolean.TRUE.equals(player.getAttached(LATTICE_RIDE));
+	}
 }

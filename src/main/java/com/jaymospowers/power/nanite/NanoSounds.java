@@ -117,6 +117,7 @@ public final class NanoSounds {
 	public static final SoundEvent LURKER_DEATH = register("lurker_death");
 	public static final SoundEvent LATTICE_CHARGE = register("lattice_charge");
 	public static final SoundEvent LATTICE_FADE = register("lattice_fade");
+	public static final SoundEvent LATTICE_CRACKLE = register("lattice_crackle");
 
 	// taking things in and out
 	public static final SoundEvent INSIDE_IN = register("inside_in");

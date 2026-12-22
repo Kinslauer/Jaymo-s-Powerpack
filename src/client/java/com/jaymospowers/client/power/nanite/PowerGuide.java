@@ -106,7 +106,8 @@ public final class PowerGuide {
 		return List.of(
 			power(NanoFeatures.SWARM, "swarm", "Scout swarm", Txt.s("power.swarm.how", "hold crouch and press jump"),
 				Txt.s("power.swarm.more", "Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
-					+ " crouch sinks. The same keys again pull you back together.") + " " + limbThrusters(second), null,
+					+ " crouch sinks. Touching Lattice, jump to ride along it at 30 blocks a second: look the way you want at a fork, crouch to"
+					+ " drop out. The same keys again pull you back together.") + " " + limbThrusters(second), null,
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.GLIDER, "glider", "Glider", Txt.s("power.glider.how", "jump while falling"),
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
@@ -199,6 +200,12 @@ public final class PowerGuide {
 					+ " a moment after you step off (it waits while others are on it).", com.jaymospowers.power.nanite.server.NanoServer.BRIDGE_SPAN)
 					+ (NanoInput.BRIDGE_KEY.isUnbound() ? "" : Txt.s("power.bridge.more_key", " %s again pulls it in.", bridgeKey)),
 				"", Txt.s("guide.cost_line", "%s.", perBlock(com.jaymospowers.power.nanite.form.EnergyRules.BRIDGE_PER_BLOCK))),
+			power(NanoFeatures.PLATFORM, "platform", "Building platform", Txt.s("power.platform.how", "pick it on the power wheel"),
+				"Your legs spread into a 3 by 3 pad of cubes under your feet, and it stays put in the air: build from it, place and break"
+					+ " blocks as on the ground. Its edges hold you as if you were crouching. Hold jump to raise it and hold crouch to lower"
+					+ " it, a block a second; tap a direction twice to slide it a block that way. Friends can stand on it and ride along."
+					+ " Jump twice (or pick it again) to take it in: a soft landing catches you.",
+				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM_START, com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM * second))),
 			power(NanoFeatures.SCAN, "scan", "Scan", press(NanoInput.SCAN_KEY),
 				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds. Only you see it.",
 				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8), farther as their Scan grows.",
@@ -257,10 +264,11 @@ public final class PowerGuide {
 				Txt.s("power.flow.more", "Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
 					+ " a block without jumping, running (or pushing into a ledge a moment) up two, and a jump at a two-block ledge pours"
 					+ " you up over its edge. Crouching keeps you to ordinary steps.") + Txt.s("power.flow.chilled", " Chilled, you only flow up one block."), "", null),
-			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or a door with holes"),
+			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or any gap"),
 				"Your cubes stream through the gaps to the other side: iron bars, chains, fences and gates, copper grates, leaves,"
-					+ " and doors and trapdoors with holes in them. Crouch and hold still on a trapdoor or leaves to sink through."
-					+ " Solid doors still stop you.", null),
+					+ " doors and trapdoors with holes in them, and any gap a block leaves: a slab or a stair turned so you can see past"
+					+ " it, the sliver round a chest, a cauldron's legs. Locks and cells don't hold you. Crouch and hold still on a"
+					+ " trapdoor or leaves to sink through. Solid blocks and solid doors still stop you.", null),
 			power(NanoFeatures.ARROWS, "arrows", "Arrows pass through", Txt.s("power.arrows.how", "happens by itself, out of the suit"),
 				"Arrows slip through your cubes the way you slip through bars: a hole opens as one reaches you, it flies on through and"
 					+ " out the other side without hurting you, and the hole closes behind it. Only with the suit off: its plates stop an"

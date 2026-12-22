@@ -1600,12 +1600,13 @@ public final class CubeCloud {
 			}
 			case CUSHION -> FormShapes.cushion();
 			case SQUEEZE -> FormShapes.squeeze();
-			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE -> null;
+			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE, PLATFORM -> null;
 		};
 		// shapes that move with you, worked out from where each cube sits on the body now
 		this.live = switch (newForm) {
 			case SWARM -> SwarmShape.of(this.n, this.phase, this.priority);
 			case BRIDGE -> BridgeShape.of(this.n, this.pos, this.phase, this.priority);
+			case PLATFORM -> PlatformShape.of(this.n, this.pos, this.phase, this.priority, frame);
 			case SAY -> SayShape.of(this.n, this.pos, this.phase, this.priority, frame);
 			default -> null;
 		};

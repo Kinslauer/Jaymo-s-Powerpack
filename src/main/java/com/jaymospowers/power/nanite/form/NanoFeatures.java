@@ -65,10 +65,12 @@ public final class NanoFeatures {
 	public static final long COCOON = 1L << 34;
 	/** Draw lightning: with a lightning rod inside you, a storm's bolts near you strike you (see server.LightningRodServer). */
 	public static final long LIGHTNING = 1L << 35;
+	/** The building platform: your legs spread into a pad that stays put in the air (see NanoForm.PLATFORM). */
+	public static final long PLATFORM = 1L << 36;
 
 	public static final long ALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN | SUIT | THRUST | MIMIC
 		| GRAPPLE | COPY_NAME | MOB_COPY | CHAMELEON | LANDING | KINETIC | DECOY | SIZE | FLOW | SLIP | SEEDS | PUNCH | FOUR_LEGS | SIX_LEGS | ARROWS | LAVA_SHELL
-		| SWARM_SHOT | COCOON | LIGHTNING;
+		| SWARM_SHOT | COCOON | LIGHTNING | PLATFORM;
 	/** "Everything on" from before climbing existed: saved players with that get climbing switched on too. */
 	public static final long ALL_BEFORE_CLIMB = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE;
 	/** "Everything on" from before the ball existed: those players get the ball switched on too. */
@@ -107,11 +109,13 @@ public final class NanoFeatures {
 	public static final long ALL_BEFORE_DECOY = ALL_BEFORE_KINETIC | KINETIC;
 	/** "Everything on" from before giant and tiny existed. */
 	public static final long ALL_BEFORE_SIZE = ALL_BEFORE_DECOY | DECOY;
-	/** "Everything on" from before flowing and slipping through existed (1.0.0). */
+	/** "Everything on" from before flowing and slipping through existed . */
 	public static final long ALL_BEFORE_FLOW = ALL_BEFORE_SIZE | SIZE;
 
+	/** "Everything on" from before the building platform. */
+	public static final long ALL_BEFORE_PLATFORM = ALL & ~PLATFORM;
 	/** "Everything on" from before drawing lightning. */
-	public static final long ALL_BEFORE_LIGHTNING = ALL & ~LIGHTNING;
+	public static final long ALL_BEFORE_LIGHTNING = ALL_BEFORE_PLATFORM & ~LIGHTNING;
 	/** "Everything on" from before the swarm shot and the cocoon. */
 	public static final long ALL_BEFORE_SWARM_SHOT = ALL_BEFORE_LIGHTNING & ~SWARM_SHOT & ~COCOON;
 	/** "Everything on" from before arrows passed through you and the lava shell. */
@@ -127,7 +131,7 @@ public final class NanoFeatures {
 	 * landing, the scan, words, Seed Nanites, one-block steps, the lava shell, the cocoon) still work.
 	 */
 	public static final long CHILL_STOPS = SQUEEZE | SLIP | SIZE | SWARM | BRIDGE | DECOY | GRAPPLE | BLOCK | MIMIC | COPY_NAME | MOB_COPY | CHAMELEON
-		| WALL | THRUST | ARROWS | SWARM_SHOT;
+		| WALL | THRUST | ARROWS | SWARM_SHOT | PLATFORM;
 
 	/** Saved switches from an older version that had everything on: everything (new powers included) stays on. */
 	public static long upgrade(final long saved) {
@@ -136,11 +140,11 @@ public final class NanoFeatures {
 			|| saved == ALL_BEFORE_MIMIC || saved == ALL_BEFORE_GRAPPLE || saved == ALL_BEFORE_COPY_NAME || saved == ALL_BEFORE_MOB_COPY || saved == ALL_BEFORE_CHAMELEON
 			|| saved == ALL_BEFORE_LANDING || saved == ALL_BEFORE_KINETIC || saved == ALL_BEFORE_DECOY || saved == ALL_BEFORE_SIZE
 			|| saved == ALL_BEFORE_FLOW || saved == ALL_BEFORE_PUNCH || saved == ALL_BEFORE_BACK_LEGS
-			|| saved == ALL_BEFORE_ARROWS || saved == ALL_BEFORE_SWARM_SHOT || saved == ALL_BEFORE_LIGHTNING ? ALL : saved;
+			|| saved == ALL_BEFORE_ARROWS || saved == ALL_BEFORE_SWARM_SHOT || saved == ALL_BEFORE_LIGHTNING || saved == ALL_BEFORE_PLATFORM ? ALL : saved;
 	}
 
 	/** Names used by the /nano chat command, in the order they're listed. */
-	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "legs", "barrage", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds", "punch", "fourlegs", "sixlegs", "arrows", "lavashell", "swarmshot", "cocoon", "lightning");
+	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "legs", "barrage", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds", "punch", "fourlegs", "sixlegs", "arrows", "lavashell", "swarmshot", "cocoon", "lightning", "platform");
 
 	public static long byName(final String name) {
 		return switch (name) {
@@ -179,6 +183,7 @@ public final class NanoFeatures {
 			case "swarmshot" -> SWARM_SHOT;
 			case "cocoon" -> COCOON;
 			case "lightning" -> LIGHTNING;
+			case "platform" -> PLATFORM;
 			case "all" -> MASTER;
 			default -> 0;
 		};

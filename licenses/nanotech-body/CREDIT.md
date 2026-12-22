@@ -42,5 +42,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   OverchargeLook, BreakCheck and their three mixins). Our firework bursts into an amethyst star or your shield's banner, with no picture to pick.
 - The grapple arm that holds on (GrappleRules, GrappleHold, YankRules, YankServer, SwingCamera, and the filled-in strand and leaning body in GrappleStrand
   and GrappleLook), at 64 blocks of reach and with our own arm's look.
+- Going straight from form to form (FormSwitch), the building platform (PlatformShape and its part of NanoServer; whoever stands on it riding along is
+  ours), riding Lattice (LatticeRideRules, LatticeRide, the lattice_crackle sounds) and slipping through any gap (SlipRules, SlipGaps).
 
 Thank you, Adam.

@@ -217,7 +217,9 @@ public final class GapMap {
 		for (int x = x0; x <= x1; x++) {
 			for (int y = y0; y <= y1; y++) {
 				for (int z = z0; z <= z1; z++) {
-					if (NaniteWorld.kind(x, y, z) != NaniteWorld.SLIP) {
+					// bars and the like, or any block with a gap the body can stream through (a stair from the side, a chest...)
+					final int kind = NaniteWorld.kind(x, y, z);
+					if (kind != NaniteWorld.SLIP && (kind != NaniteWorld.SOLID || !SlipRules.slips(NaniteWorld.state(x, y, z)))) {
 						continue;
 					}
 					final float[] b = NaniteWorld.boxes(x, y, z);

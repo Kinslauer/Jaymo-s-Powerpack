@@ -22,11 +22,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What still holds a nanite body (Andy's nanite picks E9, G5 and Q4): streaming through as a body (SlipRules) doesn't get
- * you out of a jail cell or through a locked door, and a captive's collar or rope keeps your nanites from coming apart
- * into the scout swarm until it's broken. The swarm itself, once you're one, gets through both. Kingdoms keeps the
- * cells, the locks and the shackles; this asks it (by reflection, it's another mod) and keeps the answer on the player,
- * synced to their own game, which does the moving.
+ * What still holds a body that isn't all solid: a captive's collar or rope keeps your nanites from coming apart into the
+ * scout swarm until it's broken (Andy's nanite picks G5 and Q4). Cells and locked doors no longer hold a nanite body (his
+ * later pick g7: it slips through any gap, anywhere), but they still hold Rubber-folk. Kingdoms keeps the cells, the locks
+ * and the shackles; this asks it (by reflection, it's another mod) and keeps the answer on the player, synced to their own
+ * game, which does the moving.
  */
 public final class HeldRules {
 	/** In the cells. */
@@ -75,8 +75,8 @@ public final class HeldRules {
 	}
 
 	/**
-	 * This block holds a body streaming through (not the swarm): a jailed player's every bar and door, and a locked door
-	 * (or gate or hatch) for anyone.
+	 * This block holds a Rubber-folk body squeezing through: a jailed one's every bar and door, and a locked door (or gate or
+	 * hatch) for any of them.
 	 */
 	public static boolean holdsBody(final Player player, final BlockState state, final Level level, final BlockPos pos) {
 		if (held(player, JAILED)) {
