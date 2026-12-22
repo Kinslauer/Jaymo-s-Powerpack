@@ -298,10 +298,10 @@ public final class Loans {
 		return loan != null && loan.borrower().equals(player.getUUID().toString());
 	}
 
-	/** (ThrallTargetMixin) one of a camp's taken, a sellsword it bought, or a rival party never goes for its own side. */
+	/** (ThrallTargetMixin) one of a camp's taken, a sellsword it bought, a rival party or a frontier encounter's people never goes for its own side. */
 	public static boolean sameBand(LivingEntity a, LivingEntity b) {
 		boolean odd = a.hasAttached(TAKEN) || b.hasAttached(TAKEN) || a.hasAttached(Veterans.SOLD) || b.hasAttached(Veterans.SOLD)
-			|| a.hasAttached(RivalParties.PARTY) || b.hasAttached(RivalParties.PARTY);
+			|| a.hasAttached(RivalParties.PARTY) || b.hasAttached(RivalParties.PARTY) || FrontierCast.is(a) || FrontierCast.is(b);
 		return odd && Comrades.side(a).equals(Comrades.side(b));
 	}
 

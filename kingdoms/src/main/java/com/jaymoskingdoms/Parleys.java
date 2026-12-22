@@ -89,6 +89,9 @@ public final class Parleys {
 		if (!(target instanceof ServerPlayer p) || !(attacker instanceof Mob)) {
 			return false;
 		}
+		if (RoadParleys.hearing(p, attacker)) {
+			return true;
+		}
 		Map<String, Long> tolls = p.getAttached(TOLLS);
 		if (tolls == null || tolls.isEmpty()) {
 			return false;

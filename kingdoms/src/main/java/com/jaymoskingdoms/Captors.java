@@ -106,7 +106,7 @@ public final class Captors {
 
 	/** One who takes captives: greenskins, ogres, pirates, the camps' raiders and illagers, bandits and outlaws. */
 	static boolean sentient(Entity e) {
-		if (barbarian(e)) {
+		if (e.entityTags().contains(Manhunters.CATCHER_TAG) || barbarian(e)) {
 			return true;
 		}
 		return e instanceof LivingEntity living && (Orcs.isOrc(living) || goblin(living) || Pirates.isPirate(living))

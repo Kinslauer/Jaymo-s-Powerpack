@@ -503,6 +503,7 @@ final class Captures {
 	 * fight won does them credit, a last word, and the spiteful (unless sworn off it) send someone after them.
 	 */
 	static void handedOver(ServerLevel level, ServerPlayer player, LivingEntity body, @Nullable Faction court) {
+		OutpostRule.leaderCaptured(level, player, body);
 		String mood = mood(body);
 		if (court != null && (mood.equals("quiet") || mood.equals("hope"))) {
 			Reputation.change(player, court, QUIET_NAME);

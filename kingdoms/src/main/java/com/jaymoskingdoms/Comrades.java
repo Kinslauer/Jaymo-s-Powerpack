@@ -222,6 +222,11 @@ public final class Comrades {
 		if (lost != null) {
 			return lost;
 		}
+		// one of a frontier encounter's people (hunters, raiders, envoys, a garrison, hired blades)
+		String cast = FrontierCast.side(e);
+		if (cast != null) {
+			return cast;
+		}
 		String band = Loans.bandSide(e);
 		if (band != null) {
 			return band;

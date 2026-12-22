@@ -486,7 +486,7 @@ public final class Bounties {
 	}
 
 	/** The bounty {@code body} answers for with {@code court}, or null. */
-	private static @Nullable Bounty on(MinecraftServer server, LivingEntity body, int court) {
+	static @Nullable Bounty on(MinecraftServer server, LivingEntity body, int court) {
 		Map<String, Bounty> all = all(server);
 		if (body instanceof ServerPlayer p) {
 			for (String t : targets(p)) {

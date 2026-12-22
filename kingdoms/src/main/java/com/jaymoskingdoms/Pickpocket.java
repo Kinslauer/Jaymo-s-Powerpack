@@ -234,6 +234,12 @@ public final class Pickpocket {
 		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e) || CampLoot.keyOn(e) || FeignSick.knifeOn(e);
 	}
 
+	/** {@code player} is set to go through {@code mark}'s pockets (or is at it): sneaking, empty-handed, close, and behind them or by their bed. */
+	static boolean poised(ServerPlayer player, LivingEntity mark) {
+		return handIn(player, mark) || markable(mark) && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
+			&& player.distanceTo(mark) <= ATTACH_RANGE && (asleep(mark) || behind(player, mark, Skills.behindCos(player, BEHIND_COS)));
+	}
+
 	/** {@code mark} is asleep: in a bed, or lying (or dozing) at a camp's night ({@link CampNights}). */
 	private static boolean asleep(LivingEntity mark) {
 		return mark.isSleeping() || CampNights.asleep(mark);

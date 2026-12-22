@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.5.46) Who placed a block, kept on its chunk: a player breaking (or rummaging in) a block they placed themselves
@@ -68,6 +69,12 @@ public final class Placed {
 	public static boolean any(ServerLevel level, BlockPos pos) {
 		Map<String, Mark> marks = level.getChunkAt(pos).getAttached(MARKS);
 		return marks != null && marks.containsKey(Long.toString(pos.asLong()));
+	}
+
+	/** Who placed the block at {@code pos} (now {@code state}), or null if no player did. */
+	static @Nullable UUID placer(ServerLevel level, BlockPos pos, BlockState state) {
+		Mark mark = level.getChunkAt(pos).getAttachedOrElse(MARKS, Map.of()).get(Long.toString(pos.asLong()));
+		return mark != null && mark.block().equals(id(state.getBlock())) ? mark.placer() : null;
 	}
 
 	/** Forget the mark at {@code pos} (the block's gone). */

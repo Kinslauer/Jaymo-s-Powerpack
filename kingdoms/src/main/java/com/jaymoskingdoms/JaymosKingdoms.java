@@ -1954,6 +1954,17 @@ public final class JaymosKingdoms implements ModInitializer {
 		BellRunner.register();
 		KidnapRaids.register();
 		ChildSnatching.register();
+		// frontier road parleys, warrant-hunters, tavern specialists & brawls, patrol triage, home envoys & work orders
+		LOGGER.debug("frontier attachments: {} {} {} {} {} {} {} {} {} {} {}",
+			TavernLife.SPECIALIST, TavernLife.CONTRACT, TavernLife.FOR_HIRE_CAPTAIN,
+			Frontierfolk.TRIAGE_DEBT, Frontierfolk.BARRED_CUSTOMERS, Frontierfolk.HOME_VISITS, Frontierfolk.TAX_ARREARS,
+			OutpostRule.OUTPOSTS, OutpostRule.WORK_ORDERS, FrontierCast.PART, Manhunters.BOUGHT_OFF);
+		FrontierCast.register();
+		RoadParleys.register();
+		Manhunters.register();
+		TavernLife.register();
+		Frontierfolk.register();
+		OutpostRule.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)
 		Handshakes.registerGreetings();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

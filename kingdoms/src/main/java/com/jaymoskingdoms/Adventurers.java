@@ -214,8 +214,10 @@ public final class Adventurers {
 		LivingEntity best = null;
 		double bestD = FIGHT * FIGHT;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(FIGHT), x -> x.isAlive() && x != v && !is(x) && !Downed.isDowned(x))) {
-			boolean struck = v.getLastHurtByMob() == e && v.tickCount - v.getLastHurtByMobTimestamp() < STRUCK
-				|| e.getLastHurtMob() instanceof LivingEntity hurt && is(hurt) && e.tickCount - e.getLastHurtMobTimestamp() < STRUCK;
+			boolean struck = (v.getLastHurtByMob() == e && v.tickCount - v.getLastHurtByMobTimestamp() < STRUCK
+				|| e.getLastHurtMob() instanceof LivingEntity hurt && is(hurt) && e.tickCount - e.getLastHurtMobTimestamp() < STRUCK
+					&& !TavernLife.brawlingBarehanded(e, hurt))
+				&& !TavernLife.brawlingBarehanded(e, v);
 			boolean after = e instanceof Enemy && !(e instanceof Villager) && e instanceof Mob m && m.getTarget() instanceof LivingEntity t && (is(t) || t instanceof ServerPlayer);
 			double d = e.distanceToSqr(v);
 			if ((struck || after) && d < bestD && !(e instanceof ServerPlayer p && (p.isCreative() || p.isSpectator()))) {

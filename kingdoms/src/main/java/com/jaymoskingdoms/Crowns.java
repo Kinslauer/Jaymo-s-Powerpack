@@ -291,6 +291,7 @@ public final class Crowns {
 			return;
 		}
 		CLAIMS.put(target.id(), new Claim(by.getUUID(), theirs.id(), Factions.level(server).getGameTime() + CLAIM_TICKS));
+		OutpostRule.offerTown(Factions.level(server), target, by);
 		String command = "/kingdom crown claim " + target.name();
 		by.sendSystemMessage(Component.translatable("message.jaymoskingdoms.crown.may_claim", target.name()).withStyle(ChatFormatting.GOLD));
 		by.sendSystemMessage(Component.translatable("message.jaymoskingdoms.crown.claim_it").withStyle(style -> style.withColor(ChatFormatting.GREEN)
@@ -314,6 +315,7 @@ public final class Crowns {
 		Faction now = Factions.get(server, target.id());
 		crown(server, now == null ? target : now, player.getUUID());
 		Relations.set(server, target.id(), c.side(), Relation.ALLIED);
+		OutpostRule.townClaimed(Factions.level(server), target, player);
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.crown.conquered", player.getDisplayName(), target.name())
 			.withStyle(ChatFormatting.GOLD));
 		return null;
