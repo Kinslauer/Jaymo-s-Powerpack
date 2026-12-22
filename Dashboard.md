@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -82,7 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3897 Scouts who report back - patrols send word of camps, raids and great foes (Kingdoms, 2026-12-20)
 - [ ] #3896 Growth ladder in the Faction tab (Kingdoms, 2026-12-20)
 - [ ] #3895 town plan: a realm map you plan from, on the building plan and the mason's table (Kingdoms, 2026-12-20)
-- …and 1648 older ones.
+- …and 1645 older ones.
 
 ## Health
 
