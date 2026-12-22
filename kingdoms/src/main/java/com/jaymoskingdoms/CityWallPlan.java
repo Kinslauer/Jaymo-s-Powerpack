@@ -1350,6 +1350,208 @@ final class CityWallPlan {
 	}
 
 	// ================================================================================================================
+	// Under siege (CitySieges)
+
+	interface BlockSink {
+		void at(int x, int y, int z);
+	}
+
+	/**
+	 * What a siege needs of the wall ({@link CitySieges}, kept here so the wall walk-through can check them): half the
+	 * width of the breach and of the earth heaped before it, how much higher the breach's sides stand, where the party
+	 * rallies (out from the inner face), the walls a ladder's set against, and the walls the great tower meets.
+	 */
+	static final double SIEGE_HALF = 2.5, SIEGE_BREACH_SLOPE = 0.35, SIEGE_RALLY_OUT = BANK_OUT + 8.0;
+	static final int SIEGE_LADDER_LOW = 9, SIEGE_LADDER_HIGH = 17, SIEGE_TOWER_LOW = 9, SIEGE_TOWER_HIGH = 17;
+
+	/** Stretches further round than this from the way a party comes (radians) aren't taken for its front. */
+	static final double FRONT_ROUND = Math.PI * 0.4;
+
+	/**
+	 * The spoke of the middle of the stretch between two towers a party coming from the angle {@code want} (radians) takes
+	 * for its front: one near that way round the ring, and of those the one whose face stands least high over the land
+	 * outside ({@code land}), the easiest to climb and to bring down.
+	 */
+	int frontSpoke(double want, Heights land) {
+		Cell c = new Cell();
+		int spoke = -1;
+		double best = Double.MAX_VALUE;
+		for (int[] stop : this.rampart()) {
+			if (!this.classify(stop[0], stop[2], c) || c.kind != C_BAND) {
+				continue;
+			}
+			double off = Math.abs(Math.IEEEremainder(c.theta - want, 2.0 * Math.PI));
+			if (off > FRONT_ROUND) {
+				continue;
+			}
+			int[] foot = this.foot(c.spoke);
+			double score = off / (Math.PI / 6.0) + Math.max(0, this.top[c.spoke] + 2 - land.standing(foot[0], foot[1]) - SIEGE_LADDER_HIGH);
+			if (score < best) {
+				spoke = c.spoke;
+				best = score;
+			}
+		}
+		return spoke >= 0 ? spoke : wrap((int)Math.round(want / (2.0 * Math.PI) * SPOKES));
+	}
+
+	/** The gate whose spoke lies nearest {@code spoke} round the ring, or -1 with none. */
+	int nearestGate(int spoke) {
+		int gate = -1;
+		double best = Double.MAX_VALUE;
+		for (int g = 0; g < this.gateCount(); g++) {
+			double off = Math.abs(Math.IEEEremainder(angle(this.gates[g * 4]) - angle(spoke), 2.0 * Math.PI));
+			if (off < best) {
+				gate = g;
+				best = off;
+			}
+		}
+		return gate;
+	}
+
+	/** The world x, z at {@code d} out from the inner face along {@code spoke}. */
+	double[] out(int spoke, double d) {
+		double a = angle(spoke);
+		return new double[] {this.cx + Math.cos(a) * (this.r[spoke] + d), this.cz + Math.sin(a) * (this.r[spoke] + d)};
+	}
+
+	/** The column at the wall's outer foot along {@code spoke}: the first out from the band that isn't the wall's (x, z). */
+	int[] foot(int spoke) {
+		Cell c = new Cell();
+		for (double d = THICK; d < DITCH_OUT; d += 0.2) {
+			double[] xz = this.out(spoke, d);
+			int x = (int)Math.floor(xz[0]), z = (int)Math.floor(xz[1]);
+			this.classify(x, z, c);
+			if (c.kind == C_BERM || c.kind == C_DITCH) {
+				return new int[] {x, z};
+			}
+		}
+		double[] xz = this.out(spoke, BERM_OUT);
+		return new int[] {(int)Math.floor(xz[0]), (int)Math.floor(xz[1])};
+	}
+
+	/** How far the column {@code x, z} lies across from the line out along {@code spoke} (blocks, either side). */
+	double across(int spoke, int x, int z) {
+		double a = angle(spoke);
+		return -Math.sin(a) * (x + 0.5 - this.cx) + Math.cos(a) * (z + 0.5 - this.cz);
+	}
+
+	/** Where one would stand on a column outside the wall's band as the land lies now: over its top solid block, or over the water on it. */
+	interface Heights {
+		int standing(int x, int z);
+	}
+
+	/**
+	 * The ground a siege leaves at the front along {@code spoke}, {@code half} across either side: earth heaped before it
+	 * (the ditch filled, and a ramp on over the bank where the land outside lies low) and a gap through the band, so that one
+	 * can walk from the land outside, over the filled ditch, through the breach, into the town, never more than a block up or
+	 * down at a step. Every column's height is the highest the land round it allows (the land inside and outside the wall
+	 * as {@code land} finds it, less a block for each block away), and never lower than its land is now.
+	 */
+	static final class Assault {
+		/** The columns before the front, outermost first: x, z, and where one stands once earth is heaped there (up out of any water). */
+		final int[] fill;
+		/** The band's columns the breach goes through: x, z, and where one stands on what's left of the wall. */
+		final int[] breach;
+
+		Assault(int[] fill, int[] breach) {
+			this.fill = fill;
+			this.breach = breach;
+		}
+
+		/** Where one stands on column {@code x, z} once the earth's heaped, or {@code otherwise} if none is heaped there. */
+		int filled(int x, int z, int otherwise) {
+			for (int i = 0; i < this.fill.length; i += 3) {
+				if (this.fill[i] == x && this.fill[i + 1] == z) {
+					return this.fill[i + 2];
+				}
+			}
+			return otherwise;
+		}
+	}
+
+	/** How far out from the bank the ramp may run (blocks). */
+	static final int RAMP_OUT = 10;
+
+	Assault assault(int spoke, double half, Heights land) {
+		double[] mid = this.out(spoke, (BANK_OUT + RAMP_OUT) / 2.0);
+		int reach = (int)Math.ceil(BANK_OUT + RAMP_OUT + half);
+		Cell c = new Cell();
+		// x, z, kind (0 inside, 1 band, 2 outside), height now (outside and inside), d
+		List<double[]> cols = new ArrayList<>();
+		for (int x = (int)Math.floor(mid[0]) - reach; x <= (int)Math.floor(mid[0]) + reach; x++) {
+			for (int z = (int)Math.floor(mid[1]) - reach; z <= (int)Math.floor(mid[1]) + reach; z++) {
+				double d = this.offset(x, z);
+				if (d < -3.0 || d > BANK_OUT + RAMP_OUT || Math.abs(this.across(spoke, x, z)) > half) {
+					continue;
+				}
+				// (only the band's own stretch between towers: never a tower, a gatehouse or its road)
+				boolean ring = this.classify(x, z, c);
+				if (c.kind == C_TOWER || c.kind == C_GATE || c.kind == C_CAUSEWAY || c.kind == C_APPROACH || c.kind == C_STOOP) {
+					continue;
+				}
+				int kind = d < 0 ? 0 : ring && c.kind == C_BAND ? 1 : 2;
+				cols.add(new double[] {x, z, kind, kind == 1 ? 0 : land.standing(x, z), d});
+			}
+		}
+		int n = cols.size();
+		int[] at = new int[n];
+		for (int i = 0; i < n; i++) {
+			double[] p = cols.get(i);
+			int best = p[2] == 1 ? Integer.MIN_VALUE : (int)p[3];
+			for (double[] q : cols) {
+				if (q[2] != 1) {
+					best = Math.max(best, (int)q[3] - (int)(Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1])));
+				}
+			}
+			at[i] = best;
+		}
+		List<double[]> fill = new ArrayList<>(), breach = new ArrayList<>();
+		for (int i = 0; i < n; i++) {
+			double[] p = cols.get(i);
+			if (p[2] == 1) {
+				breach.add(new double[] {p[0], p[1], at[i], p[4]});
+			} else if (p[2] == 2) {
+				fill.add(new double[] {p[0], p[1], at[i], p[4]});
+			}
+		}
+		fill.sort((p, q) -> Double.compare(q[3], p[3]));
+		return new Assault(flat(fill), flat(breach));
+	}
+
+	private static int[] flat(List<double[]> rows) {
+		int[] out = new int[rows.size() * 3];
+		for (int i = 0; i < rows.size(); i++) {
+			out[i * 3] = (int)rows.get(i)[0];
+			out[i * 3 + 1] = (int)rows.get(i)[1];
+			out[i * 3 + 2] = (int)rows.get(i)[2];
+		}
+		return out;
+	}
+
+	/**
+	 * The blocks of {@code assault}'s breach at {@code spoke} once {@code share} of it (0 to 1) has come down: from three over
+	 * the walk down toward where one will stand on what's left, deepest in the middle, its sides {@code slope} of the way
+	 * higher at {@code half} across.
+	 */
+	void breach(int spoke, Assault assault, double share, double half, double slope, BlockSink sink) {
+		int high = this.top[spoke] + 3;
+		int least = Integer.MAX_VALUE;
+		for (int i = 0; i < assault.breach.length; i += 3) {
+			least = Math.min(least, assault.breach[i + 2]);
+		}
+		double depth = (high - least + 1) * share;
+		for (int i = 0; i < assault.breach.length; i += 3) {
+			int x = assault.breach[i], z = assault.breach[i + 1];
+			double side = Math.abs(this.across(spoke, x, z));
+			double here = depth * (1.0 - slope * Math.max(0.0, side - 0.5) / half);
+			int low = Math.max(assault.breach[i + 2], (int)Math.ceil(high + 1 - here));
+			for (int y = high; y >= low; y--) {
+				sink.at(x, y, z);
+			}
+		}
+	}
+
+	// ================================================================================================================
 	// Helpers
 
 	interface PointSink {

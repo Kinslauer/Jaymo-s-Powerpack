@@ -152,6 +152,9 @@ final class WarParties {
 		final List<Sappers.Sapper> sappers = new ArrayList<>();
 		/** (siege-war-escalade) A great war's ladders and tower ({@link Escalade}), or null. */
 		Escalade.@Nullable State escalade;
+		/** (walled-city picks s1, s2) Its siege of a walled city ({@link CitySieges}), or null; beaten off at the last wave short of the keep. */
+		CitySieges.@Nullable Front city;
+		boolean repulsed;
 		/** (am-homeraid) The homestead it marches on, and whose, instead of a realm's seat ({@link HomeRaids}). */
 		@Nullable BlockPos home;
 		@Nullable UUID homeOwner;
@@ -975,7 +978,7 @@ final class WarParties {
 							walk(level, soldier, goal);
 						}
 					}
-					arrived |= soldier.distanceToSqr(seat) < ARRIVE_RANGE * ARRIVE_RANGE;
+					arrived |= soldier.distanceToSqr(seat) < ARRIVE_RANGE * ARRIVE_RANGE || target != null && CitySieges.atWall(level, target, soldier);
 				}
 				if (arrived) {
 					party.phase = Phase.SIEGE;
@@ -987,7 +990,8 @@ final class WarParties {
 						.min((a, b) -> Double.compare(a.distanceToSqr(seat), b.distanceToSqr(seat)))
 						.orElse(soldiers.getFirst());
 					BlockPos at = bearer.blockPosition();
-					if (Raids.horizontal(at, goal) > Banners.SEAT_RANGE * Banners.SEAT_RANGE) {
+					// (walled-city picks) before a city wall, the banner goes up where they've come to it
+					if (Raids.horizontal(at, goal) > Banners.SEAT_RANGE * Banners.SEAT_RANGE && !(target != null && CitySieges.atWall(level, target, bearer))) {
 						at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, goal.offset(4, 0, 4));
 					}
 					BlockPos planted = !raid && war != null ? Banners.plantFor(level, war, from, target, true, at) : null;
@@ -1016,6 +1020,12 @@ final class WarParties {
 				if (Sieges.drive(level, party, soldiers, from, target, goal, now)) {
 					if (raid) {
 						HomeRaids.sack(level, party);
+					} else if (party.repulsed) {
+						// (walled-city pick s2) the last wave spent short of the keep: beaten off, nothing sacked
+						if (war != null && target != null) {
+							Banners.tell(level, target.seat(), war, Component.translatable("message.jaymoskingdoms.war.repulsed", target.name(), name(from))
+								.withStyle(ChatFormatting.RED));
+						}
 					} else {
 						seize(level, party, target);
 					}

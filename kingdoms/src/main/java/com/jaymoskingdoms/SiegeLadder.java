@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SiegeLadder {
 	/** The most rungs one ladder has, the fewest walls it's worth standing against, how far down it looks for its foot. */
-	public static final int MOST = 12, FEWEST = 2, FOOT_DROP = 4;
+	public static final int MOST = 18, FEWEST = 2, FOOT_DROP = 4;
 
 	public static Block BLOCK;
 	public static Item ITEM;

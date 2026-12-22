@@ -14,7 +14,9 @@ import javax.imageio.ImageIO;
  * (rolling hills, a slope, steep hills, a lake), places every block of them into a block grid as the wall piece does, then walks it
  * from the town's middle the way a player could (a block up at a time with headroom, ladders, down three) and reports
  * what can't be reached: tower roofs and floors, the wall walk, the gallery, the land outside each gate, and where the
- * realm's archers, gate guards and watch stand ({@code CityGates}); then shuts every gate and checks the town is closed in.
+ * realm's archers, gate guards and watch stand ({@code CityGates}); then shuts every gate and checks the town is closed in;
+ * then lays a siege on each side ({@code CitySieges}): fills the ditch and heaps the ramp before the front, brings the front
+ * down, and checks the town can be walked into from where the party rallies (counting the fronts too tall for a ladder).
  *
  * <pre>
  *   javac -cp &lt;jspecify jar&gt; -d /tmp/wallwalk kingdoms/src/main/java/com/jaymoskingdoms/CityWallPlan.java tools/city_walls/WallWalk.java
@@ -26,6 +28,8 @@ public final class WallWalk {
 	static final int X0 = -200, Z0 = -200, W = 400, Y0 = 30, H = 120;
 	static final byte AIR = 0, SOLID = 1, WATER = 2, STAIR = 3, TORCH = 4, LANTERN = 5, BARS = 6, FENCE = 7, SLAB = 8, HATCH = 9, LADDER = 10;
 	static byte[] vox;
+	/** Siege fronts tried, and those too tall for a ladder and for the great tower. */
+	static final int[] FRONTS = {0}, TALL = {0, 0};
 	static int[] floor = new int[W * W], surface = new int[W * W];
 
 	static int idx(int x, int y, int z) {
@@ -60,6 +64,7 @@ public final class WallWalk {
 			}
 		}
 		System.out.println(failed == 0 ? "all reachable" : failed + " rings with parts out of reach");
+		System.out.println(FRONTS[0] + " siege fronts breached into the town; " + TALL[0] + " too tall for ladders, " + TALL[1] + " for the great tower");
 		System.exit(failed == 0 ? 0 : 1);
 	}
 
@@ -228,12 +233,117 @@ public final class WallWalk {
 				out.add("outside gate " + g + " reached while shut");
 			}
 		}
+		// (CitySieges) a siege on each side, gates shut: ladders fit its front, and once the ditch before it is filled and
+		// it's breached, the town can be walked into from where the party rallies
+		int fronts = 0, tall = 0;
+		for (int q = 0; q < 4; q++) {
+			int spoke = plan.frontSpoke(q * Math.PI / 2.0 + 0.3, WallWalk::surface);
+			double[] rally = plan.out(spoke, CityWallPlan.SIEGE_RALLY_OUT);
+			int[] foot = plan.foot(spoke);
+			int fx = foot[0], fz = foot[1], rx = (int)Math.floor(rally[0]), rz = (int)Math.floor(rally[1]);
+			if (ground.surface(rx, rz) > ground.floor(rx, rz)) {
+				// (the land before it is lake: no party rallies there)
+				continue;
+			}
+			fronts++;
+			byte[] before = vox.clone();
+			CityWallPlan.Assault assault = plan.assault(spoke, CityWallPlan.SIEGE_HALF, WallWalk::surface);
+			for (int i = 0; i < assault.fill.length; i += 3) {
+				for (int y = assault.fill[i + 2] - 1; y > Y0 && (get(assault.fill[i], y, assault.fill[i + 1]) == AIR
+					|| get(assault.fill[i], y, assault.fill[i + 1]) == WATER); y--) {
+					set(assault.fill[i], y, assault.fill[i + 1], SOLID);
+				}
+			}
+			int footY = standing(fx, fz);
+			// (on hills a front's face can stand taller than any ladder: counted, not failed; the breach and the gate still serve)
+			if (!ladder(plan, spoke, footY)) {
+				tall++;
+				TALL[0]++;
+			}
+			if (!tower(plan, spoke, footY)) {
+				TALL[1]++;
+			}
+			FRONTS[0]++;
+			plan.breach(spoke, assault, 1.0, CityWallPlan.SIEGE_HALF, CityWallPlan.SIEGE_BREACH_SLOPE, (x, y, z) -> set(x, y, z, AIR));
+			BitSet in = walk(rx, standing(rx, rz), rz);
+			if (!in.get(idx(plan.cx, ground.floor(plan.cx, plan.cz) + 1, plan.cz))) {
+				out.add("breach at front " + q + " leads nowhere");
+			}
+			vox = before;
+		}
 		if (pngs != null) {
 			draw(pngs + "/wall-" + seed + "-" + land + ".png");
 		}
-		String what = plan.gateCount() + " gates, " + plan.towerCount() + " towers, walk " + walk + ", gallery " + gallery
+		String what = plan.gateCount() + " gates, " + plan.towerCount() + " towers, walk " + walk + ", gallery " + gallery + ", fronts " + fronts + (tall > 0 ? " (" + tall + " too tall for ladders)" : "")
 			+ (plan.water != CityWallPlan.NONE ? ", moat" : "");
 		return out.isEmpty() ? "ok (" + what + ")" : "FAIL " + out + " (" + what + ")";
+	}
+
+	/** Over the top of column {@code x, z}, water and all. */
+	static int surface(int x, int z) {
+		int y = Y0 + H - 1;
+		while (y > Y0 && !solidBelow(get(x, y, z)) && get(x, y, z) != WATER) {
+			y--;
+		}
+		return y + 1;
+	}
+
+	/** Where one stands on top of column {@code x, z}. */
+	static int standing(int x, int z) {
+		int y = Y0 + H - 1;
+		while (y > Y0 && !solidBelow(get(x, y, z))) {
+			y--;
+		}
+		return y + 1;
+	}
+
+	/**
+	 * Whether a ladder ({@code SiegeLadder}, {@code Escalade}) stands somewhere on the berm before the front at
+	 * {@code spoke}: a wall face {@code CityWallPlan.SIEGE_LADDER_LOW} to fifteen high behind a free column, its foot at
+	 * {@code footY} or within the ladder's drop of it.
+	 */
+	static boolean ladder(CityWallPlan plan, int spoke, int footY) {
+		return face(plan, spoke, footY, CityWallPlan.SIEGE_LADDER_LOW, CityWallPlan.SIEGE_LADDER_HIGH);
+	}
+
+	/** Whether the great tower meets the wall before the front: a face {@code CityWallPlan.SIEGE_TOWER_LOW..TOWER_HIGH} high. */
+	static boolean tower(CityWallPlan plan, int spoke, int footY) {
+		return face(plan, spoke, footY, CityWallPlan.SIEGE_TOWER_LOW, CityWallPlan.SIEGE_TOWER_HIGH);
+	}
+
+	static boolean face(CityWallPlan plan, int spoke, int footY, int low, int high) {
+		double a = CityWallPlan.angle(spoke);
+		double[] mid = plan.out(spoke, CityWallPlan.THICK);
+		CityWallPlan.Cell c = new CityWallPlan.Cell();
+		for (int x = (int)Math.floor(mid[0]) - 5; x <= (int)Math.floor(mid[0]) + 5; x++) {
+			for (int z = (int)Math.floor(mid[1]) - 5; z <= (int)Math.floor(mid[1]) + 5; z++) {
+				if (Math.abs(plan.across(spoke, x, z)) > 3.0) {
+					continue;
+				}
+				plan.classify(x, z, c);
+				if (c.kind == CityWallPlan.C_BAND || c.kind == CityWallPlan.C_TOWER || c.kind == CityWallPlan.C_GATE) {
+					continue;
+				}
+				int y = standing(x, z);
+				if (Math.abs(y - footY) > 2 || !passable(get(x, y, z))) {
+					continue;
+				}
+				for (int d = 0; d < 4; d++) {
+					// (the face looks out from the town)
+					if (CityWallPlan.DX[d] * Math.cos(a) + CityWallPlan.DZ[d] * Math.sin(a) <= 0) {
+						continue;
+					}
+					int wx = x - CityWallPlan.DX[d], wz = z - CityWallPlan.DZ[d], h = 0;
+					while (h <= high && solidBelow(get(wx, y + h, wz)) && get(wx, y + h, wz) != HATCH) {
+						h++;
+					}
+					if (h >= low && h <= high) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	static boolean solidBelow(byte b) {

@@ -2,8 +2,10 @@ package com.jaymoskingdoms;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -40,6 +42,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The engine yard</b>: a wealthy realm keeps a trebuchet in a yard behind the wall, near a gate, with an archer to
  * work it. While the city is besieged it throws at the enemy's engines outside the wall ({@link #enemyEngine}); it goes
  * if the realm grows poorer.</li>
+ * <li><b>Under siege</b> ({@link CitySieges}): a gate the besiegers' men inside the wall have thrown open stands open
+ * while the siege lasts ({@link #force}), and one whose portcullis or doors the ram brought down stands open
+ * ({@link #broken}).</li>
  * </ul>
  */
 final class CityGates {
@@ -63,6 +68,11 @@ final class CityGates {
 	private static final Map<Long, Long> HELD_OPEN = new HashMap<>();
 	/** Settlements whose tower posts have been given their keep since the server started (seat by settlement). */
 	private static final Map<Integer, Long> MANNED = new HashMap<>();
+	/**
+	 * (walled-city picks s1, s2) Gates a besieging party's men inside the wall have thrown open, held open while its siege
+	 * lasts; and gates whose portcullis or doors a siege broke, standing open (by their portcullis's foot).
+	 */
+	private static final Set<Long> FORCED = new HashSet<>(), BROKEN = new HashSet<>();
 
 	private CityGates() {
 	}
@@ -80,6 +90,8 @@ final class CityGates {
 			SHUT.clear();
 			HELD_OPEN.clear();
 			MANNED.clear();
+			FORCED.clear();
+			BROKEN.clear();
 		});
 	}
 
@@ -132,6 +144,11 @@ final class CityGates {
 			return;
 		}
 		long key = foot.asLong();
+		if (FORCED.contains(key) || BROKEN.contains(key)) {
+			// (thrown open by the enemy inside, or broken: it stands open)
+			shut = false;
+			besieged = true;
+		}
 		if (shut && !besieged) {
 			// (a lone traveller at the gate by night is let through)
 			Long held = HELD_OPEN.get(key);
@@ -211,6 +228,58 @@ final class CityGates {
 		}
 		int[] bars = wall.plan.gateLeaf(g, false);
 		return Boolean.TRUE.equals(SHUT.get(BlockPos.asLong(bars[0], bars[1], bars[2])));
+	}
+
+	/** Whether a city wall has been found round settlement {@code f}'s seat this run. */
+	static boolean known(Faction f) {
+		Found found = WALLS.get(f.id());
+		return found != null && found.seat() == f.seat().asLong();
+	}
+
+	/** Gate {@code g}'s key: its portcullis's foot. */
+	private static long key(CityWallPlan plan, int g) {
+		int[] bars = plan.gateLeaf(g, false);
+		return BlockPos.asLong(bars[0], bars[1], bars[2]);
+	}
+
+	/** (walled-city pick s2) A besieging party's men inside the wall throw gate {@code g} of {@code f}'s city open: it stays open. */
+	static void force(ServerLevel level, Faction f, int g) {
+		CityWalls.Wall wall = wall(level, f);
+		if (wall != null && g >= 0 && g < wall.plan.gateCount()) {
+			FORCED.add(key(wall.plan, g));
+		}
+	}
+
+	/** The siege is over: gate {@code g} is the city's to shut again. */
+	static void unforce(ServerLevel level, Faction f, int g) {
+		CityWalls.Wall wall = wall(level, f);
+		if (wall != null && g >= 0 && g < wall.plan.gateCount()) {
+			FORCED.remove(key(wall.plan, g));
+		}
+	}
+
+	/** (walled-city pick s1) Gate {@code g} of {@code f}'s city was broken in a siege: it stands open. */
+	static void broken(ServerLevel level, Faction f, int g) {
+		CityWalls.Wall wall = wall(level, f);
+		if (wall != null && g >= 0 && g < wall.plan.gateCount()) {
+			BROKEN.add(key(wall.plan, g));
+		}
+	}
+
+	/** The settlement whose city wall (its band, a tower or a gatehouse) stands at {@code pos}, of those found this run; or null. */
+	static @Nullable Faction owner(ServerLevel level, BlockPos pos) {
+		CityWallPlan.Cell c = new CityWallPlan.Cell();
+		for (Map.Entry<Integer, Found> e : WALLS.entrySet()) {
+			CityWallPlan plan = e.getValue().wall().plan;
+			if (plan.classify(pos.getX(), pos.getZ(), c)
+				&& (c.kind == CityWallPlan.C_BAND || c.kind == CityWallPlan.C_TOWER || c.kind == CityWallPlan.C_GATE)) {
+				Faction f = Factions.get(level.getServer(), e.getKey());
+				if (f != null && !f.fallen() && f.seat().asLong() == e.getValue().seat()) {
+					return f;
+				}
+			}
+		}
+		return null;
 	}
 
 	// ---- the wall manned -------------------------------------------------------------------------------------------------

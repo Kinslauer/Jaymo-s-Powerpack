@@ -355,6 +355,10 @@ public final class Bombardment {
 		if (!(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return;
 		}
+		if (crater.strip() != Strip.FIRE) {
+			// (walled-city pick s1) a shot that lands at the front of a besieged city's wall batters it toward a breach
+			com.jaymoskingdoms.CitySieges.struck(level, at, by);
+		}
 		if (crater.strip() == Strip.FIRE) {
 			ignite(level, at, crater.radius());
 			return;
