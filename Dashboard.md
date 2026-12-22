@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 04:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3969 city gates - walled cities shut at night, manned towers, a watch on the walls (Kingdoms, 2026-12-22)
+- [ ] #3968 Swing-path arcs, parry by closeness (Powers, 2026-12-22)
+- [ ] #3967 carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (Kingdoms, 2026-12-22)
 - [ ] #3966 city walls - capitals ringed with a stone wall when the world is made (Kingdoms, 2026-12-22)
 - [ ] #3965 NPC blows come from their real swing (Powers, Kingdoms, 2026-12-22)
 - [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
@@ -79,10 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
 - [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
 - [ ] #3902 a wild camp waits for nearby villages' starts instead of foreseeing them (Kingdoms, 2026-12-20)
-- [ ] #3901 a castle beside a new capital looks only at made land (Kingdoms, 2026-12-20)
-- [ ] #3900 written starts level rough ground instead of giving up (Kingdoms, 2026-12-20)
-- [ ] #3899 Towns lay out their own streets (Kingdoms, 2026-12-20)
-- …and 1649 older ones.
+- …and 1652 older ones.
 
 ## Health
 
