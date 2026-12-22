@@ -249,6 +249,8 @@ public final class FallingTree extends Entity {
 	private boolean byPlayer;
 	private ItemStack tool = ItemStack.EMPTY;
 	private @Nullable Consumer<ItemStack> sink;
+	/** A woodcutter's own tree, to be carried home whole ({@link LogHauls}): it doesn't fall on him, as one into his bag doesn't. */
+	private boolean spareCutter;
 	/** (0.6.12) Torn up by a tornado: it flies (ticks flown), tumbling this many degrees a tick. */
 	private boolean flying;
 	private int flown;
@@ -302,6 +304,7 @@ public final class FallingTree extends Entity {
 			.build(key));
 		SettledTrees.register();
 		LogCarry.register();
+		LogHauls.register();
 		// those who stopped pushing take their hands off
 		ServerTickEvents.END_SERVER_TICK.register(server -> PUSHERS.entrySet().removeIf(e -> {
 			LivingEntity who = e.getKey();
@@ -473,6 +476,26 @@ public final class FallingTree extends Entity {
 	/** Whether a player brought it down (or a tree a player brought down knocked it over). */
 	boolean byPlayer() {
 		return this.byPlayer;
+	}
+
+	/** Who brought it down, if anyone did. */
+	@Nullable Entity cutter() {
+		return this.cutter;
+	}
+
+	/** Its cutter is carrying it home whole ({@link LogHauls}): it doesn't fall on them. */
+	void spareCutter() {
+		this.spareCutter = true;
+	}
+
+	/**
+	 * Sawn up where it lies ({@link LogHauls}): what it gives (as {@link #breakApart} gives a woodcutter's tree) goes to
+	 * {@code into}, and it's gone. Anyone holding it lets go first.
+	 */
+	void sawUp(ServerLevel level, Consumer<ItemStack> into) {
+		LogCarry.forget(this);
+		this.sink = into;
+		this.breakApart(level, this.pieces());
 	}
 
 	void markByPlayer() {
@@ -1160,7 +1183,7 @@ public final class FallingTree extends Entity {
 				continue;
 			}
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(this.where(p, turn))).inflate(0.3),
-				e -> e.isAlive() && !e.isSpectator() && !this.struck.contains(e.getUUID()) && (this.sink == null || e != this.cutter))) {
+				e -> e.isAlive() && !e.isSpectator() && !this.struck.contains(e.getUUID()) && (this.sink == null && !this.spareCutter || e != this.cutter))) {
 				worst.merge(e, speed, Math::max);
 			}
 		}
