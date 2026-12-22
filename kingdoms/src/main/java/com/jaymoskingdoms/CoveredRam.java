@@ -164,7 +164,8 @@ public final class CoveredRam extends SiegeEngine {
 		int own = by instanceof Worker w ? w.factionId() : -1;
 		for (BlockPos pos : this.struck()) {
 			Faction there = Factions.at(level.getServer(), level, pos);
-			if (Bombardment.batterable(level, pos) && there != null && there.id() != own) {
+			// (walled-city picks) a city's wall and gate are its own, though they stand past the land it claims
+			if (Bombardment.batterable(level, pos) && (there != null && there.id() != own || there == null && CitySieges.othersWall(level, pos, by))) {
 				return true;
 			}
 		}
@@ -176,7 +177,8 @@ public final class CoveredRam extends SiegeEngine {
 		Faction own = Factions.of(level.getServer(), by.getUUID());
 		for (BlockPos pos : this.struck()) {
 			Faction there = Factions.at(level.getServer(), level, pos);
-			if (Bombardment.batterable(level, pos) && there != null && (own == null || there.id() != own.id())) {
+			if (Bombardment.batterable(level, pos) && (there != null && (own == null || there.id() != own.id())
+				|| there == null && CitySieges.othersWall(level, pos, by))) {
 				return true;
 			}
 		}
@@ -188,8 +190,14 @@ public final class CoveredRam extends SiegeEngine {
 		Vec3 dir = Vec3.directionFromRotation(0.0F, this.getYRot());
 		int blow = -(++blows & 0x7FFFFFF) - 1;
 		boolean hit = false;
+		boolean leaf = false;
 		for (BlockPos pos : this.struck()) {
 			hit |= Bombardment.batterable(level, pos);
+			// (walled-city pick s1) a besieged city's portcullis or gate doors come down whole, after enough blows (one a swing)
+			if (CitySieges.rammed(level, pos, by, !leaf)) {
+				leaf = true;
+				continue;
+			}
 			Bombardment.batter(level, pos, dir, by, blow);
 		}
 		// whoever stands before it takes the blow, but not those it answers to
