@@ -217,6 +217,10 @@ public final class NanoServer {
 		CocoonServer.init();
 		HomeServer.init();
 		ThreatServer.init();
+		PullServer.init();
+		JunkServer.init();
+		ReachPower.init();
+		com.jaymospowers.power.nanite.pickup.Belongings.init();
 		YankServer.init();
 		LightningRodServer.init();
 		InsideServer.init();
@@ -258,6 +262,8 @@ public final class NanoServer {
 
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Disguise.TYPE, (payload, context) -> disguise(context.player(), payload.pos()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Action.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> action(context.player(), payload.action())));
+		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.PickupSet.TYPE, (payload, context) ->
+			context.player().setAttached(NanoAttachments.PICKUP, payload.filter()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Toggle.TYPE, (payload, context) -> toggle(context.player(), payload.feature(), payload.on()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.SuitEnchant.TYPE, (payload, context) ->
 			SuitEnchanting.toggle(context.player(), payload.enchantment(), payload.on()));

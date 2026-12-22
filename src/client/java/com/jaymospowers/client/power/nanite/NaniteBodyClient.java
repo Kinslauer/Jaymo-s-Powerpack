@@ -98,6 +98,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Home.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.ScanPulse.home(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Threats.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.ThreatArrows.receive(payload.ids()));
+		// drops coming to you, and junk eaten
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Pull.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.PullLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.JunkAte.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.pickup.PickupScreen.ate(payload));
 		// the grapple arm on a mob: what each player's arm has hold of (see GrappleLook)
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.YankArm.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.GrappleLook.yank(payload.playerId(), payload.entityId(), payload.start()));
@@ -137,6 +140,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
 			com.jaymospowers.client.power.nanite.look.HorizonMarks.clear();
 			com.jaymospowers.client.power.nanite.look.ThreatArrows.clear();
+			com.jaymospowers.client.power.nanite.look.PullLook.clear();
+			com.jaymospowers.client.power.nanite.pickup.PickupScreen.clear();
 			com.jaymospowers.client.power.nanite.look.ScanPulse.clear();
 			com.jaymospowers.client.power.nanite.look.SuitHud.forgetBiome();
 			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
@@ -320,6 +325,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 		// a thing breaking into cubes and going in, or printing out of your hand
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.TakeLook::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FireworkLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.PullLook::draw);
+		com.jaymospowers.client.power.nanite.look.ReachLook.init();
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
 		com.jaymospowers.client.power.nanite.unbound.UnboundClient.init();

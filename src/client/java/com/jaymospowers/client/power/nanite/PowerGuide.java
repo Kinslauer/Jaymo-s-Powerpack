@@ -206,6 +206,18 @@ public final class PowerGuide {
 					+ " it, a block a second; tap a direction twice to slide it a block that way. Friends can stand on it and ride along."
 					+ " Jump twice (or pick it again) to take it in: a soft landing catches you.",
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM_START, com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM * second))),
+			power(NanoFeatures.PULL, "pull", "Drops come to you", Txt.s("power.pull.how", "happens by itself"),
+				"Anything lying within 3 blocks that you can see and have room for comes to you along a thread of cubes. Never what a person"
+					+ " dropped or owns, and not while you're disguised as a block or a mob. Tell them what to leave alone in \"What your nanites"
+					+ " pick up\", on this screen or the power wheel's Gathering page: walking over it still picks it up, unless you switch that off there too.", null),
+			power(NanoFeatures.JUNK, "junk", "Eat junk", Txt.s("power.junk.how", "happens by itself, once switched on (it starts off)"),
+				"You keep one stack of each kind of junk, and whatever you pick up past that your nanites eat instead, with a crunch. Junk is"
+					+ " cobblestone, cobbled deepslate, dirt, gravel, andesite, diorite, granite, tuff and netherrack to begin with: paint other kinds"
+					+ " Eat in \"What your nanites pick up\", which also shows what's been eaten today. Never anything named or enchanted, or what a"
+					+ " person dropped or owns.", null),
+			power(NanoFeatures.REACH, "reach", "Long reach", Txt.s("power.reach.how", "happens by itself"),
+				"Your nanites stretch your arm: you reach blocks 2 farther than usual, to dig, build and use them. Past your usual reach the block"
+					+ " you're looking at is outlined in amethyst light, and a thin strand of cubes flicks out from your hand to it. Not for hitting things.", null),
 			power(NanoFeatures.SCAN, "scan", "Scan", press(NanoInput.SCAN_KEY),
 				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds, with lava near you. Underground,"
 					+ " water shows too and the caves around you are sketched in dotted lines (fainter where you've been). Home shows on your screen, with how"

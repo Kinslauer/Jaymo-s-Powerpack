@@ -145,6 +145,10 @@ public final class NanoScreen extends OptionsSubScreen {
 				+ " empty until you set them: handy with a gesture switched off, or with a controller. Or hold %s for the power wheel:"
 				+ " everything you can do right now, around your crosshair.", NanoInput.WHEEL_KEY.getTranslatedKeyMessage().getString())))
 			.build());
+		final AbstractWidget pickup = net.minecraft.client.gui.components.Button.builder(Txt.t("screen.pickup", "What your nanites pick up..."),
+			button -> this.minecraft.gui.setScreen(new com.jaymospowers.client.power.nanite.pickup.PickupScreen(this))).build();
+		pickup.active = live;
+		this.list.addBig(pickup);
 
 
 		this.list.addHeader(Txt.t("screen.suit_colors", "Suit colors (everyone sees them)").withStyle(ChatFormatting.AQUA));

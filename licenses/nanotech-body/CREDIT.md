@@ -46,5 +46,7 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   ours), riding Lattice (LatticeRideRules, LatticeRide, the lattice_crackle sounds) and slipping through any gap (SlipRules, SlipGaps).
 - The visor (SkyView, VisorZoom, ThreatArrows, HorizonMarks, the clock and place names in SuitHud), the lava warning (LavaSense), and the scan's lava, water,
   cave sketch and home (ScanPulse, HomeServer). The zoom itself is our own; its threat arrows start off, and markers and listening are left out.
+- Gathering (PullServer, JunkServer, ReachPower, PickupFilter, PickupScreen, PickupGroups, PullLook, ReachLook). Whose a thing on the ground is
+  (Belongings) is our own; taking whole veins and hurrying crops along are left out.
 
 Thank you, Adam.

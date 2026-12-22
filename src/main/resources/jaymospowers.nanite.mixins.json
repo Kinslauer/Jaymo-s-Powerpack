@@ -47,6 +47,7 @@
 		"AbstractArrowAccessor",
 		"BeeAccessor",
 		"NaniteItemEntityAccessor",
+		"NanitePickupMixin",
 		"FoxAccessor",
 		"FireworkLifetimeAccessor",
 		"LightningTargetMixin",

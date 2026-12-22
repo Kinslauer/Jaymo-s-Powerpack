@@ -94,6 +94,18 @@ public final class NanoAttachments {
 			.copyOnDeath()
 	);
 
+	/**
+	 * What your nanites pick up, leave and eat (see pickup PickupFilter): kept, and sent to you alone (the pickup screen
+	 * shows it).
+	 */
+	public static final AttachmentType<com.jaymospowers.power.nanite.pickup.PickupFilter> PICKUP = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "pickup"),
+		builder -> builder
+			.persistent(com.jaymospowers.power.nanite.pickup.PickupFilter.CODEC)
+			.copyOnDeath()
+			.syncWith(com.jaymospowers.power.nanite.pickup.PickupFilter.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+
 	/** Your own Nanite Cocoons: a copy of the world's list, for your energy and your own game (the scan, the beams over them). */
 	public static final AttachmentType<java.util.List<net.minecraft.core.GlobalPos>> COCOONS = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons"),

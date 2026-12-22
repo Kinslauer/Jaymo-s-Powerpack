@@ -518,7 +518,8 @@ public final class SwarmShotServer {
 			if (entity instanceof ItemEntity item) {
 				final NaniteItemEntityAccessor access = (NaniteItemEntityAccessor) item;
 				final UUID only = access.jaymospowers$target();
-				if (access.jaymospowers$pickupDelay() == NEVER || only != null && !only.equals(owner.getUUID()) || item.getItem().isEmpty()) {
+				if (access.jaymospowers$pickupDelay() == NEVER || only != null && !only.equals(owner.getUUID()) || item.getItem().isEmpty()
+					|| com.jaymospowers.power.nanite.pickup.PickupFilter.of(owner).leaves(item.getItem().getItem())) {
 					continue;
 				}
 				swarm.carried.add(item.getItem().copy());
