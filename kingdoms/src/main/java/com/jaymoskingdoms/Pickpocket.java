@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -127,6 +128,25 @@ public final class Pickpocket {
 		}
 	}
 
+	/**
+	 * (Andy's crouch overlay pick x2) Server → player: crouched and set to go through {@code markId}'s pockets, the chance
+	 * they'd feel the hand come out (percent, {@link #feelPercent}); {@code markId} -1: nobody to lift from.
+	 */
+	public record Odds(int markId, int percent) implements CustomPacketPayload {
+		public static final Type<Odds> TYPE = new Type<>(JaymosKingdoms.id("pickpocket_odds"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Odds> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.markId + 1);
+				buf.writeByte(p.percent);
+			},
+			buf -> new Odds(buf.readVarInt() - 1, buf.readByte() & 0xFF));
+
+		@Override
+		public Type<Odds> type() {
+			return TYPE;
+		}
+	}
+
 	/** A hand in a pocket: whose, since and until when, and when use was last held. */
 	private static final class Lift {
 		final LivingEntity mark;
@@ -167,12 +187,17 @@ public final class Pickpocket {
 	}
 
 	private static final Map<UUID, Kept> KEPT = new HashMap<>();
+	/** Player → the {@link Odds} they were last sent (mark id and percent). */
+	private static final Map<UUID, Long> ODDS = new HashMap<>();
+	/** How often (ticks) the odds of a lift are worked out for a crouched player. */
+	static final int ODDS_TICKS = 5;
 
 	private Pickpocket() {
 	}
 
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Reach.TYPE, Reach.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Odds.TYPE, Odds.CODEC);
 		// (registered before Quests, whose sneak-use on a plain villager opens its quests: from behind, it's a pickpocket)
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level)
@@ -208,7 +233,10 @@ public final class Pickpocket {
 		});
 		// (someone downed or hogtied has their belt and pockets gone through on a screen from Powers' body menu: NpcPockets)
 		ServerTickEvents.END_SERVER_TICK.register(Pickpocket::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Pickpocket::odds);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ODDS.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ODDS.clear();
 			LIFTING.clear();
 			LIFTS.clear();
 			RESTING.clear();
@@ -396,6 +424,53 @@ public final class Pickpocket {
 		if (done > 0) {
 			KEPT.put(player.getUUID(), new Kept(lift.mark.getUUID(), done, lift.until - lift.start));
 		}
+	}
+
+	/**
+	 * (Andy's crouch overlay pick x2) Tells each crouched player whose pocket their hand would go in, and the chance they'd
+	 * feel it ({@link Odds}): of the ones they're set to rob ({@link #poised}, or one leaning over them faking sick), the one
+	 * they look at most. Sent only when it changes.
+	 */
+	private static void odds(MinecraftServer server) {
+		if (server.getTickCount() % ODDS_TICKS != 0) {
+			return;
+		}
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			LivingEntity best = null;
+			int percent = 0;
+			if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && player.isAlive() && !player.isSpectator()) {
+				Vec3 look = player.getLookAngle();
+				double most = -2.0;
+				for (LivingEntity mark : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HOLD_RANGE),
+					e -> e != player && (poised(player, e) || FeignSick.leaning(e, player) && markable(e)))) {
+					Vec3 to = mark.getBoundingBox().getCenter().subtract(player.getEyePosition());
+					double dot = to.lengthSqr() < 1.0E-6 ? 1.0 : look.dot(to.normalize());
+					if (dot > most) {
+						most = dot;
+						best = mark;
+					}
+				}
+				if (best != null) {
+					percent = feelPercent(player, best, player.level().getGameTime());
+				}
+			}
+			int id = best == null ? -1 : best.getId();
+			long key = (long) id << 8 | percent;
+			Long last = ODDS.put(player.getUUID(), key);
+			if ((last == null ? (long) -1 << 8 : last) != key && ServerPlayNetworking.canSend(player, Odds.TYPE)) {
+				ServerPlayNetworking.send(player, new Odds(id, percent));
+			}
+		}
+	}
+
+	/** The chance {@code mark} feels {@code player}'s hand come out this lift, as a percent: none asleep or helpless. */
+	static int feelPercent(ServerPlayer player, LivingEntity mark, long now) {
+		Lift lift = LIFTING.get(player.getUUID());
+		if (asleep(mark) || lift != null && lift.mark == mark && lift.helpless || searchable(mark)) {
+			return 0;
+		}
+		float feel = FeignSick.leaning(mark, player) ? FeignSick.grabFeel(player) : feelChance(player, mark, now);
+		return Mth.clamp(Math.round(feel * 100.0F), 0, 100);
 	}
 
 	/** {@code player}'s hand is out of {@code mark}'s pocket. */
