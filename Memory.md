@@ -1368,3 +1368,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 claude-guard-sets: PR #3954 was merged into the master branch.
 - 2026-12-21 claude-guard-sets: The task status shifted from in-review to done.
 - 2026-12-21 claude-guard-sets: The item was moved to the Agents/Done folder.
+- 2026-12-21 kenshi-npc-interactions: Pending build of all 14 ticked rows from the KenshiCraft pick-list.
+- 2026-12-21 kenshi-npc-interactions: The system aims for clean-room original 26.3 Kingdoms and MCA mechanics.
+- 2026-12-21 kenshi-npc-interactions: Zero code or assets from KenshiCraft are currently used.
