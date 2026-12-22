@@ -294,7 +294,12 @@ public final class Hails {
 		 * (Andy's Villager Legion pick r1) a recruiting hall's recruiter: hire a squad of the town's levy ({@link RecruitingHalls}).
 		 * The first act of the third word ({@link Offer#last}, {@link #lastBit}). Last again.
 		 */
-		RECRUIT_SQUAD(Topic.KNOW);
+		RECRUIT_SQUAD(Topic.KNOW),
+		/**
+		 * (Andy's log-carry pick n2) to a grown townsperson, holding a log or standing by one: take the other end
+		 * ({@link LogHauls#askHand}). Last again.
+		 */
+		GIVE_HAND(Topic.FRIENDLY);
 		// (the 65th act to the 128th ride in Offer#more: hiBit; the 129th and on in Offer#last: lastBit)
 
 		public final Topic topic;
@@ -558,10 +563,11 @@ public final class Hails {
 
 	/**
 	 * The acts past the 128th ({@link Act#lastBit}s) {@code player} can say to {@code who} just now: a recruiter's squad for
-	 * hire ({@link RecruitingHalls}).
+	 * hire ({@link RecruitingHalls}), a hand with a log ({@link LogHauls}).
 	 */
 	static long last(ServerPlayer player, LivingEntity who) {
-		return RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L;
+		return (RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L)
+			| (LogHauls.handOffered(player, who) ? Act.GIVE_HAND.lastBit() : 0L);
 	}
 
 	/** The third word of {@link #sayable}'s answer: the acts past the 128th, where it has them (0 where it gives only two words). */
@@ -1323,6 +1329,7 @@ public final class Hails {
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case RECRUIT_SQUAD -> RecruitingHalls.ask(level, player, mob);
+			case GIVE_HAND -> LogHauls.askHand(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
@@ -1374,7 +1381,7 @@ public final class Hails {
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
-		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD);
+		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

@@ -313,8 +313,8 @@ public final class LogCarry {
 				steps++;
 			}
 		} else {
-			// (folk with no Might of their own: a grown person carries as Might 20)
-			steps += MIGHT_STEP / MIGHT_STEP;
+			// (folk with no Might of their own: woodcutters, guards and builders carry as Might 40, other grown folk as Might 20)
+			steps += LogHauls.folkSteps(who);
 		}
 		if (who.hasEffect(MobEffects.STRENGTH)) {
 			steps++;
@@ -598,7 +598,7 @@ public final class LogCarry {
 	 * (and nothing changed) if there's no hold to be had, no room for another pair of hands, or no room to lift it.
 	 */
 	public static boolean take(ServerLevel level, FallingTree tree, LivingEntity who) {
-		if (HOLDERS.containsKey(who)) {
+		if (HOLDERS.containsKey(who) || who.isBaby()) {
 			return false;
 		}
 		Load load = tree.load;
@@ -732,7 +732,8 @@ public final class LogCarry {
 			boolean drag = logs > limit(h.who);
 			if (drag) {
 				if (h.hold != DRAG_BACK && h.hold != DRAG_OVER) {
-					h.hold = DRAG_BACK;
+					// (folk drag it forward over the shoulder, the way they're going; a player walks backwards with it first)
+					h.hold = h.who instanceof Player ? DRAG_BACK : DRAG_OVER;
 				}
 				double along = h.t;
 				h.target = Math.abs(along - span[0]) <= Math.abs(span[1] - along) ? span[0] : span[1];
@@ -1146,7 +1147,8 @@ public final class LogCarry {
 	 */
 	private static void ram(ServerLevel level, FallingTree tree, Load load, Place from, Place to, float[] span) {
 		long time = level.getGameTime();
-		if (time - load.ramAt < RAM_AGAIN) {
+		if (time - load.ramAt < RAM_AGAIN || load.hands.stream().noneMatch(h -> h.who instanceof ServerPlayer)) {
+			// (only a player's crew rams: folk carrying a log home walk round a shut door, they don't break it in)
 			return;
 		}
 		Vec3 a = axis(to.lean(), to.heading());
@@ -1481,5 +1483,10 @@ public final class LogCarry {
 	/** Whether {@code who} holds a log now. */
 	public static boolean holds(LivingEntity who) {
 		return HOLDERS.containsKey(who);
+	}
+
+	/** The log {@code who} holds now, or null. */
+	public static @Nullable FallingTree held(LivingEntity who) {
+		return HOLDERS.get(who);
 	}
 }
