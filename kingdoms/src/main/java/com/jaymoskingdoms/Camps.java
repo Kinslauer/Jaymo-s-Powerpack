@@ -448,6 +448,10 @@ public final class Camps {
 				return;
 			}
 		}
+		// (walled-city pick k1) now and then a band pitches a siege camp before a walled city
+		if (SiegeCamps.trySpawn(server, level)) {
+			return;
+		}
 		// (structure plan, track 2) a bandit camp beside a trade road, near someone travelling it
 		BanditCamps.trySpawn(server, level);
 	}

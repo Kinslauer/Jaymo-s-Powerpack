@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +27,9 @@ final class SiegeTakeover {
 	/** Whether {@code player} may take an engine with this crew: its crew all gone, and the player's hand empty. */
 	static boolean may(ServerLevel level, Haul haul, Player player, InteractionHand hand) {
 		// ((field battles) a battle's engine, for a player of its own side: its crew step aside for them, FieldBattles#mans)
-		return !player.isSpectator() && (haul.crew(level).isEmpty() || FieldBattles.mans(level, haul, player)) && player.getItemInHand(hand).isEmpty();
+		// ((walled-city pick k1) and a band's siege camp's engine, for a player it spares: SiegeCamps#mans)
+		return !player.isSpectator() && (haul.crew(level).isEmpty() || FieldBattles.mans(level, haul, player)
+			|| player instanceof ServerPlayer sp && SiegeCamps.mans(level, haul, sp)) && player.getItemInHand(hand).isEmpty();
 	}
 
 	/** {@code old} replaced where it stands by a finished engine of {@code type}, {@code player}'s own. */

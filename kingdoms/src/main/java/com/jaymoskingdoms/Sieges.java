@@ -225,6 +225,10 @@ public final class Sieges {
 		Vec3 at = Vec3.atBottomCenterOf(rally).add(back.normalize().scale(CAMP_BACK));
 		BlockPos column = BlockPos.containing(at);
 		party.camp = Loaded.made(level, column) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column) : rally;
+		if (party.city != null && party.camp != rally) {
+			// (walled-city pick k1) before a walled city it pitches a fortified camp: tents and stakes
+			SiegeCamps.fortify(level, party, from, party.camp, rally);
+		}
 		if (target != null) {
 			WarChest.shutGate(level, party, target);
 		}
@@ -456,6 +460,7 @@ public final class Sieges {
 		CitySieges.end(level, party);
 		// (walled-city pick s3) a walled city's breaches, the earth in its ditch and its broken gate are its builders' to mend
 		CityMending.after(level, party);
+		SiegeCamps.strike(level, party);
 		// (what's left unmended when it's over stays broken, but for a walled city's)
 		for (Map.Entry<Long, BlockState> e : party.breaches.entrySet()) {
 			SiegeScars.breachDone(BlockPos.of(e.getKey()), e.getValue(), false);
@@ -593,7 +598,12 @@ public final class Sieges {
 	 * seat, it's kept for the war chest's masons to put back ({@link WarChest#repair}).
 	 */
 	public static void broken(ServerLevel level, BlockPos pos, BlockState state) {
-		if (state.isAir() || WarParties.active().isEmpty() || level != Factions.level(level.getServer())) {
+		if (state.isAir() || level != Factions.level(level.getServer())) {
+			return;
+		}
+		// (walled-city pick k1) a band's siege camp shelling a city's wall: what it breaks there is kept for the builders
+		SiegeCamps.broken(level, pos, state);
+		if (WarParties.active().isEmpty()) {
 			return;
 		}
 		for (WarParties.Party party : WarParties.active()) {
