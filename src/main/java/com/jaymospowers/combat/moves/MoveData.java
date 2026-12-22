@@ -46,6 +46,9 @@ public final class MoveData {
 	 */
 	public record Move(String name, String speed, String footing, List<String> props, List<String> hits, String id, String source,
 		List<String> own, String place, String note, String target) {
+		/** Where the move's code is: one file, or a list of them. */
+		private static final Codec<String> SOURCE = Codec.withAlternative(Codec.STRING, Codec.STRING.listOf(), files -> String.join(", ", files));
+
 		public static final Codec<Move> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("name").forGetter(Move::name),
 			Codec.STRING.optionalFieldOf("speed", MEDIUM).forGetter(Move::speed),
@@ -53,7 +56,7 @@ public final class MoveData {
 			Codec.STRING.listOf().optionalFieldOf("props", List.of()).forGetter(Move::props),
 			Codec.STRING.listOf().optionalFieldOf("hits", List.of()).forGetter(Move::hits),
 			Codec.STRING.optionalFieldOf("id", "").forGetter(Move::id),
-			Codec.STRING.optionalFieldOf("source", "").forGetter(Move::source),
+			SOURCE.optionalFieldOf("source", "").forGetter(Move::source),
 			Codec.STRING.listOf().optionalFieldOf("own", List.of()).forGetter(Move::own),
 			Codec.STRING.optionalFieldOf("place", "").forGetter(Move::place),
 			Codec.STRING.optionalFieldOf("note", "").forGetter(Move::note),
