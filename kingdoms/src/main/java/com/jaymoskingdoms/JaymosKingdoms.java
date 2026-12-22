@@ -986,6 +986,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		CitySallies.register();
 		SiegeCamps.register();
 		FallenCities.register();
+		FreeCities.register();
 		LostCastles.register();
 		ReadySteadings.register();
 		HauntedManors.register();
