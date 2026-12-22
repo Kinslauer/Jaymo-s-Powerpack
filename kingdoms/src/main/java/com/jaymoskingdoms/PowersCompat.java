@@ -2869,6 +2869,32 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle proneOf;
+	private static boolean lookedForProne;
+
+	/** Whether {@code player} lies prone by Jaymo's Powers' stance wheel or crawl key (on either side); false without Powers. */
+	public static boolean prone(Player player) {
+		if (!lookedForProne) {
+			lookedForProne = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					proneOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Crawl"),
+						"crawling", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' crawl (older Powers?)", e);
+				}
+			}
+		}
+		if (proneOf == null) {
+			return false;
+		}
+		try {
+			return (boolean)proneOf.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle smellOf;
 	private static boolean lookedForSmell;
 
