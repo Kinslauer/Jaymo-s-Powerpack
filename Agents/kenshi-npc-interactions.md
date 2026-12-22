@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Build all 14 KenshiCraft-inspired clean-room NPC & frontier interactions (Andy's picks 2026-12-21)
 branch: claude/kenshi-npc-interactions
 with: 
