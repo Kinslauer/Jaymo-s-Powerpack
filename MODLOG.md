@@ -18193,3 +18193,14 @@ Not tested in game: only built by the PR checks.
 - Fixed: a wild swarm's lights are its strain's own colour by day too, pulsing up from black (amethyst, crimson or silver), where they washed out to white. More of its cubes are lit, and the glints on mobs it has taken match.
 - Fixed: when wild nanites take you, they pour over you in their strain's colour from the spot where the swarm went in, not always in purple from your right hand, and the light between your cubes is the strain's too.
 - Classes: RigSuit, NaniteSwarmRenderer, NaniteMobLayer, CubeCloud, PlayerFrame, WildStrain, WildNaniteShots. Filmed in a test game (every strain); not played.
+
+## 0.37.49 (2026-12-22): Your nanites grow when you feed them (#3986)
+
+- New: nanites grow five things by eating, three levels each. Capacity eats diamonds (2, 4, 8) and holds up to 175 energy; Refill eats blocks of gold (1, 2, 4); Scan eats amethyst shards (8, 16, 32) and sees farther; Thrust eats blaze rods (4, 8, 16) and makes the boosters cheaper; Toughness eats netherite scrap (1, 2, 4) and makes hard landings cost less energy.
+- New: feed them by crouching and pressing the suit key with the food in hand, from the new Growth page on the power wheel (it takes it from anywhere in your inventory and says what each level does), or by hand to a swarm resting in a Nanite Chamber. Everyone near sees them grow. What they've grown stays with them through death, on the Nanites item and in the chamber; a new swarm starts from nothing.
+- New: the Swarm Heart. A nanite nest whose heart is frozen to death leaves one, and it takes one thing they've grown from III to IV.
+- New: energy refills a little faster out in the sun.
+- New: Mending in the suit also turns up to half of the experience left over into energy, 2 for each point.
+- New: the bow's enchantments work on lifted blocks you throw and on the long punch: Power hits harder, Punch knocks farther, Flame burns, Piercing knocks a raised shield aside (and the long punch goes on through to one more behind for each level). Infinity can go into the suit now, and throwing lifted blocks is free with it.
+- The nanite guide says what energy refills from now (the minerals you feed them); it still said food.
+- Classes: Upgrades, UpgradeServer, EnergyRules, ShotEnchants, NanoPunch, NaniteMass, SuitEnchanting, NaniteChamber, NaniteNest, PowerWheel, ScanPulse, UpgradeLook, ItemPicture. Built and game tested (NaniteGrowthTests: feeding, the heart, carrying, the chamber, Mending, the enchantments); the Growth page and the look of a level growing haven't been seen in game, and nothing was played.
