@@ -716,6 +716,18 @@ final class McaBridge {
 		}
 	}
 
+	/** {@link FrontierCast#ready}: {@code villager} takes up a guard's trade, in a guard's dress or ({@code plain}) the clothes they have on. */
+	static void fighter(LivingEntity villager, boolean plain) {
+		if (villager instanceof VillagerEntityMCA v) {
+			String clothes = v.getClothes();
+			toGuard(v);
+			if (plain) {
+				// (MCA dresses anyone who changes trade)
+				v.setClothes(clothes);
+			}
+		}
+	}
+
 	/** {@code villager} is put in the clothes they should be in now ({@link Uniforms#fit}), their blood just settled. */
 	static void dress(LivingEntity villager) {
 		if (villager instanceof VillagerEntityMCA v) {
@@ -2623,6 +2635,10 @@ final class McaBridge {
 		}
 		if (e.role() < 0 && CallToArms.called(villager)) {
 			// a townsperson called to arms takes a guard's trade for the day, not a place on the town's roll of guards
+			return false;
+		}
+		if (e.role() < 0 && FrontierCast.is(villager)) {
+			// a hunter, raider, bailiff or hired blade passing through the town isn't one of its guards
 			return false;
 		}
 		if (Hermits.is(e)) {

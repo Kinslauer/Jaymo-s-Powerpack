@@ -1,14 +1,16 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.conczin.mca.entity.VillagerEntityMCA;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -58,11 +60,30 @@ final class Manhunters {
 	static final double REALM_HUNT_RANGE = 420.0, SPAWN_MIN = 30.0, SPAWN_MAX = 44.0;
 	static final double HAIL_AT = Menus.REACH - 1.0, DELIVER_AT = 18.0;
 	static final double CAMP_BORDER_MIN = 22.0, CAMP_BORDER_MAX = 230.0;
-	static final long HUNT_COOLDOWN = 24000L * 2, BOUGHT_OFF_TICKS = 24000L;
+	static final long HUNT_COOLDOWN = 24000L * 2, BOUGHT_OFF_TICKS = 24000L * 4;
 	static final long CATCHER_COOLDOWN = 20L * 60 * 8;
 	static final long MAX_EXPEDITION_TICKS = 20L * 60 * 6;
+	/** Struck, they fight on this long after the last blow either way (ticks) before going back to their prize. */
+	static final long FRAY_TICKS = 20L * 12;
+	/** A quarry further off than this has got away (blocks). */
+	static final double LOSE_RANGE = 64.0;
 	static final int MARCH_RANSOM_COINS = 6;
 	static final int LINES = 3;
+
+	/** On a player: no warrant-hunters come for them before this (game time): they were paid to lose the trail. Saved. */
+	static final AttachmentType<Long> BOUGHT_OFF = AttachmentRegistry.create(JaymosKingdoms.id("hunters_bought_off"),
+		builder -> builder.persistent(Codec.LONG).copyOnDeath());
+
+	/** A pair with a prize to carry, and whoever they've had to put it down to fight. */
+	private static final class Fray {
+		@Nullable LivingEntity foe;
+		long until;
+
+		void start(LivingEntity foe, long now) {
+			this.foe = foe;
+			this.until = now + FRAY_TICKS;
+		}
+	}
 
 	private enum Phase {
 		APPROACH, HAILED, FIGHT, CARRYING, DONE
@@ -75,6 +96,7 @@ final class Manhunters {
 		final Mob lead;
 		final @Nullable Mob partner;
 		final long startedAt;
+		final Fray fray = new Fray();
 		Phase phase = Phase.APPROACH;
 		long hailedAt;
 
@@ -94,6 +116,7 @@ final class Manhunters {
 		final @Nullable Mob partner;
 		final LivingEntity prize;
 		final long startedAt;
+		final Fray fray = new Fray();
 		boolean carrying;
 		boolean offeredBargain;
 		long bargainAt;
@@ -164,7 +187,7 @@ final class Manhunters {
 	// ---- 4. Roving bounty hunters tracking & carrying in wanted players --------------------------------------------
 
 	private static void tryStartBountyHunt(MinecraftServer server, ServerLevel level, ServerPlayer player, long now) {
-		if (now < NEXT_HUNT.getOrDefault(player.getUUID(), 0L) || Menus.asking(player)) {
+		if (now < NEXT_HUNT.getOrDefault(player.getUUID(), 0L) || now < player.getAttachedOrElse(BOUGHT_OFF, 0L) || Menus.asking(player)) {
 			return;
 		}
 		Bounties.Bounty bounty = Bounties.anyOn(server, player);
@@ -183,12 +206,13 @@ final class Manhunters {
 		if (spawn == null) {
 			return;
 		}
-		Mob lead = spawnHunter(level, spawn, BOUNTY_TAG, true);
+		String pair = FrontierCast.newSide();
+		Mob lead = spawnHunter(level, spawn, BOUNTY_TAG, pair, true);
 		if (lead == null) {
 			return;
 		}
 		BlockPos side = Construction.standable(level, spawn.offset(2, 0, 1), 2);
-		Mob partner = side != null ? spawnHunter(level, side, BOUNTY_TAG, false) : null;
+		Mob partner = side != null ? spawnHunter(level, side, BOUNTY_TAG, pair, false) : null;
 		HUNTS.put(player.getUUID(), new BountyHunt(player.getUUID(), court.id(), bounty.price(), lead, partner, now));
 		NEXT_HUNT.put(player.getUUID(), now + HUNT_COOLDOWN);
 	}
@@ -212,17 +236,18 @@ final class Manhunters {
 			Faction court = Factions.get(server, h.courtId);
 			if (player == null || player.level() != level || !player.isAlive() || court == null || court.fallen()
 				|| Bounties.on(server, player, h.courtId) == null || !h.lead.isAlive() || Downed.isDowned(h.lead) || now - h.startedAt > MAX_EXPEDITION_TICKS) {
-				if (h.lead.isAlive()) {
-					PowersCompat.npcLetGo(h.lead);
-				}
 				cleanupHunt(h);
 				it.remove();
 				continue;
 			}
 			switch (h.phase) {
 				case APPROACH -> {
+					if (FrontierCast.struckBy(h.lead, player, 100) || FrontierCast.struckBy(h.partner, player, 100)) {
+						startHunterFight(h, player);
+						continue;
+					}
 					double d = h.lead.distanceTo(player);
-					if (d > 64.0) {
+					if (d > LOSE_RANGE) {
 						cleanupHunt(h);
 						it.remove();
 						continue;
@@ -238,19 +263,20 @@ final class Manhunters {
 				}
 				case HAILED -> {
 					h.lead.getLookControl().setLookAt(player, 30.0F, 30.0F);
-					if (h.lead.getLastHurtByMob() == player || now - h.hailedAt > 20L * 16 || !Menus.askedBy(player, h.lead) && now - h.hailedAt > 40L) {
+					if (FrontierCast.struckBy(h.lead, player, 100) || FrontierCast.struckBy(h.partner, player, 100)
+						|| now - h.hailedAt > 20L * 16 || !Menus.askedBy(player, h.lead) && now - h.hailedAt > 40L) {
 						startHunterFight(h, player);
 					}
 				}
 				case FIGHT -> {
 					if (Downed.isDowned(player)) {
-						// Warrant-hunters want the fugitive alive: stop swinging, bind wounds, hoist onto shoulder.
-						h.lead.setTarget(null);
-						h.lead.setAggressive(false);
-						if (h.partner != null && h.partner.isAlive()) {
-							h.partner.setTarget(null);
-							h.partner.setAggressive(false);
+						if (fray(h.fray, h.lead, h.partner, player, now)) {
+							// (a friend of theirs is still at it: nobody's lifted till that's settled)
+							continue;
 						}
+						// Warrant-hunters want the fugitive alive: stop swinging, bind wounds, hoist onto shoulder.
+						FrontierCast.letGo(h.lead);
+						FrontierCast.letGo(h.partner);
 						player.addTag(Downed.BANDAGED_TAG);
 						if (h.lead.distanceToSqr(player) > 4.0) {
 							h.lead.getNavigation().moveTo(player, 1.1);
@@ -263,10 +289,13 @@ final class Manhunters {
 							h.phase = Phase.DONE;
 						}
 					} else {
-						driveHunterAttack(level, h.lead, player);
-						if (h.partner != null && h.partner.isAlive() && !Downed.isDowned(h.partner)) {
-							driveHunterAttack(level, h.partner, player);
+						if (h.lead.distanceTo(player) > LOSE_RANGE) {
+							cleanupHunt(h);
+							it.remove();
+							continue;
 						}
+						FrontierCast.engage(h.lead, player);
+						FrontierCast.engage(h.partner, player);
 					}
 				}
 				case CARRYING -> {
@@ -276,12 +305,13 @@ final class Manhunters {
 						h.phase = Phase.FIGHT;
 						continue;
 					}
-					if (h.lead.getLastHurtByMob() != null && h.lead.tickCount - h.lead.getLastHurtByMobTimestamp() < 30) {
+					if (fray(h.fray, h.lead, h.partner, player, now)) {
 						PowersCompat.npcLetGo(h.lead);
 						player.sendOverlayMessage(Component.translatable("manhunt.jaymoskingdoms.dropped").withStyle(ChatFormatting.GREEN));
 						h.phase = Phase.FIGHT;
 						continue;
 					}
+					FrontierCast.letGo(h.lead);
 					marchToward(h.lead, court.seat(), 1.05);
 					if (h.partner != null && h.partner.isAlive()) {
 						h.partner.getNavigation().moveTo(h.lead, 1.05);
@@ -317,7 +347,7 @@ final class Manhunters {
 			Menus.Choice.of(Component.translatable("manhunt.jaymoskingdoms.bounty.opt.bribe", Money.text(court, hushPrice)),
 				Money.canPay(player, court, hushPrice), p -> {
 					if (Money.charge(p, court, hushPrice)) {
-						NEXT_HUNT.put(p.getUUID(), level.getGameTime() + BOUGHT_OFF_TICKS);
+						p.setAttached(BOUGHT_OFF, level.getGameTime() + BOUGHT_OFF_TICKS);
 						Speech.sayTo(level, h.lead, p,
 							Component.translatable("manhunt.jaymoskingdoms.bounty.bought." + random.nextInt(LINES)), Speech.YELLOW);
 						h.phase = Phase.DONE;
@@ -333,23 +363,45 @@ final class Manhunters {
 			Speech.say(level, h.lead,
 				Component.translatable("manhunt.jaymoskingdoms.bounty.attack." + level.getRandom().nextInt(LINES)), Speech.RED, 18.0);
 		}
-		h.lead.setAggressive(true);
-		h.lead.setTarget(player);
-		if (h.partner != null && h.partner.isAlive()) {
-			h.partner.setAggressive(true);
-			h.partner.setTarget(player);
-		}
+		FrontierCast.engage(h.lead, player);
+		FrontierCast.engage(h.partner, player);
 	}
 
-	private static void driveHunterAttack(ServerLevel level, Mob hunter, ServerPlayer target) {
-		hunter.getLookControl().setLookAt(target, 30.0F, 30.0F);
-		if (hunter.distanceToSqr(target) > 5.2) {
-			hunter.getNavigation().moveTo(target, 1.18);
-		} else if (hunter.hasLineOfSight(target) && hunter.tickCount % 20 < STEP_TICKS) {
-			hunter.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			target.hurtServer(level, level.damageSources().mobAttack(hunter),
-				Math.max(4.0F, (float)hunter.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+	/**
+	 * A pair and whoever has come at them over {@code prize}: true while they're busy with that. It goes on till the other
+	 * is down or gone, or no blow has fallen either way for {@link #FRAY_TICKS}.
+	 */
+	private static boolean fray(Fray fray, Mob lead, @Nullable Mob partner, LivingEntity prize, long now) {
+		LivingEntity by = striker(lead, prize);
+		if (by == null && partner != null && partner.isAlive()) {
+			by = striker(partner, prize);
 		}
+		if (by != null) {
+			fray.start(by, now);
+		}
+		if (fray.foe == null) {
+			return false;
+		}
+		LivingEntity foe = fray.foe;
+		if (FrontierCast.struckMob(foe, lead, 40) || partner != null && FrontierCast.struckMob(foe, partner, 40)) {
+			fray.until = now + FRAY_TICKS;
+		}
+		if (now > fray.until || FrontierCast.over(lead, foe) || Downed.isDowned(foe)) {
+			fray.foe = null;
+			FrontierCast.letGo(lead);
+			FrontierCast.letGo(partner);
+			return false;
+		}
+		FrontierCast.engage(lead, foe);
+		FrontierCast.engage(partner, foe);
+		return true;
+	}
+
+	/** Whoever struck {@code mob} in the last two seconds, other than {@code prize}, if they're worth turning on. */
+	private static @Nullable LivingEntity striker(Mob mob, LivingEntity prize) {
+		LivingEntity by = mob.getLastHurtByMob();
+		return by != null && by != prize && FrontierCast.struckBy(mob, by, 40) && !Downed.isDowned(by) && !FrontierCast.over(mob, by)
+			&& !Comrades.side(by).equals(Comrades.side(mob)) ? by : null;
 	}
 
 	private static void deliverToCells(MinecraftServer server, ServerLevel level, ServerPlayer player, Faction court, BountyHunt h) {
@@ -383,12 +435,13 @@ final class Manhunters {
 		if (spawn == null) {
 			return;
 		}
-		Mob lead = spawnHunter(level, spawn, CATCHER_TAG, true);
+		String pair = FrontierCast.newSide();
+		Mob lead = spawnHunter(level, spawn, CATCHER_TAG, pair, true);
 		if (lead == null) {
 			return;
 		}
 		BlockPos side = Construction.standable(level, spawn.offset(-2, 0, 1), 2);
-		Mob partner = side != null ? spawnHunter(level, side, CATCHER_TAG, false) : null;
+		Mob partner = side != null ? spawnHunter(level, side, CATCHER_TAG, pair, false) : null;
 		NEXT_CATCH.put(fallen.getUUID(), now + CATCHER_COOLDOWN);
 		MARCHES.add(new CatchMarch(camp.id(), lead, partner, fallen, now));
 	}
@@ -435,9 +488,6 @@ final class Manhunters {
 			Faction camp = Factions.get(server, m.campId);
 			if (camp == null || camp.fallen() || camp.seat() == null || !m.prize.isAlive()
 				|| !m.lead.isAlive() || Downed.isDowned(m.lead) || now - m.startedAt > MAX_EXPEDITION_TICKS) {
-				if (m.lead.isAlive()) {
-					PowersCompat.npcLetGo(m.lead);
-				}
 				if (m.prize instanceof Villager v && !campValid(camp)) {
 					Shackles.unchain(v);
 				}
@@ -446,20 +496,13 @@ final class Manhunters {
 				continue;
 			}
 			// If an ally or rescuer attacks the catcher column, drop the captive and fight back!
-			LivingEntity attacker = m.lead.getLastHurtByMob();
-			if (attacker != null && m.lead.tickCount - m.lead.getLastHurtByMobTimestamp() < 40 && attacker != m.prize) {
+			if (fray(m.fray, m.lead, m.partner, m.prize, now)) {
 				if (m.carrying) {
 					PowersCompat.npcLetGo(m.lead);
 					m.carrying = false;
 					if (m.prize instanceof ServerPlayer sp) {
 						sp.sendOverlayMessage(Component.translatable("manhunt.jaymoskingdoms.dropped").withStyle(ChatFormatting.GREEN));
 					}
-				}
-				m.lead.setAggressive(true);
-				m.lead.setTarget(attacker);
-				if (m.partner != null && m.partner.isAlive()) {
-					m.partner.setAggressive(true);
-					m.partner.setTarget(attacker);
 				}
 				continue;
 			}
@@ -498,6 +541,7 @@ final class Manhunters {
 				it.remove();
 				continue;
 			}
+			FrontierCast.letGo(m.lead);
 			marchToward(m.lead, camp.seat(), 1.02);
 			if (m.partner != null && m.partner.isAlive()) {
 				m.partner.getNavigation().moveTo(m.lead, 1.02);
@@ -562,15 +606,13 @@ final class Manhunters {
 			}));
 		}
 		choices.add(Menus.Choice.of(Component.translatable(self ? "manhunt.jaymoskingdoms.catcher.opt.endure" : "manhunt.jaymoskingdoms.catcher.opt.ambush"), p -> {
-			if (!self) {
+			if (!self && MARCHES.contains(m)) {
+				// they leave the prize lying till this is settled (fray)
 				PowersCompat.npcLetGo(m.lead);
 				m.carrying = false;
-				m.lead.setAggressive(true);
-				m.lead.setTarget(p);
-				if (m.partner != null && m.partner.isAlive()) {
-					m.partner.setAggressive(true);
-					m.partner.setTarget(p);
-				}
+				m.fray.start(p, level.getGameTime());
+				FrontierCast.engage(m.lead, p);
+				FrontierCast.engage(m.partner, p);
 			}
 		}));
 		Menus.ask(negotiator, m.lead, words, choices);
@@ -631,12 +673,13 @@ final class Manhunters {
 		return null;
 	}
 
-	private static @Nullable Mob spawnHunter(ServerLevel level, BlockPos at, String tag, boolean leader) {
+	private static @Nullable Mob spawnHunter(ServerLevel level, BlockPos at, String tag, String side, boolean leader) {
 		VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
 		Villager made = McaCompat.visitor(level, Vec3.atBottomCenterOf(at), job, false);
 		if (!(made instanceof VillagerEntityMCA v)) {
 			return null;
 		}
+		FrontierCast.ready(v, side, MAX_EXPEDITION_TICKS + 20L * 60, true);
 		v.addTag(tag);
 		v.addTag("jaymospowers_downable");
 		AttributeInstance hp = v.getAttribute(Attributes.MAX_HEALTH);
@@ -648,12 +691,12 @@ final class Manhunters {
 		if (dmg != null) {
 			dmg.setBaseValue(leader ? 5.5 : 4.5);
 		}
-		v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(leader ? Items.IRON_SWORD : Items.IRON_AXE));
-		v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(tag.equals(BOUNTY_TAG) ? Items.CHAINMAIL_CHESTPLATE : Items.LEATHER_CHESTPLATE));
-		v.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
-		v.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+		FrontierCast.arm(v, EquipmentSlot.MAINHAND, new ItemStack(leader ? Items.IRON_SWORD : Items.IRON_AXE));
+		FrontierCast.arm(v, EquipmentSlot.CHEST, new ItemStack(tag.equals(BOUNTY_TAG) ? Items.CHAINMAIL_CHESTPLATE : Items.LEATHER_CHESTPLATE));
+		FrontierCast.arm(v, EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
+		FrontierCast.arm(v, EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 		if (tag.equals(CATCHER_TAG)) {
-			v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Bandits.BANDANA != null ? Bandits.BANDANA : Items.LEATHER_HELMET));
+			FrontierCast.arm(v, EquipmentSlot.HEAD, new ItemStack(Bandits.BANDANA != null ? Bandits.BANDANA : Items.LEATHER_HELMET));
 		}
 		return v;
 	}
@@ -675,22 +718,12 @@ final class Manhunters {
 	}
 
 	private static void cleanupHunt(BountyHunt h) {
-		retireMob(h.lead);
-		if (h.partner != null) {
-			retireMob(h.partner);
-		}
+		FrontierCast.leave(h.lead);
+		FrontierCast.leave(h.partner);
 	}
 
 	private static void cleanupMarch(CatchMarch m) {
-		retireMob(m.lead);
-		if (m.partner != null) {
-			retireMob(m.partner);
-		}
-	}
-
-	private static void retireMob(Mob mob) {
-		if (mob.isAlive() && !Downed.isDowned(mob)) {
-			mob.discard();
-		}
+		FrontierCast.leave(m.lead);
+		FrontierCast.leave(m.partner);
 	}
 }

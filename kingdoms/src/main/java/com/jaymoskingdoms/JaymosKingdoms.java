@@ -1955,10 +1955,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		KidnapRaids.register();
 		ChildSnatching.register();
 		// frontier road parleys, warrant-hunters, tavern specialists & brawls, patrol triage, home envoys & work orders
-		LOGGER.debug("frontier attachments: {} {} {} {} {} {} {} {} {}",
+		LOGGER.debug("frontier attachments: {} {} {} {} {} {} {} {} {} {} {}",
 			TavernLife.SPECIALIST, TavernLife.CONTRACT, TavernLife.FOR_HIRE_CAPTAIN,
 			Frontierfolk.TRIAGE_DEBT, Frontierfolk.BARRED_CUSTOMERS, Frontierfolk.HOME_VISITS, Frontierfolk.TAX_ARREARS,
-			OutpostRule.OUTPOSTS, OutpostRule.WORK_ORDERS);
+			OutpostRule.OUTPOSTS, OutpostRule.WORK_ORDERS, FrontierCast.PART, Manhunters.BOUGHT_OFF);
+		FrontierCast.register();
 		RoadParleys.register();
 		Manhunters.register();
 		TavernLife.register();

@@ -148,6 +148,10 @@ public final class Uniforms {
 			// one of the Unlit, in their rank's robes and bone mask
 			return unlit;
 		}
+		if (FrontierCast.plain(villager)) {
+			// a hunter, raider or hired blade: a guard by trade, in their own clothes
+			return List.of(villager.getClothes());
+		}
 		List<String> road = RoadTraders.outfits(villager);
 		if (road != null) {
 			// a road trader: a sorcerer's blue robes or a swordsman's master's coat

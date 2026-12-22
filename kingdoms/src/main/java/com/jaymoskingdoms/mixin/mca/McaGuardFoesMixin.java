@@ -32,6 +32,8 @@ abstract class McaGuardFoesMixin {
 			|| com.jaymoskingdoms.Colours.spares(guard, entity)
 			// (Andy, 2026-11-26) nor a sellsword or creature its camp has hired (CampBeasts#spares): MCA's guards go for any monster
 			|| com.jaymoskingdoms.CampBeasts.spares(guard, entity)
+			// nor one of the same band, whatever mask they wear (raiders are guards by trade: FrontierCast)
+			|| entity != null && com.jaymoskingdoms.Loans.sameBand(guard, entity)
 			// skip targets this guard recently dropped as unreachable or out of sight
 			|| guard instanceof net.minecraft.world.entity.Mob m && com.jaymoskingdoms.Senses.ignored(m, entity))) {
 			// (0.7.433) a sworn captain never goes for his lord; (0.7.474) a goblin or an orc never for an ogre; and a guard

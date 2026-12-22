@@ -17,7 +17,7 @@ public final class Outlaws {
 
 	/** {@code e} is an outlaw. */
 	public static boolean is(Entity e) {
-		return e instanceof Worker w && role(w.role()) || Barbarians.isCampVillager(e) || Bandits.wears(e);
+		return e instanceof Worker w && role(w.role()) || Barbarians.isCampVillager(e) || Bandits.wears(e) || FrontierCast.raider(e);
 	}
 
 	/** {@code role} is an outlaw's job. */

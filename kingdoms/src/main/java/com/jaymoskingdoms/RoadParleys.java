@@ -742,7 +742,7 @@ final class RoadParleys {
 			for (Mob m : hold.band) {
 				if (m.isAlive() && !Downed.isDowned(m)) {
 					m.setAggressive(true);
-					m.setTarget(player);
+					Comrades.aim(m, player);
 				}
 			}
 			return;
@@ -758,6 +758,8 @@ final class RoadParleys {
 				Component.translatable("parley.jaymoskingdoms.gate.shove." + random.nextInt(LINES)), Speech.RED);
 		} else {
 			Reputation.change(player, f, -8);
+			// (wanted first: a charge only stands against someone the realm is after)
+			Theft.arrest(player, level, f, Approaches.ARREST_TICKS);
 			Busts.charge(player, f, "defiance");
 			Rulers.charge(guard, player);
 			Speech.sayTo(level, guard, player,

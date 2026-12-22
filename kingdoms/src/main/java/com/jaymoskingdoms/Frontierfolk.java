@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +35,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -70,6 +68,10 @@ final class Frontierfolk {
 	static final int RESTITUTION_COINS = 6, TAX_BASE_COINS = 6, ALMS_COINS = 3, TRIBUTE_COINS = 8, TRIBUTE_FOOD = 6;
 	static final int HAGGLE_REP = 140;
 	static final long ENVOY_GAP_DAYS = 4L;
+	/** How long a realm hunts one who defied its collectors or its clergy (ticks): a day. */
+	static final long DEFIANCE_TICKS = 24000L;
+	/** The longest a door delegation stays about (ticks). */
+	static final long ENVOY_STAY_TICKS = 20L * 60 * 5;
 	static final double HOME_VISIT_NEAR = 32.0, ENVOY_SPAWN_MIN = 22.0, ENVOY_SPAWN_MAX = 32.0;
 	static final int LINES = 3;
 
@@ -135,8 +137,8 @@ final class Frontierfolk {
 				deliverTriageGratitude(level, sp, v, debts, today);
 				return InteractionResult.SUCCESS;
 			}
-			// 11b. Shopkeeper thief memory & night closing refusal
-			if (isMerchantVillager(v)) {
+			// 11b. Shopkeeper thief memory & night closing refusal (a hand going for their pocket from behind is Pickpocket's)
+			if (isMerchantVillager(v) && !Pickpocket.poised(sp, v)) {
 				if (recordOrCheckThiefBan(level, sp, v)) {
 					offerRestitutionHail(level, sp, v);
 					return InteractionResult.SUCCESS;
@@ -258,13 +260,14 @@ final class Frontierfolk {
 
 	private static boolean hasHostileNear(ServerLevel level, LivingEntity around, double range) {
 		return !level.getEntitiesOfClass(Mob.class, around.getBoundingBox().inflate(range),
-			m -> m.isAlive() && !Downed.isDowned(m) && (m instanceof Enemy && !(m instanceof Villager) || m.getTarget() == around)).isEmpty();
+			m -> m.isAlive() && !Downed.isDowned(m) && (m instanceof Enemy && !(m instanceof Villager) || Comrades.target(m) == around)).isEmpty();
 	}
 
 	private static @Nullable Mob findPassingSamaritan(MinecraftServer server, ServerLevel level, ServerPlayer patient) {
 		for (Mob m : level.getEntitiesOfClass(Mob.class, patient.getBoundingBox().inflate(TRIAGE_RANGE),
-			x -> x.isAlive() && !x.isBaby() && !Downed.isDowned(x) && x.getTarget() == null)) {
-			if (m.entityTags().contains(Manhunters.BOUNTY_TAG) || m.entityTags().contains(Manhunters.CATCHER_TAG) || Bandits.wears(m)) {
+			x -> x.isAlive() && !x.isBaby() && !Downed.isDowned(x) && Comrades.target(x) == null)) {
+			if (m.entityTags().contains(Manhunters.BOUNTY_TAG) || m.entityTags().contains(Manhunters.CATCHER_TAG) || Outlaws.is(m)
+				|| passing(m)) {
 				continue;
 			}
 			if (m instanceof Folk folk && (folk.role() == Folk.GUARD || folk.role() == Folk.ARCHER)) {
@@ -289,9 +292,15 @@ final class Frontierfolk {
 
 	private static @Nullable Mob findPassingSamaritanForVillager(ServerLevel level, Villager patient) {
 		return level.getEntitiesOfClass(Mob.class, patient.getBoundingBox().inflate(TRIAGE_RANGE),
-				m -> m != patient && m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && m.getTarget() == null
+				m -> m != patient && m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && Comrades.target(m) == null && !Outlaws.is(m) && !passing(m)
 					&& (m instanceof Folk f && f.role() == Folk.GUARD || m instanceof Villager v && (Downed.isGuard(v) || RoadTraders.is(v))))
 			.stream().min(Comparator.comparingDouble(m -> m.distanceToSqr(patient))).orElse(null);
+	}
+
+	/** One of an encounter's people passing through, with their own business: nobody's medic. */
+	private static boolean passing(Mob m) {
+		FrontierCast.Part part = m.getAttached(FrontierCast.PART);
+		return part != null && part.until() != FrontierCast.STAYS;
 	}
 
 	private static boolean isBandageMaterial(ItemStack stack) {
@@ -352,7 +361,8 @@ final class Frontierfolk {
 
 	private static boolean isMerchantVillager(Villager v) {
 		String job = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
-		return !job.equals("none") && !job.equals("nitwit") && !job.equals("outlaw") && !job.equals("cultist") && !Downed.isGuard(v);
+		return !job.equals("none") && !job.equals("nitwit") && !job.equals("outlaw") && !job.equals("cultist") && !Downed.isGuard(v)
+			&& !FrontierCast.is(v);
 	}
 
 	private static void stepShopkeepers(MinecraftServer server, ServerLevel level, long now) {
@@ -550,14 +560,16 @@ final class Frontierfolk {
 		if (spawn == null) {
 			return;
 		}
-		Mob envoy = spawnEnvoy(level, spawn, kind, true);
+		String party = FrontierCast.newSide();
+		Mob envoy = spawnEnvoy(level, spawn, kind, party, true);
 		if (envoy == null) {
 			return;
 		}
 		List<Mob> escort = new ArrayList<>();
-		BlockPos side = Construction.standable(level, spawn.offset(2, 0, 1), 2);
-		if (side != null) {
-			Mob guard = spawnEnvoy(level, side, kind, false);
+		// (a priest doesn't fight, so two of the watch walk with one)
+		for (int i = 0; i < ("faith".equals(kind) ? 2 : 1); i++) {
+			BlockPos side = Construction.standable(level, spawn.offset(i == 0 ? 2 : -2, 0, 1), 2);
+			Mob guard = side == null ? null : spawnEnvoy(level, side, kind, party, false);
 			if (guard != null) {
 				escort.add(guard);
 			}
@@ -612,11 +624,18 @@ final class Frontierfolk {
 		return null;
 	}
 
-	private static @Nullable Mob spawnEnvoy(ServerLevel level, BlockPos at, String kind, boolean lead) {
-		var jobKey = "faith".equals(kind) && lead ? VillagerProfession.CLERIC : VillagerProfession.NONE;
+	private static @Nullable Mob spawnEnvoy(ServerLevel level, BlockPos at, String kind, String party, boolean lead) {
+		boolean priest = "faith".equals(kind) && lead;
+		var jobKey = priest ? VillagerProfession.CLERIC : VillagerProfession.NONE;
 		VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(jobKey).value();
 		if (!(McaCompat.visitor(level, Vec3.atBottomCenterOf(at), job, false) instanceof VillagerEntityMCA v)) {
 			return null;
+		}
+		if (priest) {
+			FrontierCast.enter(v, party, ENVOY_STAY_TICKS, true);
+		} else {
+			// (a camp's own come in what they stand up in, a realm's in its watch's coat)
+			FrontierCast.ready(v, party, ENVOY_STAY_TICKS, "tribute".equals(kind));
 		}
 		v.addTag("jaymospowers_downable");
 		AttributeInstance hp = v.getAttribute(Attributes.MAX_HEALTH);
@@ -629,11 +648,15 @@ final class Frontierfolk {
 			dmg.setBaseValue(5.0);
 		}
 		if ("tribute".equals(kind)) {
-			v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-			v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
-		} else if (!lead || "tax".equals(kind)) {
-			v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(lead ? Items.BOOK : Items.IRON_SWORD));
-			v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+			FrontierCast.arm(v, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+			FrontierCast.arm(v, EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+		} else if (!priest) {
+			FrontierCast.arm(v, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+			FrontierCast.arm(v, EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+			if (lead) {
+				// (the roll of dues)
+				v.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BOOK));
+			}
 		}
 		return v;
 	}
@@ -646,10 +669,21 @@ final class Frontierfolk {
 			EnvoyVisit ev = ENVOYS.get(i);
 			ServerPlayer player = server.getPlayerList().getPlayer(ev.player);
 			Faction f = Factions.get(server, ev.factionId);
-			if (player == null || player.level() != level || !player.isAlive() || f == null || f.fallen()
-				|| !ev.envoy.isAlive() || Downed.isDowned(ev.envoy) || now - ev.spawnedAt > 20L * 150) {
+			boolean here = player != null && player.level() == level && player.isAlive() && f != null && !f.fallen();
+			// (struck, even one struck down at a blow, the rest answer for it)
+			boolean attacked = here && attacked(ev, player);
+			if (!here || !attacked && (!ev.envoy.isAlive() || Downed.isDowned(ev.envoy) || now - ev.spawnedAt > 20L * 150)) {
 				dismissEnvoy(ev);
 				ENVOYS.remove(i);
+				continue;
+			}
+			if (attacked) {
+				if ("tribute".equals(ev.kind)) {
+					spawnPunitiveRaiders(level, ev, player);
+					hostileEnvoy(ev, player);
+				} else {
+					defied(level, player, f, ev, "tax".equals(ev.kind) ? "tax_defiance" : "heresy", null);
+				}
 				continue;
 			}
 			if (!ev.hailed) {
@@ -702,10 +736,8 @@ final class Frontierfolk {
 						int strikes = bumpTaxArrears(level, p);
 						Reputation.change(p, f, -10);
 						if (strikes >= 2) {
-							Busts.charge(p, f, "tax_defiance");
-							Speech.say(level, ev.envoy,
-								Component.translatable("frontier.jaymoskingdoms.envoy.tax.enforce." + random.nextInt(LINES)), Speech.RED, 20.0);
-							hostileEnvoy(ev, p);
+							defied(level, p, f, ev, "tax_defiance",
+								Component.translatable("frontier.jaymoskingdoms.envoy.tax.enforce." + random.nextInt(LINES)));
 						} else {
 							Speech.sayTo(level, ev.envoy, p,
 								Component.translatable("frontier.jaymoskingdoms.envoy.tax.warn." + random.nextInt(LINES)), Speech.RED);
@@ -739,10 +771,8 @@ final class Frontierfolk {
 					Menus.Choice.of(Component.translatable("frontier.jaymoskingdoms.envoy.faith.opt.shut"), p -> {
 						Reputation.change(p, f, -10);
 						if (Prejudice.degree(p) > 0 || PowersCompat.rigLimbs(p) > 0) {
-							Busts.charge(p, f, "heresy");
-							Speech.say(level, ev.envoy,
-								Component.translatable("frontier.jaymoskingdoms.envoy.faith.seize." + random.nextInt(LINES)), Speech.RED, 20.0);
-							hostileEnvoy(ev, p);
+							defied(level, p, f, ev, "heresy",
+								Component.translatable("frontier.jaymoskingdoms.envoy.faith.seize." + random.nextInt(LINES)));
 						} else {
 							Speech.sayTo(level, ev.envoy, p,
 								Component.translatable("frontier.jaymoskingdoms.envoy.faith.cursed." + random.nextInt(LINES)), Speech.RED);
@@ -775,6 +805,10 @@ final class Frontierfolk {
 							}
 						}),
 					Menus.Choice.of(Component.translatable("frontier.jaymoskingdoms.envoy.tribute.opt.defy"), p -> {
+						if (!ENVOYS.contains(ev)) {
+							// (it came to blows, or they left, while the question stood)
+							return;
+						}
 						Speech.say(level, ev.envoy,
 							Component.translatable("frontier.jaymoskingdoms.envoy.tribute.war." + random.nextInt(LINES)), Speech.RED, 22.0);
 						spawnPunitiveRaiders(level, ev, p);
@@ -832,10 +866,10 @@ final class Frontierfolk {
 		for (int i = 0; i < 2; i++) {
 			BlockPos spot = Construction.standable(level, ev.envoy.blockPosition().offset(i == 0 ? 3 : -3, 0, 2), 3);
 			if (spot != null) {
-				Mob extra = spawnEnvoy(level, spot, "tribute", false);
+				Mob extra = spawnEnvoy(level, spot, "tribute", FrontierCast.side(ev.envoy), false);
 				if (extra != null) {
-					extra.setAggressive(true);
-					extra.setTarget(target);
+					FrontierCast.turnRaider(extra);
+					FrontierCast.fight(extra, target);
 				}
 			}
 		}
@@ -844,14 +878,45 @@ final class Frontierfolk {
 
 	private static void hostileEnvoy(EnvoyVisit ev, ServerPlayer target) {
 		ENVOYS.remove(ev);
-		ev.envoy.setAggressive(true);
-		ev.envoy.setTarget(target);
-		for (Mob g : ev.escort) {
-			if (g.isAlive()) {
-				g.setAggressive(true);
-				g.setTarget(target);
+		boolean raid = "tribute".equals(ev.kind);
+		if ("faith".equals(ev.kind)) {
+			// the priest steps back and leaves it to the watch
+			FrontierCast.leave(ev.envoy);
+		} else {
+			if (raid) {
+				FrontierCast.turnRaider(ev.envoy);
 			}
+			FrontierCast.fight(ev.envoy, target);
 		}
+		for (Mob g : ev.escort) {
+			if (raid) {
+				FrontierCast.turnRaider(g);
+			}
+			FrontierCast.fight(g, target);
+		}
+	}
+
+	/** {@code player} struck one of the delegation. */
+	private static boolean attacked(EnvoyVisit ev, ServerPlayer player) {
+		return FrontierCast.struckBy(ev.envoy, player, TRIAGE_EVERY * 2) || ev.escort.stream().anyMatch(g -> FrontierCast.struckBy(g, player, TRIAGE_EVERY * 2));
+	}
+
+	/**
+	 * {@code player} defied {@code f}'s delegation: wanted there for a day, charged with {@code crime}, and the escort is set
+	 * on them. If the realm lets it go for a favour owed, or they rule it, the delegation just leaves.
+	 */
+	private static void defied(ServerLevel level, ServerPlayer player, Faction f, EnvoyVisit ev, String crime, @Nullable Component cry) {
+		// (wanted first: a charge only stands against someone the realm is after)
+		Theft.arrest(player, level, f, DEFIANCE_TICKS);
+		Busts.charge(player, f, crime);
+		if (!Theft.wanted(player, f.id()) && !Wars.enemy(player, f)) {
+			finishEnvoy(ev);
+			return;
+		}
+		if (cry != null) {
+			Speech.say(level, ev.envoy, cry, Speech.RED, 20.0);
+		}
+		hostileEnvoy(ev, player);
 	}
 
 	private static void finishEnvoy(EnvoyVisit ev) {
@@ -860,13 +925,7 @@ final class Frontierfolk {
 	}
 
 	private static void dismissEnvoy(EnvoyVisit ev) {
-		if (ev.envoy.isAlive() && !Downed.isDowned(ev.envoy) && ev.envoy.getTarget() == null) {
-			ev.envoy.discard();
-		}
-		for (Mob g : ev.escort) {
-			if (g.isAlive() && !Downed.isDowned(g) && g.getTarget() == null) {
-				g.discard();
-			}
-		}
+		FrontierCast.leave(ev.envoy);
+		ev.escort.forEach(FrontierCast::leave);
 	}
 }

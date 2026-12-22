@@ -18,7 +18,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -46,7 +45,6 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -254,7 +252,7 @@ final class TavernLife {
 
 	private static void seedAndHeckleTavern(MinecraftServer server, ServerLevel level, ServerPlayer player, long now) {
 		List<Villager> patrons = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(TAVERN_RADIUS),
-			v -> v.isAlive() && !Downed.isDowned(v) && (Adventurers.is(v) || Drifters.unhired(v)));
+			v -> v.isAlive() && !Downed.isDowned(v) && (Adventurers.is(v) || Drifters.unhired(v)) && TavernRooms.houseAt(level, v.blockPosition()) != null);
 		if (patrons.isEmpty()) {
 			return;
 		}
@@ -268,11 +266,14 @@ final class TavernLife {
 				hasSpec = true;
 			} else if (!hasCapt && !v.hasAttached(SPECIALIST) && Adventurers.is(v) && level.getRandom().nextFloat() < 0.4F) {
 				v.setAttached(FOR_HIRE_CAPTAIN, now);
-				v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+				wearIfBare(v, EquipmentSlot.CHEST, Items.IRON_CHESTPLATE);
 				hasCapt = true;
 			}
 		}
-		// 7. Tavern heckles
+		// 7. Tavern heckles (under the same roof, not through the wall)
+		if (TavernRooms.houseAt(level, player.blockPosition()) == null) {
+			return;
+		}
 		if (player.isCreative() || BRAWLS.containsKey(player.getUUID()) || Menus.asking(player)
 			|| now < NEXT_HECKLE.getOrDefault(player.getUUID(), 0L) || level.getRandom().nextFloat() >= 0.14F) {
 			return;
@@ -287,30 +288,38 @@ final class TavernLife {
 		startTavernHeckle(level, player, heckler, patrons);
 	}
 
+	/** {@code v} puts on {@code item} if they've nothing there: what they came with is theirs. */
+	private static void wearIfBare(Villager v, EquipmentSlot slot, Item item) {
+		if (v.getItemBySlot(slot).isEmpty()) {
+			v.setItemSlot(slot, new ItemStack(item));
+		}
+	}
+
+	/** A specialist's trade shows in what they carry, where they've nothing of their own there; never weaker than they were. */
 	private static void outfitSpecialist(Villager v, String kind) {
 		AttributeInstance hp = v.getAttribute(Attributes.MAX_HEALTH);
-		if (hp != null) {
+		if (hp != null && hp.getBaseValue() < 28.0) {
 			hp.setBaseValue(28.0);
 			v.setHealth(28.0F);
 		}
 		AttributeInstance dmg = v.getAttribute(Attributes.ATTACK_DAMAGE);
-		if (dmg != null) {
+		if (dmg != null && dmg.getBaseValue() < 4.5) {
 			dmg.setBaseValue(4.5);
 		}
 		switch (kind) {
 			case "veteran" -> {
-				v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-				v.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
-				v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+				wearIfBare(v, EquipmentSlot.MAINHAND, Items.IRON_SWORD);
+				wearIfBare(v, EquipmentSlot.OFFHAND, Items.SHIELD);
+				wearIfBare(v, EquipmentSlot.CHEST, Items.CHAINMAIL_CHESTPLATE);
 			}
-			case "surgeon" -> v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHEARS));
+			case "surgeon" -> wearIfBare(v, EquipmentSlot.MAINHAND, Items.SHEARS);
 			case "scout" -> {
-				v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
-				v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+				wearIfBare(v, EquipmentSlot.MAINHAND, Items.CROSSBOW);
+				wearIfBare(v, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE);
 			}
 			case "apprentice" -> {
-				v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-				v.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+				wearIfBare(v, EquipmentSlot.MAINHAND, Items.IRON_AXE);
+				wearIfBare(v, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE);
 			}
 		}
 	}
@@ -555,7 +564,7 @@ final class TavernLife {
 		closeBout(level, player, b);
 		if (opponent instanceof Mob m) {
 			m.setAggressive(false);
-			m.setTarget(null);
+			Comrades.stand(m);
 		}
 		if (opponent != null) {
 			opponent.setHealth(Math.max(6.0F, opponent.getMaxHealth() * 0.5F));
@@ -651,8 +660,8 @@ final class TavernLife {
 			}
 			VillagerProfession job = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value();
 			if (McaCompat.visitor(level, Vec3.atBottomCenterOf(spot), job, false) instanceof Villager guard) {
-				outfitSpecialist(guard, i == 0 ? "veteran" : "scout");
 				bindContractMember(guard, new MercContract(player.getStringUUID(), mode, post, until, false));
+				armBlade(guard, i == 1);
 			}
 		}
 		Speech.sayTo(level, captain, player,
@@ -660,9 +669,38 @@ final class TavernLife {
 		level.playSound(null, captain.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
 	}
 
+	/** A hired blade's kit: a swordsman's, or a bowman's. */
+	private static void armBlade(Villager v, boolean bow) {
+		AttributeInstance hp = v.getAttribute(Attributes.MAX_HEALTH);
+		if (hp != null) {
+			hp.setBaseValue(28.0);
+			v.setHealth(28.0F);
+		}
+		AttributeInstance dmg = v.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (dmg != null) {
+			dmg.setBaseValue(4.5);
+		}
+		if (!bow || !McaBridge.toBow(v)) {
+			FrontierCast.arm(v, EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+			FrontierCast.arm(v, EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+		}
+		FrontierCast.arm(v, EquipmentSlot.CHEST, new ItemStack(bow ? Items.LEATHER_CHESTPLATE : Items.CHAINMAIL_CHESTPLATE));
+	}
+
 	private static void bindContractMember(Villager v, MercContract c) {
+		List<ItemStack> kit = new ArrayList<>();
+		EquipmentSlot[] slots = {EquipmentSlot.MAINHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		for (EquipmentSlot slot : slots) {
+			kit.add(v.getItemBySlot(slot).copy());
+		}
 		v.setAttached(CONTRACT, c);
-		v.setPersistenceRequired();
+		// on their employer's side, and a fighter by trade, in the clothes and with the gear they had
+		FrontierCast.ready(v, "p:" + c.employer(), FrontierCast.STAYS, true);
+		for (int i = 0; i < slots.length; i++) {
+			if (!kit.get(i).isEmpty()) {
+				FrontierCast.arm(v, slots[i], kit.get(i));
+			}
+		}
 		if (!CONTRACTED.contains(v)) {
 			CONTRACTED.add(v);
 		}
@@ -690,7 +728,9 @@ final class TavernLife {
 				}
 				v.removeAttached(CONTRACT);
 				CONTRACTED.remove(v);
-				v.discard();
+				// (their road and yours part: they walk off)
+				FrontierCast.enter(v, FrontierCast.newSide(), 0L, true);
+				FrontierCast.leave(v);
 				continue;
 			}
 			if (Downed.isDowned(v)) {
@@ -701,13 +741,9 @@ final class TavernLife {
 				? employer.position() : Vec3.atBottomCenterOf(c.post());
 			LivingEntity threat = findContractThreat(level, v, employer, anchor);
 			if (threat != null) {
-				v.getLookControl().setLookAt(threat, 30.0F, 30.0F);
-				if (v.distanceToSqr(threat) > 6.25) {
-					v.getNavigation().moveTo(threat, 1.15);
-				} else if (v.hasLineOfSight(threat)) {
-					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-					threat.hurtServer(level, level.damageSources().mobAttack(v),
-						Math.max(4.5F, (float)v.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+				// (they fight as any MCA guard does)
+				if (Comrades.target(v) == null && !Comrades.busy(v)) {
+					Comrades.aim(v, threat);
 				}
 				continue;
 			}
@@ -732,7 +768,7 @@ final class TavernLife {
 
 	private static @Nullable LivingEntity findContractThreat(ServerLevel level, Villager merc, @Nullable ServerPlayer employer, Vec3 anchor) {
 		AABB box = AABB.ofSize(anchor, 28.0, 14.0, 28.0);
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive() && x != merc && !Downed.isDowned(x))) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive() && x != merc && !Downed.isDowned(x) && merc.canAttack(x))) {
 			if (e instanceof Enemy && !(e instanceof Villager)) {
 				return e;
 			}

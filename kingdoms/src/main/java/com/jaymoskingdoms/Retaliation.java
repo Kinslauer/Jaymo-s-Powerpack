@@ -253,6 +253,10 @@ final class Retaliation {
 			Unlit.struck(player, m);
 			return;
 		}
+		if (victim instanceof Mob m && FrontierCast.is(m) && Downed.isGuard(m)) {
+			// a frontier encounter's fighter struck answers with its own weapon (FrontierCast#step)
+			return;
+		}
 		if (!fighter(victim) || Theft.rioting(victim)) {
 			return;
 		}
