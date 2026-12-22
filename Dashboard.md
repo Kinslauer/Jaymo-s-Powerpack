@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3959 court held in the throne room: buildings read room by room, and the Room Marker (Kingdoms, 2026-12-22)
 - [ ] #3958 chimneys only where they belong: none over hall campfires, led round rooms above (Kingdoms, 2026-12-22)
 - [ ] #3956 villagers sit, cook and talk in the square (Kingdoms, 2026-12-21)
 - [ ] #3955 the Lost Castle stands in the ground, not on it (Kingdoms, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3894 The marshal's staff: orders for your soldiers by pointing, at a distance (Kingdoms, 2026-12-20)
 - [ ] #3893 Recruiting halls: hire a whole squad of a town's levy (Kingdoms, 2026-12-20)
 - [ ] #3892 Call to arms - a town's bell arms its folk for a day (Kingdoms, 2026-12-20)
-- [ ] #3891 Player realms wall up as they grow (Kingdoms, 2026-12-20)
-- …and 1644 older ones.
+- …and 1645 older ones.
 
 ## Health
 
