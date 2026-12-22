@@ -1,8 +1,11 @@
 package com.jaymospowers.power.nanite.mixin;
 
+import com.jaymospowers.power.nanite.form.ArrowRules;
 import com.jaymospowers.power.nanite.mob.NaniteMobs;
+import com.jaymospowers.power.nanite.server.ChillServer;
 import com.jaymospowers.power.nanite.wild.NaniteCold;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * A nanite snow golem's snowballs freeze and slow what they hit (worked out as the hit is), and anyone's snowball freezes
- * nanites stiff for a moment (see wild.NaniteCold).
+ * nanites stiff for a moment (see wild.NaniteCold; a player's, form.ChillRules).
  */
 @Mixin(Snowball.class)
 public abstract class NaniteSnowballMixin {
@@ -31,6 +34,8 @@ public abstract class NaniteSnowballMixin {
 		}
 		if (self.level() instanceof ServerLevel level && hit.getEntity() instanceof Mob mob) {
 			NaniteCold.chill(level, mob);
+		} else if (hit.getEntity() instanceof ServerPlayer player && !ArrowRules.caught(player, self)) {
+			ChillServer.chill(player, "a snowball");
 		}
 	}
 }

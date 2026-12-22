@@ -653,7 +653,7 @@ public final class BackLegsServer {
 	 * opens, and the legs burst out by themselves to save you. True when it happened (it only happens once each, the six
 	 * at least a day after the four, and only to a nanite host).
 	 */
-	public static boolean crisis(final ServerPlayer player, final int bit, final Rescue rescue) {
+	public static boolean crisis(final ServerPlayer player, final long bit, final Rescue rescue) {
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.absorbed() || player.isCreative() || player.isSpectator() || NanoOpening.open(player, bit)) {
 			return false;

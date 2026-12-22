@@ -111,7 +111,7 @@ public final class TockTalk {
 			|| line.equals("bring the pod") || line.equals("bring my nanites") || line.equals("bring my swarm") || line.equals("come back");
 	}
 
-	private static boolean can(final NanoState state, final int feature) {
+	private static boolean can(final NanoState state, final long feature) {
 		return state.feature(feature) && WorldPowers.allows(feature);
 	}
 

@@ -37,7 +37,7 @@ public final class WorldRules {
 
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			final Integer saved = server.overworld().getAttached(NanoAttachments.WORLD_OFF);
+			final Long saved = server.overworld().getAttached(NanoAttachments.WORLD_OFF);
 			WorldPowers.off = saved != null ? saved : 0;
 			final Integer flags = server.overworld().getAttached(NanoAttachments.WORLD_FLAGS);
 			WorldPowers.setFlags(flags != null ? flags : 0);
@@ -129,7 +129,7 @@ public final class WorldRules {
 
 	private static int set(final CommandContext<CommandSourceStack> context, final boolean on) {
 		final String name = StringArgumentType.getString(context, "power");
-		final int bit = NanoFeatures.byName(name);
+		final long bit = NanoFeatures.byName(name);
 		if (bit == 0) {
 			context.getSource().sendFailure(Txt.t("world.no_such_power", "No power called \"%s\" (try: all, %s)", name, String.join(", ", NanoFeatures.NAMES)));
 			return 0;

@@ -65,9 +65,9 @@ public final class NanoAttachments {
 	);
 
 	/** On the overworld: the powers switched off for everyone in this world (see WorldPowers), kept with the world. */
-	public static final AttachmentType<Integer> WORLD_OFF = AttachmentRegistry.create(
+	public static final AttachmentType<Long> WORLD_OFF = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_off"),
-		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
+		builder -> builder.initializer(() -> 0L).persistent(com.mojang.serialization.Codec.LONG)
 	);
 
 	/**

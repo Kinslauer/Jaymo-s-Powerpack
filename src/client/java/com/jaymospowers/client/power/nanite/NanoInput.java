@@ -177,6 +177,37 @@ public final class NanoInput {
 			minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 		}
 	}
+
+	/** A line over the hotbar that's worth saying whether or not the labels are on. */
+	public static void told(final Component text) {
+		shownLabel = text;
+		Minecraft.getInstance().gui.hud.setOverlayMessage(text, false);
+	}
+
+	/** When you were last told it's too cold (ms), so a held or repeated key doesn't flood the screen. */
+	private static long coldToldAt = Long.MIN_VALUE / 2;
+
+	/**
+	 * Chilled (see ChillRules), a power the cold stops says so instead of doing nothing: true if it did (this power is
+	 * switched on, and only the cold is stopping it).
+	 */
+	static boolean cold(final NanoState state, final long bit) {
+		if (!state.chilled() || !state.switchedOn(bit) || (bit & NanoFeatures.CHILL_STOPS) == 0L) {
+			return false;
+		}
+		final long now = System.currentTimeMillis();
+		if (now - coldToldAt > 700L) {
+			coldToldAt = now;
+			told(Txt.t("chill.too_cold", "Too cold to reshape!").withColor(0xBFEFFF));
+			final LocalPlayer player = Minecraft.getInstance().player;
+			if (player != null) {
+				player.level().playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), net.minecraft.sounds.SoundEvents.BUCKET_FILL_POWDER_SNOW,
+					net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.5F, false);
+			}
+		}
+		return true;
+	}
+
 	/** Has the use button (right-click) been let go since the grapple arm last fired? Holding it down doesn't keep firing. */
 	private static boolean useFresh = true;
 	/** The grapple hold being watched, how close it has got you so far, and for how long it hasn't got you any closer. */
@@ -274,6 +305,8 @@ public final class NanoInput {
 					send(new NanoPayloads.Action(NanoPayloads.Action.RISE));
 				} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
 					send(new NanoPayloads.Action(NanoPayloads.Action.SWARM));
+				} else if (state.form() == NanoForm.HUMAN && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
+					cold(state, NanoFeatures.SWARM);
 				}
 			} else {
 				thrustTap(player, state);
@@ -360,6 +393,8 @@ public final class NanoInput {
 		while (DECOY_KEY.consumeClick()) {
 			if (decoyOut || state.feature(NanoFeatures.DECOY) && com.jaymospowers.power.nanite.form.DecoyRules.sendsFrom(state.form())) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.DECOY));
+			} else {
+				cold(state, NanoFeatures.DECOY);
 			}
 		}
 		if (decoyOut != lastDecoy) {
@@ -370,6 +405,8 @@ public final class NanoInput {
 		while (SIZE_KEY.consumeClick()) {
 			if (size != com.jaymospowers.power.nanite.form.SizeRules.NORMAL || state.feature(NanoFeatures.SIZE) && com.jaymospowers.power.nanite.form.SizeRules.keepsSize(state.form())) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SIZE));
+			} else {
+				cold(state, NanoFeatures.SIZE);
 			}
 		}
 		if (size != lastSize) {
@@ -437,12 +474,16 @@ public final class NanoInput {
 		}
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
-		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying || player.isInWater()
+		if (!state.switchedOn(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying || player.isInWater()
 			|| form != NanoForm.HUMAN && form != NanoForm.GLIDER && form != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.NanoArms.legsForm(form) && form != NanoForm.GRAPPLE) {
 			return;
 		}
 		final BlockHitResult far = grappleAim(player);
 		if (far == null) {
+			return;
+		}
+		if (!state.feature(NanoFeatures.GRAPPLE)) {
+			cold(state, NanoFeatures.GRAPPLE);
 			return;
 		}
 		useFresh = false;
@@ -560,6 +601,11 @@ public final class NanoInput {
 		lastJumpTap = tick;
 		// (the limb thrusters too: a new host's scout swarm, until the real thrusters open)
 		if (state.form() != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
+			// (chilled, the same two presses that would light them say why they don't)
+			if (quickAir && !player.onGround() && (state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER)
+				&& NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger()) {
+				cold(state, NanoFeatures.THRUST);
+			}
 			return;
 		}
 		if (state.form() == NanoForm.THRUST) {
@@ -608,6 +654,10 @@ public final class NanoInput {
 			} else {
 				send(new NanoPayloads.Action(NanoPayloads.Action.UNMOB));
 			}
+			return;
+		}
+		if (state.form() == NanoForm.HUMAN
+			&& (cold(state, NanoFeatures.MIMIC) || cold(state, NanoFeatures.MOB_COPY) || cold(state, NanoFeatures.BLOCK))) {
 			return;
 		}
 		if (state.form() == NanoForm.HUMAN) {
@@ -679,6 +729,8 @@ public final class NanoInput {
 				send(new NanoPayloads.Action(NanoPayloads.Action.UNSWARM));
 			} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM)) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SWARM));
+			} else if (state.form() == NanoForm.HUMAN) {
+				cold(state, NanoFeatures.SWARM);
 			}
 		}
 		while (THRUST_KEY.consumeClick()) {
@@ -702,7 +754,9 @@ public final class NanoInput {
 			}
 		}
 		while (BRIDGE_KEY.consumeClick()) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.BRIDGE));
+			if (!cold(state, NanoFeatures.BRIDGE)) {
+				send(new NanoPayloads.Action(NanoPayloads.Action.BRIDGE));
+			}
 		}
 		while (LEGS_KEY.consumeClick()) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.LEGS));
@@ -723,6 +777,8 @@ public final class NanoInput {
 			} else {
 				send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
 			}
+		} else if (state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER) {
+			cold(state, NanoFeatures.THRUST);
 		}
 	}
 

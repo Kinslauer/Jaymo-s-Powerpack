@@ -27,6 +27,7 @@ import com.jaymospowers.power.nanite.form.GrappleHold;
 import com.jaymospowers.power.nanite.form.GrappleRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.ChameleonRules;
+import com.jaymospowers.power.nanite.form.ChillRules;
 import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.ThrustRules;
 import com.jaymospowers.power.nanite.form.SizeRules;
@@ -172,6 +173,8 @@ public final class NanoServer {
 		boolean lowWarned;
 		/** The tick a fall's landing is softened with energy on (the cushion, a superhero landing). */
 		int softLanding = -1000;
+		/** The tick a landing came while the nanites were chilled (too stiff to take in more than half of it). */
+		int coldLanding = -1000;
 	}
 
 	private static final Map<UUID, Counters> COUNTERS = new HashMap<>();
@@ -193,6 +196,8 @@ public final class NanoServer {
 		});
 		hurtSounds();
 		DecoyPower.init();
+		ChillServer.init();
+		LavaShellServer.init();
 		WorldRules.init();
 		// the long punch and the barrage (Andy 2026-12-10), and the nanite folk using them
 		com.jaymospowers.power.nanite.form.PunchRules.init();
@@ -316,6 +321,12 @@ public final class NanoServer {
 					// (wild nanites can't be shrugged off: they leave only when starved, or are settled in a Nanite Chamber)
 					play(player, NanoSounds.HIT, 0.7F, 0.6F);
 					player.sendOverlayMessage(Txt.t("nano_server.wild_wont_leave", "The wild nanites won't come out"));
+					return;
+				}
+				if (state.chilled()) {
+					// (or taking them out and straight back in would shake off any chill)
+					play(player, net.minecraft.sounds.SoundEvents.PLAYER_HURT_FREEZE, 0.5F, 1.5F);
+					player.sendOverlayMessage(Txt.t("chill.too_cold_to_come_out", "Too cold to come out: wait for them to thaw"));
 					return;
 				}
 				if (state.absorbed()) {
@@ -719,7 +730,7 @@ public final class NanoServer {
 		return null;
 	}
 
-	private static void toggle(final ServerPlayer player, final int feature, final boolean on) {
+	private static void toggle(final ServerPlayer player, final long feature, final boolean on) {
 		if (feature == 0) {
 			return;
 		}
@@ -727,7 +738,7 @@ public final class NanoServer {
 		if (on && !com.jaymospowers.power.nanite.form.NanoOpening.open(player, feature)) {
 			return; // (Andy's nanite pick B5) not open to you yet
 		}
-		final int features = on ? state.features() | feature : state.features() & ~feature;
+		final long features = on ? state.features() | feature : state.features() & ~feature;
 		setForm(player, state.withFeatures(features));
 	}
 
@@ -764,6 +775,31 @@ public final class NanoServer {
 		return spend(player, cost);
 	}
 
+	/** The same, for something that happens to you rather than something you do: not enough, and nobody says so. */
+	static boolean drain(final ServerPlayer player, final float cost) {
+		if (!EnergyRules.fair(player)) {
+			return true;
+		}
+		final float energy = NanoAttachments.energy(player);
+		if (energy < cost - 1.0E-3F) {
+			return false;
+		}
+		NanoAttachments.setEnergy(player, Math.max(0.0F, energy - cost));
+		counters(player).lastSpend = player.tickCount;
+		return true;
+	}
+
+	/** Sends this to everyone who can see the player, and to them too. */
+	static void show(final ServerPlayer player, final net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+		final java.util.Set<ServerPlayer> watchers = new HashSet<>(PlayerLookup.tracking(player));
+		watchers.add(player);
+		for (ServerPlayer watcher : watchers) {
+			if (ServerPlayNetworking.canSend(watcher, payload.type())) {
+				ServerPlayNetworking.send(watcher, payload);
+			}
+		}
+	}
+
 	/** Is there enough for this (paying comes after, once it's sure to happen)? The player is told when there isn't. */
 	static boolean affords(final ServerPlayer player, final float cost) {
 		if (EnergyRules.affords(player, cost)) {
@@ -792,11 +828,17 @@ public final class NanoServer {
 	 * cushion and the ball take falls for free, see applyPowers).
 	 */
 	public static float soften(final ServerPlayer player, final float damage, final boolean crash) {
-		if (damage <= 0.0F || !EnergyRules.fair(player)) {
+		if (damage <= 0.0F) {
 			return damage;
 		}
+		final NanoState state = NanoAttachments.get(player);
 		final Counters counters = counters(player);
-		final boolean soft = crash ? NanoAttachments.get(player).feature(NanoFeatures.CUSHION) : counters.softLanding == player.tickCount;
+		final boolean stiff = state.chilled() || !crash && counters.coldLanding == player.tickCount;
+		if (!EnergyRules.fair(player)) {
+			// (free here: chilled nanites only take part of a crash, and of a fall by applyPowers)
+			return crash && stiff && state.feature(NanoFeatures.CUSHION) ? damage * (1.0F - ChillRules.CUSHION_SHARE) : damage;
+		}
+		final boolean soft = crash ? state.feature(NanoFeatures.CUSHION) : counters.softLanding == player.tickCount;
 		counters.softLanding = -1000;
 		if (!soft) {
 			return damage;
@@ -804,7 +846,9 @@ public final class NanoServer {
 		final float energy = NanoAttachments.energy(player);
 		final float each = EnergyRules.perDamage(player);
 		// whole points for a fall (the game counts falls in whole points), any amount for a crash
-		float soaked = Math.min(damage, energy / each);
+		// (chilled nanites are stiff: they only soften part of it)
+		final float wanted = stiff ? damage * ChillRules.CUSHION_SHARE : damage;
+		float soaked = Math.min(wanted, energy / each);
 		if (!crash) {
 			soaked = (float) Math.floor(soaked);
 		}
@@ -815,7 +859,9 @@ public final class NanoServer {
 				com.jaymospowers.power.nanite.tock.TockMind.caught(player);
 			}
 		}
-		if (soaked < damage - 1.0E-3F) {
+		if (stiff) {
+			player.sendOverlayMessage(Txt.t("chill.too_cold_to_soften", "Too cold to soften all of that"));
+		} else if (soaked < damage - 1.0E-3F) {
 			player.sendOverlayMessage((soaked > 0.0F ? Txt.t("energy.not_enough_to_soften", "Not enough energy to soften all of that") : Txt.t("energy.none_to_soften", "No energy left to soften that")));
 		}
 		NaniteBody.event("[nanotech] {} softened {} of {} damage with energy ({} left)", player.getName().getString(),
@@ -932,6 +978,7 @@ public final class NanoServer {
 	}
 
 	private static void tickPlayer(final ServerPlayer player) {
+		ChillServer.tick(player); // (first: what the chill stops, the rest of this sees stopped)
 		SuitSkin.tick(player);
 		SuitSeal.tick(player);
 		NanoState state = NanoAttachments.get(player);
@@ -1291,9 +1338,13 @@ public final class NanoServer {
 	 * crouch, a superhero landing. True when it was a superhero landing (no fall damage then).
 	 */
 	public static boolean onLanding(final ServerPlayer player, final double fallDistance) {
-		final NanoState state = NanoAttachments.get(player);
 		final boolean fair = EnergyRules.fair(player);
 		final Counters counters = counters(player);
+		if (NanoAttachments.get(player).chilled()) {
+			counters.coldLanding = player.tickCount; // (they were stiff as you hit the ground...)
+			ChillServer.landed(player, fallDistance); // (...and a big fall jolts them warm)
+		}
+		final NanoState state = NanoAttachments.get(player);
 		// where powers cost energy, a landing the nanites soften is paid for (see soften); where they're free, it just doesn't hurt
 		if (fair && state.absorbed() && state.feature(NanoFeatures.CUSHION)) {
 			counters.softLanding = player.tickCount;
@@ -1385,6 +1436,7 @@ public final class NanoServer {
 
 	/** The blast, aimed this way (where you look). */
 	private static void blast(final ServerPlayer player, final Vec3 look) {
+		ChillServer.warm(player, "a kinetic blast"); // (all that energy let out at once warms the nanites up)
 		final ServerLevel level = player.level();
 		final int charge = NanoAttachments.charge(player);
 		final float power = KineticRules.power(charge);
@@ -1847,7 +1899,7 @@ public final class NanoServer {
 		// Where powers are free, the cushion is a creative toy: with it switched on, falls never hurt. Where they cost
 		// energy, the cushion pays for each fall instead (see soften).
 		modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, CUSHION_FALL,
-			!fair && state.feature(NanoFeatures.CUSHION) ? -1.0 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			!fair && state.feature(NanoFeatures.CUSHION) ? state.chilled() ? -ChillRules.CUSHION_SHARE : -1.0 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		// (Andy's pick l4) nanite legs, on the ground or risen, take any fall for free.
 		modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, LEGS_FALL, state.absorbed() && NanoArms.legsForm(state.form()) ? -1.0 : 0.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

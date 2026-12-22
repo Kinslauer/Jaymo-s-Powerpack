@@ -566,7 +566,7 @@ public final class NaniteTests {
 
 	@GameTest
 	public void theBackLegsOpenOnlyInACrisis(final GameTestHelper helper) {
-		for (int bit : NanoOpening.ORDER) {
+		for (long bit : NanoOpening.ORDER) {
 			check(helper, (bit & NanoOpening.CRISIS) == 0, "no crisis leg opens by days of use");
 		}
 		check(helper, (NanoOpening.STARTER & NanoOpening.CRISIS) == 0, "nor from the start");
@@ -806,7 +806,7 @@ public final class NaniteTests {
 		final float before = Minerals.START;
 		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.takeBack(player, home, Vec3.atCenterOf(pos), false), "taken back by hand");
 		check(helper, NanoAttachments.get(player).absorbed(), "in them again");
-		check(helper, (player.getAttachedOrElse(NanoOpening.OPENED, 0) & NanoFeatures.BARRAGE) != 0, "the powers it had opened came back with it");
+		check(helper, (player.getAttachedOrElse(NanoOpening.OPENED, 0L) & NanoFeatures.BARRAGE) != 0, "the powers it had opened came back with it");
 		check(helper, Minerals.store(player) >= before + 30.0F - 0.01F || Minerals.store(player) >= Minerals.MOST - 0.01F,
 			"the charge went into the store: %s", Minerals.store(player));
 		check(helper, !level.getBlockState(pos).getValue(com.jaymospowers.power.nanite.chamber.NaniteChamberBlock.FULL), "the chamber is empty");

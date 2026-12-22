@@ -14,7 +14,7 @@ public final class PowerGuide {
 	}
 
 	/** One power: its switch (a {@link NanoFeatures} bit), its name, how to start it (short), and more about it. */
-	public record Power(int bit, String name, String how, String more) {
+	public record Power(long bit, String name, String how, String more) {
 	}
 
 	private static String key(final net.minecraft.client.KeyMapping key) {
@@ -58,6 +58,16 @@ public final class PowerGuide {
 			: Txt.s("guide.energy_then_every", "%s energy, then 1 every %s seconds", amount(start), amount(1.0F / perSecond));
 	}
 
+	/** What cold does to nanites, in a few lines (for the powers screen and /nano help; see ChillRules). */
+	public static String cold() {
+		return Txt.s("guide.cold", "Cold chills your nanites for a moment (2.5 seconds; less if you're chilled again right away): a snowball, a"
+			+ " Stray's arrow, a freezing hit, or powder snow while you're in it. Chilled, the big reshaping powers stop until you warm"
+			+ " up: slipping and arrows passing through, tiny, the swarm, the bridge, disguises and copies, the chameleon, the arm"
+			+ " shield, thrusters, the grapple and the decoy. You still step up a block, glide, and keep the suit, tools and legs;"
+			+ " soft landings take in half. Medical Nanites, a kinetic blast, lava, fire or a fall of 8 blocks warm you up at once,"
+			+ " and water cuts it short. Just being somewhere snowy does nothing.");
+	}
+
 	/** What energy is, in a line (for the powers screen and /nano help). */
 	public static String energy() {
 		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most until they grow. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
@@ -67,7 +77,7 @@ public final class PowerGuide {
 			+ " refill, a farther scan, cheaper boosters, softer landings. In creative, or with /nanoworld costs off, everything is free.");
 	}
 
-	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String cost) {
+	private static Power power(final long bit, final String id, final String name, final String how, final String more, final String cost) {
 		return new Power(bit, Txt.s("power." + id, name), how, Txt.s("power." + id + ".more", more) + (cost != null ? cost(cost) : ""));
 	}
 
@@ -102,8 +112,8 @@ public final class PowerGuide {
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
 					+ " (A real elytra wins.)", null),
 			power(NanoFeatures.CUSHION, "cushion", "Soft landing", Txt.s("power.cushion.how", "happens by itself"),
-				"Land a fall of more than 3 blocks and your cubes soak it up: you dip, a ripple runs out across the ground, and you keep"
-					+ " going without getting hurt.",
+				Txt.s("power.cushion.more", "Land a fall of more than 3 blocks and your cubes soak it up: you dip, a ripple runs out across the ground, and you keep"
+					+ " going without getting hurt.") + Txt.s("power.cushion.chilled", " Chilled, they only soak up half of it."), "",
 				Txt.s("power.cushion.cost", "%s; without enough, the rest of the fall hurts.", heartCost())),
 			power(NanoFeatures.BOAT, "boat", "Boat", Txt.s("power.boat.how", "happens by itself in water"),
 				"Floating at the top of water, you become a boat with oars and move fast. Press jump to get out and swim as yourself (a"
@@ -224,13 +234,20 @@ public final class PowerGuide {
 					+ " gliding and on thrusters too.",
 				Txt.s("power.size.cost", "%s.", amount(com.jaymospowers.power.nanite.form.EnergyRules.TINY_START))),
 			power(NanoFeatures.FLOW, "flow", "Flow over rough ground", Txt.s("power.flow.how", "happens by itself"),
-				"Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
+				Txt.s("power.flow.more", "Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
 					+ " a block without jumping, running (or pushing into a ledge a moment) up two, and a jump at a two-block ledge pours"
-					+ " you up over its edge. Crouching keeps you to ordinary steps.", null),
+					+ " you up over its edge. Crouching keeps you to ordinary steps.") + Txt.s("power.flow.chilled", " Chilled, you only flow up one block."), "", null),
 			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or a door with holes"),
 				"Your cubes stream through the gaps to the other side: iron bars, chains, fences and gates, copper grates, leaves,"
 					+ " and doors and trapdoors with holes in them. Crouch and hold still on a trapdoor or leaves to sink through."
 					+ " Solid doors still stop you.", null),
+			power(NanoFeatures.ARROWS, "arrows", "Arrows pass through", Txt.s("power.arrows.how", "happens by itself, out of the suit"),
+				"Arrows slip through your cubes the way you slip through bars: a hole opens as one reaches you, it flies on through and"
+					+ " out the other side without hurting you, and the hole closes behind it. Only with the suit off: its plates stop an"
+					+ " arrow the hard way. Works in your own shape, the swarm, the glider, on thrusters and on the grapple, not disguised"
+					+ " as a block or a mob, and an arrow you catch on a raised guard is caught as ever. Tridents, thrown blades, bullets,"
+					+ " Tracker Arrows and Nanite Arrows still hit. A Stray's arrows are cold: they hit, and chill you.",
+				Txt.s("power.arrows.cost", "%s energy an arrow; without enough, arrows hit you.", amount(com.jaymospowers.power.nanite.form.ArrowRules.COST))),
 			power(NanoFeatures.SEEDS, "seeds", "Seed Nanites", Txt.s("power.seeds.how", "use the Seed Nanites item on a block or on water"),
 				"Put a pinch of nanites into a block (one each; blocks side by side are one piece) or into a pond (one for all of"
 					+ " it). Then, with an empty hand, look at it and right-click to lift it: it floats where you look. Right-click to"
@@ -240,12 +257,18 @@ public final class PowerGuide {
 					+ " what you put them in. Not chests and other blocks that store things, doors, beds or anything unbreakable."
 					+ " Sand and gravel keep them when they fall. A Nanite Magnet takes them back out.",
 				Txt.s("power.seeds.cost", "%s energy to lift, plus %s; %s to throw.", amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_LIFT),
-					perBlock(com.jaymospowers.power.nanite.form.EnergyRules.SEED_PER_BLOCK), amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_THROW)))
+					perBlock(com.jaymospowers.power.nanite.form.EnergyRules.SEED_PER_BLOCK), amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_THROW))),
+			power(NanoFeatures.LAVA_SHELL, "lavashell", "Lava shell", Txt.s("power.lavashell.how", "happens by itself, when you fall into lava"),
+				Txt.s("power.lavashell.more", "Your cubes harden into a glowing shell around you for up to 2 seconds: lava and fire can't hurt you inside it, and it"
+					+ " pushes you up and back toward where you last stood. When it comes down your nanites put out the flames. Then it"
+					+ " needs 30 seconds before it can come back, so it saves you from a slip, not a swim. It needs at least %s energy"
+					+ " to come up, and cracks if your energy runs out.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.LEAST)), "",
+				Txt.s("power.lavashell.cost", "%s energy a second while it's up.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.COST)))
 		);
 	}
 
 	/** A power whose "more" is already put together in the player's language (key filled in): the same, without looking it up. */
-	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String unused,
+	private static Power power(final long bit, final String id, final String name, final String how, final String more, final String unused,
 		final String cost) {
 		return new Power(bit, Txt.s("power." + id, name), how, more + (cost != null ? cost(cost) : ""));
 	}

@@ -23,12 +23,14 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   Bloom Moss, Lattice, Cube Bloom and Bloom Core blocks (the core is our nest's heart). Its biome, the biome's world
   generation, saplings and pots are not ported: the nest that grows them (NaniteNest) is our own. Nor are the creatures'
   own drops (Shardling Crystal, Sentry Lens, Lurker Jaw) and what they craft. Cyan is amethyst here too.
-- Its Cold (`power.nanite.wild.NaniteCold`), for nanite mobs, swarms and nest creatures only, not players' nanites.
+- Its Cold: `power.nanite.wild.NaniteCold` for nanite mobs, swarms and nest creatures, and ChillRules, ChillServer and ChillLook for
+  a player's own nanites, with nanite mobs throwing snowballs at them. Its icy bar and seconds by the hotbar are left out.
+- Arrows slipping through (ArrowRules, ArrowServer, NaniteArrowThroughMixin, the hole in CubeCloud), out of the suit only here, and the
+  lava shell (LavaShellServer, LavaShellLook), drawn as the cubes themselves glowing instead of its box.
 - The Unbound (`power.nanite.unbound`): the look, sounds, stream, dive, spear, split and unbinding of its Hive's swarm, as the
   scout swarm's ultimate for a player. The boss itself and its Hive are not ported (the Swarm Heart comes from a frozen nest instead).
 - Changed: no nanite mob or swarm comes into the world on its own (they spread from wild nanites that fall from the sky),
-  their names stay their own, their glints pulse from black to amethyst, and mobs throwing snowballs at nanite
-  bodies are left out.
+  their names stay their own, and their glints pulse from black to amethyst.
 - What nanites grow by being fed (Upgrades, UpgradeServer, UpgradeLook, ItemPicture from its TakeLook), the Swarm Heart (item and texture, recoloured amethyst), Mending on energy and the bow's enchantments on thrown blocks.
 
 Thank you, Adam.

@@ -49,6 +49,9 @@ public final class CloudDraw {
 
 		int light = FULL_BRIGHT;
 		int overlay = OverlayTexture.NO_OVERLAY;
+		// chilled, the cubes go a frosty blue (see ChillLook); in a lava shell they glow orange
+		final float frost = com.jaymospowers.client.power.nanite.look.ChillLook.frost(frame.nano);
+		final float heat = com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(frame.entityId);
 		// no red hurt tint on a body that has burst apart (the cubes dim instead, see CubeCloud)
 		final boolean noTint = frame.dying;
 		int outlineColor = 0;
@@ -67,9 +70,11 @@ public final class CloudDraw {
 			final int index = i;
 			final float halfU = layer.tiles != null ? layer.tiles.halfU() : 0.0F;
 			final float halfV = layer.tiles != null ? layer.tiles.halfV() : 0.0F;
-			final int layerOverlay = noTint ? OverlayTexture.NO_OVERLAY : layer.overlay;
+			final int layerOverlay = noTint ? OverlayTexture.NO_OVERLAY : com.jaymospowers.client.power.nanite.look.ChillLook.frostOverlay(layer.overlay, frost);
+			final int layerColor = com.jaymospowers.client.power.nanite.look.LavaShellLook.hot(com.jaymospowers.client.power.nanite.look.ChillLook.frosted(layer.color, frost), heat);
+			final int layerLight = com.jaymospowers.client.power.nanite.look.LavaShellLook.light(layer.light, heat);
 			layer.collector.submitCustomGeometry(rootStack, layer.drawType, (pose, buffer) ->
-				cloud.drawLayer(index, pose, wrap(buffer, layer.uvMapping), layer.light, layerOverlay, layer.color, ticks, halfU, halfV, blendHere));
+				cloud.drawLayer(index, pose, wrap(buffer, layer.uvMapping), layerLight, layerOverlay, layerColor, ticks, halfU, halfV, blendHere));
 		}
 
 		if (cloud.anyFormColors()) {

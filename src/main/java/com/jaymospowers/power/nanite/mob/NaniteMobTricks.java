@@ -4,9 +4,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import com.jaymospowers.power.nanite.NaniteBody;
+import com.jaymospowers.power.nanite.form.ChillRules;
+import com.jaymospowers.power.nanite.form.NanoAttachments;
+import com.jaymospowers.power.nanite.form.NanoState;
 import com.jaymospowers.power.nanite.gadget.NaniteGoo;
 import com.jaymospowers.power.nanite.seed.SeedPayloads;
 import com.jaymospowers.power.nanite.seed.SeedServer;
+import com.jaymospowers.power.nanite.unbound.Unbound;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -17,13 +21,23 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -40,8 +54,7 @@ import org.jspecify.annotations.Nullable;
  * - a nanite slime swallows things lying on the ground, and you can see them in it (it gives them back when it dies);
  * - a nanite drowned's trident leaves nanites in what it hits (mixin.NaniteTridentMixin), and it swims faster;
  * - nanite villagers and wandering traders sell nanite things (mixin.NaniteTradesMixin).
- * (The original's snowballs thrown at nanite bodies are left out: they're there to chill a nanite body, and its cold isn't
- * ported yet.)
+ * And any nanite mob with hands (zombies, skeletons, illagers, piglins) throws snowballs at a nanite body, to chill it.
  */
 public final class NaniteMobTricks {
 	private NaniteMobTricks() {
@@ -414,7 +427,61 @@ public final class NaniteMobTricks {
 			spiderTick(level, mob);
 		} else if (type == net.minecraft.world.entity.EntityTypes.SLIME && NaniteMobs.is(mob)) {
 			slimeTick(level, mob);
+		} else if (mob.getTarget() instanceof ServerPlayer player && (mob.tickCount + mob.getId()) % SNOW_LOOKS == 0 && hands(mob) && NaniteMobs.is(mob)) {
+			throwSnow(level, mob, player);
 		}
+	}
+
+	// ---------------------------------------------------------------- snowballs at nanite bodies
+
+	/** How near and far a mob throws a snowball from (blocks), and how long before it can again (ticks, and up to this much more). */
+	public static final double SNOW_NEAR = 2.0;
+	public static final double SNOW_FAR = 14.0;
+	public static final int SNOW_COOLDOWN = 160;
+	public static final int SNOW_COOLDOWN_MORE = 120;
+	/** How often it looks for the chance (ticks). Someone not reshaped gets one now and then: this one chance in, each look. */
+	public static final int SNOW_LOOKS = 10;
+	public static final int SNOW_IDLE_CHANCE = 5;
+	/** How fast a thrown snowball goes (blocks a tick), and how fast it drops (blocks a tick, each tick). */
+	private static final float SNOW_SPEED = 1.6F;
+	private static final double SNOW_DROP = 0.03;
+	/** When a nanite mob can throw its next snowball (game time): not worth saving. */
+	private static final AttachmentType<Long> SNOW_READY = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "snow_ready"));
+
+	/** The mobs with hands to throw with: zombies, skeletons, illagers and piglins (and the kinds of each). */
+	private static boolean hands(final Mob mob) {
+		return mob instanceof Zombie || mob instanceof AbstractSkeleton || mob instanceof AbstractIllager || mob instanceof AbstractPiglin;
+	}
+
+	/**
+	 * Nanite mobs know the cold stops a nanite body (Andy's pick s3; see form.ChillRules): one after a nanite body throws a
+	 * snowball at it, as soon as it can when they're reshaped (a swarm, a block, a disguise...), now and then otherwise.
+	 */
+	private static void throwSnow(final ServerLevel level, final Mob mob, final ServerPlayer player) {
+		final NanoState state = NanoAttachments.get(player);
+		if (!state.absorbed() || state.chilled() || player.isCreative() || player.isSpectator() || Unbound.on(player)) {
+			return;
+		}
+		final long now = level.getGameTime();
+		if (now < mob.getAttachedOrElse(SNOW_READY, Long.MIN_VALUE) || !ChillRules.reshaped(player) && mob.getRandom().nextInt(SNOW_IDLE_CHANCE) != 0) {
+			return;
+		}
+		final double distance = mob.distanceTo(player);
+		if (distance < SNOW_NEAR || distance > SNOW_FAR || !mob.hasLineOfSight(player)) {
+			return;
+		}
+		final Snowball ball = new Snowball(level, mob, new ItemStack(Items.SNOWBALL));
+		// at the middle of them, a little high for the way it drops on the way there
+		final double dx = player.getX() - mob.getX();
+		final double dz = player.getZ() - mob.getZ();
+		final double flight = Math.sqrt(dx * dx + dz * dz) / SNOW_SPEED;
+		final double dy = player.getY() + player.getBbHeight() * 0.5 - ball.getY() + 0.5 * SNOW_DROP * flight * flight;
+		ball.shoot(dx, dy, dz, SNOW_SPEED, 3.0F);
+		level.addFreshEntity(ball);
+		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.HOSTILE, 0.6F,
+			0.4F / (mob.getRandom().nextFloat() * 0.4F + 0.8F));
+		mob.setAttached(SNOW_READY, now + SNOW_COOLDOWN + mob.getRandom().nextInt(SNOW_COOLDOWN_MORE));
 	}
 
 	// ---------------------------------------------------------------- spiders: a strand that reels you in

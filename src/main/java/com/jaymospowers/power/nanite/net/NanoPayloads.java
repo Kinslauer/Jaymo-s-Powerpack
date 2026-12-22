@@ -165,10 +165,10 @@ public final class NanoPayloads {
 		}
 	}
 
-	public record Toggle(int feature, boolean on) implements CustomPacketPayload {
+	public record Toggle(long feature, boolean on) implements CustomPacketPayload {
 		public static final Type<Toggle> TYPE = new Type<>(id("toggle"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Toggle> CODEC =
-			StreamCodec.composite(ByteBufCodecs.VAR_INT, Toggle::feature, ByteBufCodecs.BOOL, Toggle::on, Toggle::new);
+			StreamCodec.composite(ByteBufCodecs.VAR_LONG, Toggle::feature, ByteBufCodecs.BOOL, Toggle::on, Toggle::new);
 
 		@Override
 		public Type<Toggle> type() {
@@ -259,10 +259,10 @@ public final class NanoPayloads {
 	 */
 	/** World to players: the powers switched off for everyone in this world (feature bits; see WorldPowers). */
 	/** What this world's owner has set for everyone: the powers switched off, and the world's flags (see WorldPowers). */
-	public record WorldOff(int off, int flags) implements CustomPacketPayload {
+	public record WorldOff(long off, int flags) implements CustomPacketPayload {
 		public static final Type<WorldOff> TYPE = new Type<>(id("world_off"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, WorldOff> CODEC =
-			StreamCodec.composite(ByteBufCodecs.VAR_INT, WorldOff::off, ByteBufCodecs.VAR_INT, WorldOff::flags, WorldOff::new);
+			StreamCodec.composite(ByteBufCodecs.VAR_LONG, WorldOff::off, ByteBufCodecs.VAR_INT, WorldOff::flags, WorldOff::new);
 
 		@Override
 		public Type<WorldOff> type() {
@@ -401,12 +401,12 @@ public final class NanoPayloads {
 	 * Tock (the nanites' AI) asks your game to do something only it can: send out a scan pulse ({@link #SCAN}, asked for in chat),
 	 * or show how a power works on a tip card the first time it's useful ({@link #TEACH}, {@code arg} the power's feature bit).
 	 */
-	public record TockOrder(int what, int arg) implements CustomPacketPayload {
+	public record TockOrder(int what, long arg) implements CustomPacketPayload {
 		/** {@link #OPENED}: a power just opened to you ({@code arg} its bit): Tock shows it if awake, else the card alone. */
 		public static final int SCAN = 0, TEACH = 1, OPENED = 2;
 		public static final Type<TockOrder> TYPE = new Type<>(id("tock_order"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, TockOrder> CODEC =
-			StreamCodec.composite(ByteBufCodecs.VAR_INT, TockOrder::what, ByteBufCodecs.VAR_INT, TockOrder::arg, TockOrder::new);
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, TockOrder::what, ByteBufCodecs.VAR_LONG, TockOrder::arg, TockOrder::new);
 
 		@Override
 		public Type<TockOrder> type() {
@@ -475,7 +475,48 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** World to players: an arrow just slipped through someone's nanite body (see ArrowRules): where, and which way it was going. */
+	public record ArrowThrough(int entityId, int arrowId, float x, float y, float z, float dirX, float dirY, float dirZ) implements CustomPacketPayload {
+		public static final Type<ArrowThrough> TYPE = new Type<>(id("arrow_through"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArrowThrough> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, ArrowThrough::entityId,
+			ByteBufCodecs.VAR_INT, ArrowThrough::arrowId,
+			ByteBufCodecs.FLOAT, ArrowThrough::x,
+			ByteBufCodecs.FLOAT, ArrowThrough::y,
+			ByteBufCodecs.FLOAT, ArrowThrough::z,
+			ByteBufCodecs.FLOAT, ArrowThrough::dirX,
+			ByteBufCodecs.FLOAT, ArrowThrough::dirY,
+			ByteBufCodecs.FLOAT, ArrowThrough::dirZ,
+			ArrowThrough::new
+		);
+
+		@Override
+		public Type<ArrowThrough> type() {
+			return TYPE;
+		}
+	}
+
+	/** World to players: someone's lava shell came up, came down, or cracked (out of energy; see server.LavaShellServer). */
+	public record LavaShell(int entityId, int state) implements CustomPacketPayload {
+		public static final int DOWN = 0;
+		public static final int UP = 1;
+		public static final int CRACKED = 2;
+		public static final Type<LavaShell> TYPE = new Type<>(id("lava_shell"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LavaShell> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, LavaShell::entityId,
+			ByteBufCodecs.VAR_INT, LavaShell::state,
+			LavaShell::new
+		);
+
+		@Override
+		public Type<LavaShell> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(ArrowThrough.TYPE, ArrowThrough.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LavaShell.TYPE, LavaShell.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Spill.TYPE, Spill.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LegFx.TYPE, LegFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);

@@ -94,6 +94,16 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.UpgradeFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.UpgradeLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
+		// an arrow slipping through someone (ArrowRules): the hole in their cubes. Your own game sees an arrow reach someone the
+		// moment it does, so the hole opens right then, not when the world says so
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.ArrowThrough.TYPE, (payload, context) ->
+			CloudRegistry.part(payload.entityId(), payload.arrowId(), payload.x(), payload.y(), payload.z(), payload.dirX(), payload.dirY(), payload.dirZ()));
+		com.jaymospowers.power.nanite.form.ArrowRules.clientParted = (player, arrow, at) -> {
+			final net.minecraft.world.phys.Vec3 way = arrow.getDeltaMovement();
+			CloudRegistry.part(player.getId(), arrow.getId(), at.x, at.y, at.z, (float) way.x, (float) way.y, (float) way.z);
+		};
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.LavaShell.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Blast.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.KineticLook.blast(payload.entityId(), payload.power(), payload.reach(), payload.spread(), payload.flame()));
 		// the powers this world has switched off for everyone (forgotten on leaving it)
@@ -115,6 +125,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
 			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
 			com.jaymospowers.client.power.nanite.look.UpgradeLook.clear();
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
 			com.jaymospowers.power.nanite.form.WorldPowers.setFlags(0);
 		});
@@ -148,6 +159,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.SheepWool.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FootstepLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.UpgradeLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.ChillLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.tick(minecraft);
 			FormClock.tick(minecraft);
 			NanoInput.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FlowLook.tick(minecraft);
@@ -181,6 +194,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.ChillLook.register();
+		com.jaymospowers.client.power.nanite.look.LavaShellLook.register();
 		com.jaymospowers.client.power.nanite.look.NaniteMobTells.register();
 		com.jaymospowers.client.power.nanite.look.SuitSealClient.init();
 		com.jaymospowers.client.power.nanite.look.BackUnitLook.init();
@@ -341,7 +356,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 
 	private static int power(final CommandContext<FabricClientCommandSource> ctx, final boolean on) {
 		final String name = StringArgumentType.getString(ctx, "name");
-		final int bit = NanoFeatures.byName(name);
+		final long bit = NanoFeatures.byName(name);
 		if (bit == 0) {
 			ctx.getSource().sendError(Txt.t("command.no_power", "No power called \"%s\". Try: all, %s", name, String.join(", ", NanoFeatures.NAMES)));
 			return 0;
@@ -430,6 +445,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 				.withStyle(ChatFormatting.WHITE)
 				.withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(PowerGuide.energy())))));
 		}
+		context.getSource().sendFeedback(Txt.t("help.cold", "Cold: a snowball or powder snow chills your nanites a moment (point at this for more).")
+			.withStyle(ChatFormatting.WHITE)
+			.withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(PowerGuide.cold())))));
 		net.minecraft.network.chat.MutableComponent line = null;
 		String lineText = "";
 		// two share a line only if they fit across the chat (in letters, and in width: Chinese characters are wider)

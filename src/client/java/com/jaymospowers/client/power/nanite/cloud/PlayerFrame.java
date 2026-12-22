@@ -48,6 +48,10 @@ public final class PlayerFrame {
 	public record Slam(float power, float radius, long receivedNanos, boolean soft) {
 	}
 
+	/** An arrow slipping through: where it went in (the world) and which way it was going. */
+	public record Part(double x, double y, double z, float dirX, float dirY, float dirZ, long receivedNanos) {
+	}
+
 	/** How long the normal body stays drawn while absorbed nanites flow in over it (seconds). */
 	public static final float ABSORB_COVER = 1.3F;
 
@@ -80,6 +84,10 @@ public final class PlayerFrame {
 	public volatile @Nullable Slam pendingSlam;
 	/** The landing to show this pass. */
 	public @Nullable Slam newSlam;
+	/** An arrow that slipped through and hasn't been shown yet (set from the network, or by your own game as it sees it). */
+	public volatile @Nullable Part pendingPart;
+	/** The arrow to part round this pass. */
+	public @Nullable Part newPart;
 	/** This player is drawn as nanite cubes at all. */
 	public boolean cubes;
 	/** Nanites were just absorbed: the cubes flow in from the hand (this pass starts that). */
@@ -228,6 +236,15 @@ public final class PlayerFrame {
 			}
 		}
 
+		// And for an arrow slipping through.
+		final Part part = this.pendingPart;
+		if (part != null) {
+			this.pendingPart = null;
+			if (System.nanoTime() - part.receivedNanos() < 500_000_000L) {
+				this.newPart = part;
+			}
+		}
+
 		// The decoy: see-through while it's out; a decoy itself fills in as it sets off; its cubes coming back.
 		final DecoyLook decoy = ((FabricRenderState) state).getData(CloudRegistry.DECOY);
 		this.thinned = decoy != null && decoy.thin() && nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN;
@@ -262,7 +279,7 @@ public final class PlayerFrame {
 		this.gaps = !this.gui && (nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.SWARM)
 			&& !this.dying ? ((FabricRenderState) state).getData(CloudRegistry.GAPS) : null;
 		this.cloudMode = this.cloud != null || !nanoState.form().bodyShaped() || this.newHit != null || this.dying
-			|| this.newSplat != null || this.newSlam != null || this.absorbStarting || this.blending || this.decoyLook()
+			|| this.newSplat != null || this.newSlam != null || this.newPart != null || this.absorbStarting || this.blending || this.decoyLook()
 			|| this.newStep != null || this.gaps != null;
 		final boolean canGlow = !state.isInvisible && nanoState.form().bodyShaped() && !this.dying && !this.blending
 			&& state.distanceToCameraSq < 96.0 * 96.0;
@@ -284,6 +301,9 @@ public final class PlayerFrame {
 		this.energy = energyNow != null ? energyNow : 1.0F;
 		this.energyLight = BodyGlow.energyLight(this.energy, state.ageInTicks / 20.0F, this.entityId);
 		this.glow = this.glow.withEnergy(this.energyLight);
+		if (canGlow) {
+			this.glow = this.glow.molten(com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(this.entityId));
+		}
 		if (com.jaymospowers.client.power.nanite.look.NaniteTail.takeFuse(this.entityId)) {
 			// two legs back out of the tail or the six legs: the body settles as cubes into seamless skin, as after any change
 			this.cloudEndTicks = state.ageInTicks;
@@ -310,7 +330,7 @@ public final class PlayerFrame {
 		}
 		final boolean slipping = BodyGlow.slipping(this.energy, state.ageInTicks, this.entityId);
 		final boolean changingSkin = ((FabricRenderState) state).getData(CloudRegistry.MIMIC) != null;
-		if (slipping || changingSkin || nanoState.suited()) {
+		if (slipping || changingSkin || nanoState.suited() || com.jaymospowers.client.power.nanite.look.LavaShellLook.up(this.entityId)) {
 			return; // the cubes show as they always have
 		}
 		final float sinceCloud = Float.isNaN(this.cloudEndTicks) || state.ageInTicks < this.cloudEndTicks ? Float.MAX_VALUE
@@ -408,7 +428,7 @@ public final class PlayerFrame {
 			this.cloud = null;
 		}
 		if (this.cloud == null) {
-			if (this.nano.form().bodyShaped() && this.newHit == null && !this.dying && this.newSplat == null && this.newSlam == null && !this.absorbStarting
+			if (this.nano.form().bodyShaped() && this.newHit == null && !this.dying && this.newSplat == null && this.newSlam == null && this.newPart == null && !this.absorbStarting
 				&& !this.blending && !this.decoyLook() && this.newStep == null && this.gaps == null) {
 				return null;
 			}
@@ -417,6 +437,7 @@ public final class PlayerFrame {
 				this.newHit = null;
 				this.newSplat = null;
 				this.newSlam = null;
+				this.newPart = null;
 				return null;
 			}
 			this.cloudLayers = layersNow;
@@ -438,6 +459,7 @@ public final class PlayerFrame {
 		this.newHit = null;
 		this.newSplat = null;
 		this.newSlam = null;
+		this.newPart = null;
 		this.newBack = null;
 		this.absorbStarting = false;
 		// Not drawn for a while (out of view, or your own body while in first person): catch up, so a

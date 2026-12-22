@@ -48,7 +48,7 @@ final class TestNanites {
 			final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
 			System.out.printf("[nanotech-test] part %s starts: health %.1f of %.1f, dead %s, downed %s, form %s, absorbed %s, features %s, opened %s%n", part,
 				player.getHealth(), player.getMaxHealth(), player.isDeadOrDying(), com.jaymospowers.core.wounds.Downed.isDowned(player), state.form(),
-				state.absorbed(), Integer.toBinaryString(state.features()), Integer.toBinaryString(com.jaymospowers.power.nanite.form.NanoOpening.opened(player)));
+				state.absorbed(), Long.toBinaryString(state.features()), Long.toBinaryString(com.jaymospowers.power.nanite.form.NanoOpening.opened(player)));
 		}));
 		if (dead) {
 			context.runOnClient(client -> client.player.respawn());
