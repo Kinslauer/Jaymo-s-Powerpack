@@ -603,7 +603,8 @@ final class WalledTowns {
 				day(level, f, today);
 			}
 			Faction fresh = Factions.get(server, f.id());
-			if (fresh != null && com.jaymoskingdoms.Loaded.made(level, fresh.seat())) {
+			// (a town the world ringed with a city wall grows no palisade rings inside it: {@link CityWalls})
+			if (fresh != null && com.jaymoskingdoms.Loaded.made(level, fresh.seat()) && !CityWalls.ringed(level, fresh)) {
 				step(level, fresh, false);
 			}
 		}
@@ -616,7 +617,7 @@ final class WalledTowns {
 				realmDay(level, f, today);
 			}
 			Faction fresh = Factions.get(server, f.id());
-			if (fresh != null && walls(server, fresh) && com.jaymoskingdoms.Loaded.made(level, fresh.seat())) {
+			if (fresh != null && walls(server, fresh) && com.jaymoskingdoms.Loaded.made(level, fresh.seat()) && !CityWalls.ringed(level, fresh)) {
 				step(level, fresh, false);
 			}
 		}
