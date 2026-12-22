@@ -544,6 +544,14 @@ public final class Rulers {
 			// live as their townsfolk do (MCA's day, our routines and neighbours), free of the throne's few blocks,
 			// and sleep in their own bed
 			GroundSeats.standUp(mob);
+			if (RoyalDress.activity(Royals.timeOfDay(level)) == RoyalDress.Activity.BED) {
+				// (Andy's pick n2, 2026-12-22) the night in the royal bedchamber's grandest bed, till dawn
+				net.minecraft.core.BlockPos bed = NightRest.plan(level, f).royalBed();
+				if (bed != null && NightRest.toBed(level, mob, bed, NightRest.next(level, Royals.DAWN))) {
+					round.stop();
+					return true;
+				}
+			}
 			round.leave(level);
 			if (mob.hasHome() && mob.getHomeRadius() < Royals.ROAM_RADIUS) {
 				mob.setHomeTo(f.seat(), Royals.ROAM_RADIUS);
@@ -595,7 +603,8 @@ public final class Rulers {
 			// (Andy, 2026-11-20: "why is the throneroom empty?") the hall's and the gate's guards keep the night watch
 			return false;
 		}
-		if (t >= GUARD_EVENING) {
+		if (t >= GUARD_EVENING || t < Royals.DAWN) {
+			// (the evening and the night: off, but for the watch's own, above)
 			return true;
 		}
 		boolean early = (v.getUUID().getLeastSignificantBits() & 1L) == 0L;

@@ -4,6 +4,7 @@ import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
 import java.util.Locale;
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,15 +51,38 @@ public final class NpcTasks {
 				return new Task("work." + task.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_"),
 					Character.toUpperCase(plain.charAt(0)) + plain.substring(1));
 			}
+			// (Andy's pick n7, 2026-12-22: only what's true; "Holding court" only while court sits)
+			if (NightRest.going(v)) {
+				return new Task("going_to_bed", null);
+			}
+			long t = v.level() instanceof ServerLevel level ? Royals.timeOfDay(level) : 6000L;
+			if (w.role() == Folk.GUARD && v instanceof Enlisted && HallWatch.nightWatch(v, w, t)) {
+				return new Task("night_watch", null);
+			}
+			if (w.role() == Folk.GUARD && v instanceof Enlisted && Rulers.offDuty(v, w, t)) {
+				return new Task("off_duty", null);
+			}
 			if (w.role() == Folk.GUARD || w.role() == Folk.ARCHER) {
 				return new Task("patrol", null);
 			}
 			if (w.role() == Folk.KING || w.role() == Folk.LORD || w.role() == Folk.CHIEF) {
-				return new Task("ruling", null);
+				return new Task(holdingCourt(v, w) ? "ruling" : RoyalDress.activity(t) == RoyalDress.Activity.MEAL ? "at_table" : "off_duty", null);
 			}
 		}
 		String late = schedule(v);
 		return late == null ? null : new Task(late, null);
+	}
+
+	/** A realm's ruler ({@code v}) holds court just now: judging, or at the throne in their hours for it. */
+	private static boolean holdingCourt(Villager v, Worker w) {
+		if (Arrests.judging(v)) {
+			return true;
+		}
+		if (!(v.level() instanceof ServerLevel level) || w.factionId() < 0 || Rulers.offDuty(Royals.timeOfDay(level))) {
+			return false;
+		}
+		Castle.Keep keep = Factions.keep(level.getServer(), w.factionId());
+		return keep != null && v.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(keep.throne())) <= CourtLife.AT_THRONE * CourtLife.AT_THRONE;
 	}
 
 	/** The pressing things and the day's doings, before a worker's own task. */

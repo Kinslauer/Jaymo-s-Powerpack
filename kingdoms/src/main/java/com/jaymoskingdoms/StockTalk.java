@@ -19,10 +19,10 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Andy's dialogue review (2026-12-21): the pack's own words for MCA's stock talk (hellos, chats, jokes, stories, handshakes, hugs,
- * family, trades, hiring). MCA sends a topic ({@code dialogue.main.morning}) and each player's own game picks one of its lines,
+ * Andy's dialogue review (2026-12-21): the pack's own words for MCA's stock talk (hellos, chats, jokes, stories, hugs, gifts,
+ * courting, family, trades, chores, cries, news of places). MCA sends a topic ({@code dialogue.main.morning}) and each player's own game picks one of its lines,
  * so the server never knows what was said. Here the server picks one of ours ({@code mixin/mca/McaStockTalkMixin}), so "Is
- * that so?" can follow it ({@link GoOn}). A topic we have no line for (gifts, chores, cries) stays MCA's.
+ * that so?" can follow it ({@link GoOn}). A topic we have no line for stays MCA's.
  *
  * <p>Lines are {@code talk_stock.jaymoskingdoms.<who>.<topic>.<voice>.<n>} ({@code stock-talk.json}), n from 0 with no gaps.
  * {@code <who>} is left out, or is who they are to you or in themselves ({@code child}, {@code spouse}, {@code childp} for your
@@ -156,8 +156,8 @@ public final class StockTalk {
 		};
 	}
 
-	/** Whether {@code key} is one of our lines for MCA's topic {@code topic}, whoever says it. */
-	static boolean isFor(String key, String topic) {
-		return key.startsWith(PREFIX) && key.replaceFirst("\\.[a-z]\\.\\d+$", "").endsWith("." + topic);
+	/** MCA's topic ({@code interaction.relationship.fail.married}, after who says it if that matters) for our line {@code key}; any other key as it is. */
+	static String topic(String key) {
+		return key.startsWith(PREFIX) ? key.substring(PREFIX.length()).replaceFirst("\\.[a-z]\\.\\d+$", "") : key;
 	}
 }

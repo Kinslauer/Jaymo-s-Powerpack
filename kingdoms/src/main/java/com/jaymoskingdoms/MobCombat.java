@@ -98,11 +98,14 @@ public final class MobCombat {
 	static final int RECOVERY_TICKS = 4;
 	/**
 	 * (Andy's unarmed picks, 2026-12-18: "NPC fist fighters get vanilla pace too") A bare-handed person's punch: up in this
-	 * many ticks, done a tick later, the next this many after (five in all, vanilla's full-strength punch). Andy's pick on
+	 * many ticks, done a tick later, the next this many after (on average: the half ticks carry over, {@link Swing#fistCarry}).
+	 * Two and a half in all, twice vanilla's full-strength punch, as players' fists went twice as quick (Andy, 2026-12-22:
+	 * "can you double the base fist attack speed?"; it was 2 up and 2 rest, five in all, before). Andy's pick on
 	 * the line warning: "Vanilla pace, no line warning": a plain punch comes on no line and shows no star or shape, so a
 	 * guard is held, not read punch by punch (a red one still tells as ever).
 	 */
-	static final int FIST_UPSWING = 2, FIST_REST = 2;
+	static final int FIST_UPSWING = 1;
+	static final float FIST_REST = 0.5F;
 	/** The combo starts over after this long without a swing (ticks). */
 	static final int COMBO_RESET_TICKS = 40;
 	/** Half-width of the arc for a stab (forward box) and for an overhead (vertical plane), in degrees. */
@@ -263,8 +266,10 @@ public final class MobCombat {
 		long hitAt = -1, endsAt = -1, lastSwing = -1000;
 		/** The pause after this swing before the next (ticks): {@link #RECOVERY_TICKS}, or a punch's {@link #FIST_REST}. */
 		int rest = RECOVERY_TICKS;
-		/** A bare-handed punch at vanilla's pace ({@link #FIST_UPSWING}): no line, no tell of its own. */
+		/** A bare-handed punch at its quick pace ({@link #FIST_UPSWING}): no line, no tell of its own. */
 		boolean fist;
+		/** The part of a tick a punch's rest left over ({@link #FIST_REST} goes in halves), for the next. */
+		float fistCarry;
 		int combo;
 		/** (0.7.283) A plain blow ({@link #plainBlow}): one target, no Better Combat move. */
 		boolean plain;
@@ -704,12 +709,15 @@ public final class MobCombat {
 		swing.rest = RECOVERY_TICKS;
 		swing.fist = !red && !repeating && mob.getMainHandItem().isEmpty();
 		if (swing.fist) {
-			// (Andy, 2026-12-18) bare fists at vanilla's pace, on no line (a lesson's slow steps still slow a trainer down)
+			// (Andy, 2026-12-18) bare fists at their own quick pace (twice vanilla's since 2026-12-22), on no line (a lesson's
+			// slow steps still slow a trainer down)
 			float lesson = TrainingPartners.pace(mob);
 			upswing = Math.max(1, Math.round(FIST_UPSWING * lesson));
 			length = natural = upswing + 1;
 			recovery = 1;
-			swing.rest = Math.max(1, Math.round(FIST_REST * lesson));
+			float rest = FIST_REST * lesson + swing.fistCarry;
+			swing.rest = (int) rest;
+			swing.fistCarry = Mth.clamp(rest - swing.rest, 0.0F, 1.0F);
 		}
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
 		boolean offHand = DualBlades.offNext(mob);

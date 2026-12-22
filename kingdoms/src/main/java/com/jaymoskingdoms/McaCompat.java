@@ -356,6 +356,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.family(villager, player);
 	}
 
+	/** Who the villager or player {@code id} is married to in MCA's family tree, or null; never without MCA. */
+	static java.util.@Nullable UUID spouseOf(ServerLevel level, java.util.UUID id) {
+		return LOADED ? McaBridge.spouseOf(level, id) : null;
+	}
+
 	/** (Andy's pick E13) Who {@code player} is married to in MCA's family tree (a villager or a player), or null; never without MCA. */
 	static java.util.@Nullable UUID spouse(ServerPlayer player) {
 		return LOADED ? McaBridge.spouse(player) : null;

@@ -123,7 +123,7 @@ public final class Audiences {
 			return;
 		}
 		PathfinderMob ruler = Rulers.of(level, f);
-		if (ruler == null || ruler.isSleeping() || ruler.distanceTo(player) > RULER_RANGE || ruler.distanceTo(player) < COURT_RANGE) {
+		if (ruler == null || ruler.isSleeping() || !Royals.daytime(level) || ruler.distanceTo(player) > RULER_RANGE || ruler.distanceTo(player) < COURT_RANGE) {
 			return;
 		}
 		int kind = Approaches.suspected(player, f.id(), now) ? BAD
@@ -276,6 +276,11 @@ public final class Audiences {
 		}
 		if (ruler.isSleeping()) {
 			say(level, guard, "asleep", f, ruler);
+			return;
+		}
+		if (!Royals.daytime(level)) {
+			// (Andy's pick n1, 2026-12-22: court by day only, nothing after dusk)
+			say(level, guard, "night", f, ruler);
 			return;
 		}
 		if (ruler.distanceTo(player) <= ARRIVE_RANGE) {
