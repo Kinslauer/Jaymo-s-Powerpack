@@ -979,7 +979,7 @@ final class SitDownTalks {
 	}
 
 	/** How high up the seat at {@code p} one sits (a bottom stair, a bench, a Hearthstead chair), or -1 if it's no seat. */
-	private static double seatHeight(ServerLevel level, BlockPos p) {
+	static double seatHeight(ServerLevel level, BlockPos p) {
 		BlockState s = level.getBlockState(p);
 		if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
 			return -1.0;

@@ -252,7 +252,17 @@ final class Seats {
 	 * high, a sturdy floor), its door's inside and outside cells (or, without a door, the ground outside it toward the
 	 * town), and the way out.
 	 */
-	record Room(BoundingBox box, String name, int floor, List<BlockPos> cells, @Nullable BlockPos inside, BlockPos outside) {
+	record Room(BoundingBox box, String name, int floor, List<BlockPos> cells, @Nullable BlockPos inside, BlockPos outside, Rooms.@Nullable Throne throne,
+		@Nullable Room ground) {
+		Room(BoundingBox box, String name, int floor, List<BlockPos> cells, @Nullable BlockPos inside, BlockPos outside) {
+			this(box, name, floor, cells, inside, outside, null, null);
+		}
+
+		/** The floor one comes in on (its door's), this one if it's that. */
+		Room entry() {
+			return this.ground != null ? this.ground : this;
+		}
+
 		boolean has(BlockPos pos) {
 			return this.cells.contains(pos);
 		}
@@ -332,6 +342,25 @@ final class Seats {
 		return new Room(box, b.name(), floor, List.copyOf(cells), inside, outside);
 	}
 
+	/**
+	 * Where court is held in {@code b} (Andy's picks r3/r4, 2026-12-22): its throne room ({@link Rooms#court}), else its great
+	 * hall, else its biggest room that isn't a kitchen, a bedroom, a workshop, a storeroom or a corridor. The building's door
+	 * and the floor it opens on ({@link Room#ground}) stay as {@link #room} found them; null if {@code b} has no room.
+	 */
+	static @Nullable Room court(ServerLevel level, Building b, BlockPos toward) {
+		Room base = room(level, b, toward);
+		if (base == null) {
+			return null;
+		}
+		Rooms.Room court = Rooms.court(Rooms.read(level, b.box(), base.inside()));
+		if (court == null) {
+			return base;
+		}
+		JaymosKingdoms.LOGGER.debug("Court in {} at {}: the {} ({} cells, floor {}{})", b.name(), b.box().getCenter(), court.kind().id(), court.cells().size(),
+			court.floor(), court.throne() != null ? ", its own throne at " + court.throne().seat() : "");
+		return new Room(base.box(), base.name(), court.floor(), court.cells(), base.inside(), base.outside(), court.throne(), base);
+	}
+
 	/** Two blocks of room, a sturdy floor, dry, and a roof over it. */
 	private static boolean cell(ServerLevel level, BlockPos at) {
 		return open(level, at) && open(level, at.above()) && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
@@ -379,7 +408,7 @@ final class Seats {
 			if (looked++ >= MAX_CANDIDATES) {
 				break;
 			}
-			seat = room(level, b, toward);
+			seat = court(level, b, toward);
 			if (seat != null) {
 				break;
 			}
@@ -417,13 +446,17 @@ final class Seats {
 	 */
 	static Castle.Keep keep(ServerLevel level, Faction faction, Room room, BlockPos town, boolean throne, boolean cellar) {
 		BlockPos gate = room.outside();
-		BlockPos door = room.inside() != null ? room.inside() : gate;
+		BlockPos entrance = room.inside() != null ? room.inside() : gate;
+		// (court held up or along from the door: the way into the room is the cell of it nearest the door)
+		BlockPos door = room.ground() == null && room.has(entrance) ? entrance
+			: room.cells().stream().min(Comparator.comparingDouble(c -> c.distSqr(entrance))).orElse(entrance);
+		Rooms.Throne own = room.throne();
 		// the throne: the open cell furthest from the door with a wall behind it and floor in front
 		BlockPos seat = null, front = null;
 		Direction back = Direction.NORTH;
 		double far = -1;
 		Set<BlockPos> cells = new HashSet<>(room.cells());
-		for (BlockPos c : room.cells()) {
+		for (BlockPos c : own != null ? List.<BlockPos>of() : room.cells()) {
 			if (!level.getBlockState(c).isAir() || !level.getBlockState(c.above()).isAir()) {
 				continue;
 			}
@@ -443,7 +476,11 @@ final class Seats {
 		BlockPos hall = room.middle();
 		Palette p = Palette.at(level, room.box().getCenter());
 		BlockPos king;
-		if (seat == null) {
+		if (own != null) {
+			// the room's own throne: the ruler sits on it, and none of ours goes in (Andy's pick r4)
+			king = own.front();
+			seat = own.seat();
+		} else if (seat == null) {
 			king = room.cells().stream().max(Comparator.comparingDouble(c -> c.distSqr(door))).orElse(hall);
 		} else {
 			king = front;
@@ -460,7 +497,13 @@ final class Seats {
 			hall = room.cells().stream().filter(c -> !c.equals(king)).min(Comparator.comparingDouble(c -> c.distSqr(room.box().getCenter()))).orElse(hall);
 		}
 		BlockPos panic = cellar ? cellar(level, room, king, seat, p) : null;
-		List<BlockPos> posts = posts(level, room, town);
+		if (cellar && panic == null && room.ground() != null) {
+			// (court held upstairs: the panic room goes under the floor one comes in on, beneath it)
+			Room under = room.ground();
+			BlockPos below = under.cells().stream().min(Comparator.comparingDouble(c -> c.distSqr(king.atY(c.getY())))).orElse(null);
+			panic = below == null ? null : cellar(level, under, below, null, p);
+		}
+		List<BlockPos> posts = posts(level, room.entry(), town);
 		return new Castle.Keep(king.immutable(), panic != null ? panic : king.immutable(), gate.immutable(), hall.immutable(), posts);
 	}
 
