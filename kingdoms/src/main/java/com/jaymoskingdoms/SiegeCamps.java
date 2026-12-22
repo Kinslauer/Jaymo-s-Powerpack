@@ -385,7 +385,7 @@ final class SiegeCamps {
 					// (a bad line in the books: skipped)
 				}
 			});
-			CityMending.after(level, city, wall.plan, s.spoke(), broken);
+			CityMending.after(level, city, wall.plan, s.spoke(), broken, List.of());
 		}
 		put(server, null, s.camp());
 	}
