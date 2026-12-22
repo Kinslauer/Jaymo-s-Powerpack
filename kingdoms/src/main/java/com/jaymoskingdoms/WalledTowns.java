@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  * outer wall round the settlement, one arc a day, never over anything a player placed or anything built; once it closes,
  * gates are cut in the old ring and roads run gate to gate; new buildings go into the band between the walls, laid out
  * by the same angle-slot planner ({@link Hordes#layout}), and the town claims the land it has grown over and takes in
- * newcomers up to its folk cap. NPC kingdoms and fiefdoms keep their open growth: nothing here touches them.
+ * newcomers up to its folk cap.
  *
  * <p><b>Player realms.</b> A kingdom or fiefdom whose crown a player wears ({@link Crowns#sovereign}) walls itself in as
  * it grows too ({@link Kind#REALM}, {@link #walls}): realm seat, walled seat, walled city, fortified city. Its tiers come
@@ -66,6 +66,12 @@ import org.jspecify.annotations.Nullable;
  * places for archers to be taken on. Each arc takes its share of the tier's stone from the realm's stores. No newcomers,
  * golems or band buildings: a realm grows by its own builders. The ruler turns it off and on with the steward's
  * property menu ({@link Landlord}); saved in the realm's {@link Town} ({@link Town#off}).
+ *
+ * <p><b>NPC realms</b> (Andy's walled-city picks c1 and c3, 2026-12-22) wall themselves the same way, out of sight: a
+ * kingdom in stone, a fief in stone if its kingdom is prosperous or better and in a log palisade if poor. Their first ring
+ * goes up at once and their masons quarry its stone; later rings as they grow. A city the world ringed with a city wall
+ * ({@link CityWalls}) builds only inside it ({@link #plannable}) until its builders find no room left, then raises its
+ * first ring of these outside the city wall, which stays as its inner wall ({@link #cramped}, {@link #REALM_MOST_RINGED}).
  *
  * <p>Each kind has its own wall, caps and rules ({@link Kind}). A village's wall is a log palisade in its land's own wood;
  * a village of a <i>richer kingdom</i> ({@link Wealth}: its overlord realm, or the realm nearest, prosperous or better when
@@ -129,6 +135,8 @@ final class WalledTowns {
 	 * and the most (past that it stops climbing: its walls are as wide as its land runs).
 	 */
 	static final int REALM_ROOM = 16, REALM_LEAST = 32, REALM_STEP = 16, REALM_MOST = 112;
+	/** A city the world ringed with a wall ({@link CityWalls}) may raise its rings this far out, to go round the city wall. */
+	static final int REALM_MOST_RINGED = 176;
 	/** Room kept round each of the keep's points (throne, gate, hall, panic room) when a realm's ring is laid out: the castle round them. */
 	static final int KEEP_ROOM = 20;
 	/** A realm claims its land this far past its new ring (blocks). */
@@ -334,7 +342,15 @@ final class WalledTowns {
 
 	/** {@link #nextNeeds(Faction)} on {@code server}. The stores are counted in its loaded storage. */
 	public static @Nullable Needs nextNeeds(MinecraftServer server, Faction f) {
-		if (!f.type().isRealm() || f.fallen() || Crowns.sovereign(server, f) == null) {
+		return Crowns.sovereign(server, f) == null ? null : needs(server, f);
+	}
+
+	/**
+	 * What realm {@code f}'s next wall tier needs, a player's or not ({@link #nextNeeds}); null for anything but a standing
+	 * realm. An NPC realm's masons quarry their own stone: none is asked of its stores.
+	 */
+	static @Nullable Needs needs(MinecraftServer server, Faction f) {
+		if (!f.type().isRealm() || f.fallen()) {
 			return null;
 		}
 		ServerLevel level = Factions.level(server);
@@ -342,10 +358,32 @@ final class WalledTowns {
 		int tier = t.tier();
 		int prev = t.rings().isEmpty() ? 0 : t.rings().getLast();
 		// (past the widest ring its land allows, it's at the top)
-		boolean top = tier >= Kind.REALM.tiers() || prev + REALM_STEP > REALM_MOST;
+		boolean top = tier >= Kind.REALM.tiers() || prev + REALM_STEP > most(level, f);
+		boolean pays = Crowns.sovereign(server, f) != null;
 		int at = Math.min(tier, Kind.REALM.tiers()) - 1;
 		return new Needs(tier, top, f.holdings().population(), top ? 0 : REALM_FOLK[at], buildings(server, f), top ? 0 : REALM_BUILDINGS[at],
-			top ? 0 : stone(level, f), top ? 0 : REALM_STONE[at], tier < 2 || t.arcs() >= ARCS && t.opened(), t.off());
+			top || !pays ? 0 : stone(level, f), top || !pays ? 0 : REALM_STONE[at], tier < 2 || t.arcs() >= ARCS && t.opened(), t.off());
+	}
+
+	/** The widest ring realm {@code f} may raise: further for a city the world ringed with a wall, so it can go round that. */
+	private static int most(ServerLevel level, Faction f) {
+		return CityWalls.ringed(level, f) ? REALM_MOST_RINGED : REALM_MOST;
+	}
+
+	/** Realms whose builders last found no room left inside their city wall, and on what day ({@link #cramped}). */
+	private static final Map<Integer, Long> CRAMPED = new HashMap<>();
+	/** A city whose builders found no room this many days ago or less counts as full. */
+	static final int CRAMPED_DAYS = 3;
+
+	/** Realm {@code f}'s builders found nowhere left to build inside its city wall ({@link Planner}). */
+	static void cramped(ServerLevel level, Faction f) {
+		CRAMPED.put(f.id(), level.getGameTime() / Camps.DAY_TICKS);
+	}
+
+	/** Whether realm {@code f}'s builders have lately found no room left inside its city wall. */
+	private static boolean cramped(Faction f, long today) {
+		Long day = CRAMPED.get(f.id());
+		return day != null && today - day <= CRAMPED_DAYS;
 	}
 
 	/**
@@ -395,11 +433,14 @@ final class WalledTowns {
 	}
 
 	/**
-	 * {@code f} is a player's realm that walls itself in as it grows: a standing kingdom or fiefdom whose crown a player
-	 * wears ({@link Crowns#sovereign}), its ruler not having turned its walling off ({@link Town#off}).
+	 * {@code f} is a realm that walls itself in as it grows: a standing kingdom or fiefdom, its ruler not having turned its
+	 * walling off ({@link Town#off}). A player's realm pays for its rings and climbs as it grows ({@link #nextNeeds}); an NPC
+	 * realm (Andy's walled-city pick c1, 2026-12-22: every capital walled, a fief a smaller wall) raises its first ring at
+	 * once, unless the world ringed it with a city wall ({@link CityWalls}): then its builders fill the inside first, and its
+	 * first ring of these goes up outside the city wall once they find no room left in it (pick c3, {@link #cramped}).
 	 */
 	static boolean walls(MinecraftServer server, Faction f) {
-		return f.type().isRealm() && !f.fallen() && Crowns.sovereign(server, f) != null && !town(server, f.id()).off();
+		return f.type().isRealm() && !f.fallen() && !town(server, f.id()).off();
 	}
 
 	/** Whether realm {@code f}'s ruler lets it wall itself in as it grows (on unless they turned it off). */
@@ -488,7 +529,9 @@ final class WalledTowns {
 	static boolean plannable(ServerLevel level, Faction f, int minX, int minZ, int maxX, int maxZ) {
 		MinecraftServer server = level.getServer();
 		if (!walled(server, f)) {
-			return true;
+			// (a city the world ringed with a wall, with no ring of these yet: its builders keep inside the city wall, pick c3)
+			CityWallPlan city = CityWalls.ringed(level, f) ? CityWalls.around(level, f.seat()) : null;
+			return city == null || city.within(minX, minZ, maxX, maxZ, PLAN_MARGIN);
 		}
 		double most = radius(level, f) - PLAN_MARGIN;
 		BlockPos seat = f.seat();
@@ -617,7 +660,7 @@ final class WalledTowns {
 				realmDay(level, f, today);
 			}
 			Faction fresh = Factions.get(server, f.id());
-			if (fresh != null && walls(server, fresh) && com.jaymoskingdoms.Loaded.made(level, fresh.seat()) && !CityWalls.ringed(level, fresh)) {
+			if (fresh != null && walls(server, fresh) && com.jaymoskingdoms.Loaded.made(level, fresh.seat())) {
 				step(level, fresh, false);
 			}
 		}
@@ -636,8 +679,19 @@ final class WalledTowns {
 		if (now == null || !com.jaymoskingdoms.Loaded.made(level, now.seat())) {
 			return;
 		}
-		Needs needs = nextNeeds(server, now);
-		if (needs != null && needs.ready()) {
+		Needs needs = needs(server, now);
+		if (needs == null || needs.off() || needs.top()) {
+			return;
+		}
+		if (needs.tier() < 2 && CityWalls.ringed(level, now)) {
+			// (a city the world ringed fills the inside first: its first ring of these goes up outside the city wall once it's full)
+			if (cramped(now, today) && (Crowns.sovereign(server, now) == null || needs.ready())) {
+				promote(level, now, town(server, f.id()), true);
+			}
+			return;
+		}
+		if (needs.tier() < 2 && Crowns.sovereign(server, now) == null || needs.ready()) {
+			// (an NPC realm walls itself at once; a player's when it has what the tier asks)
 			promote(level, now, town(server, f.id()), true);
 		}
 	}
@@ -757,8 +811,10 @@ final class WalledTowns {
 			rings = List.copyOf(grown);
 			claim = (r + REALM_CLAIM_MARGIN + 15) / 16;
 		}
-		// (the wall goes up in stone only in a richer kingdom's village, and round a player's realm; a Blossom village has its own way)
-		boolean stone = realm || kind == Kind.VILLAGE && wealth(server, f).ordinal() >= STONE_WEALTH.ordinal();
+		// (the wall goes up in stone only in a richer kingdom's village, round a kingdom or a player's realm, and round an NPC
+		// fief of a richer kingdom: a poor one's is a log palisade; a Blossom village has its own way)
+		boolean rich = wealth(server, f).ordinal() >= STONE_WEALTH.ordinal();
+		boolean stone = realm ? f.type() == FactionType.KINGDOM || Crowns.sovereign(server, f) != null || rich : kind == Kind.VILLAGE && rich;
 		long today = level.getGameTime() / Camps.DAY_TICKS;
 		put(server, f.id(), new Town(next, today, 0, 0, false, stone, t.purse(), t.born(), t.lastDay(), t.folk(), t.gate(), rings, t.off()));
 		PLANS.remove(f.id());
@@ -810,10 +866,16 @@ final class WalledTowns {
 			}
 		}
 		double far = 0.0;
+		int most = most(level, f);
+		// (a city the world ringed: round its city wall and ditch)
+		CityWallPlan city = CityWalls.ringed(level, f) ? CityWalls.around(level, seat) : null;
+		if (city != null) {
+			far = city.far(seat.getX(), seat.getZ());
+		}
 		for (int[] b : boxes) {
 			// (only what lies near the seat: another settlement's buildings far off don't stretch the ring)
 			double nx = Math.max(b[0], Math.min(b[2], seat.getX())) - seat.getX(), nz = Math.max(b[1], Math.min(b[3], seat.getZ())) - seat.getZ();
-			if (nx * nx + nz * nz > (double)REALM_MOST * REALM_MOST) {
+			if (nx * nx + nz * nz > (double)most * most) {
 				continue;
 			}
 			for (int x : new int[] {b[0], b[2]}) {
@@ -825,7 +887,7 @@ final class WalledTowns {
 		}
 		int prev = t.rings().isEmpty() ? 0 : t.rings().getLast();
 		int r = Math.max((int)Math.ceil(far) + REALM_ROOM, Math.max(REALM_LEAST, prev + REALM_STEP));
-		return Math.min(r, REALM_MOST);
+		return Math.min(r, most);
 	}
 
 	/** {@code column} lies in (or next to) one of {@code boxes} ({minX, minZ, maxX, maxZ}). */
@@ -907,14 +969,15 @@ final class WalledTowns {
 		int arcs = all ? ARCS : (int)Math.min(ARCS, days);
 		Look look = look(level, f, kind, t);
 		if (t.arcs() < arcs) {
-			// (a player realm pays for each arc in stone from its stores, a village from its purse)
-			boolean realm = kind == Kind.REALM;
-			int stone = realm ? REALM_STONE[t.tier() - 2] / ARCS : 0;
-			if (!all && (realm ? stone(level, f) < stone : t.purse() < ARC_COST)) {
+			// (a player realm pays for each arc in stone from its stores, a village from its purse; an NPC realm's masons
+			// quarry their own)
+			boolean realm = kind == Kind.REALM, pays = realm && Crowns.sovereign(server, f) != null;
+			int stone = pays ? REALM_STONE[t.tier() - 2] / ARCS : 0;
+			if (!all && (realm ? pays && stone(level, f) < stone : t.purse() < ARC_COST)) {
 				return false;
 			}
 			if (arc(level, f, kind, t, look, all)) {
-				if (realm && !all) {
+				if (pays && !all) {
 					takeStone(level, f, stone);
 				}
 				put(server, f.id(), t.withArcs(t.arcs() + 1).withPurse(all || realm ? t.purse() : t.purse() - ARC_COST));
