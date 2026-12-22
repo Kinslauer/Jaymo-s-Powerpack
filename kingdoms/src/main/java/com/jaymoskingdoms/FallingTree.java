@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -279,6 +280,12 @@ public final class FallingTree extends Entity {
 	/** (0.7.588) What its bounding box was last worked out from. */
 	private @Nullable List<Piece> boxPieces;
 	private float boxLean = Float.NaN, boxHeading = Float.NaN;
+	/** Being carried ({@link LogCarry}): its hands, on the server; null when it isn't. */
+	LogCarry.@Nullable Load load;
+	/** Its heading last tick (a carried log swings round on screen smoothly). */
+	public float headingO;
+	/** Whether a screen may aim at it (a log on your own shoulder isn't in your way: {@code LogCarryClient}). */
+	public static Predicate<FallingTree> pickable = tree -> true;
 
 	public FallingTree(EntityType<? extends FallingTree> type, Level level) {
 		super(type, level);
@@ -294,6 +301,7 @@ public final class FallingTree extends Entity {
 			.updateInterval(1)
 			.build(key));
 		SettledTrees.register();
+		LogCarry.register();
 		// those who stopped pushing take their hands off
 		ServerTickEvents.END_SERVER_TICK.register(server -> PUSHERS.entrySet().removeIf(e -> {
 			LivingEntity who = e.getKey();
@@ -725,14 +733,16 @@ public final class FallingTree extends Entity {
 	@Override
 	public void tick() {
 		this.leanO = this.lean();
+		this.headingO = this.heading();
 		super.tick();
 		this.fitBox();
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}
-		this.entityData.set(SOLID, this.down && this.sink == null && !this.held && !this.flying);
+		this.entityData.set(SOLID, this.down && this.sink == null && !this.held && !this.flying && this.load == null);
 		List<Piece> pieces = this.pieces();
 		if (pieces.isEmpty()) {
+			LogCarry.forget(this);
 			this.discard();
 			return;
 		}
@@ -743,6 +753,11 @@ public final class FallingTree extends Entity {
 				this.discard();
 				return;
 			}
+		}
+		if (this.load != null) {
+			// carried on a shoulder, between two, or dragged (LogCarry)
+			LogCarry.tick(level, this);
+			return;
 		}
 		if (this.held) {
 			// (0.7.588) let go of (its giant gone): it falls from where it was held
@@ -1559,6 +1574,8 @@ public final class FallingTree extends Entity {
 		if (tree == null) {
 			return null;
 		}
+		// (out of the hands of whoever carried it)
+		LogCarry.forget(tree);
 		tree.held = true;
 		tree.heldAt = tree.tickCount;
 		tree.down = false;
@@ -1608,6 +1625,8 @@ public final class FallingTree extends Entity {
 		if (!(entity instanceof FallingTree tree)) {
 			return;
 		}
+		// (torn out of its carriers' hands, or heaved: they let go)
+		LogCarry.forget(tree);
 		tree.held = false;
 		tree.down = false;
 		tree.propped = false;
@@ -2102,7 +2121,82 @@ public final class FallingTree extends Entity {
 
 	@Override
 	public boolean isPickable() {
-		return this.isAlive();
+		return this.isAlive() && pickable.test(this);
+	}
+
+	// ---- carried (LogCarry) ----------------------------------------------------------------------------------------------
+
+	/** Whether it can be lifted or dragged: lying down at rest, whole (not burning, not in a bag, not held or flying). */
+	boolean liftable() {
+		return this.down && !this.propped && this.lean() >= LYING && this.sink == null && !this.held && !this.flying && !this.burning
+			&& this.load == null && !this.pieces().isEmpty();
+	}
+
+	/** Taken up by {@code load}'s hands: no longer lying (nor solid, nor settling) until it's set down. */
+	void startCarry(LogCarry.Load load) {
+		this.load = load;
+		this.down = false;
+		this.propped = false;
+		this.lift = 0.0F;
+		this.chops.clear();
+		this.entityData.set(SOLID, false);
+	}
+
+	/** No longer carried (put down, thrown or torn away). */
+	void endCarry() {
+		this.load = null;
+		this.removeAttached(LogCarry.CARRIED);
+	}
+
+	/** Set down where it is: it lies there as any fallen tree does (and settles as blocks in time). */
+	void restDown() {
+		this.down = true;
+		this.downAt = this.tickCount;
+		this.stirredAt = this.tickCount;
+		this.propped = false;
+		this.flying = false;
+		this.lift = 0.0F;
+		this.setDeltaMovement(Vec3.ZERO);
+	}
+
+	/** One the Felled mod brought down, just made ours ({@link FelledCompat#adopt}), lying flat where it lay. */
+	void layFlat() {
+		this.flying = false;
+		this.hurled = false;
+		this.entityData.set(LEAN, FLAT);
+		this.leanO = FLAT;
+		this.restDown();
+	}
+
+	/** Put {@code place}: its cut there, leaning and heading so (carried, it's laid each tick by its carriers). */
+	void lay(LogCarry.Place place) {
+		this.setPos(place.pos().x, place.pos().y, place.pos().z);
+		this.setDeltaMovement(Vec3.ZERO);
+		if (Math.abs(place.lean() - this.lean()) > 0.05F) {
+			this.entityData.set(LEAN, place.lean());
+		}
+		if (Math.abs(Mth.wrapDegrees((place.heading() - this.heading()) * Mth.RAD_TO_DEG)) > 0.3F) {
+			this.setAttached(HEADING, place.heading());
+		}
+	}
+
+	/** Lifted: whatever leaves it still had shake off and fall. */
+	void shakeLeaves(ServerLevel level) {
+		List<Piece> pieces = this.pieces();
+		List<Piece> kept = new ArrayList<>(pieces.size());
+		Quaternionf turn = turn(this.lean(), this.heading());
+		boolean gives = this.byPlayer && level.getNearestPlayer(this, DEBRIS_WATCH) != null;
+		int n = 0;
+		for (Piece p : pieces) {
+			if (p.blockState().is(BlockTags.LOGS)) {
+				kept.add(p);
+			} else {
+				this.drop(level, p, turn, null, ItemStack.EMPTY, n++ % LEAF_SOUNDS == 0, gives);
+			}
+		}
+		if (kept.size() != pieces.size()) {
+			this.setAttached(PIECES, List.copyOf(kept));
+		}
 	}
 
 	@Override
@@ -2155,7 +2249,8 @@ public final class FallingTree extends Entity {
 		output.store("pieces", PIECE_CODEC.listOf(), this.pieces());
 		output.putFloat("heading", this.heading());
 		output.putFloat("lean", this.lean());
-		output.putBoolean("down", this.down);
+		// (carried when the world was saved: it lies where it was)
+		output.putBoolean("down", this.down || this.load != null);
 		output.putBoolean("propped", this.propped);
 		output.putFloat("lift", this.lift);
 		output.putBoolean("flying", this.flying || this.held);

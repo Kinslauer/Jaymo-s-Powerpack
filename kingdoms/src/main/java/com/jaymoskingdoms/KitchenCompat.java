@@ -274,6 +274,35 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static @Nullable Method spendWind;
+	private static boolean windLooked;
+
+	/**
+	 * Kitchen's {@code Stamina.spend}: {@code cost} of {@code player}'s wind (a second's sprint is 1) spent on hard work.
+	 * False, and nothing spent, if they're winded; true without Kitchen (there's no wind to run out of).
+	 */
+	public static boolean spendWind(net.minecraft.server.level.ServerPlayer player, float cost) {
+		if (!windLooked) {
+			windLooked = true;
+			if (FabricLoader.getInstance().isModLoaded(MOD)) {
+				try {
+					spendWind = Class.forName("com.jaymoskitchen.climate.Stamina").getMethod("spend", net.minecraft.server.level.ServerPlayer.class,
+						float.class);
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for carrying logs to wind you: {}", e.toString());
+				}
+			}
+		}
+		if (spendWind == null) {
+			return true;
+		}
+		try {
+			return (boolean)spendWind.invoke(null, player, cost);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return true;
+		}
+	}
+
 	/**
 	 * (0.7.123) Kitchen's seasons ({@code com.jaymoskitchen.season.Seasons}): "spring", "summer", "autumn" or "winter", or
 	 * null without Kitchen 0.5.6.
