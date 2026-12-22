@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 02:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 03:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3966 city walls - capitals ringed with a stone wall when the world is made (Kingdoms, 2026-12-22)
 - [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
 - [ ] #3962 last stock lines - gifts, courting, homes, chores, cries and news in our own words (Kingdoms, 2026-12-22)
 - [ ] #3961 fists punch twice as fast (Powers, Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3900 written starts level rough ground instead of giving up (Kingdoms, 2026-12-20)
 - [ ] #3899 Towns lay out their own streets (Kingdoms, 2026-12-20)
 - [ ] #3898 Streets on the town plan, laid by the builders (Kingdoms, 2026-12-20)
-- [ ] #3897 Scouts who report back - patrols send word of camps, raids and great foes (Kingdoms, 2026-12-20)
-- …and 1647 older ones.
+- …and 1648 older ones.
 
 ## Health
 
