@@ -96,9 +96,10 @@ public final class BoxingPoses {
 	/**
 	 * (Andy's pick, 2026-12-18, after the Boxing M1 footage: "snap out in about 2 ticks, home in 2 to 3") A punch lasts
 	 * {@link #PUNCH_TICKS} (at full reach {@link #SNAP} of the way in: 2 ticks), shorter when the punches come quicker than
-	 * that (the gap since the last one, down to this), so a quick boxer's poses never fall behind his blows.
+	 * that (the gap since the last one, down to this: the quickest fists' two ticks since Andy doubled the pace on 2026-12-22),
+	 * so a quick boxer's poses never fall behind his blows.
 	 */
-	static final float QUICKEST_PUNCH = 3.0F;
+	static final float QUICKEST_PUNCH = 2.0F;
 	/**
 	 * Before it goes, a punch winds up for {@link Boxing#windup} ticks: a straight punch's arm draws back this share
 	 * of its reach (and the body coils the other way by as much of its turn); a hook's arm rises out wide while the

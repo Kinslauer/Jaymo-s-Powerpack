@@ -57,7 +57,8 @@ import org.jspecify.annotations.Nullable;
  * more (the client swallows the held attack); a click up to {@link #BUFFER} ticks before the next is due waits its
  * turn, one at a time, and an earlier one is lost.</li>
  * <li><b>Speed and windup</b> ({@link FistPace}, Andy 2026-12-18): one punch every {@link #interval} ticks, by Finesse
- * (seven at none, three at full), slowed by armour worn without the Might to carry it; levels no longer change it. A punch
+ * (three and a half at none, two at full: Andy 2026-12-22 doubled his 12-18 seven to three), slowed by armour worn
+ * without the Might to carry it; levels no longer change it. A punch
  * lands {@link FistPace#LAND} of the way through (its stamina is spent as it starts), on the one it was aimed at if they
  * are still in reach then; the next can't start until it has. The attack-speed attribute is set to match, so the game's
  * own attack indicator shows the rhythm.</li>
@@ -315,6 +316,8 @@ public final class Boxing {
 	private static final class State {
 		/** The game time the next punch is due. */
 		long readyAt;
+		/** The part of a tick the last punch's pace left over ({@link FistPace#cycle} goes in halves), for the next. */
+		float paceCarry;
 		/** The game time of the last punch thrown, and where the string stands. */
 		long lastPunch = Long.MIN_VALUE / 2;
 		int step;
@@ -623,6 +626,11 @@ public final class Boxing {
 		return Math.max(2, Math.round(FistPace.cycle(player)));
 	}
 
+	/** {@code player}'s punch, start to the next, in half ticks (two at the least), for the attack speed shown. */
+	private static int halves(Player player) {
+		return Math.max(4, Math.round(FistPace.cycle(player) * 2.0F));
+	}
+
 	/** Whether {@code player} kicks in heavy boots (iron and up: anything that isn't leather; Andy's pick). Both sides. */
 	public static boolean heavyBoots(Player player) {
 		ItemStack feet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
@@ -730,7 +738,10 @@ public final class Boxing {
 		}
 		state.queued = -1;
 		boolean gassed = gassed(boxer);
-		int interval = interval(boxer);
+		// (a half-tick pace, since Andy doubled it on 2026-12-22, carries over to the next punch, as the string engine's does)
+		float cycle = FistPace.cycle(boxer) + state.paceCarry;
+		int interval = Math.max(2, (int) cycle);
+		state.paceCarry = Mth.clamp(cycle - interval, 0.0F, 1.0F);
 		// an early punch borrows from the next one, so the rhythm holds on average
 		state.readyAt = Math.max(now, state.readyAt) + interval;
 		if (now - state.lastPunch > STRING_RESET) {
@@ -1105,7 +1116,8 @@ public final class Boxing {
 				STATES.put(player.getUUID(), state);
 			}
 			// (the held item is part of it: other gear has other speeds of its own)
-			int wanted = paced ? interval(player) << 16 | System.identityHashCode(com.jaymospowers.baubles.HandPlace.main(player).getItem()) & 0xFFFF : 0;
+			// (in half ticks: the pace goes in halves since Andy doubled it, 2026-12-22)
+			int wanted = paced ? halves(player) << 16 | System.identityHashCode(com.jaymospowers.baubles.HandPlace.main(player).getItem()) & 0xFFFF : 0;
 			if (wanted == state.applied) {
 				continue;
 			}
@@ -1117,7 +1129,7 @@ public final class Boxing {
 			speed.removeModifier(SPEED);
 			if (paced) {
 				// what the hand and the gear give by themselves, brought to one punch every interval
-				speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, 20.0 / interval(player) - speed.getValue(),
+				speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, 40.0 / halves(player) - speed.getValue(),
 					AttributeModifier.Operation.ADD_VALUE));
 			}
 		}
