@@ -29269,3 +29269,9 @@ Not tested in game: only built by the PR checks.
 - **Chunky pauses for you again**: the world's pre-generation now pauses whenever any chunk inside a player's view (their view distance, held to the server's, less the outermost ring) hasn't loaded yet, and carries on 5 s after everyone's land is in. It used to look only 2 chunks round each player, land that's always loaded by the time you walk onto it, so on the fresh Deck world (2026-12-22) it never paused once while Andy crossed new land (the Deck log has no "Paused Chunky" line all session, and 37 "standing on air" lines where his ground hadn't arrived yet).
 - `PregenPacing.waiting(player)` reads the player's own `ChunkTrackingView` (the chunks the server sends them); the "Paused Chunky" log line is written once per pause, not every second while the task drains.
 - Built; not played.
+
+## 0.24.53 (2026-12-22): Wild nanites wake the Swarm heritage (#3979)
+
+- Anyone who dies with wild nanites in them (out of a falling star, Jaymo's Powers) wakes the Swarm heritage, as a Tinkerer
+  with the Mad Tinkerer's nanites does. Swarms.died, PowersCompat.wildNanites (Powers' NaniteBody.wild).
+- Built; not played.
