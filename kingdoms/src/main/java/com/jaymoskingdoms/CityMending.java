@@ -224,15 +224,22 @@ final class CityMending {
 	}
 
 	/**
-	 * (walled-city pick k1) A band's siege camp before {@code f}'s wall is broken up ({@link SiegeCamps}): what its stones
-	 * broke there, round {@code spoke} of {@code wall}, is the realm's to mend.
+	 * (walled-city picks k1, k2) A band's siege camp before {@code f}'s wall is broken up ({@link SiegeCamps}), or a fallen
+	 * city is resettled ({@link FallenCities}): what was broken of its wall, round {@code spoke} of {@code wall} first, and
+	 * its broken {@code gates}, are the realm's to mend.
 	 */
-	static void after(ServerLevel level, Faction f, CityWallPlan wall, int spoke, Map<Long, BlockState> broken) {
-		if (f.fallen() || broken.isEmpty() || level != Factions.level(level.getServer())) {
+	static void after(ServerLevel level, Faction f, CityWallPlan wall, int spoke, Map<Long, BlockState> broken, List<Integer> gates) {
+		if (f.fallen() || broken.isEmpty() && gates.isEmpty() || level != Factions.level(level.getServer())) {
 			return;
 		}
 		Work w = WORK.computeIfAbsent(f.id(), id -> new Work());
 		broken.forEach(w.blocks::putIfAbsent);
+		for (int g : gates) {
+			long key = CityGates.gateKey(level, f, g);
+			if (key != 0L && !w.gates.contains(key)) {
+				w.gates.add(key);
+			}
+		}
 		if (w.scaffoldAt == 0L) {
 			double[] in = wall.out(spoke, -1.5);
 			w.scaffoldAt = BlockPos.asLong((int)Math.floor(in[0]), 0, (int)Math.floor(in[1]));
