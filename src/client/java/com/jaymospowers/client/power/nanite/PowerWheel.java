@@ -1003,7 +1003,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			case BLOCK -> slots.add(new Slot(Txt.s("wheel.change_back", "Change back"), Txt.s("wheel.back_into_own_body", "Back into your own body."), null, icon(Items.PLAYER_HEAD),
 				() -> act(NanoPayloads.Action.UNDISGUISE)).quick(Txt.s("wheel.double_tap", "double-tap %s", crouch)));
 			case GRAPPLE -> slots.add(new Slot(Txt.s("wheel.let_go", "Let go"), Txt.s("wheel.let_go_grapple", "Let go of the grapple arm's hold."), null, icon(Items.LEAD),
-				() -> act(NanoPayloads.Action.UNGRAPPLE)).quick(Txt.s("wheel.or", "%s or %s", jump, crouch)));
+				() -> NanoInput.grappleLetGo(player)).quick(Txt.s("wheel.let_go_of", "let go of %s", key(Minecraft.getInstance().options.keyUse))));
 			default -> {
 			}
 		}
@@ -1108,16 +1108,15 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			slots.add(new Slot(Txt.s("wheel.settle", "Settle down"), Txt.s("wheel.settle.does", "The six legs set you down on two again."), null,
 				icon(Items.AMETHYST_SHARD), () -> act(NanoPayloads.Action.RISE)).quick(press(NanoInput.RISE_KEY)));
 		}
-		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER || form == NanoForm.THRUST || com.jaymospowers.power.nanite.form.NanoArms.legsForm(form) || form == NanoForm.GRAPPLE)
+		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER || form == NanoForm.THRUST || com.jaymospowers.power.nanite.form.NanoArms.legsForm(form))
 			&& state.feature(NanoFeatures.GRAPPLE)) {
-			final BlockHitResult aim = NanoInput.grappleAim(player);
-			slots.add(priced(player, new Slot(Txt.s("wheel.grapple", "Grapple arm"), Txt.s("wheel.grapple.does", "Shoot an arm at the block you're looking at and reel yourself in."),
-				busy != null ? busy : aim == null ? Txt.s("wheel.grapple.why_not", "Look at a block up to 32 blocks away") : null, icon(Items.LEAD), () -> {
-					final BlockHitResult target = NanoInput.grappleAim(player);
-					if (target != null) {
-						NanoInput.send(new NanoPayloads.Grapple(target.getLocation()));
-					}
-				}).quick(Txt.s("wheel.grapple.gesture", "right-click far away with an empty hand")), com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE, 0.0F));
+			final boolean aimed = NanoInput.grappleMobAim(player) != null || NanoInput.grappleAim(player) != null;
+			slots.add(priced(player, new Slot(Txt.s("wheel.grapple", "Grapple arm"),
+				Txt.s("wheel.grapple.does2", "Shoot an arm at the block or mob you're looking at. It holds on until you right-click: swing from it, or hold jump to pull yourself in."),
+				busy != null ? busy : aimed ? null : Txt.s("wheel.grapple.why_not2", "Look at a block or a mob up to %s blocks away",
+					(int) com.jaymospowers.power.nanite.form.GrappleRules.range()), icon(Items.LEAD),
+				() -> NanoInput.grappleFromWheel(NanoInput.grappleMobAim(player), NanoInput.grappleAim(player)))
+				.quick(Txt.s("wheel.grapple.gesture2", "hold right-click far away with an empty hand")), com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE, 0.0F));
 		}
 
 		// powers on top of the form

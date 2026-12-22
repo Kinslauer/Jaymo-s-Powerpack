@@ -54,9 +54,10 @@ public final class GrappleLook {
 	 * @param left the reaching arm is the left one (left-handed players)
 	 * @param latch the flash of the hand grabbing hold: 1 the moment it grabs, fading to 0
 	 * @param time a steady clock in seconds (game time), for the strand's shimmer
+	 * @param pulling it has hold of a mob and is reeling the mob in (you stand your ground), not pulling you
 	 */
-	public record Pose(boolean on, float reach, Vec3 anchor, boolean left, float latch, float time) {
-		public static final Pose OFF = new Pose(false, 0.0F, Vec3.ZERO, false, 0.0F, 0.0F);
+	public record Pose(boolean on, float reach, Vec3 anchor, boolean left, float latch, float time, boolean pulling) {
+		public static final Pose OFF = new Pose(false, 0.0F, Vec3.ZERO, false, 0.0F, 0.0F, false);
 
 		/** Is the arm out at all? */
 		public boolean any() {
@@ -71,12 +72,52 @@ public final class GrappleLook {
 		boolean on;
 		@Nullable Vec3 anchor;
 		boolean left;
+		boolean pulling;
 		double releasedAt;
 		float reachAtRelease;
 		long seenNanos;
+		/** How the body leans along the strand (see lean), and when that was last worked out. */
+		final Vector3f lean = new Vector3f();
+		long leanNanos;
+		/** Let go of in the air, and flying on with the swing's speed (see flyingOn). */
+		boolean flyingOn;
 	}
 
+	/** Flying on takes at least this much speed along the ground (blocks a tick), and lasts while there's this much. */
+	private static final double FLY_FROM = 0.3;
+	private static final double FLY_WHILE = 0.2;
+
+	/** How much of the strand's slant the hanging body takes on, and how quickly it follows (the share made up is e to the minus this, a second). */
+	private static final float LEAN = 0.85F;
+	private static final float LEAN_FOLLOW = 11.0F;
+
 	private static final Map<Integer, State> STATES = new HashMap<>();
+
+	/** A mob a player's arm has hold of (see YankRules): which one, and since when (the world's clock). */
+	private record Yank(int entityId, long start) {
+	}
+
+	private static final Map<Integer, Yank> YANKS = new HashMap<>();
+
+	/** What the world says a player's arm has hold of now (a mob of -1: it's let go). */
+	public static void yank(final int playerId, final int entityId, final long start) {
+		if (entityId < 0) {
+			YANKS.remove(playerId);
+		} else {
+			YANKS.put(playerId, new Yank(entityId, start));
+		}
+	}
+
+	/** The mob a player's arm has hold of now, by its number (-1: none). */
+	public static int yankOf(final int playerId) {
+		final Yank yank = YANKS.get(playerId);
+		return yank == null ? -1 : yank.entityId();
+	}
+
+	/** A new world: nobody's arm has hold of anything. */
+	public static void forgetYanks() {
+		YANKS.clear();
+	}
 	private static long lastCleanup;
 
 	public static Pose update(final Player player, final float partialTicks) {
@@ -103,38 +144,49 @@ public final class GrappleLook {
 		if (hold != null && player == Minecraft.getInstance().player && GrappleRules.releasedStart == hold.start()) {
 			hold = null; // you've let go: the arm goes back in now, not when the world answers
 		}
-		if (hold != null) {
-			final float shot = (float) ((clock - hold.start()) / GrappleRules.SHOOT);
-			final float reach = smooth(Mth.clamp(shot, 0.0F, 1.0F));
-			state.start = hold.start();
+		// or a mob it's reeling in: the hand stays on the mob as it comes (where the mob is drawn this frame)
+		final Yank yank = hold == null ? YANKS.get(player.getId()) : null;
+		final net.minecraft.world.entity.Entity grabbed = yank != null ? player.level().getEntity(yank.entityId()) : null;
+		final long start = hold != null ? hold.start() : yank != null ? yank.start() : Long.MIN_VALUE;
+		// a mob too big to move that holds you: the hand stays on it, wherever it's drawn this frame
+		final net.minecraft.world.entity.Entity holder = hold != null && hold.onMob() ? player.level().getEntity(hold.entity()) : null;
+		final Vec3 anchor = holder != null ? holder.getPosition(partialTicks).add(0.0, holder.getBbHeight() * 0.55, 0.0)
+			: hold != null ? hold.point() : grabbed != null ? grabbed.getPosition(partialTicks).add(0.0, grabbed.getBbHeight() * 0.55, 0.0) : null;
+		if (anchor != null) {
+			final int shoot = GrappleRules.shoot(player);
+			final float shot = (float) ((clock - start) / shoot);
+			final float reach = smooth(Math.clamp(shot, 0.0F, 1.0F));
+			state.start = start;
 			state.on = true;
-			state.anchor = hold.point();
+			state.anchor = anchor;
 			state.left = player.getMainArm() == HumanoidArm.LEFT;
+			state.pulling = hold == null || player.onGround(); // (holding on, you can stand and walk)
 			state.reachAtRelease = reach;
-			final float latch = shot >= 1.0F ? Math.max(0.0F, 1.0F - (shot - 1.0F) * GrappleRules.SHOOT / LATCH) : 0.0F;
-			if (shot >= 1.0F && state.splashed != hold.start()) {
-				state.splashed = hold.start();
-				grip(player, hold.point());
+			final float latch = shot >= 1.0F ? Math.max(0.0F, 1.0F - (shot - 1.0F) * shoot / LATCH) : 0.0F;
+			if (shot >= 1.0F && state.splashed != start) {
+				state.splashed = start;
+				grip(player, anchor);
 			}
-			return new Pose(true, reach, hold.point(), state.left, latch, time);
+			return new Pose(true, reach, anchor, state.left, latch, time, state.pulling);
 		}
-		if (hold == null && nano.absorbed() && !player.isSpectator()) {
+		if (hold == null && yank == null && nano.absorbed() && !player.isSpectator()) {
 			// the long punch (Andy 2026-12-10, pick p6): the same arm of cubes shot out at what it strikes, fist (or weapon) first,
 			// and held out on a ledge it took hold of while you're pulled up
 			final boolean left = player.getMainArm() == HumanoidArm.LEFT;
 			final com.jaymospowers.power.nanite.form.PunchRules.Punch punch = player.getAttached(com.jaymospowers.power.nanite.form.PunchRules.PUNCH);
 			final Vec3 ledge = com.jaymospowers.core.LedgePull.hand(player);
 			if (ledge != null && punch != null && punch.target() == -2) {
-				return new Pose(true, 1.0F, ledge, left, 0.0F, time);
+				return new Pose(true, 1.0F, ledge, left, 0.0F, time, false);
 			}
 			final float out = punch == null ? -1.0F : com.jaymospowers.power.nanite.form.PunchRules.out(punch, player.level().getGameTime(), partialTicks);
 			if (out > 0.0F) {
-				return new Pose(false, smooth(out), punch.end(), left, 0.0F, time);
+				return new Pose(false, smooth(out), punch.end(), left, 0.0F, time, false);
 			}
 		}
 		if (state.on) {
 			state.on = false;
 			state.releasedAt = clock;
+			state.flyingOn = !player.onGround() && Math.hypot(player.getX() - player.xo, player.getZ() - player.zo) > FLY_FROM;
 		}
 		if (state.anchor == null) {
 			return Pose.OFF;
@@ -144,7 +196,60 @@ public final class GrappleLook {
 			state.anchor = null;
 			return Pose.OFF;
 		}
-		return new Pose(false, state.reachAtRelease * smooth(1.0F - back), state.anchor, state.left, 0.0F, time);
+		return new Pose(false, state.reachAtRelease * smooth(1.0F - back), state.anchor, state.left, 0.0F, time, state.pulling);
+	}
+
+	/**
+	 * Hanging from the strand, the whole body leans along it, from its hands, the way anything on a rope does: a turn
+	 * (its direction the axis, a level one, its length the angle), eased from frame to frame. Null when upright. Call after
+	 * {@link #update}.
+	 */
+	public static @Nullable Vector3f lean(final Player player, final float partialTicks) {
+		final State state = STATES.get(player.getId());
+		if (state == null) {
+			return null;
+		}
+		final long now = System.nanoTime();
+		final float passed = state.leanNanos == 0L ? 0.0F : Math.clamp((now - state.leanNanos) / 1.0E9F, 0.0F, 0.25F);
+		state.leanNanos = now;
+		final Vector3f want = new Vector3f();
+		if (state.on && !state.pulling && state.anchor != null && state.reachAtRelease > 0.99F) {
+			final Vec3 along = state.anchor.subtract(player.getPosition(partialTicks).add(0.0, GrappleRules.HANDS * player.getScale(), 0.0));
+			final double length = along.length();
+			final double level = along.horizontalDistance();
+			if (length > 0.3 && level > 1.0E-3) {
+				final double angle = Math.acos(Math.clamp(along.y / length, -1.0, 1.0));
+				// (the spot well below you: you don't hang from it, so you come upright again)
+				final double under = Math.clamp((angle - Math.toRadians(90.0)) / Math.toRadians(45.0), 0.0, 1.0);
+				final double turn = angle * LEAN * (1.0 - under) * Math.clamp((length - 0.3) / 1.5, 0.0, 1.0);
+				want.set((float) (along.z / level * turn), 0.0F, (float) (-along.x / level * turn));
+			}
+		}
+		state.lean.lerp(want, 1.0F - (float) Math.exp(-LEAN_FOLLOW * passed));
+		return state.lean.length() < 0.01F ? null : new Vector3f(state.lean);
+	}
+
+	/**
+	 * Is this player flying on with the speed of a swing they've let go of? They lean into it the way they do on
+	 * thrusters (see ThrustLook), till they land, slow down, or do something else.
+	 */
+	public static boolean flyingOn(final Player player) {
+		final State state = STATES.get(player.getId());
+		if (state == null || !state.flyingOn) {
+			return false;
+		}
+		final NanoForm form = NanoAttachments.get(player).form();
+		if (state.on || player.onGround() || player.isInWater() || player.isFallFlying() || player.isPassenger() || form != NanoForm.HUMAN && form != NanoForm.LEGS && form != NanoForm.GRAPPLE
+			|| Math.hypot(player.getX() - player.xo, player.getZ() - player.zo) < FLY_WHILE) {
+			state.flyingOn = false;
+		}
+		return state.flyingOn;
+	}
+
+	/** This lean as a turn. */
+	public static org.joml.Quaternionf turn(final Vector3f lean) {
+		final float angle = lean.length();
+		return new org.joml.Quaternionf().rotationAxis(angle, lean.x / angle, lean.y / angle, lean.z / angle);
 	}
 
 	/** The hand's nanites splash out flat over the block where it grabs hold (a claw of them), then sink back in. */
@@ -175,9 +280,18 @@ public final class GrappleLook {
 	 * z backward), from where the player is drawn this frame and which way their body faces.
 	 */
 	public static Vector3f inModel(final HumanoidRenderState state, final Vec3 spot) {
-		final double wx = spot.x - state.x;
-		final double wy = spot.y - state.y;
-		final double wz = spot.z - state.z;
+		double wx = spot.x - state.x;
+		double wy = spot.y - state.y;
+		double wz = spot.z - state.z;
+		// (hanging from the strand, the body leans: the spot as it is to a body that doesn't)
+		final Vector3f lean = state instanceof FabricRenderState data ? data.getData(CloudRegistry.LEAN) : null;
+		if (lean != null) {
+			final double hands = GrappleRules.HANDS * state.scale;
+			final Vector3f w = turn(lean).conjugate().transform(new Vector3f((float) wx, (float) (wy - hands), (float) wz));
+			wx = w.x;
+			wy = w.y + hands;
+			wz = w.z;
+		}
 		// the game turns the model by (180 - body turn) and flips it upside down, then shrinks a player to 15/16
 		final double turn = Math.toRadians(180.0 - state.bodyRot);
 		final double c = Math.cos(turn);
@@ -218,6 +332,15 @@ public final class GrappleLook {
 		}
 		final float side = grapple.left() ? -1.0F : 1.0F;
 		final ModelPart other = model.getArm(grapple.left() ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
+		if (grapple.pulling()) {
+			// reeling a mob in, or standing: you're on your feet (the legs stay as the game has them), the other arm drawn back
+			if (state.swingAnimation <= 0.0F && !state.isUsingItem) {
+				other.xRot = 0.45F + 0.04F * Mth.sin(grapple.time() * 9.0F);
+				other.yRot = 0.0F;
+				other.zRot = side * -0.22F;
+			}
+			return;
+		}
 		if (state.swingAnimation <= 0.0F && !state.isUsingItem) {
 			other.xRot = 0.55F + 0.05F * Mth.sin(grapple.time() * 9.0F);
 			other.yRot = 0.0F;

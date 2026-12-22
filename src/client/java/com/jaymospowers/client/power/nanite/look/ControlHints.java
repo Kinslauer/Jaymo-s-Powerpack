@@ -197,9 +197,19 @@ public final class ControlHints {
 			}
 			case GRAPPLE -> {
 				title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
-				lines.add(new Line(Txt.s("hint.keys.or", "%s or %s", jump, crouch), Txt.s("hint.does.let_go", "let go")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.reel_in", "pull yourself in")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.let_out", "let out more strand")));
+				lines.add(new Line(Txt.s("hint.keys.movement", "Movement keys"), Txt.s("hint.does.swing", "swing")));
+				lines.add(new Line(NanoInput.grappleLatched() ? key(keys.keyUse) : Txt.s("hint.keys.let_go_of", "Let go of %s", key(keys.keyUse)),
+					Txt.s("hint.does.let_go", "let go")));
 			}
 			default -> {
+				if (NanoInput.grappleGrip()) {
+					// a mob in the grapple arm's grip
+					title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
+					lines.add(new Line(NanoInput.grappleLatched() ? key(keys.keyUse) : Txt.s("hint.keys.let_go_of", "Let go of %s", key(keys.keyUse)),
+						Txt.s("hint.does.let_go", "let go")));
+				}
 				if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player)) {
 					var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
 					if (state.feature(NanoFeatures.WALL)) lines.add(new Line(guard == null ? "F" : key(guard), Txt.s("hint.arm_shield", "arm shield")));

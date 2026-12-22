@@ -62,6 +62,8 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.ThrustLook.Pose> THRUST = RenderStateDataKey.create(() -> "jaymosnanites thrust");
 	/** The grapple arm: how far out it is and what it's reaching for. */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.GrappleLook.Pose> GRAPPLE = RenderStateDataKey.create(() -> "jaymosnanites grapple");
+	/** Hanging from the grapple arm's strand: how the whole body leans along it (see GrappleLook.lean). */
+	public static final RenderStateDataKey<org.joml.Vector3f> LEAN = RenderStateDataKey.create(() -> "jaymosnanites lean");
 	/** The nano tool's other hand: the arm darting out for what a dug block dropped, and the drop it's carrying back. */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.GrabLook.Pose> GRAB = RenderStateDataKey.create(() -> "jaymosnanites grab");
 	/** A mob copy: the copied mob, gathered to be drawn in the player's place once the change has finished. */

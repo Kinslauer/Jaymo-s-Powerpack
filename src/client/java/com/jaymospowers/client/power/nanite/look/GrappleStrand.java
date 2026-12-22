@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The grapple arm's light: a faint cyan glow along the stretched arm (so the thin strand reads from far
- * away and at night), and a flash where the hand grabs hold.
+ * away and at night), and a flash where the hand grabs hold. And the arm has only so many cubes, so on a long strand gaps
+ * open between them: more nanites fill it in, the same size and in the same slow twist, a few of them lit.
  *
  * In first person your arm is out of sight, so the strand is drawn out in the world instead: your arm's own
  * cubes, stretched from the bottom corner of the screen (where your arm would be) to the spot it grabbed.
@@ -56,7 +57,7 @@ public final class GrappleStrand extends RenderLayer<AvatarRenderState, PlayerMo
 		final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final AvatarRenderState state, final float yRot, final float xRot
 	) {
 		final GrappleLook.Pose grapple = ((FabricRenderState) state).getData(CloudRegistry.GRAPPLE);
-		if (grapple == null || !grapple.any() || state.isInvisible || state.isSpectator || !com.jaymospowers.client.power.nanite.NanoSettings.glow) {
+		if (grapple == null || !grapple.any() || state.isInvisible || state.isSpectator) {
 			return;
 		}
 		final PlayerModel model = this.getParentModel();
@@ -79,6 +80,18 @@ public final class GrappleStrand extends RenderLayer<AvatarRenderState, PlayerMo
 		arm.translateAndRotate(poseStack);
 		final PoseStack.Pose limb = poseStack.last().copy();
 		poseStack.popPose();
+		if (grapple.on() && grapple.reach() > 0.999F) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(com.jaymospowers.client.power.nanite.cloud.CloudDraw.WHITE), (pose, buffer) -> {
+				final Matrix4f m = limb.pose();
+				// (from where the wrist was, out to the hand)
+				final Vector3f from = m.transformPosition(x, 0.45F, z, new Vector3f());
+				final Vector3f to = m.transformPosition(x, end - 2.0F / 16.0F, z, new Vector3f());
+				fill(buffer, from, to, m.transformDirection(x < 0.0F ? -1.0F : 1.0F, 0.0F, 0.0F, new Vector3f()), 1.0F - reach.wave(), light, false);
+			});
+		}
+		if (!com.jaymospowers.client.power.nanite.NanoSettings.glow) {
+			return;
+		}
 		collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
 			final Matrix4f m = limb.pose();
 			final Vector3f from = m.transformPosition(x, top + 0.1F, z, new Vector3f());
@@ -87,6 +100,79 @@ public final class GrappleStrand extends RenderLayer<AvatarRenderState, PlayerMo
 			final float scale = m.transformDirection(0.0F, 1.0F, 0.0F, new Vector3f()).length();
 			glow(buffer, from, to, scale, grapple.reach(), grapple.time(), grapple.latch(), 1.0F);
 		});
+	}
+
+	/**
+	 * The nanites filling in the chain: half a cube's size, how far off the line its two strands sit and how tightly they
+	 * twist (as in VoxelStretch), how close together the cubes of it are (blocks) near you, and up to how many.
+	 */
+	private static final float FILL_HALF = 0.024F;
+	private static final float FILL_OFF = 0.034F;
+	private static final float FILL_TWIST = 9.05F;
+	private static final float FILL_STEP = 0.034F;
+	private static final int FILL_MOST = 2400;
+	/** One in so many of them lit. */
+	private static final int FILL_LIT = 13;
+	private static final int LIT_COLOR = 0xFFD27FFF;
+	private static final int FULL_BRIGHT = 15728880;
+	private static final int[][] FILL_FACES = {{0, 4, 6, 2}, {5, 1, 3, 7}, {5, 4, 0, 1}, {3, 2, 6, 7}, {1, 0, 2, 3}, {4, 5, 7, 6}};
+
+	/**
+	 * Nanites along the chain from one end to the other (both as they're drawn, you at the middle of it all), further
+	 * apart and a little bigger the further off they are. {@code outward}: the way the arm bows out (see VoxelStretch.bow), as
+	 * long as the player is big, and how {@code taut} it is yet; {@code nearEyes}: it starts at your eyes, so they're smaller there.
+	 */
+	static void fill(final VertexConsumer buffer, final Vector3f from, final Vector3f to, final Vector3f outward, final float taut, final int light, final boolean nearEyes) {
+		final Vector3f along = new Vector3f(to).sub(from);
+		final float length = along.length();
+		if (length < 0.05F) {
+			return;
+		}
+		along.div(length);
+		final float size = outward.length();
+		final float chain = length * 16.0F / size;
+		// (low-end mode: half as many)
+		final float sparse = com.jaymospowers.client.LowEndMode.on() ? 2.0F : 1.0F;
+		final Vector3f side = Math.abs(along.y) < 0.9F ? new Vector3f(along).cross(0.0F, 1.0F, 0.0F).normalize() : new Vector3f(along).cross(1.0F, 0.0F, 0.0F).normalize();
+		final Vector3f up = new Vector3f(along).cross(side).normalize();
+		final Vector3f[] normals = {new Vector3f(side).negate(), side, new Vector3f(up).negate(), up, new Vector3f(along).negate(), along};
+		final int[] colors = com.jaymospowers.client.power.nanite.seed.SeedLook.GOO;
+		final float[] x = new float[8];
+		final float[] y = new float[8];
+		final float[] z = new float[8];
+		float at = 0.0F;
+		for (int k = 0; k < FILL_MOST && at < length; k++) {
+			final float turn = at * FILL_TWIST + ((k & 1) == 0 ? 0.0F : (float) Math.PI);
+			final float near = nearEyes ? Math.min(1.0F, Math.max(0.12F, (at + 0.1F) / 1.4F)) : 1.0F;
+			final float off = FILL_OFF * size * near;
+			final float i = Mth.cos(turn) * off;
+			final float j = Mth.sin(turn) * off;
+			final float bow = VoxelStretch.bow(at * 16.0F / size, chain, 1.0F - taut) / 16.0F;
+			final float cx = from.x + along.x * at + side.x * i + up.x * j + outward.x * bow;
+			final float cy = from.y + along.y * at + side.y * i + up.y * j + outward.y * bow;
+			final float cz = from.z + along.z * at + side.z * i + up.z * j + outward.z * bow;
+			// (from far away, fewer and a little bigger: you can't tell, and there's a lot of a long strand)
+			final float away = (float) Math.sqrt(cx * cx + cy * cy + cz * cz);
+			final float coarse = away < 10.0F ? 1.0F : away < 32.0F ? 2.0F : 4.0F;
+			final float half = FILL_HALF * size * near * (1.0F + 0.2F * (coarse - 1.0F)) * (0.86F + 0.14F * ((k * 7 & 3) / 3.0F));
+			for (int c = 0; c < 8; c++) {
+				final float a = (c & 1) != 0 ? half : -half;
+				final float b = (c & 2) != 0 ? half : -half;
+				final float l = (c & 4) != 0 ? half : -half;
+				x[c] = cx + side.x * a + up.x * b + along.x * l;
+				y[c] = cy + side.y * a + up.y * b + along.y * l;
+				z[c] = cz + side.z * a + up.z * b + along.z * l;
+			}
+			final boolean lit = k % FILL_LIT == 6;
+			final int color = lit ? LIT_COLOR : colors[(k * 5 & 0x7FFFFFFF) % colors.length];
+			for (int face = 0; face < 6; face++) {
+				final Vector3f n = normals[face];
+				for (int c : FILL_FACES[face]) {
+					buffer.addVertex(x[c], y[c], z[c], color, 0.5F, 0.5F, OverlayTexture.NO_OVERLAY, lit ? FULL_BRIGHT : light, n.x, n.y, n.z);
+				}
+			}
+			at += FILL_STEP * sparse * coarse * (nearEyes ? Math.max(0.3F, near) : 1.0F);
+		}
 	}
 
 	/**
@@ -200,6 +286,14 @@ public final class GrappleStrand extends RenderLayer<AvatarRenderState, PlayerMo
 				arm.yRot = yRot;
 				arm.zRot = zRot;
 				arm.visible = visible;
+			});
+		}
+		if (!thick && reach > 0.999F && length > 16.0F) {
+			// the chain filled in
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(com.jaymospowers.client.power.nanite.cloud.CloudDraw.WHITE), (pose, buffer) -> {
+				final Matrix4f m = pose.pose();
+				fill(buffer, m.transformPosition(0.0F, 0.1F, 0.0F, new Vector3f()), m.transformPosition(0.0F, (length - 2.0F) / 16.0F, 0.0F, new Vector3f()),
+					m.transformDirection(left ? 1.0F : -1.0F, 0.0F, 0.0F, new Vector3f()), 1.0F - wave, light, true);
 			});
 		}
 		if (com.jaymospowers.client.power.nanite.NanoSettings.glow && glint > 0.0F) {

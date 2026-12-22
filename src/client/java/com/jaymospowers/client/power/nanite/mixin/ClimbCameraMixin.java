@@ -45,6 +45,14 @@ public abstract class ClimbCameraMixin {
 		if (flow != 0.0F) {
 			this.setPosition(this.position.add(0.0, flow, 0.0));
 		}
+		// swinging on the grapple arm in third person: it follows the way you came instead of snapping in and out (see SwingCamera)
+		if (this.detached && this.entity != null) {
+			final Vec3 swing = com.jaymospowers.client.power.nanite.look.SwingCamera.view(this.entity, this.position,
+				Vec3.directionFromRotation(this.entity.getViewXRot(partialTicks), this.entity.getViewYRot(partialTicks)));
+			if (swing != null) {
+				this.setPosition(swing);
+			}
+		}
 		// a scout swarm in first person: the view drops back behind the cloud (see SwarmView)
 		final boolean firstPerson = !this.detached;
 		if (firstPerson && this.entity != null) {

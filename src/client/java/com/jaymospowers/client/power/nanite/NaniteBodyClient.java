@@ -93,6 +93,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SwarmFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.SwarmShotLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.InsideFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.TakeLook.receive(payload));
+		// the grapple arm on a mob: what each player's arm has hold of (see GrappleLook)
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.YankArm.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.GrappleLook.yank(payload.playerId(), payload.entityId(), payload.start()));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Firework.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.FireworkLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.UpgradeFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.UpgradeLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
@@ -121,6 +124,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.seed.MassSwarms.clear();
 			com.jaymospowers.client.power.nanite.look.Dust.clear();
 			com.jaymospowers.client.power.nanite.look.GrabLook.clear();
+			com.jaymospowers.client.power.nanite.look.GrappleLook.forgetYanks();
 			com.jaymospowers.client.power.nanite.look.SoakLook.clear();
 			com.jaymospowers.client.power.nanite.look.SuitSealClient.clear();
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();

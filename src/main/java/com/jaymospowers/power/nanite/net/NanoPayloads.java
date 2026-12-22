@@ -54,9 +54,9 @@ public final class NanoPayloads {
 		public static final int UNTHRUST = 12;
 		/** Go back to your own skin (double-tap crouch while copying someone's). */
 		public static final int UNMIMIC = 13;
-		/** Let go of the grapple arm's hold (jump or crouch while it pulls you, or it got stuck). */
+		/** Let go of the grapple arm's hold. */
 		public static final int UNGRAPPLE = 14;
-		/** The grapple arm has pulled you all the way there. */
+		/** The grapple arm has reeled you up to a wall: the six legs take hold of it, if they're open. */
 		public static final int GRAPPLE_ARRIVED = 15;
 		/** Stop copying a mob: back to your own body. */
 		public static final int UNMOB = 16;
@@ -131,6 +131,10 @@ public final class NanoPayloads {
 		public static final int GROW = 87;
 		/** Sprint pressed while gliding on the elytra inside you: a boost (see server.ElytraServer). */
 		public static final int ELYTRA_BOOST = 92;
+		/** The grapple arm has hold of a mob: a double-click (pull it to you), letting go of the button, one click held (it holds you). */
+		public static final int YANK_PULL = 93;
+		public static final int UNYANK = 94;
+		public static final int YANK_HOLD = 95;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -321,6 +325,37 @@ public final class NanoPayloads {
 
 		@Override
 		public Type<Mimic> type() {
+			return TYPE;
+		}
+	}
+
+	/** Player to world: the grapple arm at a far mob, to grab it (see YankRules). */
+	public record Yank(int entityId) implements CustomPacketPayload {
+		public static final Type<Yank> TYPE = new Type<>(id("yank"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Yank> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Yank::entityId, Yank::new);
+
+		@Override
+		public Type<Yank> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: this player's grapple arm has had hold of this mob since this tick (the world's clock), or, with a mob
+	 * of -1, has let go of it.
+	 */
+	public record YankArm(int playerId, int entityId, long start) implements CustomPacketPayload {
+		public static final Type<YankArm> TYPE = new Type<>(id("yank_arm"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, YankArm> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, YankArm::playerId,
+			ByteBufCodecs.VAR_INT, YankArm::entityId,
+			ByteBufCodecs.VAR_LONG, YankArm::start,
+			YankArm::new
+		);
+
+		@Override
+		public Type<YankArm> type() {
 			return TYPE;
 		}
 	}
@@ -627,6 +662,7 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.serverboundPlay().register(InsideAct.TYPE, InsideAct.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(InsideFx.TYPE, InsideFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Firework.TYPE, Firework.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(YankArm.TYPE, YankArm.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(UpgradeFx.TYPE, UpgradeFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SoftLanding.TYPE, SoftLanding.CODEC);
@@ -643,6 +679,7 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.serverboundPlay().register(Mimic.TYPE, Mimic.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CopyMob.TYPE, CopyMob.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Grapple.TYPE, Grapple.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Yank.TYPE, Yank.CODEC);
 	}
 
 	private static Identifier id(final String path) {
