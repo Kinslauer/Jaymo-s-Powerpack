@@ -310,6 +310,9 @@ public final class NanoInput {
 				|| com.jaymospowers.power.nanite.server.SuitEnchanting.isBook(minecraft.player.getOffhandItem()))) {
 				// an enchanted book in hand: the suit soaks it up instead (see SuitEnchanting.soak)
 				send(new NanoPayloads.Action(NanoPayloads.Action.SOAK));
+			} else if (state.absorbed() && player.isShiftKeyDown() && com.jaymospowers.power.nanite.form.Upgrades.food(player.getMainHandItem())) {
+				// crouching with something the nanites grow on in hand: they eat it (see UpgradeServer.feedFromHand)
+				send(new NanoPayloads.Action(NanoPayloads.Action.FEED));
 			} else if (state.suited() || state.feature(NanoFeatures.SUIT)) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SUIT));
 			}

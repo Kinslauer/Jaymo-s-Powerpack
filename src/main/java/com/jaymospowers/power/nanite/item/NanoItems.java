@@ -38,6 +38,20 @@ public final class NanoItems {
 			.networkSynchronized(net.minecraft.world.item.enchantment.Enchantment.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()))
 			.build());
 
+	/** On a Nanites item: what the swarm in it has grown (see com.jaymospowers.power.nanite.form.Upgrades, packed). */
+	public static final net.minecraft.core.component.DataComponentType<Integer> UPGRADES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "upgrades"), net.minecraft.core.component.DataComponentType.<Integer>builder()
+			.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
+	/**
+	 * A Swarm Heart: what's left of a nanite nest's heart once it's frozen to death (NaniteNest). Fed to a swarm, it takes one
+	 * of the things it has grown from III to IV. Fire and lava don't burn it.
+	 */
+	public static final ResourceKey<Item> SWARM_HEART_KEY = ResourceKey.create(Registries.ITEM,
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "swarm_heart"));
+	public static final Item SWARM_HEART = Registry.register(BuiltInRegistries.ITEM, SWARM_HEART_KEY,
+		new Item(new Item.Properties().setId(SWARM_HEART_KEY).stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
+
 	/** Seed Nanites: a pinch of nanites to put into a block or a pond (see com.jaymospowers.power.nanite.seed.SeedRules). */
 	public static final ResourceKey<Item> SEED_NANITES_KEY = ResourceKey.create(Registries.ITEM,
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "seed_nanites"));
@@ -95,6 +109,7 @@ public final class NanoItems {
 			output.accept(NANITE_FOAM);
 			output.accept(MENDING_NANITES);
 			output.accept(MEDICAL_NANITES);
+			output.accept(SWARM_HEART);
 		});
 		// dispensers fire Nanite Foam the way they fire snowballs
 		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(NANITE_FOAM);

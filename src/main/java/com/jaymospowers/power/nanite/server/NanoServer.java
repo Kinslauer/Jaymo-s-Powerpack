@@ -382,6 +382,10 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.SOAK -> SuitEnchanting.soak(player);
+			case NanoPayloads.Action.FEED -> UpgradeServer.feedFromHand(player);
+			case NanoPayloads.Action.GROW, NanoPayloads.Action.GROW + 1, NanoPayloads.Action.GROW + 2, NanoPayloads.Action.GROW + 3,
+				NanoPayloads.Action.GROW + 4 -> UpgradeServer.feedFromInventory(player,
+					com.jaymospowers.power.nanite.form.Upgrades.Track.values()[action - NanoPayloads.Action.GROW]);
 			case NanoPayloads.Action.PUNCH -> NanoPunch.punch(player);
 			case NanoPayloads.Action.BARRAGE -> NanoPunch.startBarrage(player);
 			case NanoPayloads.Action.UNBARRAGE -> NanoPunch.stopBarrage(player);
@@ -748,6 +752,18 @@ public final class NanoServer {
 		return true;
 	}
 
+	/**
+	 * Pays for throwing something (lifted blocks): free with Infinity in the suit, though there has to be that much energy
+	 * there; otherwise spent like anything else.
+	 */
+	public static boolean spendShot(final ServerPlayer player, final float cost) {
+		if (com.jaymospowers.power.nanite.form.SuitEnchants.level(player, com.jaymospowers.power.nanite.form.SuitEnchants.Part.BLAST,
+			net.minecraft.world.item.enchantment.Enchantments.INFINITY) > 0) {
+			return affords(player, cost);
+		}
+		return spend(player, cost);
+	}
+
 	/** Is there enough for this (paying comes after, once it's sure to happen)? The player is told when there isn't. */
 	static boolean affords(final ServerPlayer player, final float cost) {
 		if (EnergyRules.affords(player, cost)) {
@@ -771,8 +787,8 @@ public final class NanoServer {
 
 	/**
 	 * Where powers cost energy, a fall's landing softened by the nanites (the cushion, a ball's bounce, a superhero
-	 * landing, or the cushion in a crash into a wall) is paid for: 2 energy for each point of damage it soaks up
-	 * (4 a heart). What there isn't enough energy for still hurts. Where powers are free, nothing changes here (the
+	 * landing, or the cushion in a crash into a wall) is paid for: energy for each point of damage it soaks up
+	 * (EnergyRules.perDamage). What there isn't enough energy for still hurts. Where powers are free, nothing changes here (the
 	 * cushion and the ball take falls for free, see applyPowers).
 	 */
 	public static float soften(final ServerPlayer player, final float damage, final boolean crash) {
@@ -786,13 +802,14 @@ public final class NanoServer {
 			return damage;
 		}
 		final float energy = NanoAttachments.energy(player);
+		final float each = EnergyRules.perDamage(player);
 		// whole points for a fall (the game counts falls in whole points), any amount for a crash
-		float soaked = Math.min(damage, energy / EnergyRules.CUSHION_PER_DAMAGE);
+		float soaked = Math.min(damage, energy / each);
 		if (!crash) {
 			soaked = (float) Math.floor(soaked);
 		}
 		if (soaked > 0.0F) {
-			NanoAttachments.setEnergy(player, energy - soaked * EnergyRules.CUSHION_PER_DAMAGE);
+			NanoAttachments.setEnergy(player, energy - soaked * each);
 			counters.lastSpend = player.tickCount;
 			if (soaked >= com.jaymospowers.power.nanite.tock.TockMind.CAUGHT) {
 				com.jaymospowers.power.nanite.tock.TockMind.caught(player);
@@ -831,7 +848,7 @@ public final class NanoServer {
 		float energy = NanoAttachments.energy(player);
 		final int size = SizeRules.size(player);
 		final Input input = player.getLastClientInput();
-		final float upkeep = state.absorbed() ? EnergyRules.upkeep(state, size, input.sprint() && input.forward()) : 0.0F;
+		final float upkeep = state.absorbed() ? EnergyRules.upkeep(player, state, size, input.sprint() && input.forward()) : 0.0F;
 		if (upkeep > 0.0F) {
 			energy = Math.max(0.0F, energy - upkeep);
 			counters.lastSpend = player.tickCount;
@@ -849,9 +866,10 @@ public final class NanoServer {
 		if (energy > EnergyRules.LOW + 10.0F) {
 			counters.lowWarned = false;
 		}
-		if (energy < EnergyRules.MAX && player.tickCount - counters.lastSpend >= EnergyRules.REFILL_DELAY && grounded(player, state)) {
+		final float most = EnergyRules.max(player);
+		if (energy < most && player.tickCount - counters.lastSpend >= EnergyRules.REFILL_DELAY && grounded(player, state)) {
 			// (Andy's nanite note on I1, pick Q3) the pool refills from the minerals the host has eaten, not their food
-			final float added = com.jaymospowers.power.nanite.form.Minerals.draw(player, Math.min(EnergyRules.REFILL, EnergyRules.MAX - energy));
+			final float added = com.jaymospowers.power.nanite.form.Minerals.draw(player, Math.min(EnergyRules.refill(player), most - energy));
 			if (added > 0.0F) {
 				NanoAttachments.setEnergy(player, energy + added);
 			}

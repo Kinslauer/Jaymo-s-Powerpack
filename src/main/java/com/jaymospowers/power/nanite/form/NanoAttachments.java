@@ -52,7 +52,7 @@ public final class NanoAttachments {
 	}
 
 	public static void setEnergy(final Player player, final float energy) {
-		final float clamped = Math.max(0.0F, Math.min(EnergyRules.MAX, energy));
+		final float clamped = Math.max(0.0F, Math.min(EnergyRules.max(player), energy));
 		if (Math.abs(clamped - energy(player)) > 1.0E-4F || player.getAttached(ENERGY) == null) {
 			player.setAttached(ENERGY, clamped);
 		}
@@ -95,6 +95,18 @@ public final class NanoAttachments {
 				.syncWith(net.minecraft.world.item.enchantment.Enchantment.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
 					AttachmentSyncPredicate.all())
 		);
+
+	/**
+	 * What the nanites have grown from what they were fed (see {@link Upgrades}, packed), kept through death, and synced to
+	 * everyone (the light in your cubes is your energy's share of what they can hold).
+	 */
+	public static final AttachmentType<Integer> UPGRADES = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "upgrades"),
+		builder -> builder
+			.persistent(com.mojang.serialization.Codec.INT)
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
 
 	/**
 	 * The suit's colors (see SuitColors), as its owner picked them on the powers screen: sent by their game on joining

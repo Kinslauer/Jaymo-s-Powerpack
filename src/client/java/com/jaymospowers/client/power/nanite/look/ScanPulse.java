@@ -32,16 +32,15 @@ import net.minecraft.world.phys.Vec3;
  *
  * Where powers cost energy (survival, see EnergyRules), a pulse costs 30 and reaches less far for ores: common
  * ores within 16 blocks, the rare ones (diamond, emerald, ancient debris) within 8. Creatures still light up
- * within 24.
+ * within 24. Amethyst fed to the nanites takes all three farther (see Upgrades).
  */
 public final class ScanPulse {
 	private ScanPulse() {
 	}
 
 	public static final float RANGE = 24.0F;
-	/** Where powers cost energy: how far common ores and rare ones light up. */
-	public static final float FAIR_ORES = 16.0F;
-	public static final float FAIR_RARE_ORES = 8.0F;
+	/** How far the last pulse went: farther than {@link #RANGE} with the Scan the nanites have grown. */
+	private static float reach = RANGE;
 	/**
 	 * How the ring travels: thrown out this fast (blocks a second), slowed by the air at this rate, so it reaches
 	 * {@link #RANGE} in about 0.8 seconds and far things light up a moment after near ones.
@@ -96,19 +95,25 @@ public final class ScanPulse {
 		ORES.clear();
 		CREATURES.clear();
 		final BlockPos center = BlockPos.containing(origin);
-		final int r = (int) RANGE;
+		// (where powers cost energy: how far common ores, rare ones and creatures light up, by the Scan the nanites have grown)
+		final int grown = com.jaymospowers.power.nanite.form.Upgrades.level(player, com.jaymospowers.power.nanite.form.Upgrades.Track.SCAN);
+		final float ores = fair ? com.jaymospowers.power.nanite.form.Upgrades.scanOres(grown) : RANGE;
+		final float rareOres = fair ? com.jaymospowers.power.nanite.form.Upgrades.scanRareOres(grown) : RANGE;
+		final float creatures = fair ? com.jaymospowers.power.nanite.form.Upgrades.scanCreatures(grown) : RANGE;
+		reach = Math.max(ores, creatures);
+		final int r = (int) Math.ceil(ores);
 		final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int dx = -r; dx <= r; dx++) {
 			for (int dy = -r; dy <= r; dy++) {
 				for (int dz = -r; dz <= r; dz++) {
 					final float distance = Mth.sqrt(dx * dx + dy * dy + dz * dz);
-					if (distance > RANGE) {
+					if (distance > ores) {
 						continue;
 					}
 					at.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
 					final BlockState state = level.getBlockState(at);
 					final int color = oreColor(state);
-					if (color != 0 && (!fair || distance <= (rare(state) ? FAIR_RARE_ORES : FAIR_ORES))) {
+					if (color != 0 && (distance <= rareOres || !rare(state))) {
 						ORES.add(new Ore(at.immutable(), color, distance));
 					}
 				}
@@ -118,9 +123,9 @@ public final class ScanPulse {
 		while (ORES.size() > MOST_ORES) {
 			ORES.removeLast();
 		}
-		for (Entity entity : level.getEntities(player, new AABB(origin, origin).inflate(RANGE), e -> e instanceof LivingEntity && e.isAlive())) {
+		for (Entity entity : level.getEntities(player, new AABB(origin, origin).inflate(creatures), e -> e instanceof LivingEntity && e.isAlive())) {
 			final float distance = (float) entity.position().distanceTo(origin);
-			if (distance <= RANGE) {
+			if (distance <= creatures) {
 				CREATURES.put(entity.getId(), distance);
 			}
 		}
@@ -131,7 +136,16 @@ public final class ScanPulse {
 
 	/** When the ring reaches this far (seconds after it's sent out). */
 	private static float reaches(final float distance) {
-		final float share = distance * OUT_DRAG / OUT_SPEED;
+		return reaches(distance, outSpeed(reach / RANGE));
+	}
+
+	/** How fast a ring is thrown out to go this share of {@link #RANGE}. */
+	private static float outSpeed(final float share) {
+		return OUT_SPEED * Math.max(0.2F, share);
+	}
+
+	private static float reaches(final float distance, final float speed) {
+		final float share = distance * OUT_DRAG / speed;
 		return share >= 0.999F ? Float.MAX_VALUE : (float) (-Math.log(1.0F - share) / OUT_DRAG);
 	}
 
@@ -140,7 +154,7 @@ public final class ScanPulse {
 	 * behind it), slowing as they go; past the range they turn and fly back into your hand.
 	 */
 	private static void ring(final LocalPlayer player) {
-		ring(player, origin, 0xFFDB9FFF, 0xFFC36FF0, 0xFFF2E6FF, 0xFFD38FFA, true, 1.0F);
+		ring(player, origin, 0xFFDB9FFF, 0xFFC36FF0, 0xFFF2E6FF, 0xFFD38FFA, true, reach / RANGE);
 	}
 
 	/**
@@ -152,8 +166,8 @@ public final class ScanPulse {
 	public static void ring(final Entity body, final Vec3 chest, final int main, final int trail, final int spark, final int ground,
 		final boolean waist, final float reach) {
 		final net.minecraft.util.RandomSource random = body.getRandom();
-		final float out = OUT_SPEED * Mth.clamp(reach, 0.2F, 1.0F);
-		final float back = reaches(RANGE * Mth.clamp(reach, 0.2F, 1.0F));
+		final float out = outSpeed(reach);
+		final float back = reaches(RANGE * Mth.clamp(reach, 0.2F, 1.0F), Math.max(OUT_SPEED, out));
 		for (int k = 0; waist && k < RING; k++) {
 			final double angle = (k + random.nextFloat() * 0.6F) * Math.PI * 2.0 / RING;
 			final float c = (float) Math.cos(angle);
@@ -236,7 +250,7 @@ public final class ScanPulse {
 	/** Every tick: the lit ores (drawn through walls). (The ring is its nanites, see Dust.) */
 	public static void tick(final Minecraft minecraft) {
 		final float t = seconds();
-		if (t > HOLD + reaches(RANGE) + 0.5F) {
+		if (t > HOLD + reaches(reach) + 0.5F) {
 			if (!ORES.isEmpty() || !CREATURES.isEmpty()) {
 				ORES.clear();
 				CREATURES.clear();

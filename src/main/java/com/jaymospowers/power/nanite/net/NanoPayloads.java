@@ -125,6 +125,10 @@ public final class NanoPayloads {
 		public static final int UNBOUND_AIM = 83;
 		public static final int UNBOUND_UNAIM = 84;
 		public static final int UNBOUND_SPLIT = 85;
+		/** Crouch + the suit key with something nanites grow on in hand: fed to them (see Upgrades). */
+		public static final int FEED = 86;
+		/** The wheel's Growth page: feed a track from anywhere in your inventory (this plus the track's order, five of them). */
+		public static final int GROW = 87;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -378,6 +382,22 @@ public final class NanoPayloads {
 	}
 
 	/**
+	 * World to players: this player's nanites grew a level from {@code item}. Everyone's game shows it (UpgradeLook): it lifts
+	 * out above them, a ring of light, its cubes reshuffle, a chime, and the new level floats up.
+	 */
+	public record UpgradeFx(int playerId, ItemStack item, int level) implements CustomPacketPayload {
+		public static final Type<UpgradeFx> TYPE = new Type<>(id("upgrade_fx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, UpgradeFx> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, UpgradeFx::playerId, ItemStack.OPTIONAL_STREAM_CODEC, UpgradeFx::item, ByteBufCodecs.VAR_INT, UpgradeFx::level,
+			UpgradeFx::new);
+
+		@Override
+		public Type<UpgradeFx> type() {
+			return TYPE;
+		}
+	}
+
+	/**
 	 * Tock (the nanites' AI) asks your game to do something only it can: send out a scan pulse ({@link #SCAN}, asked for in chat),
 	 * or show how a power works on a tip card the first time it's useful ({@link #TEACH}, {@code arg} the power's feature bit).
 	 */
@@ -463,6 +483,7 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.clientboundPlay().register(Strand.TYPE, Strand.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(UpgradeFx.TYPE, UpgradeFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SoftLanding.TYPE, SoftLanding.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Blast.TYPE, Blast.CODEC);

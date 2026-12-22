@@ -125,7 +125,8 @@ public final class UnboundTests {
 		});
 		helper.runAfterDelay(Unbound.RISE + 60, () -> {
 			final float took = health - husk.getHealth();
-			check(helper, took > Unbound.SPEAR_HIT - 0.6F && took < Unbound.SPEAR_HIT + 3.0F, "it took 12 (and maybe a little bleeding) through netherite, not %s", took);
+			// (where on the body it lands is chance, and a limb or a head it ruins costs a few points more; armour would leave it under 5)
+			check(helper, took > Unbound.SPEAR_HIT - 0.6F && took <= Unbound.SPEAR_HIT * 1.5F, "it took 12 (and maybe a ruined limb's worth) through netherite, not %s", took);
 			Unbound.aim(player, false);
 			Unbound.end(player);
 			done(helper, player);

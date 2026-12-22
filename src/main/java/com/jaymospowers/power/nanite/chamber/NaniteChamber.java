@@ -90,6 +90,12 @@ public final class NaniteChamber {
 			return new Home(this.dimension, this.pos, where, this.swarm, this.marks, this.charge, friend);
 		}
 
+		Home grown(final int upgrades) {
+			final ItemStack swarm = this.swarm.isEmpty() ? new ItemStack(com.jaymospowers.power.nanite.item.NanoItems.NANITES) : this.swarm.copy();
+			swarm.set(com.jaymospowers.power.nanite.item.NanoItems.UPGRADES, upgrades);
+			return new Home(this.dimension, this.pos, this.where, swarm, this.marks, this.charge, this.friend);
+		}
+
 		Home charged(final float charge) {
 			return new Home(this.dimension, this.pos, this.where, this.swarm, this.marks, charge, this.friend);
 		}
@@ -285,7 +291,7 @@ public final class NaniteChamber {
 		NanoServer.setForm(player, NanoAttachments.get(player).withSuited(false).withAbsorbed(true));
 		SuitEnchanting.absorbed(player, home.swarm());
 		player.setAttached(Minerals.STORE, Math.min(Minerals.MOST, Minerals.store(player) + home.charge()));
-		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		NanoAttachments.setEnergy(player, EnergyRules.max(player));
 		put(server, player.getUUID(), null);
 		if (!byPod) {
 			final ServerLevel level = server.getLevel(home.dimension());
@@ -323,6 +329,24 @@ public final class NaniteChamber {
 		}
 		level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.7F, 1.3F);
 		player.sendOverlayMessage(Txt.t("chamber.charged", "Charged: %s of %s", Math.round(charge), Math.round(Minerals.MOST)));
+	}
+
+	/** What nanites grow on, fed to the chamber at {@code pos}: the swarm resting in it grows (Andy's pick u1, see Upgrades). */
+	public static void grow(final ServerPlayer player, final ServerLevel level, final BlockPos pos, final ItemStack stack) {
+		final UUID owner = owner(level, pos);
+		final Home home = owner == null ? null : home(level.getServer(), owner);
+		if (home == null || home.where() != HOME) {
+			player.sendOverlayMessage(Txt.t("chamber.nobody_to_feed", "It's empty: there's no swarm in it to feed"));
+			return;
+		}
+		final com.jaymospowers.power.nanite.server.UpgradeServer.Grown grown = com.jaymospowers.power.nanite.server.UpgradeServer.feed(player, stack,
+			home.swarm().getOrDefault(com.jaymospowers.power.nanite.item.NanoItems.UPGRADES, 0));
+		if (grown == null) {
+			return;
+		}
+		put(level.getServer(), owner, home.grown(grown.packed()));
+		level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.9F, 0.9F);
+		com.jaymospowers.power.nanite.server.UpgradeServer.tell(player, grown);
 	}
 
 	static void setFull(final ServerLevel level, final BlockPos pos, final boolean full) {

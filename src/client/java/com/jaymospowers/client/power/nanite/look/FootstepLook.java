@@ -201,7 +201,7 @@ public final class FootstepLook {
 	}
 
 	/** Hide Lightning Flashes, or the pack's softer flashes: kept soft. */
-	private static boolean calm() {
+	static boolean calm() {
 		final Minecraft minecraft = Minecraft.getInstance();
 		return com.jaymospowers.client.FlashSettings.tamed() || minecraft.options != null && minecraft.options.hideLightningFlash().get();
 	}

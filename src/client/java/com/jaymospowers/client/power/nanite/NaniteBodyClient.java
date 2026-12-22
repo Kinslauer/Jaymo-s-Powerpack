@@ -91,6 +91,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		});
 		// a nanite spider's strand (see StrandLook)
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.UpgradeFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.UpgradeLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Blast.TYPE, (payload, context) ->
@@ -113,6 +114,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
 			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
 			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
+			com.jaymospowers.client.power.nanite.look.UpgradeLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
 			com.jaymospowers.power.nanite.form.WorldPowers.setFlags(0);
 		});
@@ -145,6 +147,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.NaniteMobTells.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.SheepWool.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FootstepLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.UpgradeLook.tick(minecraft);
 			FormClock.tick(minecraft);
 			NanoInput.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FlowLook.tick(minecraft);
@@ -194,6 +197,22 @@ public class NaniteBodyClient implements ClientModInitializer {
 					lines.add(Txt.t("tooltip.nanites.enchantments", "Suit enchantments:").withStyle(ChatFormatting.DARK_PURPLE));
 					lines.addAll(com.jaymospowers.power.nanite.form.SuitEnchants.describe(enchantments, com.jaymospowers.power.nanite.form.SuitEnchants.offOn(stack)));
 				}
+				// what they've grown by being fed (Upgrades), each track once
+				final int grown = stack.getOrDefault(com.jaymospowers.power.nanite.item.NanoItems.UPGRADES, 0);
+				if (grown != 0) {
+					lines.add(Component.empty());
+					lines.add(Txt.t("tooltip.nanites.grown", "Grown:").withStyle(ChatFormatting.DARK_PURPLE));
+					for (com.jaymospowers.power.nanite.form.Upgrades.Track track : com.jaymospowers.power.nanite.form.Upgrades.Track.values()) {
+						final int level = com.jaymospowers.power.nanite.form.Upgrades.level(grown, track);
+						if (level > 0) {
+							lines.add(Component.literal(" ").append(com.jaymospowers.power.nanite.server.UpgradeServer.name(track))
+								.append(" " + com.jaymospowers.power.nanite.server.UpgradeServer.roman(level)).withStyle(ChatFormatting.GRAY));
+						}
+					}
+				}
+			} else if (stack.is(com.jaymospowers.power.nanite.item.NanoItems.SWARM_HEART)) {
+				lines.add(Txt.t("tooltip.swarm_heart.what", "What's left of a nest's heart").withStyle(ChatFormatting.GRAY));
+				lines.add(Txt.t("tooltip.swarm_heart.use", "Feeds one thing your nanites have grown from III to IV").withStyle(ChatFormatting.GRAY));
 			}
 		});
 		// the thrusters' jets, drawn on every player (and mannequin) the game draws
@@ -233,6 +252,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.StrandLook::draw);
 		// footsteps of light: wild nanites' strains and the Tinkerer's suit (Andy's nanite mob picks f4, f5)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FootstepLook::draw);
+		// nanites growing a level: what they ate, over the player's head
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.UpgradeLook::draw);
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
 		com.jaymospowers.client.power.nanite.unbound.UnboundClient.init();

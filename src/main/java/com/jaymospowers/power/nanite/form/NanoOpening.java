@@ -77,6 +77,7 @@ public final class NanoOpening {
 		player.setAttached(USED_DAYS, 0);
 		player.removeAttached(LAST_DAY);
 		Minerals.fresh(player);
+		player.removeAttached(NanoAttachments.UPGRADES); // (a new swarm: what the last one grew went with it)
 		return state.withFeatures(STARTER | ALWAYS);
 	}
 
@@ -117,7 +118,7 @@ public final class NanoOpening {
 		player.setAttached(OPENED, NanoFeatures.ALL | ALWAYS);
 		player.setAttached(USED_DAYS, 0);
 		player.setAttached(Minerals.STORE, Minerals.MOST);
-		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		NanoAttachments.setEnergy(player, EnergyRules.max(player));
 		return state.withFeatures(NanoFeatures.ALL);
 	}
 

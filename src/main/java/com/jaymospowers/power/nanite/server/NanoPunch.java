@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.jaymospowers.core.LedgePull;
+import com.jaymospowers.power.chrono.mixin.ChronoAttackStrengthAccessor;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.NanoSounds;
 import com.jaymospowers.power.nanite.form.NanoOpening;
@@ -51,6 +52,8 @@ public final class NanoPunch {
 
 	/** Slows a barraging body (pick b6: you turn and walk slowly while it runs). */
 	static final Identifier SLOWED = Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "barrage_slow");
+	/** Power on the long punch, only while the blow lands. */
+	static final Identifier POWERED = Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "long_punch_power");
 
 	/** Everyone barraging now. */
 	private static final List<LivingEntity> RUSHING = new ArrayList<>();
@@ -113,10 +116,13 @@ public final class NanoPunch {
 			reach = hit.getLocation().distanceTo(eye);
 			player.setAttached(PunchRules.PUNCH, new PunchRules.Punch(now, (float) reach, hit.getLocation(), living.getId()));
 			// your own blow, with whatever is in your hand (the arm stretches with the weapon, pick p3)
-			player.attack(living);
-			player.resetAttackStrengthTicker();
-			push(living, look, PunchRules.PUSH);
+			final ShotEnchants shot = ShotEnchants.of(player);
+			final int wound = ((ChronoAttackStrengthAccessor) player).jaymospowers$getAttackStrengthTicker();
+			strike(player, living, look, shot);
 			strikeFx(level, hit.getLocation());
+			if (shot.piercing() > 0) {
+				through(player, living, eye, look, end, hit.getLocation(), shot, wound);
+			}
 			return;
 		}
 		// nothing living along the line: a ledge it reached takes hold and pulls you up (pick p5)
@@ -128,6 +134,57 @@ public final class NanoPunch {
 			return;
 		}
 		player.setAttached(PunchRules.PUNCH, new PunchRules.Punch(now, (float) reach, end, -1));
+	}
+
+	/** A long punch lands on {@code target}: your own blow, harder with Power, and a push; with Flame it burns. */
+	private static void strike(final ServerPlayer player, final LivingEntity target, final Vec3 look, final ShotEnchants shot) {
+		final AttributeInstance damage = shot.power() > 0 ? player.getAttribute(Attributes.ATTACK_DAMAGE) : null;
+		if (damage != null) {
+			damage.addOrUpdateTransientModifier(new AttributeModifier(POWERED, shot.punchPower(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		shot.pierce(player.level(), target);
+		try {
+			player.attack(target);
+		} finally {
+			if (damage != null) {
+				damage.removeModifier(POWERED);
+			}
+		}
+		player.resetAttackStrengthTicker();
+		push(target, look, PunchRules.PUSH + shot.punchPush());
+		shot.burn(target);
+	}
+
+	/**
+	 * Piercing: the arm goes on through the first one it struck, to the next along the same line, as many more as its level.
+	 * What everyone sees reaches as far as the last. {@code wound}: how wound up the first blow was; it's the same one going on.
+	 */
+	private static void through(final ServerPlayer player, final LivingEntity first, final Vec3 eye, final Vec3 look, final Vec3 end,
+		final Vec3 firstAt, final ShotEnchants shot, final int wound) {
+		final ServerLevel level = player.level();
+		final double from = firstAt.distanceToSqr(eye);
+		final List<LivingEntity> behind = new java.util.ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, new AABB(firstAt, end).inflate(1.0),
+			e -> e != player && e != first && e.isAlive() && !e.isSpectator() && e.isPickable()));
+		final java.util.Map<LivingEntity, Vec3> at = new HashMap<>();
+		behind.removeIf(e -> {
+			final Vec3 meets = e.getBoundingBox().inflate(0.3).clip(eye, end).orElse(null);
+			if (meets == null || meets.distanceToSqr(eye) < from) {
+				return true;
+			}
+			at.put(e, meets);
+			return false;
+		});
+		behind.sort(java.util.Comparator.comparingDouble(e -> at.get(e).distanceToSqr(eye)));
+		Vec3 last = null;
+		for (LivingEntity next : behind.subList(0, Math.min(behind.size(), shot.piercing()))) {
+			((ChronoAttackStrengthAccessor) player).jaymospowers$setAttackStrengthTicker(wound);
+			strike(player, next, look, shot);
+			last = at.get(next);
+			strikeFx(level, last);
+		}
+		if (last != null) {
+			player.setAttached(PunchRules.PUNCH, new PunchRules.Punch(level.getGameTime(), (float) last.distanceTo(eye), last, first.getId()));
+		}
 	}
 
 	/**

@@ -381,7 +381,7 @@ public final class Unbound {
 	/** The core's what's left of your energy (nothing's kept where powers are free). */
 	private static void energy(final ServerPlayer player, final float core) {
 		if (EnergyRules.fair(player)) {
-			NanoAttachments.setEnergy(player, core / CORE * EnergyRules.MAX);
+			NanoAttachments.setEnergy(player, core / CORE * EnergyRules.max(player));
 		}
 	}
 

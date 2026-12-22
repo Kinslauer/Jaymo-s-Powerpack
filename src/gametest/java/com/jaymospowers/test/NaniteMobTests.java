@@ -322,6 +322,8 @@ public final class NaniteMobTests {
 		check(helper, level.getBlockState(star).is(FallenStarBlock.FALLEN_STAR), "the star's still there");
 		check(helper, !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(heart).inflate(3.0),
 			item -> item.getItem().is(NanoItems.SEED_NANITES)).isEmpty(), "it leaves Seed Nanites");
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(heart).inflate(3.0),
+			item -> item.getItem().is(NanoItems.SWARM_HEART)).size() == 1, "and one Swarm Heart");
 		for (int i = 0; i < 200 && (nest = NaniteNest.at(level, heart)) != null; i++) {
 			NaniteNest.die(level, nest);
 		}
