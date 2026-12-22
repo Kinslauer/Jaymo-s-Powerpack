@@ -4,7 +4,9 @@
   what's in it: a throne, or a chair at the end of a carpet runner, makes the throne room; beds a bedroom (the grandest
   bed the royal bedchamber, rows of plain beds the barracks); furnaces, smokers and ovens the kitchen; an altar, or a
   lectern with pews, the chapel; bookshelves the library; chests and barrels the storeroom; anvils and the like a
-  workshop; and the biggest room off the entrance with none of these the great hall. `Rooms`.
+  workshop; and the biggest room off the entrance with none of these the great hall. With no throne seat found, the most
+  carpeted room left (a runner and a dais) is the throne room: in the clip's keep, the purple-carpeted room Andy named.
+  `Rooms`.
 - **Court is held in the throne room**, else the great hall, never in a kitchen, bedroom, workshop, storeroom or
   corridor. A throne room with its own throne keeps it: the ruler sits on it, and no stair throne or banner of ours goes
   in. Rulers now sit on the throne while they hold court, and get up to judge, walk their round or go off duty.

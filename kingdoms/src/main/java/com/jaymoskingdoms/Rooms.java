@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -75,11 +76,12 @@ public final class Rooms {
 
 	/**
 	 * A room: what it is, whether someone marked it, its floor's height (where one stands), the cells one stands in, its
-	 * throne (if it has one), and its best bed (the head) and how grand that is.
+	 * throne (if it has one), its best bed (the head) and how grand that is, and the most carpet of one colour on its floor.
 	 */
-	public record Room(Kind kind, boolean marked, int floor, List<BlockPos> cells, @Nullable Throne throne, @Nullable BlockPos bed, int grandeur) {
+	public record Room(Kind kind, boolean marked, int floor, List<BlockPos> cells, @Nullable Throne throne, @Nullable BlockPos bed, int grandeur,
+		int carpet) {
 		Room as(Kind kind) {
-			return new Room(kind, this.marked, this.floor, this.cells, this.throne, this.bed, this.grandeur);
+			return new Room(kind, this.marked, this.floor, this.cells, this.throne, this.bed, this.grandeur, this.carpet);
 		}
 
 		boolean has(BlockPos pos) {
@@ -103,6 +105,8 @@ public final class Rooms {
 	static final int LEAST = 6, MOST = 4096, ROOF_SCAN = 12;
 	/** A great hall has at least this much floor; a runner at least this many carpets; barracks this many beds. */
 	static final int HALL_LEAST = 20, RUNNER_LEAST = 4, BARRACKS_LEAST = 3;
+	/** With no throne anywhere, a room with at least this much carpet of one colour laid on its floor is the throne room. */
+	static final int CARPETED_LEAST = 8;
 	/** How far down from a throne its dais' steps go, and how far its runner is followed. */
 	static final int DAIS_STEPS = 4, RUNNER_REACH = 24;
 
@@ -148,12 +152,22 @@ public final class Rooms {
 				royal = r;
 			}
 		}
+		// no throne in the building (none found, none marked): the most carpeted room with nothing else in it is the throne room
+		// (a castle's runner and dais with no seat we know for a throne: the clip's keep, where the king sat in the kitchen)
+		Room carpeted = null;
+		if (rooms.stream().noneMatch(r -> r.kind() == Kind.THRONE_ROOM)) {
+			for (Room r : rooms) {
+				if (!r.marked() && r.kind() == Kind.ROOM && !r.narrow() && r.carpet() >= CARPETED_LEAST && (carpeted == null || r.carpet() > carpeted.carpet())) {
+					carpeted = r;
+				}
+			}
+		}
 		// the biggest room off the entrance with nothing else in it is the great hall
 		Room hall = null;
 		boolean markedHall = rooms.stream().anyMatch(r -> r.marked() && r.kind() == Kind.GREAT_HALL);
 		if (!markedHall) {
 			for (Room r : rooms) {
-				if (r.marked() || r.kind() != Kind.ROOM || r.narrow() || r.cells().size() < HALL_LEAST) {
+				if (r == carpeted || r.marked() || r.kind() != Kind.ROOM || r.narrow() || r.cells().size() < HALL_LEAST) {
 					continue;
 				}
 				boolean off = entrance != null && Math.abs(r.floor() - entrance.getY()) <= 1
@@ -167,7 +181,7 @@ public final class Rooms {
 		}
 		List<Room> out = new ArrayList<>(rooms.size());
 		for (Room r : rooms) {
-			out.add(r == royal ? r.as(Kind.ROYAL_BEDCHAMBER) : r == hall ? r.as(Kind.GREAT_HALL) : r);
+			out.add(r == royal ? r.as(Kind.ROYAL_BEDCHAMBER) : r == hall ? r.as(Kind.GREAT_HALL) : r == carpeted ? r.as(Kind.THRONE_ROOM) : r);
 		}
 		return out;
 	}
@@ -308,7 +322,16 @@ public final class Rooms {
 		} else {
 			kind = Kind.ROOM;
 		}
-		Room room = new Room(kind, marked != null, y, cells, throne, bestBed, Math.max(grandeur, 0));
+		// the carpet laid on its floor (a runner, a royal carpet), the most of one colour
+		Map<Block, Integer> carpets = new HashMap<>();
+		for (BlockPos c : cells) {
+			BlockState s = level.getBlockState(c);
+			if (s.is(BlockTags.WOOL_CARPETS)) {
+				carpets.merge(s.getBlock(), 1, Integer::sum);
+			}
+		}
+		int carpet = carpets.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+		Room room = new Room(kind, marked != null, y, cells, throne, bestBed, Math.max(grandeur, 0), carpet);
 		if (kind == Kind.ROOM && room.narrow() && cells.size() < HALL_LEAST * 2) {
 			room = room.as(Kind.CORRIDOR);
 		}
