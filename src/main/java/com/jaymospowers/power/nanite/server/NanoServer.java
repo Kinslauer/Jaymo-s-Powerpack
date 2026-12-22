@@ -26,6 +26,7 @@ import com.jaymospowers.power.nanite.form.Gestures;
 import com.jaymospowers.power.nanite.form.GrappleHold;
 import com.jaymospowers.power.nanite.form.GrappleRules;
 import com.jaymospowers.power.nanite.form.FormRules;
+import com.jaymospowers.power.nanite.form.FormSwitch;
 import com.jaymospowers.power.nanite.form.ChameleonRules;
 import com.jaymospowers.power.nanite.form.ChillRules;
 import com.jaymospowers.power.nanite.form.EnergyRules;
@@ -124,6 +125,15 @@ public final class NanoServer {
 		boolean jumpWasDown = true;
 		int sprintTicks = 1000;
 		int bridgeTicks;
+		/** A bridge you changed form off with someone still on it: it stays up under them till they're off. */
+		boolean bridgeLeft;
+		/** The building platform: its middle, when it last moved, and how long crouch and jump have been held on it. */
+		BlockPos platformMiddle = BlockPos.ZERO;
+		int platformMoved;
+		int platformCrouch;
+		int platformJump;
+		/** When the platform last came in under you (its soft landing waits for the ground, up to PLATFORM_DROP ticks). */
+		int platformDrop = -1000;
 		/** When anything was last on your bridge (or you, still at your end), and whether anyone else has used it. */
 		int bridgeBusy;
 		boolean bridgeShared;
@@ -233,6 +243,7 @@ public final class NanoServer {
 			setForm(newPlayer, NanoAttachments.get(newPlayer).withForm(NanoForm.HUMAN).withSuited(false).withMimic(java.util.Optional.empty()));
 		});
 		ServerPlayerEvents.LEAVE.register(player -> {
+			com.jaymospowers.power.nanite.form.LatticeRideRules.off(player);
 			InsideHand.recallAll(player);
 			PocketServer.forget(player);
 			takeDown(player);
@@ -272,8 +283,11 @@ public final class NanoServer {
 		if (!state.feature(NanoFeatures.BLOCK) || player.isSpectator()) {
 			return;
 		}
-		if (state.form() != NanoForm.HUMAN && state.form() != NanoForm.BLOCK && state.form() != NanoForm.SQUEEZE) {
-			return; // boats and gliders win over block disguises
+		if (state.form() != NanoForm.BLOCK && !startsFrom(player, state, NanoForm.BLOCK) || onElytra(player, state)) {
+			return; // boats win over block disguises, and up in the air on your own power you'd only fall as a block
+		}
+		if (!mayLeave(player, state, NanoForm.BLOCK)) {
+			return;
 		}
 		if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > DISGUISE_RANGE + 1.0 || !Loaded.made(player.level(), pos)) {
 			return;
@@ -284,7 +298,9 @@ public final class NanoServer {
 			return;
 		}
 		final boolean unnoticed = FormRules.watchingMobs(player, 24.0).isEmpty();
-		setForm(player, state.asBlock(copied, unnoticed));
+		if (!switchTo(player, state, state.asBlock(copied, unnoticed))) {
+			return;
+		}
 		counters(player).suspicion = 0;
 		if (unnoticed) {
 			for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32.0), mob -> mob.getTarget() == player)) {
@@ -361,14 +377,13 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.SWARM -> {
-				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM) && !player.isFallFlying() && !player.isPassenger()
+				if (startsFrom(player, state, NanoForm.SWARM) && state.feature(NanoFeatures.SWARM) && !onElytra(player, state) && !player.isPassenger()
 					&& !(player.isInWater() && player.getFluidHeight(FluidTags.WATER) > 0.35)) {
-					if (!affords(player, EnergyRules.SWARM_START)) {
+					if (!affords(player, EnergyRules.SWARM_START) || !mayLeave(player, state, NanoForm.SWARM)) {
 						return;
 					}
-					setForm(player, state.withForm(NanoForm.SWARM));
-					if (NanoAttachments.get(player).form() != NanoForm.SWARM) {
-						return; // no room for it
+					if (!switchTo(player, state, state.withForm(NanoForm.SWARM))) {
+						return; // no room for it (or a collar holds it together)
 					}
 					spend(player, EnergyRules.SWARM_START);
 					counters(player).swarmTicks = 0;
@@ -400,6 +415,54 @@ public final class NanoServer {
 			case NanoPayloads.Action.POD_CALL -> com.jaymospowers.power.nanite.chamber.NanitePod.call(player);
 			case NanoPayloads.Action.POD_SEND -> com.jaymospowers.power.nanite.chamber.NanitePod.send(player);
 			case NanoPayloads.Action.POD_RECALL -> com.jaymospowers.power.nanite.chamber.NanitePod.recall(player);
+			case NanoPayloads.Action.PLATFORM -> {
+				if (state.form() == NanoForm.PLATFORM) {
+					NaniteBody.event("[nanotech] {} picked the building platform again: it comes in", player.getName().getString());
+					takeDown(player);
+					setForm(player, state.withForm(NanoForm.HUMAN));
+				} else if (startsFrom(player, state, NanoForm.PLATFORM) && state.feature(NanoFeatures.PLATFORM) && !onElytra(player, state)
+					&& !player.isPassenger() && !player.getAbilities().flying) {
+					if (!affords(player, EnergyRules.PLATFORM_START) || !mayLeave(player, state, NanoForm.PLATFORM)) {
+						return;
+					}
+					final Works before = WORKS.get(player.getUUID());
+					if (raisePlatform(player)) {
+						final Works pad = WORKS.remove(player.getUUID());
+						if (switchTo(player, state, state.withForm(NanoForm.PLATFORM))) {
+							WORKS.put(player.getUUID(), pad);
+							spend(player, EnergyRules.PLATFORM_START);
+							NaniteBody.event("[nanotech] {} raised a building platform at {}", player.getName().getString(),
+								counters(player).platformMiddle.toShortString());
+						} else {
+							WORKS.put(player.getUUID(), pad);
+							takeDown(player);
+						}
+					} else {
+						if (before != null && !WORKS.containsKey(player.getUUID())) {
+							WORKS.put(player.getUUID(), before);
+						}
+						player.sendOverlayMessage(Txt.t("nano_server.no_room_for_a_platform", "No room for a platform here"));
+					}
+				}
+			}
+			case NanoPayloads.Action.UNPLATFORM -> {
+				if (state.form() == NanoForm.PLATFORM) {
+					NaniteBody.event("[nanotech] {} took the building platform in", player.getName().getString());
+					takeDown(player);
+					setForm(player, state.withForm(NanoForm.HUMAN));
+				}
+			}
+			case NanoPayloads.Action.PLATFORM_SLIDE, NanoPayloads.Action.PLATFORM_SLIDE + 1, NanoPayloads.Action.PLATFORM_SLIDE + 2,
+				NanoPayloads.Action.PLATFORM_SLIDE + 3 -> {
+				if (state.form() == NanoForm.PLATFORM) {
+					final Works works = WORKS.get(player.getUUID());
+					if (works != null) {
+						movePlatform(player, works, counters(player), Direction.from2DDataValue(action - NanoPayloads.Action.PLATFORM_SLIDE));
+					}
+				}
+			}
+			case NanoPayloads.Action.LATTICE_RIDE -> com.jaymospowers.power.nanite.form.LatticeRideRules.board(player);
+			case NanoPayloads.Action.LATTICE_OFF -> com.jaymospowers.power.nanite.form.LatticeRideRules.off(player);
 			case NanoPayloads.Action.UNWALL -> {
 				if (state.form() == NanoForm.WALL) {
 					takeDown(player);
@@ -427,13 +490,13 @@ public final class NanoServer {
 			case NanoPayloads.Action.SUIT_HELMET, NanoPayloads.Action.SUIT_CHEST, NanoPayloads.Action.SUIT_LEGS,
 				NanoPayloads.Action.SUIT_BOOTS, NanoPayloads.Action.SUIT_GLOVES, NanoPayloads.Action.SUIT_FLIGHT -> SuitCall.piece(player, state, SuitCall.bitFor(action));
 			case NanoPayloads.Action.THRUST -> {
-				// jump twice in the air (or jump while gliding): the jets light and you fly
-				final NanoForm form = state.form();
+				// jump twice in the air (or jump while gliding): the jets light and you fly. From most other forms too (a disguise,
+				// the swarm...), and from the key or the wheel on the ground (your game hops you up first)
 				// (the limb thrusters: a new host's scout swarm lights them too, until the real ones open; see ThrustRules)
-				if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && ThrustRules.usable(player, state) && !player.onGround()
+				if (startsFrom(player, state, NanoForm.THRUST) && ThrustRules.usable(player, state) && (!player.onGround() || state.form() != NanoForm.HUMAN)
 					&& !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying && !player.isInWater()
 					&& !FormRules.hasRealGlider(player)) {
-					if (!affords(player, EnergyRules.THRUST_START)) {
+					if (!affords(player, EnergyRules.THRUST_START) || !mayLeave(player, state, NanoForm.THRUST)) {
 						return;
 					}
 					if (player.isFallFlying()) {
@@ -442,9 +505,14 @@ public final class NanoServer {
 					final Counters counters = counters(player);
 					counters.thrustTicks = 0;
 					counters.thrustGround = 0;
-					setForm(player, state.withForm(NanoForm.THRUST));
-					if (NanoAttachments.get(player).form() == NanoForm.THRUST) {
+					if (switchTo(player, state, state.withForm(NanoForm.THRUST))) {
 						spend(player, EnergyRules.THRUST_START);
+						if (player.onGround()) {
+							// (still standing, in a shape that can't hop: the jets lift you, so they don't just land)
+							final Vec3 motion = player.getDeltaMovement();
+							player.setDeltaMovement(motion.x, Math.max(motion.y, 0.42), motion.z);
+							player.needsSync = true;
+						}
 					}
 				}
 			}
@@ -498,9 +566,9 @@ public final class NanoServer {
 			}
 			case NanoPayloads.Action.GLIDE -> {
 				// the glider's own key: open it in mid-air, no fall needed first
-				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.GLIDER) && !player.onGround() && !player.isPassenger()
-					&& !player.isInWater() && !player.getAbilities().flying && !player.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) {
-					setForm(player, state.withForm(NanoForm.GLIDER));
+				if (startsFrom(player, state, NanoForm.GLIDER) && state.feature(NanoFeatures.GLIDER) && !player.onGround() && !player.isPassenger()
+					&& !player.isInWater() && !player.getAbilities().flying && !player.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)
+					&& !onElytra(player, state) && mayLeave(player, state, NanoForm.GLIDER) && switchTo(player, state, state.withForm(NanoForm.GLIDER))) {
 					player.startFallFlying();
 				}
 			}
@@ -515,12 +583,15 @@ public final class NanoServer {
 				// the bridge's own key: stretch out a bridge the way you look (to what you're looking at, up or down a slope);
 				// again to pull it back in
 				if (state.form() == NanoForm.BRIDGE) {
-					takeDown(player);
+					leaveBridge(player, false); // (anyone else still on it keeps it up under them until they're off)
 					setForm(player, state.withForm(NanoForm.HUMAN));
-				} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.BRIDGE) && player.onGround() && !player.isPassenger()) {
+				} else if (startsFrom(player, state, NanoForm.BRIDGE) && state.feature(NanoFeatures.BRIDGE) && player.onGround() && !player.isPassenger()
+					&& mayLeave(player, state, NanoForm.BRIDGE)) {
 					final int raised = raiseBridge(player);
 					if (raised > 0) {
-						setForm(player, state.withForm(NanoForm.BRIDGE));
+						if (!switchTo(player, state, state.withForm(NanoForm.BRIDGE))) {
+							takeDown(player);
+						}
 					} else if (raised == 0) {
 						player.sendOverlayMessage(Txt.t("nano_server.no_room_for_a_bridge", "No room for a bridge that way"));
 					}
@@ -536,10 +607,11 @@ public final class NanoServer {
 			case NanoPayloads.Action.UNHANG -> BackLegsServer.hang(player, false);
 			case NanoPayloads.Action.LEGS -> {
 				// (Andy's pick l1) the legs form: your lower half pours into nanites, and back
-				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.LEGS) && !player.isPassenger()) {
-					setForm(player, state.withForm(NanoForm.LEGS));
-				} else if (NanoArms.legsForm(state.form())) {
+				if (NanoArms.legsForm(state.form())) {
 					setForm(player, state.withForm(NanoForm.HUMAN));
+				} else if (startsFrom(player, state, NanoForm.LEGS) && state.feature(NanoFeatures.LEGS) && !player.isPassenger() && !onElytra(player, state)
+					&& mayLeave(player, state, NanoForm.LEGS)) {
+					switchTo(player, state, state.withForm(NanoForm.LEGS));
 				}
 			}
 			case NanoPayloads.Action.UNMOB -> {
@@ -570,15 +642,18 @@ public final class NanoServer {
 			player.sendOverlayMessage(Txt.t("nano_server.nothing_to_spell_out_letters", "Nothing to spell out (letters, numbers and a few marks only)"));
 			return;
 		}
-		if (state.form() != NanoForm.HUMAN && state.form() != NanoForm.SAY) {
-			return; // busy being something else
+		if (state.form() != NanoForm.SAY && !startsFrom(player, state, NanoForm.SAY)) {
+			return; // busy being something else (a boat, or up in the air)
 		}
 		if (!player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().flying) {
 			player.sendOverlayMessage(Txt.t("nano_server.stand_on_the_ground_to", "Stand on the ground to do that"));
 			return;
 		}
+		if (!mayLeave(player, state, NanoForm.SAY)) {
+			return;
+		}
 		counters(player).sayTicks = 0;
-		setForm(player, state.asSay(text));
+		switchTo(player, state, state.asSay(text));
 		// like chat, what people spell out shows in the server's log
 		NaniteBody.event("{} spelled out: {}", player.getName().getString(), text);
 	}
@@ -619,8 +694,8 @@ public final class NanoServer {
 			return; // someone's Unbound has these nanites shaken loose
 		}
 		final NanoState state = NanoAttachments.get(player);
-		if (!state.feature(NanoFeatures.MOB_COPY) || player.isSpectator() || player.isPassenger() || player.isFallFlying()
-			|| state.form() != NanoForm.HUMAN && state.form() != NanoForm.MOB) {
+		if (!state.feature(NanoFeatures.MOB_COPY) || player.isSpectator() || player.isPassenger() || onElytra(player, state)
+			|| state.form() != NanoForm.MOB && !startsFrom(player, state, NanoForm.MOB)) {
 			return;
 		}
 		final net.minecraft.world.entity.Entity target = player.level().getEntity(entityId);
@@ -636,10 +711,10 @@ public final class NanoServer {
 			player.sendOverlayMessage(Txt.t("nano_server.no_room_to_become_that", "No room to become that here"));
 			return;
 		}
-		if (!affords(player, EnergyRules.MOB_START)) {
+		if (!affords(player, EnergyRules.MOB_START) || !mayLeave(player, state, NanoForm.MOB)) {
 			return;
 		}
-		setForm(player, state.asMob(copy));
+		switchTo(player, state, state.asMob(copy));
 		final NanoState now = NanoAttachments.get(player);
 		if (now.form() != NanoForm.MOB || !now.mob().equals(java.util.Optional.of(copy))) {
 			return; // no room for it after all
@@ -668,7 +743,7 @@ public final class NanoServer {
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
 		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying
-			|| !com.jaymospowers.power.nanite.form.YankRules.from(form) && form != NanoForm.GRAPPLE) {
+			|| form != NanoForm.GRAPPLE && !startsFrom(player, state, NanoForm.GRAPPLE) || onElytra(player, state)) {
 			return;
 		}
 		final Vec3 eye = player.getEyePosition();
@@ -693,15 +768,15 @@ public final class NanoServer {
 		if (hit == null) {
 			return;
 		}
-		if (!spend(player, EnergyRules.GRAPPLE)) {
+		if (!affords(player, EnergyRules.GRAPPLE) || !mayLeave(player, state, NanoForm.GRAPPLE)) {
 			return;
 		}
-		if (player.isFallFlying()) {
-			player.stopFallFlying();
-		}
 		fired(player, form, 0);
+		if (!switchTo(player, state, state.asGrapple(new GrappleHold(hit.getLocation(), hit.getBlockPos(), hit.getDirection(), player.level().getGameTime())))) {
+			return;
+		}
+		spend(player, EnergyRules.GRAPPLE);
 		counters(player).grapplePaid = player.level().getGameTime();
-		setForm(player, state.asGrapple(new GrappleHold(hit.getLocation(), hit.getBlockPos(), hit.getDirection(), player.level().getGameTime())));
 		play(player, NanoSounds.GRAPPLE_SHOOT, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 	}
 
@@ -792,6 +867,87 @@ public final class NanoServer {
 			return mannequin.getProfile();
 		}
 		return null;
+	}
+
+	// ---------------------------------------------------------------- form to form (see FormSwitch)
+
+	/**
+	 * Can a power's start take you into that form from the one you're in? As yourself always, and straight from most forms;
+	 * never out of The Unbound (it ends its own way).
+	 */
+	private static boolean startsFrom(final ServerPlayer player, final NanoState state, final NanoForm to) {
+		return !com.jaymospowers.power.nanite.unbound.Unbound.on(player) && (state.form() == NanoForm.HUMAN || FormSwitch.byKey(state.form(), to));
+	}
+
+	/** Flying on a real elytra (the nanite glider is a form, and you can switch out of it). */
+	private static boolean onElytra(final ServerPlayer player, final NanoState state) {
+		return player.isFallFlying() && state.form() != NanoForm.GLIDER;
+	}
+
+	/**
+	 * The world's own check before leaving one form for another: out of something smaller (the swarm, a block, a mob copy, a
+	 * squeeze) into a shape your own size needs room to stand, and a bridge you left that's still up under
+	 * someone has to come in before you raise another bridge or a building platform. It says why not.
+	 */
+	private static boolean mayLeave(final ServerPlayer player, final NanoState state, final NanoForm next) {
+		if (state.form() != NanoForm.HUMAN && state.form() != next && next.dimensions() == null && next != NanoForm.MOB
+			&& !FormRules.roomToStand(player)) {
+			player.sendOverlayMessage(Txt.t("nano_server.no_room_to_change_back", "No room to change back here"));
+			return false;
+		}
+		if ((next == NanoForm.BRIDGE || next == NanoForm.PLATFORM) && counters(player).bridgeLeft) {
+			player.sendOverlayMessage(Txt.t("nano_server.bridge_still_up", "Your bridge is still up under someone: it comes in once they're off"));
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Changes into the new state straight from the form you're in. The old form lets go first (a bridge comes in or
+	 * stays up under whoever's on it, the building platform comes in, a glide ends); if the new shape
+	 * doesn't fit after all, you're your own self again rather than stuck half out of the old one. True if it changed.
+	 */
+	private static boolean switchTo(final ServerPlayer player, final NanoState state, final NanoState next) {
+		final NanoForm from = state.form();
+		if (from != next.form()) {
+			switch (from) {
+				case BRIDGE -> leaveBridge(player, true);
+				case PLATFORM -> takeDown(player);
+				case GLIDER -> {
+					if (player.isFallFlying()) {
+						player.stopFallFlying();
+					}
+				}
+				default -> {
+				}
+			}
+		}
+		setForm(player, next);
+		final NanoState now = NanoAttachments.get(player);
+		if (now.form() == next.form()) {
+			return true;
+		}
+		if (from == NanoForm.BRIDGE || from == NanoForm.GLIDER || from == NanoForm.PLATFORM) {
+			setForm(player, now.withForm(NanoForm.HUMAN));
+		}
+		return false;
+	}
+
+	/**
+	 * Out of the bridge: it comes back in, unless someone's on it. Then it stays up under them until they're off (see the
+	 * tick). Going into another form, you count too: you won't drop into the river as a cow. Pulling it in on purpose
+	 * (its key), only the others count.
+	 */
+	private static void leaveBridge(final ServerPlayer player, final boolean youCount) {
+		final Works works = WORKS.get(player.getUUID());
+		final Counters counters = counters(player);
+		if (works != null && works.dimension() == player.level().dimension()
+			&& (youCount && onBridge(player, works) || othersOnBridge(player, works))) {
+			counters.bridgeLeft = true;
+			counters.bridgeBusy = player.tickCount;
+		} else {
+			takeDown(player);
+		}
 	}
 
 	private static void toggle(final ServerPlayer player, final long feature, final boolean on) {
@@ -1019,6 +1175,10 @@ public final class NanoServer {
 		} else if (form == NanoForm.MOB && FormRules.roomToStand(player)) {
 			state = state.withForm(NanoForm.HUMAN);
 			ended = true;
+		} else if (form == NanoForm.PLATFORM) {
+			takeDown(player); // (you come down softly: see onLanding)
+			state = state.withForm(NanoForm.HUMAN);
+			ended = true;
 		} else if (form == NanoForm.RISEN) {
 			// (Andy's pick r6) the six legs set you down safely and stay two
 			player.resetFallDistance();
@@ -1047,7 +1207,8 @@ public final class NanoServer {
 		DropGrab.forget();
 	}
 
-	private static void tickPlayer(final ServerPlayer player) {
+	/** One player's tick (the game tests tick their stand-ins with it: those aren't in the player list). */
+	public static void tickPlayer(final ServerPlayer player) {
 		ChillServer.tick(player); // (first: what the chill stops, the rest of this sees stopped)
 		SuitSkin.tick(player);
 		SuitSeal.tick(player);
@@ -1083,11 +1244,18 @@ public final class NanoServer {
 		setForm(player, state);
 		// (what actually happened: a change with no room for it didn't)
 		applyPowers(player, NanoAttachments.get(player));
-		// Changing form takes down the bridge.
+		// a bridge or the building platform is the body: any change out of it takes it down. A bridge left for another form
+		// with someone on it (you too: see leaveBridge) stays up until they're off, then comes in
 		final NanoForm now = NanoAttachments.get(player).form();
-		if (now != NanoForm.BRIDGE && WORKS.containsKey(player.getUUID())) {
-			takeDown(player);
+		final Works left = WORKS.get(player.getUUID());
+		if (now != NanoForm.BRIDGE && now != NanoForm.PLATFORM && left != null) {
+			if (counters.bridgeLeft && left.dimension() == player.level().dimension() && (onBridge(player, left) || othersOnBridge(player, left))) {
+				counters.bridgeBusy = player.tickCount;
+			} else if (!counters.bridgeLeft || left.dimension() != player.level().dimension() || player.tickCount - counters.bridgeBusy > BRIDGE_LINGER) {
+				takeDown(player);
+			}
 		}
+		com.jaymospowers.power.nanite.form.LatticeRideRules.tick(player);
 		counters.lastX = player.getX();
 		counters.lastZ = player.getZ();
 		YankServer.tick(player);
@@ -1331,6 +1499,37 @@ public final class NanoServer {
 		// Old saves can still carry the retired form.
 		if (form == NanoForm.WALL) return state.withForm(NanoForm.HUMAN);
 
+		// The building platform : stays put under you; jump held raises it, crouch held lowers it, a block a second.
+		// Off it (pushed, the power switched off, another world, riding): it comes in.
+		if (counters.platformDrop > -1000 && (form != NanoForm.HUMAN && form != NanoForm.PLATFORM || player.isInWater()
+			|| player.tickCount - counters.platformDrop > PLATFORM_DROP)) {
+			counters.platformDrop = -1000; // (its soft landing is only for the fall straight after it)
+		}
+		if (form == NanoForm.PLATFORM) {
+			final Works works = WORKS.get(player.getUUID());
+			final String off = works == null ? "no pad" : !state.feature(NanoFeatures.PLATFORM) ? "switched off"
+				: works.dimension() != player.level().dimension() ? "another dimension" : player.isPassenger() ? "riding"
+				: player.getAbilities().flying ? "flying" : Math.hypot(player.getX() - counters.platformMiddle.getX() - 0.5,
+					player.getZ() - counters.platformMiddle.getZ() - 0.5) > 2.2 ? "off its side"
+				: player.getY() < counters.platformMiddle.getY() + 0.5 ? "below it" : player.getY() > counters.platformMiddle.getY() + 4.0 ? "far above it" : null;
+			if (off != null) {
+				NaniteBody.event("[nanotech] {}'s building platform came in: {} (at {}, its middle {})", player.getName().getString(), off,
+					player.blockPosition().toShortString(), counters.platformMiddle.toShortString());
+				takeDown(player);
+				return state.withForm(NanoForm.HUMAN);
+			}
+			counters.platformCrouch = input.shift() ? counters.platformCrouch + 1 : 0;
+			counters.platformJump = input.jump() ? counters.platformJump + 1 : 0;
+			if (player.tickCount - counters.platformMoved >= PLATFORM_STEP) {
+				if (counters.platformJump >= PLATFORM_HOLD) {
+					movePlatform(player, works, counters, Direction.UP);
+				} else if (counters.platformCrouch >= PLATFORM_HOLD) {
+					movePlatform(player, works, counters, Direction.DOWN);
+				}
+			}
+			return state;
+		}
+
 		// The bridge: lasts while anyone is on it (you, a friend, a horse), or you're still at your end of it. Once
 		// it's clear it pulls in after you: straight away if only you used it, after a moment if others did (so the
 		// last one across isn't dropped). Wander off from it and it comes back to you.
@@ -1358,7 +1557,7 @@ public final class NanoServer {
 		}
 
 		// Making a bridge: crouch at the edge of a drop and keep pushing forward for a moment.
-		if (form == NanoForm.HUMAN && state.feature(NanoFeatures.BRIDGE) && (counters.gestures & Gestures.BRIDGE) != 0
+		if (form == NanoForm.HUMAN && !counters.bridgeLeft && state.feature(NanoFeatures.BRIDGE) && (counters.gestures & Gestures.BRIDGE) != 0
 			&& player.onGround() && input.shift() && input.forward()
 			&& !input.backward() && player.tickCount - counters.lastBuild > BUILD_PAUSE && dropAhead(player)) {
 			if (++counters.bridgeTicks == BRIDGE_AFTER) {
@@ -1429,6 +1628,26 @@ public final class NanoServer {
 			ChillServer.landed(player, fallDistance); // (...and a big fall jolts them warm)
 		}
 		final NanoState state = NanoAttachments.get(player);
+		if (player.tickCount - counters.platformDrop <= PLATFORM_DROP) {
+			// the building platform came in under you: what's left of it catches you (free: you paid to be up there),
+			// unless you're crouching for a superhero landing
+			counters.platformDrop = -1000;
+			if (!(state.feature(NanoFeatures.LANDING) && fallDistance > LandingRules.MIN_FALL && player.isShiftKeyDown())) {
+				if (fallDistance > LandingRules.SOFT_FALL) {
+					final NanoPayloads.SoftLanding soft = new NanoPayloads.SoftLanding(player.getId(), LandingRules.softPower(fallDistance));
+					for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
+						// (with the cushion on, your own game shows its own soft landing straight away)
+						if ((watcher != player || !state.feature(NanoFeatures.CUSHION)) && ServerPlayNetworking.canSend(watcher, NanoPayloads.SoftLanding.TYPE)) {
+							ServerPlayNetworking.send(watcher, soft);
+						}
+					}
+					if (!state.feature(NanoFeatures.CUSHION) && ServerPlayNetworking.canSend(player, NanoPayloads.SoftLanding.TYPE)) {
+						ServerPlayNetworking.send(player, soft);
+					}
+				}
+				return true;
+			}
+		}
 		// where powers cost energy, a landing the nanites soften is paid for (see soften); where they're free, it just doesn't hurt
 		if (fair && state.absorbed() && state.feature(NanoFeatures.CUSHION)) {
 			counters.softLanding = player.tickCount;
@@ -1793,6 +2012,153 @@ public final class NanoServer {
 	}
 
 
+	// ---------------------------------------------------------------- the building platform 
+
+	/**
+	 * A block a second up or down; jump or crouch has to be held this long first (a quick crouch to place a block doesn't
+	 * sink it, and jumping twice to take it in doesn't lift it).
+	 */
+	private static final int PLATFORM_STEP = 20;
+	/** How long after the platform comes in its soft landing still waits for the ground (30 seconds). */
+	private static final int PLATFORM_DROP = 600;
+	private static final int PLATFORM_HOLD = 7;
+
+	/** Can a pad cell go here: empty (or grass, snow, water, what a block would replace), with nobody in it (those riding the pad aside)? */
+	private static boolean padFits(final ServerLevel level, final ServerPlayer player, final BlockPos pos, final Set<BlockPos> own,
+		final List<net.minecraft.world.entity.LivingEntity> riders) {
+		final BlockState there = level.getBlockState(pos);
+		if (!(own.contains(pos) && there.is(NanoBlocks.NANITE)) && !there.isAir() && !there.canBeReplaced()) {
+			return false;
+		}
+		return level.getEntities(player, new net.minecraft.world.phys.AABB(pos), e -> !e.isSpectator() && e.isPickable() && !riders.contains(e)).isEmpty()
+			&& level.mayInteract(player, pos);
+	}
+
+	/**
+	 * The platform: your legs spread into a 3 by 3 pad of nanite blocks under your feet (in the air, just under you; on
+	 * the ground, where you stand, lifting you a block). Its middle has to fit; the other cells go where they fit.
+	 */
+	private static boolean raisePlatform(final ServerPlayer player) {
+		takeDown(player);
+		final ServerLevel level = player.level();
+		final BlockPos feet = player.blockPosition();
+		int y = player.onGround() ? feet.getY() : feet.getY() - 1;
+		if (!player.onGround() && !padFits(level, player, feet.below(), Set.of(), List.of())) {
+			y = feet.getY();
+		}
+		final BlockPos middle = new BlockPos(feet.getX(), y, feet.getZ());
+		if (!padFits(level, player, middle, Set.of(), List.of())) {
+			return false;
+		}
+		final double lift = y + 1.0 - player.getY();
+		if (lift > 0.0 && !level.noCollision(player, player.getBoundingBox().move(0.0, lift, 0.0))) {
+			return false;
+		}
+		final Set<BlockPos> cells = new HashSet<>();
+		final Map<BlockPos, BlockState> originals = new HashMap<>();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				final BlockPos pos = middle.offset(dx, 0, dz);
+				if (pos.equals(middle) || padFits(level, player, pos, Set.of(), List.of())) {
+					cells.add(pos.immutable());
+					if (!level.getBlockState(pos).isAir()) {
+						originals.put(pos.immutable(), level.getBlockState(pos));
+					}
+				}
+			}
+		}
+		WORKS.put(player.getUUID(), new Works(level.dimension(), cells, player.position(), originals));
+		for (BlockPos pos : cells) {
+			level.setBlock(pos, NanoBlocks.NANITE.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+		}
+		final Counters counters = counters(player);
+		counters.platformMiddle = middle;
+		counters.platformMoved = player.tickCount;
+		if (lift > 0.0) {
+			player.connection.teleport(player.getX(), y + 1.0, player.getZ(), player.getYRot(), player.getXRot());
+		}
+		return true;
+	}
+
+	/** Everyone else (friends, animals, whoever) standing on the platform. */
+	private static List<net.minecraft.world.entity.LivingEntity> padRiders(final ServerPlayer player, final Works works) {
+		final List<net.minecraft.world.entity.LivingEntity> riders = new ArrayList<>();
+		final BlockPos middle = counters(player).platformMiddle;
+		for (net.minecraft.world.entity.LivingEntity other : player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			new AABB(middle).inflate(2.0, 1.0, 2.0), e -> e != player && e.isAlive() && !e.isSpectator() && !e.isPassenger())) {
+			if (other.getY() > middle.getY() + 0.9 && (works.blocks().contains(other.getOnPos())
+				|| works.blocks().contains(BlockPos.containing(other.getX(), other.getY() - 0.2, other.getZ())))) {
+				riders.add(other);
+			}
+		}
+		return riders;
+	}
+
+	/** The platform moves a block (up, down, or along), you and whoever's on it with it; it stays where it is if any of that won't fit. */
+	private static void movePlatform(final ServerPlayer player, final Works works, final Counters counters, final Direction way) {
+		final ServerLevel level = player.level();
+		final Set<BlockPos> moved = new HashSet<>();
+		for (BlockPos pos : works.blocks()) {
+			moved.add(pos.relative(way).immutable());
+		}
+		counters.platformMoved = player.tickCount;
+		final List<net.minecraft.world.entity.LivingEntity> riders = padRiders(player, works);
+		for (BlockPos pos : moved) {
+			if (!padFits(level, player, pos, works.blocks(), riders)) {
+				return;
+			}
+		}
+		// you go with it (up: room over your head)
+		final net.minecraft.world.phys.AABB box = player.getBoundingBox().move(way.getStepX(), way.getStepY(), way.getStepZ());
+		if (way != Direction.DOWN && !level.noCollision(player, box)) {
+			return;
+		}
+		for (net.minecraft.world.entity.LivingEntity rider : riders) {
+			if (way != Direction.DOWN && !level.noCollision(rider, rider.getBoundingBox().move(way.getStepX(), way.getStepY(), way.getStepZ()))) {
+				return;
+			}
+		}
+		if (!works.blocks().isEmpty()) {
+			for (BlockPos pos : works.blocks()) {
+				if (!moved.contains(pos) && level.getBlockState(pos).is(NanoBlocks.NANITE)) {
+					final BlockState was = works.originals().get(pos);
+					level.setBlock(pos, was != null ? was : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+						net.minecraft.world.level.block.Block.UPDATE_ALL);
+				}
+			}
+		}
+		final Map<BlockPos, BlockState> originals = new HashMap<>();
+		for (BlockPos pos : moved) {
+			final BlockState there = level.getBlockState(pos);
+			if (works.blocks().contains(pos)) {
+				final BlockState was = works.originals().get(pos);
+				if (was != null) {
+					originals.put(pos, was);
+				}
+			} else if (!there.isAir()) {
+				originals.put(pos, there);
+			}
+		}
+		WORKS.put(player.getUUID(), new Works(works.dimension(), moved, works.anchor().add(way.getStepX(), way.getStepY(), way.getStepZ()), originals));
+		for (BlockPos pos : moved) {
+			level.setBlock(pos, NanoBlocks.NANITE.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+		}
+		counters.platformMiddle = counters.platformMiddle.relative(way);
+		if (way != Direction.DOWN) {
+			player.connection.teleport(player.getX() + way.getStepX(), player.getY() + way.getStepY(), player.getZ() + way.getStepZ(),
+				player.getYRot(), player.getXRot());
+			for (net.minecraft.world.entity.LivingEntity rider : riders) {
+				if (rider instanceof ServerPlayer other) {
+					other.connection.teleport(other.getX() + way.getStepX(), other.getY() + way.getStepY(), other.getZ() + way.getStepZ(),
+						other.getYRot(), other.getXRot());
+				} else {
+					rider.setPos(rider.getX() + way.getStepX(), rider.getY() + way.getStepY(), rider.getZ() + way.getStepZ());
+				}
+			}
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), NanoSounds.SHIFT, SoundSource.PLAYERS, 0.5F, way == Direction.DOWN ? 0.8F : 1.2F);
+	}
+
 	/**
 	 * Stretches a bridge out the way the player looks, from the edge of the floor they stand on, up to {@link #BRIDGE_SPAN}
 	 * blocks: across a gap, over water or lava, up to a ledge or down to one. Looking at somewhere you could stand (no
@@ -1953,6 +2319,13 @@ public final class NanoServer {
 	/** Takes down whatever nanite blocks this player was holding up. */
 	private static void takeDown(final ServerPlayer player) {
 		final Works works = WORKS.remove(player.getUUID());
+		final Counters counters = COUNTERS.get(player.getUUID());
+		if (counters != null) {
+			counters.bridgeLeft = false;
+			if (works != null && NanoAttachments.get(player).form() == NanoForm.PLATFORM) {
+				counters.platformDrop = player.tickCount; // the soft landing (see onLanding)
+			}
+		}
 		if (works == null) {
 			return;
 		}
@@ -2152,7 +2525,7 @@ public final class NanoServer {
 	private static void formSound(final ServerPlayer player, final NanoForm from, final NanoForm to) {
 		// (Andy 2026-12-11, pick c5) every change, both ways, carries the swarm's soft rustle of cubes under its own sound
 		final boolean swarmy = to == NanoForm.SWARM || to == NanoForm.SAY
-			|| to == NanoForm.HUMAN && (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.SAY);
+			|| to == NanoForm.HUMAN && (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.PLATFORM || from == NanoForm.SAY);
 		if (!swarmy) {
 			play(player, NanoSounds.GATHER, 0.28F, 1.3F + player.getRandom().nextFloat() * 0.15F);
 		}
@@ -2169,7 +2542,7 @@ public final class NanoServer {
 			case RISEN -> play(player, NanoSounds.GRAB, 0.55F, 0.9F + player.getRandom().nextFloat() * 0.2F);
 			case SWARM -> play(player, NanoSounds.SCATTER, 0.85F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 			case WALL -> play(player, NanoSounds.WALL_UP, 0.85F, 0.95F + player.getRandom().nextFloat() * 0.1F);
-			case BRIDGE -> play(player, NanoSounds.WALL_UP, 0.8F, 0.8F + player.getRandom().nextFloat() * 0.08F);
+			case BRIDGE, PLATFORM -> play(player, NanoSounds.WALL_UP, 0.8F, 0.8F + player.getRandom().nextFloat() * 0.08F);
 			case SAY -> play(player, NanoSounds.SCATTER, 0.8F, 1.25F + player.getRandom().nextFloat() * 0.1F);
 			case THRUST -> {
 				if (ThrustRules.limbs(NanoAttachments.get(player))) {
@@ -2189,7 +2562,7 @@ public final class NanoServer {
 					play(player, NanoSounds.GATHER, 0.6F, 1.2F + player.getRandom().nextFloat() * 0.1F); // the limb thrusters pour back
 				} else if (from == NanoForm.THRUST) {
 					play(player, NanoSounds.THRUST_STOP, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
-				} else if (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.SAY) {
+				} else if (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.PLATFORM || from == NanoForm.SAY) {
 					play(player, NanoSounds.GATHER, 0.85F, from == NanoForm.WALL ? 1.1F : 0.95F + player.getRandom().nextFloat() * 0.1F);
 				} else if (from == NanoForm.RISEN) {
 					play(player, NanoSounds.STRAND, 0.4F, 0.8F);

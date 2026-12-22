@@ -416,16 +416,16 @@ public final class NaniteTests {
 	}
 
 	@GameTest
-	public void aJailedNaniteBodyIsHeld(final GameTestHelper helper) {
+	public void aCellDoesntHoldANaniteBody(final GameTestHelper helper) {
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.IRON_BARS);
 		final ServerPlayer player = host(helper);
 		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
 		player.setAttached(HeldRules.HELD, HeldRules.JAILED);
 		check(helper, HeldRules.holdsBody(player, Blocks.IRON_BARS.defaultBlockState(), helper.getLevel(), helper.absolutePos(new BlockPos(2, 1, 2))),
-			"a cell's bars hold a jailed body");
-		check(helper, !shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "so the bars stay solid");
+			"a cell's bars hold a jailed Rubber-folk body");
+		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "but a nanite body slips out, cell or no cell");
 		NanoAttachments.set(player, NanoAttachments.get(player).withForm(NanoForm.SWARM));
-		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "but the scout swarm gets through");
+		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "and so does the scout swarm");
 		helper.succeed();
 	}
 

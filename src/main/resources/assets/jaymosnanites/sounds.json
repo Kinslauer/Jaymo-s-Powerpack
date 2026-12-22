@@ -422,6 +422,14 @@
     ],
     "subtitle": "subtitles.jaymosnanites.lattice_fade"
   },
+  "lattice_crackle": {
+    "sounds": [
+      "jaymosnanites:lattice_crackle1",
+      "jaymosnanites:lattice_crackle2",
+      "jaymosnanites:lattice_crackle3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.lattice_crackle"
+  },
   "unbound_rise": {
     "sounds": [
       {

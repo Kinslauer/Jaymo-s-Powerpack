@@ -135,6 +135,13 @@ public final class NanoPayloads {
 		public static final int YANK_PULL = 93;
 		public static final int UNYANK = 94;
 		public static final int YANK_HOLD = 95;
+		/** The building platform: raise it under you, or take it in; take it in; slide it a block (plus the way's number, 0 to 3). */
+		public static final int PLATFORM = 96;
+		public static final int UNPLATFORM = 97;
+		public static final int PLATFORM_SLIDE = 98;
+		/** Riding the Lattice as the scout swarm: get on, and get off (98 to 101 are the platform's slides). */
+		public static final int LATTICE_RIDE = 102;
+		public static final int LATTICE_OFF = 103;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =

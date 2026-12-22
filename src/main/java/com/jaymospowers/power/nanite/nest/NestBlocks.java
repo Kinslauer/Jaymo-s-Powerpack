@@ -37,7 +37,7 @@ public final class NestBlocks {
 		.isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false));
 
 	/** A frame of cubes round a pane of glass, glowing softly. */
-	public static final Block LATTICE = block("lattice", TransparentBlock::new, BlockBehaviour.Properties.of()
+	public static final Block LATTICE = block("lattice", LatticeBlock::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.COLOR_PURPLE).strength(0.8F).sound(SoundType.GLASS).lightLevel(state -> 6).noOcclusion()
 		.isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
 		.isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false));

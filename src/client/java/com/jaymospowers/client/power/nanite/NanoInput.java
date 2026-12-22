@@ -10,6 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.form.FormRules;
+import com.jaymospowers.power.nanite.form.FormSwitch;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
 import com.jaymospowers.power.nanite.form.GrappleHold;
@@ -28,23 +29,23 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Turns key presses into form requests (the world double-checks every request):
- *  - double-tap crouch while looking at a block: disguise as that block
- *  - double-tap crouch while disguised: change back
- *  - double-tap crouch while looking at a player (or a mannequin): copy their skin; again (looking away): your own skin back
- *  - double-tap crouch while looking at a mob: become a nanite copy of it; again (looking away): change back
- *  - crouch and hold still (no keys) for a moment: blend in, the chameleon (the world decides; this only says so)
- *  - tap crouch once while disguised: lock onto the block grid
- *  - crouch-walk into a gap too low to crouch through: squeeze
- *  - the legs form (wheel or its key): your lower half into nanites; crouch + jump, its rise key (or walking into a tall wall)
- *    rises onto six legs, and crouch + jump (or the rise key) again settles back down
- *  - hold crouch and press jump: come apart into the scout swarm; the same again to pull back together
- *  - hold the shield wall key (Z unless you change it): spread out into a wall in front of you; let go to pull back
- *  - the emote key (B unless you change it): spell out your last /nano say or /nano emote again (a heart at first)
- *  - the scan key (V unless you change it): a pulse that lights up ores and creatures nearby, through walls
- *  - the suit key (N unless you change it): suit up (armor plating, a helmet and its display), or take it off
- *  - jump twice quickly (or jump while gliding): light the thrusters; jump twice again to cut them
- *  - hold right-click at a far block or mob with an empty hand: the grapple arm holds on till you let go of the button;
- *    double-click a mob to pull it to you
+ * - double-tap crouch while looking at a block: disguise as that block
+ * - double-tap crouch while disguised: change back
+ * - double-tap crouch while looking at a player (or a mannequin): copy their skin; again (looking away): your own skin back
+ * - double-tap crouch while looking at a mob: become a nanite copy of it; again (looking away): change back
+ * - crouch and hold still (no keys) for a moment: blend in, the chameleon (the world decides; this only says so)
+ * - tap crouch once while disguised: lock onto the block grid
+ * - crouch-walk into a gap too low to crouch through: squeeze
+ * - the legs form (wheel or its key): your lower half into nanites; crouch + jump, its rise key (or walking into a tall wall)
+ * rises onto six legs, and crouch + jump (or the rise key) again settles back down
+ * - hold crouch and press jump: come apart into the scout swarm; the same again to pull back together
+ * - hold the shield wall key (Z unless you change it): spread out into a wall in front of you; let go to pull back
+ * - the emote key (B unless you change it): spell out your last /nano say or /nano emote again (a heart at first)
+ * - the scan key (V unless you change it): a pulse that lights up ores and creatures nearby, through walls
+ * - the suit key (N unless you change it): suit up (armor plating, a helmet and its display), or take it off
+ * - jump twice quickly (or jump while gliding): light the thrusters; jump twice again to cut them
+ * - hold right-click at a far block or mob with an empty hand: the grapple arm holds on till you let go of the button;
+ * double-click a mob to pull it to you
  * Boats, gliders and cushions start on their own (water, jumping mid-fall, landing).
  */
 public final class NanoInput {
@@ -322,7 +323,8 @@ public final class NanoInput {
 			final HudAccessor hud = (HudAccessor) minecraft.gui.hud;
 			// a power that ended because the energy ran out says so (instead of the new form's name), so it's clear why
 			final boolean ranOut = com.jaymospowers.power.nanite.form.EnergyRules.fair(player) && NanoAttachments.energy(player) < 1.0F
-				&& (previous == NanoForm.THRUST || previous == NanoForm.SWARM || previous == NanoForm.WALL || previous == NanoForm.MOB);
+				&& (previous == NanoForm.THRUST || previous == NanoForm.SWARM || previous == NanoForm.WALL || previous == NanoForm.MOB
+				|| previous == NanoForm.PLATFORM);
 			// jumped out of the boat, still in the water: the first few times, how to get back in (instead of "Cube form")
 			final boolean jumpedOut = previous == NanoForm.BOAT && lastForm == NanoForm.HUMAN && player.isInWater() && tick - lastJumpTap <= 10;
 			if (ranOut) {
@@ -363,13 +365,15 @@ public final class NanoInput {
 			if (grappleHolding(player)) {
 				// holding on with the grapple arm, jump reels you in (and does nothing else)
 			} else if (minecraft.options.keyShift.isDown() && state.form() != NanoForm.THRUST) {
-				if (state.form() == NanoForm.SWARM) {
+				if (state.form() == NanoForm.PLATFORM) {
+					// (down and up at once: neither)
+				} else if (state.form() == NanoForm.SWARM) {
 					send(new NanoPayloads.Action(NanoPayloads.Action.UNSWARM));
 				} else if (com.jaymospowers.power.nanite.form.NanoArms.legsForm(state.form())) {
 					// (Andy 2026-12-11) in the legs form: pull the six legs out of the swarm and rise onto them, anywhere; again to
 					// draw them back in, down to the legs form
 					send(new NanoPayloads.Action(NanoPayloads.Action.RISE));
-				} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
+				} else if (startsFrom(player, state, NanoForm.SWARM) && FormSwitch.swarmGesture(state.form()) && state.feature(NanoFeatures.SWARM) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
 					send(new NanoPayloads.Action(NanoPayloads.Action.SWARM));
 				} else if (state.form() == NanoForm.HUMAN && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
 					cold(state, NanoFeatures.SWARM);
@@ -381,7 +385,7 @@ public final class NanoInput {
 		jumpWasDown = jumpDown;
 		boostTick(minecraft, player);
 		if (thrustPending >= 0) {
-			if (!jumpDown || player.onGround() || state.form() != NanoForm.HUMAN) {
+			if (!jumpDown || player.onGround() || !FormSwitch.thrustGesture(state.form())) {
 				thrustPending = -1; // let go (or landed) too soon: that was just two hops
 			} else if (tick - thrustPending >= THRUST_HOLD) {
 				thrustPending = -1;
@@ -389,6 +393,7 @@ public final class NanoInput {
 			}
 		}
 		gestureKeys(player, state);
+		platformTaps(minecraft, player, state);
 		while (WHEEL_KEY.consumeClick()) {
 			if (minecraft.gui.screen() == null && !player.isSpectator() && (state.absorbed()
 				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE)) {
@@ -496,7 +501,7 @@ public final class NanoInput {
 			}
 		}
 		while (EMOTE_KEY.consumeClick()) {
-			if (state.feature(NanoFeatures.SAY) && (state.form() == NanoForm.HUMAN || state.form() == NanoForm.SAY)) {
+			if (state.feature(NanoFeatures.SAY) && (state.form() == NanoForm.SAY || startsFrom(player, state, NanoForm.SAY))) {
 				send(new NanoPayloads.Say(lastSaid));
 			}
 		}
@@ -504,7 +509,7 @@ public final class NanoInput {
 			tapsEnd = -1;
 			final int count = taps;
 			taps = 0;
-			if (count == 2 && (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.TAPS) || state.form() == NanoForm.BLOCK
+			if (count == 2 && FormSwitch.copyGesture(state.form()) && (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.TAPS) || state.form() == NanoForm.BLOCK
 				|| state.form() == NanoForm.MOB || state.mimic().isPresent())) {
 				doubleTap(player, state);
 			} else if (count == 1 && state.form() == NanoForm.BLOCK && !state.snapped() && !minecraft.options.keyShift.isDown()) {
@@ -562,7 +567,7 @@ public final class NanoInput {
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
 		if (!state.switchedOn(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying
-			|| form != NanoForm.GRAPPLE && !com.jaymospowers.power.nanite.form.YankRules.from(form)) {
+			|| form != NanoForm.GRAPPLE && !startsFrom(player, state, NanoForm.GRAPPLE)) {
 			return;
 		}
 		if (!state.feature(NanoFeatures.GRAPPLE)) {
@@ -1000,6 +1005,7 @@ public final class NanoInput {
 			case SWARM -> Txt.s("form.swarm", "Scout swarm");
 			case WALL -> Txt.s("form.wall", "Shield wall");
 			case BRIDGE -> Txt.s("form.bridge", "Bridge");
+			case PLATFORM -> Txt.s("form.platform", "Building platform");
 			case THRUST -> Txt.s("form.thrust", "Thrusters");
 			case GRAPPLE -> null; // a quick move, like a jump: no name popping up every time
 			case BLOCK, SAY, MOB -> null; // (the world says what you've become)
@@ -1042,10 +1048,18 @@ public final class NanoInput {
 		final boolean quick = tick - lastJumpTap <= DOUBLE_TAP;
 		final boolean quickAir = tick - lastJumpTap <= THRUST_TAP;
 		lastJumpTap = tick;
+		if (state.form() == NanoForm.PLATFORM) {
+			// on the building platform, jump held lifts it; jumping twice takes it in
+			if (quick) {
+				lastJumpTap = -100;
+				send(new NanoPayloads.Action(NanoPayloads.Action.UNPLATFORM));
+			}
+			return;
+		}
 		// (the limb thrusters too: a new host's scout swarm, until the real thrusters open)
 		if (state.form() != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 			// (chilled, the same two presses that would light them say why they don't)
-			if (quickAir && !player.onGround() && (state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER)
+			if (quickAir && !player.onGround() && (FormSwitch.thrustGesture(state.form()) || state.form() == NanoForm.GLIDER)
 				&& NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger()) {
 				cold(state, NanoFeatures.THRUST);
 			}
@@ -1060,7 +1074,7 @@ public final class NanoInput {
 			// gliding: one press lights them
 			lastJumpTap = -100;
 			send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
-		} else if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && state.form() == NanoForm.HUMAN && quickAir && !player.onGround()
+		} else if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.THRUST) && FormSwitch.thrustGesture(state.form()) && quickAir && !player.onGround()
 			&& !player.getAbilities().mayfly && !player.isInWater() && !player.isPassenger() && !FormRules.hasRealGlider(player)
 			&& (FormRules.elytraInside(player).isEmpty() || !state.feature(NanoFeatures.GLIDER))) {
 			// (with an elytra inside, the second press opens it instead, and one more lights them)
@@ -1087,23 +1101,34 @@ public final class NanoInput {
 	}
 
 	static void doubleTap(final LocalPlayer player, final NanoState state) {
-		if (state.form() == NanoForm.BLOCK) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.UNDISGUISE));
-			return;
+		if (com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			return; // (it ends its own way)
 		}
-		if (state.form() == NanoForm.MOB) {
-			// copying a mob: another mob in sight becomes the new copy; anywhere else, you change back
+		if (state.form() == NanoForm.BLOCK || state.form() == NanoForm.MOB) {
+			// a block disguise or a mob copy: a mob in sight becomes the new copy, straight away; anywhere else, you change back
 			final net.minecraft.world.entity.Entity target = copyTarget(player);
 			if (target != null && !(target instanceof net.minecraft.world.entity.Avatar) && state.feature(NanoFeatures.MOB_COPY)) {
 				send(new NanoPayloads.CopyMob(target.getId()));
 			} else {
-				send(new NanoPayloads.Action(NanoPayloads.Action.UNMOB));
+				send(new NanoPayloads.Action(state.form() == NanoForm.BLOCK ? NanoPayloads.Action.UNDISGUISE : NanoPayloads.Action.UNMOB));
 			}
 			return;
 		}
-		if (state.form() == NanoForm.HUMAN
-			&& (cold(state, NanoFeatures.MIMIC) || cold(state, NanoFeatures.MOB_COPY) || cold(state, NanoFeatures.BLOCK))) {
-			return;
+		if (cold(state, NanoFeatures.MIMIC) || cold(state, NanoFeatures.MOB_COPY) || cold(state, NanoFeatures.BLOCK)) {
+			return; // chilled: no copying anything (changing back out of a copy still works)
+		}
+		if (state.form() != NanoForm.HUMAN && state.form() != NanoForm.SQUEEZE) {
+			// another form (the copy key or the wheel, see FormSwitch): straight into a copy of the mob or the block you look at
+			if (!FormSwitch.copyKey(state.form())) {
+				return;
+			}
+			final net.minecraft.world.entity.Entity target = copyTarget(player);
+			if (target != null) {
+				if (!(target instanceof net.minecraft.world.entity.Avatar) && state.feature(NanoFeatures.MOB_COPY)) {
+					send(new NanoPayloads.CopyMob(target.getId()));
+				}
+				return; // (a player's skin goes on your own body: change back first)
+			}
 		}
 		if (state.form() == NanoForm.HUMAN) {
 			final net.minecraft.world.entity.Entity target = copyTarget(player);
@@ -1123,7 +1148,7 @@ public final class NanoInput {
 				return;
 			}
 		}
-		if (!state.feature(NanoFeatures.BLOCK) || (state.form() != NanoForm.HUMAN && state.form() != NanoForm.SQUEEZE)) {
+		if (!state.feature(NanoFeatures.BLOCK) || !startsFrom(player, state, NanoForm.BLOCK)) {
 			return;
 		}
 		final HitResult hit = player.pick(NanoServer.DISGUISE_RANGE, 1.0F, false);
@@ -1172,7 +1197,7 @@ public final class NanoInput {
 		while (SWARM_KEY.consumeClick()) {
 			if (state.form() == NanoForm.SWARM) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.UNSWARM));
-			} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM)) {
+			} else if (startsFrom(player, state, NanoForm.SWARM) && state.feature(NanoFeatures.SWARM)) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SWARM));
 			} else if (state.form() == NanoForm.HUMAN) {
 				cold(state, NanoFeatures.SWARM);
@@ -1183,7 +1208,7 @@ public final class NanoInput {
 		}
 		if (thrustAfterHop >= 0 && tick >= thrustAfterHop) {
 			thrustAfterHop = -1;
-			if (!player.onGround() && state.form() == NanoForm.HUMAN) {
+			if (!player.onGround() && startsFrom(player, state, NanoForm.THRUST)) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
 			}
 		}
@@ -1211,18 +1236,55 @@ public final class NanoInput {
 		}
 	}
 
+	/** Can a power take you straight into that form from the one you're in (see FormSwitch)? Never out of The Unbound: it ends its own way. */
+	static boolean startsFrom(final LocalPlayer player, final NanoState state, final NanoForm to) {
+		return !com.jaymospowers.power.nanite.unbound.Unbound.on(player) && (state.form() == NanoForm.HUMAN || FormSwitch.byKey(state.form(), to));
+	}
+
+	/** When each movement key (forward, left, back, right) was last tapped, and whether it was down, for sliding the platform with a double tap. */
+	private static final int[] DIRECTION_TAPS = {-100, -100, -100, -100};
+	private static final boolean[] DIRECTION_WAS = new boolean[4];
+
+	/** On the building platform: a movement key tapped twice slides it a block that way (forward is the way you face, to the nearest side). */
+	private static void platformTaps(final Minecraft minecraft, final LocalPlayer player, final NanoState state) {
+		if (state.form() != NanoForm.PLATFORM) {
+			return;
+		}
+		final KeyMapping[] keys = {minecraft.options.keyUp, minecraft.options.keyLeft, minecraft.options.keyDown, minecraft.options.keyRight};
+		for (int k = 0; k < keys.length; k++) {
+			final boolean down = keys[k].isDown();
+			if (down && !DIRECTION_WAS[k]) {
+				if (tick - DIRECTION_TAPS[k] <= DOUBLE_TAP) {
+					final net.minecraft.core.Direction facing = net.minecraft.core.Direction.fromYRot(player.getYRot());
+					final net.minecraft.core.Direction way = switch (k) {
+						case 1 -> facing.getCounterClockWise();
+						case 2 -> facing.getOpposite();
+						case 3 -> facing.getClockWise();
+						default -> facing;
+					};
+					send(new NanoPayloads.Action(NanoPayloads.Action.PLATFORM_SLIDE + way.get2DDataValue()));
+					DIRECTION_TAPS[k] = -100;
+				} else {
+					DIRECTION_TAPS[k] = tick;
+				}
+			}
+			DIRECTION_WAS[k] = down;
+		}
+	}
+
 	/** The thrusters' key (or the wheel): on (from the ground, a hop first), or off. */
 	static void thrustKey(final LocalPlayer player, final NanoState state) {
 		if (state.form() == NanoForm.THRUST) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.UNTHRUST));
-		} else if ((state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER) && com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
-			if (player.onGround()) {
+		} else if (startsFrom(player, state, NanoForm.THRUST) && com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
+			// (a swarm and letters can't hop: the world lifts them off as the jets light)
+			if (player.onGround() && state.form() != NanoForm.SWARM && state.form() != NanoForm.SAY && state.form() != NanoForm.PLATFORM) {
 				player.jumpFromGround(); // a hop first: thrusters light in the air
 				thrustAfterHop = tick + 2;
 			} else {
 				send(new NanoPayloads.Action(NanoPayloads.Action.THRUST));
 			}
-		} else if (state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER) {
+		} else if (startsFrom(player, state, NanoForm.THRUST)) {
 			cold(state, NanoFeatures.THRUST);
 		}
 	}

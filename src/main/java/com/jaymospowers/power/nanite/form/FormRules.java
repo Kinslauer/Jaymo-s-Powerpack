@@ -51,7 +51,7 @@ public final class FormRules {
 			return false; // the glider gesture is switched off on this computer: only its key opens it (see the GLIDE request)
 		}
 		if (!state.feature(NanoFeatures.GLIDER) || NanoArms.legsForm(state.form()) || state.form() == NanoForm.SWARM || state.form() == NanoForm.WALL || state.form() == NanoForm.BRIDGE
-			|| state.form() == NanoForm.SAY || state.form() == NanoForm.MOB) {
+			|| state.form() == NanoForm.SAY || state.form() == NanoForm.MOB || state.form() == NanoForm.PLATFORM) {
 			return false;
 		}
 		return !player.onGround()

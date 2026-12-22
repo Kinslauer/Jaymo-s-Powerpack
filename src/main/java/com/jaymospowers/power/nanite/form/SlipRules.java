@@ -21,7 +21,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Streaming through things with holes in them: the body's cubes slide through iron bars, fences and gates, chains,
- * copper grates, and the holes in doors and trapdoors, and push through leaves and mangrove roots.
+ * copper grates, and the holes in doors and trapdoors, and push through leaves and mangrove roots. And through any gap
+ * at all a block's shape leaves (see {@link #gaps}): a slab or a stair turned so you can see past it, the sliver round
+ * a chest, an anvil, a cauldron's legs... the way it's open: a stair you could see through from the side is a way
+ * through from the side, not from the front.
  *
  * <ul>
  * <li>Leaves and roots ({@link #SOFT}): you just walk (or run, or fall, or fly) through them, like pushing through a
@@ -33,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  *
  * Your own game decides when you go through (it's the one that moves you); the world goes along with it, so it never
  * pulls you back. Both lists are block tags, so a pack can add its own blocks.
+ *
+ * Chilled (see ChillRules), none of this works, except getting back out of the one you're already part way through.
  */
 public final class SlipRules {
 	private SlipRules() {
@@ -42,6 +47,103 @@ public final class SlipRules {
 	public static final TagKey<Block> THROUGH = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "slip_through"));
 	/** The soft things you walk straight through, no pushing needed. */
 	public static final TagKey<Block> SOFT = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "soft_through"));
+
+	/** The ways right through a block (see {@link #gaps}). */
+	public static final int GAP_X = 1;
+	public static final int GAP_Y = 2;
+	public static final int GAP_Z = 4;
+	public static final int ANY = GAP_X | GAP_Y | GAP_Z;
+
+	/**
+	 * The ways right through this block there's an opening, however small (GAP_X, GAP_Y, GAP_Z): bars and the like (the
+	 * tags) every way; anything else, wherever its shape leaves part of the square uncovered, seen from that side (a full
+	 * block: nowhere).
+	 */
+	public static int gaps(final BlockState state) {
+		return state.is(THROUGH) ? ANY : ((SlipGaps) state).nanotech$gaps();
+	}
+
+	/** Can the body stream through this block any way at all? */
+	public static boolean slips(final BlockState state) {
+		return gaps(state) != 0;
+	}
+
+	/** Works out a block's gaps from its shape (once per block state: see SlipGaps). */
+	public static int shapeGaps(final BlockState state) {
+		if (state.isAir() || state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
+			return 0;
+		}
+		final VoxelShape collision;
+		final VoxelShape outline;
+		try {
+			collision = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+			outline = state.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+		} catch (final RuntimeException e) {
+			return 0; // (a block that needs a real world to say what shape it is: no gaps)
+		}
+		if (collision.isEmpty()) {
+			return 0; // nothing to stream through: you walk through it anyway
+		}
+		int gaps = 0;
+		for (net.minecraft.core.Direction.Axis axis : net.minecraft.core.Direction.Axis.values()) {
+			// open both ways it's made: where you bump into it, and how it looks (soul sand is a little short to walk on, but it's a full block)
+			final int minHole = axis == net.minecraft.core.Direction.Axis.Y ? 2 : 1;
+			if (open(collision, axis, minHole) && (outline.isEmpty() || open(outline, axis, minHole))) {
+				gaps |= bit(axis);
+			}
+		}
+		return gaps;
+	}
+
+	public static int bit(final net.minecraft.core.Direction.Axis axis) {
+		return switch (axis) {
+			case X -> GAP_X;
+			case Y -> GAP_Y;
+			case Z -> GAP_Z;
+		};
+	}
+
+	/**
+	 * Seen from this side, does this shape leave any of the square uncovered (a way right through it)? Looking down
+	 * ({@code minHole} 2), it takes a hole at least two pixels across: crouching on a chest shouldn't drop you into it
+	 * through the sliver round its lid. (Worked out on the block's 16 by 16 pixels.)
+	 */
+	private static boolean open(final VoxelShape shape, final net.minecraft.core.Direction.Axis axis, final int minHole) {
+		final boolean[] covered = new boolean[16 * 16];
+		for (AABB box : shape.toAabbs()) {
+			// the box seen from this side: two of its three ranges (u, v), in pixels
+			final double u0 = axis == net.minecraft.core.Direction.Axis.X ? box.minZ : box.minX;
+			final double u1 = axis == net.minecraft.core.Direction.Axis.X ? box.maxZ : box.maxX;
+			final double v0 = axis == net.minecraft.core.Direction.Axis.Y ? box.minZ : box.minY;
+			final double v1 = axis == net.minecraft.core.Direction.Axis.Y ? box.maxZ : box.maxY;
+			for (int v = 0; v < 16; v++) {
+				final double cv = (v + 0.5) / 16.0;
+				if (cv < v0 || cv > v1) {
+					continue;
+				}
+				for (int u = 0; u < 16; u++) {
+					final double cu = (u + 0.5) / 16.0;
+					if (cu >= u0 && cu <= u1) {
+						covered[v * 16 + u] = true;
+					}
+				}
+			}
+		}
+		for (int v = 0; v + minHole <= 16; v++) {
+			for (int u = 0; u + minHole <= 16; u++) {
+				boolean hole = true;
+				for (int dv = 0; dv < minHole && hole; dv++) {
+					for (int du = 0; du < minHole && hole; du++) {
+						hole = !covered[(v + dv) * 16 + u + du];
+					}
+				}
+				if (hole) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
 
 	/** How long (ticks) you push into bars or a fence before you stream through, and crouch still on one to sink through. */
 	public static final int PUSH_AFTER = 5;
@@ -67,7 +169,7 @@ public final class SlipRules {
 		return naniteSlip(player) || RubberRules.rubber(player);
 	}
 
-	/** A nanite body streaming through (leaves and roots too); Rubber-folk only squeeze through the hard kind. */
+	/** A nanite body streaming through (leaves and roots, and any gap at all, too); Rubber-folk only squeeze through bars and the like. */
 	public static boolean naniteSlip(final Player player) {
 		if (player.level().isClientSide() && !FormRules.clientHasPowers.getAsBoolean()) {
 			return false;
@@ -77,7 +179,7 @@ public final class SlipRules {
 	}
 
 	/** Chilled part way through something: only the cold is stopping this player (they still get back out of it). */
-	private static boolean chilledIn(final Player player) {
+	public static boolean chilledIn(final Player player) {
 		if (player.isSpectator() || player.isPassenger() || player.level().isClientSide() && !FormRules.clientHasPowers.getAsBoolean()) {
 			return false;
 		}
@@ -89,6 +191,8 @@ public final class SlipRules {
 
 	/** Past the push (or already inside one): bars, fences and the holes in doors let you through. */
 	private static boolean through;
+	/** The way you went in (GAP_X, GAP_Y or GAP_Z): a block with a gap only some ways lets you through only that way. */
+	private static int throughWay = ANY;
 	/** Crouched still on top of one a moment: sinking down through it. */
 	private static boolean sinking;
 	private static int pushTicks;
@@ -117,9 +221,10 @@ public final class SlipRules {
 			sinkTicks = 0;
 			wasInsideSoft = false;
 			// chilled part way through: still let out the way you were going (but into nothing new)
-			through = through && chilledIn(player) && touching(player.level(), player.getBoundingBox().deflate(1.0E-3), true) != null;
-			wasInsideHard = through;
-			if (through) {
+			final BlockState stuck = chilledIn(player) && through ? touching(player.level(), player.getBoundingBox().deflate(1.0E-3), true) : null;
+			through = stuck != null;
+			wasInsideHard = stuck != null;
+			if (stuck != null) {
 				final Vec3 motion = player.getDeltaMovement();
 				player.setDeltaMovement(motion.x * SQUEEZE_KEEP, motion.y, motion.z * SQUEEZE_KEEP);
 				clientInsideAt = player.level().getGameTime();
@@ -128,10 +233,10 @@ public final class SlipRules {
 		}
 		final Level level = player.level();
 		final AABB box = player.getBoundingBox();
-		final BlockState insideHard = touching(level, box.deflate(1.0E-3), true);
-		// (Rubber-folk squeeze through the hard kind only: leaves are leaves to them)
-		final boolean soft = naniteSlip(player);
-		final BlockState insideSoft = insideHard != null || !soft ? null : touching(level, box.deflate(1.0E-3), false);
+		// (Rubber-folk squeeze through bars and the like only: leaves are leaves to them, and a chest is a chest)
+		final boolean body = naniteSlip(player);
+		final BlockState insideHard = touching(level, box.deflate(1.0E-3), true, ANY, body);
+		final BlockState insideSoft = insideHard != null || !body ? null : touching(level, box.deflate(1.0E-3), false);
 
 		// where the keys point, in the world
 		final float yaw = player.getYRot() * Mth.DEG_TO_RAD;
@@ -141,25 +246,34 @@ public final class SlipRules {
 		double wishZ = travelInput.z * cos + travelInput.x * sin;
 		final double wish = Math.sqrt(wishX * wishX + wishZ * wishZ);
 		boolean pushing = false;
+		int pushWay = ANY;
 		if (wish > 0.05) {
 			wishX /= wish;
 			wishZ /= wish;
-			// stopped by it, pushing straight in (not sliding along it): the keys point at one just in front of you
+			// stopped by it, pushing straight in (not sliding along it): the keys point at one just in front of you (open
+			// that way, for a block with a gap only some ways)
 			if (player.horizontalCollision && player.getDeltaMovement().horizontalDistanceSqr() < 0.05 * 0.05) {
-				pushing = touching(level, box.deflate(0.0, 0.02, 0.0).move(wishX * 0.2, 0.02, wishZ * 0.2), true) != null;
+				pushWay = Math.abs(wishX) >= Math.abs(wishZ) ? GAP_X : GAP_Z;
+				pushing = touching(level, box.deflate(0.0, 0.02, 0.0).move(wishX * 0.2, 0.02, wishZ * 0.2), true, pushWay, body) != null;
 			}
 		}
 		final boolean jump = ClimbRules.input(player).jump();
 		if (!pushing && jump && player.verticalCollision && !player.onGround()) {
 			// rising (thrusters, a swarm) into one overhead
-			pushing = touching(level, box.move(0.0, 0.2, 0.0), true) != null;
+			pushWay = GAP_Y;
+			pushing = touching(level, box.move(0.0, 0.2, 0.0), true, GAP_Y, body) != null;
 		}
 		pushTicks = pushing ? pushTicks + 1 : 0;
 		final boolean wasThrough = through;
 		through = insideHard != null || pushTicks >= PUSH_AFTER;
+		if (pushTicks >= PUSH_AFTER && insideHard == null) {
+			throughWay = pushWay; // (inside, you keep the way you went in)
+		} else if (!through) {
+			throughWay = ANY;
+		}
 
-		// sinking: crouched and still, on top of one (or already part way in)
-		final boolean onTop = touching(level, new AABB(box.minX, box.minY - 0.05, box.minZ, box.maxX, box.minY - 1.0E-4, box.maxZ), !soft) != null;
+		// sinking: crouched and still, on top of one (or already part way in) that's open downward
+		final boolean onTop = touching(level, new AABB(box.minX, box.minY - 0.05, box.minZ, box.maxX, box.minY - 1.0E-4, box.maxZ), !body, GAP_Y, body) != null;
 		final boolean holding = player.isShiftKeyDown() && wish < 0.05 && (onTop || insideHard != null || insideSoft != null);
 		sinkTicks = holding ? sinkTicks + 1 : 0;
 		sinking = sinkTicks >= SINK_AFTER;
@@ -199,15 +313,14 @@ public final class SlipRules {
 	public static VoxelShape shape(final BlockState state, final BlockPos pos, final CollisionContext context, final Player player, final VoxelShape original) {
 		if (!canSlip(player)) {
 			// chilled part way through it: only the one you're in lets you out
-			return chilledIn(player) && (!player.level().isClientSide() || player.isLocalPlayer() && through)
-				&& !context.isAbove(original, pos, false) && inside(original, pos, player) ? Shapes.empty() : original;
-		}
-		// a cell's bars and doors, and a locked door, hold a body; the scout swarm gets through (HeldRules)
-		if (NanoAttachments.get(player).form() != NanoForm.SWARM && HeldRules.holdsBody(player, state, player.level(), pos)) {
+			if (chilledIn(player) && (!player.level().isClientSide() || player.isLocalPlayer() && through)
+				&& !context.isAbove(original, pos, false) && overlaps(original, pos, player)) {
+				return Shapes.empty();
+			}
 			return original;
 		}
-		if (state.is(SOFT) && !naniteSlip(player)) {
-			return original;
+		if (!naniteSlip(player) && (!state.is(THROUGH) || state.is(SOFT) || HeldRules.holdsBody(player, state, player.level(), pos))) {
+			return original; // (Rubber-folk: bars and the like only, and a cell or a locked door still holds them)
 		}
 		final boolean top = context.isAbove(original, pos, false);
 		if (!player.level().isClientSide()) {
@@ -217,14 +330,15 @@ public final class SlipRules {
 		if (!player.isLocalPlayer()) {
 			return original;
 		}
+		final int gaps = gaps(state);
 		if (top) {
-			return sinking ? Shapes.empty() : original;
+			return sinking && (gaps & GAP_Y) != 0 ? Shapes.empty() : original;
 		}
-		return through || state.is(SOFT) ? Shapes.empty() : original;
+		return through && (gaps & throughWay) != 0 || state.is(SOFT) ? Shapes.empty() : original;
 	}
 
-	/** Is this player part way into this shape, standing here? */
-	private static boolean inside(final VoxelShape shape, final BlockPos pos, final Player player) {
+	/** Is this player part way into this block's shape here? */
+	private static boolean overlaps(final VoxelShape shape, final BlockPos pos, final Player player) {
 		final AABB box = player.getBoundingBox().deflate(1.0E-3);
 		for (AABB part : shape.toAabbs()) {
 			if (part.move(pos).intersects(box)) {
@@ -239,6 +353,16 @@ public final class SlipRules {
 	 * (Leaves inside {@code hardOnly}'s search are skipped: they're the soft kind.)
 	 */
 	public static @Nullable BlockState touching(final BlockGetter level, final AABB box, final boolean hardOnly) {
+		return touching(level, box, hardOnly, ANY);
+	}
+
+	/** The same, counting only blocks open one of these ways (GAP_X, GAP_Y, GAP_Z: bars and the like are open every way). */
+	public static @Nullable BlockState touching(final BlockGetter level, final AABB box, final boolean hardOnly, final int ways) {
+		return touching(level, box, hardOnly, ways, true);
+	}
+
+	/** {@code anyGap}: any block with a gap in it; false: only bars and the like. */
+	private static @Nullable BlockState touching(final BlockGetter level, final AABB box, final boolean hardOnly, final int ways, final boolean anyGap) {
 		final int x0 = Mth.floor(box.minX);
 		final int y0 = Mth.floor(box.minY);
 		final int z0 = Mth.floor(box.minZ);
@@ -251,7 +375,7 @@ public final class SlipRules {
 				for (int z = z0; z <= z1; z++) {
 					pos.set(x, y, z);
 					final BlockState state = level.getBlockState(pos);
-					if (!state.is(THROUGH) || hardOnly && state.is(SOFT)) {
+					if ((gaps(state) & ways) == 0 || !anyGap && !state.is(THROUGH) || hardOnly && state.is(SOFT)) {
 						continue;
 					}
 					final VoxelShape shape = state.getCollisionShape(level, pos);

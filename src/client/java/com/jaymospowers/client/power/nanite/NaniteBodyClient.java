@@ -62,6 +62,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		com.jaymospowers.client.power.nanite.cloud.CloudCapture.register();
 		FormRules.clientHasPowers = NanoInput::worldHasMod;
+		com.jaymospowers.power.nanite.form.SwarmRules.clientLatticeRide = com.jaymospowers.client.power.nanite.look.LatticeRide::travel;
 		ClimbRules.clientInput = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
 		NanoSettings.load();
 		// Tock: a scan pulse asked for in chat, or a tip card on a power the first time it's useful

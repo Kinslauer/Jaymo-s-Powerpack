@@ -60,6 +60,12 @@ public abstract class PlayerMixin {
 			now = new Vec3(now.x * 0.5, 0.0, now.z * 0.5);
 		}
 		final com.jaymospowers.power.nanite.unbound.Unbound.Live unbound = com.jaymospowers.power.nanite.unbound.Unbound.live(player);
+		if (player.isLocalPlayer() && unbound == null && SwarmRules.clientLatticeRide.test(player)) {
+			// riding the Lattice: your own game moved you along it
+			player.resetFallDistance();
+			ci.cancel();
+			return;
+		}
 		if (player.isLocalPlayer() && unbound == null) {
 			// (this skips the game's own moving, and the check for bars and fences with it: a swarm streams through them too)
 			com.jaymospowers.power.nanite.form.SlipRules.clientTick(player, input);
@@ -177,9 +183,15 @@ public abstract class PlayerMixin {
 		return state.form() == NanoForm.WALL && state.feature(NanoFeatures.WALL) || state.form() == NanoForm.SAY ? Vec3.ZERO : input;
 	}
 
-	/** Crouch sinks the swarm; it shouldn't also stop it at edges the way sneaking does. */
+	/**
+	 * Crouch sinks the swarm; it shouldn't also stop it at edges the way sneaking does. On the building platform, its
+	 * edges hold you as sneaking would, crouched or not.
+	 */
 	@ModifyReturnValue(method = "isStayingOnGroundSurface", at = @At("RETURN"))
 	private boolean nanotech$swarmDoesntSneak(final boolean original) {
+		if (NanoAttachments.get((Player) (Object) this).form() == NanoForm.PLATFORM) {
+			return true;
+		}
 		return original && !SwarmRules.flying((Player) (Object) this) && !ThrustRules.flying((Player) (Object) this);
 	}
 

@@ -160,6 +160,15 @@ public final class ControlHints {
 					lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.unbound.end", "end it")));
 					break;
 				}
+				if (LatticeRide.riding()) {
+					title.append(Txt.s("hint.title.lattice", "Riding the Lattice"));
+					lines.add(new Line(Txt.s("hint.keys.look", "Look"), Txt.s("hint.does.lattice_way", "which way at a fork")));
+					lines.add(new Line(crouch, Txt.s("hint.does.lattice_off", "off the Lattice")));
+					break;
+				}
+				if (com.jaymospowers.power.nanite.form.LatticeRideRules.touching(player, 0.25) != null) {
+					lines.add(new Line(jump, Txt.s("hint.does.lattice_ride", "ride the Lattice")));
+				}
 				if (com.jaymospowers.power.nanite.unbound.Unbound.opened(player) && com.jaymospowers.power.nanite.unbound.Unbound.rest(player) <= 0L) {
 					lines.add(new Line(key(keys.keyDown) + " + " + ultimate, Txt.s("hint.does.unbound", "go Unbound")));
 				}
@@ -194,6 +203,13 @@ public final class ControlHints {
 			case BRIDGE -> {
 				title.append(Txt.s("hint.title.bridge", "Bridge"));
 				lines.add(new Line(Txt.s("hint.keys.walk_across", "Walk across"), Txt.s("hint.does.it_pulls_in_behind_you", "it pulls in behind you")));
+			}
+			case PLATFORM -> {
+				title.append(Txt.s("hint.title.platform", "Building platform"));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.platform_up", "raise it (a block a second)")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.platform_down", "lower it")));
+				lines.add(new Line(Txt.s("hint.keys.direction_twice", "A direction twice"), Txt.s("hint.does.platform_slide", "slide it a block")));
+				lines.add(new Line(Txt.s("hint.keys.twice", "%s twice", jump), Txt.s("hint.does.platform_in", "take it in")));
 			}
 			case GRAPPLE -> {
 				title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
