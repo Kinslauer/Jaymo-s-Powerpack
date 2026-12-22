@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -23,10 +24,12 @@ import org.popcraft.chunky.api.ChunkyAPI;
  * How Chunky's pre-generation shares the server with players (Andy's Calcite picks, 2026-12-11; ideas from Calcite, the
  * from-scratch server, whose own pregen does both).
  * <ul>
- * <li><b>Players first.</b> While any player is waiting on new land (a chunk within {@link #WAIT_RADIUS} chunks of them
- * isn't loaded yet), every running Chunky task is paused, so the workers make that player's land first. Once nobody has
- * waited for {@link #RESUME_AFTER_TICKS}, the tasks this class paused carry on. A task someone paused by hand is left
- * alone.</li>
+ * <li><b>Players first.</b> While any player is waiting on new land (a chunk inside their view distance, short of its
+ * last {@link #VIEW_EDGE} rings, isn't loaded yet), every running Chunky task is paused, so the workers make that
+ * player's land first. Once nobody has waited for {@link #RESUME_AFTER_TICKS}, the tasks this class paused carry on. A
+ * task someone paused by hand is left alone. (Andy, 2026-12-22, on a fresh Deck world: "why didn't Chunky disable while
+ * I was loading new chunks?" It only looked 2 chunks round each player, land that's always loaded by the time you walk
+ * onto it, so the land coming in at the edge of the view never paused it.)</li>
  * <li><b>Every world pre-generates itself.</b> Once per world, {@link #START_AFTER_TICKS} after the server is up, a
  * square of {@link #RADIUS} blocks round the overworld's spawn is started (Andy, 2026-12-15, picking "Yes, and give way
  * to players": the Deck's logs showed no world since 2026-11-26 had any land made ahead, so a ship on new sea met a
@@ -45,8 +48,13 @@ import org.popcraft.chunky.api.ChunkyAPI;
  * Chunky is optional: with it absent this does nothing, and its classes are only touched in {@link Api}.
  */
 public final class PregenPacing {
-	/** A player waits on new land while a chunk this many chunks or fewer from theirs isn't loaded. */
-	static final int WAIT_RADIUS = 2;
+	/**
+	 * A player waits on new land while a chunk in their view isn't loaded, but for this many rings at its edge (the outer
+	 * ring fills last as a matter of course, and would hold Chunky paused while nobody moves).
+	 */
+	static final int VIEW_EDGE = 1;
+	/** Within this many chunks of a player, their land is always looked at, however short their view. */
+	static final int LEAST_RADIUS = 2;
 	/** How often (ticks) players and tasks are looked at. */
 	static final int CHECK_EVERY_TICKS = 20;
 	/** How long (ticks) nobody must have waited before the paused tasks carry on. */
@@ -117,8 +125,9 @@ public final class PregenPacing {
 				continue;
 			}
 			if (waiting && Api.pause(world)) {
-				PAUSED.putIfAbsent(world, now);
-				JaymosKingdoms.LOGGER.info("Paused Chunky in {} while a player's land loads", world);
+				if (PAUSED.putIfAbsent(world, now) == null) {
+					JaymosKingdoms.LOGGER.info("Paused Chunky in {} while a player's land loads", world);
+				}
 			} else {
 				running = true;
 			}
@@ -198,18 +207,32 @@ public final class PregenPacing {
 	}
 
 	/**
-	 * Whether any player has a chunk near them that isn't loaded yet. Asked with getChunkNow, not hasChunk: hasChunk is
-	 * already true for a chunk that has its ticket but is still being made, which is exactly the land a player waits on.
+	 * Whether any player has a chunk in their view that isn't loaded yet: the view the server sends them chunks for (their
+	 * own view distance, held to the server's), less its outer {@link #VIEW_EDGE} rings. Asked with getChunkNow, not
+	 * hasChunk: hasChunk is already true for a chunk that has its ticket but is still being made, which is exactly the land
+	 * a player waits on.
 	 */
 	private static boolean anyoneWaiting(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			ServerLevel level = player.level();
-			ChunkPos at = player.chunkPosition();
-			for (int dx = -WAIT_RADIUS; dx <= WAIT_RADIUS; dx++) {
-				for (int dz = -WAIT_RADIUS; dz <= WAIT_RADIUS; dz++) {
-					if (level.getChunkSource().getChunkNow(at.x() + dx, at.z() + dz) == null) {
-						return true;
-					}
+			if (waiting(player)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code player} has a chunk in their view still to load. */
+	static boolean waiting(ServerPlayer player) {
+		ServerLevel level = player.level();
+		ChunkPos at = player.chunkPosition();
+		int view = player.getChunkTrackingView() instanceof ChunkTrackingView.Positioned positioned ? positioned.viewDistance()
+			: Math.min(player.requestedViewDistance(), player.level().getServer().getPlayerList().getViewDistance());
+		int reach = Math.max(LEAST_RADIUS, view - VIEW_EDGE);
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				if (ChunkTrackingView.isInViewDistance(at.x(), at.z(), reach, at.x() + dx, at.z() + dz)
+					&& level.getChunkSource().getChunkNow(at.x() + dx, at.z() + dz) == null) {
+					return true;
 				}
 			}
 		}
