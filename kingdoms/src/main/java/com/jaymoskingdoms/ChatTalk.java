@@ -172,7 +172,10 @@ final class ChatTalk {
 			it.remove();
 			if (a.villager().isAlive() && !a.player().isRemoved() && a.villager().level() instanceof ServerLevel level) {
 				a.villager().getLookControl().setLookAt(a.player());
-				Speech.say(level, a.villager(), answer(a.player(), a.villager(), a.topic(), level.getRandom()), Speech.WHITE, ANSWER_RANGE);
+				Component said = answer(a.player(), a.villager(), a.topic(), level.getRandom());
+				if (!TalkAsk.put(a.villager(), a.player(), said)) {
+					Speech.say(level, a.villager(), said, Speech.WHITE, ANSWER_RANGE);
+				}
 			}
 		}
 	}

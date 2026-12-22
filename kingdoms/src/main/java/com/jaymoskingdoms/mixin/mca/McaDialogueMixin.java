@@ -144,6 +144,10 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("root".equals(question)) {
+			// (a new talk: "Is that so?" is about what they open it with, not the last one: GoOn)
+			com.jaymoskingdoms.GoOn.opened(villager, player, null);
+		}
 		if ("root".equals(question) && (McaCompat.cutOpening(villager, player) || McaCompat.afterTalkOpening(villager, player) || McaCompat.threadOpening(villager, player) || McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
@@ -269,7 +273,10 @@ abstract class McaDialogueMixin {
 			Component back = com.jaymoskingdoms.Replies.reply(player, villager, answer);
 			villager.getInteractions().stopInteracting();
 			if (back != null) {
-				villager.sendChatMessage(back, player);
+				// (one that asks something back waits on your answer: TalkAsk)
+				if (!com.jaymoskingdoms.TalkAsk.put(villager, player, back)) {
+					villager.sendChatMessage(back, player);
+				}
 			} else {
 				// (Andy 2026-12-09) their answer is an offer, with your answers to it: the talk box carries it
 				com.jaymoskingdoms.Replies.offer(player, villager);

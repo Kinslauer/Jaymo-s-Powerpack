@@ -178,9 +178,22 @@ public final class TalkThreads {
 			this.until = until;
 		}
 
-		/** It's over, with {@code last} said (if any). */
+		/** It's over, with {@code last} said (if any); one that asks something of you waits on your answer first ({@link TalkAsk}). */
 		public void end(@Nullable Component last) {
 			ServerPlayer p = player();
+			if (p != null && !this.over && TalkAsk.asks(last)) {
+				// (what was to come after this comes after that instead)
+				Runnable then = this.after;
+				this.after = null;
+				finish(this);
+				if (!TalkAsk.put(this.who, p, last, null, then)) {
+					say(this.who, p, last);
+					if (then != null) {
+						then.run();
+					}
+				}
+				return;
+			}
 			if (last != null && p != null) {
 				say(this.who, p, last);
 			}
@@ -248,6 +261,10 @@ public final class TalkThreads {
 		Hits.register();
 		LifeTalks.register();
 		TalkOn.register();
+		TalkAsk.register();
+		GoOn.register();
+		StockTalk.register();
+		Vipers.register();
 	}
 
 	/** {@code kind}'s conversations are said by {@code script}. */

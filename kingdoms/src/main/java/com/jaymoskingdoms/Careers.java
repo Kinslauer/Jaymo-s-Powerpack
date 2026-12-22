@@ -1699,6 +1699,11 @@ public final class Careers {
 	}
 
 	private static void main(ServerPlayer player, LivingEntity speaker, Faction f) {
+		main(player, speaker, f, null);
+	}
+
+	/** {@link #main}, opening on {@code said} (their answer to yours) instead of a greeting. */
+	private static void main(ServerPlayer player, LivingEntity speaker, Faction f, @Nullable Component said) {
 		ServerLevel level = player.level();
 		Career c = of(player);
 		List<String> actions = new ArrayList<>();
@@ -1722,10 +1727,16 @@ public final class Careers {
 		enabled.add(true);
 		List<Job> short_ = open.stream().filter(j -> shortOf(level, f, j)).toList();
 		// (0.7.270) who they are and where you stand with their town first (WorkTalk)
-		Component words = WorkTalk.greeting(player, speaker, f, open);
+		Component words = said != null ? said : WorkTalk.greeting(player, speaker, f, open);
 		if (words == null) {
 			words = short_.isEmpty() ? Component.translatable("talk.jaymoskingdoms.work.greet", f.name())
 				: Component.translatable("talk.jaymoskingdoms.work.greet_short", f.name(), list(short_));
+		}
+		if (TalkAsk.asks(words) && words.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents asked) {
+			// (Andy's dialogue review: a greeting that asks you something can be answered, and back to the rest)
+			actions.addFirst("tell");
+			options.addFirst(Component.translatable(asked.getKey() + TalkAsk.ASK, asked.getArgs()));
+			enabled.addFirst(true);
 		}
 		send(player, speaker, words, actions, options, enabled);
 	}
@@ -1794,6 +1805,10 @@ public final class Careers {
 			case "hand" -> hand(level, player, speaker, f);
 			case "mine" -> mine(player, speaker, f);
 			case "back" -> main(player, speaker, f);
+			case "tell" -> {
+				Component asked = WorkTalk.greeting(player, speaker, f, offers(level, player, f));
+				main(player, speaker, f, TalkAsk.answer(asked));
+			}
 			case "quit" -> quit(player, speaker, f, arg);
 			case "apprentice" -> apprentice(player, speaker, f, arg);
 			case "stall" -> {

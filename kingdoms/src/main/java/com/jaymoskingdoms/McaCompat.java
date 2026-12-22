@@ -589,6 +589,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.layDownArms(v);
 	}
 
+	/** The look {@code player} chose in MCA: "he", "she", or null if they never chose one (or without MCA). */
+	static @org.jspecify.annotations.Nullable String playerGender(net.minecraft.server.level.ServerPlayer player) {
+		return LOADED ? McaBridge.playerGender(player) : null;
+	}
+
 	/** (0.7.171) {@code e} is a woman (an MCA villager's gender); false without MCA. */
 	static boolean female(LivingEntity e) {
 		return LOADED && McaBridge.female(e);

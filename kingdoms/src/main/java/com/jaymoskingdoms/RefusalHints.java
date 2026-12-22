@@ -279,7 +279,7 @@ public final class RefusalHints {
 	static @Nullable String gestureFor(String key) {
 		int slash = key.indexOf('/');
 		String k = slash < 0 ? key : key.substring(0, slash);
-		if (k.endsWith("dialogue.busy")) {
+		if (k.endsWith("dialogue.busy") || StockTalk.isFor(k, "dialogue.busy")) {
 			return "tired";
 		}
 		if (k.contains("gift.") && (k.endsWith(".fail") || k.contains(".fail."))) {
