@@ -36,6 +36,9 @@ abstract class McaMessageMixin {
 		if (!jaymoskingdoms$garbling && payload instanceof InteractionDialogueQuestionResponse question) {
 			// (0.7.203) the line at the top of their talk menu, too
 			Entity speaker = jaymoskingdoms$talkingTo(player);
+			if (speaker instanceof net.minecraft.world.entity.LivingEntity who && !question.silent()) {
+				com.jaymoskingdoms.StockTalk.said(who, player, question.questionText());
+			}
 			// (Andy, 2026-11-19) and a goblin's, in its broken English (Languages.heard, Dialects.broken)
 			if (speaker != null && (com.jaymoskingdoms.Dialects.goblin(speaker) || com.jaymoskingdoms.Dialects.old(speaker) || com.jaymoskingdoms.Dialects.rustic(speaker)
 				|| !Languages.followsAll(player, speaker))) {
@@ -60,6 +63,9 @@ abstract class McaMessageMixin {
 			message = new VillagerMessage(original.prefix(), hidden, original.uuid());
 		}
 		Entity speaker = player.level().getEntity(message.uuid());
+		if (speaker instanceof net.minecraft.world.entity.LivingEntity who) {
+			com.jaymoskingdoms.StockTalk.said(who, player, original.message());
+		}
 		if (speaker != null) {
 			// (what they last said to you: the stranger's Confront answers it, IntroTones)
 			com.jaymoskingdoms.LastWords.heard(speaker, player, Languages.heard(player, speaker, message.message()));

@@ -13,6 +13,12 @@
   it happens without a mod that adds snakes.
 - **Limbs and gender** (`GearTalk`): lines about a stand-in, Frostborn-made or missing limb say arm or leg; the gilded plate
   talk says son and my lord, daughter and my lady, or child and your worship if you never chose a look in MCA.
-- Not changed: the supper offer and the pledge's thanks, flagged by mistake on the page. MCA's own stock lines are still
-  there until Andy has seen the new ones.
+- **Our own stock talk** (`StockTalk`, `McaStockTalkMixin`): hellos, chats, jokes, stories, handshakes, hugs, flirting, family,
+  trades, guards, staying and hiring now use 789 lines of ours, in five voices shared out among MCA's personalities, instead of
+  MCA's. The server picks the line, so "Is that so?" can follow a hello, and a player doesn't hear the same line again for the
+  next 24 while there's another to say. Add more by number in `stock-talk.json` (from 0, no gaps). MCA's own words stay for
+  gifts, weddings, children, chores, cries and rock, paper, scissors.
+- **Ruin Keepers**: each city's keepers tell how it fell, why they ask for emeralds and where the map goes in their own words
+  (24 paragraphs, approved by Andy).
+- Not changed: the supper offer and the pledge's thanks, flagged by mistake on the page.
 - Built; not played.

@@ -263,6 +263,7 @@ public final class TalkThreads {
 		TalkOn.register();
 		TalkAsk.register();
 		GoOn.register();
+		StockTalk.register();
 		Vipers.register();
 	}
 
