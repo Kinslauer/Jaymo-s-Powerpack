@@ -18042,3 +18042,18 @@ Not tested in game: only built by the PR checks.
 - Punch poses can now be as short as 2 ticks so they keep up (`BoxingPoses` QUICKEST_PUNCH 3 -> 2).
 - NPC fists match (FistPace.NPC 5 -> 2.5; Kingdoms keeps its own numbers).
 - Built; not played.
+
+## 0.37.40 (2026-12-22): NPC blows come from their real swing (#3965)
+
+- **The swing decides the direction**: a fighter's blow now comes on the line and from the side of the swing it really throws (an overhead high, a riser low, a flat cut across from its side, a thrust in the middle), read from its animation (`combat/SwingPaths`, `AttackTells.lineForSwing`), so the body and the cue agree. A training partner held to one line keeps it.
+- Kingdoms asks which line a trained fighter wants (`AttackTells.wantedLine`) and which side a duellist's weapon is on (`Sides.npcNext`).
+- People no longer lean to a rule's side before a blow (`SidePose.NPC_LEAN` off); their held wind-up shows it.
+- Built; not played.
+
+## 0.37.41 (2026-12-22): Swing-path arcs, parry by closeness (#3968)
+
+- **The arc**: a blow at you from anyone in view now draws the path its swing really takes on them: a thin curved streak along the blade's way, faint where it starts and an arrowhead where it ends, at its true angle (a slant slanted, a riser rising, a thrust a short dart). It replaces the arrow or line shape; timing and colours are as before (faint, then solid for the last 0.8 s; white, violet, red, gold in the parry window), then it flashes how it met your guard. Only you see it, a player's swing shows the same, each fighter in view draws its own, a feint's arc snaps to the new path, and blows from off the screen keep the edge glow (`IncomingBlowsClient.arcPoints/drawArc`; the path rides `IncomingBlows.Incoming`, from `SwingPaths.note/current`).
+- **Parry by closeness**: a raised guard still blocks any front blow whole; a guard on the blow's line has the whole perfect-parry window, one on the line beside it half of it, the opposite line no parry (`Guard.apart`, `Guard.perfectTicks`). The gold window on the cue follows the same rule.
+- **Blocks meet the blade**: a met guard goes to where the blade came in (high, low, across or hanging) and turns toward its side (`Armed.Met` angle, `ParryPose`, first-person guard too).
+- **Your blows read from your swing**: a player's cut comes on its swing's line and from its side for guards and for NPC parries (`GuardStances.playerLine`, `Sides.toMeet`); a thrust still goes where it's pointed.
+- Built; not played.

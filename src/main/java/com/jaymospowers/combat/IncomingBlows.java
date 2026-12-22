@@ -54,9 +54,10 @@ public final class IncomingBlows {
 	 * Server → the one a blow is coming at: from {@code attacker} (entity id), landing in {@code ticks}, too {@code heavy}
 	 * to parry, or {@code yellow}: can't be blocked ({@link Guard#UNBLOCKABLE_TAG}); {@code tell}: the client draws the star and rings the bell itself (a player's swing, whose tell nobody else
 	 * gets), otherwise the server already did (a mob's); {@code line}: the line it's aimed at ({@link GuardStances}), or
-	 * {@link #NO_LINE}.
+	 * {@link #NO_LINE}; {@code path}: the path its swing takes ({@link SwingPaths#pack}), which the cue draws on the swinger
+	 * (Andy's picks c1-c7, 2026-12-22).
 	 */
-	public record Incoming(int attacker, int ticks, boolean heavy, boolean tell, boolean yellow, int line) implements CustomPacketPayload {
+	public record Incoming(int attacker, int ticks, boolean heavy, boolean tell, boolean yellow, int line, int path) implements CustomPacketPayload {
 		public static final Type<Incoming> TYPE = new Type<>(JaymosPowers.id("incoming_blow"));
 		public static final StreamCodec<ByteBuf, Incoming> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Incoming::attacker,
@@ -65,6 +66,7 @@ public final class IncomingBlows {
 			ByteBufCodecs.BOOL, Incoming::tell,
 			ByteBufCodecs.BOOL, Incoming::yellow,
 			ByteBufCodecs.VAR_INT, Incoming::line,
+			ByteBufCodecs.INT, Incoming::path,
 			Incoming::new);
 
 		@Override
@@ -122,6 +124,18 @@ public final class IncomingBlows {
 	 * weapon's reach (0 or less: the player's own). Told to every player it's aimed at.
 	 */
 	public static void swing(ServerPlayer attacker, int upswing, double range) {
+		swing(attacker, upswing, range, null, false);
+	}
+
+	/**
+	 * {@link #swing(ServerPlayer, int, double)} for a swing whose {@code animation} is known ({@code mirrored}: an off hand's
+	 * blade): its path is noted ({@link SwingPaths#note}), so the cue draws it and the blow comes on its line and from its
+	 * side (Andy's picks c6 and p3, 2026-12-22).
+	 */
+	public static void swing(ServerPlayer attacker, int upswing, double range, @Nullable String animation, boolean mirrored) {
+		if (animation != null && !animation.isEmpty()) {
+			SwingPaths.note(attacker, SwingPaths.of(animation, mirrored));
+		}
 		// (a blow thrown ends a long or hanging guard held lowered: Andy's pick, "you settle into your normal stance")
 		GuardForms.release(attacker);
 		if (!(attacker.level() instanceof ServerLevel level) || attacker.isSpectator() || !attacker.isAlive()) {
@@ -145,8 +159,8 @@ public final class IncomingBlows {
 					continue;
 				}
 			}
-			// (the line they aim at, so the cue forms its chevron)
-			send(target, attacker, upswing, false, false, true, GuardStances.lineOfPart(com.jaymospowers.core.Dismember.aimedPart(attacker, target)));
+			// (the line it comes on: its swing's, else the part they aim at)
+			send(target, attacker, upswing, false, false, true, GuardStances.playerLine(attacker, target));
 		}
 	}
 
@@ -187,14 +201,16 @@ public final class IncomingBlows {
 			return;
 		}
 		if (ServerPlayNetworking.canSend(player, Incoming.TYPE)) {
-			ServerPlayNetworking.send(player, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, false, false, line));
+			ServerPlayNetworking.send(player, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, false, false, line,
+				SwingPaths.pack(SwingPaths.current(attacker, line))));
 		}
 		MasterStrike.turned(player, attacker, line);
 	}
 
 	private static void send(ServerPlayer target, LivingEntity attacker, int ticks, boolean heavy, boolean yellow, boolean tell, int line) {
 		if (ServerPlayNetworking.canSend(target, Incoming.TYPE)) {
-			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow, line));
+			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow, line,
+				SwingPaths.pack(SwingPaths.current(attacker, line))));
 		}
 		// in Time Flow the blow is marked over its attacker from now, and met as it comes (docs/Crowd-Fights-Plan.md, steps 2 and 3)
 		com.jaymospowers.power.chrono.ChronoFlow.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);

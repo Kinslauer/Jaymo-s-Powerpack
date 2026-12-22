@@ -287,8 +287,8 @@ public final class GuardStances {
 	}
 
 	/**
-	 * The line {@code player}'s blow at {@code victim} comes on: the part they aim at (a picked lock-on region, else their
-	 * crosshair). Locked on to {@code victim} with no region picked, the key the blow was steered by leans it instead (Andy's
+	 * The line {@code player}'s blow at {@code victim} comes on: a move's own target's, else the path of the swing they just
+	 * threw ({@link SwingPaths#recent}), else the part they aim at (a picked lock-on region, else their crosshair). Locked on to {@code victim} with no region picked, the key the blow was steered by leans it instead (Andy's
 	 * pick a6, 2026-12-17): W, A and D the middle, S the thrust's own line, low when it's pointed down, else high.
 	 */
 	public static int playerLine(Player player, LivingEntity victim) {
@@ -301,6 +301,12 @@ public final class GuardStances {
 				case LEGS -> LOW;
 				default -> MID;
 			};
+		}
+		// (Andy's pick p3, 2026-12-22) a swing thrown just now comes on its own path's line: the W/A/D/S key that steered
+		// it picked that swing (SwingPaths). A thrust still goes in where it's pointed, as below
+		SwingPaths.Path swung = SwingPaths.recent(player);
+		if (swung != null && !swung.thrust()) {
+			return swung.line();
 		}
 		if (com.jaymospowers.core.LockOn.target(player) == victim && com.jaymospowers.core.LockOnRegions.aimedLimb(player, victim) == null) {
 			int steer = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
@@ -458,6 +464,11 @@ public final class GuardStances {
 		HELD.put(mob, Mth.clamp(line, LOW, HIGH));
 	}
 
+	/** The line {@code mob} is held to ({@link #hold}), or null. */
+	public static @Nullable Integer heldLine(Mob mob) {
+		return HELD.get(mob);
+	}
+
 	/** {@code mob}'s blows pick their lines again ({@link #hold}). Public for Kingdoms. */
 	public static void release(Mob mob) {
 		HELD.remove(mob);
@@ -473,6 +484,15 @@ public final class GuardStances {
 		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
 		// (Andy's KingdomCome pick n1) a person's blow comes from a side, shown on it, and flips it
 		Sides.npcBlow(mob, Mth.clamp(line, LOW, HIGH), until);
+	}
+
+	/**
+	 * {@code mob}'s coming blow is on {@code line} until {@code until} (game time), from {@code side} (its own: where the swing
+	 * it throws starts, {@link SwingPaths}). Andy's pick t1 (2026-12-22): the swing decides the side, not a rule.
+	 */
+	public static void aimSwing(LivingEntity mob, int line, long until, int side) {
+		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
+		Sides.npcSwing(mob, Mth.clamp(line, LOW, HIGH), until, side);
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */

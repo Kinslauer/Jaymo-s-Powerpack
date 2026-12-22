@@ -84,8 +84,15 @@ public final class ParryPose {
 	 * What's on a render state: whose it is (entity id), which arm guards, the line met ({@link Armed#HIGH}...; -1: only
 	 * held up), how long ago (ticks; -1: nothing lately) and whether that was a parry.
 	 */
-	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw, int stance, boolean twoHand) {
+	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw, int stance, boolean twoHand,
+		float angle) {
 	}
+
+	/**
+	 * Andy's pick p2 (2026-12-22): a met guard turns to where the blade came in ({@link Armed.Met#angle}): the shoulders
+	 * round toward its side, and the guard lifted for one from above or sunk for one from below (radians, pixels).
+	 */
+	static final float MEET_TURN = 0.35F, MEET_LIFT = 0.25F, MEET_SINK = 0.5F;
 
 	/** How far up or down the eyes look (degrees) for a high or low guard to tip all the way it follows ({@link #STANCE_LOOK}). */
 	static final float LOOK_FULL = 60.0F;
@@ -146,7 +153,7 @@ public final class ParryPose {
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),
 			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.form(entity),
-			com.jaymospowers.combat.Grip.twoHanded(entity) && entity.getOffhandItem().isEmpty());
+			com.jaymospowers.combat.Grip.twoHanded(entity) && entity.getOffhandItem().isEmpty(), lately ? met.angle() : Float.NaN);
 	}
 
 	/** Right after a model is animated (for the layers, and as each model is drawn). */
@@ -233,11 +240,20 @@ public final class ParryPose {
 		} else {
 			f.set(otherArm, arms[3], side * arms[4], -side * arms[5]);
 		}
-		float pitch = hips[0] - RECOIL_HIPS * k, yaw = -side * hips[1];
+		float pitch = hips[0] - RECOIL_HIPS * k, yaw = -side * hips[1], sink = 0.0F;
+		if (!Float.isNaN(parry.angle()) && parry.since() >= 0.0F) {
+			// (Andy's pick p2) turned to the blade: held while the guard stays on the line, eased off as it lets go
+			float hold = 1.0F - Mth.clamp((parry.since() - (HOLD_TICKS - 3.0F)) / 3.0F, 0.0F, 1.0F);
+			float a = parry.angle() * Mth.DEG_TO_RAD;
+			yaw += Mth.sin(a) * MEET_TURN * hold;
+			float up = Mth.cos(a);
+			f.add(mainArm, -Math.max(0.0F, up) * MEET_LIFT * hold);
+			sink = Math.max(0.0F, -up) * MEET_SINK * hold;
+		}
 		f.set(PoseBlend.HIP_PITCH, pitch);
 		f.set(PoseBlend.HIP_YAW, yaw);
 		f.set(PoseBlend.HIP_ROLL, side * hips[2]);
-		f.set(PoseBlend.DROP, hips[3]);
+		f.set(PoseBlend.DROP, hips[3] + sink);
 		f.set(PoseBlend.FORWARD, -RECOIL_BACK * k);
 		// the head stays on the foe
 		f.add(PoseBlend.HEAD, -pitch);

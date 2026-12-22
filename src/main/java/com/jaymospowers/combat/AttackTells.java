@@ -563,6 +563,37 @@ public final class AttackTells {
 		return line;
 	}
 
+	/**
+	 * Andy's picks r1 and t1 (2026-12-22, of KenshiCraft: "i like how the npcs clearly indicate their attack directions, but
+	 * i dont want the rigid attack directions"): a fighter's blow comes on the line and from the side of the swing it really
+	 * throws ({@code animation}, {@code mirrored} for an off hand's blade: {@link SwingPaths}), so the cue and the body agree.
+	 * Kingdoms picks the swing first (a trained fighter one that goes at your guard's gap, {@link #wantedLine}). A training
+	 * partner held to one line ({@link GuardStances#hold}) keeps it, whatever it swings, so the lesson stays the same. Keeps
+	 * the line till {@code landsAt} and returns it. Public for Kingdoms (its {@code PowersCompat}, by reflection).
+	 */
+	public static int lineForSwing(Mob mob, LivingEntity target, long landsAt, String animation, boolean mirrored) {
+		SwingPaths.Path path = SwingPaths.of(animation, mirrored);
+		// (Andy's pick c1) the cue at the one it's aimed at draws this swing's path
+		SwingPaths.note(mob, path);
+		Integer held = GuardStances.heldLine(mob);
+		int line = held != null ? held : path.line();
+		GuardStances.aimSwing(mob, line, landsAt, path.side());
+		return line;
+	}
+
+	/**
+	 * Kingdoms (by reflection), as it picks a fighter's swing at {@code target}: the line it wants to come on, or
+	 * {@link Integer#MIN_VALUE} for any. A fighter who reads a guard ({@link GuardStances#aimsAtGaps}) wants the line your
+	 * guard leaves open, most often ({@link GuardStances#pick}); a training partner the line it's held to; anyone else
+	 * throws whatever swing comes next.
+	 */
+	public static int wantedLine(Mob mob, LivingEntity target) {
+		if (GuardStances.heldLine(mob) != null || GuardStances.aimsAtGaps(mob)) {
+			return GuardStances.pick(mob, target);
+		}
+		return Integer.MIN_VALUE;
+	}
+
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
 	public static void tellYellow(ServerLevel level, LivingEntity mob, int windup) {
 		yellow(level, tellAt(mob), windup, mob);
