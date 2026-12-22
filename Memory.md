@@ -1384,3 +1384,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-22 kenshi-npc-interactions: MCA guards and hired blades fight then walk off after encounters.
 - 2026-12-22 kenshi-npc-interactions: Defying tax or faith marks envoys as wanted for a day plus a charge.
 - 2026-12-22 kenshi-npc-interactions: A bribe to hunters lasts four days and persists across game restarts.
+- 2026-12-22 kenshi-npc-interactions: PR #3964 was merged into the master branch.
+- 2026-12-22 kenshi-npc-interactions: The task moved to the Agents/Done folder.
