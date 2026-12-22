@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 17:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 17:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3989 Your nanites take in your tools, weapons, shield, bows and a shulker box (Powers, 2026-12-22)
 - [ ] #3988 Throw a swarm of your nanites, and die into a cocoon that keeps your things (Powers, Kingdoms, 2026-12-22)
 - [ ] #3987 Cold stops your nanites, arrows slip through them, and they take a fall into lava (Powers, 2026-12-22)
 - [ ] #3985 The wild nanite suit shows, and each strain in its own colour (Powers, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3924 The skill web as a star map: big page hubs, short straight links (Kingdoms, 2026-12-21)
 - [ ] #3922 A vault or chest at the edge of new land doesn't freeze the server (Kingdoms, 2026-12-21)
 - [ ] #3921 Heritage looks, tails and crests on mobs again: ModernFix builds mob renderers at start (Powers, 2026-12-21)
-- [ ] #3920 taverns calm and smoke-free: the company doesn't frighten the house, every indoor stove has a chimney (Kingdoms, 2026-12-21)
-- …and 1669 older ones.
+- …and 1670 older ones.
 
 ## Health
 
