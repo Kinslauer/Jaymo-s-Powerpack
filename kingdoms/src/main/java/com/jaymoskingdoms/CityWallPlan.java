@@ -649,6 +649,28 @@ final class CityWallPlan {
 		return Math.hypot(ox, oz) - this.radius(theta(ox, oz));
 	}
 
+	/** Whether the box {@code minX..maxX, minZ..maxZ} lies inside the wall with {@code margin} to spare at every corner. */
+	boolean within(int minX, int minZ, int maxX, int maxZ, double margin) {
+		for (int x : new int[] {minX, maxX}) {
+			for (int z : new int[] {minZ, maxZ}) {
+				if (this.offset(x, z) >= -margin) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** How far from {@code x, z} the ring reaches at its furthest, ditch and bank included. */
+	double far(int x, int z) {
+		double most = 0.0;
+		for (int i = 0; i < SPOKES; i++) {
+			double a = i * 2.0 * Math.PI / SPOKES, d = this.r[i] + BANK_OUT;
+			most = Math.max(most, Math.hypot(this.cx + Math.cos(a) * d - x, this.cz + Math.sin(a) * d - z));
+		}
+		return most;
+	}
+
 	/** Whether {@code x, z} lies inside the wall, clear of it. */
 	boolean inside(int x, int z) {
 		return this.offset(x, z) < -1.0;

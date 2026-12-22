@@ -502,6 +502,10 @@ public final class Planner {
 				}
 			}
 		}
+		if (only == null && !s.choices.isEmpty() && CityWalls.ringed(level, f)) {
+			// (nowhere left inside its city wall: it's full, and raises a ring outside it, WalledTowns)
+			WalledTowns.cramped(level, f);
+		}
 		// (kept, ended, so a Master Builder's pick with no site doesn't search all over again before the rest each time;
 		// it's looked through afresh once it has been ended for the keeping time)
 		s.ended = true;
@@ -749,7 +753,8 @@ public final class Planner {
 			runs++;
 			List<int[]> taken = taken(level, f);
 			Works.Site works = Works.of(level.getServer(), f.id());
-			boolean town = WalledTowns.walled(level.getServer(), f);
+			// (a city the world ringed with a wall keeps its builders inside it too: WalledTowns.plannable)
+			boolean town = WalledTowns.walled(level.getServer(), f) || CityWalls.ringed(level, f);
 			boolean looked = false;
 			for (; r <= reach; r += RING_STEP, ringIndex++, i = 0) {
 				if (firstRing >= 0 && ringIndex > firstRing + RING_LOOKAHEAD) {
