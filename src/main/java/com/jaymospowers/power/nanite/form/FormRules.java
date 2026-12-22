@@ -27,6 +27,9 @@ public final class FormRules {
 		if (state.form() == NanoForm.MOB && state.mob().isPresent()) {
 			return state.mob().get().dimensions();
 		}
+		if (state.form() == NanoForm.SWARM) {
+			return com.jaymospowers.power.nanite.unbound.Unbound.dimensions(player, state.form().dimensions()); // (The Unbound's far bigger)
+		}
 		final EntityDimensions custom = state.form().dimensions();
 		return custom != null ? custom : original;
 	}
@@ -178,7 +181,8 @@ public final class FormRules {
 	/** Mobs ignore a disguised player they haven't noticed, and can't pick out a swarm at all. */
 	public static boolean hiddenFromMobs(final Player player) {
 		final NanoState state = NanoAttachments.get(player);
-		return state.form() == NanoForm.BLOCK && state.hidden() || state.form() == NanoForm.SWARM && state.feature(NanoFeatures.SWARM);
+		return state.form() == NanoForm.BLOCK && state.hidden() || state.form() == NanoForm.SWARM && state.feature(NanoFeatures.SWARM)
+			&& !com.jaymospowers.power.nanite.unbound.Unbound.on(player); // (nobody misses The Unbound)
 	}
 
 	/** Hostile mobs close enough that can currently see this player. */

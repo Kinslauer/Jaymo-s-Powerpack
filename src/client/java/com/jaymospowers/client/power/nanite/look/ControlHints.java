@@ -146,6 +146,19 @@ public final class ControlHints {
 				}
 			}
 			case SWARM -> {
+				final boolean unbound = com.jaymospowers.power.nanite.unbound.Unbound.on(player);
+				final String ultimate = key(com.jaymospowers.client.JaymosPowersClient.ultimateKey());
+				if (unbound) {
+					title.append(Txt.s("hint.title.unbound", "The Unbound"));
+					lines.add(new Line(key(keys.keyAttack), Txt.s("hint.does.unbound.stream", "stream cubes")));
+					lines.add(new Line(key(keys.keyUse), Txt.s("hint.does.unbound.dive", "dive (tap), spear (hold)")));
+					lines.add(new Line(ultimate, Txt.s("hint.does.unbound.split", "split in three / join")));
+					lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.unbound.end", "end it")));
+					break;
+				}
+				if (com.jaymospowers.power.nanite.unbound.Unbound.opened(player) && com.jaymospowers.power.nanite.unbound.Unbound.rest(player) <= 0L) {
+					lines.add(new Line(key(keys.keyDown) + " + " + ultimate, Txt.s("hint.does.unbound", "go Unbound")));
+				}
 				title.append(Txt.s("hint.title.scout_swarm", "Scout swarm"));
 				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down", "up / down")));
 				lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.pull_back_together", "pull back together")));

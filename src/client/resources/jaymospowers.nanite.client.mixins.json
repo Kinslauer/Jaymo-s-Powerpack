@@ -38,7 +38,8 @@
 		"BackLegsMotionMixin",
 		"NaniteMobStateMixin",
 		"SheepWoolColorMixin",
-		"SheepWoolMixin"
+		"SheepWoolMixin",
+		"UnboundPushOutMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

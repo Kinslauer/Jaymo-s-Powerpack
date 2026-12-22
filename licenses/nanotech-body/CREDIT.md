@@ -24,6 +24,8 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   generation, saplings and pots are not ported: the nest that grows them (NaniteNest) is our own. Nor are the creatures'
   own drops (Shardling Crystal, Sentry Lens, Lurker Jaw) and what they craft. Cyan is amethyst here too.
 - Its Cold (`power.nanite.wild.NaniteCold`), for nanite mobs, swarms and nest creatures only, not players' nanites.
+- The Unbound (`power.nanite.unbound`): the look, sounds, stream, dive, spear, split and unbinding of its Hive's swarm, as the
+  scout swarm's ultimate for a player. The boss itself, its Hive and the Swarm Heart are not ported.
 - Changed: no nanite mob or swarm comes into the world on its own (they spread from wild nanites that fall from the sky),
   their names stay their own, their glints pulse from black to amethyst, and mobs throwing snowballs at nanite
   bodies are left out.

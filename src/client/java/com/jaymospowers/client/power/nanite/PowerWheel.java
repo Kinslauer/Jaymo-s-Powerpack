@@ -996,6 +996,22 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		if (state.mimic().isPresent()) {
 			slots.add(new Slot(Txt.s("wheel.own_skin", "Your own skin"), Txt.s("wheel.own_skin.does", "Stop copying their skin."), null, icon(Items.NAME_TAG), () -> act(NanoPayloads.Action.UNMIMIC)));
 		}
+		// (Andy's nanite mob picks u1, u2) the scout swarm's ultimate, last: shown to every host, with what it's waiting for
+		if (com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			final boolean split = com.jaymospowers.power.nanite.unbound.Unbound.live(player).split();
+			slots.add(new Slot(split ? Txt.s("wheel.unbound.join", "Join up") : Txt.s("wheel.unbound.split", "Split in three"),
+				split ? Txt.s("wheel.unbound.join.does", "All three back into one.") : Txt.s("wheel.unbound.split.does", "You steer one; the other two dart in and bite."),
+				null, icon(Items.HEAVY_CORE), () -> act(NanoPayloads.Action.UNBOUND_SPLIT)).quick(key(com.jaymospowers.client.JaymosPowersClient.ultimateKey())));
+		} else if (state.absorbed() && (form == NanoForm.HUMAN || form == NanoForm.SWARM)) {
+			final long rest = com.jaymospowers.power.nanite.unbound.Unbound.rest(player);
+			final String waits = !com.jaymospowers.power.nanite.unbound.Unbound.opened(player) ? Txt.s("unbound.locked", "The Unbound opens once every nanite power has")
+				: rest > 0L ? Txt.s("unbound.resting", "The Unbound is resting: %s", com.jaymospowers.power.nanite.unbound.Unbound.clock(rest))
+				: !com.jaymospowers.power.nanite.form.EnergyRules.affords(player, com.jaymospowers.power.nanite.unbound.Unbound.LEAST_ENERGY)
+				? Txt.s("unbound.energy", "The Unbound needs at least half your energy, and takes it all") : riding || form == NanoForm.HUMAN ? busy : null;
+			slots.add(new Slot(Txt.s("wheel.unbound", "The Unbound"), Txt.s("wheel.unbound.does", "Every cube you have, loose at once: 30 seconds as a huge cloud, for all your energy."),
+				waits, icon(Items.HEAVY_CORE), () -> act(NanoPayloads.Action.UNBOUND)).quick(Txt.s("wheel.unbound.quick", "%s + %s as the scout swarm",
+				key(Minecraft.getInstance().options.keyDown), key(com.jaymospowers.client.JaymosPowersClient.ultimateKey()))));
+		}
 		return slots;
 	}
 

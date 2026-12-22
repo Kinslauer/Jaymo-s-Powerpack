@@ -192,7 +192,7 @@ public final class SeedServer {
 	}
 
 	private static void act(final ServerPlayer player, final SeedPayloads.Act act) {
-		if (!SeedRules.canControl(player)) {
+		if (!SeedRules.canControl(player) || com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
 			return;
 		}
 		final NaniteMass mass = carried(player);

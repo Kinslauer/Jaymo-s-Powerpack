@@ -230,6 +230,9 @@ public final class TockWorks {
 	 * solid (things stop at it) where the space was empty, amethyst to look at. Returns how many blocks went up.
 	 */
 	public static int wall(final LivingEntity host, final Vec3 toward, final double out, final int ticks) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(host)) {
+			return 0; // (someone's Unbound close by has the nanites loose)
+		}
 		if (!(host.level() instanceof ServerLevel level)) {
 			return 0;
 		}
@@ -337,6 +340,9 @@ public final class TockWorks {
 	 * {@code from}; whatever was after them goes after it. It falls apart when hit or after a while.
 	 */
 	public static boolean decoy(final LivingEntity of, final @Nullable LivingEntity from) {
+		if (com.jaymospowers.power.nanite.unbound.Unbound.shaken(of)) {
+			return false; // (someone's Unbound close by has the nanites loose)
+		}
 		if (!(of.level() instanceof ServerLevel level)) {
 			return false;
 		}

@@ -59,15 +59,54 @@ public abstract class PlayerMixin {
 			this.nanotech$wasSwarm = true;
 			now = new Vec3(now.x * 0.5, 0.0, now.z * 0.5);
 		}
-		if (player.isLocalPlayer()) {
+		final com.jaymospowers.power.nanite.unbound.Unbound.Live unbound = com.jaymospowers.power.nanite.unbound.Unbound.live(player);
+		if (player.isLocalPlayer() && unbound == null) {
 			// (this skips the game's own moving, and the check for bars and fences with it: a swarm streams through them too)
 			com.jaymospowers.power.nanite.form.SlipRules.clientTick(player, input);
 		}
-		final Vec3 motion = SwarmRules.motion(player, ClimbRules.input(player), now);
+		Vec3 motion = unbound == null ? SwarmRules.motion(player, ClimbRules.input(player), now)
+			: com.jaymospowers.power.nanite.unbound.Unbound.motion(player, unbound, ClimbRules.input(player), now);
+		if (unbound != null) {
+			motion = this.nanotech$seep(player, unbound, motion);
+		}
 		player.setDeltaMovement(motion);
 		player.move(MoverType.SELF, motion);
 		player.resetFallDistance();
 		ci.cancel();
+	}
+
+	/**
+	 * The Unbound seeps through blocks (pick u7): in one already, or pushed against one a moment, it goes on through, slowly.
+	 * Never through what nothing can break, and never in a dive (a wall stops that).
+	 */
+	@Unique
+	private Vec3 nanotech$seep(final Player player, final com.jaymospowers.power.nanite.unbound.Unbound.Live unbound, final Vec3 motion) {
+		final boolean inside = com.jaymospowers.power.nanite.unbound.Unbound.blocked(player, Vec3.ZERO);
+		// (pushed straight at it: skimming along a floor or a wall doesn't count)
+		final double x = Math.abs(motion.x), y = Math.abs(motion.y), z = Math.abs(motion.z);
+		final Vec3 mostly = x >= y && x >= z ? new Vec3(motion.x, 0.0, 0.0) : y >= z ? new Vec3(0.0, motion.y, 0.0) : new Vec3(0.0, 0.0, motion.z);
+		final boolean pushed = unbound.mode() != com.jaymospowers.power.nanite.unbound.Unbound.DIVING
+			&& com.jaymospowers.power.nanite.unbound.Unbound.blocked(player, mostly);
+		this.nanotech$pushing = pushed || inside ? this.nanotech$pushing + 1 : 0;
+		final boolean through = (inside || this.nanotech$pushing > com.jaymospowers.power.nanite.unbound.Unbound.PRESS);
+		Vec3 way = motion;
+		if (through && way.length() > com.jaymospowers.power.nanite.unbound.Unbound.SEEP) {
+			way = way.normalize().scale(com.jaymospowers.power.nanite.unbound.Unbound.SEEP);
+		}
+		player.noPhysics = through && com.jaymospowers.power.nanite.unbound.Unbound.seeps(player, way);
+		return way;
+	}
+
+	/** Pushing at a wall as The Unbound for this long (ticks). */
+	@Unique
+	private int nanotech$pushing;
+
+	/** The world lets The Unbound be inside a block (the game sets this back every tick, and would put them back outside). */
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void nanotech$unboundInBlocks(final CallbackInfo ci) {
+		if ((Object) this instanceof ServerPlayer player && com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			player.noPhysics = true;
+		}
 	}
 
 	/**

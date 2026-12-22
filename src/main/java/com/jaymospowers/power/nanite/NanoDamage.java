@@ -21,6 +21,8 @@ public final class NanoDamage {
 	public static final ResourceKey<DamageType> NANITES = key("nanites");
 	/** A Nanite Swarm picking at someone (see mob.NaniteSwarm). */
 	public static final ResourceKey<DamageType> NANITE_SWARM = key("nanite_swarm");
+	/** The Unbound's spear: through armour and shields. */
+	public static final ResourceKey<DamageType> UNBINDING = key("unbinding");
 	/**
 	 * Each kind once more, for when someone's to blame: its death message names them ("eaten by Alex's nanites"). (The
 	 * game gives a death message the one who did it only if its kind is made for that, the way it has "blew up" and

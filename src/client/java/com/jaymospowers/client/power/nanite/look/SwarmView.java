@@ -23,12 +23,16 @@ public final class SwarmView {
 
 	/** How far behind the cloud the view drops (blocks), and how far above your eyes; less where a wall is in the way. */
 	public static final double BACK = 2.6, UP = 0.45;
+	/** The same behind The Unbound, which is far bigger. */
+	private static final double UNBOUND_BACK = 6.0, UNBOUND_UP = 1.0;
 	/** Room kept between the view and the block it backed up against. */
 	private static final double CLEARANCE = 0.2;
 	/** How much of the way the view has dropped back (0 in your eyes, 1 all the way); your own cubes show from this on. */
 	private static final float SHOW_FROM = 0.05F;
 
 	private static float pull;
+	/** How much of the way out to The Unbound's view (0 to 1). */
+	private static float out;
 	private static long lastNanos;
 
 	/** Your own player, as a swarm, with the swarm view on? */
@@ -51,6 +55,7 @@ public final class SwarmView {
 		}
 		final boolean want = wanted(player);
 		pull += ((want ? 1.0F : 0.0F) - pull) * (1.0F - (float) Math.exp(-dt * (want ? 6.0F : 8.0F)));
+		out += ((com.jaymospowers.power.nanite.unbound.Unbound.on(player) ? 1.0F : 0.0F) - out) * (1.0F - (float) Math.exp(-dt * 3.0F));
 		if (!want && pull < 0.01F) {
 			pull = 0.0F;
 		}
@@ -60,7 +65,7 @@ public final class SwarmView {
 		final float ease = pull * pull * (3.0F - 2.0F * pull);
 		// behind where you look (flattened a little, so looking down doesn't put the view straight overhead), and up a bit
 		final Vec3 look = Vec3.directionFromRotation(pitch * 0.6F, yaw);
-		final Vec3 want3 = look.scale(-BACK * ease).add(0.0, UP * ease, 0.0);
+		final Vec3 want3 = look.scale(-(BACK + (UNBOUND_BACK - BACK) * out) * ease).add(0.0, (UP + (UNBOUND_UP - UP) * out) * ease, 0.0);
 		final double length = want3.length();
 		if (length < 1.0E-4) {
 			return null;
