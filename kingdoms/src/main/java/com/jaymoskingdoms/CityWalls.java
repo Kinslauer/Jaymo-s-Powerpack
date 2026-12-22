@@ -252,6 +252,7 @@ public final class CityWalls {
 			this.plan = new CityWallPlan(tag.getIntOr("cx", 0), tag.getIntOr("cz", 0), r, tag.getIntArray("top").orElse(new int[r.length]), moat,
 				tag.getIntOr("water", CityWallPlan.NONE), tag.getIntArray("gates").orElse(new int[0]), tag.getIntArray("towers").orElse(new int[0]),
 				tag.getIntOr("wealth", 1), tag.getLongOr("seed", 0L));
+			this.plan.setPosterns(tag.getIntArray("posterns").orElse(new int[0]), tag.getIntArray("postern_tops").orElse(new int[0]));
 			this.palette = tag.getIntOr("palette", 0);
 		}
 
@@ -271,6 +272,8 @@ public final class CityWalls {
 			tag.putInt("water", this.plan.water);
 			tag.putIntArray("gates", this.plan.gates);
 			tag.putIntArray("towers", this.plan.towers);
+			tag.putIntArray("posterns", this.plan.posternFields());
+			tag.putIntArray("postern_tops", this.plan.bridgeTops);
 			tag.putInt("wealth", this.plan.wealth);
 			tag.putLong("seed", this.plan.seed);
 			tag.putInt("palette", this.palette);

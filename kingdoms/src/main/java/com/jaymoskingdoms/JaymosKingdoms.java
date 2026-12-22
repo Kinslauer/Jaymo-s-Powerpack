@@ -983,6 +983,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a city wall round each seat compound and big Epic town as the world makes it
 		CityWalls.register();
 		CityGates.register();
+		CitySallies.register();
 		LostCastles.register();
 		ReadySteadings.register();
 		HauntedManors.register();
@@ -1127,6 +1128,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-18: Siegeworks' engines, our own) the siege engines players build: the trebuchet first
 		SiegeEngines.register();
 		SiegeBuilders.register();
+		CityMending.register();
 		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
