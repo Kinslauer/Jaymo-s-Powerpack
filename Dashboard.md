@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 05:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 05:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3974 siege camps before walled cities (Kingdoms, 2026-12-22)
 - [ ] #3972 city sieges - the wall, then the streets, then the keep (Kingdoms, 2026-12-22)
 - [ ] #3971 folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (Kingdoms, 2026-12-22)
 - [ ] #3970 realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3909 a plague doctor comes to sick towns (Kingdoms, 2026-12-21)
 - [ ] #3908 Villagers shun those who show a catching sickness (Kingdoms, 2026-12-21)
 - [ ] #3905 combat isolate - combat mode on strike and Tab, flick sides off, middle guard on F, short heavies held raised (Powers, 2026-12-21)
-- [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
-- …and 1655 older ones.
+- …and 1656 older ones.
 
 ## Health
 
