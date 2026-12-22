@@ -23,6 +23,15 @@ owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Crowns.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Captures.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Bounties.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/FrontierCast.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Comrades.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Loans.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/McaBridge.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Outlaws.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Pickpocket.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Placed.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Uniforms.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/mixin/mca/McaGuardFoesMixin.java
   - tools/check_lang_keys.py
   - docs/ai-bundle/references/Reference-Notes.md
   - changes/kingdoms/kenshi-npc-interactions.md
@@ -45,3 +54,5 @@ owns:
 [PR #3964](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3964) adds the 14 selected encounters and settlement systems. Road challenges start with a hail, town conquest uses the existing crown rules, and hired company work orders are opt-in. Change note in changes/kingdoms/kenshi-npc-interactions.md.
 
 All three builds, PR checks, language coverage, packaging and animation checks passed locally. The Windows data checker reported the same 210 findings with master inputs, zero using forward-slash paths. No client, server or performance profile run. Check live hails, captive rescues, contracts, garrisons and worker priorities in play.
+
+Review fixes, 2026-12-22 (Andy: fix all nine). Raiders, hunters, envoys, garrisons and hired blades fight as MCA guards and walk off when done (`FrontierCast`). Ambushed catchers leave the captive down while they fight. Defying tax or faith envoys means wanted for a day plus a charge. Workers reap only the owner's or unowned crops. A bribe to hunters lasts four days, kept across restarts. Garrisons look for foes every second. Pickpocketing beats the haggle menu. Tavern specialists appear only in taverns and keep their own gear. Kingdoms build, PR, language and animation checks pass. Fights not yet seen in game.
