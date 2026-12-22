@@ -84,6 +84,8 @@ public final class NaniteMobLayer<S extends LivingEntityRenderState, M extends E
 			return;
 		}
 		final int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
+		// (wild nanites: their glints pulse up to their strain's colour instead)
+		final Integer wild = ((FabricRenderState) state).getData(CloudRegistry.WILD);
 		// (the model is drawn upside down and mirrored, the game's way: undo that, so the cubes are lit and shaded the right way up)
 		poseStack.pushPose();
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -111,7 +113,7 @@ public final class NaniteMobLayer<S extends LivingEntityRenderState, M extends E
 					axes[j * 3 + 2] = axis.z;
 				}
 				m.transformPosition(-cube.x(), -cube.y(), cube.z(), p);
-				Glow.box(buffer, p.x, p.y, p.z, axes, Glow.color(cube.glow(), 0.45F));
+				Glow.box(buffer, p.x, p.y, p.z, axes, wild != null ? Glow.color(cube.glow(), 0.3F, 0.0F, wild) : Glow.color(cube.glow(), 0.45F));
 			}
 		});
 		poseStack.popPose();

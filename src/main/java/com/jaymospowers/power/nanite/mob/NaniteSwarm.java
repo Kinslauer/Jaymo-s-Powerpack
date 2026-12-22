@@ -45,8 +45,9 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Nanite Swarm: a loose cloud of grey nanite cubes drifting through deep caves and the deep dark. It comes at you and
- * picks at you, a little at a time and often. It's hard to hit with arrows (they mostly go through), fire burns it up
+ * A Nanite Swarm: a loose cloud of grey nanite cubes. It never comes into the world on its own: wild ones climb out of a
+ * fallen star's crater (see wild.WildNanites, which also hunt, take players and spread through mobs), and the rest
+ * come from spawn eggs. A plain one comes at you and picks at you, a little at a time and often. It's hard to hit with arrows (they mostly go through), fire burns it up
  * twice as fast, and water or rain breaks it apart. Some swarms, with nothing to chase, look for a plain mob nearby and
  * sink into it: that one's a nanite mob from then on (see NaniteMobs). It drops a Seed Nanite or two.
  */
@@ -136,13 +137,26 @@ public class NaniteSwarm extends Monster {
 
 	@Override
 	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new WildHuntGoal(this));
 		this.goalSelector.addGoal(1, new BiteGoal(this));
 		this.goalSelector.addGoal(3, new SinkIntoGoal(this));
-		this.goalSelector.addGoal(6, new WaterAvoidingRandomFlyingGoal(this, 0.8));
+		this.goalSelector.addGoal(6, new WaterAvoidingRandomFlyingGoal(this, 0.8) {
+			@Override
+			public boolean canUse() {
+				// (a silver one stays where it fell, waiting to be found)
+				return com.jaymospowers.power.nanite.wild.WildNanites.strain(NaniteSwarm.this) != com.jaymospowers.power.nanite.wild.WildStrain.SILVER && super.canUse();
+			}
+		});
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		// (a wild one doesn't pick at players: it hunts them to take them, see WildHuntGoal)
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> !com.jaymospowers.power.nanite.wild.WildNanites.wild(this)));
+	}
+
+	@Override
+	public boolean removeWhenFarAway(final double distance) {
+		return !com.jaymospowers.power.nanite.wild.WildNanites.wild(this) && super.removeWhenFarAway(distance);
 	}
 
 	@Override
@@ -286,10 +300,116 @@ public class NaniteSwarm extends Monster {
 	/** It sinks into that mob: the mob's a nanite mob now, and whole again; the swarm's gone into it. */
 	public void sinkInto(final ServerLevel level, final Mob host) {
 		NaniteMobs.set(host, true);
+		// (a wild one's strain goes with it: the mob pulses with it, and passes it on)
+		com.jaymospowers.power.nanite.wild.WildNanites.setStrain(host, com.jaymospowers.power.nanite.wild.WildNanites.strain(this));
 		host.setHealth(host.getMaxHealth());
 		SeedServer.effect(level, BlockPos.containing(host.getBoundingBox().getCenter()), SeedPayloads.Effect.NANITEBALL_HIT, 0);
 		level.playSound(null, host.getX(), host.getY(), host.getZ(), NanoSounds.GATHER, SoundSource.HOSTILE, 0.8F, 0.8F);
 		this.discard();
+	}
+
+	/**
+	 * A wild one hunts (see wild.WildNanites): it goes for a rival symbiote first (biting it, as any swarm bites), then for
+	 * whoever its strain is after, all the way across the land if it has to, and pours into them when it gets there (a
+	 * player) or sinks into it (a mob). A silver one only takes whoever finds it.
+	 */
+	static final class WildHuntGoal extends Goal {
+		/** Farther than this (blocks), it flies straight over the land toward them instead of finding its way. */
+		private static final double CROSS_COUNTRY = 24.0;
+		private final NaniteSwarm swarm;
+		private @Nullable LivingEntity prey;
+		private int lookAgain;
+		private int pathIn;
+
+		WildHuntGoal(final NaniteSwarm swarm) {
+			this.swarm = swarm;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!(this.swarm.level() instanceof ServerLevel level) || this.swarm.getTarget() != null || --this.lookAgain > 0) {
+				return false;
+			}
+			final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(this.swarm);
+			if (strain == null) {
+				return false;
+			}
+			this.lookAgain = 20;
+			if (strain == com.jaymospowers.power.nanite.wild.WildStrain.SILVER) {
+				final net.minecraft.server.level.ServerPlayer finder = com.jaymospowers.power.nanite.wild.WildNanites.finder(level, this.swarm);
+				if (finder != null) {
+					com.jaymospowers.power.nanite.wild.WildNanites.take(level, this.swarm, finder);
+				}
+				return false;
+			}
+			final LivingEntity rival = com.jaymospowers.power.nanite.wild.WildRivals.rival(level, this.swarm);
+			if (rival != null) {
+				this.swarm.setTarget(rival);
+				return false;
+			}
+			this.prey = com.jaymospowers.power.nanite.wild.WildNanites.prey(level, this.swarm);
+			return this.prey != null;
+		}
+
+		private boolean stillAfter(final @Nullable LivingEntity prey) {
+			if (prey == null || !prey.isAlive() || prey.isRemoved() || prey.level() != this.swarm.level() || this.swarm.getTarget() != null) {
+				return false;
+			}
+			return prey instanceof Player player ? com.jaymospowers.power.nanite.wild.WildNanites.takeable(player) : prey instanceof Mob mob && hostFor(mob);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.stillAfter(this.prey) && this.swarm.distanceToSqr(this.prey) < (com.jaymospowers.power.nanite.wild.WildNanites.HUNT_RANGE + 16.0) * (com.jaymospowers.power.nanite.wild.WildNanites.HUNT_RANGE + 16.0);
+		}
+
+		@Override
+		public void start() {
+			this.pathIn = 0;
+		}
+
+		@Override
+		public void stop() {
+			this.prey = null;
+			this.swarm.getNavigation().stop();
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			final LivingEntity prey = this.prey;
+			if (prey == null || !(this.swarm.level() instanceof ServerLevel level)) {
+				return;
+			}
+			this.swarm.getLookControl().setLookAt(prey, 30.0F, 30.0F);
+			if (this.swarm.getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())
+				|| this.swarm.distanceTo(prey) < com.jaymospowers.power.nanite.wild.WildNanites.TAKE_REACH) {
+				if (prey instanceof net.minecraft.server.level.ServerPlayer player) {
+					com.jaymospowers.power.nanite.wild.WildNanites.take(level, this.swarm, player);
+				} else if (prey instanceof Mob mob) {
+					this.swarm.sinkInto(level, mob);
+				}
+				this.prey = null;
+				return;
+			}
+			final double distance = this.swarm.distanceTo(prey);
+			if (distance > CROSS_COUNTRY) {
+				// straight on, a little over the ground (or over them, whichever is higher)
+				final net.minecraft.world.phys.Vec3 way = prey.position().subtract(this.swarm.position()).multiply(1.0, 0.0, 1.0).normalize();
+				final double x = this.swarm.getX() + way.x * 12.0;
+				final double z = this.swarm.getZ() + way.z * 12.0;
+				final int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+				this.swarm.getMoveControl().setWantedPosition(x, Math.max(ground + 3.0, prey.getY() + 2.0), z, 1.4);
+			} else if (--this.pathIn <= 0) {
+				this.pathIn = 5;
+				this.swarm.getNavigation().moveTo(prey.getX(), prey.getY() + prey.getBbHeight() * 0.4, prey.getZ(), 1.4);
+			}
+		}
 	}
 
 	/** It goes for the middle of what it's after and bites it every so often while it's on it. */
@@ -366,7 +486,9 @@ public class NaniteSwarm extends Monster {
 
 		@Override
 		public boolean canUse() {
-			if (!this.swarm.seeker || this.swarm.getTarget() != null || --this.lookAgain > 0) {
+			final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(this.swarm);
+			// (every wild one looks for a mob once it has no one to take; a silver one never does: it waits to be found)
+			if (!this.swarm.seeker && strain == null || strain == com.jaymospowers.power.nanite.wild.WildStrain.SILVER || this.swarm.getTarget() != null || --this.lookAgain > 0) {
 				return false;
 			}
 			this.lookAgain = 40 + this.swarm.getRandom().nextInt(40);

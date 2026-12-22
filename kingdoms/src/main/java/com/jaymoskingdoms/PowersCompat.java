@@ -7977,7 +7977,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, nanitesMastered, tockRemark;
+	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, nanitesMastered, nanitesWild, tockRemark;
 	private static boolean nanitesLooked;
 
 	private static void lookForNanites() {
@@ -7999,6 +7999,11 @@ public final class PowersCompat {
 				nanitesMastered = null;
 			}
 			try {
+				nanitesWild = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "wild", of);
+			} catch (ReflectiveOperationException e) {
+				nanitesWild = null;
+			}
+			try {
 				tockRemark = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "tockRemark",
 					java.lang.invoke.MethodType.methodType(void.class, Player.class, String.class));
 			} catch (ReflectiveOperationException e) {
@@ -8006,6 +8011,19 @@ public final class PowersCompat {
 			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite body (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Whether wild nanites (out of a falling star) are in {@code player} (Powers' {@code NaniteBody.wild}): dying with them in
+	 * wakes the Swarm in anyone, not only a Tinkerer (Andy's nanite mob pick s4).
+	 */
+	public static boolean wildNanites(Player player) {
+		lookForNanites();
+		try {
+			return nanitesWild != null && (boolean)nanitesWild.invoke(player);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

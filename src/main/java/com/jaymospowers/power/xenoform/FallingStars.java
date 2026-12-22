@@ -638,6 +638,8 @@ public final class FallingStars {
 			com.jaymospowers.power.web.WebHive.seed(level, pos);
 		} else {
 			starAt(level, pos);
+			// (Andy's nanite mob picks s1) one star in six carries wild nanites, which climb out of the crater as a swarm
+			com.jaymospowers.power.nanite.wild.WildNanites.fallen(level, pos);
 		}
 	}
 

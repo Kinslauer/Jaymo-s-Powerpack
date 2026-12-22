@@ -306,6 +306,12 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.EXPEL -> {
+				if (state.absorbed() && com.jaymospowers.power.nanite.wild.WildNanites.wild(player)) {
+					// (wild nanites can't be shrugged off: they leave only when starved, or are settled in a Nanite Chamber)
+					play(player, NanoSounds.HIT, 0.7F, 0.6F);
+					player.sendOverlayMessage(Txt.t("nano_server.wild_wont_leave", "The wild nanites won't come out"));
+					return;
+				}
 				if (state.absorbed()) {
 					if (state.form() != NanoForm.HUMAN && !FormRules.roomToStand(player)) {
 						player.sendOverlayMessage(Txt.t("nano_server.no_room_to_change_back", "No room to change back here"));

@@ -41,12 +41,17 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 	/** Cubes this near your eye aren't drawn (one picking at you shouldn't cover your view). */
 	private static final float NOT_IN_YOUR_EYE = 0.45F;
 
+	/** A wild swarm's cubes: near-black, glossy, the corruption in them. */
+	private static final int[] WILD_GREYS = {0xFF121016, 0xFF1A1720, 0xFF24202C, 0xFF2E2938};
+
 	public static final class State extends EntityRenderState {
 		int id;
 		float time;
 		float spread;
 		float hurt;
 		float dying;
+		/** A wild one's strain colour (its glints pulse up to it from black, its cubes darker), or -1. */
+		int wild = -1;
 		/** Where your eye is from it. */
 		float eyeX;
 		float eyeY;
@@ -76,6 +81,8 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 		state.time = (entity.tickCount + partialTicks) / 20.0F;
 		state.spread = entity.spread(partialTicks);
 		state.hurt = entity.hurtTime > 0 ? (entity.hurtTime - partialTicks) / 10.0F : 0.0F;
+		final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(entity);
+		state.wild = strain != null ? strain.color : -1;
 		state.dying = entity.deathTime > 0 ? Math.min(1.0F, (entity.deathTime + partialTicks) / 20.0F) : 0.0F;
 		final Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		final Vec3 at = entity.getPosition(partialTicks);
@@ -149,7 +156,8 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 				continue;
 			}
 			final boolean lit = hash(id, i * 11L + 10) < LIT;
-			final int color = SeedLook.GOO[(int) (hash(id, i * 11L + 11) * SeedLook.GOO.length) % SeedLook.GOO.length];
+			final int[] greys = state.wild >= 0 ? WILD_GREYS : SeedLook.GOO;
+			final int color = greys[(int) (hash(id, i * 11L + 11) * greys.length) % greys.length];
 			cubes.add(new Cube(x, y, z, half, color, lit, heat, 0.5F + 0.5F * (float) Math.sin(t * 7.0F + i * 1.9F)));
 		}
 		if (cubes.isEmpty()) {
@@ -187,7 +195,9 @@ public final class NaniteSwarmRenderer extends EntityRenderer<NaniteSwarm, Nanit
 					final float glow = cube.heat();
 					Glow.box(buffer, p.x, p.y, p.z, axes, Glow.color(0.95F * glow, 0.6F * glow, 0.0F, glow > 0.6F ? 0xFFB347 : 0xFF6A1C));
 				} else {
-					Glow.box(buffer, p.x, p.y, p.z, axes, Glow.color(0.55F + 0.35F * cube.pulse(), 0.5F));
+					Glow.box(buffer, p.x, p.y, p.z, axes, state.wild >= 0
+						? Glow.color(0.95F * cube.pulse(), 0.3F * cube.pulse(), 0.0F, state.wild) // (black up to the strain's colour)
+						: Glow.color(0.55F + 0.35F * cube.pulse(), 0.5F));
 				}
 			}
 		});

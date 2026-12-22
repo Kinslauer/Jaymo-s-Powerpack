@@ -82,7 +82,8 @@ public final class NaniteMobs {
 	private static final int GREY = 0x8E9BA3;
 
 	/** Nanites on their way from a mob that died to another (a nanite mob once they're in it). */
-	private record Jump(ServerLevel level, net.minecraft.world.phys.Vec3 from, Mob host, long start, int ticks) {
+	private record Jump(ServerLevel level, net.minecraft.world.phys.Vec3 from, Mob host, long start, int ticks,
+		com.jaymospowers.power.nanite.wild.@Nullable WildStrain strain) {
 	}
 
 	private static final java.util.List<Jump> JUMPS = new java.util.ArrayList<>();
@@ -213,7 +214,7 @@ public final class NaniteMobs {
 			return;
 		}
 		final int ticks = Math.max(8, Math.min(20, (int) Math.round(Math.sqrt(nearest) / JUMP_SPEED)));
-		JUMPS.add(new Jump(level, from, host, level.getGameTime(), ticks));
+		JUMPS.add(new Jump(level, from, host, level.getGameTime(), ticks, com.jaymospowers.power.nanite.wild.WildNanites.strain(dead)));
 		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(AMETHYST, 1.0F), from.x, from.y, from.z, 14, 0.25, 0.3, 0.25, 0.02);
 		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(GREY, 1.0F), from.x, from.y, from.z, 10, 0.25, 0.3, 0.25, 0.02);
 		level.playSound(null, from.x, from.y, from.z, com.jaymospowers.power.nanite.NanoSounds.SCATTER, net.minecraft.sounds.SoundSource.NEUTRAL, 0.7F, 1.3F);
@@ -235,7 +236,8 @@ public final class NaniteMobs {
 			final net.minecraft.world.phys.Vec3 to = host.getBoundingBox().getCenter();
 			final double t = Math.min(1.0, (double) age / jump.ticks);
 			final net.minecraft.world.phys.Vec3 at = jump.from.lerp(to, t).add(0.0, Math.sin(Math.PI * t) * 1.2, 0.0);
-			jump.level.sendParticles(new net.minecraft.core.particles.DustParticleOptions((jump.level.getGameTime() / 6) % 2 == 0 ? AMETHYST : BLACK, 0.9F), at.x, at.y, at.z, 5, 0.12, 0.12, 0.12, 0.0);
+			final int lit = jump.strain != null ? jump.strain.color : AMETHYST;
+			jump.level.sendParticles(new net.minecraft.core.particles.DustParticleOptions((jump.level.getGameTime() / 6) % 2 == 0 ? lit : BLACK, 0.9F), at.x, at.y, at.z, 5, 0.12, 0.12, 0.12, 0.0);
 			jump.level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(GREY, 0.8F), at.x, at.y, at.z, 3, 0.16, 0.16, 0.16, 0.0);
 			if (age < jump.ticks) {
 				continue;
@@ -243,6 +245,8 @@ public final class NaniteMobs {
 			it.remove();
 			if (NaniteSwarm.hostFor(host)) {
 				set(host, true);
+				// (wild nanites stay wild: their strain goes on with them)
+				com.jaymospowers.power.nanite.wild.WildNanites.setStrain(host, jump.strain);
 				com.jaymospowers.power.nanite.seed.SeedServer.effect(jump.level, BlockPos.containing(to), com.jaymospowers.power.nanite.seed.SeedPayloads.Effect.NANITEBALL_HIT, 0);
 				jump.level.playSound(null, host.getX(), host.getY(), host.getZ(), com.jaymospowers.power.nanite.NanoSounds.GATHER, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1.0F);
 			}
