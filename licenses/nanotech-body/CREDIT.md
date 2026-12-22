@@ -35,5 +35,8 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   (CocoonServer, NaniteCocoonBlock, NaniteCocoonBlockEntity, CocoonLook, the block's model and texture, recoloured amethyst), which takes
   what Kitchen's body would have held and can be cut open by strangers and looters here.
 - What nanites grow by being fed (Upgrades, UpgradeServer, UpgradeLook, ItemPicture from its TakeLook), the Swarm Heart (item and texture, recoloured amethyst), Mending on energy and the bow's enchantments on thrown blocks.
+- Taking things in (Inside, InsideKind, InsideLook, InsideServer, PocketServer, TakeLook, InsideOnBody, BannerPicture, the CarryingNanites and
+  TakeHands mixins, the lent enchantments in SuitEnchants, and its two sounds). Forming a thing in the hand (InsideHand) is our own, in place
+  of its hidden jabs and right-clicks, which our boxing and Better Combat would fight with; its other ways of showing them and its slow upgrades are left out.
 
 Thank you, Adam.

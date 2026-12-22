@@ -374,6 +374,9 @@ public final class NanoInput {
 			} else if (state.absorbed() && player.isShiftKeyDown() && com.jaymospowers.power.nanite.form.Upgrades.food(player.getMainHandItem())) {
 				// crouching with something the nanites grow on in hand: they eat it (see UpgradeServer.feedFromHand)
 				send(new NanoPayloads.Action(NanoPayloads.Action.FEED));
+			} else if (state.absorbed() && player.isShiftKeyDown()) {
+				// crouching with anything else, or nothing: into the nanites with it, or out of them (see InsideServer.key)
+				send(new NanoPayloads.InsideAct(NanoPayloads.InsideAct.KEY, 0));
 			} else if (state.suited() || state.feature(NanoFeatures.SUIT)) {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SUIT));
 			}

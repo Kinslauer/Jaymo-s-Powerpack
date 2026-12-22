@@ -369,6 +369,48 @@ public final class NanoPayloads {
 		}
 	}
 
+	/**
+	 * Player to world, about what's inside their nanites (see com.jaymospowers.power.nanite.form.Inside): take in what's held,
+	 * take one out for real, form one in the hand (value: its kind), the "Keep things with nanites" switch (value: 1 on),
+	 * open the pocket, or the suit key pressed while crouching (whichever of those fits what's in the hand, or the suit).
+	 */
+	public record InsideAct(int act, int value) implements CustomPacketPayload {
+		public static final int TAKE_IN = 0;
+		public static final int TAKE_OUT = 1;
+		public static final int FORM = 2;
+		public static final int KEEP = 3;
+		public static final int POCKET = 4;
+		public static final int KEY = 5;
+
+		public static final Type<InsideAct> TYPE = new Type<>(id("inside"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, InsideAct> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, InsideAct::act, ByteBufCodecs.VAR_INT, InsideAct::value, InsideAct::new);
+
+		@Override
+		public Type<InsideAct> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * A thing going into a player's nanites ({@code in}), coming out ({@code out}, into their hand when {@code toHand}), or
+	 * both at once (a swap), for everyone's game to show (TakeLook): lifting off the palm and spiralling up the arm into
+	 * them, or pouring down the arm and printing in the hand.
+	 */
+	public record InsideFx(int playerId, net.minecraft.world.item.ItemStack in, net.minecraft.world.item.ItemStack out, boolean offHand, boolean toHand)
+		implements CustomPacketPayload {
+		public static final Type<InsideFx> TYPE = new Type<>(id("inside_fx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, InsideFx> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, InsideFx::playerId, net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC, InsideFx::in,
+			net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC, InsideFx::out, ByteBufCodecs.BOOL, InsideFx::offHand,
+			ByteBufCodecs.BOOL, InsideFx::toHand, InsideFx::new);
+
+		@Override
+		public Type<InsideFx> type() {
+			return TYPE;
+		}
+	}
+
 	/** World to players: this player just soaked an enchanted book into their suit (its light pours into them, see SoakLook). */
 	public record Soak(int playerId, boolean mainHand) implements CustomPacketPayload {
 		public static final Type<Soak> TYPE = new Type<>(id("soak"));
@@ -564,6 +606,8 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.clientboundPlay().register(Strand.TYPE, Strand.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(InsideAct.TYPE, InsideAct.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(InsideFx.TYPE, InsideFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(UpgradeFx.TYPE, UpgradeFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SoftLanding.TYPE, SoftLanding.CODEC);

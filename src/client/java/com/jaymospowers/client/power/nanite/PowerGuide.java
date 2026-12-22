@@ -121,7 +121,9 @@ public final class PowerGuide {
 			power(NanoFeatures.TOOLS, "tools", "Bare-hand tools", Txt.s("power.tools.how", "dig or hit with an empty hand"),
 				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works up on"
 					+ " six legs, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"
-					+ " on the ground.",
+					+ " on the ground. The power wheel's Inside page (or crouch and the suit key) takes in a tool, weapon, shield, bow or"
+					+ " shulker box you hold: your bare hand then works with it, each prints in your hand when you pick it, and its"
+					+ " enchantments work for your nanites. They stay in when you die, a tenth worn; the box doesn't.",
 				Txt.s("power.tools.cost", "your arm copies the best tool (or sword) you carry, enchantments and all, and that tool wears down as if you"
 					+ " used it (never its last use). Carrying none, it works like stone tools.")),
 			power(NanoFeatures.LEGS, "legs", "Nanite legs", Txt.s("power.legs.how", "the power wheel, or its key in Controls"),

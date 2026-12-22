@@ -661,7 +661,7 @@ public final class ArsenalWing {
 	static boolean give(ServerPlayer player) {
 		Wing wing = player.getAttached(WING);
 		ItemStack held = player.getMainHandItem();
-		if (wing == null || held.isEmpty() || wing.blades().size() >= count(player)) {
+		if (wing == null || held.isEmpty() || com.jaymospowers.power.nanite.server.InsideHand.is(held) || wing.blades().size() >= count(player)) {
 			return false;
 		}
 		long now = player.level().getGameTime();

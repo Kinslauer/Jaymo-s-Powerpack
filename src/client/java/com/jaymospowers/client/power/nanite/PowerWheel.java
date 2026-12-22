@@ -154,6 +154,16 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		}
 	}
 
+	/** Turns to the page with this title, if there is one (for the tests' pictures). */
+	public void show(final String title) {
+		for (int i = 0; i < this.tabs.size(); i++) {
+			if (this.tabs.get(i).title().equals(title)) {
+				this.showTab(i);
+				return;
+			}
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
@@ -656,6 +666,14 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		if (!pieces.isEmpty()) {
 			tabs.add(new Tab(Txt.s("wheel.tab.suit", "Suit"), pieces, null));
 		}
+		final List<Slot> inside = insideSlots(player);
+		if (!inside.isEmpty()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.inside", "Inside"), inside, null));
+		}
+		final List<Slot> takeOut = takeOutSlots(player);
+		if (!takeOut.isEmpty()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.take_out", "Take out"), takeOut, null));
+		}
 		if (NanoAttachments.get(player).absorbed()) {
 			tabs.add(new Tab(Txt.s("wheel.tab.growth", "Growth"), growthSlots(player), null));
 			for (SuitEnchants.Part part : SuitEnchants.Part.values()) {
@@ -726,6 +744,84 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 				icon(icons[i]), () -> act(action), null, worn, null).quick(press(NanoInput.PIECE_KEYS[i])));
 		}
 		return slots;
+	}
+
+	/**
+	 * What's inside you (see Inside): take in what you're holding, form each thing in your hand (or put it away again), and
+	 * open the pocket. Taking things out for good has its own page.
+	 */
+	static List<Slot> insideSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
+		final com.jaymospowers.power.nanite.form.Inside inside = com.jaymospowers.power.nanite.form.Inside.of(player);
+		if (inside.isEmpty() && !state.feature(NanoFeatures.TOOLS)) {
+			return slots;
+		}
+		final com.jaymospowers.power.nanite.form.InsideLook look = com.jaymospowers.power.nanite.form.InsideLook.of(player);
+		final ItemStack held = player.getMainHandItem().isEmpty() ? player.getOffhandItem() : player.getMainHandItem();
+		final String crouched = NanoInput.SUIT_KEY.isUnbound() ? null : Txt.s("wheel.inside.gesture", "crouch + %s", key(NanoInput.SUIT_KEY));
+		if (com.jaymospowers.power.nanite.server.InsideHand.is(held)) {
+			slots.add(new Slot(Txt.s("wheel.inside.put_away", "Put it away"),
+				Txt.s("wheel.inside.put_away.does", "%s goes back inside you.", held.getHoverName().getString()), null, held.copy(),
+				() -> inside(NanoPayloads.InsideAct.KEY, 0)).quick(crouched));
+		} else {
+			final com.jaymospowers.power.nanite.form.InsideKind kind = com.jaymospowers.power.nanite.form.InsideKind.of(held);
+			final ItemStack had = kind == null ? ItemStack.EMPTY : inside.get(kind);
+			slots.add(new Slot(Txt.s("wheel.inside.take_in", "Take it in"),
+				kind == null ? Txt.s("wheel.inside.take_in.does", "The tool, weapon, shield, bow or shulker box you're holding breaks into cubes and goes into you.")
+					: had.isEmpty() ? Txt.s("wheel.inside.take_in.held", "%s breaks into cubes and goes into you.", held.getHoverName().getString())
+					: Txt.s("wheel.inside.take_in.swap", "%s goes into you, and %s comes out.", held.getHoverName().getString(), had.getHoverName().getString()),
+				kind != null ? null : held.isEmpty() ? Txt.s("wheel.inside.take_in.empty", "Hold something for them to take in")
+					: Txt.s("wheel.inside.take_in.wont", "Your nanites can't take that in"),
+				kind != null ? held.copy() : icon(com.jaymospowers.power.nanite.item.NanoItems.NANITES),
+				() -> inside(NanoPayloads.InsideAct.TAKE_IN, 0)).quick(crouched));
+		}
+		for (com.jaymospowers.power.nanite.form.InsideKind kind : com.jaymospowers.power.nanite.form.InsideKind.values()) {
+			final ItemStack stack = inside.get(kind);
+			if (stack.isEmpty()) {
+				continue;
+			}
+			final String name = stack.getHoverName().getString();
+			if (!kind.forms()) {
+				slots.add(new Slot(Txt.s("wheel.inside.pocket", "Open %s", name),
+					Txt.s("wheel.inside.pocket.does", "The box inside you, opened wherever you are."), null, stack.copy(),
+					() -> inside(NanoPayloads.InsideAct.POCKET, 0)));
+				continue;
+			}
+			final boolean out = look.out(kind);
+			slots.add(new Slot(name, kind == com.jaymospowers.power.nanite.form.InsideKind.SHIELD
+				? Txt.s("wheel.inside.shield.does", "Your nanites print it on your free arm, and it's as strong as the real one.")
+				: Txt.s("wheel.inside.form.does", "Your nanites print it in your hand, and it's as strong as the real one."), null, stack.copy(),
+				() -> inside(NanoPayloads.InsideAct.FORM, kind.ordinal()), null, out ? Boolean.TRUE : null,
+				out ? Txt.s("wheel.inside.is_out", "Out now: pick it to put it away.")
+					: stack.isDamageableItem() ? Txt.s("wheel.inside.uses", "%s of %s uses left.", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()) : null));
+		}
+		return slots;
+	}
+
+	/** Taking things out for good, each on its own, and whether they stay with the nanites when those come out. */
+	static List<Slot> takeOutSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		final com.jaymospowers.power.nanite.form.Inside inside = com.jaymospowers.power.nanite.form.Inside.of(player);
+		for (com.jaymospowers.power.nanite.form.InsideKind kind : com.jaymospowers.power.nanite.form.InsideKind.values()) {
+			final ItemStack stack = inside.get(kind);
+			if (!stack.isEmpty()) {
+				slots.add(new Slot(Txt.s("wheel.inside.take_out", "Take out %s", stack.getHoverName().getString()),
+					Txt.s("wheel.inside.take_out.does", "The real thing, back in your hand or your inventory."), null, stack.copy(),
+					() -> inside(NanoPayloads.InsideAct.TAKE_OUT, kind.ordinal())));
+			}
+		}
+		if (!slots.isEmpty()) {
+			final boolean keep = inside.keep();
+			slots.add(new Slot(Txt.s("wheel.inside.keep", "Keep things with nanites"),
+				Txt.s("wheel.inside.keep.does", "On: when your nanites come out as an item, what's inside them stays on that item. Off: it all comes out into your inventory."),
+				null, icon(com.jaymospowers.power.nanite.item.NanoItems.NANITES), () -> inside(NanoPayloads.InsideAct.KEEP, keep ? 0 : 1), null, keep, null));
+		}
+		return slots;
+	}
+
+	private static void inside(final int act, final int value) {
+		NanoInput.send(new NanoPayloads.InsideAct(act, value));
 	}
 
 	/**

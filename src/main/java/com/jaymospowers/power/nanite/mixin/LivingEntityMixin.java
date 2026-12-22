@@ -40,6 +40,35 @@ public abstract class LivingEntityMixin {
 	@Shadow
 	protected abstract double getEffectiveGravity();
 
+	/**
+	 * Dying: what was formed from inside your nanites goes back in before anything is dropped or put on your body, and the
+	 * box that was inside goes where the rest went (see InsideServer.dying).
+	 */
+	@WrapOperation(method = "dropAllDeathLoot",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropEquipment(Lnet/minecraft/server/level/ServerLevel;)V"))
+	private void nanotech$insideDying(final LivingEntity self, final net.minecraft.server.level.ServerLevel level, final Operation<Void> original) {
+		if (!(self instanceof ServerPlayer player)) {
+			original.call(self, level);
+			return;
+		}
+		com.jaymospowers.power.nanite.server.InsideServer.dying(player);
+		original.call(self, level);
+		com.jaymospowers.power.nanite.server.InsideServer.dropped(player);
+	}
+
+	/**
+	 * A hit with the empty hand knocks a shield down the way its weapon would (the game only asks the item really in the
+	 * hand): the axe inside, taking over a hit on something blocking (see PlayerMixin.nanotech$bladeWeapon).
+	 */
+	@ModifyReturnValue(method = "getSecondsToDisableBlocking", at = @At("RETURN"))
+	private float nanotech$bladeKnocksShields(final float original) {
+		if (original > 0.0F || !((Object) this instanceof Player player) || !player.getMainHandItem().isEmpty()) {
+			return original;
+		}
+		final net.minecraft.world.item.component.Weapon weapon = player.getWeaponItem().get(net.minecraft.core.component.DataComponents.WEAPON);
+		return weapon != null ? weapon.disableBlockingForSeconds() : original;
+	}
+
 	/** A nanite body flows up steps and ledges instead of stopping at them (see FlowRules). */
 	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
 	private float nanotech$flowStep(final float original) {

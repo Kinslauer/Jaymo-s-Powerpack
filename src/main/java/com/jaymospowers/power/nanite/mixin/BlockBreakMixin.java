@@ -41,10 +41,14 @@ public abstract class BlockBreakMixin {
 	private void nanotech$toolWear(final ItemStack held, final Level level, final BlockState state, final BlockPos pos, final Player owner,
 		final Operation<Void> original) {
 		final ItemStack tool = this.nanotech$copied(held, state);
-		if (tool != null && com.jaymospowers.power.nanite.form.SuitEnchants.spares(this.player, this.player.getRandom())) {
+		if (tool != null && com.jaymospowers.power.nanite.form.SuitEnchants.spares(this.player, this.player.getRandom(), tool)) {
 			return; // the suit's Unbreaking spared it this time
 		}
+		final boolean inside = tool != null && com.jaymospowers.power.nanite.form.Inside.of(this.player).holds(tool);
 		original.call(tool != null ? tool : held, level, state, pos, owner);
+		if (inside) {
+			com.jaymospowers.power.nanite.server.InsideServer.touched(this.player); // (worn inside your nanites: saved and sent)
+		}
 	}
 
 	/** The drops are worked out with the copied tool (enchantments and all), and the suit's hand enchantments. */

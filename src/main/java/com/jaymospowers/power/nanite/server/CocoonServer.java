@@ -146,9 +146,14 @@ public final class CocoonServer {
 				things.add(inventory.getItem(slot));
 			}
 		}
+		final ItemStack box = InsideServer.box(player); // (the pocket's box, that was inside them)
+		if (!box.isEmpty()) {
+			things.add(box);
+		}
 		if (!place(player, things)) {
 			return false;
 		}
+		InsideServer.boxTaken(player);
 		inventory.clearContent();
 		return true;
 	}

@@ -580,7 +580,7 @@ public final class CubeCloud {
 				}
 				final PoseStack poseStack = new PoseStack();
 				poseStack.last().pose().set(rootInverse).mul(layer.pose.pose());
-				layer.model.setupAnim(layer.state);
+				com.jaymospowers.client.power.nanite.NanoLook.pose(layer.model, layer.state);
 				this.alpha = firstFill ? TextureAlpha.of(layer.texture) : TextureAlpha.UNKNOWN;
 				if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(layer.model)) {
 					this.hideLost(layer.model.root(), layer.state);

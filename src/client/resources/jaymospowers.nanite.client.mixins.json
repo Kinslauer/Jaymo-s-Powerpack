@@ -39,7 +39,8 @@
 		"NaniteMobStateMixin",
 		"SheepWoolColorMixin",
 		"SheepWoolMixin",
-		"UnboundPushOutMixin"
+		"UnboundPushOutMixin",
+		"TakeHandsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

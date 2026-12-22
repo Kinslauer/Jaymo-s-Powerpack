@@ -122,6 +122,20 @@ public final class NanoAttachments {
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
 	);
 
+	/** What the nanites have taken in (see {@link Inside}): kept with them, through death too; only its owner's game is told it all. */
+	public static final AttachmentType<Inside> INSIDE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "inside"),
+		builder -> builder
+			.persistent(Inside.CODEC)
+			.copyOnDeath()
+			.syncWith(Inside.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+	/** How it looks to everyone (see {@link InsideLook}): worked out from INSIDE, never saved. */
+	public static final AttachmentType<InsideLook> INSIDE_LOOK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "inside_look"),
+		builder -> builder.syncWith(InsideLook.STREAM_CODEC, AttachmentSyncPredicate.all())
+	);
+
 	/**
 	 * The suit's colors (see SuitColors), as its owner picked them on the powers screen: sent by their game on joining
 	 * and whenever they change, and synced to everyone so they all see the same suit. Not saved: it comes back on joining.

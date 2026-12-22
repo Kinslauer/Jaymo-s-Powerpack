@@ -252,7 +252,7 @@ public final class SuitEnchanting {
 
 	/**
 	 * Experience picked up, with Mending switched on on the suit's hands (where tools have to be earned, so the hand copies
-	 * the tools and swords you carry): it mends one of those that's worn, two points of wear for each point of experience,
+	 * the tools and swords you carry, or have inside your nanites): it mends one of those that's worn, two points of wear for each point of experience,
 	 * the way Mending does. Returns the experience left over.
 	 */
 	public static int mend(final ServerPlayer player, final int amount) {
@@ -266,10 +266,18 @@ public final class SuitEnchanting {
 		final java.util.List<ItemStack> worn = new java.util.ArrayList<>();
 		for (int slot = 0; slot < net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE; slot++) {
 			final ItemStack stack = player.getInventory().getItem(slot);
-			if (stack.isDamaged() && (stack.is(net.minecraft.tags.ItemTags.PICKAXES) || stack.is(net.minecraft.tags.ItemTags.AXES)
+			if (stack.isDamaged() && !InsideHand.is(stack) && (stack.is(net.minecraft.tags.ItemTags.PICKAXES) || stack.is(net.minecraft.tags.ItemTags.AXES)
 				|| stack.is(net.minecraft.tags.ItemTags.SHOVELS) || stack.is(net.minecraft.tags.ItemTags.HOES) || stack.is(net.minecraft.tags.ItemTags.SWORDS)
 				|| stack.is(Items.SHEARS))) {
 				worn.add(stack);
+			}
+		}
+		final com.jaymospowers.power.nanite.form.Inside inside = com.jaymospowers.power.nanite.form.Inside.of(player);
+		final int out = InsideHand.out(player);
+		for (com.jaymospowers.power.nanite.form.InsideKind kind : com.jaymospowers.power.nanite.form.InsideKind.values()) {
+			// (one formed in a hand is mended there, by its own Mending)
+			if (inside.get(kind).isDamaged() && (out & 1 << kind.ordinal()) == 0) {
+				worn.add(inside.get(kind));
 			}
 		}
 		if (worn.isEmpty()) {
@@ -279,6 +287,9 @@ public final class SuitEnchanting {
 		final int repair = amount * 2;
 		final int mended = Math.min(repair, tool.getDamageValue());
 		tool.setDamageValue(tool.getDamageValue() - mended);
+		if (inside.holds(tool)) {
+			InsideServer.touched(player);
+		}
 		return amount - mended * amount / repair;
 	}
 
@@ -310,12 +321,13 @@ public final class SuitEnchanting {
 
 	// ------------------------------------------------------------------ in and out with the Nanites item
 
-	/** Absorbing Nanites: what they've grown comes with them, and what's on them goes into the suit (what was switched off when they came out stays off). */
+	/** Absorbing Nanites: what they've grown comes with them, and what they carry, and what's on them goes into the suit (what was switched off when they came out stays off). */
 	public static void absorbed(final ServerPlayer player, final ItemStack nanites) {
 		final Integer grown = nanites.get(NanoItems.UPGRADES);
 		if (grown != null) {
 			player.setAttached(NanoAttachments.UPGRADES, grown);
 		}
+		InsideServer.absorbed(player, nanites);
 		final ItemEnchantments on = SuitEnchants.of(nanites);
 		if (!on.isEmpty()) {
 			final SuitEnchants.Soaked soaked = SuitEnchants.soak(player, on, SuitEnchants.offOn(nanites));
@@ -329,7 +341,7 @@ public final class SuitEnchanting {
 		}
 	}
 
-	/** Taking your nanites out: the Nanites item, carrying what they've grown and the suit's enchantments, which ones are off too (the suit has none left). */
+	/** Taking your nanites out: the Nanites item, carrying what they've grown, the suit's enchantments, which ones are off too (the suit has none left), and whatever inside them stays with them. */
 	public static ItemStack expelled(final ServerPlayer player) {
 		final ItemStack nanites = new ItemStack(NanoItems.NANITES);
 		final Integer grown = player.removeAttached(NanoAttachments.UPGRADES);
@@ -346,6 +358,7 @@ public final class SuitEnchanting {
 			SuitEnchants.set(player, ItemEnchantments.EMPTY);
 			SuitEnchants.setOff(player, java.util.List.of());
 		}
+		InsideServer.out(player, nanites);
 		return nanites;
 	}
 }

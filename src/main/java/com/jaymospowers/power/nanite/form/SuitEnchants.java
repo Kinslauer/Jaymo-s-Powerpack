@@ -249,8 +249,95 @@ public final class SuitEnchants {
 		return of(player).getLevel(enchantment) > 0 && !contains(off(player), enchantment);
 	}
 
-	/** The ones switched on that work on this part of you. */
+	/** The ones at work on this part of you: the suit's own switched on, and what the things inside your nanites lend (see lent). */
 	public static ItemEnchantments active(final Player player, final Part part) {
+		final ItemEnchantments own = ownActive(player, part);
+		final ItemEnchantments lent = lent(player, part);
+		return lent.isEmpty() ? own : under(own, lent);
+	}
+
+	/**
+	 * What the things inside your nanites (see Inside; not what you wear: that works on its own) lend them for this part
+	 * of you, while they're inside: a mace's Density for the landing, a bow's Power for the blast, a pickaxe's Efficiency
+	 * for every tool the hand makes. The highest of each; one the suit has switched off stays off, one that clashes with
+	 * one the suit has switched on is left out (the one you switched on wins), and of two that clash with each other, the
+	 * first (in the order the kinds go) is lent.
+	 */
+	public static ItemEnchantments lent(final Player player, final Part part) {
+		return lent(player, part, null);
+	}
+
+	/** The same, leaving out what one of them (the one being used right now) lends: its own count already. */
+	public static ItemEnchantments lent(final Player player, final Part part, final @Nullable ItemStack except) {
+		final Inside inside = Inside.of(player);
+		if (inside.isEmpty() || !NanoAttachments.get(player).absorbed()) {
+			return ItemEnchantments.EMPTY;
+		}
+		final ItemEnchantments suit = of(player);
+		final List<Holder<Enchantment>> off = off(player);
+		final ItemEnchantments.Mutable lent = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+		for (ItemStack stack : inside.nonEmpty()) {
+			if (stack == except) {
+				continue;
+			}
+			for (Object2IntMap.Entry<Holder<Enchantment>> entry : of(stack).entrySet()) {
+				final Holder<Enchantment> enchantment = entry.getKey();
+				if (part(enchantment) != part || contains(off, enchantment)) {
+					continue;
+				}
+				boolean clashes = false;
+				for (Holder<Enchantment> mine : suit.keySet()) {
+					clashes |= !contains(off, mine) && clash(mine, enchantment);
+				}
+				for (Holder<Enchantment> already : lent.keySet()) {
+					clashes |= clash(already, enchantment);
+				}
+				if (!clashes) {
+					lent.set(enchantment, Math.max(lent.getLevel(enchantment), entry.getIntValue()));
+				}
+			}
+		}
+		return lent.toImmutable();
+	}
+
+	/** Which thing inside lends this one (the one lending the highest level), or EMPTY. */
+	public static ItemStack lender(final Player player, final Holder<Enchantment> enchantment) {
+		ItemStack best = ItemStack.EMPTY;
+		int level = 0;
+		for (ItemStack stack : Inside.of(player).nonEmpty()) {
+			final int has = of(stack).getLevel(enchantment);
+			if (has > level) {
+				best = stack;
+				level = has;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Lent enchantments under an item's own: a higher level of the same one wins; one that clashes with one of the
+	 * item's own is left out (the item's own win over what other things lend).
+	 */
+	public static ItemEnchantments under(final ItemEnchantments base, final ItemEnchantments lent) {
+		if (lent.isEmpty()) {
+			return base;
+		}
+		final ItemEnchantments.Mutable both = new ItemEnchantments.Mutable(base);
+		for (Object2IntMap.Entry<Holder<Enchantment>> entry : lent.entrySet()) {
+			final Holder<Enchantment> enchantment = entry.getKey();
+			boolean clashes = false;
+			for (Holder<Enchantment> own : base.keySet()) {
+				clashes |= !same(own, enchantment) && !Enchantment.areCompatible(own, enchantment);
+			}
+			if (!clashes) {
+				both.set(enchantment, Math.max(both.getLevel(enchantment), entry.getIntValue()));
+			}
+		}
+		return both.toImmutable();
+	}
+
+	/** The suit's own switched on that work on this part of you (from books and Nanites items: nothing lent). */
+	public static ItemEnchantments ownActive(final Player player, final Part part) {
 		final ItemEnchantments all = of(player);
 		return all.isEmpty() ? ItemEnchantments.EMPTY : active(all, off(player), part);
 	}
@@ -265,14 +352,21 @@ public final class SuitEnchants {
 		return on.toImmutable();
 	}
 
-	/** The level of this one if it's switched on and works on this part (0 if not). */
+	/** The level of this one if it's switched on (or lent by something inside) and works on this part (0 if not). */
 	public static int level(final Player player, final Part part, final ResourceKey<Enchantment> key) {
+		int own = 0;
 		for (Object2IntMap.Entry<Holder<Enchantment>> entry : of(player).entrySet()) {
 			if (entry.getKey().is(key)) {
-				return part(entry.getKey()) == part && !contains(off(player), entry.getKey()) ? entry.getIntValue() : 0;
+				own = part(entry.getKey()) == part && !contains(off(player), entry.getKey()) ? entry.getIntValue() : 0;
+				break;
 			}
 		}
-		return 0;
+		for (Object2IntMap.Entry<Holder<Enchantment>> entry : lent(player, part).entrySet()) {
+			if (entry.getKey().is(key)) {
+				return Math.max(own, entry.getIntValue());
+			}
+		}
+		return own;
 	}
 
 	/** What a Nanites item carries (empty if none). */
@@ -391,26 +485,28 @@ public final class SuitEnchants {
 
 	/** The same, copying this sword (EMPTY: none). */
 	public static @Nullable ItemStack hand(final Player player, final ItemStack sword) {
-		final ItemEnchantments suit = active(player, Part.HANDS);
-		if (sword.isEmpty() && suit.isEmpty()) {
+		final ItemEnchantments suit = ownActive(player, Part.HANDS);
+		final ItemEnchantments lent = lent(player, Part.HANDS);
+		if (sword.isEmpty() && suit.isEmpty() && lent.isEmpty()) {
 			return null;
 		}
 		final ItemStack hand = sword.isEmpty() ? new ItemStack(NanoItems.NANITES) : sword.copyWithCount(1);
 		if (!sword.isEmpty()) {
 			hand.setDamageValue(0); // a copy: it never breaks mid-hit
 		}
-		if (!suit.isEmpty()) {
-			hand.set(DataComponents.ENCHANTMENTS, onTop(of(hand), suit));
+		if (!suit.isEmpty() || !lent.isEmpty()) {
+			hand.set(DataComponents.ENCHANTMENTS, onTop(under(of(hand), lent), suit));
 		}
 		return hand;
 	}
 
 	/** A tool the hand copies, with the hand enchantments switched on, on top (or a handful of nanites if it copies none). */
 	public static ItemStack onHand(final Player player, final @Nullable ItemStack tool) {
-		final ItemEnchantments suit = active(player, Part.HANDS);
+		final ItemEnchantments suit = ownActive(player, Part.HANDS);
+		final ItemEnchantments lent = lent(player, Part.HANDS);
 		final ItemStack hand = tool != null ? tool.copy() : new ItemStack(NanoItems.NANITES);
-		if (!suit.isEmpty()) {
-			hand.set(DataComponents.ENCHANTMENTS, onTop(of(hand), suit));
+		if (!suit.isEmpty() || !lent.isEmpty()) {
+			hand.set(DataComponents.ENCHANTMENTS, onTop(under(of(hand), lent), suit));
 		}
 		return hand;
 	}
@@ -460,9 +556,23 @@ public final class SuitEnchants {
 		return hand == null ? 0.0 : bonus(hand, Attributes.SWEEPING_DAMAGE_RATIO);
 	}
 
-	/** Unbreaking on the hands: does it save a borrowed tool this use? (the game's own odds for tools) */
-	public static boolean spares(final Player player, final RandomSource random) {
-		final int level = level(player, Part.HANDS, Enchantments.UNBREAKING);
+	/**
+	 * Unbreaking on the hands: does it save the tool or sword being used this time? (the game's own odds for tools, on top of
+	 * the tool's own Unbreaking) The suit's own, or lent by another thing inside: not by the one being used, whose own the
+	 * game already counts.
+	 */
+	public static boolean spares(final Player player, final RandomSource random, final @Nullable ItemStack using) {
+		int level = 0;
+		for (Object2IntMap.Entry<Holder<Enchantment>> entry : ownActive(player, Part.HANDS).entrySet()) {
+			if (entry.getKey().is(Enchantments.UNBREAKING)) {
+				level = entry.getIntValue();
+			}
+		}
+		for (Object2IntMap.Entry<Holder<Enchantment>> entry : lent(player, Part.HANDS, using).entrySet()) {
+			if (entry.getKey().is(Enchantments.UNBREAKING)) {
+				level = Math.max(level, entry.getIntValue());
+			}
+		}
 		return level > 0 && random.nextInt(level + 1) > 0;
 	}
 

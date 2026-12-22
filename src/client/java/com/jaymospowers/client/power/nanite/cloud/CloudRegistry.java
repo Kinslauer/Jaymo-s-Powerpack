@@ -16,6 +16,9 @@ public final class CloudRegistry {
 	private CloudRegistry() {
 	}
 
+	/** What's inside this player, to show on their body (InsideOnBody); null for nothing. */
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.InsideOnBody.Drawn> INSIDE =
+		RenderStateDataKey.create(() -> "jaymosnanites inside");
 	/** The player's form, copied onto the render state when the game gathers what to draw. */
 	public static final RenderStateDataKey<NanoState> NANO = RenderStateDataKey.create(() -> "jaymosnanites form");
 	/** The hurt flash and which way the last hit came from. */

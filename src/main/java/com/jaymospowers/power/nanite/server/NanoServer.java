@@ -200,6 +200,7 @@ public final class NanoServer {
 		LavaShellServer.init();
 		SwarmShotServer.init();
 		CocoonServer.init();
+		InsideServer.init();
 		WorldRules.init();
 		// the long punch and the barrage (Andy 2026-12-10), and the nanite folk using them
 		com.jaymospowers.power.nanite.form.PunchRules.init();
@@ -208,6 +209,7 @@ public final class NanoServer {
 		ServerPlayerEvents.JOIN.register(player -> {
 			player.refreshDimensions();
 			giveStarterNanites(player);
+			com.jaymospowers.power.nanite.form.Inside.show(player);
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			// A new life counts its ticks from 0 again, so times kept from the last life (when the boat may try again,
@@ -220,9 +222,12 @@ public final class NanoServer {
 			SizePower.forget(newPlayer);
 			SuitEnchanting.forget(newPlayer);
 			SuitSeal.reset(newPlayer);
+			com.jaymospowers.power.nanite.form.Inside.show(newPlayer);
 			setForm(newPlayer, NanoAttachments.get(newPlayer).withForm(NanoForm.HUMAN).withSuited(false).withMimic(java.util.Optional.empty()));
 		});
 		ServerPlayerEvents.LEAVE.register(player -> {
+			InsideHand.recallAll(player);
+			PocketServer.forget(player);
 			takeDown(player);
 			DecoyPower.end(player.level().getServer(), player.getUUID(), DecoyPower.Ending.GONE);
 			SizePower.forget(player);

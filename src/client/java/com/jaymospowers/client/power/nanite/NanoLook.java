@@ -9,6 +9,16 @@ public final class NanoLook {
 	}
 
 	/**
+	 * Animates a model the way the game is about to draw it: its own animation, then every pose of ours over it (a weapon's
+	 * stance, a dodge, a hang). Cubes drawn on a body that only had its own animation stood beside an arm that was somewhere else.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public static void pose(final net.minecraft.client.model.Model model, final Object state) {
+		model.setupAnim(state);
+		com.jaymospowers.client.ModelPoses.apply(model, state);
+	}
+
+	/**
 	 * Players who absorbed nanites. In a world without the mod nobody can absorb anything,
 	 * so there the look is just a cosmetic for everyone (like the early test builds).
 	 */

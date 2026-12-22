@@ -699,7 +699,7 @@ public final class ArsenalPower implements Power {
 			Map<Integer, Long> batches = new HashMap<>();
 			forEachHeld(player, (stack, setter) -> {
 				Summoned s = Summoned.of(stack);
-				if (s != null && s.ownedBy(id)) {
+				if (s != null && s.ownedBy(id) && !com.jaymospowers.power.nanite.server.InsideHand.is(stack)) {
 					batches.merge(s.batch(), s.expires(), Math::min);
 				}
 			});
@@ -843,7 +843,7 @@ public final class ArsenalPower implements Power {
 		java.util.Set<Integer> batches = new java.util.HashSet<>();
 		forEachHeld(player, (stack, setter) -> {
 			Summoned s = Summoned.of(stack);
-			if (s != null && s.ownedBy(player.getUUID())) {
+			if (s != null && s.ownedBy(player.getUUID()) && !com.jaymospowers.power.nanite.server.InsideHand.is(stack)) {
 				batches.add(s.batch());
 			}
 		});
