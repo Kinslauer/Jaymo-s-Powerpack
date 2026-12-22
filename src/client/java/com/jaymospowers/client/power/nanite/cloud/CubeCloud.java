@@ -87,6 +87,10 @@ public final class CubeCloud {
 	private final boolean[] held;
 	private final float[] launchAt;
 	private static final int[] NANITE_COLORS = {0xFF8E2CE1, 0xFFA856F0, 0xFFC68BFA, 0xFF821FC9};
+	/** A wild strain's lit nanites: its colour at these strengths. */
+	private static final float[] WILD_SHADES = {0.75F, 1.0F, 0.88F, 0.55F};
+	/** Wild nanites: the strain's colour, or -1 (see PlayerFrame). */
+	private int wild = -1;
 	private final float[] spin;
 	private final SplittableRandom random = new SplittableRandom(1234L);
 
@@ -759,6 +763,7 @@ public final class CubeCloud {
 
 	private void updateTimed(final PlayerFrame frame, final float dt, final float moveX, final float moveY, final float moveZ) {
 		this.time += dt;
+		this.wild = frame.wild;
 		if (this.dying && !frame.dying) {
 			this.finished = true; // came back to life (respawned with the same id): drop the old cubes
 			return;
@@ -786,7 +791,7 @@ public final class CubeCloud {
 		}
 
 		if (frame.absorbStarting) {
-			this.absorb(frame.rightHand());
+			this.absorb(frame.absorbFrom());
 		}
 		if (frame.dying && !this.dying) {
 			this.die();
@@ -1332,7 +1337,7 @@ public final class CubeCloud {
 			this.launchAt[i] = this.time + 0.05F + 0.45F * distance / farthest + (float) this.random.nextDouble() * 0.06F;
 			this.releaseAt[i] = this.launchAt[i] + flight;
 			// nanite-colored while flying, turning into your skin colors as they settle
-			final int color = NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)];
+			final int color = this.litColor();
 			Arrays.fill(this.formColor, i * 6, i * 6 + 6, color);
 			this.usesFormColor[i] = true;
 			this.switchAt[i] = this.releaseAt[i] + 0.3F + (float) this.random.nextDouble() * 0.1F;
@@ -1740,9 +1745,15 @@ public final class CubeCloud {
 		return (float) (this.random.nextDouble() + this.random.nextDouble() + this.random.nextDouble() - 1.5) * 1.15F;
 	}
 
+	/** A lit nanite's colour: a shade of amethyst, or of a wild strain's own colour. */
+	private int litColor() {
+		final int shade = this.random.nextInt(NANITE_COLORS.length);
+		return this.wild < 0 ? NANITE_COLORS[shade] : net.minecraft.util.ARGB.scaleRGB(0xFF000000 | this.wild, WILD_SHADES[shade]);
+	}
+
 	/** The body's own nanites out in the world: mostly dark, some lit. */
 	private int naniteColor() {
-		return this.rnd() < 0.3F ? NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)] : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
+		return this.rnd() < 0.3F ? this.litColor() : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
 	}
 
 	/**
@@ -1770,7 +1781,7 @@ public final class CubeCloud {
 		}
 		final int p = i * 3;
 		final boolean lit = this.rnd() < 0.28F;
-		final int color = lit ? NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)] : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
+		final int color = lit ? this.litColor() : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
 		final float jitter = 0.03F;
 		// it starts out going with the wing and the air slows it: it falls behind a little at a time, a short wisp off
 		// the tip (never left hanging in the air for the camera behind to fly through)
@@ -2891,6 +2902,7 @@ public final class CubeCloud {
 		final float charge = kinetic.charge();
 		final float flash = kinetic.flash();
 		final float violet = charge > 0.0F || flash > 0.0F ? Math.min(1.0F, 0.35F + 0.65F * charge + flash) : 0.0F;
+		final int light = this.wild >= 0 ? this.wild : com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS;
 		final float seconds = ticks / 20.0F;
 		final float chargePulse = charge >= 1.0F ? 0.75F + 0.25F * Mth.sin(seconds * Mth.TWO_PI * 1.6F) : 1.0F;
 		final float crackleRate = 1.2F + 2.4F * charge;
@@ -2947,7 +2959,7 @@ public final class CubeCloud {
 				axes[0] = ax.x; axes[1] = ax.y; axes[2] = ax.z;
 				axes[3] = ay.x; axes[4] = ay.y; axes[5] = ay.z;
 				axes[6] = az.x; axes[7] = az.y; axes[8] = az.z;
-				Glow.box(buffer, center.x, center.y, center.z, axes, Glow.color(flare * 0.8F, flare * 0.55F, violet));
+				Glow.box(buffer, center.x, center.y, center.z, axes, Glow.color(flare * 0.8F, flare * 0.55F, violet, light));
 			}
 			if (streak) {
 				// a short streak of light behind a cube that's flying fast (a glint, not a beam)
@@ -2958,7 +2970,7 @@ public final class CubeCloud {
 					tail
 				);
 				final float width = Math.max(ax.length(), Math.max(ay.length(), az.length())) * 1.6F;
-				final int head = Glow.color(Math.min(1.0F, this.heat[i]) * 0.26F, 0.3F, violet);
+				final int head = Glow.color(Math.min(1.0F, this.heat[i]) * 0.26F, 0.3F, violet, light);
 				Glow.streak(buffer, center.x, center.y, center.z, tail.x, tail.y, tail.z, width, head, Glow.clear(head));
 			}
 		}
@@ -2970,7 +2982,7 @@ public final class CubeCloud {
 			final Vector3f v = new Vector3f();
 			final float strength = BodyGlow.REST * (0.84F + 0.16F * Mth.sin(ticks / 20.0F * (Mth.TWO_PI / 3.6F))) * (1.0F + this.coreFlare)
 				+ 0.5F * charge * chargePulse + 1.4F * flash;
-			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet);
+			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet, light);
 			for (int k = 0; k < this.coreN; k++) {
 				final int b = k * 12;
 				if (this.coreBox[b + 1] < blendHeight || this.time < this.coreAt[k]) {

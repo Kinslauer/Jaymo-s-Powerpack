@@ -307,10 +307,12 @@ public final class RigSuit {
 	/**
 	 * The nanite suit is up and builds this piece's slot (left empty of real armour, see SuitRules.built): its plates pour
 	 * out of the body as the Rig's layered plates (Andy's nanite pick D1), drawn here in place of the suit's flat armour
-	 * (NaniteArmor skips what {@link #POURED} names).
+	 * (NaniteArmor skips what {@link #POURED} names). Wild nanites never pour them: they dress a host in their own black,
+	 * veined suit (WildSuitLook), and these would cover it.
 	 */
 	private static boolean poured(Player player, Rig.Piece piece) {
-		if (Rig.wears(player, piece) || !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).suited()) {
+		if (Rig.wears(player, piece) || !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).suited()
+			|| com.jaymospowers.power.nanite.wild.WildNanites.wild(player)) {
 			return false;
 		}
 		return (com.jaymospowers.power.nanite.form.SuitRules.built(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(piece.slot)) != 0;

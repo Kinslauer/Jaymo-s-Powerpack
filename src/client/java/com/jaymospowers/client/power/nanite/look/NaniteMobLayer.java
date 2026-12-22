@@ -94,6 +94,10 @@ public final class NaniteMobLayer<S extends LivingEntityRenderState, M extends E
 			for (Loose cube : cubes) {
 				if (!cube.glint() && !shimmer) {
 					batch.cube(buffer, -cube.x(), -cube.y(), cube.z(), cube.half(), cube.color(), light, overlay, true);
+				} else if (cube.glint() && wild != null && !shimmer) {
+					// (solid, at full light: light added over a bright day washes out to white, and the strain couldn't be told)
+					batch.cube(buffer, -cube.x(), -cube.y(), cube.z(), cube.half(),
+						com.jaymospowers.power.nanite.wild.WildStrain.pulsed(wild, cube.glow() / 0.9F), net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay, false);
 				}
 			}
 		});
@@ -103,7 +107,7 @@ public final class NaniteMobLayer<S extends LivingEntityRenderState, M extends E
 			final Vector3f axis = new Vector3f();
 			final float[] axes = new float[9];
 			for (Loose cube : cubes) {
-				if (!cube.glint()) {
+				if (!cube.glint() || wild != null && !shimmer) {
 					continue;
 				}
 				for (int j = 0; j < 3; j++) {
