@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-22 09:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-22 09:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3982 The nanite nest: Shardlings, Sentries and Lurkers at the crater, and cold that freezes nanites (Powers, 2026-12-22)
 - [ ] #3981 the crouch ring: who could spot you and where from, and a bigger stealth eye (Kingdoms, 2026-12-22)
 - [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
 - [ ] #3979 Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (Powers, Kingdoms, 2026-12-22)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3917 A written start no longer waits for ever for its land (Kingdoms, 2026-12-21)
 - [ ] #3916 Horse gaits change the speed again (Kingdoms, 2026-12-21)
 - [ ] #3915 Log what the life story's figure draws, to find its missing heritage looks (Kingdoms, 2026-12-21)
-- [ ] #3914 sculptor and statues (Kingdoms, 2026-12-21)
-- …and 1663 older ones.
+- …and 1664 older ones.
 
 ## Health
 
