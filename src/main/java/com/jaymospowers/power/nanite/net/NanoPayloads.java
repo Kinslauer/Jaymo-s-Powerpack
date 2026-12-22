@@ -142,6 +142,9 @@ public final class NanoPayloads {
 		/** Riding the Lattice as the scout swarm: get on, and get off (98 to 101 are the platform's slides). */
 		public static final int LATTICE_RIDE = 102;
 		public static final int LATTICE_OFF = 103;
+		/** The visor's threat arrows switched on, or off (they start off): the world only looks for threats for those who want them. */
+		public static final int THREATS_ON = 104;
+		public static final int THREATS_OFF = 105;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -654,7 +657,33 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** Where home is, sent as you scan (see server HomeServer): what kind of home, and the block it's at. */
+	public record Home(int kind, BlockPos pos) implements CustomPacketPayload {
+		public static final Type<Home> TYPE = new Type<>(id("home"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Home> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Home::kind, BlockPos.STREAM_CODEC, Home::pos, Home::new);
+
+		@Override
+		public Type<Home> type() {
+			return TYPE;
+		}
+	}
+
+	/** The creatures near you that are after you, nearest first (see server ThreatServer): for the visor's threat arrows. */
+	public record Threats(java.util.List<Integer> ids) implements CustomPacketPayload {
+		public static final Type<Threats> TYPE = new Type<>(id("threats"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Threats> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), Threats::ids, Threats::new);
+
+		@Override
+		public Type<Threats> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(Home.TYPE, Home.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Threats.TYPE, Threats.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SwarmShot.TYPE, SwarmShot.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SwarmFx.TYPE, SwarmFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ArrowThrough.TYPE, ArrowThrough.CODEC);

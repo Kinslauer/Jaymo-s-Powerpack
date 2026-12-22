@@ -848,7 +848,7 @@ public final class NanoInput {
 	}
 
 	/**
-	 * Every tick : the arm holds on for as long as the button's held, then lets go. A click at a mob is one click, held,
+	 * Every tick: the arm holds on for as long as the button's held, then lets go. A click at a mob is one click, held,
 	 * once the button's been down a moment (you go onto its strand), or a quick tap once there's been no second one. On a
 	 * strand, jump reels you in and crouch lets out; reeled all the way up to a wall, the six legs take hold (if they're open).
 	 * In the air, the glints that show where the arm would grab if you aimed at the sky.
@@ -1292,6 +1292,11 @@ public final class NanoInput {
 	/** Tells the world which gestures are switched on (it checks the bridge's and the legs rising at a wall itself). */
 	public static void sendGestures() {
 		send(new NanoPayloads.GestureBits(NanoSettings.gestures));
+	}
+
+	/** Tells the world whether the visor's threat arrows are on. */
+	public static void sendThreats() {
+		send(new NanoPayloads.Action(NanoSettings.threats ? NanoPayloads.Action.THREATS_ON : NanoPayloads.Action.THREATS_OFF));
 	}
 
 	/** Tells the world the suit's colors (it passes them on to everyone). */

@@ -207,12 +207,15 @@ public final class PowerGuide {
 					+ " Jump twice (or pick it again) to take it in: a soft landing catches you.",
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM_START, com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM * second))),
 			power(NanoFeatures.SCAN, "scan", "Scan", press(NanoInput.SCAN_KEY),
-				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds. Only you see it.",
+				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds, with lava near you. Underground,"
+					+ " water shows too and the caves around you are sketched in dotted lines (fainter where you've been). Home shows on your screen, with how"
+					+ " far. From high up in the suit it spreads over the land below instead. Only you see it.",
 				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8), farther as their Scan grows.",
 					amount(com.jaymospowers.power.nanite.form.EnergyRules.SCAN))),
 			power(NanoFeatures.SUIT, "suit", "Suit", press(NanoInput.SUIT_KEY),
 				Txt.s("power.suit.more", "Your nanites build armor in every armor slot you've left empty (as strong as iron), plus a mask: air under water, night"
-					+ " vision and a heads-up display. %s takes it off. Holding an enchanted book, %s"
+					+ " vision and a heads-up display. Zoom in it (Sneak and Left Alt) and the mouse wheel picks 2, 4 or 8 times, with a name and"
+					+ " how far beside the crosshair. High up, it marks what's below. %s takes it off. Holding an enchanted book, %s"
 					+ " soaks its enchantments into your nanites instead, each on the part of you that does that job: armor ones on the"
 					+ " suit, tool and sword ones on your empty hand (Efficiency, Fortune, Silk Touch, Sharpness, Fire Aspect, Looting...),"
 					+ " mace ones on the superhero landing, bow and crossbow ones on the kinetic blast. So do enchanted Nanites when you"

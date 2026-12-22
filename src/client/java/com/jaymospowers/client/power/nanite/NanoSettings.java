@@ -43,6 +43,11 @@ public final class NanoSettings {
 		int suitLights = 0;
 		/** The footsteps the suit leaves (SuitColors.STEPS_*: none, prints, sparks, ripples). */
 		int suitSteps = 0;
+		/** The visor: the sky view, the threat arrows (off until switched on), the clock and place names, the zoom's step. */
+		boolean skyView = true;
+		boolean threats = false;
+		boolean visorClock = true;
+		int zoom = 4;
 	}
 
 	/** Reads the saved settings (if there are any). */
@@ -73,6 +78,10 @@ public final class NanoSettings {
 			suitPlates = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitPlates);
 			suitLights = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitLights);
 			suitSteps = com.jaymospowers.power.nanite.form.SuitColors.validSteps(saved.suitSteps);
+			skyView = saved.skyView;
+			threats = saved.threats;
+			visorClock = saved.visorClock;
+			zoom = saved.zoom;
 			final int level = com.jaymospowers.client.power.nanite.voxel.VoxelLevels.byName(saved.quality == null ? "" : saved.quality);
 			quality = level >= 0 ? level : com.jaymospowers.client.power.nanite.voxel.VoxelLevels.NORMAL;
 		} catch (IOException | RuntimeException e) {
@@ -100,6 +109,10 @@ public final class NanoSettings {
 		saved.suitPlates = suitPlates;
 		saved.suitLights = suitLights;
 		saved.suitSteps = suitSteps;
+		saved.skyView = skyView;
+		saved.threats = threats;
+		saved.visorClock = visorClock;
+		saved.zoom = zoom;
 		saved.quality = com.jaymospowers.client.power.nanite.voxel.VoxelLevels.NAMES[quality];
 		try {
 			Files.createDirectories(FILE.getParent());
@@ -146,6 +159,21 @@ public final class NanoSettings {
 	public static volatile int suitPlates = 0;
 	public static volatile int suitLights = 0;
 	public static volatile int suitSteps = 0;
+
+	/** The visor's sky view: up in the air, what's below out in the open, and where a glide or a fall will come down. */
+	public static volatile boolean skyView = true;
+	/** The visor's threat arrows, pointing to what's after you out of view. Off until you switch it on. */
+	public static volatile boolean threats = false;
+	/** The visor's clock, and the name of a land you've just come into. */
+	public static volatile boolean visorClock = true;
+	/** How far the visor zooms in (2, 4 or 8 times: see VisorZoom). */
+	public static volatile int zoom = 4;
+
+	/** Switches the threat arrows on or off, and tells the world (it only looks for threats for those who want them). */
+	public static void setThreats(final boolean on) {
+		threats = on;
+		NanoInput.sendThreats();
+	}
 
 	/** Picks the suit's colors: kept here, and the world told (so everyone sees them). */
 	public static void setSuitColors(final int plates, final int lights) {

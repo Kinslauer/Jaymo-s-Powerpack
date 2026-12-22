@@ -94,6 +94,10 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SwarmFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.SwarmShotLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.InsideFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.TakeLook.receive(payload));
+		// where home is, with each scan, and what's after you, for the visor's threat arrows
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Home.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.ScanPulse.home(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Threats.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.ThreatArrows.receive(payload.ids()));
 		// the grapple arm on a mob: what each player's arm has hold of (see GrappleLook)
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.YankArm.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.GrappleLook.yank(payload.playerId(), payload.entityId(), payload.start()));
@@ -131,6 +135,10 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
 			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
+			com.jaymospowers.client.power.nanite.look.HorizonMarks.clear();
+			com.jaymospowers.client.power.nanite.look.ThreatArrows.clear();
+			com.jaymospowers.client.power.nanite.look.ScanPulse.clear();
+			com.jaymospowers.client.power.nanite.look.SuitHud.forgetBiome();
 			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
 			com.jaymospowers.client.power.nanite.look.UpgradeLook.clear();
 			com.jaymospowers.client.power.nanite.look.TakeLook.clear();
@@ -183,6 +191,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.seed.SeedClient.tick(minecraft);
 			com.jaymospowers.client.power.nanite.seed.SeedLook.tick(minecraft);
 			LoopSounds.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.SkyView.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.VisorZoom.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.LavaSense.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.ScanPulse.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.CocoonLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.GrabLook.tick(minecraft);
@@ -206,10 +217,15 @@ public class NaniteBodyClient implements ClientModInitializer {
 			(handler, sender, client) -> client.execute(() -> {
 				NanoInput.sendGestures();
 				NanoInput.sendSuitColors();
+				if (NanoSettings.threats) {
+					NanoInput.sendThreats();
+				}
 				KeyClash.check(client); // keys shared with another mod: said once, the first world each time
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.HorizonMarks.register();
+		com.jaymospowers.client.power.nanite.look.LavaSense.register();
 		com.jaymospowers.client.power.nanite.look.ChillLook.register();
 		com.jaymospowers.client.power.nanite.look.LavaShellLook.register();
 		com.jaymospowers.client.power.nanite.look.NaniteMobTells.register();

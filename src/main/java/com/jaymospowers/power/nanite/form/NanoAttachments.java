@@ -83,6 +83,17 @@ public final class NanoAttachments {
 		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
 			net.minecraft.core.GlobalPos.CODEC.listOf()))
 	);
+	/**
+	 * Where you came into each world (by the world's id): in the Nether that's the portal back, which the scan points to as
+	 * home there (see server HomeServer). Kept when you log out, and after dying.
+	 */
+	public static final AttachmentType<java.util.Map<String, net.minecraft.core.BlockPos>> WAY_BACK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "way_back"),
+		builder -> builder
+			.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, net.minecraft.core.BlockPos.CODEC))
+			.copyOnDeath()
+	);
+
 	/** Your own Nanite Cocoons: a copy of the world's list, for your energy and your own game (the scan, the beams over them). */
 	public static final AttachmentType<java.util.List<net.minecraft.core.GlobalPos>> COCOONS = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons"),

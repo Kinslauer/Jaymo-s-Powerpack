@@ -14,6 +14,7 @@
 			"com.jaymospowers.test.NaniteInsideTests",
 			"com.jaymospowers.test.NaniteSmashElytraRodTests",
 			"com.jaymospowers.test.NaniteGrappleTests",
+			"com.jaymospowers.test.NaniteVisorTests",
 			"com.jaymospowers.test.NaniteFormTests",
 			"com.jaymospowers.test.UnboundTests",
 			"com.jaymospowers.test.FishTests",
