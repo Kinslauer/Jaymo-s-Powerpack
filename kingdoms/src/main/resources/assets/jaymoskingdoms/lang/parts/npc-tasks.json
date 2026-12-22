@@ -151,5 +151,9 @@
   "npc_task.jaymoskingdoms.work.hunt": "Hunting",
   "npc_task.jaymoskingdoms.work.levy": "Answering the levy",
   "npc_task.jaymoskingdoms.work.escort": "Escorting someone",
-  "npc_task.jaymoskingdoms.killer_search": "Searching for a killer"
+  "npc_task.jaymoskingdoms.killer_search": "Searching for a killer",
+  "npc_task.jaymoskingdoms.night_watch": "On the night watch",
+  "npc_task.jaymoskingdoms.off_duty": "Off duty",
+  "npc_task.jaymoskingdoms.at_table": "At table",
+  "npc_task.jaymoskingdoms.going_to_bed": "Going to bed"
 }

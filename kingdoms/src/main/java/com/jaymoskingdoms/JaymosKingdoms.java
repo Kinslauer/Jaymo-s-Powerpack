@@ -139,6 +139,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Plots.register();
 		RoomMarks.register();
 		Reseats.register();
+		NightRest.register();
 		// (batch 4) building: dirt, grass and path slabs; wind chimes; the rope lift (rope, anchor, pulley, platform)
 		EarthSlabs.register();
 		WindChimes.register();

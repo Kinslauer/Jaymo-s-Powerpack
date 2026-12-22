@@ -80,6 +80,8 @@ final class Reseats {
 	/** Someone marked a room in {@code box}: any realm seated in that building moves its court if it's in the wrong room now. */
 	static void building(ServerLevel level, BoundingBox box) {
 		MinecraftServer server = level.getServer();
+		// (its rooms are read again for the night too: a bedchamber or barracks may have been marked)
+		NightRest.forgetAll();
 		if (level != Factions.level(server)) {
 			return;
 		}
@@ -125,6 +127,7 @@ final class Reseats {
 		}
 		Castle.Keep moved = Seats.keep(level, f, court, f.seat(), true, true);
 		Factions.putKeep(level.getServer(), f.id(), moved);
+		NightRest.forget(f.id());
 		JaymosKingdoms.LOGGER.info("{} holds court in the right room now: throne {} -> {}, hall {} -> {}{}", f.name(), keep.throne(), moved.throne(),
 			keep.hall(), moved.hall(), own != null ? " (on its own throne at " + own.seat() + ")" : "");
 		return true;
