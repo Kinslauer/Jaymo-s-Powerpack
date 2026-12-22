@@ -2020,6 +2020,22 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@code villager}'s talk with {@code player} opens on {@code line} and goes to MCA's main menu; one that asks something of
+	 * them leads the Reply ring with their answer to it ({@link TalkAsk}), and "Is that so?" gets more on it ({@link GoOn}).
+	 */
+	private static void openOn(VillagerEntityMCA villager, ServerPlayer player, Component line) {
+		java.util.function.Consumer<Component> open = words -> {
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(
+				net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main"), player, villager), player);
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(words, false), player);
+		};
+		if (!TalkAsk.put(villager, player, line, open, null)) {
+			GoOn.opened(villager, player, line);
+			open.accept(line);
+		}
+	}
+
+	/**
 	 * (0.7.246) MCA's menu opening on {@code villager} ("root"): if they know of {@code player} (a shipmate, or one about
 	 * their story: {@link StoryTalk#opening}), they open with that and go to the main menu, never the stranger's greeting;
 	 * true if so (MCA's own opening is skipped).
@@ -2040,8 +2056,7 @@ final class McaBridge {
 		if (StoryTalk.shipmate((ServerLevel) villager.level(), player, villager) || StoryTalk.swornFellow(player, villager)) {
 			Introductions.learn(player, villager);
 		}
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2063,8 +2078,7 @@ final class McaBridge {
 			? Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.outlaw_opening." + villager.getRandom().nextInt(OUTLAW_OPENINGS))
 			: Component.translatable("dialogue.chat.jaymoskingdoms.outlaw_opening.wordless");
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2174,8 +2188,7 @@ final class McaBridge {
 		Component line = Component.translatable("dialogue.chat.jaymoskingdoms.zfighter_opening." + kind + "." + villager.getRandom().nextInt(ZFIGHTER_OPENINGS));
 		met(villager, player);
 		Introductions.learn(player, villager);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2201,8 +2214,7 @@ final class McaBridge {
 			: Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
 			: Component.translatable("dialogue.chat.jaymoskingdoms.keeper_wordless");
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2233,8 +2245,7 @@ final class McaBridge {
 		}
 		met(villager, player);
 		Introductions.learn(player, villager);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2258,8 +2269,7 @@ final class McaBridge {
 			: Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening.wordless");
 		met(villager, player);
 		Introductions.learn(player, villager);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2285,8 +2295,7 @@ final class McaBridge {
 		Component line = Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.forward." + (t == null ? "cheerful" : t.key()) + "."
 			+ villager.getRandom().nextInt(FORWARD_LINES), Component.literal(villager.getName().getString()));
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2312,8 +2321,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(o.line(), false), player);
+		openOn(villager, player, o.line());
 		return true;
 	}
 
@@ -2331,8 +2339,7 @@ final class McaBridge {
 			return;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 	}
 
 	/** How many ways each forward temperament gives its name unasked ({@link #forwardOpening}). */
@@ -2351,8 +2358,7 @@ final class McaBridge {
 		Component line = Languages.understands(player, villager) ? Introductions.waryOpening(player, villager)
 			: Component.translatable("dialogue.chat.jaymoskingdoms.wary_opening.wordless");
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2374,8 +2380,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2403,8 +2408,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2418,8 +2422,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2479,8 +2482,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2498,8 +2500,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2518,8 +2519,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2536,8 +2536,7 @@ final class McaBridge {
 			return false;
 		}
 		met(villager, player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
-		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		openOn(villager, player, line);
 		return true;
 	}
 
@@ -2990,6 +2989,12 @@ final class McaBridge {
 		m.setItemSlot(EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
 		m.setProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value());
 		return true;
+	}
+
+	/** {@link McaCompat#playerGender}. */
+	static @Nullable String playerGender(ServerPlayer player) {
+		var data = net.conczin.mca.server.world.data.PlayerSaveData.get(player);
+		return !data.isEntityDataSet() ? null : data.getGender() == Gender.MALE ? "he" : data.getGender() == Gender.FEMALE ? "she" : null;
 	}
 
 	/** {@link McaCompat#female}. */

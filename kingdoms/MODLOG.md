@@ -28956,3 +28956,53 @@ Not tested in game: only built by the PR checks.
 - **Chimneys go round rooms above**: a chimney still goes straight up through a ceiling, an attic and the roof, but if it would come up through a used room (a floor with a bed, door, carpet, chest or the like), it rises to the fire room's ceiling, runs along under it the shortest way to an outside wall (within 12 blocks, through a wall up to 3 thick), and rises up the outside of the wall to above the roof. That chimney is Advanced Chimneys' large brick chimney with its sides opened onto each other along the run. It never cuts through a door, chest or bed. With no way out it goes straight up as before; in generated structures the run must stay in the chunk being made (`Flues.plan`, `Flues.around`).
 - New chunks and new buildings only; chimneys already standing are left alone.
 - Built; not played. Whether Advanced Chimneys' smoke follows the sideways run is not yet seen in game.
+
+## 0.24.35 (2026-12-22): court held in the throne room: buildings read room by room, and the Room Marker (#3959)
+
+- **Buildings are read room by room now**, not as one big floor (Andy: the king held court in his castle's kitchen,
+  "you dont quite know which room is which"). Walls and doors split each floor into rooms, and each room is named by
+  what's in it: a throne, or a chair at the end of a carpet runner, makes the throne room; beds a bedroom (the grandest
+  bed the royal bedchamber, rows of plain beds the barracks); furnaces, smokers and ovens the kitchen; an altar, or a
+  lectern with pews, the chapel; bookshelves the library; chests and barrels the storeroom; anvils and the like a
+  workshop; and the biggest room off the entrance with none of these the great hall. With no throne seat found, the most
+  carpeted room left (a runner and a dais) is the throne room: in the clip's keep, the purple-carpeted room Andy named.
+  `Rooms`.
+- **Court is held in the throne room**, else the great hall, never in a kitchen, bedroom, workshop, storeroom or
+  corridor. A throne room with its own throne keeps it: the ruler sits on it, and no stair throne or banner of ours goes
+  in. Rulers now sit on the throne while they hold court, and get up to judge, walk their round or go off duty.
+  `Seats.court`, `Seats.keep`, `Rulers`.
+- **Realms already seated in the wrong room move**, once, the next time their seat is loaded: our stair throne and
+  banner come out, and the throne, hall, gate, posts and a panic room go to the right room. A panic room dug before stays
+  where it was, empty. `Reseats`.
+- **Room Marker** (creative only, in the Operator Utilities tab): use it on a room's floor and pick what the room is from
+  a wheel. The mark is kept for that building's plan in `config/jaymoskingdoms/room_marks.json`, so every building made
+  from it reads that room the same, and a realm seated there moves its court at once. The pack can ship marks of its own
+  in `data/<namespace>/room_marks/`. A marked room always wins over what the reader would call it. `RoomMarks`.
+- Built; not played. The room reader has not run in the game: its rules were only tried on the castle from Andy's clip,
+  read from his map cache.
+
+## 0.24.36 (2026-12-22): talk dialogue review - no more dead ends, "Is that so?", vipers, limbs and gender (#3957)
+
+- **Reworded**: 121 talk lines that made no sense, promised something the game never gives, or ended on a question nobody
+  could answer (Andy's edits on the dialogue review page, and the suggested fix for the rest).
+- **They ask, you answer** (`TalkAsk`): 40 lines that ask or dare you something now put it to you, with one reply of yours and
+  one more answer of theirs, or you let it go. Any line gets it by having `<key>.ask`, `.ask.i_say` and `.ask.said` in the
+  lang file (`talk-asks.json`). Works for talk replies, the ends of conversations, talk openings, bubbles, typed chat,
+  approaches and a workmate's greeting on the job screen (`Careers`).
+- **"Is that so?"** (`GoOn`): the plain reply gets one more thing out of them that suits what they opened with, once a talk
+  (`<key>.go_on`, or its set's, in `talk-go-on.json`). An opening without one still gets the general answers.
+- **Vipers** (`Vipers`): desert folk call the animal mods' snakes vipers. They shout when one is near you both (at most every
+  90 s a player), name it and its direction when asked about danger, and complain of them in small talk. Desert towns'
+  boards can carry a bounty on 3 to 5 of them (four times likelier with one within 48 blocks) and a warning notice. None of
+  it happens without a mod that adds snakes.
+- **Limbs and gender** (`GearTalk`): lines about a stand-in, Frostborn-made or missing limb say arm or leg; the gilded plate
+  talk says son and my lord, daughter and my lady, or child and your worship if you never chose a look in MCA.
+- **Our own stock talk** (`StockTalk`, `McaStockTalkMixin`): hellos, chats, jokes, stories, handshakes, hugs, flirting, family,
+  trades, guards, staying and hiring now use 789 lines of ours, in five voices shared out among MCA's personalities, instead of
+  MCA's. The server picks the line, so "Is that so?" can follow a hello, and a player doesn't hear the same line again for the
+  next 24 while there's another to say. Add more by number in `stock-talk.json` (from 0, no gaps). MCA's own words stay for
+  gifts, weddings, children, chores, cries and rock, paper, scissors.
+- **Ruin Keepers**: each city's keepers tell how it fell, why they ask for emeralds and where the map goes in their own words
+  (24 paragraphs, approved by Andy).
+- Not changed: the supper offer and the pledge's thanks, flagged by mistake on the page.
+- Built; not played.

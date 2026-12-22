@@ -183,9 +183,12 @@ public final class BubbleTalk {
 			return;
 		}
 		// (a little past the client's 30 seconds, for the time it took to pick)
-		if (LastWords.toYou(who, player, REPLY_TICKS + 100L) == null) {
+		Component line = LastWords.toYou(who, player, REPLY_TICKS + 100L);
+		if (line == null) {
 			return;
 		}
+		// (what "Is that so?" gets more of: GoOn)
+		GoOn.opened(who, player, line);
 		REPLIED.put(player.getUUID(), now);
 		LastWords.answeredToYou(who, player);
 		String topic = Replies.known(reply.topic()) ? reply.topic() : Replies.GENERAL;
@@ -266,7 +269,7 @@ public final class BubbleTalk {
 				if (back == null) {
 					// (their answer is an offer: put to you now, there's no talk to wait out)
 					Replies.offer(player, who);
-				} else {
+				} else if (!TalkAsk.put(who, player, back)) {
 					Speech.sayTo(player.level(), who, player, back, Speech.WHITE);
 				}
 			} else if (d.act != null) {

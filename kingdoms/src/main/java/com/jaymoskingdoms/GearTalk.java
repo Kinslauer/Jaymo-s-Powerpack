@@ -125,9 +125,13 @@ final class GearTalk {
 		NONE, THEIRS, ENEMY, OTHER
 	}
 
+	/** The limbs they can see are a stand-in (the wooden ones; the iron, with no wood among them), Frostborn-made, or gone with nothing in their place ({@link #ARMS}, {@link #LEGS}). */
+	record Limbs(int mended, int made, int gone) {
+	}
+
 	/** Who is looking, at whom, and what they see. {@code mine} is the player's blood as shown (null when masked). */
 	record Look(ServerPlayer player, LivingEntity v, Heritage.@Nullable Kind blood, Heritage.@Nullable Kind mine,
-		Temperaments.@Nullable Temperament temper, String job, @Nullable String part, EnumSet<Tag> tags, int wood, boolean gilded,
+		Temperaments.@Nullable Temperament temper, String job, @Nullable String part, EnumSet<Tag> tags, int wood, Limbs limbs, boolean gilded,
 		Arms arms, String armsName) {
 		boolean temper(Temperaments.Temperament t) {
 			return temper == t;
@@ -145,7 +149,7 @@ final class GearTalk {
 	/**
 	 * One line: the tag it's about (and a second for a two-tag line), who says it, and its id (bubble
 	 * {@code talk.jaymoskingdoms.gear.<id>}, talk {@code word.gear_<id>}). Its lines may use {@code %2$s}, the realm whose
-	 * arms you wear, and {@code %3$s}, what they call you by your look.
+	 * arms you wear, {@code %3$s}, what they call you by your look, and the rest of {@link #lineArgs}.
 	 */
 	record Line(String id, Tag tag, @Nullable Tag and, Predicate<Look> who, float share) {
 		/** What a villager remembers having remarked on, under {@code #gear.}. */
@@ -624,7 +628,8 @@ final class GearTalk {
 			return null;
 		}
 		Heritage.Kind mine = Prejudice.masked(player) ? null : Heritage.of(player);
-		return new Look(player, v, VillagerHeritage.of(v), mine, temper, job(v), v.getAttached(ZFighterFolk.PART), tags, wood & seen, gilded,
+		return new Look(player, v, VillagerHeritage.of(v), mine, temper, job(v), v.getAttached(ZFighterFolk.PART), tags, wood & seen,
+			new Limbs((wood & seen) != 0 ? wood & seen : iron & seen, rigLimbs & seen, stumps), gilded,
 			(Arms)arms[0], (String)arms[1]);
 	}
 
@@ -690,10 +695,35 @@ final class GearTalk {
 		return Component.translatable(BUBBLE + "look." + look.tags().iterator().next().key());
 	}
 
-	/** The arguments a gear line takes after the name: the realm whose arms you wear, and what they call you by your look. */
+	/** The limb in {@code mask} they'd speak of: an arm, else a leg ("limb" with neither in it). */
+	private static Component limb(int mask) {
+		return Component.translatable(BUBBLE + "limb." + ((mask & ARMS) != 0 ? "arm" : (mask & LEGS) != 0 ? "leg" : "limb"));
+	}
+
+	/**
+	 * (Andy, 2026-12-21: "the responses should depend on the player's gender") Your {@code word} ({@code talk.jaymoskingdoms.gear.
+	 * <word>.<he|she|they>}), by the look you chose in MCA; the plain one if you never did.
+	 */
+	private static Component gendered(ServerPlayer player, String word) {
+		String of = McaCompat.playerGender(player);
+		return Component.translatable(BUBBLE + word + "." + (of == null ? "they" : of));
+	}
+
+	/**
+	 * The arguments a gear line takes after the name: the realm whose arms you wear; what they call you by your look; the limb
+	 * of yours that's a stand-in, the one that's Frostborn-made, the one that's gone (Andy, 2026-12-21: "you should comment
+	 * directly on the lost limb if any"); whose child they'd take you for, and how they'd address a lord of your kind.
+	 */
+	private static Object[] lineArgs(ServerPlayer player, Look look) {
+		return new Object[] {look.armsName(), lookName(look), limb(look.limbs().mended()), limb(look.limbs().made()), limb(look.limbs().gone()),
+			gendered(player, "child"), gendered(player, "lord")};
+	}
+
+	/** What a gear talk's lines take after the name ({@link #lineArgs}). */
 	static Object[] args(ServerPlayer player, Villager v) {
 		Look look = look(player, v);
-		return look == null ? new Object[] {"", ""} : new Object[] {look.armsName(), lookName(look)};
+		return look == null ? new Object[] {"", "", limb(0), limb(0), limb(0), gendered(player, "child"), gendered(player, "lord")}
+			: lineArgs(player, look);
 	}
 
 	/** (TalkBook) The gear line {@code v} would talk to {@code player} about, or null. */
@@ -793,7 +823,10 @@ final class GearTalk {
 			}
 			said = pick(player, heard ? gossip : wordings(look, l), v.getRandom());
 		}
-		Object[] args = {Recollections.nameTo(player, v), look.armsName(), lookName(look)};
+		Object[] of = lineArgs(player, look);
+		Object[] args = new Object[of.length + 1];
+		args[0] = Recollections.nameTo(player, v);
+		System.arraycopy(of, 0, args, 1, of.length);
 		Speech.sayTo(level, v, player, Component.translatable(BUBBLE + said, args), Speech.WHITE);
 		REMARKED_AT.put(player.getUUID(), now);
 		long today = Deeds.today(level.getServer());
