@@ -29293,3 +29293,8 @@ Not tested in game: only built by the PR checks.
 - New: once it's open they take the best three things, marked as yours so you can hunt them down for them as before, and the rest is left lying there.
 - New: a cocoon left where nobody is can be cut open unseen by the nearest camp or speakeasy, after 10 minutes. Each one is only risked once.
 - Classes: Looters, PowersCompat. Built and game tested (LooterCocoonTests: a looter walks up, cuts for at least 30 seconds, keeps a sword marked as the owner's and leaves the dirt). Not played, and the unseen robbery wasn't tested.
+
+## 0.24.56 (2026-12-22): Storm bolts find a lightning rod inside a nanite host (#3990)
+
+- New: lightning from Kingdoms' own storms and hurricanes is drawn to a player with a lightning rod inside their nanites, within 48 blocks, out under the sky. It goes to them before any rod on a roof. Without Powers, nothing changes.
+- Classes: Storms, Hurricanes, PowersCompat. Built, not played.
