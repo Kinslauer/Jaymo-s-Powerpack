@@ -18528,3 +18528,10 @@ Not tested in game: only built by the PR checks.
 - Classes: client `power/chrono/ChronoTimeStopClient`, `ChronoGlyphs`.
 - Seen in a dev game in the cloud with Kingdoms' film: the drained-gold tint and the glyphs come on with the stop and
   go with the start. Not tested: by ear (the cloud has no sound), under a shader pack, in the full pack.
+
+## 0.37.80 (2026-12-23): Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (#4037)
+
+- Andy's pick (2026-12-23): Immersive Paintings 0.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000) ships unchanged. It
+  needs Fabric API and fzzy-config, both already in the pack. Jaymo's Kingdoms ties it into the art trade (its bundled
+  pictures off, canvases from the easel, graffiti as vandalism).
+- Built; not played.
