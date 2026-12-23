@@ -1,0 +1,18 @@
+{
+  "type": "mantle:fill_item",
+  "fluid": {
+    "amount": 500,
+    "tag": "c:water"
+  },
+  "input": {
+    "item": "minecraft:glass_bottle"
+  },
+  "result": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    },
+    "item": "minecraft:potion"
+  }
+}

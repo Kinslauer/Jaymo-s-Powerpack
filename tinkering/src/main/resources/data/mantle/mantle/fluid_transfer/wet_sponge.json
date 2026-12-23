@@ -1,0 +1,11 @@
+{
+  "type": "mantle:fill_item",
+  "fluid": {
+    "amount": 1000,
+    "tag": "c:water"
+  },
+  "input": {
+    "item": "minecraft:sponge"
+  },
+  "result": "minecraft:wet_sponge"
+}
