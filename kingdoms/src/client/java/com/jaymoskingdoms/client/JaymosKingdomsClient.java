@@ -220,6 +220,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.whaling.GreatWhaleRenderer.register();
 		com.jaymoskingdoms.client.nethermaw.NethermawRenderer.register();
 		AnglerFloatRenderer.register();
+		RodHands.register();
 		MobAnimations.register();
 		PullerPose.register();
 		// 0.5.50: a pickpocket's arm in the pocket

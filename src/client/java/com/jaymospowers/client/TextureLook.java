@@ -38,7 +38,7 @@ public final class TextureLook {
 	/** File name prefixes of {@link PackResourcePacks}' packs that retexture or remodel vanilla or other mods. */
 	static final List<String> FILE_PACKS = List.of("Pixel Perfection Fidelity", "MedievalItems", "Framed Glass Panes",
 		"RedBricks", "Medieval Tactical Shield", "Re-covered", "Fancy Crops", "§l3D§f Ladders",
-		"§aRemodeled-Doors", "FabulousFences", "Armored Legacy", "Canoe boats", "Better Horses");
+		"§aRemodeled-Doors", "FabulousFences", "Armored Legacy", "Canoe boats", "Better Horses", "Actually 3D Stuff");
 
 	private static int generation;
 

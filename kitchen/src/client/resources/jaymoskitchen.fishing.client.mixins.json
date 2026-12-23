@@ -9,10 +9,12 @@
 		"FishingRodFirstPersonMixin",
 		"FishingRodThirdPersonMixin",
 		"FishingScrollMixin",
+		"HeldRodModelMixin",
 		"RodTipArmedMixin",
 		"RodTipHandsMixin",
 		"RodTipItemMixin",
 		"RodTipLayerMixin",
+		"RodSwingPreviewMixin",
 		"FishCarryArmMixin",
 		"FishCarryLivingRendererMixin"
 	],

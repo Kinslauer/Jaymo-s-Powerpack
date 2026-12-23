@@ -602,6 +602,11 @@ def packMods = [
 	// of Xaero's. Its minimap only in creative or with the brass eyepiece, its world map on N, Cast Out empties both
 	// (compat.EmbersAtlasRules, Kingdoms' Unmapped, KeyConflicts). Client and server. 1.2.1 for 26.3 (Fabric API only).
 	[dep: "maven.modrinth:embers-atlas:9CxTgUnl", cf: [1815809, 10538706]],
+	// Hold My Items 6.0.1 for 26.3 (all rights reserved, by its authors on Modrinth and CurseForge: a pack may include it
+	// only by downloading it from those pages, never change or carry its jar, so it stays out of packModsNoCf; credit
+	// them). Runs Actually 3D Stuff's fishing rod (client/PackResourcePacks), Andy, 2026-12-23: "Both mods, on for the plain
+	// rod only": Jaymo's Powers switches it on just for that rod (client/fishing/HoldMyItems). Client-only, needs Fabric API.
+	[dep: "maven.modrinth:hold-my-items:oPZbBEqa", cf: [1127359, 10298913]],
 ]
 // on Modrinth, but CurseForge has no file matching the version we use (checked 2026-11-04), so the CurseForge manifest
 // can't list them: the CurseForge import zip carries the jars themselves (overrides/mods), and they're in modpack/mods
@@ -1207,6 +1212,8 @@ def packResourcePacks = [
 	// (Havens patch 8) Better Horses (by CanineGray; CC BY-NC 4.0, shipped unchanged, credit to its author): redrawn
 	// donkeys and mules through Entity Model Features. Same story as Fresh Animations: fetched from Modrinth by
 	// client/PackResourcePacks until its CurseForge file id is added here, [cf: [<project>, <file>], file: "Better Horses v4.3 1.21.11.zip"].
+	// Actually 3D Stuff (by Arch1vways; MIT, shipped unchanged, credit to its author): 3D held items, and the fishing rod whose
+	// line swings through Hold My Items. Fetched from Modrinth by client/PackResourcePacks the same way.
 ]
 // shader packs, client-only: the CurseForge import downloads them into shaderpacks/ by id, and Jaymo's Powers chooses
 // and switches on Complementary Unbound in Iris once per install (client/ShaderPreset).

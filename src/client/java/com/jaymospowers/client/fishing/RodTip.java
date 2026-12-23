@@ -48,8 +48,8 @@ public final class RodTip {
     private static @Nullable Object drawing;
     private static final Object FIRST = new Object();
     private static final Vector3f CAPTURED = new Vector3f();
-    private static Vector3fc @Nullable [] lastExtents;
-    private static final Vector3f LAST_TIP = new Vector3f();
+    /** Each rod model's tip, by its extents (a new array when resources reload). */
+    private static final Map<Vector3fc[], Vector3f> MODEL_TIPS = new WeakHashMap<>();
 
     /** The hands' base pose this frame (view rotation undone, then the hurt and walk bob). */
     private static final Matrix4f HAND_BASE = new Matrix4f();
@@ -122,22 +122,23 @@ public final class RodTip {
     }
 
     /** The model's tip: its top-right corner (most x + y), as every rod is drawn bottom-left to top-right. */
-    private static Vector3fc modelTip(Vector3fc[] extents) {
+    static Vector3fc modelTip(Vector3fc[] extents) {
         if (extents.length == 0) {
             return FALLBACK_TIP;
         }
-        if (extents == lastExtents) {
-            return LAST_TIP;
-        }
-        float best = Float.NEGATIVE_INFINITY;
-        for (Vector3fc v : extents) {
-            if (v.x() + v.y() > best) {
-                best = v.x() + v.y();
-                LAST_TIP.set(v.x(), v.y(), 0.5F);
+        Vector3f tip = MODEL_TIPS.get(extents);
+        if (tip == null) {
+            tip = new Vector3f();
+            float best = Float.NEGATIVE_INFINITY;
+            for (Vector3fc v : extents) {
+                if (v.x() + v.y() > best) {
+                    best = v.x() + v.y();
+                    tip.set(v.x(), v.y(), 0.5F);
+                }
             }
+            MODEL_TIPS.put(extents, tip);
         }
-        lastExtents = extents;
-        return LAST_TIP;
+        return tip;
     }
 
     /** First person: the rod's tip is drawn at CAPTURED; keep it in the camera's frame. */

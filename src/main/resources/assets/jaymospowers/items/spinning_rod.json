@@ -1,14 +1,32 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:fishing_rod/cast",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "jaymospowers:item/spinning_rod_cast"
-    },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "jaymospowers:item/spinning_rod"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "thirdperson_lefthand",
+          "thirdperson_righthand",
+          "firstperson_lefthand",
+          "firstperson_righthand"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/held/spinning_rod"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:fishing_rod/cast",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "jaymospowers:item/spinning_rod_cast"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "jaymospowers:item/spinning_rod"
+      }
     }
   }
 }

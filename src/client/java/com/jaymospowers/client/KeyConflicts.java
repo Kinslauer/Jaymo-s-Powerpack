@@ -127,6 +127,19 @@ final class KeyConflicts {
 		"key.jei.showUses2", "key.mouse.right",
 		"key.jei.bookmark", "key.keyboard.a");
 
+	/**
+	 * Bump to unbind Hold My Items' keys again. v1: its Inspect sat on C, the ascended ability; it only draws the plain
+	 * fishing rod here (client/fishing/HoldMyItems) and T inspects everything, so it starts unbound, as do its animation
+	 * editor (F8) and debug tables (F9). Controls can set them again.
+	 */
+	private static final String HOLD_MY_ITEMS_MARKER = "jaymospowers-holdmyitems-keys-v1";
+
+	/** Hold My Items' key mappings, unbound once per install whatever they were on. */
+	private static final Map<String, String> HOLD_MY_ITEMS_KEYS = Map.of(
+		"key.holdmyitems.inspect", "key.keyboard.unknown",
+		"key.hmi_animation_editor.open", "key.keyboard.unknown",
+		"key.holdmyitems.debug_tables", "key.keyboard.unknown");
+
 	/** Bump to unbind YDM's Weapon Master again. v1 (0.11.22): its Open Settings key sat on Y. */
 	private static final String WEAPON_MASTER_MARKER = "jaymospowers-weaponmaster-keys-v1";
 
@@ -159,6 +172,7 @@ final class KeyConflicts {
 		mendDebugKeys(minecraft);
 		setKeysOnce(minecraft, "jei", JEI_MARKER, JEI_KEYS, "put JEI's Show Recipe on R and left click, Show Uses on right click and Bookmark on A");
 		setKeysOnce(minecraft, "weaponmaster_ydm", WEAPON_MASTER_MARKER, WEAPON_MASTER_KEYS, "unbound YDM's Weapon Master keys");
+		setKeysOnce(minecraft, "hmi_animations", HOLD_MY_ITEMS_MARKER, HOLD_MY_ITEMS_KEYS, "unbound Hold My Items' keys");
 		narratorHotkeyOffOnce(minecraft);
 		embersAtlasKeysOnce(minecraft);
 		Path marker = FabricLoader.getInstance().getConfigDir().resolve(MARKER);

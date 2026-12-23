@@ -72,6 +72,7 @@ public final class FishingRealClient {
     }
 
     public static void init() {
+        HoldMyItems.init();
         // (Andy, 2026-12-13) attack with a live fish hung by the tail is TailHoldClient's: a click shakes it, a hold kills it
         ClientTickEvents.END_CLIENT_TICK.register(FishingRealClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
@@ -176,6 +177,11 @@ public final class FishingRealClient {
     private static FishFight fight(Player player) {
         FishFight state = player.getAttached(FishingReal.FIGHTING);
         return state == null ? FishFight.NONE : state;
+    }
+
+    /** {@code player} has a fish on. */
+    static boolean fighting(Player player) {
+        return fight(player).fighting();
     }
 
     /** Each tick while fighting a fish, tell the server whether the player is reeling (holding use, or scrolled), and creak. */
