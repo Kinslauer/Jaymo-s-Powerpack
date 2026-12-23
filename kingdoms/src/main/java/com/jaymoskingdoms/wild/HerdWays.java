@@ -2,6 +2,7 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
+import com.jaymoskingdoms.ShyDeer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -141,7 +142,8 @@ final class HerdWays {
 		LivingEntity threat = null;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, g.getBoundingBox().inflate(SMELL_FAR), e -> e.isAlive() && e != g)) {
 			if (e instanceof Player p) {
-				if (p.isCreative() || p.isSpectator()) {
+				// (the shy deer have their own way with people, ShyDeer)
+				if (p.isCreative() || p.isSpectator() || ShyDeer.shy(g.getType())) {
 					continue;
 				}
 				double wind = WolfStalkers.windShare(level, p.position(), g.position());

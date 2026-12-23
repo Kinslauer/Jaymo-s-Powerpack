@@ -111,6 +111,11 @@ public final class Nature {
 		return name.equals(season(level));
 	}
 
+	/** Whether {@code m} is a wild beast that hunts herds, or a bear. */
+	public static boolean hunter(Mob m) {
+		return (is(m, HERD_HUNTERS) || is(m, BEARS)) && m.isAlive() && wild(m);
+	}
+
 	/** One of the wild's own: not someone's pet, not leashed, ridden, carried or named. */
 	static boolean wild(Mob m) {
 		return !(m instanceof TamableAnimal t && t.isTame()) && !m.isLeashed() && !m.isPassenger() && !m.isVehicle() && !m.hasCustomName()

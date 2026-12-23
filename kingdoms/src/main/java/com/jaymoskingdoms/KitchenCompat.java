@@ -746,13 +746,18 @@ public final class KitchenCompat {
 		return block("sticky_rice_crop");
 	}
 
-	/** Kitchen's year is 84 days (21 to a season, 7 to each early, mid and late part); late autumn is days 56 to 62. */
-	private static final int LATE_AUTUMN_FIRST = 56, LATE_AUTUMN_LAST = 62;
+	/** Kitchen's year is 84 days (21 to a season, 7 to each early, mid and late part); late autumn is days 56 to 62, late winter 77 to 83. */
+	private static final int LATE_AUTUMN_FIRST = 56, LATE_AUTUMN_LAST = 62, LATE_WINTER_FIRST = 77;
 
 	/** Late autumn, the harvest in; false without Kitchen's seasons. The wicked harvest's altar answers only then. */
 	public static boolean lateAutumn(net.minecraft.world.level.Level level) {
 		int day = dayOfYear(level);
 		return day >= LATE_AUTUMN_FIRST && day <= LATE_AUTUMN_LAST;
+	}
+
+	/** Late winter, days 77 to 83, when the stags shed their antlers; false without Kitchen's seasons. */
+	public static boolean lateWinter(net.minecraft.world.level.Level level) {
+		return dayOfYear(level) >= LATE_WINTER_FIRST;
 	}
 
 	private static @Nullable Method crowGuard;

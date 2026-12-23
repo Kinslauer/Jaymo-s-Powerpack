@@ -1,0 +1,141 @@
+"""Copies the parts of Primal (AngelDGr, MIT) that Kingdoms uses into its resources and writes the JSON that goes with them.
+
+usage: python3 -I tools/primal/port_assets.py <primal repo> <kingdoms/src/main/resources>
+Safe to run again: the lang part, the sounds and every file below are written afresh; other sounds are left alone.
+"""
+import json
+import os
+import re
+import shutil
+import sys
+
+SRC, OUT = sys.argv[1] + '/src/main/resources/assets/primal', sys.argv[2]
+A, D = OUT + '/assets/jaymoskingdoms', OUT + '/data/jaymoskingdoms'
+NS = 'jaymoskingdoms:'
+
+
+def put(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(obj, f, indent=2)
+        f.write('\n')
+
+
+def copy(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+
+
+LANG, SOUNDS = {}, {}
+
+
+def sound(name, words, files):
+    SOUNDS['primal.' + name] = {'subtitle': f'subtitles.jaymoskingdoms.primal.{name}', 'sounds': files}
+    LANG[f'subtitles.jaymoskingdoms.primal.{name}'] = words
+
+
+def ours(kind, *files):
+    out = []
+    for f in files:
+        copy(f'{SRC}/sounds/entity/{kind}/{f}.ogg', f'{A}/sounds/primal/{kind}/{f}.ogg')
+        out.append(f'{NS}primal/{kind}/{f}')
+    return out
+
+
+def biomes(name, *ids):
+    put(f'{D}/tags/worldgen/biome/has_{name}.json', {'values': ['minecraft:' + i for i in ids]})
+
+
+def egg(name, base, tint, label):
+    put(f'{A}/items/{name}_spawn_egg.json', {'model': {'type': 'minecraft:model', 'model': f'minecraft:item/{base}_spawn_egg',
+        'tints': [{'type': 'minecraft:constant', 'value': tint - (1 << 32)}]}})
+    LANG[f'item.jaymoskingdoms.{name}_spawn_egg'] = label + ' Spawn Egg'
+    LANG[f'entity.jaymoskingdoms.{name}'] = label
+
+
+def flat(name, texture):
+    copy(texture, f'{A}/textures/item/primal/{name}.png')
+    put(f'{A}/items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/{name}'}})
+    put(f'{A}/models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}item/primal/{name}'}})
+
+
+def drops(name, entry):
+    put(f'{D}/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'condition': {'type': 'minecraft:survives_explosion'},
+        'entries': [entry], 'rolls': 1}], 'random_sequence': f'{NS}blocks/{name}'})
+
+
+# ---- the deer --------------------------------------------------------------------------------------------------------
+DEER = [('fallow_deer', 'fallow', 'Fallow Deer', 'llama', 0xFFFFD9A0), ('whitetail_deer', 'whitetail', 'White-tailed Deer', 'camel', 0xFFE8B48C),
+    ('forest_reindeer', 'reindeer', 'Forest Reindeer', 'goat', 0xFFC9D4DE), ('musk_deer', 'musk', 'Musk Deer', 'donkey', 0xFFA88468)]
+for name, coat, label, shell, tint in DEER:
+    copy(f'{SRC}/textures/entity/deer/{coat}.png', f'{A}/textures/entity/primal/deer/{coat}.png')
+    copy(f'{SRC}/textures/entity/deer/baby/{coat}.png', f'{A}/textures/entity/primal/deer/{coat}_young.png')
+    egg(name, shell, tint, label)
+    put(f'{D}/loot_table/entities/{name}.json', {'type': 'minecraft:entity', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item',
+        'name': 'minecraft:leather', 'modifier': [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 2}},
+        {'type': 'minecraft:enchanted_count_increase', 'count': {'type': 'minecraft:uniform', 'min': 0.0, 'max': 1.0}, 'enchantment': 'minecraft:looting'}]}]}],
+        'random_sequence': f'{NS}entities/{name}'})
+biomes('fallow_deer', 'birch_forest', 'old_growth_birch_forest', 'flower_forest', 'meadow', 'cherry_grove')
+biomes('whitetail_deer', 'wooded_badlands')
+biomes('forest_reindeer', 'snowy_plains', 'ice_spikes', 'snowy_taiga', 'grove')
+biomes('musk_deer', 'old_growth_spruce_taiga', 'old_growth_pine_taiga', 'windswept_forest', 'windswept_gravelly_hills', 'windswept_hills')
+sound('deer.idle', 'Deer calls', ours('deer', 'deer_idle1', 'deer_idle2', 'deer_idle3'))
+sound('deer.hurt', 'Deer hurts', ours('deer', 'deer_hurt1', 'deer_hurt2', 'deer_hurt3', 'deer_hurt4'))
+sound('deer.death', 'Deer dies', ours('deer', 'deer_death1'))
+sound('deer.eat', 'Deer grazes', [f'mob/panda/eat{i}' for i in range(1, 7)])
+sound('deer.ram', 'Antlers clash', [f'mob/goat/impact{i}' for i in (1, 2)])
+sound('deer.antler_break', 'Antler breaks', [f'mob/goat/horn_break{i}' for i in range(1, 5)])
+
+# ---- antlers ---------------------------------------------------------------------------------------------------------
+LOOKS = [('', {'attached': 'false', 'double': 'false', 'right': 'false'}), ('_right', {'attached': 'false', 'double': 'false', 'right': 'true'}),
+    ('_wall', {'attached': 'true', 'double': 'false', 'right': 'false'}), ('_wall_right', {'attached': 'true', 'double': 'false', 'right': 'true'}),
+    ('_double', {'double': 'true'})]
+for look, _ in LOOKS:
+    copy(f'{SRC}/models/block/template_antler{look}.json', f'{A}/models/block/primal/template_antler{look}.json')
+ITEM = {'fallow': 'fallow_deer_antler', 'whitetail': 'whitetail_deer_antler', 'reindeer': 'reindeer_antler'}
+for coat, label in (('fallow', 'Fallow Antler'), ('whitetail', 'White-tail Antler'), ('reindeer', 'Reindeer Antler')):
+    name = coat + '_antler'
+    for end in ('', '_particle'):
+        copy(f'{SRC}/textures/block/antler_block/{coat}{end}.png', f'{A}/textures/block/primal/{name}{end}.png')
+    copy(f'{SRC}/textures/helmet_decoration/models/{name}.png', f'{A}/textures/entity/primal/helmet/{name}.png')
+    flat(name, f'{SRC}/textures/item/{ITEM[coat]}.png')
+    LANG[f'block.jaymoskingdoms.{name}'] = label
+    parts = []
+    for look, when in LOOKS:
+        put(f'{A}/models/block/primal/{name}{look}.json', {'parent': f'{NS}block/primal/template_antler{look}', 'ambientocclusion': False,
+            'textures': {'particle': f'{NS}block/primal/{name}_particle', 'texture': f'{NS}block/primal/{name}'}})
+        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            apply = {'model': f'{NS}block/primal/{name}{look}'}
+            if y:
+                apply['y'] = y
+            parts.append({'apply': apply, 'when': {**when, 'facing': facing}})
+    put(f'{A}/blockstates/{name}.json', {'multipart': parts})
+    drops(name, {'type': 'minecraft:item', 'name': NS + name, 'modifier': [{'type': 'minecraft:set_count', 'count': 2, 'condition': {
+        'type': 'minecraft:match_block', 'blocks': NS + name, 'state': {'double': 'true'}}}]})
+put(f'{D}/tags/item/deer_antlers.json', {'values': [NS + c + '_antler' for c in ITEM] + [{'id': 'naturalist:antler', 'required': False}]})
+put(f'{D}/recipe/bone_meal_from_antler.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'group': 'bonemeal',
+    'ingredients': [f'#{NS}deer_antlers'], 'result': {'count': 9, 'id': 'minecraft:bone_meal'}})
+put(f'{D}/recipe/helmet_antlers.json', {'type': NS + 'helmet_antlers'})
+LANG['tooltip.jaymoskingdoms.helmet_antlers'] = 'Antlers fixed to it'
+LANG['tooltip.jaymoskingdoms.helmet_antlers.one'] = 'An antler fixed to it'
+LANG['tooltip.jaymoskingdoms.antler_helmet'] = 'Craft beside a helmet to wear it'
+
+# ---- the dreamcatcher ------------------------------------------------------------------------------------------------
+copy(f'{SRC}/textures/block/dreamcatcher.png', f'{A}/textures/entity/primal/dreamcatcher.png')
+flat('dreamcatcher', f'{SRC}/textures/item/dreamcatcher.png')
+put(f'{A}/models/block/primal/dreamcatcher.json', {'textures': {'particle': 'minecraft:block/bone_block_side'}})
+put(f'{A}/blockstates/dreamcatcher.json', {'variants': {'': {'model': f'{NS}block/primal/dreamcatcher'}}})
+drops('dreamcatcher', {'type': 'minecraft:item', 'name': NS + 'dreamcatcher', 'condition': {'type': 'minecraft:match_block',
+    'blocks': NS + 'dreamcatcher', 'state': {'half': 'top'}}})
+put(f'{D}/recipe/dreamcatcher.json', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': [' A ', 'ACA', 'FFF'],
+    'key': {'A': f'#{NS}deer_antlers', 'C': 'minecraft:cobweb', 'F': 'minecraft:feather'}, 'result': {'count': 1, 'id': NS + 'dreamcatcher'}})
+LANG['block.jaymoskingdoms.dreamcatcher'] = 'Dreamcatcher'
+sound('dreamcatcher.strike', 'Dreamcatcher strikes', [f'block/conduit/attack{i}' for i in range(1, 4)])
+
+# ---- the shared files ------------------------------------------------------------------------------------------------
+put(f'{A}/lang/parts/primal.json', LANG)
+text = open(f'{A}/sounds.json').read().rstrip()
+text = re.sub(r',\n\t"primal\.[\w.]+": \{.*?\n\t\}', '', text, flags=re.S)
+more = json.dumps(SOUNDS, indent='\t')
+open(f'{A}/sounds.json', 'w').write(text[:-1].rstrip() + ',' + more[1:] + '\n')
+json.load(open(f'{A}/sounds.json'))

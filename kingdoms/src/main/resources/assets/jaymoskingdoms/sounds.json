@@ -9281,5 +9281,63 @@
 		"sounds": [
 			"jaymoskingdoms:wild_goose/death"
 		]
+	},
+	"primal.deer.idle": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.idle",
+		"sounds": [
+			"jaymoskingdoms:primal/deer/deer_idle1",
+			"jaymoskingdoms:primal/deer/deer_idle2",
+			"jaymoskingdoms:primal/deer/deer_idle3"
+		]
+	},
+	"primal.deer.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.hurt",
+		"sounds": [
+			"jaymoskingdoms:primal/deer/deer_hurt1",
+			"jaymoskingdoms:primal/deer/deer_hurt2",
+			"jaymoskingdoms:primal/deer/deer_hurt3",
+			"jaymoskingdoms:primal/deer/deer_hurt4"
+		]
+	},
+	"primal.deer.death": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.death",
+		"sounds": [
+			"jaymoskingdoms:primal/deer/deer_death1"
+		]
+	},
+	"primal.deer.eat": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.eat",
+		"sounds": [
+			"mob/panda/eat1",
+			"mob/panda/eat2",
+			"mob/panda/eat3",
+			"mob/panda/eat4",
+			"mob/panda/eat5",
+			"mob/panda/eat6"
+		]
+	},
+	"primal.deer.ram": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.ram",
+		"sounds": [
+			"mob/goat/impact1",
+			"mob/goat/impact2"
+		]
+	},
+	"primal.deer.antler_break": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.deer.antler_break",
+		"sounds": [
+			"mob/goat/horn_break1",
+			"mob/goat/horn_break2",
+			"mob/goat/horn_break3",
+			"mob/goat/horn_break4"
+		]
+	},
+	"primal.dreamcatcher.strike": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.dreamcatcher.strike",
+		"sounds": [
+			"block/conduit/attack1",
+			"block/conduit/attack2",
+			"block/conduit/attack3"
+		]
 	}
 }

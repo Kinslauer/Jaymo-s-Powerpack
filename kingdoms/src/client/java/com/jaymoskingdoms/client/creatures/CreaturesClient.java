@@ -66,6 +66,8 @@ public final class CreaturesClient {
 		EntityRenderers.register(com.jaymoskingdoms.beasts.Beasts.HALL_MINOTAUR, com.jaymoskingdoms.client.mythos.creature.HallMinotaurRenderer::new);
 		// the gritshell, its spat mud and the old turtle, on the Gritshell mod's own models
 		com.jaymoskingdoms.client.gritshell.GritshellClient.register();
+		// Primal's deer, antlers and dreamcatcher, on that mod's own models
+		com.jaymoskingdoms.client.primal.PrimalClient.register();
 	}
 
 	private static <T extends Mob> void creature(EntityType<T> type, String name, float shadow, int lieAt, int flapsFrom, boolean glows) {

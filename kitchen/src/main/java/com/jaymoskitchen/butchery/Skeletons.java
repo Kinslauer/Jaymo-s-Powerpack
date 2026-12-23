@@ -61,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  * Sneak-use with an empty hand cycles its poses. Uncleaned bones on a stand go green and draw flies.</li>
  * </ol>
  *
- * <p>Cow, pig, sheep, horse, wolf, chicken and Naturalist's deer have skeleton models of their own ({@link #ANIMALS}).
+ * <p>Cow, pig, sheep, horse, wolf, chicken and deer (Naturalist's and Kingdoms' breeds) have skeleton models of their own ({@link #ANIMALS}).
  * A mooshroom is a cow under the skin, and a donkey or mule a horse, so they use those models. Every other animal with
  * bones uses its body plan's: four-legged, bird or plain ({@link #kind(EntityType)}).
  */
@@ -96,7 +96,11 @@ public final class Skeletons {
 		ANIMALS.put(mc("mule"), horse);
 		ANIMALS.put(mc("wolf"), new Kind("wolf", List.of("standing", "howling", "sitting")));
 		ANIMALS.put(mc("chicken"), new Kind("chicken", List.of("standing", "pecking", "flapping")));
-		ANIMALS.put(Identifier.fromNamespaceAndPath("naturalist", "deer"), new Kind("deer", List.of("standing", "grazing", "alert")));
+		Kind deer = new Kind("deer", List.of("standing", "grazing", "alert"));
+		ANIMALS.put(Identifier.fromNamespaceAndPath("naturalist", "deer"), deer);
+		for (String breed : List.of("fallow_deer", "whitetail_deer", "forest_reindeer", "musk_deer")) {
+			ANIMALS.put(Identifier.fromNamespaceAndPath("jaymoskingdoms", breed), deer);
+		}
 	}
 
 	/** How the bones were cleaned: not yet, boiled (ivory), or by beetles (white). */
