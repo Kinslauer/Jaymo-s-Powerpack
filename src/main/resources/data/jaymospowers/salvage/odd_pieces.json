@@ -1,0 +1,120 @@
+{
+  "items": {
+    "cubeanimals:diamond_saw_sword": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "eternalnether:cutlass": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "friendsandfoes:totem_of_freezing": {
+      "minecraft:gold_ingot": 1,
+      "minecraft:packed_ice": 2
+    },
+    "friendsandfoes:totem_of_illusion": {
+      "minecraft:gold_ingot": 1,
+      "minecraft:glass": 2
+    },
+    "graveyard:lower_bone_staff": {
+      "minecraft:bone": 3
+    },
+    "graveyard:middle_bone_staff": {
+      "minecraft:bone": 3
+    },
+    "graveyard:upper_bone_staff": {
+      "minecraft:bone": 3
+    },
+    "jaymoskingdoms:crest_bear": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_boar": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_dragon": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_eagle": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_griffin": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_hound": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_lion": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_pegasus": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_raven": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_snake": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_stag": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_unicorn": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:crest_wolf": {
+      "minecraft:white_wool": 1,
+      "minecraft:leather": 1
+    },
+    "jaymoskingdoms:torn_cloak": {
+      "minecraft:white_wool": 3,
+      "minecraft:string": 1
+    },
+    "jaymoskingdoms:torn_hood": {
+      "minecraft:white_wool": 2
+    },
+    "jaymoskingdoms:torn_surcoat": {
+      "minecraft:white_wool": 4
+    },
+    "mca:book_cult_0": {
+      "minecraft:book": 1
+    },
+    "mca:book_cult_1": {
+      "minecraft:book": 1
+    },
+    "mca:book_cult_2": {
+      "minecraft:book": 1
+    },
+    "mca:book_cult_ancient": {
+      "minecraft:book": 1
+    },
+    "mca:scythe": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:stick": 2
+    },
+    "mutantmonsters:hulk_hammer": {
+      "minecraft:iron_ingot": 4,
+      "minecraft:stick": 2
+    },
+    "psithurism:pink_petal_crown": {
+      "minecraft:pink_petals": 4
+    },
+    "simplytents:tent_lock": {
+      "minecraft:iron_nugget": 3
+    },
+    "spell_engine:spell_book": {
+      "minecraft:book": 1
+    }
+  }
+}

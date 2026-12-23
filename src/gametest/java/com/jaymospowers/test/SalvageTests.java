@@ -76,6 +76,17 @@ public final class SalvageTests {
 		helper.succeed();
 	}
 
+	/** Found gear with no recipe of its own comes apart as the pack's salvage files say. */
+	@GameTest
+	public void foundGearComesApart(final GameTestHelper helper) {
+		final Map<Item, Double> sword = Deconstruct.parts(Items.DIAMOND_SWORD);
+		check(helper, sword.equals(Map.of(Items.DIAMOND, 2.0, Items.STICK, 1.0)), "a diamond sword should give 2 diamonds and a stick, gives %s", sword);
+		final Map<Item, Double> claymore = Deconstruct.parts(BuiltInRegistries.ITEM.getValue(Identifier.parse("jaymospowers:diamond_claymore")));
+		check(helper, claymore.equals(Map.of(Items.DIAMOND, 5.0, Items.STICK, 1.0)), "a diamond claymore should give 5 diamonds and a stick, gives %s", claymore);
+		check(helper, Deconstruct.parts(Items.HEAVY_CORE).isEmpty(), "a heavy core stays whole");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void enchantmentsGoOntoABook(final GameTestHelper helper) {
 		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "salvager"));

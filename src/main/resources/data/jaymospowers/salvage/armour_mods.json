@@ -1,0 +1,125 @@
+{
+  "items": {
+    "fantasy_armor:crucible_knight_boots": {
+      "minecraft:gold_ingot": 4
+    },
+    "fantasy_armor:crucible_knight_chestplate": {
+      "minecraft:gold_ingot": 8
+    },
+    "fantasy_armor:crucible_knight_helmet": {
+      "minecraft:gold_ingot": 5
+    },
+    "fantasy_armor:crucible_knight_leggings": {
+      "minecraft:gold_ingot": 7
+    },
+    "fantasy_armor:grave_sentinel_helmet": {
+      "minecraft:iron_ingot": 5
+    },
+    "fantasy_armor:malenia_boots": {
+      "minecraft:gold_ingot": 4
+    },
+    "fantasy_armor:malenia_chestplate": {
+      "minecraft:gold_ingot": 8
+    },
+    "fantasy_armor:malenia_helmet": {
+      "minecraft:gold_ingot": 5
+    },
+    "fantasy_armor:malenia_leggings": {
+      "minecraft:gold_ingot": 7
+    },
+    "fantasy_armor:old_knight_boots": {
+      "minecraft:iron_ingot": 4
+    },
+    "fantasy_armor:old_knight_chestplate": {
+      "minecraft:iron_ingot": 8
+    },
+    "fantasy_armor:old_knight_helmet": {
+      "minecraft:iron_ingot": 5
+    },
+    "fantasy_armor:old_knight_leggings": {
+      "minecraft:iron_ingot": 7
+    },
+    "fantasy_armor:ornstein_boots": {
+      "minecraft:gold_ingot": 4
+    },
+    "fantasy_armor:ornstein_chestplate": {
+      "minecraft:gold_ingot": 8
+    },
+    "fantasy_armor:ornstein_helmet": {
+      "minecraft:gold_ingot": 5
+    },
+    "fantasy_armor:ornstein_leggings": {
+      "minecraft:gold_ingot": 7
+    },
+    "fantasy_armor:silver_knight_boots": {
+      "jaymospowers:silver_ingot": 4
+    },
+    "fantasy_armor:silver_knight_chestplate": {
+      "jaymospowers:silver_ingot": 8
+    },
+    "fantasy_armor:silver_knight_helmet": {
+      "jaymospowers:silver_ingot": 5
+    },
+    "fantasy_armor:silver_knight_leggings": {
+      "jaymospowers:silver_ingot": 7
+    },
+    "immersive_armors:emerald_chestplate": {
+      "minecraft:emerald": 8
+    },
+    "immersive_armors:slime_boots": {
+      "minecraft:slime_ball": 4
+    },
+    "immersive_armors:slime_chestplate": {
+      "minecraft:slime_ball": 8
+    },
+    "immersive_armors:slime_helmet": {
+      "minecraft:slime_ball": 5
+    },
+    "immersive_armors:slime_leggings": {
+      "minecraft:slime_ball": 7
+    },
+    "knightarmorweapons:knight_boots": {
+      "minecraft:iron_ingot": 4
+    },
+    "knightarmorweapons:knight_chestplate": {
+      "minecraft:iron_ingot": 8
+    },
+    "knightarmorweapons:knight_helmet": {
+      "minecraft:iron_ingot": 5
+    },
+    "knightarmorweapons:knight_leggings": {
+      "minecraft:iron_ingot": 7
+    },
+    "knightarmorweapons:knight_long_sword": {
+      "knightarmorweapons:knight_long_sword_blade": 1,
+      "knightarmorweapons:knight_long_sword_handle": 1
+    },
+    "knightarmorweapons:knight_long_sword_blade": {
+      "minecraft:iron_ingot": 3
+    },
+    "knightarmorweapons:knight_long_sword_handle": {
+      "minecraft:stick": 1,
+      "minecraft:leather": 1
+    },
+    "knightarmorweapons:knight_spiked_mace": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:stick": 1
+    },
+    "kspack:copper_shield": {
+      "minecraft:oak_planks": 6,
+      "minecraft:copper_ingot": 1
+    },
+    "kspack:diamond_shield": {
+      "minecraft:oak_planks": 6,
+      "minecraft:diamond": 1
+    },
+    "kspack:golden_shield": {
+      "minecraft:oak_planks": 6,
+      "minecraft:gold_ingot": 1
+    },
+    "kspack:netherite_shield": {
+      "minecraft:oak_planks": 6,
+      "minecraft:netherite_ingot": 1
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "items": {
+    "alexscaves:diving_boots": {
+      "alexscaves:scrap_metal": 4
+    },
+    "alexscaves:diving_chestplate": {
+      "alexscaves:scrap_metal": 8
+    },
+    "alexscaves:diving_helmet": {
+      "alexscaves:scrap_metal": 4,
+      "minecraft:glass": 1
+    },
+    "alexscaves:diving_leggings": {
+      "alexscaves:scrap_metal": 7
+    },
+    "alexscaves:gingerbread_boots": {
+      "alexscaves:gingerbread_crumbs": 4
+    },
+    "alexscaves:gingerbread_chestplate": {
+      "alexscaves:gingerbread_crumbs": 8
+    },
+    "alexscaves:gingerbread_helmet": {
+      "alexscaves:gingerbread_crumbs": 5
+    },
+    "alexscaves:gingerbread_leggings": {
+      "alexscaves:gingerbread_crumbs": 7
+    },
+    "alexscaves:hazmat_boots": {
+      "alexscaves:polymer_plate": 4
+    },
+    "alexscaves:hazmat_chestplate": {
+      "alexscaves:polymer_plate": 8
+    },
+    "alexscaves:hazmat_leggings": {
+      "alexscaves:polymer_plate": 7
+    },
+    "alexsmobs:pigshoes": {
+      "minecraft:leather": 4
+    },
+    "alexsmobs:skelewag_sword": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:bone": 1
+    }
+  }
+}
