@@ -1,9 +1,0 @@
-# Hiders turn out for fires, nobody crouches in the open, busy means busy
-Andy: "anyone busy should not sit inactive like this, he is hiding in plain sight, and could easily fight the fire instead".
-- **A fire beats hiding** (f1, f2): a grown villager hiding from bloodshed who hears the fire alarm lets go of the fright and is turned out to the fire, even while the fighting goes on. Once the fire's out they go back into hiding if a quiet minute hasn't passed since the last blood, or back to their day. Nobody is sent to hide while the alarm rings, and one off at a fire is never the one to peek out for the all-clear (Panics).
-- **No crouching in plain sight** (h1): with home too far or cut off, the nearest roofed building with a door now counts out to 48 blocks (was 16), looked for ring by ring from where they stand, skipping chunks not loaded. With none, they no longer crouch behind a bush in the open: they run away from the danger on their feet, and whenever whoever drew the blood (or the spot it happened) can see them again, they move on. Hiding indoors is as it was (h2).
-- **Busy reasons that stood idle** (b1), each checked:
-  - "busy (hiding)" was shown for anyone with the fire alarm, running to the fire, and for anyone merely near danger. The first now says **busy (fighting the fire)** (new lines in `lang/parts/busy-fire.json`, a fire bubble); the second **busy (watching for danger)**, a reason that had lines but was never given.
-  - Gravediggers kept digging, and a ruler's bearers kept carrying, after they were called to a fire: each tick the duty walked them back. They now set it down, as the town's other bearers and mourners already did.
-  - Fighting, running from danger, talking, tending, seeing to the dead, prisoners, looting and late: all end on a give-up time or need them moving; nothing else found idle.
-- Built; not played.
