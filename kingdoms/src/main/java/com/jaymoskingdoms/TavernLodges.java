@@ -3,11 +3,9 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
@@ -50,23 +48,10 @@ final class TavernLodges {
 			if (current == null) {
 				return null;
 			}
-			Holder<Biome> biome = biomeAt(level, origin);
+			Holder<Biome> biome = FarBiomes.at(level, origin);
 			Palette land = Palette.of(biome);
 			return new StructureTemplate.StructureBlockInfo(current.pos(), GuildTaverns.reskin(current.state(), GuildTaverns.wood(biome, land), land),
 				current.nbt());
-		}
-
-		/**
-		 * The land's biome at the piece's corner. While the world is being made it always comes from the world's biome
-		 * source, as the chunk's own biomes were made: asking the region for the chunk there throws whenever that chunk
-		 * isn't held at the biome step, even close by (on 2026-12-18 six of a new world's chunks failed so, and two of them
-		 * again when only far corners went to the biome source). Custom Chunks' bands answer it for their own band.
-		 */
-		private static Holder<Biome> biomeAt(LevelReader level, BlockPos pos) {
-			if (!(level instanceof WorldGenRegion region)) {
-				return level.getBiome(pos);
-			}
-			return region.getUncachedNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
 		}
 
 		@Override
