@@ -215,18 +215,22 @@ public final class SeatCompounds {
 		// a compound from before the town came round it (homes of ours only) is never one. Near a kingdom, its fiefdom, else a village
 		Faction founded = null;
 		boolean town = !homes(start);
-		if (town && Factions.realmNear(server, bell, KingdomEvents.CAPITAL_SPACING) == null) {
+		// (on a small island never a kingdom: a fief of the mainland's nearest, else a free village: Isles)
+		boolean isle = Isles.small(level, bell);
+		if (town && !isle && Factions.realmNear(server, bell, KingdomEvents.CAPITAL_SPACING) == null) {
 			founded = KingdomEvents.foundIn(level, bell, start);
 		}
 		if (founded == null) {
-			Faction lord = nearestKingdom(server, bell);
+			Faction lord = isle ? Isles.lord(level, bell) : nearestKingdom(server, bell);
 			founded = lord != null && GrimSites.count(server, lord, true) < GrimSites.FIEFS_PER_KINGDOM
 				? GrimSites.foundFief(level, start, "seat_compound", lord, "message.jaymoskingdoms.seat.fiefdom") : null;
 			if (founded == null) {
 				founded = Villages.found(level, bell);
 				Villages.ally(server, founded);
+			} else {
+				Isles.settle(level, founded);
 			}
-			if (Factions.realmNear(server, bell, KingdomEvents.CAPITAL_SPACING) == null) {
+			if (!isle && Factions.realmNear(server, bell, KingdomEvents.CAPITAL_SPACING) == null) {
 				EpicTowns.seek(level, bell);
 			}
 		}

@@ -215,10 +215,11 @@ public final class KingdomEvents {
 		}
 		Faction founded;
 		// (0.7.598) only an Epic town becomes a capital; any other mod's village is a village, allied to the nearest kingdom
+		// (on a small island an Epic town is a village too, and every village there free: Isles)
 		if (SeatCompounds.is(village.id())) {
 			// a seat compound: a kingdom in its castle far from any realm, else a fiefdom of the kingdom near, or a village ({@link SeatCompounds#found})
 			founded = SeatCompounds.found(level, bell.get(), village.start());
-		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null) {
+		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null && !Isles.small(level, bell.get())) {
 			founded = foundIn(level, bell.get(), village.start());
 			// (walled-city pick c4) now and then a walled capital is a free city instead
 			FreeCities.consider(level, founded);

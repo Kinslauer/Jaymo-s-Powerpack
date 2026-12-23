@@ -254,18 +254,23 @@ public final class TidalTowns {
 	 * navy's own rounds go by realms only. Null while no open water round it is loaded.
 	 */
 	static Navies.@Nullable Harbour moor(ServerLevel level, Faction f) {
+		return moor(level, f, MOORING_REACH);
+	}
+
+	/** ({@code reach}: how far round its bell; a free island village's too, {@link Isles#moor}) */
+	static Navies.@Nullable Harbour moor(ServerLevel level, Faction f, int reach) {
 		MinecraftServer server = level.getServer();
 		Navies.Harbour h = Navies.harbour(server, f.id());
 		if (h != null) {
 			return h;
 		}
-		BlockPos water = PirateCoves.sea(level, f.seat(), MOORING_REACH);
+		BlockPos water = PirateCoves.sea(level, f.seat(), reach);
 		if (water == null) {
 			return null;
 		}
 		h = new Navies.Harbour(f.seat(), f.seat(), water, Optional.empty(), Optional.empty(), -1L, Optional.empty(), -1L, Optional.empty(), List.of());
 		Navies.put(server, f.id(), h);
-		JaymosKingdoms.LOGGER.info("{}, a raft town, moors its boats at {}", f.name(), water);
+		JaymosKingdoms.LOGGER.info("{}, out at sea, moors its boats at {}", f.name(), water);
 		return h;
 	}
 }
