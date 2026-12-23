@@ -40,6 +40,7 @@ public class NaniteBody implements ModInitializer {
 		NanoPayloads.register();
 		NanoServer.init();
 		com.jaymospowers.power.nanite.server.BackLegsServer.init();
+		com.jaymospowers.power.nanite.server.NaniteDeeds.init();
 		com.jaymospowers.power.nanite.server.NanitePairing.init();
 		com.jaymospowers.power.nanite.form.Minerals.init();
 		com.jaymospowers.power.nanite.form.HeldRules.init();
@@ -50,6 +51,7 @@ public class NaniteBody implements ModInitializer {
 		TockGift.init();
 		// nanite mobs (Nanotech Body's): their tricks, nanites jumping mob to mob, eggs, loot and the Nanite Swarm
 		com.jaymospowers.power.nanite.mob.NaniteMobs.init();
+		com.jaymospowers.power.nanite.camp.NaniteCamps.init();
 		// wild nanites: out of falling stars, hunting, taking players and mobs, starving out, rivals of the symbiotes
 		com.jaymospowers.power.nanite.wild.WildNanites.init();
 		// The Unbound, the scout swarm's ultimate

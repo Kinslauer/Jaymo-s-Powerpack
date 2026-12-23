@@ -114,6 +114,7 @@ public final class LightningRodServer {
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.0F, 1.6F);
 		player.sendOverlayMessage(Txt.t("lightning.struck", "The lightning ran through your nanites: overcharged"));
+		NaniteDeeds.challenge(player, "struck");
 		NaniteBody.event("[nanotech] {} was struck by lightning with a rod inside: overcharged", player.getName().getString());
 	}
 

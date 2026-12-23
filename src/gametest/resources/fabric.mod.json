@@ -17,6 +17,7 @@
 			"com.jaymospowers.test.NaniteVisorTests",
 			"com.jaymospowers.test.NaniteGatherTests",
 			"com.jaymospowers.test.NaniteTogetherTests",
+			"com.jaymospowers.test.NaniteCampTests",
 			"com.jaymospowers.test.NaniteNestItemTests",
 			"com.jaymospowers.test.NaniteLooksTests",
 			"com.jaymospowers.test.NaniteFormTests",

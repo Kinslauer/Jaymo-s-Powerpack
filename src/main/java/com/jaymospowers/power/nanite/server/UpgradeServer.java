@@ -128,6 +128,7 @@ public final class UpgradeServer {
 
 	/** Tells {@code player} what grew (in them, or in the chamber they fed), and shows it over them. */
 	public static void tell(final ServerPlayer player, final Grown grown) {
+		NaniteDeeds.grew(player, grown.level());
 		player.sendOverlayMessage(Txt.t("upgrade.grew", "The nanites grew: %s %s (%s)", name(grown.track()), roman(grown.level()),
 			effect(grown.track(), grown.level())));
 		final NanoPayloads.UpgradeFx fx = new NanoPayloads.UpgradeFx(player.getId(), grown.ate(), grown.level());

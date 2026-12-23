@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:iron_boots"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.three_point_landing"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.three_point_landing.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	}
+}

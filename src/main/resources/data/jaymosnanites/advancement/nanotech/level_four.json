@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/fed",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:swarm_heart"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.level_four"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.level_four.desc"
+		},
+		"frame": "goal",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	}
+}

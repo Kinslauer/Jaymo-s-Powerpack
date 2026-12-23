@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/root",
+	"display": {
+		"icon": {
+			"id": "minecraft:written_book"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.someone_elses_notes"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.someone_elses_notes.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

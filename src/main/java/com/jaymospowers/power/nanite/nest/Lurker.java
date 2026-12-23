@@ -1,12 +1,14 @@
 package com.jaymospowers.power.nanite.nest;
 
 import com.jaymospowers.power.nanite.NanoSounds;
+import com.jaymospowers.power.nanite.server.NaniteDeeds;
 import com.jaymospowers.power.nanite.wild.NaniteCold;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,6 +51,8 @@ public class Lurker extends Monster {
 	private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Lurker.class, EntityDataSerializers.BOOLEAN);
 	/** How near (blocks) someone has to come to wake it. */
 	public static final double WAKES = 4.0;
+	/** How near is right past it. */
+	private static final double PAST = 2.25;
 	/** How long (ticks) without anyone to chase before it hides again. */
 	public static final int SETTLES = 200;
 
@@ -206,6 +210,8 @@ public class Lurker extends Monster {
 					player instanceof Player p && !p.isCreative() && !p.isSpectator() && !p.isDiscrete() && Math.abs(p.getY() - this.getY()) < 3.0 && p.isAlive());
 				if (near != null) {
 					this.wake(near);
+				} else {
+					this.passedBy();
 				}
 			}
 			return;
@@ -282,9 +288,22 @@ public class Lurker extends Monster {
 		return super.hurtServer(level, source, damage);
 	}
 
+	/** Someone sneaking right past it in the dark, and it none the wiser. */
+	private void passedBy() {
+		for (Player player : this.level().players()) {
+			if (player instanceof ServerPlayer sneak && sneak.isDiscrete() && !sneak.isCreative() && !sneak.isSpectator()
+				&& sneak.distanceToSqr(this) <= PAST * PAST) {
+				NaniteDeeds.award(sneak, "light_feet");
+			}
+		}
+	}
+
 	@Override
 	public boolean doHurtTarget(final ServerLevel level, final Entity target) {
 		final boolean hit = super.doHurtTarget(level, target);
+		if (hit && target instanceof ServerPlayer player) {
+			NaniteDeeds.award(player, "not_moss");
+		}
 		if (hit) {
 			this.playSound(NanoSounds.LURKER_BITE, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
 		}

@@ -336,6 +336,7 @@ public final class Unbound {
 		if (player.connection != null) {
 			UltimateFilm.play(player, UltimateFilm.CRANE, FILM, 32.0);
 		}
+		com.jaymospowers.power.nanite.server.NaniteDeeds.challenge(player, "unbound");
 		NaniteBody.event("{} went Unbound", player.getName().getString());
 		return true;
 	}
