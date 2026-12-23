@@ -29,21 +29,27 @@
   as his cape. Made in code from the two mods' own textures; nothing was painted.
 - **Gone from the film**: the relay of blows down the line, the pairs back to back, each hero's own cut-away shot, the
   sorcerer's guards and the stakes. The imps stay.
+- **Shields**: 11 of the film's 25 shields break (it was 23), 6 of them at the ford (it was 17): one shield in three
+  of the line's and the host's can be broken at all. A broken one throws its splinters and two slivers as thin as a
+  stick, which are gone two and a half seconds later (it threw three boards that lay where they fell for the rest of
+  the film). Andy, of the first capture: "wooden signs seem to be dropping everywhere".
 - **Low-end mode**: every other recorded particle, half the fire, smoke and spark allowance, and no extra light from
   the fires.
 - A game that had recorded the old film for itself no longer plays that recording in place of the new one. The player
   is kept from harm through the opening wait as well as the film.
 - Commands are as they were: `/kingdom film long_defence [players]` (op), and in creative `/kingdomfilm play
   long_defence` and `/kingdomfilm record long_defence`.
-- **Cost**: the camera is worked out from the tick alone. The shipped recording is 428 KB (was 3.4 MB): 173 figures
-  (was 122), 19,517 particles over the whole film, 972 in its busiest second and 82 in its busiest tick (was 245,926,
+- **Cost**: the camera is worked out from the tick alone. The shipped recording is 436 KB (was 3.4 MB): 173 figures
+  (was 122), 20,227 particles over the whole film, 972 in its busiest second and 81 in its busiest tick (was 245,926,
   7,127 and 372). Effects that aren't recorded are capped each tick at 36 black flames, 10 sparks and 8 smoke plumes.
   Laying the set is done once, before the first frame.
 - Classes: client `LongDefenceTake` (new: the script), `LongDefenceSet` (new: the ground, wood and Keep),
   `FilmCamera` (new), `FilmNightAirMixin` (new), `LoreFilmClient` (the old film's staging taken out), `FilmTape`
   (version 2), `FilmGear`, `FantasyArmourLayer`, `DarkNights`; `LoreFilms` (length), `FilmActor` (drawn from 144
   blocks), `Moves`; `tools/humanoid_moves.py` and the three animation files it writes.
-- Played six times in a dev game in the cloud (software drawing, 1280x720): staged and recorded in normal mode, then
-  replayed from the shipped recording in low-end mode; both keep real time (118 s), and the shots match the drawn film
-  at 16 moments. The Second Defence was played from its recording as well. Not tested: under a shader pack, by ear (the
+- Played nine times in a dev game in the cloud (software drawing, 1280x720). The shipped recording was staged with
+  the game slowed to a tenth of its speed (so the capture of it is smooth), then replayed at normal speed in low-end
+  mode, where it keeps real time (118 s); an earlier staging at normal speed kept real time too, and its shots matched
+  the drawn film at 16 moments (the camera and the timing have not changed since). The Second Defence was played from
+  its recording as well. Not tested: under a shader pack, by ear (the
   cloud has no sound), on a kingdom's seat, in multiplayer, in the full pack, or on a real graphics card.

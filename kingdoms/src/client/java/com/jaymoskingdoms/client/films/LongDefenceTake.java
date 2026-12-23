@@ -563,8 +563,8 @@ final class LongDefenceTake {
 			man.foe = foe;
 			// (he holds his ground until it is on him)
 			man.scripted = true;
-			man.shieldLasts = SHIELD_LASTS + this.dice.nextInt(SHIELD_SPREAD + 1);
-			foe.shieldLasts = SHIELD_LASTS + this.dice.nextInt(SHIELD_SPREAD + 1);
+			man.shieldLasts = this.shieldLasts();
+			foe.shieldLasts = this.shieldLasts();
 			if (pair[5] == 0.0 && n % 4 == 1) {
 				hold(f, foe, EquipmentSlot.OFFHAND, id(Items.SHIELD));
 			}
@@ -614,6 +614,15 @@ final class LongDefenceTake {
 			this.freeAt[RESERVE + i] = (int)pair[3] + 40;
 			this.freeFrom[RESERVE + i] = new double[] {pair[0] - PAIR_HALF, pair[1]};
 		}
+	}
+
+	/**
+	 * How many blows a shield of the line or the host takes before it breaks, from one throw of the dice: one shield in
+	 * SHIELD_ONE_IN breaks after SHIELD_LASTS blows or up to SHIELD_SPREAD - 1 more; the others hold for the whole film.
+	 */
+	private int shieldLasts() {
+		int roll = this.dice.nextInt(SHIELD_SPREAD * SHIELD_ONE_IN);
+		return roll < SHIELD_SPREAD ? SHIELD_LASTS + roll : Integer.MAX_VALUE;
 	}
 
 	/** {@code winner} ends {@code loser} with one of the stage's finishers, once they are within reach of one another (it waits up to {@code tries} ticks for that). */

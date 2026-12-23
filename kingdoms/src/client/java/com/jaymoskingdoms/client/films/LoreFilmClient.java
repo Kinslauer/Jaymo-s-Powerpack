@@ -199,13 +199,18 @@ public final class LoreFilmClient {
 	 * sparks flying from parries and splintering wood from shattering shields". A blow at a shield is caught on it more
 	 * often (SHIELDED); CLASHED of the rest are met by the other's own cut, blade on blade. LANDS ticks into the swing the
 	 * two meet: sparks off a parry or a clash (PARRY_SPARKS, CLASH_SPARKS, thrown at SPARK_SPEED), chips off a shield, and a
-	 * shield that has taken as many blows as it can bear (SHIELD_LASTS, and up to SHIELD_SPREAD more) breaks: splinters
-	 * (SPLINTERS), SHIELD_BOARDS boards of it sent flying, and its bearer knocked back for SHATTER_STUN ticks. One orc of
-	 * the host in ORC_SHIELDS carries one too.
+	 * shield that has taken as many blows as it can bear breaks: splinters (SPLINTERS), a couple of slivers of it sent
+	 * flying (SLATS: each {long, thick, wide} in blocks; they lie SLAT_LIES ticks and are gone), and its bearer knocked
+	 * back for SHATTER_STUN ticks. One orc of the host in ORC_SHIELDS carries one too. Andy, of whole boards thrown from
+	 * nearly every shield in the film: "wooden signs seem to be dropping everywhere". So what flies is a splinter of a
+	 * stave, as thin as a stick, it doesn't stay on the ground, and of every SHIELD_ONE_IN shields in the line and the
+	 * host only one can be broken at all (after SHIELD_LASTS blows, or up to SHIELD_SPREAD - 1 more); the rest hold. The
+	 * reserve's, which come late to the fight, break at SHIELD_LASTS.
 	 */
 	static final float SHIELDED = 0.62F, CLASHED = 0.22F;
-	static final int LANDS = 4, PARRY_SPARKS = 9, CLASH_SPARKS = 16, CHIPS = 5, SPLINTERS = 26, SHIELD_BOARDS = 3, SHIELD_LASTS = 2, SHIELD_SPREAD = 4,
-		SHATTER_STUN = 12;
+	static final int LANDS = 4, PARRY_SPARKS = 9, CLASH_SPARKS = 16, CHIPS = 5, SPLINTERS = 26, SHIELD_LASTS = 3, SHIELD_SPREAD = 3,
+		SHIELD_ONE_IN = 3, SHATTER_STUN = 12, SLAT_LIES = 50;
+	static final float[][] SLATS = {{0.3F, 0.04F, 0.045F}, {0.2F, 0.035F, 0.04F}};
 	static final double SPARK_SPEED = 1.1, MEET_HIGH = 1.25;
 	static final int PARRY = 0, CLASH = 1, SHIELD = 2;
 	/** Flying heads, limbs and Varro's orc's axe: gravity (blocks a tick, a tick), and how much of its speed one bounce keeps. */
@@ -388,6 +393,8 @@ public final class LoreFilmClient {
 		double x, y, z, vx, vy, vz;
 		float turn, spin;
 		boolean bounced, rest;
+		/** The film's tick it is gone at, where it doesn't lie for good (0: it stays). Kept by the staging alone: a tape has it as the thing's going. */
+		int until;
 
 		Gib(Display e, int id, boolean flat, Vec3 at, Vec3 speed, float turn, float spin) {
 			this.e = e;
@@ -2393,7 +2400,7 @@ public final class LoreFilmClient {
 			}
 			return;
 		}
-		// it breaks: splinters, a few boards of it thrown wide, and the arm behind it knocked back
+		// it breaks: splinters, a couple of slivers of it thrown wide, and the arm behind it knocked back
 		hold(f, b, EquipmentSlot.OFFHAND, "");
 		sound(f, at, SoundEvents.SHIELD_BREAK.value(), 0.9F + f.rnd.nextFloat() * 0.2F, 0.7F);
 		sound(f, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.3F, 0.25F);
@@ -2402,9 +2409,9 @@ public final class LoreFilmClient {
 			particle(f, i % 4 == 0 ? dark : wood, at.add(spread(f, 0.3), spread(f, 0.35), spread(f, 0.3)), line.x * 0.25 + spread(f, 0.3), 0.15 + f.rnd.nextDouble() * 0.2,
 				line.z * 0.25 + spread(f, 0.3));
 		}
-		for (int i = 0; i < SHIELD_BOARDS; i++) {
-			fling(f, false, id(Items.OAK_PLANKS), 0.5F, 0.07F, 0.22F, at, new Vec3(line.x * 0.12 + spread(f, 0.16), 0.2 + f.rnd.nextDouble() * 0.18, line.z * 0.12 + spread(f, 0.16)),
-				28.0F + f.rnd.nextFloat() * 20.0F, false);
+		for (int i = 0; i < SLATS.length; i++) {
+			fling(f, false, id(i % 2 == 0 ? Items.OAK_PLANKS : Items.SPRUCE_PLANKS), SLATS[i][0], SLATS[i][1], SLATS[i][2], at,
+				new Vec3(line.x * 0.12 + spread(f, 0.16), 0.2 + f.rnd.nextDouble() * 0.18, line.z * 0.12 + spread(f, 0.16)), 28.0F + f.rnd.nextFloat() * 20.0F, false).until = f.tick + SLAT_LIES;
 		}
 		sparks(f, at, PARRY_SPARKS / 2);
 		act(f, b, "stagger");
@@ -2642,7 +2649,12 @@ public final class LoreFilmClient {
 
 	/** What's in the air: heads, limbs and the axe fall and come to rest; the sorcerer's bolts fly and burst; the wounded bleed. */
 	private static void things(Film f) {
+		List<Integer> gone = null;
 		for (Gib g : f.gibs) {
+			if (g.until > 0 && f.tick >= g.until) {
+				gone = gone == null ? new ArrayList<>() : gone;
+				gone.add(g.id);
+			}
 			if (g.rest) {
 				continue;
 			}
@@ -2667,6 +2679,11 @@ public final class LoreFilmClient {
 			g.e.setPos(g.x, g.y, g.z);
 			g.e.setYRot(g.turn);
 			g.e.setXRot(g.rest ? (g.flat ? 125.0F : 90.0F) : g.turn * 0.7F);
+		}
+		if (gone != null) {
+			for (int id : gone) {
+				ungib(f, id);
+			}
 		}
 		for (Iterator<Mana> it = f.mana.iterator(); it.hasNext(); ) {
 			Mana m = it.next();
