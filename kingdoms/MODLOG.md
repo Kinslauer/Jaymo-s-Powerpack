@@ -29404,3 +29404,8 @@ plain, hard, and a child's own lines), 833 new lines in all; nothing opens the t
 - **Stealth ring**: (Andy 2026-12-23: "it should only be when you crouch, kneel or prone, not sneak, not walk") the ring round the crosshair now shows only in Powers' low crouch (soft while you move, full on one knee) or prone. It no longer pops up for three seconds when someone starts noticing you while you stand, walk or sneak; the eye at the top still tells you that.
 - `StealthRing` (alert timer gone), `SensesClient` (no longer raises it).
 - Built; not played.
+
+## 0.24.64 (2026-12-23): no world-tier weapon for skeletons risen from rotted zombies (#4008)
+
+- `MonsterGear.dress` gives a skeleton tagged `jaymoskitchen.risen_bones` (Kitchen's skeletons risen from rotted zombies) armour as any monster, but no weapon or shield, so it fights unarmed until it finds one (Andy, 2026-12-23).
+- Built; not played.

@@ -5262,3 +5262,9 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Kitchen on its own (Vanilla+): an axe (or a knife) chopped into an animal's body 4 times, anywhere and at any size, drops exactly what the animal dropped when it died and the body is gone (`CorpseEntity.chopForDrops`). No rough-job halving, no butcher-block bonus, no hides lost to how it died, no unbled spoilage, no extra bird meat.
 - Gone in Vanilla+: meat hooks (nothing hangs, people included), bleeding, skinning, gutting (animals and monsters), cutting big carcasses up piece by piece, cracking small ones with a rock, butcher villagers taking bodies, and the "lay it on a Butcher Block" line on the carry card. Monsters' bodies still open their loot screen as before.
 - Built; not played.
+
+## 0.9.95 (2026-12-23): skeletons risen from rotted zombies fight unarmed until they find a weapon (#4008)
+
+- **Fists first**: Andy: a zombie that deteriorates into a skeleton "should not just get bows, they still fight unarmed until they find a weapon". A skeleton that rises from a rotted or eaten-down zombie corpse is tagged `jaymoskitchen.risen_bones`, gets up empty-handed and punches (the game's own skeleton melee goal for an empty hand).
+- **Finds a weapon**: new `corpse/RisenBones` goal: with no foe it walks to any weapon it can see on the ground within 16 blocks; in a fight only one within 4 blocks, else it keeps punching. It takes one (blade, axe, spear, mace, trident, bow or crossbow) into its hand, fights with it from then on and drops it when it falls. Goal is given again on load from the tag.
+- Built; not played.
