@@ -1397,3 +1397,16 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 long-defence-one-take-in-game: Andy's capture feedback noted very low framerate and wooden signs dropping everywhere.
 - 2026-12-23 long-defence-one-take-in-game: A second commit fixed shield breaking and added new tape for the host and line.
 - 2026-12-23 long-defence-one-take-in-game: The cloud game draw rate required a tick rate of two and tenfold speedup.
+- 2026-12-23 castles-from-maps: Town on the Mountain waits for its maker's licence answer.
+- 2026-12-23 castles-from-maps: McBuild files are Andy's own world only, never git.
+- 2026-12-23 castles-from-maps: Castles and towns were compiled and read by the game's codecs.
+- 2026-12-23 teaser-frozen-field-in-game: The teaser uses the world's own land with a clear dawn and about 300 figures.
+- 2026-12-23 teaser-frozen-field-in-game: Built on PR 4027's branch head, pending its merge to open the main PR.
+- 2026-12-23 teaser-frozen-field-in-game: Found that Crow.checkSpawn reads biomes outside the region and Beaver lacks a TEMPT_RANGE attribute.
+- 2026-12-23 teaser-frozen-field-in-game: Nine questions were asked on a saved pick page for the Kingdoms teaser.
+- 2026-12-23 teaser-frozen-field-in-game: Nothing is built until Andy answers those questions.
+- 2026-12-23 teaser-frozen-field-in-game: The next part involves eight shots for the nine questions.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task moved to the Agents/Done folder.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into the master branch.
+- 2026-12-23 long-defence-one-take-in-game: The task status changed from in-review to done.

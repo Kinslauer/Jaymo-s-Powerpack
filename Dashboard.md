@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 17:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
 - [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
 - [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
 - [ ] #4029 A villager helping with a log takes the last step to it (Kingdoms, 2026-12-23)
@@ -81,12 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3965 NPC blows come from their real swing (Powers, Kingdoms, 2026-12-22)
 - [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
 - [ ] #3962 last stock lines - gifts, courting, homes, chores, cries and news in our own words (Kingdoms, 2026-12-22)
-- [ ] #3961 fists punch twice as fast (Powers, Kingdoms, 2026-12-22)
-- …and 1656 older ones.
+- …and 1657 older ones.
 
 ## Health
 
-9 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
