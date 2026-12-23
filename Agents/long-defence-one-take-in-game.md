@@ -37,3 +37,8 @@ owns:
   Not checked: shader packs, sound, a kingdom's seat, multiplayer, the full pack.
 - The film no longer shows the four fighting in pairs back to back (Lore, "How they fought it"); Andy has been told.
 - Next for this thread: the Reason teaser in the game, in parts (frozen field's opening and ending first).
+- Andy's capture feedback (2026-12-23): "very lpw framerate, and wooden signs seem to be dropping everywhere". Second
+  commit on PR 4027: one shield in three of the line's and the host's can break (11 of 25 break, 6 at the ford; it was
+  23 and 17), a break throws two stick-thin slivers gone after 50 ticks, new tape (436 KB). The cloud game draws 3 to 7
+  frames a second, so a capture for Andy is made with `tick rate 2` and sped up ten times (60 fps, 51 to 60 new frames
+  a second). Replayed from the shipped tape at normal speed in low-end mode (118 s).
