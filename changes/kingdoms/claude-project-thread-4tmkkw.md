@@ -1,0 +1,6 @@
+# people ledger - everyone you've really dealt with, and the People page
+- **People ledger** (`PeopleLedger`): a person gets a short world record the first time a player really deals with them: learns their name, anything they remember first-hand (trades, gifts, blows, robbery, crimes they saw), fights you, or fights beside you. Hearsay doesn't count. It keeps their side, home, marks (rival, captain, truce, killer, kin of a killer, dead) and, for each player life or mask, how they bear toward you, fights, hurts, wins, where and when you last dealt, and the last 6 dealings.
+- At most 10,000 people. The least memorable go first. Rivals, captains, truces, an NPC who killed a player, and that killer's family are never dropped. Once a day only the dead and those who live off-screen are looked at, and the dead are cleared after 30 days.
+- **Journal People page**: each person you know now says whether they're fond of you, easy, wary or resentful, where and on which day you last dealt with them, your fights, and your last 4 dealings, worded from your side.
+- Game tests (`PeopleLedgerTests`): no record before you deal with someone, a full ledger keeps its rivals, and a full ledger's daily pass (0.3 ms) and save (233 ms) stay within budget.
+- Built; game tests pass; not played.
