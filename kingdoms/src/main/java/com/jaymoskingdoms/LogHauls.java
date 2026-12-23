@@ -604,7 +604,10 @@ public final class LogHauls {
 			}
 			return;
 		}
-		if (mob.getNavigation().isDone() || now % 10 == 0) {
+		if (across <= PATH_GAP && mob.getNavigation().isDone()) {
+			// (a path counts as walked a block short of where it goes, which can be just out of reach: the last step straight to it)
+			mob.getMoveControl().setWantedPosition(end.x, mob.getY(), end.z, CATCH_UP);
+		} else if (mob.getNavigation().isDone() || now % 10 == 0) {
 			mob.getNavigation().moveTo(end.x, place.pos().y - 0.5, end.z, CATCH_UP);
 		}
 	}
