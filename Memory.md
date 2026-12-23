@@ -1397,3 +1397,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 long-defence-one-take-in-game: Andy's capture feedback noted very low framerate and wooden signs dropping everywhere.
 - 2026-12-23 long-defence-one-take-in-game: A second commit fixed shield breaking and added new tape for the host and line.
 - 2026-12-23 long-defence-one-take-in-game: The cloud game draw rate required a tick rate of two and tenfold speedup.
+- 2026-12-23 castles-from-maps: Town on the Mountain waits for its maker's licence answer.
+- 2026-12-23 castles-from-maps: McBuild files are Andy's own world only, never git.
+- 2026-12-23 castles-from-maps: Castles and towns were compiled and read by the game's codecs.
