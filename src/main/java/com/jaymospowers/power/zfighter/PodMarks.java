@@ -82,6 +82,10 @@ public final class PodMarks {
 			}
 		}
 		BlockPos spot = dest.kind() == ZFighterSpace.Kind.FORGE ? ZFighterSpace.forgeFloor(level, mark.getX(), mark.getZ()) : ZFighterSpace.surface(level, mark.getX(), mark.getZ());
+		if (spot == null && index == ZFighterSpace.SOLMERE) {
+			// (the seed knows nothing of the homeland's ground: one of its open places instead)
+			return null;
+		}
 		if (spot == null && dest.kind() != ZFighterSpace.Kind.FORGE) {
 			spot = ZFighterSpace.farLand(level, mark.getX(), mark.getZ());
 		}

@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
  * <li>The giant's ring goes round it just over its clouds: about 2.2 home days.</li>
  * <li>Rustfall and Glacia spin freely, as fast at their equators as home does: smaller, so quicker (radius 75 and 85
  * against home's 250 in deep space). Andy, of their 3-minute days: "keep them".</li>
+ * <li>Solmere, out past the rest, turns slowly: a day half as long again as home's.</li>
  * </ul>
  * <p>
  * <b>The Pale Moon's pull</b> (Andy: "that moon's proximity should actually change tide for darktide's abilities and
@@ -44,7 +45,7 @@ public final class Solar {
 	 * by {@code tools/gen_far_days.py}: keep the two in step. Each but the Pale Moon runs on a clock of its own
 	 * ({@code world_clock/<world>.json}), so sleeping there wakes at that world's morning.
 	 */
-	static final long MOON_DAY = 192000L, VERDANT_DAY = 110400L, RING_DAY = 52800L, RUSTFALL_DAY = 7200L, GLACIA_DAY = 8160L;
+	static final long MOON_DAY = 192000L, VERDANT_DAY = 110400L, RING_DAY = 52800L, RUSTFALL_DAY = 7200L, GLACIA_DAY = 8160L, SOLMERE_DAY = 36000L;
 	/**
 	 * The Pale Moon runs on home's clock, in step with the moon's phases: its noon (the side facing home in full sun) falls on
 	 * home's full-moon midnight (clock 18,000), so its day is moved this far back against home's clock.
@@ -84,10 +85,10 @@ public final class Solar {
 	static final double VERDANT_STANDING = SPRING;
 
 	public static final ResourceKey<Level> MOON = key("moon"), RUSTFALL = key("rustfall"), GLACIA = key("glacia"),
-		VERDANT = key("verdant_world"), RING = key("giant_ring"), DEEP_SPACE = key("deep_space");
+		VERDANT = key("verdant_world"), RING = key("giant_ring"), DEEP_SPACE = key("deep_space"), SOLMERE = key("solmere");
 
 	private static final Map<ResourceKey<Level>, Long> DAYS = Map.of(MOON, MOON_DAY, VERDANT, VERDANT_DAY, RING, RING_DAY,
-		RUSTFALL, RUSTFALL_DAY, GLACIA, GLACIA_DAY);
+		RUSTFALL, RUSTFALL_DAY, GLACIA, GLACIA_DAY, SOLMERE, SOLMERE_DAY);
 
 	private Solar() {
 	}
@@ -164,6 +165,8 @@ public final class Solar {
 	};
 	/** The Black Reef's right ascension, out past the Hollow (deep space and the map). */
 	public static final double REEF_RA = 290.0;
+	/** Solmere's, farthest out of all, in the sun's glare as home sees it. */
+	public static final double SOLMERE_RA = 335.0;
 	/**
 	 * Orbits round the sun on the star map (map pixels): home, Cinder, Rustfall, Glacia, the Verdant World's (where its blue
 	 * giant goes round, with the Verdant World round the giant), and where the still things stand off the sun (the Maw
@@ -171,7 +174,7 @@ public final class Solar {
 	 * World's round the giant.
 	 */
 	public static final double HOME_ORBIT = 46.0, CINDER_ORBIT = 26.0, RUSTFALL_ORBIT = 64.0, GLACIA_ORBIT = 80.0, VERDANT_ORBIT = 94.0,
-		MAW_ORBIT = 87.0, HOLLOW_ORBIT = 95.0, REEF_ORBIT = 106.0, MOON_ORBIT = 11.0, GIANT_MOON_ORBIT = 15.0;
+		MAW_ORBIT = 87.0, HOLLOW_ORBIT = 95.0, REEF_ORBIT = 106.0, SOLMERE_ORBIT = 100.0, MOON_ORBIT = 11.0, GIANT_MOON_ORBIT = 15.0;
 	/** Index for the Hollow in {@link #mapPlace} (it is no destination). */
 	public static final int HOLLOW = -2;
 
@@ -204,6 +207,7 @@ public final class Solar {
 			case ZFighterSpace.GLACIA -> seen(SKY[ZFighterSpace.GLACIA][0], GLACIA_ORBIT, false);
 			case ZFighterSpace.MAW -> seen(SKY[ZFighterSpace.MAW][0], MAW_ORBIT, false);
 			case ZFighterSpace.REEF -> seen(REEF_RA, REEF_ORBIT, false);
+			case ZFighterSpace.SOLMERE -> seen(SOLMERE_RA, SOLMERE_ORBIT, false);
 			case HOLLOW -> seen(REEF_RA, HOLLOW_ORBIT, false);
 			default -> null;
 		};
@@ -244,6 +248,7 @@ public final class Solar {
 		return switch (world) {
 			case ZFighterSpace.RUSTFALL -> Math.PI * 2.0 * (Math.floorMod(clock, RUSTFALL_DAY) + partial) / RUSTFALL_DAY;
 			case ZFighterSpace.GLACIA -> Math.PI * 2.0 * (Math.floorMod(clock, GLACIA_DAY) + partial) / GLACIA_DAY;
+			case ZFighterSpace.SOLMERE -> Math.PI * 2.0 * (Math.floorMod(clock, SOLMERE_DAY) + partial) / SOLMERE_DAY;
 			case ZFighterSpace.MOON, ZFighterSpace.VERDANT -> Math.atan2(towardsX, towardsZ);
 			case ZFighterSpace.CINDER, ZFighterSpace.MAW,
 				ZFighterSpace.REEF -> 0.0;

@@ -1080,7 +1080,7 @@ public final class ZFighterPatrol {
 				planet = i;
 			}
 		}
-		if (planet < 0 || planet == ZFighterSpace.FUTURE) {
+		if (planet < 0 || planet == ZFighterSpace.FUTURE || planet == ZFighterSpace.SOLMERE) {
 			return NOTHING;
 		}
 		if (PatrolCases.holding(player)) {
