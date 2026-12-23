@@ -34,6 +34,9 @@ abstract class VillagerWorkMixin {
 			if (working) {
 				ci.cancel();
 			}
+		} else if (com.jaymoskingdoms.FightToSafety.brainStep(villager)) {
+			// (no MCA) running, and caught or its way shut: it fights its way out (FightToSafety)
+			ci.cancel();
 		} else if (com.jaymoskingdoms.LogHauls.brainStep(villager)) {
 			// (no MCA) carrying a felled log home, or lending a hand with one: LogHauls walks them
 			ci.cancel();

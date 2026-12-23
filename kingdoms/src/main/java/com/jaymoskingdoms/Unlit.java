@@ -251,6 +251,14 @@ public final class Unlit {
 		return e != null && (e.hasAttached(RANK) || thrall(e));
 	}
 
+	/**
+	 * (fight-to-safety f2) One of the sect at home: holding its crypt (not out on a procession). It holds its ground there
+	 * to the last, and never falls back ({@link BreakOff}) or flees ({@link Dread}).
+	 */
+	public static boolean holdsGround(@Nullable Entity e) {
+		return e != null && e.hasAttached(RANK) && e.hasAttached(HOLDS) && !UnlitProcessions.member(e);
+	}
+
 	/** {@code e}'s side if it is the sect's ({@link Comrades#side}), else null. */
 	static @Nullable String side(Entity e) {
 		return sect(e) ? SIDE : null;

@@ -100,7 +100,8 @@ public final class Dread {
 
 	/** One who can take fright at {@code killer}'s kill: a foe of theirs, living, and no stronger than them. */
 	private static boolean scares(Mob m, ServerPlayer killer) {
-		if (m.is(EntityTypeTags.UNDEAD) || Captains.is(m)) {
+		if (m.is(EntityTypeTags.UNDEAD) || Captains.is(m) || Unlit.holdsGround(m)) {
+			// (nor the Unlit at home in their crypt: they hold their ground to the last)
 			return false;
 		}
 		boolean foe = m.getTarget() == killer || m instanceof Enemy && m.distanceTo(killer) <= RANGE;
@@ -133,6 +134,11 @@ public final class Dread {
 			if (!m.isAlive() || now >= f.until() || Downed.isDowned(m)) {
 				FRIGHTS.remove(m);
 				m.removeTag(MobCombat.WAITING_TAG);
+				FightToSafety.ranOut(m);
+				continue;
+			}
+			if (FightToSafety.mobStep(level, m)) {
+				// caught, or its way out shut: it fights its way out first (FightToSafety)
 				continue;
 			}
 			m.setTarget(null);
