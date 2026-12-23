@@ -7,7 +7,10 @@ Writes kingdoms/src/main/resources/data:
   (continents about ten thousand blocks across) with the game's own continentalness on top for ragged coasts, capes
   and coastal islets, then a spline that splits it into land and deep sea with only a narrow shelf between, so the
   sea between continents is open ocean, not shallows full of islands. Rare islands rise out on the open sea, and the
-  land is lifted round the world's origin so the world's spawn stands on a continent.
+  land is lifted round the world's origin so the world's spawn stands on a continent. Where the broad noise is so low
+  there that the lift isn't enough (about one seed in eleven had under 5% land within 3,000 blocks of the origin; Andy's
+  world of 2026-12-23 was 3% land out to 12,000), a home continent of its own rises: a floor under the land, highest at
+  the origin and running into the sea about HOME_LAND blocks out, its coast bent by the land noise at a finer scale.
   tools/gen_mohknee.py uses it as the home world's shape everywhere off Mohknee and its sea.
 - jaymoskingdoms/worldgen/density_function/continents/{latitude,temperature,vegetation}.json: the home world's climate,
   a heat map over the continents (see the climate section below); gen_mohknee.py uses them off Mohknee.
@@ -44,6 +47,10 @@ ISLE_STEEP = 6.0           # how sharply (the island's shore)
 HOME_LIFT = 0.35           # the land lifted round the world's origin (so the spawn stands on a continent) ...
 HOME_REACH = 3000          # ... fully within HOME_REACH - HOME_BAND blocks, fading out to HOME_REACH
 HOME_BAND = 2500
+HOME_LAND = 3500           # the home continent's shore, about this far from the origin whatever the land noise says ...
+HOME_HEIGHT = 0.45         # ... how far above the shore's value it stands at the origin
+HOME_COAST = 0.45          # ... how much the land noise, at HOME_COAST_SCALE (waves of about 3,600 blocks), bends that shore
+HOME_COAST_SCALE = 0.07
 # the land noise (after detail, islands and home lift) to continentalness: deep sea, a narrow shelf, the shore, then inland
 SPLINE = [(-1.5, -0.75), (SHORE - 0.30, -0.72), (SHORE - 0.12, -0.5), (SHORE - 0.05, -0.3), (SHORE, -0.15), (SHORE + 0.03, -0.08),
           (SHORE + 0.10, 0.07), (SHORE + 0.25, 0.42), (SHORE + 0.45, 0.77), (1.5, 1.0)]
@@ -114,11 +121,14 @@ write('jaymoskingdoms/worldgen/noise/continents/land.json',
 write('jaymoskingdoms/worldgen/noise/continents/isles.json',
       {'base_octave': -6, 'octave_count': 3, 'amplitude_modifiers': [1.0, 0.5, 0.25]})
 
-land = add(noise('jaymoskingdoms:continents/land', LAND_SCALE), mul(COAST_DETAIL, noise('minecraft:continentalness', 0.25)))
+detail = mul(COAST_DETAIL, noise('minecraft:continentalness', 0.25))
+land = add(noise('jaymoskingdoms:continents/land', LAND_SCALE), detail)
 isles = mul(ISLE_LIFT, clamp(mul(ISLE_STEEP, add(noise('jaymoskingdoms:continents/isles', ISLE_SCALE), -ISLE_FROM)), 0.0, 1.0))
 home = mul(HOME_LIFT, within(distance(0, 0), HOME_REACH, HOME_BAND))
+home_land = add(add(round(SHORE + HOME_HEIGHT, 4), mul(-HOME_HEIGHT / HOME_LAND, distance(0, 0))),
+                add(mul(HOME_COAST, noise('jaymoskingdoms:continents/land', HOME_COAST_SCALE)), detail))
 write('jaymoskingdoms/worldgen/density_function/continents/shape.json',
-      {'type': 'minecraft:cache', 'input': spline(add(add(land, isles), home), SPLINE)})
+      {'type': 'minecraft:cache', 'input': spline({'type': 'minecraft:max', 'left': add(add(land, isles), home), 'right': home_land}, SPLINE)})
 
 # ---- the climate: a heat map laid over the continents ----
 # Latitude: cold to the north (-z), hot to the south (+z), the world's origin between, in bands that repeat as on a
