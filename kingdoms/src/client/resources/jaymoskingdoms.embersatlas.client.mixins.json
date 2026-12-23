@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.embersatlas",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EmbersMinimapRealmsMixin",
+		"EmbersWorldMapRealmsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
