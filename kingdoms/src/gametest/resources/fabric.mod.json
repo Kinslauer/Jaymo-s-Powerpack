@@ -17,7 +17,9 @@
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.ShipHelmTests",
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
-			"com.jaymoskingdoms.SeatSiteTests"
+			"com.jaymoskingdoms.SeatSiteTests",
+			"com.jaymoskingdoms.sailing.DeckTests",
+			"com.jaymoskingdoms.ShipLifeTests"
 		]
 	},
 	"depends": {

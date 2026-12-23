@@ -531,27 +531,11 @@ public final class Ship extends Entity {
 		if (!afloat) {
 			sea = Integer.MIN_VALUE;
 		}
-		// into its own frame: the helm's facing becomes forward (+z)
 		Direction facing = helmState.getValue(HelmBlock.FACING);
-		Rotation turn = Rotation.NONE;
-		for (Rotation r : Rotation.values()) {
-			if (r.rotate(facing) == Direction.SOUTH) {
-				turn = r;
-			}
-		}
-		int keel = y0 - helm.getY();
-		// it turns about its middle: the frame's origin is the middle of its length and beam
-		Rotation back = turn.getRotated(turn).getRotated(turn);
-		int ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
-		for (BlockPos p : found) {
-			BlockPos local = p.subtract(helm).rotate(turn);
-			ax = Math.min(ax, local.getX());
-			bx = Math.max(bx, local.getX());
-			az = Math.min(az, local.getZ());
-			bz = Math.max(bz, local.getZ());
-		}
-		BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
-		BlockPos origin = helm.offset(middle.rotate(back));
+		Frame frame = Frame.of(helm, facing, found);
+		Rotation turn = frame.turn(), back = frame.back();
+		BlockPos middle = frame.middle(), origin = frame.origin();
+		int keel = frame.keel();
 		List<Piece> pieces = new ArrayList<>(found.size());
 		Map<Integer, CompoundTag> tags = new HashMap<>();
 		Map<Long, int[]> heads = new HashMap<>();
@@ -562,20 +546,11 @@ public final class Ship extends Entity {
 				BlockPos l = p.subtract(helm).rotate(turn).subtract(middle);
 				heads.put(p.asLong(), new int[] {l.getX(), l.getY() - keel, l.getZ()});
 			}
-			if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-				state = state.setValue(BlockStateProperties.WATERLOGGED, false);
-			}
-			BlockPos local = p.subtract(helm).rotate(turn).subtract(middle);
 			BlockEntity be = level.getBlockEntity(p);
 			if (be != null) {
 				tags.put(pieces.size(), be.saveWithFullMetadata(level.registryAccess()));
 			}
-			state = state.rotate(turn);
-			if (state.getBlock() instanceof SailBlock) {
-				// sails belly forward, with the wind
-				state = SailBlock.toward(state, Direction.SOUTH);
-			}
-			pieces.add(new Piece(Block.getId(state), local.getX(), local.getY() - keel, local.getZ()));
+			pieces.add(frame.piece(p, state));
 		}
 		Hull hull = new Hull(List.copyOf(pieces));
 		boolean lifted = hull.airworthy || crew != null && crew.lifted();
@@ -650,6 +625,82 @@ public final class Ship extends Entity {
 			com.jaymoskingdoms.TidalTowns.sailedOff(level, helm, player);
 		}
 		return ship;
+	}
+
+	/**
+	 * The frame of the hull whose helm is at {@code helm}: turned by {@code turn} out of the world ({@code back} into it) so
+	 * the way her helm faces is forward (+z), about the {@code middle} of her length and beam ({@code origin} in the
+	 * world), her lowest block {@code keel} below her helm (negative).
+	 */
+	private record Frame(BlockPos helm, Rotation turn, Rotation back, BlockPos middle, BlockPos origin, int keel) {
+		static Frame of(BlockPos helm, Direction facing, List<BlockPos> blocks) {
+			Rotation turn = Rotation.NONE;
+			for (Rotation r : Rotation.values()) {
+				if (r.rotate(facing) == Direction.SOUTH) {
+					turn = r;
+				}
+			}
+			int low = helm.getY();
+			int ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
+			for (BlockPos p : blocks) {
+				BlockPos local = p.subtract(helm).rotate(turn);
+				low = Math.min(low, p.getY());
+				ax = Math.min(ax, local.getX());
+				bx = Math.max(bx, local.getX());
+				az = Math.min(az, local.getZ());
+				bz = Math.max(bz, local.getZ());
+			}
+			Rotation back = turn.getRotated(turn).getRotated(turn);
+			BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
+			return new Frame(helm, turn, back, middle, helm.offset(middle.rotate(back)), low - helm.getY());
+		}
+
+		/** The block {@code state} at {@code p}, dry, as a piece of her. */
+		Piece piece(BlockPos p, BlockState state) {
+			if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+				state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+			}
+			state = state.rotate(this.turn);
+			if (state.getBlock() instanceof SailBlock) {
+				// sails belly forward, with the wind
+				state = SailBlock.toward(state, Direction.SOUTH);
+			}
+			BlockPos local = p.subtract(this.helm).rotate(this.turn).subtract(this.middle);
+			return new Piece(Block.getId(state), local.getX(), local.getY() - this.keel, local.getZ());
+		}
+	}
+
+	/**
+	 * A ship still lying in the world as blocks: the {@code deck} she'd have cast off, in the frame she'd have, and where
+	 * that frame is ({@code at}, turned by {@code yaw}: {@link #toWorld(double, double, double, Vec3, float)}).
+	 */
+	public record Moored(Deck deck, Vec3 at, float yaw) {
+		public Vec3 world(Vec3 local) {
+			return toWorld(local.x, local.y, local.z, this.at, this.yaw);
+		}
+
+		public Vec3 local(Vec3 world) {
+			return toLocal(world.x, world.y, world.z, this.at, this.yaw);
+		}
+	}
+
+	/** The ship lying in the world whose helm is at {@code helm}; null if she couldn't be told from what's round her. Nothing's changed. */
+	public static @Nullable Moored moored(ServerLevel level, BlockPos helm) {
+		BlockState state = level.getBlockState(helm);
+		if (!(state.getBlock() instanceof HelmBlock) || !(joined(level, helm, false, bound(level, helm, false)) instanceof List<?> found)) {
+			return null;
+		}
+		@SuppressWarnings("unchecked")
+		List<BlockPos> blocks = (List<BlockPos>)found;
+		Direction facing = state.getValue(HelmBlock.FACING);
+		Frame frame = Frame.of(helm, facing, blocks);
+		List<Piece> pieces = new ArrayList<>(blocks.size());
+		for (BlockPos p : blocks) {
+			pieces.add(frame.piece(p, level.getBlockState(p)));
+		}
+		Hull hull = new Hull(List.copyOf(pieces));
+		return new Moored(new Deck(hull, Fleet.stations(hull)),
+			new Vec3(frame.origin().getX() + 0.5, frame.origin().getY() + frame.keel(), frame.origin().getZ() + 0.5), facing.toYRot());
 	}
 
 	/**
@@ -753,9 +804,18 @@ public final class Ship extends Entity {
 	}
 
 	private static void tell(@Nullable ServerPlayer player, Component message) {
+		refused = message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : message.getString();
 		if (player != null) {
 			player.sendOverlayMessage(message);
 		}
+	}
+
+	/** Why the last ship to be refused couldn't cast off (a lang key). */
+	private static String refused = "";
+
+	/** Why the ship just refused couldn't cast off (a lang key), for the log of one with nobody at her helm to tell. */
+	public static String refusal() {
+		return refused;
 	}
 
 	/** Whether a block found joined to a helm is part of the ship: anything solid enough, not the sea and its weeds. */

@@ -584,15 +584,23 @@ public final class Fleet {
 		return true;
 	}
 
-	/** Where each of her crew stand: her captain at the helm, one inboard of each gun, and the rest about her deck. */
-	public record Stations(@Nullable Vec3 helm, Map<Long, Vec3> guns, List<Vec3> deck) {
+	/**
+	 * Where each of her crew stand: her captain at the helm, one inboard of each gun, and the rest about her deck; and the
+	 * ways between her decks and below them, which are walked but not stood about on ({@link #ways}), with the cells of
+	 * those one climbs at (her stairs and ladders, packed).
+	 */
+	public record Stations(@Nullable Vec3 helm, Map<Long, Vec3> guns, List<Vec3> deck, List<Vec3> ways, LongOpenHashSet climbs) {
 	}
 
 	/** Her stations, worked out from her blocks. */
 	public static Stations stations(Ship ship) {
-		Hull h = ship.hull();
+		return stations(ship.hull());
+	}
+
+	/** The stations of a hull, afloat or still in the world ({@link Moored}). */
+	static Stations stations(@Nullable Hull h) {
 		if (h == null) {
-			return new Stations(null, Map.of(), List.of());
+			return new Stations(null, Map.of(), List.of(), List.of(), new LongOpenHashSet());
 		}
 		Vec3 helm = null;
 		int deckY = Integer.MAX_VALUE;
@@ -606,10 +614,16 @@ public final class Fleet {
 		for (int i : h.cannons) {
 			Ship.Piece p = h.pieces.get(i);
 			Direction out = p.blockState().getValue(ShipCannonBlock.FACING);
-			int x = p.x() - out.getStepX(), z = p.z() - out.getStepZ();
-			if (h.at(x, p.y(), z) < 0 && h.at(x, p.y() + 1, z) < 0) {
-				guns.put(BlockPos.asLong(p.x(), p.y(), p.z()), new Vec3(x, p.y(), z));
-				taken.add(BlockPos.asLong(x, p.y(), z));
+			for (int[] s : BY_GUN) {
+				// (inboard of it, or beside the barrel of powder and shot behind its breech)
+				int x = p.x() - out.getStepX() * s[0] + out.getStepZ() * s[1], z = p.z() - out.getStepZ() * s[0] + out.getStepX() * s[1];
+				int under = h.at(x, p.y() - 1, z);
+				if (clear(h, x, p.y(), z) && clear(h, x, p.y() + 1, z) && !taken.contains(BlockPos.asLong(x, p.y(), z))
+					&& (s[1] == 0 && s[0] == 1 || under >= 0 && h.hi[under] >= 0.9F && h.hi[under] <= 1.0F)) {
+					guns.put(BlockPos.asLong(p.x(), p.y(), p.z()), new Vec3(x, p.y(), z));
+					taken.add(BlockPos.asLong(x, p.y(), z));
+					break;
+				}
 			}
 		}
 		List<Vec3> deck = new ArrayList<>();
@@ -617,7 +631,7 @@ public final class Fleet {
 		int lowest = Mth.ceil(h.minY + h.draft) + 1;
 		for (int i = 0; i < h.pieces.size(); i++) {
 			Ship.Piece p = h.pieces.get(i);
-			if (h.hi[i] < 0.9F || h.hi[i] > 1.0F || h.at(p.x(), p.y() + 1, p.z()) >= 0 || h.at(p.x(), p.y() + 2, p.z()) >= 0
+			if (h.hi[i] < 0.9F || h.hi[i] > 1.0F || !clear(h, p.x(), p.y() + 1, p.z()) || !clear(h, p.x(), p.y() + 2, p.z())
 				|| p.blockState().is(BlockTags.CLIMBABLE)) {
 				continue;
 			}
@@ -629,15 +643,78 @@ public final class Fleet {
 				continue;
 			}
 			deck.add(new Vec3(p.x(), p.y() + h.hi[i], p.z()));
+			taken.add(cell);
 		}
-		return new Stations(helm, guns, deck);
+		// the ways: her stairs and ladders, and every other floor of hers (her hold, her cabins, a deck above her helm)
+		List<Vec3> ways = new ArrayList<>();
+		LongOpenHashSet climbs = new LongOpenHashSet();
+		for (int i = 0; i < h.pieces.size(); i++) {
+			Ship.Piece p = h.pieces.get(i);
+			BlockState state = p.blockState();
+			Vec3 at = null;
+			boolean climb = false;
+			if (state.is(BlockTags.CLIMBABLE)) {
+				if (state.is(net.minecraft.world.level.block.Blocks.LADDER)) {
+					at = new Vec3(p.x(), p.y(), p.z());
+					climb = true;
+				}
+			} else if (!clear(h, p.x(), p.y() + 1, p.z()) || !clear(h, p.x(), p.y() + 2, p.z()) || state.is(BlockTags.WOOL)) {
+				continue;
+			} else if (state.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+				&& state.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM) {
+				at = new Vec3(p.x(), p.y() + 0.5, p.z());
+				climb = true;
+			} else if (state.getBlock() instanceof net.minecraft.world.level.block.SlabBlock && h.hi[i] < 0.9F) {
+				at = new Vec3(p.x(), p.y() + h.hi[i], p.z());
+			} else if (h.hi[i] >= 0.9F && h.hi[i] <= 1.0F) {
+				at = new Vec3(p.x(), p.y() + h.hi[i], p.z());
+			}
+			if (at == null || helm != null && Math.abs(at.x - helm.x) < 0.5 && Math.abs(at.z - helm.z) < 0.5 && Math.abs(at.y - helm.y) < 0.6) {
+				continue;
+			}
+			long cell = Deck.cell(at);
+			if (taken.add(cell)) {
+				ways.add(at);
+				if (climb) {
+					climbs.add(cell);
+				}
+			}
+		}
+		return new Stations(helm, guns, deck, ways, climbs);
 	}
 
-	/** (0.7.112) Whether nothing of her is above a piece: open to the sky. */
+	/** What stands no higher off a floor than this (blocks: a carpet, a shut hatch) is stepped over. */
+	private static final float UNDERFOOT = 0.2F;
+	/** Where one stands to serve a gun, the best first: {blocks inboard of it, blocks along her side from it}. */
+	private static final int[][] BY_GUN = {{1, 0}, {1, 1}, {1, -1}, {2, 0}, {2, 1}, {2, -1}};
+	/** Anything of hers this far (blocks) over a deck or more is her rigging, not a roof. */
+	private static final int RIGGING = 5;
+
+	/**
+	 * Whether someone standing or walking there would have the cell to themselves: nothing of hers in it, or nothing that
+	 * would stop them (a torch, a carpet, a door, a hatch or a gate standing open).
+	 */
+	static boolean clear(Hull h, int x, int y, int z) {
+		int i = h.at(x, y, z);
+		if (i < 0) {
+			return true;
+		}
+		BlockState state = h.pieces.get(i).blockState();
+		return h.hi[i] <= UNDERFOOT && !(state.getBlock() instanceof HelmBlock)
+			|| state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)
+				&& !(state.getBlock() instanceof net.minecraft.world.level.block.BarrelBlock)
+				&& state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN);
+	}
+
+	/** Whether a piece of her deck is open to the sky: nothing over it but her sails and her rigging. */
 	private static boolean sky(Hull h, Ship.Piece p) {
-		for (int y = p.y() + 1; y <= h.maxY; y++) {
-			if (h.at(p.x(), y, p.z()) >= 0) {
-				return false;
+		for (int y = p.y() + 1; y < p.y() + RIGGING && y <= h.maxY; y++) {
+			int i = h.at(p.x(), y, p.z());
+			if (i >= 0 && !clear(h, p.x(), y, p.z())) {
+				BlockState over = h.pieces.get(i).blockState();
+				if (!over.is(BlockTags.WOOL) && !(over.getBlock() instanceof SailBlock)) {
+					return false;
+				}
 			}
 		}
 		return true;

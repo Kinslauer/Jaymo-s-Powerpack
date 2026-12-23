@@ -116,6 +116,8 @@ final class Corsairs implements Ship.Captaincy {
 	 */
 	static final double WALK_PACE = 0.07, GUNNER_PACE = 0.1, RUN_PACE = 0.16, STROLL = 9.0, AT_GUN = 0.6;
 	static final int HAND_IDLE = 60, GUNNER_IDLE = 20, MONKEY_IDLE = 20, MAN_CHECK = 20;
+	/** A hand with no way along her decks to a gun is reckoned this much farther off (blocks, squared). */
+	static final double NO_WAY = 1.0E6;
 
 	private Corsairs() {
 	}
@@ -875,6 +877,8 @@ final class Corsairs implements Ship.Captaincy {
 			Provisions.lines(ship);
 		}
 		RandomSource random = level.getRandom();
+		// what each is at when nobody's fighting: meals, talk, the watch, sleep, her sails (ShipLife)
+		ShipLife.Life life = ShipLife.aboard(level, ship, crew, deck, aboard, foe != null || boarder != null || crew.shore != null, now);
 		java.util.Set<UUID> here = new java.util.HashSet<>();
 		for (LivingEntity hand : aboard) {
 			UUID id = hand.getUUID();
@@ -890,6 +894,9 @@ final class Corsairs implements Ship.Captaincy {
 			}
 			if (Crewmen.caring(hand)) {
 				// (0.7.246) kneeling by someone they're getting up
+				continue;
+			}
+			if (life.busy(hand)) {
 				continue;
 			}
 			if (now < walk.rest) {
@@ -986,7 +993,7 @@ final class Corsairs implements Ship.Captaincy {
 		taken.addAll(deck.guns.values());
 		List<Vec3> free = new ArrayList<>();
 		for (Vec3 p : deck.reachable(seat)) {
-			if (!taken.contains(p) && p.distanceToSqr(seat) <= STROLL * STROLL) {
+			if (!taken.contains(p) && deck.open(p) && p.distanceToSqr(seat) <= STROLL * STROLL) {
 				free.add(p);
 			}
 		}
@@ -1047,6 +1054,10 @@ final class Corsairs implements Ship.Captaincy {
 				}
 				Vec3 s = e.getAttached(Ship.SEAT);
 				double d = at == null || s == null ? 0.0 : at.distanceToSqr(s);
+				if (d < bestD && at != null && s != null && deck.path(s, at) == null) {
+					// (no way from where they are to it: only if nobody else can)
+					d += NO_WAY;
+				}
 				if (d < bestD) {
 					best = e;
 					bestD = d;

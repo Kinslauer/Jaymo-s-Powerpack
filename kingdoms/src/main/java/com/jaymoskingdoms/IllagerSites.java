@@ -46,7 +46,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
-import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.BannerItem;
@@ -122,7 +121,7 @@ final class IllagerSites {
 	/** The most people a place takes on (its posts beyond this stay empty), and at least this many in a hold. */
 	static final int MOST_CREW = 40, LEAST_CREW = 2;
 	/** Places that take on more than {@link #MOST_CREW} (Andy: the citadel "back to 60"). */
-	static final Map<String, Integer> MOST_CREW_AT = Map.of("ocean_citadel", 60, "illager_arena", 60, SeaSites.LONG_SHIP, 8);
+	static final Map<String, Integer> MOST_CREW_AT = Map.of("ocean_citadel", 60, "illager_arena", 60, SeaSites.LONG_SHIP, 8, SeaSites.PILLAGER_SHIP, 11);
 	/** Illager Arena's own desert arena (in the pack beside ours): its plan path, and its structure. */
 	static final String ILLAGER_ARENA = "illager_arena";
 	static final Identifier ILLAGER_ARENA_ID = Identifier.fromNamespaceAndPath("illager_arena", "illager_arena");
@@ -214,6 +213,7 @@ final class IllagerSites {
 		// Moog's Ocean Structures' boats (SeaSites): built by that mod, peopled here
 		// (Andy 2026-11-26: the long ship is the pillagers', "cannons and all"; she came with Moog's pillager crew already)
 		Map.entry(SeaSites.LONG_SHIP, new Plan("illagers", WorldTiers.Tier.BORDERLANDS, Mode.GARRISON, false, 5)),
+		Map.entry(SeaSites.PILLAGER_SHIP, new Plan("illagers", WorldTiers.Tier.BORDERLANDS, Mode.GARRISON, false, 11)),
 		Map.entry(SeaSites.HAULER_SHIP, new Plan("sea_folk", WorldTiers.Tier.HEARTH, Mode.PEACE, false, 3)),
 		Map.entry(SeaSites.SMALL_SHIP, new Plan("sea_folk", WorldTiers.Tier.HEARTH, Mode.PEACE, false, 2)),
 		Map.entry(SeaSites.TRAVEL_SHIP, new Plan("sea_folk", WorldTiers.Tier.HEARTH, Mode.PEACE, false, 5)),
@@ -579,8 +579,8 @@ final class IllagerSites {
 			}
 		}
 		if (boat) {
-			// Moog's boats come without posts: their people stand about the deck
-			for (BlockPos at : SeaSites.deck(level, box, random)) {
+			// other mods' boats come without posts: their people stand about the deck
+			for (BlockPos at : SeaSites.deck(level, box, random, path.equals(SeaSites.PILLAGER_SHIP) ? SeaSites.PILLAGER_SPOTS : SeaSites.SPOTS)) {
 				// (every other one a crossbowman's: a long ship's pillagers come as both)
 				kinds.append(posts.size() % 2 == 0 ? 'R' : 'M');
 				posts.add(at);
@@ -610,7 +610,7 @@ final class IllagerSites {
 		Mode mode = dweller.equals("abandoned") ? Mode.EMPTY : plan.mode();
 		// their loot in the chests nobody has opened
 		if (!boat) {
-			// (Moog's boats keep Moog's loot)
+			// (another mod's boats keep their own loot)
 			relabel(level, box, loot(path, dweller, plan.tier()), random);
 		}
 		BlockPos seat = boat ? posts.get(0) : seat(level, posts, kinds, center);
@@ -637,11 +637,11 @@ final class IllagerSites {
 		List<Long> packed = posts.stream().map(BlockPos::asLong).toList();
 		put(server, ref, new Site(path, seat, box, dweller, faction, realm == null ? -1 : realm.id(), crew, packed, kinds.toString(), now, Production.day(server)));
 		JaymosKingdoms.LOGGER.info("{} moved into the {} at {} ({} of them)", dweller, path, center, crew);
-		if (path.equals(SeaSites.LONG_SHIP) && dweller.equals("illagers") && faction >= 0) {
+		if (SeaSites.rover(path) && dweller.equals("illagers") && faction >= 0) {
 			// her pillagers aboard, she puts to sea (PillagerShips)
 			Faction camp = Factions.get(server, faction);
 			if (camp != null) {
-				PillagerShips.putToSea(level, camp, ref, box);
+				PillagerShips.putToSea(level, camp, path, ref, box);
 			}
 		}
 	}
@@ -805,7 +805,7 @@ final class IllagerSites {
 		long now = level.getGameTime();
 		// (its data first: everything after asks what kind of camp it is)
 		Camps.putData(server, id, new Camps.CampData(seat, Direction.NORTH, now, now, Production.day(server), -1L, List.of(), 0L, Map.of(), kind, 0, 0));
-		Holds.update(server, id, h -> h.withGrim(SeaSites.is(path) ? SeaSites.MOD + ":" + path.substring(SeaSites.PREFIX.length()) : JaymosKingdoms.MOD_ID + ":" + PREFIX + path, List.of()).withErected(true).withGuarded(box));
+		Holds.update(server, id, h -> h.withGrim(SeaSites.is(path) ? SeaSites.structure(path) : JaymosKingdoms.MOD_ID + ":" + PREFIX + path, List.of()).withErected(true).withGuarded(box));
 		List<BlockPos> chests = containers(level, box, seat);
 		if (!chests.isEmpty()) {
 			Storage.register(server, id, chests.subList(0, Math.min(4, chests.size())), chests.get(0));
@@ -822,7 +822,7 @@ final class IllagerSites {
 		Plan plan, RandomSource random, List<Mob> aboard) {
 		Mob captain = aboard.stream().filter(IllagerSites::shipCaptain).findFirst().orElse(null);
 		if (captain != null) {
-			// Moog's ship captain is her warlord
+			// the ship's own captain is her warlord
 			Illagers.adopt(level, camp, captain, Illagers.WARLORD, seat);
 			Factions.update(level.getServer(), camp.id(), f -> f.withLeader(Optional.of(captain.getUUID())));
 		} else {
@@ -865,15 +865,15 @@ final class IllagerSites {
 		return hands;
 	}
 
-	/** The illagers in {@code box} that belong to no camp (the crews Moog's mod puts aboard its long ships), the reaped aside. */
+	/** The illagers in {@code box} that belong to no camp (the crews Moog's mod and Towns and Towers put aboard their ships), the reaped aside. */
 	private static List<Mob> wildIllagers(ServerLevel level, AABB box) {
 		return level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m instanceof AbstractIllager && Illagers.tag(m) == null
 			&& !(m instanceof com.jaymoskingdoms.reaped.Reaped));
 	}
 
-	/** Moog's long ship captain: the vindicator with the Jolly Roger (a banner) on his head. */
+	/** A pillagers' ship's own captain: the illager with the Jolly Roger (a banner) on his head. */
 	private static boolean shipCaptain(Mob m) {
-		return m instanceof Vindicator && m.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BannerItem;
+		return m instanceof AbstractIllager && m.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BannerItem;
 	}
 
 	/**
@@ -886,7 +886,7 @@ final class IllagerSites {
 		}
 		MinecraftServer server = level.getServer();
 		for (Site s : byCamp(server).values()) {
-			if (!s.path().equals(SeaSites.LONG_SHIP) || !AABB.of(s.box()).inflate(1.0).contains(m.position())) {
+			if (!SeaSites.rover(s.path()) || !AABB.of(s.box()).inflate(1.0).contains(m.position())) {
 				continue;
 			}
 			Faction camp = Factions.get(server, s.faction());
