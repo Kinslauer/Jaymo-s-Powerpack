@@ -76,6 +76,8 @@ public final class MobCombat {
 	static final double MOB_TEMPO = 1.35;
 	/** The shortest and longest swing (ticks). */
 	static final int MIN_SWING_TICKS = 10, MAX_SWING_TICKS = 40;
+	/** How much longer a blow's wind-up is than its weapon's own pace gives ({@link #slowed}). */
+	static final double WINDUP_SCALE = 2.0;
 	/** The blow lands no sooner than this into the swing (ticks). */
 	static final int MIN_UPSWING_TICKS = 4;
 	/**
@@ -553,6 +555,7 @@ public final class MobCombat {
 			length = redLength(length, move.upswing(), mob);
 		}
 		int natural = length;
+		length = slowed(length, red, target);
 		length = lined(length, move.upswing(), target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * move.upswing()));
 		// (a swing stretched for its line keeps its own recovery: only the wind-up is longer)
@@ -715,6 +718,7 @@ public final class MobCombat {
 			length = redLength(length, share, mob);
 		}
 		int natural = length;
+		length = slowed(length, red, target);
 		length = lined(length, share, target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * share));
 		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * share)));
@@ -998,6 +1002,19 @@ public final class MobCombat {
 	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
 	private static boolean lines(LivingEntity target) {
 		return !small(target) && PowersCompat.blowLines();
+	}
+
+	/**
+	 * A swing's length with its wind-up made {@link #WINDUP_SCALE} times as long, its recovery kept (the caller's {@code
+	 * natural}): Andy's pick w3 (2026-12-23), NPCs' blows at the same longer timing as a player's (Powers' {@code
+	 * StringEngine.IMPACT}, doubled that day) so a fight stays even. A red swing keeps its own long wind-up, and a blow at
+	 * something small enough to squash comes down at once.
+	 */
+	static int slowed(int length, boolean red, LivingEntity target) {
+		if (red || small(target)) {
+			return length;
+		}
+		return Math.max(length, Math.min(RED_MAX_SWING, (int) Math.round(length * WINDUP_SCALE)));
 	}
 
 	/** A swing at {@code target} of {@code length} ticks, stretched at a player so its wind-up ({@code share} of it) is {@link #LINE_SOLID} at least. */

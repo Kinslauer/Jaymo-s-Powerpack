@@ -70,8 +70,11 @@ import org.jspecify.annotations.Nullable;
  * {@link AbilityPlaces}.
  */
 public final class StringEngine {
-	/** A string is still going this long after its last blow (ticks): past it the next blow is the first again. */
-	public static final int STRING_TICKS = 26;
+	/**
+	 * A string is still going this long after its last blow started (ticks): past it the next blow is the first again. Room
+	 * for a heavy's wind-up and its recovery, and a beat to click.
+	 */
+	public static final int STRING_TICKS = 34;
 	/** After an ability cut into a string, the string keeps its place this long for the next click (ticks, {@link #keep}). */
 	static final int KEEP_TICKS = 60;
 	/** The places of the string before it goes round: three blows and the finisher. */
@@ -80,8 +83,14 @@ public final class StringEngine {
 	static final int BUFFER = 5;
 	/** No target sent with a blow. */
 	public static final int NO_TARGET = -1;
-	/** Ticks from a blow's start to its landing, by its move's speed (quick, medium, heavy), at {@link #PACE_SPEED}. */
-	static final int[] IMPACT = {4, 5, 8};
+	/**
+	 * Ticks from a blow's start to its landing, by its move's speed (quick, medium, heavy), at {@link #PACE_SPEED}: 0.4, 0.5 and
+	 * 0.8 s (Andy's pick a3, 2026-12-23: twice what they were, "the damage is either instant or unreadably fast"), so the
+	 * blade is seen to wind up and come across ({@link SwingArc}).
+	 */
+	static final int[] IMPACT = {8, 10, 16};
+	/** Where in its clip a blow's swing lands at its own pace (ticks): its clip plays slower to land on the blow's impact. */
+	static final int CLIP_IMPACT = 5;
 	/** Ticks from a blow that met someone to the next one's start, by the speed of the move it was, at {@link #PACE_SPEED}. */
 	static final int[] RECOVERY = {4, 6, 9};
 	/** The attack speed {@link #IMPACT} and {@link #RECOVERY} are for (a sword's); a weapon goes quicker or slower within these bounds. */
@@ -189,6 +198,8 @@ public final class StringEngine {
 		/** How much of their own pace its turns go at ({@link #retime}), and how many further turns have landed. */
 		float turnPace = 1.0F;
 		int turns;
+		/** The blow under way's path, as told to its thrower's first-person view ({@link SwingArc}; null: none drawn). */
+		SwingPath.@Nullable Path path;
 		/** Those a sweep reaches after the first, still to be struck: each with the time (the fight's clock) it gets there (SwingPath). */
 		final List<Pending> pending = new ArrayList<>();
 
@@ -367,7 +378,7 @@ public final class StringEngine {
 		state.ability = false;
 		try {
 			// (a riposte is quicker, the other grip slower or quicker: they set the landing themselves, and the rate the motion plays at)
-			float rate = Fighting.swingRate(player, (float) IMPACT[1] / impact);
+			float rate = Fighting.swingRate(player, (float) CLIP_IMPACT / impact);
 			com.jaymospowers.combat.SprintAttacks.starting(sprint);
 			boolean ours = Fighting.ownSwing(player, rate);
 			Fighting.clashMotion(player, ours, variant, rate);
@@ -390,6 +401,14 @@ public final class StringEngine {
 			state.move = ability.move();
 			Fighting.readyAt(player, Fighting.clashNow(player) + Math.max(impact, ability.busy())
 				+ Math.max(1, Math.round(RECOVERY[speed(ability.move())] / pace)));
+		}
+		// (Andy's picks a1/a5, 2026-12-23) the blade drawn across the first-person view as it goes; fists keep their own (w1)
+		if (!fist && ability == null && !com.jaymospowers.combat.BowSet.bow(state.hammer)) {
+			state.path = SwingPath.of(player);
+			SwingArc.shown(player, started, started + Math.max(1, Fighting.blowImpact(player)), state.path);
+		} else {
+			state.path = null;
+			SwingArc.cut(player);
 		}
 		if (state.move != null && state.move.has("sidestep")) {
 			sidestep(player);
@@ -427,6 +446,7 @@ public final class StringEngine {
 				// cut short before it landed (a dodge, a dash, a feint, a flinch, a daze, a move): the string keeps its place
 				state.landed = true;
 				state.start = Long.MIN_VALUE;
+				SwingArc.cut(player);
 			} else if (!com.jaymospowers.combat.CombatStance.on(player) || Fighting.cantFight(player)
 				|| com.jaymospowers.core.finisher.Finishers.busy(player)) {
 				// (out of combat mode, out of the fight, or into an execution: the blow under way goes)
@@ -434,10 +454,16 @@ public final class StringEngine {
 				Fighting.blowOver(player, state.start);
 				state.landed = true;
 				state.start = Long.MIN_VALUE;
+				SwingArc.cut(player);
 			} else {
 				int impact = Fighting.blowImpact(player);
-				if (impact >= 0 && now - state.start >= impact) {
+				// (a sweep comes through on its start side before the middle: SwingArc.LEAD)
+				int lead = state.path == null ? 0 : SwingArc.lead(state.path);
+				if (impact >= 0 && now - state.start >= impact - lead) {
 					land(player, state, now);
+				} else if (impact >= 0 && state.path != null) {
+					// (a held heavy pushes its landing on: the view's arc goes with it)
+					SwingArc.shown(player, state.start, state.start + impact, state.path);
 				}
 			}
 		}
@@ -603,7 +629,9 @@ public final class StringEngine {
 			SwingPath.Path path = SwingPath.of(player);
 			List<LivingEntity> taken = targets(player, state.target, false, path);
 			Vec3 look = player.getLookAngle();
-			double first = taken.isEmpty() ? 0.0 : SwingPath.share(player, taken.get(0), path, look);
+			// (drawn across the view, a sweep came through here on its start side: each is struck as the blade gets to them)
+			double first = state.path != null && SwingArc.lead(state.path) > 0 ? 0.0
+				: taken.isEmpty() ? 0.0 : SwingPath.share(player, taken.get(0), path, look);
 			state.pending.clear();
 			for (LivingEntity target : taken) {
 				int later = SwingPath.delay(player, target, path, look, first);
