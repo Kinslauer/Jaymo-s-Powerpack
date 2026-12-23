@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 01:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 02:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
+- [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
 - [ ] #4001 Vanilla+: no butchering, an axe chops a carcass for its regular drops (Kitchen, 2026-12-23)
 - [ ] #4000 foes for every NPC - grudges, rivals, burials, habits, side coin and wars, truces (Kingdoms, 2026-12-23)
 - [ ] #3995 Nanites with friends (Powers, Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3931 Geese migrate: they gather in autumn, leave south in Vs, winter in the hot lands and come back in spring (Kingdoms, 2026-12-21)
 - [ ] #3930 Wild geese (Kingdoms, 2026-12-21)
 - [ ] #3929 Bird flocks come in from out of sight instead of appearing mid-air (Kingdoms, 2026-12-21)
-- [ ] #3928 The skill web keeps more room between pages (Kingdoms, 2026-12-21)
-- …and 1628 older ones.
+- …and 1629 older ones.
 
 ## Health
 
