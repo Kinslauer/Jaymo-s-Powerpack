@@ -29433,3 +29433,43 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   - Gravediggers kept digging, and a ruler's bearers kept carrying, after they were called to a fire: each tick the duty walked them back. They now set it down, as the town's other bearers and mourners already did.
   - Fighting, running from danger, talking, tending, seeing to the dead, prisoners, looting and late: all end on a give-up time or need them moving; nothing else found idle.
 - Built; not played.
+
+## 0.24.68 (2026-12-23): goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (#4005)
+
+- Andy (2026-12-23): "more of the goblins should call at a time, and they go as long as there is conflict, as a type of
+  auditory deterrent. Orc camps keep drummers as well, and they will play as they march and attack, and the whole time a camp
+  is threatened as well. they fight back only when directly threatened, with double axes"; answers on the questions page.
+- **The goblins' racket**: once a goblin village's horn has gone, three or four goblins (those farthest from the fight) keep
+  up a din of pots and pans, hand-drums, rattles, crooked horns and yelling while a foe is on its ground and for 10 s after.
+  Heard 96 blocks. Loose animals within 20 blocks bolt; timid villagers and hired hands who aren't brave back away. A goblin
+  raiding band does the same from when it is first seen until its raid ends. Four new 4 s clips, played in overlapping waves.
+- **Orc drummers**: a new job, "Orc Drummer of <camp>". Every orc camp has two (new camps from the start by the war drums,
+  standing camps at their next day's growth). An orc war band takes one, two if it is 10 or more; a barbarian band takes a
+  drummer the same way. Each has a drum drawn at the waist and a bone in each hand.
+- **The beat** is played stroke by stroke by living drummers, so it changes pace: slow on the march, quicker once the band
+  is on the town, steady for a camp on alert (its drummers go to the two big drums by the fire) and faster with a foe within
+  16 blocks. A band with no drummer left is silent: the old marching bar that played from nobody is gone.
+- **Heart**: the drummer's own within 16 blocks hit 1.5 harder and are passed over when a band breaks and runs.
+- **Fighting back**: a drummer goes for no one until struck or until a foe is within 4 blocks. Then it takes out two axes, or
+  (about half of them) one Rogues double axe, and fights until left alone for 5 s.
+- The drum is boxes skinned with the game's own block textures (no painted art).
+- Classes: `Drummers`, `CampRacket` (new), `Orcs.DRUMMER`, `OrcCamps`, `CampAlarm`, `Raids`, `WarDrums`, client `WaistDrum`.
+- Built; not played, and the sounds were checked by level, not by ear.
+
+## 0.24.69 (2026-12-23): layered camp horns - longer calls, answers from the camp, and warbands that sound off as they come into sight (#4005)
+
+- Andy (2026-12-23): "All the encampment blares should be layered and longer, the orcs the longest, playing the drums as they
+  crest the hill"; answers on the Camp horn questions page.
+- **Longer, layered alarms**: goblin camps 8 s, barbarian camps 11 s, orc camps 15 s (were about 3 s). Each builds up: drums
+  or one horn first, then more horns, chants and a war-cry. Four versions each. Made again by `tools/gen_camp_alarm_sounds.py`,
+  with the long tusk-horns, war horns and drums of the teaser's opening.
+- **The camp answers**: one or two others, clear of the fighting and well apart, raise a horn and take the call up from where
+  they stand.
+- **Cut short**: kill (or down) the one blowing and the call stops; anyone already answering carries on, and the camp is still
+  roused. The blower now stands and blows for the whole call.
+- **Heard farther**: orc alarms carry 144 blocks; barbarian and goblin ones stay at 96.
+- **Warbands coming into sight**: the first time a player has a clear line (within 96 blocks) to a raiding band on the march,
+  its call goes up once: orcs 9 s of drums and horns, barbarians 6 s, goblins 4 s. The orc and barbarian marching drum carries
+  on after it. New sounds have subtitles.
+- Classes: `CampCalls` (new: the sounds, lengths and reach), `CampAlarm`, `WarDrums.crest`, `Raids`.
+- Built; not played, and the sounds were checked by level, not by ear.
