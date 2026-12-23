@@ -694,7 +694,9 @@ public final class VigilanteTrials {
 			if (master.getTarget() != player) {
 				master.setTarget(player);
 			}
-			if (master.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) != player) {
+			// (as Rulers.target: the vindicator who stands in without MCA has no such memory, and getMemory throws for those)
+			if (!master.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
+				|| master.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) != player) {
 				master.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
 			}
 		}

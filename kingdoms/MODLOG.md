@@ -29584,3 +29584,11 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 
 - **Town smiths take things apart** (Andy's Salvage Workbench picks): sneak and use an armourer, weaponsmith or toolsmith with anything Deconstruct takes apart. The smith takes the whole stack apart for a few copper bits (2, and one more for every 16 in the stack) and keeps a cut. You get back 72% of what went in, less wear: more than an untrained hand (half), less than a seasoned Tinkerer or a Salvager. Enchantments go onto a plain book from your pack. Named, enchanted or found-quality pieces ask first. Worn-out metal gear still melts down, and found gear is still reforged; other gear Deconstruct doesn't know still goes for an emerald.
 - Classes: SmithTakesApart (new), GearSalvage. Game tests: SmithTakesApartTests (2). Needs Powers. Built and game-tested; not played.
+
+## 0.24.83 (2026-12-23): server crash when villagers ran from a fight (#4032)
+
+- **Fixed a crash**: a villager running for safety near a zombie or another mob with no attack target in its brain could stop
+  the server ("Unregistered memory fetched: minecraft:attack_target"). It now looks at those mobs' ordinary target only
+  (`FightToSafety#after`).
+- The same mistake fixed in the vigilante trials' master (`VigilanteTrials#masters`), only met without MCA.
+- Game test: `FightToSafetyTests`.
