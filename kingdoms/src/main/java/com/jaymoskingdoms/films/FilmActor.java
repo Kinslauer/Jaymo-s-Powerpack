@@ -38,6 +38,8 @@ public class FilmActor extends PathfinderMob implements GeoEntity {
 	static final float TETHER_OUT = 0.5F, TETHER_IN = 0.35F;
 	/** Slower than this (blocks a tick) it stands. */
 	static final double STILL = 0.02;
+	/** A film's stage is longer than a mob is drawn from: an actor is drawn from this far off (blocks). */
+	static final double SEEN_FROM = 144.0;
 
 	public static EntityType<FilmActor> TYPE;
 
@@ -187,6 +189,11 @@ public class FilmActor extends PathfinderMob implements GeoEntity {
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.cache;
+	}
+
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distance) {
+		return distance < SEEN_FROM * SEEN_FROM;
 	}
 
 	@Override
