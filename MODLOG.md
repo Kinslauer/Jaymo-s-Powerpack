@@ -18395,3 +18395,10 @@ Not tested in game: only built by the PR checks.
   experience and stay out of chat.
 - Technical: new structure `jaymosnanites:nanite_camp` with `NaniteCampPiece`, `FieldNotes` and `NaniteDeeds`, ported from Nanotech Body (MIT).
   Camps only appear in newly made land. Game tests cover both; not seen in a game yet.
+
+## 0.37.63 (2026-12-23): Ancient Remnants joins the pack (26.3 port) (#4003)
+
+- **Ancient Remnants** (Obscuria, Obscuria Modding License) joins the pack as `ports/ancient-remnants`, ported from its 1.3.1 source for 26.1. It brings floating monoliths and monuments with Elderhearts that grant blessings, research scraps and the codex. Obscuria gave written permission (Discord, 2026-12-22) to ship this port inside the pack only, under its own name and credited. It is never uploaded on its own.
+- Its library Fragmentum has no 26.3 build, so its calls are swapped for plain code in the port. Every change is listed in `ports/ancient-remnants/PORT.md`.
+- Built by the pack tasks and shipped like Tempestra (`buildAncientRemnants`). It needs Forge Config API Port and YACL, which the pack already ships.
+- Built, and booted on its own on a dedicated server to Done. Its structures locate and its loot tables roll. Not played in the full pack.
