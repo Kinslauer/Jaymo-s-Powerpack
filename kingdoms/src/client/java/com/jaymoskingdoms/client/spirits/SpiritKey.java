@@ -40,7 +40,7 @@ public final class SpiritKey {
 	 */
 	static final int STANCE_TICKS = 10, DISMISS_TICKS = 30;
 	/** The empty hand's jab and coated swings go before Jaymo's Powers' own left clicks (its fists, the string). */
-	static final net.minecraft.resources.Identifier JAB_PHASE = JaymosKingdoms.id("spirit_jab");
+	public static final net.minecraft.resources.Identifier JAB_PHASE = JaymosKingdoms.id("spirit_jab");
 	static final net.minecraft.resources.Identifier POWERS_FIRST = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "before_combo_clash");
 	/**
 	 * Once per install, vanilla's Advancements comes off L while the spirit key is on it (Advancements stays on the pause
