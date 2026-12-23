@@ -171,7 +171,7 @@ public final class ZFighterKiSense {
 				boolean master = e.entityTags().contains(ZFighterMasters.TAG) || e.entityTags().contains(ZFighterMasters.DARK_TAG);
 				if (e instanceof ServerPlayer || master) {
 					SEEN.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
-						.put(e.getUUID(), new Seen(now, master, e.getName().getString(), level.dimension(), e.position()));
+						.put(e.getUUID(), new Seen(now, master, com.jaymospowers.core.Names.of(e).getString(), level.dimension(), e.position()));
 				}
 			}
 			ZFighterSensesNet.send(player, new ZFighterSensesNet.Sense(true, marks));

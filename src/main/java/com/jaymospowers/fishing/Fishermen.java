@@ -280,7 +280,7 @@ public final class Fishermen {
 			return;
 		}
 		Map<String, Entry> entries = new HashMap<>(c.entries);
-		entries.put(player.getStringUUID(), new Entry(player.getName().getString(), 0.0F, "", false));
+		entries.put(player.getStringUUID(), new Entry(com.jaymospowers.core.Names.of(player).getString(), 0.0F, "", false));
 		put(level, key, new Contest(c.day, c.at, entries));
 		level.playSound(null, villager.getX(), villager.getY(), villager.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8F, 1.2F);
 	}

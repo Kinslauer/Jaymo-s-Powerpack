@@ -322,8 +322,18 @@ public final class CocoonServer {
 			NanoAttachments.setEnergy(opener, NanoAttachments.energy(opener) + EnergyRules.COCOON);
 			opener.sendOverlayMessage(Txt.t("cocoon.opened", "Your things are back, and so is the energy it held"));
 		} else {
-			opener.sendOverlayMessage(Txt.t("cocoon.opened_for", "%s's things: %s stacks, yours to carry back", cocoon.ownerName(), stacks));
+			opener.sendOverlayMessage(Txt.t("cocoon.opened_for", "%s's things: %s stacks, yours to carry back", whose(level, cocoon), stacks));
 		}
+	}
+
+	/**
+	 * (2026-12-23) Andy: "no mention of player names": whose {@code cocoon} it is, by their character's name while they're
+	 * on (the account name it keeps is only for finding their team), else as it was kept.
+	 */
+	private static String whose(final ServerLevel level, final NaniteCocoonBlockEntity cocoon) {
+		final java.util.UUID owner = cocoon.owner();
+		final ServerPlayer them = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
+		return them != null ? com.jaymospowers.core.Names.real(them).getString() : cocoon.ownerName();
 	}
 
 	/** One moment of cutting at someone else's cocoon (the use button held brings one every few ticks). */
@@ -334,10 +344,10 @@ public final class CocoonServer {
 			for (ItemStack stack : loot(level, pos)) {
 				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
 			}
-			cutter.sendOverlayMessage(Txt.t("cocoon.cut", "%s's cocoon comes apart", cocoon.ownerName()));
+			cutter.sendOverlayMessage(Txt.t("cocoon.cut", "%s's cocoon comes apart", whose(level, cocoon)));
 			return;
 		}
-		cutter.sendOverlayMessage(Txt.t("cocoon.cutting", "Cutting into %s's cocoon: %s%%", cocoon.ownerName(), cocoon.cut() * 100 / CUT_TICKS));
+		cutter.sendOverlayMessage(Txt.t("cocoon.cutting", "Cutting into %s's cocoon: %s%%", whose(level, cocoon), cocoon.cut() * 100 / CUT_TICKS));
 	}
 
 	/** The time since the last cut goes toward opening it, {@code speed} times over. True once it's cut through. */

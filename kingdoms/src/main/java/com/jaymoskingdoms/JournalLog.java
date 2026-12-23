@@ -79,7 +79,7 @@ public final class JournalLog {
 		if (who == player || who instanceof ServerPlayer other && Identities.maskedAs(other) != null) {
 			return;
 		}
-		String name = who.getName().getString();
+		String name = CharacterNames.nameOf(who).getString();
 		if (name.isBlank()) {
 			return;
 		}

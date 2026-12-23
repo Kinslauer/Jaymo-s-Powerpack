@@ -269,7 +269,7 @@ final class GuildFurniture {
 		paged(pages, "guild.jaymoskingdoms.ledger.memorial", fallen, ROLL_PAGE * 2);
 		ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(
-			Component.translatable("guild.jaymoskingdoms.ledger.title").getString()), player.getGameProfile().name(), 0, pages, true));
+			Component.translatable("guild.jaymoskingdoms.ledger.title").getString()), CharacterNames.plainName(player), 0, pages, true));
 		mark(book, "ledger");
 		tearUp(player, "ledger");
 		level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);

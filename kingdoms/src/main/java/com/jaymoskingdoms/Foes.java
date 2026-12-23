@@ -795,7 +795,7 @@ public final class Foes {
 			g -> g.isAlive() && g != foe && Downed.isGuard(g) && !Downed.isDowned(g) && g.hasLineOfSight(foe))) {
 			if (Arrests.arrest(level, crook, law, "assault")) {
 				Speech.say(level, guard, Component.translatable("foe.jaymoskingdoms.guard." + level.getRandom().nextInt(LINES),
-					Component.literal(foe.getName().getString())), Speech.YELLOW, 16.0);
+					Component.literal(CharacterNames.nameOf(foe).getString())), Speech.YELLOW, 16.0);
 				// (taken: it's over between them for now)
 				FIGHTS.remove(foe.getUUID());
 			}
@@ -873,12 +873,12 @@ public final class Foes {
 		MinecraftServer server = level.getServer();
 		long now = level.getGameTime();
 		PeopleLedger.dealt(who, player, DESERTED);
-		PeopleLedger.get(server).news(Deeds.today(server), who.getUUID(), who.getName().getString(), "deserted", Rivals.name(ladder).getString());
+		PeopleLedger.get(server).news(Deeds.today(server), who.getUUID(), CharacterNames.nameOf(who).getString(), "deserted", Rivals.name(ladder).getString());
 		Speech.sayTo(level, who, player, Component.translatable("foe.jaymoskingdoms.desert." + level.getRandom().nextInt(LINES)), Speech.WHITE);
 		LEAVING.put(who.getUUID(), now + LEAVES_AFTER);
 		if (with != null) {
 			LEAVING.put(with.getUUID(), now + LEAVES_AFTER);
-			Speech.say(level, with, Component.translatable("foe.jaymoskingdoms.desert.with." + level.getRandom().nextInt(LINES), who.getName()), Speech.WHITE, 16.0);
+			Speech.say(level, with, Component.translatable("foe.jaymoskingdoms.desert.with." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(who)), Speech.WHITE, 16.0);
 		}
 	}
 
@@ -1194,7 +1194,7 @@ public final class Foes {
 			e -> e != dead && e != player && e.isAlive() && Recollections.rememberer(e) && e.hasLineOfSight(dead)).isEmpty();
 		long today = Deeds.today(level.getServer());
 		PeopleLedger ledger = PeopleLedger.get(level.getServer());
-		String name = dead.getName().getString();
+		String name = CharacterNames.nameOf(dead).getString();
 		for (String[] kin : family) {
 			UUID id;
 			try {

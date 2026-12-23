@@ -127,7 +127,7 @@ public final class MorningAfter {
 				night.knew = true;
 			}
 			if (night.victims.size() < MAX_VICTIMS) {
-				night.victims.add(new Victim(victim.getUUID(), victim.getName().getString(), victim.position()));
+				night.victims.add(new Victim(victim.getUUID(), CharacterNames.nameOf(victim).getString(), victim.position()));
 			}
 		}
 	}

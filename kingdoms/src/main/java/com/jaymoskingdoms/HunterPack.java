@@ -125,7 +125,7 @@ public final class HunterPack {
 			}
 			mark(sp, target, MARK_TICKS);
 			QUARRY.put(sp.getUUID(), target.getUUID());
-			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.marked", target.getName()));
+			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.marked", CharacterNames.nameOf(target)));
 			return InteractionResult.SUCCESS_SERVER;
 		});
 		UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -238,7 +238,7 @@ public final class HunterPack {
 		UUID id = QUARRY.get(hunter.getUUID());
 		if (id != null && hunter.level().getEntity(id) instanceof LivingEntity q && q.isAlive() && q.distanceTo(hunter) < SEND_RANGE) {
 			SENT.add(hunter.getUUID());
-			hunter.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.sent", q.getName()));
+			hunter.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.sent", CharacterNames.nameOf(q)));
 			for (Wolf w : wolves(hunter)) {
 				w.setOrderedToSit(false);
 				w.setTarget(q);

@@ -53,7 +53,7 @@ public final class TornCloth {
 			}
 			UUID owner = ownerOf(stack);
 			if (owner != null && owner.equals(target.getUUID())) {
-				holder.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.feral.cloth.match", target.getName()).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+				holder.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.feral.cloth.match", CharacterNames.nameOf(target)).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
 			} else {
 				holder.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.feral.cloth.none").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			}

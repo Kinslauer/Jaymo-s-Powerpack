@@ -116,7 +116,7 @@ public class Shadow extends Beast {
 		s.owner = player.getUUID();
 		s.carries = points;
 		s.setPersistenceRequired();
-		s.setCustomName(net.minecraft.network.chat.Component.translatable("entity.jaymoskingdoms.shadow.own", player.getName()));
+		s.setCustomName(net.minecraft.network.chat.Component.translatable("entity.jaymoskingdoms.shadow.own", com.jaymoskingdoms.CharacterNames.nameOf(player)));
 		return s;
 	}
 

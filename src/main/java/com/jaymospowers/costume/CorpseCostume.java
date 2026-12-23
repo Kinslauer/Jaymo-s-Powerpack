@@ -203,7 +203,7 @@ public final class CorpseCostume {
 		if (by instanceof ServerPlayer player) {
 			String name = KitchenCompat.corpseOwnerName(corpse);
 			ServerPlayer living = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
-			Component who = living != null && key == null ? living.getDisplayName() : living != null ? living.getName() : Component.literal(name);
+			Component who = living != null && key == null ? living.getDisplayName() : living != null ? com.jaymospowers.core.Names.real(living) : Component.literal(name);
 			player.sendOverlayMessage(Component.translatable(key != null ? "message.jaymospowers.costume.corpse_unmasked"
 				: "message.jaymospowers.costume.corpse_stripped", SecretIdentity.shownName(design), who));
 		}

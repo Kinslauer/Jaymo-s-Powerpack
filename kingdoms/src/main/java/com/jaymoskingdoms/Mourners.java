@@ -181,7 +181,7 @@ public final class Mourners {
 	private static String name(MinecraftServer server, UUID id) {
 		ServerPlayer p = server.getPlayerList().getPlayer(id);
 		String n = p == null ? null : CharacterNames.character(p);
-		return n != null && !n.isBlank() ? n : p != null ? p.getName().getString() : "";
+		return n != null && !n.isBlank() ? n : p != null ? CharacterNames.nameOf(p).getString() : "";
 	}
 
 	// ---------------------------------------------------------------- each tick

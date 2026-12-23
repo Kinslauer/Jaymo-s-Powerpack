@@ -272,7 +272,7 @@ public final class CafeBoard {
 			super.setPlacedBy(level, pos, state, by, stack);
 			if (by instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof Entity board) {
 				board.owner = player.getUUID();
-				board.ownerName = player.getName().getString();
+				board.ownerName = CharacterNames.nameOf(player).getString();
 				board.setChanged();
 				player.sendOverlayMessage(Component.translatable("cafe.jaymoskingdoms.placed").withStyle(ChatFormatting.GOLD));
 			}

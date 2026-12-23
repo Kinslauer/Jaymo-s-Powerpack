@@ -93,7 +93,7 @@ public final class NamedGear {
 		if (OWNER == null || !Heirlooms.gear(stack) || stack.has(OWNER) || from instanceof Player || !Introductions.named(from)) {
 			return;
 		}
-		String name = from.getName().getString();
+		String name = CharacterNames.nameOf(from).getString();
 		if (!name.isBlank()) {
 			stack.set(OWNER, new Owner(from.getStringUUID(), name));
 		}

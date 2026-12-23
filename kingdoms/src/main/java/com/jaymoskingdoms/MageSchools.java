@@ -550,7 +550,7 @@ public final class MageSchools {
 		Fx.beam(level, player.getEyePosition().add(0.0, -0.3, 0.0), target.getBoundingBox().getCenter(), 0.1F, DIVINE_COLOUR, 8);
 		Fx.sigil(level, target.position(), 1.0F, DIVINE_COLOUR, 30);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.5F);
-		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.read", target.getName(), Math.round(target.getHealth()),
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.read", CharacterNames.nameOf(target), Math.round(target.getHealth()),
 			Math.round(target.getMaxHealth()), Math.round((float) target.getArmorValue())).withColor(DIVINE_COLOUR));
 		return true;
 	}
@@ -628,7 +628,7 @@ public final class MageSchools {
 			head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
 		}
 		image.setItemSlot(EquipmentSlot.HEAD, head);
-		image.setCustomName(player.getName());
+		image.setCustomName(CharacterNames.nameOf(player));
 		level.addFreshEntity(image);
 		Fx.burst(level, at.x, at.y + 1.0, at.z, ILLUSION_COLOUR, 0.8F, 14, 0.4, 0.6, 0.4);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);

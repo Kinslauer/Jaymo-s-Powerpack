@@ -269,10 +269,10 @@ public final class Parties {
 		return meta(player.level().getServer(), team).leader.equals(player.getScoreboardName());
 	}
 
-	/** What {@code player} is called to their party: their character's name, else their username. */
+	/** What {@code player} is called to their party: their character's name, never their username (2026-12-23). */
 	private static Component name(ServerPlayer player) {
 		Component shown = CharacterNames.of(player);
-		return shown != null ? shown : Component.literal(player.getGameProfile().name());
+		return shown != null ? shown : CharacterNames.nameOf(player);
 	}
 
 	/** Tells every online member of {@code team}. */

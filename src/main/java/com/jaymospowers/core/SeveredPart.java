@@ -287,7 +287,7 @@ public class SeveredPart extends Entity {
 			severed.setAttached(com.jaymospowers.core.wet.ArmourGrime.BODY, grime);
 		}
 		severed.bodyId = body.getStringUUID();
-		severed.bodyName = body.getName().getString();
+		severed.bodyName = Names.of(body).getString();
 		if (body instanceof ServerPlayer player) {
 			severed.entityData.set(OWNER, player.getUUID().toString());
 			severed.entityData.set(LOOK, "{id:\"minecraft:player\",Name:\"" + player.getGameProfile().name() + "\"}");

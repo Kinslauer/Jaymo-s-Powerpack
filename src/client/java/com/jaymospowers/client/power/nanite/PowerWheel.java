@@ -1265,7 +1265,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 		final Runnable use = () -> NanoInput.doubleTap(player, NanoAttachments.get(player));
 		if (target instanceof Avatar) {
 			return state.feature(NanoFeatures.MIMIC) && state.form() == NanoForm.HUMAN
-				? new Slot(Txt.s("wheel.copy_player", "Copy %s", target.getName().getString()), Txt.s("wheel.copy_player.does", "Take on their skin."), null, icon(Items.PLAYER_HEAD), use) : null;
+				? new Slot(Txt.s("wheel.copy_player", "Copy %s", com.jaymospowers.core.Names.of(target).getString()), Txt.s("wheel.copy_player.does", "Take on their skin."), null, icon(Items.PLAYER_HEAD), use) : null;
 		}
 		if (target != null) {
 			if (!state.feature(NanoFeatures.MOB_COPY) || state.form() == NanoForm.SQUEEZE) {

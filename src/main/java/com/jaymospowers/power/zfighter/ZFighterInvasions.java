@@ -457,7 +457,7 @@ public final class ZFighterInvasions {
 			Defender defender = inv.defenders.get(player.getUUID());
 			if (inside) {
 				if (defender == null) {
-					defender = new Defender(player.getName());
+					defender = new Defender(com.jaymospowers.core.Names.of(player));
 					inv.defenders.put(player.getUUID(), defender);
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_joined", inv.kingdom).withStyle(ChatFormatting.GOLD));
 					for (Component line : rewards(inv)) {

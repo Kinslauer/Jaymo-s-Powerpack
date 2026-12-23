@@ -548,7 +548,7 @@ public final class FightPit {
 		if (level.getServer().getPlayerList().getPlayer(fighter) instanceof ServerPlayer p) {
 			return Identities.shownName(p);
 		}
-		return level.getEntity(fighter) instanceof LivingEntity e ? e.getName() : Component.literal("?");
+		return level.getEntity(fighter) instanceof LivingEntity e ? CharacterNames.nameOf(e) : Component.literal("?");
 	}
 
 	// ---- the clock -----------------------------------------------------------------------------------------------------

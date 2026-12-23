@@ -183,7 +183,7 @@ public final class WebSymbioteTalk {
 		} else if (has(text, SLEEP)) {
 			WebSymbiote.whisper(player, pick(player, player.level().dimensionType().hasSkyLight() && player.level().isDarkOutside() ? "talk.sleep.night" : "talk.sleep.day"));
 		} else if (has(text, NAME)) {
-			WebSymbiote.whisper(player, pick(player, "talk.name"), player.getName());
+			WebSymbiote.whisper(player, pick(player, "talk.name"), com.jaymospowers.core.Names.of(player));
 		} else if (has(text, TRUST)) {
 			WebSymbiote.whisper(player, pick(player, mind.trust() >= TRUST_HIGH ? "talk.trust.high" : mind.trust() >= TRUST_LOW ? "talk.trust.mid" : "talk.trust.low"));
 		} else if (has(text, HUNGER)) {

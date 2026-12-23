@@ -469,13 +469,13 @@ public final class PeopleLedger extends SavedData {
 		}
 		int flags = Captains.is(who) ? CAPTAIN : 0;
 		Temperaments.Temperament t = Temperaments.of(who);
-		return new Person(who.getName().getString(), side, home.immutable(), level.dimension().identifier().toString(), flags, today, -1L, Map.of(),
+		return new Person(CharacterNames.nameOf(who).getString(), side, home.immutable(), level.dimension().identifier().toString(), flags, today, -1L, Map.of(),
 			t == null ? "" : t.name(), List.of());
 	}
 
 	/** {@code had}, with their name and side as they are now (a rename, a captain made). */
 	private static Person refreshed(Person had, LivingEntity who, ServerLevel level) {
-		String name = who.getName().getString();
+		String name = CharacterNames.nameOf(who).getString();
 		int flags = Captains.is(who) ? had.flags() | CAPTAIN : had.flags();
 		String side = had.side().isEmpty() ? side(who, level) : had.side();
 		if (name.equals(had.name()) && flags == had.flags() && side.equals(had.side())) {

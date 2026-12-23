@@ -282,7 +282,7 @@ public final class CortexMind {
 			return;
 		}
 		String target = foe instanceof Mob mob && mob.getTarget() != null ? mob.getTarget().getName().getString() : "";
-		XenoMinds.put(player, XenoMinds.FOE, new XenoMinds.FoeHud(foe.getName().getString(), foe.getHealth(), foe.getMaxHealth(), target,
+		XenoMinds.put(player, XenoMinds.FOE, new XenoMinds.FoeHud(com.jaymospowers.core.Names.of(foe).getString(), foe.getHealth(), foe.getMaxHealth(), target,
 			intent(player, foe), s.staring));
 	}
 

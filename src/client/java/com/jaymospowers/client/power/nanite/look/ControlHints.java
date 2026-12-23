@@ -301,7 +301,7 @@ public final class ControlHints {
 			if (NanoAttachments.sharing(player) != 0) {
 				share = new Line(how, Txt.s("hint.does.share_stop", "stop sharing energy"));
 			} else if (player.isShiftKeyDown() && ShareStream.aimed(player) instanceof net.minecraft.world.entity.player.Player friend) {
-				share = new Line(how, Txt.s("hint.does.share", "share your energy with %s", friend.getName().getString()));
+				share = new Line(how, Txt.s("hint.does.share", "share your energy with %s", com.jaymospowers.core.Names.of(friend).getString()));
 			}
 			if (share != null) {
 				if (title.isEmpty()) {

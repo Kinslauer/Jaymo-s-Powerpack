@@ -208,7 +208,7 @@ public final class SuitHud {
 	/** What the visor calls something: its name, or the moss a sleeping Lurker passes for. */
 	static String name(final Entity entity) {
 		return com.jaymospowers.power.nanite.nest.Lurker.disguised(entity) ? com.jaymospowers.power.nanite.nest.NestBlocks.BLOOM_MOSS.getName().getString()
-			: entity.getName().getString();
+			: com.jaymospowers.core.Names.of(entity).getString();
 	}
 
 	/** The biome you're in (its name), when you came into it (System.nanoTime), and the one before (to notice a change). */
@@ -272,7 +272,7 @@ public final class SuitHud {
 			final Entity entity = entityHit.getEntity();
 			final double distance = player.getEyePosition(partialTicks).distanceTo(entity.position());
 			if (entity instanceof LivingEntity living && !com.jaymospowers.power.nanite.nest.Lurker.disguised(entity)) {
-				return new String[] {living.getName().getString(), String.format("%.0f/%.0f HP  %.1fm", living.getHealth(), living.getMaxHealth(), distance)};
+				return new String[] {com.jaymospowers.core.Names.of(living).getString(), String.format("%.0f/%.0f HP  %.1fm", living.getHealth(), living.getMaxHealth(), distance)};
 			}
 			return new String[] {name(entity), String.format("%.1fm", distance)};
 		}

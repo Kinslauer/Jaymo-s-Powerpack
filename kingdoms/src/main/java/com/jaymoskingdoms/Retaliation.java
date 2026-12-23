@@ -344,7 +344,7 @@ final class Retaliation {
 					mob.setAggressive(true);
 				}
 				joined++;
-				joiners.add(w.getName().getString());
+				joiners.add(CharacterNames.nameOf(w).getString());
 			}
 		}
 		// (hit-back pick a6) who struck whom first, and who joined
@@ -368,7 +368,7 @@ final class Retaliation {
 
 	/** (hit-back pick a6) An assault on the record, logged with why it counted, and kept to look at again ({@link #recheck}). */
 	private static void assault(ServerPlayer player, LivingEntity victim, Faction f, long now, int witnesses, String how) {
-		ASSAULTS.add(new Assault(player.getUUID(), victim.getUUID(), victim.getName().copy(), f.id(), now));
+		ASSAULTS.add(new Assault(player.getUUID(), victim.getUUID(), CharacterNames.nameOf(victim).copy(), f.id(), now));
 		JaymosKingdoms.LOGGER.info("[brawl] {} assaulted {} in {}: {}, seen by {}, none of hurt-them-first, set-on-them or fair game", player.getScoreboardName(),
 			victim.getName().getString(), f.name(), how, witnesses);
 	}

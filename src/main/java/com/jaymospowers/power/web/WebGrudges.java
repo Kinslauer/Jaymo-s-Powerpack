@@ -149,7 +149,7 @@ public final class WebGrudges {
 			return null;
 		}
 		if (who instanceof ServerPlayer player) {
-			return new Entry(true, player.getUUID().toString(), player.getGameProfile().name(), now, damage);
+			return new Entry(true, player.getUUID().toString(), com.jaymospowers.core.Names.plain(player), now, damage);
 		}
 		return new Entry(false, BuiltInRegistries.ENTITY_TYPE.getKey(who.getType()).toString(), "", now, damage);
 	}
