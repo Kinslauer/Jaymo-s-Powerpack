@@ -1389,3 +1389,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 long-defence-one-take-in-game: New timeline and continuous camera path added to LoreFilmClient.
 - 2026-12-23 long-defence-one-take-in-game: Soldiers now stamp out fires individually via new moves in humanoid_moves.py.
 - 2026-12-23 long-defence-one-take-in-game: The new tape is recorded in the cloud for later stilt checking.
+- 2026-12-23 long-defence-one-take-in-game: No sign of work for 30 minutes.
+- 2026-12-23 long-defence-one-take-in-game: Task marked stalled because the runner stopped.
