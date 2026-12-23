@@ -114,7 +114,8 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	 * each other) "can they ALL have collision?". A ragdoll (a corpse, a mob knocked limp, a limp player) lies on the
 	 * bodies under it: every point of another ragdoll lower down than this one is a small solid box
 	 * ({@link #BODY_POINT_SHARE} of the point's own size), and someone downed lying on the ground (Jaymo's Powers) is a
-	 * row of low boxes along their length ({@link #downed}), so the dead and the fallen heap up instead of sinking through
+	 * row of low boxes along their length ({@link #downed}) to a body on top of them ({@link #downedUnder}), so the dead
+	 * and the fallen heap up instead of sinking through
 	 * each other. Lower is by where the two bodies' middles are, not where their entities stand (a body draped over another
 	 * stands on the ground beside it); within {@link #BODY_UNDER_SLACK} of each other, the one made first lies under. Only
 	 * the lower body is solid to the upper (the one under doesn't feel the one on top), so two bodies never shove each
@@ -130,7 +131,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
 		for (Entity other : level.getEntities(self, area, LevelRagdollWorld::body)) {
 			if (downed(other)) {
-				downedBoxes(other, out);
+				if (downedUnder(other, ownMiddle)) {
+					downedBoxes(other, out);
+				}
 				continue;
 			}
 			Laid laid = laid(other);
@@ -153,6 +156,31 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	 */
 	private boolean under(Entity other, double middle, double ownMiddle) {
 		boolean fresh = middle < ownMiddle - BODY_UNDER_SLACK || middle <= ownMiddle + BODY_UNDER_SLACK && other.getId() < self.getId();
+		return kept(other, fresh, middle <= ownMiddle + BODY_ORDER_FLIP, middle < ownMiddle - BODY_ORDER_FLIP, middle, ownMiddle);
+	}
+
+	/**
+	 * Andy (2026-12-23, a clip of a pillager's body flipping and hopping on the spot by a wall, on and on, while he walked up
+	 * and gutted it: "bodies still glitching when downed"): someone downed was solid to every body that touched them, under
+	 * it or not. A body lying on the ground where someone downed lay (or crawled to) was inside their boxes, and was shoved
+	 * out of them every tick they moved: as they crawled and turned (Jaymo's Powers' DownedCrawl, away from whoever comes
+	 * near) the boxes swept through it, flinging it about for as long as they kept moving. Now they hold up only a body that
+	 * lies on top of them: its middle above their top when they first meet ({@link #DOWNED_ON_TOP}), and it stays held up
+	 * until it sinks clearly below it ({@link #DOWNED_SLIP}), off them. A body lying on the ground beside them or under
+	 * them doesn't feel them, as the one under a heap doesn't feel the one on top.
+	 */
+	private boolean downedUnder(Entity other, double ownMiddle) {
+		double top = other.getY() + DOWNED_HEIGHT * ((LivingEntity) other).getDimensions(net.minecraft.world.entity.Pose.STANDING).height();
+		boolean onTop = ownMiddle > top + DOWNED_ON_TOP;
+		return kept(other, onTop, ownMiddle > top - DOWNED_SLIP, onTop, top, ownMiddle);
+	}
+
+	/**
+	 * Whether {@code other} lies under this body, keeping the pair's order once it's set: {@code fresh} for a pair met for
+	 * the first time (or not asked about for a while), {@code stayUnder} for one that lay under last time, {@code becomeUnder}
+	 * for one that didn't. {@code middle} and {@code ownMiddle} are for the log.
+	 */
+	private boolean kept(Entity other, boolean fresh, boolean stayUnder, boolean becomeUnder, double middle, double ownMiddle) {
 		long now = level.getGameTime();
 		int lo = Math.min(self.getId(), other.getId()), hi = Math.max(self.getId(), other.getId());
 		long key = (long) lo << 32 | (hi & 0xFFFFFFFFL);
@@ -168,7 +196,7 @@ public final class LevelRagdollWorld implements RagdollWorld {
 			boolean under = fresh;
 			if (seen != null && now - seen[1] <= BODY_ORDER_FORGET && now >= seen[1]) {
 				boolean was = seen[0] == other.getId();
-				under = was ? middle <= ownMiddle + BODY_ORDER_FLIP : middle < ownMiddle - BODY_ORDER_FLIP;
+				under = was ? stayUnder : becomeUnder;
 				if (under != was) {
 					logSwap(other, middle, ownMiddle, under);
 				}
@@ -229,6 +257,11 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	 * ahead and the feet behind, or the other way on their back, about as far).
 	 */
 	private static final double DOWNED_HALF_LENGTH = 0.5, DOWNED_HALF_WIDTH = 0.13, DOWNED_HEIGHT = 0.15;
+	/**
+	 * A body is held up by someone downed only once its middle is this far over the top of their boxes (blocks), and is let
+	 * down again once its middle sinks this far under it ({@link #downedUnder}).
+	 */
+	private static final double DOWNED_ON_TOP = 0.0, DOWNED_SLIP = 0.08;
 	/** Jaymo's Powers' tag on someone downed (Downed.DOWNED_TAG). */
 	private static final String DOWNED_TAG = "jaymospowers_downed";
 
