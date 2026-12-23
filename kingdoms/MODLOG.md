@@ -29534,3 +29534,10 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **Castles on them are fiefs** of the nearest mainland kingdom with room for one, up to 1,100 blocks off (as far as merchantmen sail), and send their tribute over by skiff. With none in reach a castle compound is a free village, and a high citadel waits.
 - `Isles`, `seas/Offshore` (`narrow`), `KingdomEvents`, `EpicTowns`, `TownWakes`, `StoryGround`, `SeatCompounds`, `HighCitadels`, `HearthVillages`, `VillageStyles`, `Villages`; trade in `TradeRoutes`, `Caravans`, `Navies`, `ShipRounds`, `Fishers`. Game test `IslesTests` checks what counts as a small island.
 - Built; not played.
+
+## 0.24.77 (2026-12-23): Every new world starts on a continent (#4025)
+
+- **Home continent** (Andy, 12-23, whose world was 3% land with its one kingdom on an islet): the land is continental on average, about a quarter of the world, but the lift that was meant to put land round the world's centre was too weak where the land noise ran low. Of 200 seeds, 18 had under 5% land within 3,000 blocks of the centre, some none at all. Now a home continent about 6,000 blocks across always stands there, with a coast of its own bends, bays and capes, joined to whatever land lies beside it. In the same 200 seeds the least land within 3,000 blocks is now 43% (half have over 72%), and the middle seed's land share of the whole 24,000 blocks goes from 25% to 27%.
+- Needs a new world: in a world already made, new chunks near the centre won't match the old ones.
+- `tools/gen_continents.py` (`HOME_LAND`, `HOME_HEIGHT`, `HOME_COAST`), `continents/shape`.
+- Measured from seeds with the game's own generator; not played.
