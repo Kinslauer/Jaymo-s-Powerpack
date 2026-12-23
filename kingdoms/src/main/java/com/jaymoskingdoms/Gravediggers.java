@@ -241,8 +241,8 @@ public final class Gravediggers {
 		Entity body = level.getEntity(job.body);
 		if (!(level.getEntity(job.digger) instanceof Villager villager) || !villager.isAlive() || body == null || body.isRemoved()
 			|| !KitchenCompat.isFreeCorpse(body) && KitchenCompat.carrier(body) != villager
-			// (struck, frightened or down: the dead can wait)
-			|| Frights.threatened(villager) || Frights.alarmed(villager)) {
+			// (struck, frightened or down: the dead can wait; b1, Andy 2026-12-23: so can they for a fire they're called to)
+			|| Frights.threatened(villager) || Frights.alarmed(villager) || Undertakers.busy(villager)) {
 			return false;
 		}
 		if (now > job.until) {
