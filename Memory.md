@@ -1394,3 +1394,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 long-defence-one-take-in-game: PR 4027 is open, waiting on Andy to merge and watch the full pack.
 - 2026-12-23 long-defence-one-take-in-game: The film script `LongDefenceTake` on `LongDefenceSet` uses `FilmCamera` and `LoreFilmClient` with version 2 tapes.
 - 2026-12-23 long-defence-one-take-in-game: Stamping clips reside in `kingdoms/tools/humanoid_moves.py` while six cloud plays confirmed 118-second durations.
+- 2026-12-23 long-defence-one-take-in-game: Andy's capture feedback noted very low framerate and wooden signs dropping everywhere.
+- 2026-12-23 long-defence-one-take-in-game: A second commit fixed shield breaking and added new tape for the host and line.
+- 2026-12-23 long-defence-one-take-in-game: The cloud game draw rate required a tick rate of two and tenfold speedup.
