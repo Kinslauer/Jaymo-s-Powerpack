@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 11:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4026 the pillager ship has her guns and crew, and every crew lives aboard (Kingdoms, 2026-12-23)
 - [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
 - [ ] #4024 ships' helms at the stern, and Towns and Towers' ships sail (Kingdoms, 2026-12-23)
 - [ ] #4023 No kingdoms on small islands (Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3957 talk dialogue review - no more dead ends, "Is that so?", vipers, limbs and gender (Kingdoms, 2026-12-22)
 - [ ] #3956 villagers sit, cook and talk in the square (Kingdoms, 2026-12-21)
 - [ ] #3955 the Lost Castle stands in the ground, not on it (Kingdoms, 2026-12-21)
-- [ ] #3954 guards per weapon, the long guard blocks, new long and low poses (Powers, Kingdoms, Kitchen, 2026-12-21)
-- …and 1649 older ones.
+- …and 1650 older ones.
 
 ## Health
 
