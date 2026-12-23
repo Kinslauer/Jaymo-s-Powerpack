@@ -29525,3 +29525,12 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **Every boat in a Towns and Towers ship village has a helm** (`TownsTowersShips`), and each casts off with her own piece
   only, also when you set a helm on her yourself.
 - Game tests: `ShipHelmTests`, `ShipJoinTests`. Built; not played.
+
+## 0.24.76 (2026-12-23): No kingdoms on small islands (#4023)
+
+- **No island kingdoms** (Andy, 12-23: "I dont want to keep seeing these island kingdoms"; his picks k1-k4): no new kingdom is founded on an island under about 500 blocks across. Kingdoms were founded wherever an Epic town or castle compound stood, and nothing looked whether that was an island. Now each way one is founded does: a town a player walks up to, towns woken in the background, a town looked for or raised for a life story, castle compounds, high citadels and crown castles, and walled capitals that rise near a player. A town passed over for it sends the search on to the next one. Bigger islands count as mainland. Kingdoms that stand already are left as they are, and so are a crown a player claims themselves and an operator's commands.
+- **What counts**: dry ground with the sea all round within 384 blocks (the test the start search uses), and less than 500 blocks across. Read from the land's shape, so nothing loads.
+- **Villages on them are free**: they side with no kingdom, and live by the sea as raft towns do: a mooring where merchantmen and traders call, their own fishing smack, and their goods sent out by skiff. Only villages found from now on.
+- **Castles on them are fiefs** of the nearest mainland kingdom with room for one, up to 1,100 blocks off (as far as merchantmen sail), and send their tribute over by skiff. With none in reach a castle compound is a free village, and a high citadel waits.
+- `Isles`, `seas/Offshore` (`narrow`), `KingdomEvents`, `EpicTowns`, `TownWakes`, `StoryGround`, `SeatCompounds`, `HighCitadels`, `HearthVillages`, `VillageStyles`, `Villages`; trade in `TradeRoutes`, `Caravans`, `Navies`, `ShipRounds`, `Fishers`. Game test `IslesTests` checks what counts as a small island.
+- Built; not played.
