@@ -18468,3 +18468,10 @@ Not tested in game: only built by the PR checks.
   hangs still.
 - `client/fishing/{RodSwing,HoldMyItems}`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`, `tools/gen_rod_lines.py`.
 - Built; the swing's numbers run outside the game; not played, and not tried with shaders.
+
+## 0.37.72 (2026-12-23): Ember's Atlas minimap top-left in Antique style, badges under it (#4017)
+
+- **Map**: Ember's Atlas's minimap sits in the top-left corner and is drawn in its Antique style (inked land with symbols), as Andy asked ("bring embers to the left corner and make it the antique setting"). Set in its pack defaults (config/embersatlas/client-defaults.json) before it loads; once per install a corner, offset or style already saved in its client.json is dropped so it moves there too (marker jaymospowers-embersatlas-look-v1). It can still be moved or restyled in its own settings. Who sees it is unchanged: creative or the brass eyepiece.
+- **HUD**: the top-left rail (power badge, kin sense, party) moves down under the minimap and its coordinate lines while it shows there, the way it sat under Xaero's, and goes back up when it's hidden. HudZones gets reserveRail (same in all three copies).
+- `client/{EmbersAtlasPreset,EmbersAtlasHud}`, `client/hud/HudZones`. Cost: two field reads a frame.
+- Built; not played.

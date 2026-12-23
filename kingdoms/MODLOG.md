@@ -29485,3 +29485,10 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - A villager holding a fishing rod has its line hanging and swinging from the tip (Powers' or Kitchen's `RodSwing`), and none
   while their own line is out. Hold My Items leaves your hands alone on a log, a fallen tree, a spell or a swallow.
 - `client/RodHands`, `client/CastPose`. Built; not played.
+
+## 0.24.72 (2026-12-23): Traveller's journal map page shows Ember's Atlas's map (#4017)
+
+- **Journal**: with Ember's Atlas installed, the journal's map page draws its map (in your chosen style, Antique by default, with its markers and what's about) in the page's map box, the way it showed Xaero's minimap before, with where you stand beside it. The +/- buttons and the mouse wheel zoom it through Ember's Atlas's four steps, and "World map" opens Ember's Atlas's world map. It's everyone's, like the world map: only the Cast Out road (no world map allowed) leaves the page bare. Your HUD minimap settings aren't changed by it.
+- HudZones gets reserveRail (same in all three copies), so the top-left rail can sit under Ember's Atlas's minimap.
+- `client/{EmbersJournalMap,JournalScreen}`, `client/hud/HudZones`; compiled against Ember's Atlas 1.2.1 (compileOnly).
+- Built; not played.

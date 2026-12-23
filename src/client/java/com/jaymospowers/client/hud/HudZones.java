@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * finisher, roll pips, horse tag, smithing).</li>
  * <li>{@link #INSPECT}: right of the crosshair, past the bars, stacked down (combo count, lens, scouter).</li>
  * <li>{@link #TOP}: centred at the top, under the boss bars and the experience meter, stacked down (the awareness eye).</li>
- * <li>{@link #RAIL}: top-left, under Xaero's minimap, stacked down (power badge, kin sense, party).</li>
+ * <li>{@link #RAIL}: top-left, stacked down (power badge, kin sense, party), under a minimap in that corner (Ember's
+ * Atlas's, {@link #reserveRail}, or Xaero's).</li>
  * <li>{@link #EDGE}: the right edge, a little above the middle, stacked down, right-aligned to the edge (the rings of moves
  * being learnt, kept away from the foe in the middle of the screen).</li>
  * </ul>
@@ -62,7 +63,7 @@ public final class HudZones {
 	public static final int BELOW_TOP = 10, BELOW_TOP_INDICATOR = 20;
 	/** Right of the crosshair: left edge and top, from the middle (clear of the widest bars over and under the crosshair). */
 	public static final int INSPECT_X = 48, INSPECT_TOP = -4;
-	/** The top-left rail's left edge, and its top: under Xaero's minimap (and its coordinates line) when that's loaded. */
+	/** The top-left rail's left edge, and its top: under Xaero's minimap (and its coordinates line) when that's loaded. Ember's Atlas's minimap moves it with {@link #reserveRail}. */
 	public static final int RAIL_X = 4, RAIL_TOP = 4, RAIL_TOP_UNDER_MINIMAP = 112;
 	/** The right edge zone: its margin from the edge, and how far above the middle its first row's top is. */
 	public static final int EDGE_X = 6, EDGE_TOP = 24;
@@ -74,13 +75,15 @@ public final class HudZones {
 	static final long FRESH_NANOS = 150_000_000L;
 
 	private static final String SHARE_TABLE = "jaymos:hud_zones", SHARE_HIDE = "jaymos:hud_hidden_until", SHARE_OFFSETS = "jaymos:hud_offsets",
-		SHARE_TOP = "jaymos:hud_top_taken";
+		SHARE_TOP = "jaymos:hud_top_taken", SHARE_RAIL = "jaymos:hud_rail_taken";
 	private static @Nullable Map<String, int[]> offsets;
 	/** zone -> piece id -> {row, width, height, last seen (ns)}. */
 	private static @Nullable Map<String, Map<String, long[]>> table;
 	private static @Nullable AtomicLong hiddenUntil;
 	private static @Nullable AtomicLong topTaken;
 	private static int railTop = -1;
+	/** {how far down the top-left corner is taken (gui px), when that was said (ns), 0 for never}: see {@link #reserveRail}. */
+	private static long @Nullable [] railTaken;
 
 	private HudZones() {
 	}
@@ -220,6 +223,29 @@ public final class HudZones {
 	/** How far down the top middle is taken (boss bars, the experience meter): the top zone starts at {@code y}. Set every frame. */
 	public static void reserveTop(int y) {
 		topTaken().set(y);
+	}
+
+	private static long[] railTaken() {
+		if (railTaken == null) {
+			Object shared = FabricLoader.getInstance().getObjectShare().get(SHARE_RAIL);
+			if (shared == null) {
+				FabricLoader.getInstance().getObjectShare().putIfAbsent(SHARE_RAIL, new long[] {0, 0});
+				shared = FabricLoader.getInstance().getObjectShare().get(SHARE_RAIL);
+			}
+			railTaken = (long[])shared;
+		}
+		return railTaken;
+	}
+
+	/**
+	 * Something drawn outside the zones covers the top-left corner down to {@code y} this frame (Ember's Atlas's minimap
+	 * and its lines, set by Powers' {@code client.EmbersAtlasHud}): the rail starts under it. Said every frame it shows;
+	 * once it's gone for {@link #FRESH_NANOS} the rail goes back up.
+	 */
+	public static void reserveRail(int y) {
+		long[] taken = railTaken();
+		taken[0] = y;
+		taken[1] = System.nanoTime();
 	}
 
 	/** Forget a piece at once (it stopped drawing and its slot shouldn't linger). Optional: stale pieces go by themselves. */
@@ -379,6 +405,10 @@ public final class HudZones {
 	private static int railTop() {
 		if (railTop < 0) {
 			railTop = FabricLoader.getInstance().isModLoaded("xaerominimap") ? RAIL_TOP_UNDER_MINIMAP : RAIL_TOP;
+		}
+		long[] taken = railTaken();
+		if (taken[1] != 0 && System.nanoTime() - taken[1] <= FRESH_NANOS) {
+			return Math.max(railTop, (int)taken[0]);
 		}
 		return railTop;
 	}
