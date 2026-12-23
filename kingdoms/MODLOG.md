@@ -29509,3 +29509,28 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - `StillWater` holds Flowing Fluids' displacement off (its public `isManeuveringFluids` flag, read by reflection) while a seat is raised (`Castle.build`, `GrandSeats.raise`, `Library.raise`, `SteelWorks.raise`), so water a block is laid in is replaced as in the plain game, not pushed up into the castle. This also takes away the 8 s server stall the footing caused.
 - Game tests `SeatSiteTests` (8): level ground takes a seat; water over the floor, a site half on the sea, a paved yard and a knoll 8 high turn it down; a tree doesn't; a seat that must stand somewhere takes the waterside but never built ground; the bank's slope, with a plank post and the ground under it left standing; streets and terrain count as open ground.
 - Built; not played. Worlds already made keep their cut seats and spilled water.
+
+## 0.24.75 (2026-12-23): ships' helms at the stern, and Towns and Towers' ships sail (#4024)
+
+- **The helm is where the captain stands**: on every boat we rig (Moog's, Towns and Towers', Tidal Towns') the helm now
+  goes at her stern, on the highest open deck with clear sky over it, facing her bow. Which end is her bow is read from
+  her shape: what reaches out past her hull, where she's broader, where she's raised, where a rudder trails
+  (`SeaSites.lay`, `helmSpot`). Before, it went near whichever end had deck and could face backwards.
+- **Old helms move once**: a helm the old rule set, on a boat nobody has cast off, moves to her stern when she next loads
+  (`SeaSites.restern`, kept in `helms_astern`). The trader's raft keeps her own.
+- **The pillager ship sails**: 374 blocks of her sails and spars touched the rest of her only at a corner, so they stayed
+  in the world when she cast off and held her still. A block touching a hull at an edge or a corner now goes with her,
+  never the ground, the sea bed or leaves (`Ship.AROUND`, `Ship.cornerPart`; Ship's Plans and build kits join the same
+  way). A ship may be 10,000 blocks (was 7,000); she is 7,099. A dock touching your own ship only at a corner goes too.
+- **Every boat in a Towns and Towers ship village has a helm** (`TownsTowersShips`), and each casts off with her own piece
+  only, also when you set a helm on her yourself.
+- Game tests: `ShipHelmTests`, `ShipJoinTests`. Built; not played.
+
+## 0.24.76 (2026-12-23): No kingdoms on small islands (#4023)
+
+- **No island kingdoms** (Andy, 12-23: "I dont want to keep seeing these island kingdoms"; his picks k1-k4): no new kingdom is founded on an island under about 500 blocks across. Kingdoms were founded wherever an Epic town or castle compound stood, and nothing looked whether that was an island. Now each way one is founded does: a town a player walks up to, towns woken in the background, a town looked for or raised for a life story, castle compounds, high citadels and crown castles, and walled capitals that rise near a player. A town passed over for it sends the search on to the next one. Bigger islands count as mainland. Kingdoms that stand already are left as they are, and so are a crown a player claims themselves and an operator's commands.
+- **What counts**: dry ground with the sea all round within 384 blocks (the test the start search uses), and less than 500 blocks across. Read from the land's shape, so nothing loads.
+- **Villages on them are free**: they side with no kingdom, and live by the sea as raft towns do: a mooring where merchantmen and traders call, their own fishing smack, and their goods sent out by skiff. Only villages found from now on.
+- **Castles on them are fiefs** of the nearest mainland kingdom with room for one, up to 1,100 blocks off (as far as merchantmen sail), and send their tribute over by skiff. With none in reach a castle compound is a free village, and a high citadel waits.
+- `Isles`, `seas/Offshore` (`narrow`), `KingdomEvents`, `EpicTowns`, `TownWakes`, `StoryGround`, `SeatCompounds`, `HighCitadels`, `HearthVillages`, `VillageStyles`, `Villages`; trade in `TradeRoutes`, `Caravans`, `Navies`, `ShipRounds`, `Fishers`. Game test `IslesTests` checks what counts as a small island.
+- Built; not played.

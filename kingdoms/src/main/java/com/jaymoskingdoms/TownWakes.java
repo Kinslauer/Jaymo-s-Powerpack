@@ -342,6 +342,10 @@ public final class TownWakes {
 			passForGood(level, w, "no town started there");
 			return;
 		}
+		if (Isles.small(level, w.chunk().getMiddleBlockX(), w.chunk().getMiddleBlockZ())) {
+			passForGood(level, w, "it stands on a small island");
+			return;
+		}
 		level.getChunkSource().addTicketWithRadius(WAKE, w.chunk(), LAND);
 		LevelChunk chunk = level.getChunkSource().getChunkNow(w.chunk().x(), w.chunk().z());
 		if (chunk == null) {

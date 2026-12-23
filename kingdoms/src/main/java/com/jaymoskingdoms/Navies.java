@@ -509,8 +509,8 @@ final class Navies {
 		Faction best = null;
 		double bestD = MERCHANT_RANGE * MERCHANT_RANGE;
 		for (Faction other : Factions.all(server)) {
-			// (village mods patch 7) a raft town out at sea is a port of call too (TidalTowns)
-			if (other.id() == f.id() || !other.type().isRealm() && !TidalTowns.is(server, other) || other.fallen() || harbour(server, other.id()) == null
+			// (village mods patch 7) a raft town out at sea is a port of call too (TidalTowns), and a free island village (Isles)
+			if (other.id() == f.id() || !other.type().isRealm() && !Isles.port(server, other) || other.fallen() || harbour(server, other.id()) == null
 				|| Relations.atWar(f, other)) {
 				continue;
 			}

@@ -293,13 +293,13 @@ public final class HearthVillages {
 
 	/**
 	 * The Hearthstead village {@code start} (structure {@code id}) whose bell is at {@code bell} is founded: a walled town
-	 * a fief of the nearest kingdom if it can be one, else a village allied to the nearest kingdom; its lots entered as
+	 * a fief of the nearest kingdom if it can be one, else a village allied to the nearest kingdom (on a small island always a free village: {@link Isles}); its lots entered as
 	 * buildings, its granary its storehouse, its headman its elder, its pieces kept from our builders.
 	 */
 	static @Nullable Faction found(ServerLevel level, BlockPos bell, StructureStart start, String id) {
 		MinecraftServer server = level.getServer();
 		Faction founded = null;
-		if (walled(id)) {
+		if (walled(id) && !Isles.small(level, bell)) {
 			Faction lord = nearestKingdom(server, bell);
 			if (lord != null && GrimSites.count(server, lord, true) < GrimSites.FIEFS_PER_KINGDOM) {
 				founded = GrimSites.foundFief(level, start, "hearthstead_walled", lord, "message.jaymoskingdoms.hearth.fiefdom");

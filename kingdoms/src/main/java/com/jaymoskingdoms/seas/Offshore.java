@@ -1,7 +1,10 @@
 package com.jaymoskingdoms.seas;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -30,6 +33,9 @@ public final class Offshore {
 	static final int ISLAND_POINTS = 12, ISLAND_SPACING = 48, ISLAND_GAPS = 2;
 	/** By the ground itself ({@link #island(ChunkGenerator, LevelHeightAccessor, RandomState, int, int)}): sea all round at one of these (blocks). */
 	static final int[] SHORE_RINGS = {64, 128, 192, 256, 320, 384};
+	/** How far apart an island's ground is read to measure it across ({@link #narrow}), and the ways it's followed. */
+	static final int ACROSS_STEP = 32;
+	private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
 	private Offshore() {
 	}
@@ -84,8 +90,24 @@ public final class Offshore {
 	 * the risen sea cut off counts as much as an island the continent noise made. Costs up to a few dozen height reads.
 	 */
 	public static boolean island(ChunkGenerator generator, LevelHeightAccessor heights, RandomState state, int x, int z) {
+		return island(dry(generator, heights, state), x, z);
+	}
+
+	/** Whether the ground at a spot stands above the sea. */
+	@FunctionalInterface
+	public interface Dry {
+		boolean at(int x, int z);
+	}
+
+	/** The ground's own shape ({@code generator}'s, before anything is built on it): nothing is loaded. */
+	public static Dry dry(ChunkGenerator generator, LevelHeightAccessor heights, RandomState state) {
 		int sea = generator.getSeaLevel();
-		if (generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, state) < sea) {
+		return (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, state) >= sea;
+	}
+
+	/** {@link #island(ChunkGenerator, LevelHeightAccessor, RandomState, int, int)}, on the ground {@code dry}. */
+	public static boolean island(Dry dry, int x, int z) {
+		if (!dry.at(x, z)) {
 			return false;
 		}
 		for (int r : SHORE_RINGS) {
@@ -93,7 +115,7 @@ public final class Offshore {
 			for (int i = 0; i < ISLAND_POINTS && land <= ISLAND_GAPS; i++) {
 				double a = Math.PI * 2.0 * i / ISLAND_POINTS;
 				int px = x + (int)Math.round(Math.cos(a) * r), pz = z + (int)Math.round(Math.sin(a) * r);
-				if (generator.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, heights, state) >= sea) {
+				if (dry.at(px, pz)) {
 					land++;
 				}
 			}
@@ -102,6 +124,37 @@ public final class Offshore {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether the dry ground (x, z) stands on is less than {@code least} blocks across, both ways along the map: followed
+	 * outward from there every {@link #ACROSS_STEP} blocks, until it runs out or reaches that far. For ground known to be
+	 * an island ({@link #island(Dry, int, int)}): inland, a loop of river would end it too. Costs a few hundred reads at most.
+	 */
+	public static boolean narrow(Dry dry, int x, int z, int least) {
+		LongOpenHashSet seen = new LongOpenHashSet();
+		ArrayDeque<int[]> open = new ArrayDeque<>();
+		seen.add(0L);
+		open.add(new int[] {0, 0});
+		int minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+		while (!open.isEmpty()) {
+			int[] at = open.poll();
+			for (int[] step : STEPS) {
+				int cx = at[0] + step[0], cz = at[1] + step[1];
+				if (!seen.add(ChunkPos.pack(cx, cz)) || !dry.at(x + cx * ACROSS_STEP, z + cz * ACROSS_STEP)) {
+					continue;
+				}
+				minX = Math.min(minX, cx);
+				maxX = Math.max(maxX, cx);
+				minZ = Math.min(minZ, cz);
+				maxZ = Math.max(maxZ, cz);
+				if ((Math.max(maxX - minX, maxZ - minZ) + 1) * ACROSS_STEP >= least) {
+					return false;
+				}
+				open.add(new int[] {cx, cz});
+			}
+		}
+		return true;
 	}
 
 	public static boolean island(ServerLevel level, int x, int z) {
