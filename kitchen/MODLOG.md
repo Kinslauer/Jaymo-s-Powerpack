@@ -5286,3 +5286,10 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - **Limbless zombies fixed**: Andy: "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos" (clip 2026-12-23 04-11-34, MCA zombie villagers drawn as a head and a robe). A ragdoll's bending arms and legs (`ragdoll/LimbSplitter`) remembered whether each limb was hidden when its halves were first made, and set that back whenever the model was drawn whole again. A body burning to the bone has its flesh hidden part by part for each draw, so halves first made on a burning zombie's ragdoll remembered "hidden" for good, and every living zombie that renderer drew after had no arms or legs. Now the splitter only undoes the hiding it did itself.
 - Built; not played.
+
+## 0.9.99 (2026-12-23): fishing rods with a line that hangs and swings (#4016)
+
+- Every held rod's line, float and hook (and the bait on it) hang from the rod's tip and swing as you look round, walk,
+  jump and land: plain, cane pole, spinning, ledger, metal and netherite, in every view and in anyone's hands. The tighter
+  the rod's drag, the less it sways. Nothing changes once the line is cast.
+- `pw/client/fishing/RodSwing`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`. Built; not played.

@@ -29479,3 +29479,9 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **NPC blows wind up twice as long**: (Andy's pick 2026-12-23, to go with the players' slower, visible swings) every NPC blow with something in hand (a weapon, a tool, a bow swipe) now takes twice as long to come down, up to the red swing's cap, so a fight stays even. Bare fists keep their own quick pace. Recovery after a blow is unchanged. Red (unblockable) swings keep their own long wind-up, and a blow at something small enough to squash still comes down at once.
 - `MobCombat` (`slowed`, `WINDUP_SCALE`).
 - Built; not played.
+
+## 0.24.71 (2026-12-23): anglers' rods and the swinging line (#4016)
+
+- A villager holding a fishing rod has its line hanging and swinging from the tip (Powers' or Kitchen's `RodSwing`), and none
+  while their own line is out. Hold My Items leaves your hands alone on a log, a fallen tree, a spell or a swallow.
+- `client/RodHands`, `client/CastPose`. Built; not played.
