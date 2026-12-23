@@ -207,6 +207,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.WeaponThrowClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
+		com.jaymospowers.client.combat.SwingArcClient.init();
 		com.jaymospowers.client.combat.BladeBindClient.init();
 		// (Andy, 2026-12-12) a danger sense's edge cue: the white flash and lightning, for Web and Chrono
 		com.jaymospowers.client.combat.IncomingBlowsClient.sense = player -> Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)

@@ -33,8 +33,11 @@ public final class SwingPath {
 	public static final double CHOP_HALF = 0.75;
 	/** A sweep: how far round either side of ahead (degrees), and how high it goes (blocks above your feet). */
 	public static final double SWEEP_ARC = 80.0, SWEEP_LOW = 0.4, SWEEP_HIGH = 2.1;
-	/** How long a sweep takes from one side of its arc to the other (ticks): the far side is reached this much later. */
-	public static final int SWEEP_TICKS = 4;
+	/**
+	 * How long a sweep takes from one side of its arc to the other (ticks): the far side is reached this much later. Long
+	 * enough that the blade is seen coming across the view ({@link SwingArc}).
+	 */
+	public static final int SWEEP_TICKS = 6;
 	// ================================================================================================================
 
 	/** The way a blow goes. */

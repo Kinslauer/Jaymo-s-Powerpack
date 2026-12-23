@@ -83,6 +83,8 @@ public final class FirstPersonCombatStance {
 		// (the body raised them in its weapon-and-shield guard right before the camera)
 		if (!FirstPersonCompat.bodyShown() || player.isUsingItem() && !player.isBlocking() || LedgeClient.active()
 			|| com.jaymospowers.combat.ShieldCraft.holdsVanilla(player)
+			// (Andy, 2026-12-23) a blow under way is drawn across the view by the hands pass (SwingArcClient)
+			|| SwingArcClient.active(player)
 			|| TaczFirstPerson.holdingGun(player) || com.jaymospowers.client.armory.BayonetClient.firstPersonClip(player)) {
 			return false;
 		}

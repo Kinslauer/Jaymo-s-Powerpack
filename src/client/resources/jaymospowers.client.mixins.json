@@ -87,6 +87,7 @@
 		"ReincarnateRespawnMixin",
 		"GuardFirstPersonMixin",
 		"CombatStanceFirstPersonMixin",
+		"SwingArcFirstPersonMixin",
 		"WashFirstPersonMixin",
 		"SpearCouchFirstPersonMixin",
 		"SpearHeldModelMixin",
