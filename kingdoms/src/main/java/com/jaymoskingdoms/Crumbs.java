@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -191,6 +192,29 @@ public final class Crumbs {
 		Component met = Component.translatable("journal.jaymoskingdoms.crumbs.met");
 		for (var e : byName.entrySet()) {
 			notes.add(new Note(PEOPLE, e.getValue(), Component.literal(people.get(e.getValue())), List.of(met), 0L, Optional.empty()));
+		}
+		// (what the people ledger holds on each of them: how they bear toward you, when you last dealt, what passed)
+		for (int i = 0; i < notes.size(); i++) {
+			Note n = notes.get(i);
+			if (n.tab() != PEOPLE) {
+				continue;
+			}
+			UUID id;
+			try {
+				id = UUID.fromString(n.key());
+			} catch (IllegalArgumentException notAPerson) {
+				continue;
+			}
+			List<Component> ledger = PeopleLedger.page(player, id);
+			if (!ledger.isEmpty()) {
+				List<Component> lines = new ArrayList<>(ledger);
+				for (Component line : n.lines()) {
+					if (!line.equals(met)) {
+						lines.add(line);
+					}
+				}
+				notes.set(i, new Note(n.tab(), n.key(), n.name(), List.copyOf(lines), n.day(), n.pos()));
+			}
 		}
 		// (the places walked into, the last first)
 		List<String> places = JournalLog.places(player);

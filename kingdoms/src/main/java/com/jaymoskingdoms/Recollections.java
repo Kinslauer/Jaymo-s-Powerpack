@@ -363,6 +363,8 @@ public final class Recollections {
 	/** {@code who} remembers {@code player} doing {@code kind} ({@code detail}: what, if it matters). */
 	static void remember(LivingEntity who, ServerPlayer player, Kind kind, Component detail) {
 		remember(who, key(player, who), knownAs(player, who).getString(), kind, detail, "");
+		// first-hand dealings put them in the people ledger (hearsay doesn't)
+		PeopleLedger.dealt(who, player, kind.key());
 		// (0.7.523) a wrong done within a promised peace breaks that promise
 		Promises.wronged(player, who, kind);
 		// (temperament picks) a gift, an apology or the air cleared with a spiteful teller ends their tales of you
