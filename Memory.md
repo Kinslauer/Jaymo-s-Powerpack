@@ -1391,3 +1391,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 long-defence-one-take-in-game: The new tape is recorded in the cloud for later stilt checking.
 - 2026-12-23 long-defence-one-take-in-game: No sign of work for 30 minutes.
 - 2026-12-23 long-defence-one-take-in-game: Task marked stalled because the runner stopped.
+- 2026-12-23 long-defence-one-take-in-game: PR 4027 is open, waiting on Andy to merge and watch the full pack.
+- 2026-12-23 long-defence-one-take-in-game: The film script `LongDefenceTake` on `LongDefenceSet` uses `FilmCamera` and `LoreFilmClient` with version 2 tapes.
+- 2026-12-23 long-defence-one-take-in-game: Stamping clips reside in `kingdoms/tools/humanoid_moves.py` while six cloud plays confirmed 118-second durations.
