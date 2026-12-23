@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -73,8 +74,11 @@ import org.jspecify.annotations.Nullable;
  * entity's position is that column's middle at the keel.
  */
 public final class Ship extends Entity {
-	/** The most blocks one ship may hold, and its longest side: room for Jaki's galleon and Moog's long ship (about 6,000 blocks, 83 long). */
-	static final int MOST_BLOCKS = 7000, LONGEST = 96;
+	/**
+	 * The most blocks one ship may hold, and its longest side: room for Jaki's galleon, Moog's long ship (about 6,000
+	 * blocks, 83 long) and Towns and Towers' pillager ship (7,099 with her sails).
+	 */
+	static final int MOST_BLOCKS = 10000, LONGEST = 96;
 	/** Top speed (blocks/tick): per block of waterline, per (square root of) sail, its paddling speed with no sails, and the most. */
 	static final double PER_LENGTH = 0.04, PER_SAIL = 0.1, PADDLE = 0.05, FASTEST = 0.8;
 	/** How quickly it gathers or loses way (a share of the gap a tick), and its sails set or furled (a share a tick). */
@@ -413,6 +417,18 @@ public final class Ship extends Entity {
 		level.setAttached(BOUNDS, Map.copyOf(all));
 	}
 
+	/** The boat whose helm stood at {@code from} has it at {@code to} now: the lines she lies on and her box go with it. */
+	public static void moveHelm(ServerLevel level, BlockPos from, BlockPos to) {
+		Float lines = takeLaid(level, from);
+		if (lines != null) {
+			laidOn(level, to, lines);
+		}
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = bound(level, from, true);
+		if (box != null) {
+			boundTo(level, to, box);
+		}
+	}
+
 	/** The box the boat whose helm is at {@code helm} casts off within, forgotten there if {@code take}; null if none. */
 	private static net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox bound(ServerLevel level, BlockPos helm, boolean take) {
 		Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox> all = level.getAttachedOrElse(BOUNDS, Map.of());
@@ -457,6 +473,16 @@ public final class Ship extends Entity {
 		// every block joined to the helm (water and loose plants are where the hull ends); a wreck joined to the sea bed
 		// is searched again stopping at the ground she lies on (salvage: a vanilla shipwreck, pumped out and patched)
 		var within = bound(level, helm, false);
+		if (within == null && !level.getAttachedOrElse(LAID, Map.of()).containsKey(Long.toString(helm.asLong()))) {
+			// (a helm someone set on one of the world's own ships, never rigged by us and never anchored by a ship of ours:
+			// she casts off with her own piece only, not the ship moored beside her, and keeps the lines she lies on)
+			within = com.jaymoskingdoms.TownsTowersShips.pieceAt(level, helm);
+			if (within != null) {
+				// (kept, so trying again after she's refused is held to her own piece too)
+				boundTo(level, helm, within);
+				laidOn(level, helm, AS_SHE_LIES);
+			}
+		}
 		Object search = joined(level, helm, false, within);
 		boolean salvage = false;
 		if (search instanceof String && !"ship.jaymoskingdoms.finish_frame".equals(search)) {
@@ -632,7 +658,7 @@ public final class Ship extends Entity {
 	 * she lies on (sand, gravel, clay, earth, stone, coral, ice): a vanilla shipwreck on the sea bed. Nothing outside
 	 * {@code within} counts as hers, where she has such a box ({@link #BOUNDS}).
 	 */
-	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
+	static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
 		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within) {
 		List<BlockPos> found = new ArrayList<>();
 		LongOpenHashSet seen = new LongOpenHashSet();
@@ -655,24 +681,66 @@ public final class Ship extends Entity {
 			if (x1 - x0 >= LONGEST || y1 - y0 >= LONGEST || z1 - z0 >= LONGEST) {
 				return "ship.jaymoskingdoms.too_long";
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
+			for (int i = 0; i < AROUND.length; i++) {
+				BlockPos q = p.offset(AROUND[i]);
 				BlockState there = level.getBlockState(q);
-				if (seen.add(q.asLong()) && part(there) && (within == null || within.isInside(q))) {
-					if (there.getBlock() instanceof ShipFrameBlock) {
-						return "ship.jaymoskingdoms.finish_frame";
-					}
-					if (wreck && seaBed(there)) {
-						continue;
-					}
-					if (there.getDestroySpeed(level, q) < 0.0F) {
-						return "ship.jaymoskingdoms.land";
-					}
-					open.add(q);
+				if (seen.contains(q.asLong()) || !part(there) || within != null && !within.isInside(q)) {
+					continue;
 				}
+				boolean corner = i >= FACES;
+				if (corner && !cornerPart(level, q, there)) {
+					// (touching her only at an edge or a corner, the ground and the sea bed are never hers: they're looked
+					// at again if she reaches them face to face)
+					continue;
+				}
+				seen.add(q.asLong());
+				if (there.getBlock() instanceof ShipFrameBlock) {
+					return "ship.jaymoskingdoms.finish_frame";
+				}
+				if (wreck && seaBed(there)) {
+					continue;
+				}
+				if (there.getDestroySpeed(level, q) < 0.0F) {
+					return "ship.jaymoskingdoms.land";
+				}
+				open.add(q);
 			}
 		}
 		return found;
+	}
+
+	/**
+	 * The cells round a cell a hull is joined through: its six faces first ({@link #FACES} of them), then its twelve
+	 * edges and eight corners. Andy (2026-12-23), of Towns and Towers' pillager ship that wouldn't move: a sail or a spar
+	 * touching the rest of her only at a corner is still hers. Left in the world, those blocks held her where she lay.
+	 */
+	static final Vec3i[] AROUND;
+	static final int FACES = 6;
+
+	static {
+		List<Vec3i> around = new ArrayList<>(26);
+		for (Direction d : Direction.values()) {
+			around.add(d.getUnitVec3i());
+		}
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) >= 2) {
+						around.add(new Vec3i(dx, dy, dz));
+					}
+				}
+			}
+		}
+		AROUND = around.toArray(Vec3i[]::new);
+	}
+
+	/**
+	 * Whether {@code there}, at {@code at}, touching a hull's block only at an edge or a corner, is hers too: anything
+	 * of a ship's that isn't the ground, the sea bed or something nobody could break (Andy's pick: "corner-touching
+	 * blocks go with her, never sea bed or ground").
+	 */
+	static boolean cornerPart(net.minecraft.world.level.BlockGetter level, BlockPos at, BlockState there) {
+		return part(there) && !seaBed(there) && !there.is(net.minecraft.tags.BlockTags.LEAVES) && there.getDestroySpeed(level, at) >= 0.0F;
 	}
 
 	/** Whether a block is the ground a wreck lies on, not part of her. */
