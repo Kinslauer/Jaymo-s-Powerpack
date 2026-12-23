@@ -1119,6 +1119,10 @@ public final class McaCompat {
 	 * any other monster going for someone is taken up in {@link Emergencies#guardPriority}.)
 	 */
 	public static boolean foe(LivingEntity guard, LivingEntity target) {
+		if (guard instanceof net.minecraft.world.entity.Mob drummer && Drummers.holdsBack(drummer)) {
+			// a drummer with its bones in its hands goes for no one (Drummers)
+			return false;
+		}
 		if (NobleTyrants.spares(guard, target)) {
 			// (Andy's noble tyrant, q22) his men never strike a woman or the unarmed
 			return false;
