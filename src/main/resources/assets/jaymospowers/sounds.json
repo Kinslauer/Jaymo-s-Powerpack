@@ -4446,6 +4446,15 @@
 		],
 		"subtitle": "subtitles.jaymospowers.dino.dart_hit"
 	},
+	"gore.decapitation": {
+		"subtitle": "subtitles.jaymospowers.gore.decapitation",
+		"sounds": [
+			"jaymospowers:gore/decapitation_1",
+			"jaymospowers:gore/decapitation_2",
+			"jaymospowers:gore/decapitation_3",
+			"jaymospowers:gore/decapitation_4"
+		]
+	},
 	"wound.hit.flesh": {
 		"subtitle": "subtitles.jaymospowers.wound.hit.flesh",
 		"sounds": [

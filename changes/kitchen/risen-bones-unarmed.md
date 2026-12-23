@@ -1,0 +1,4 @@
+# skeletons risen from rotted zombies fight unarmed until they find a weapon
+- **Fists first**: Andy: a zombie that deteriorates into a skeleton "should not just get bows, they still fight unarmed until they find a weapon". A skeleton that rises from a rotted or eaten-down zombie corpse is tagged `jaymoskitchen.risen_bones`, gets up empty-handed and punches (the game's own skeleton melee goal for an empty hand).
+- **Finds a weapon**: new `corpse/RisenBones` goal: with no foe it walks to any weapon it can see on the ground within 16 blocks; in a fight only one within 4 blocks, else it keeps punching. It takes one (blade, axe, spear, mace, trident, bow or crossbow) into its hand, fights with it from then on and drops it when it falls. Goal is given again on load from the tag.
+- Built; not played.
