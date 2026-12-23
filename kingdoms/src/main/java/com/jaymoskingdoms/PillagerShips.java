@@ -22,9 +22,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The pillagers' long ships put to sea (Andy, 2026-11-26: "they should sail and fish off the sides for sustenance like all
- * other boat crews now should"). Once the camp has moved in aboard one of Moog's long ships ({@link IllagerSites}), she
- * casts off ({@link Fleet#castOff}) as a sea rover of that camp: her warlord at her helm, a gunner to her rail guns, the
+ * The pillagers' ships, Moog's long ships and Towns and Towers' own, put to sea (Andy, 2026-11-26: "they should sail and
+ * fish off the sides for sustenance like all other boat crews now should"). Once the camp has moved in aboard one of them
+ * ({@link IllagerSites}), she casts off ({@link Fleet#castOff}) as a sea rover of that camp: her warlord at her helm, a gunner to her rail guns, the
  * rest of her pillagers about her deck, each taken aboard where he stood. From then on {@link Corsairs} sails her as it
  * does any pirate: she cruises the waters she lay in, runs down ships and fires her broadsides (the real powder and shot
  * in her barrels), her pillagers' crossbows speak from her rail, and her idle hands fish over her side for her stores
@@ -51,24 +51,28 @@ final class PillagerShips {
 	}
 
 	/**
-	 * {@code camp}, settled aboard the long ship in {@code box} (started in chunk {@code ref}), puts to sea in her. Her ship, or
-	 * null if she can't (no helm, not afloat): then she lies at anchor where she is, her guns served from there ({@code DeckGuns}).
+	 * {@code camp}, settled aboard the ship at {@code path} in {@code box} (started in chunk {@code ref}), puts to sea in her.
+	 * Her ship, or null if she can't (no helm, not afloat): then she lies at anchor where she is, her guns served from there ({@code DeckGuns}).
 	 */
-	static @Nullable Ship putToSea(ServerLevel level, Faction camp, long ref, BoundingBox box) {
+	static @Nullable Ship putToSea(ServerLevel level, Faction camp, String path, long ref, BoundingBox box) {
 		MinecraftServer server = level.getServer();
-		BlockPos helm = SeaSites.helmOf(level, ref, SeaSites.LONG_SHIP, box);
+		BlockPos helm = SeaSites.helmOf(level, ref, path, box);
 		if (helm == null) {
+			JaymosKingdoms.LOGGER.info("{}'s ship at {} has no helm; she stays at anchor", camp.name(), box.getCenter().toShortString());
 			return null;
 		}
 		List<Mob> people = level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(1.0), m -> {
 			Illagers.Tag tag = Illagers.tag(m);
 			return m.isAlive() && tag != null && tag.camp() == camp.id();
 		});
+		// (a ship rigged before boats were bound to their own blocks)
+		Ship.boundTo(level, helm, box);
 		Crew crew = new Crew(Crew.Side.PIRATE, camp.id(), camp.name(), helm);
 		crew.flag = FLAG;
 		Ship ship = Fleet.castOff(level, helm, crew);
 		if (ship == null) {
-			JaymosKingdoms.LOGGER.info("{}'s long ship at {} couldn't put to sea; she stays at anchor", camp.name(), helm.toShortString());
+			JaymosKingdoms.LOGGER.info("{}'s ship at {} couldn't put to sea ({}); she stays at anchor", camp.name(), helm.toShortString(),
+				Ship.refusal());
 			return null;
 		}
 		Faction now = Factions.get(server, camp.id());
@@ -111,7 +115,7 @@ final class PillagerShips {
 			sailed.add(camp.id());
 			Factions.level(server).setAttached(SAILED, List.copyOf(sailed));
 		}
-		JaymosKingdoms.LOGGER.info("{} put to sea in their long ship from {} ({} aboard)", camp.name(), helm.toShortString(), aboard);
+		JaymosKingdoms.LOGGER.info("{} put to sea in their ship from {} ({} aboard)", camp.name(), helm.toShortString(), aboard);
 		return ship;
 	}
 

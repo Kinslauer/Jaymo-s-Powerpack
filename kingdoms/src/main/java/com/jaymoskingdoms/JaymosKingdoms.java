@@ -356,6 +356,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Rulers.register();
 		// 0.7.242: ship crews as MCA villagers
 		Crewmen.register();
+		ShipLife.register();
 		// (0.7.292) goblins and orcs as MCA villagers
 		CampChiefs.register();
 		// (0.7.490) orc brawls, chief challenges, camp feuds and goblin slaves
@@ -994,6 +995,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SiegeCamps.register();
 		FallenCities.register();
 		FreeCities.register();
+		Isles.register();
 		LostCastles.register();
 		ReadySteadings.register();
 		HauntedManors.register();

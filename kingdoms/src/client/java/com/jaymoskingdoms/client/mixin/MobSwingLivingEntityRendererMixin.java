@@ -62,6 +62,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CaptivePose.extract(entity, state, partialTicks);
 		// a wayfarer reading, sitting, squatting or playing at a landmark (WayfarerDays)
 		com.jaymoskingdoms.client.PastimePose.extract(entity, state, partialTicks);
+		// a ship's hand at her rail, her wheel, a meal, a brush, a rope (ShipLife)
+		com.jaymoskingdoms.client.sailing.DeckPose.extract(entity, state, partialTicks);
 		// a captive curled up faking sick, and the captor leaning over them (FeignSick)
 		com.jaymoskingdoms.client.FeignPose.extract(entity, state, partialTicks);
 		// a person who heard or half saw something, cocking their head or going to look (Wariness)
@@ -138,6 +140,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.NpcRollPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.CaptivePose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.PastimePose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.sailing.DeckPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.spirits.KneePose.rotate(state, poseStack, entityScale);
 		// a dog's trick: rolled over, on its side, a backflip, sat up begging (DogTricks)
 		com.jaymoskingdoms.client.dog.DogTricksClient.rotate(state, poseStack, entityScale);
@@ -170,6 +173,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CuddlePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CaptivePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.PastimePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.sailing.DeckPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FeignPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.WaryPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.WatchPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

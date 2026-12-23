@@ -60,6 +60,11 @@ final class SeaSites {
 	static final String MOD = "mos", PREFIX = "mos/";
 	static final String LONG_SHIP = PREFIX + "long_ship", HAULER_SHIP = PREFIX + "hauling_ship_1", SMALL_SHIP = PREFIX + "ship_small",
 		TRAVEL_SHIP = PREFIX + "rare_travel_ship", RAFT = PREFIX + "wanderer_raft";
+	/**
+	 * Towns and Towers' pillagers' ship, whose people are the long ships' kind (Andy's picks, 2026-12-23: she "acts like
+	 * the long ships"). {@link TownsTowersShips} rigs her, helm and guns; everything after is as for a long ship.
+	 */
+	static final String PILLAGER_SHIP = "tt/pillager_outpost_ocean";
 	/** The peaceful folk's roles (MCA villagers of no settlement). */
 	static final int SKIPPER = 120, HAULER = 121, FISHER = 122, PASSENGER = 123;
 	/** A small ship's site once she's a realm's smack ({@link #smack}): sailed away, or left empty. */
@@ -68,8 +73,8 @@ final class SeaSites {
 	static final int ROAM = 5;
 	/** The most deck spots looked for, and how far apart they are kept (blocks). */
 	static final int SPOTS = 10, APART = 2;
-	/** A helm goes within this share of her length from one end. */
-	static final float HELM_END = 0.3F;
+	/** The same, on the pillagers' ship: her hands and a warlord. */
+	static final int PILLAGER_SPOTS = 14;
 	/**
 	 * A long ship's guns: this many a side, at these shares of the stretch her rails run (the nearest place in them that
 	 * takes one, never nearer another than this), and the powder and round shot in the barrel behind each one's breech.
@@ -88,6 +93,72 @@ final class SeaSites {
 	/** On the Overworld: every boat rigged so far (her start chunk, packed → what she got). Saved, so none is rigged twice. */
 	static final AttachmentType<Map<String, Rig>> RIGGED = AttachmentRegistry.create(JaymosKingdoms.id("sea_sites_rigged"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Rig.CODEC)));
+	/**
+	 * On the Overworld: the boats (of every kind we rig: "mos:" Moog's, "tt:" Towns and Towers', "tidal:" Tidal Towns',
+	 * then the boat's key) whose helm has been set at her stern ({@link #helm}), or moved there from where the old rule
+	 * set it ({@link #restern}). Andy's pick: old wrong helms on ships nobody has cast off move the next time they load.
+	 */
+	static final AttachmentType<List<String>> ASTERN = AttachmentRegistry.create(JaymosKingdoms.id("helms_astern"),
+		builder -> builder.persistent(Codec.STRING.listOf()));
+
+	/** Whether the boat {@code key} ({@link #ASTERN}) has had her helm set at her stern. */
+	static boolean astern(ServerLevel level, String key) {
+		return Factions.level(level.getServer()).getAttachedOrElse(ASTERN, List.of()).contains(key);
+	}
+
+	/** The boat {@code key} ({@link #ASTERN}) has had her helm set at her stern. */
+	static void setAstern(ServerLevel level, String key) {
+		ServerLevel home = Factions.level(level.getServer());
+		List<String> all = home.getAttachedOrElse(ASTERN, List.of());
+		if (!all.contains(key)) {
+			List<String> next = new ArrayList<>(all);
+			next.add(key);
+			home.setAttached(ASTERN, List.copyOf(next));
+		}
+	}
+
+	/**
+	 * The helm at {@code old} on the boat in {@code box}, set where the old rule put it (near either end, facing the other,
+	 * never asking which end was her bow), moved to her stern facing her bow ({@link #helm}): the place it stood is given
+	 * back (open air if it stood on her deck; a plank like the deck beside it if it took a plank's place), and the lines
+	 * she lies on and the box she casts off within go with it ({@link com.jaymoskingdoms.sailing.Ship#moveHelm}). Where
+	 * her helm is now (where it was, if nowhere else will do), or null if there's no helm at {@code old} (she was cast
+	 * off and sailed, or someone broke it): nothing done.
+	 */
+	static @Nullable BlockPos restern(ServerLevel level, BlockPos old, BoundingBox box) {
+		return restern(level, old, box, SeaTop.at(level, box));
+	}
+
+	/** {@link #restern(ServerLevel, BlockPos, BoundingBox)} with the sea's level beside her known ({@code sea}: the first height above its top). */
+	static @Nullable BlockPos restern(ServerLevel level, BlockPos old, BoundingBox box, int sea) {
+		BlockState was = level.getBlockState(old);
+		if (!was.is(com.jaymoskingdoms.sailing.Sailing.HELM)) {
+			return null;
+		}
+		BlockPos under = old.below();
+		BlockState back = Blocks.AIR.defaultBlockState();
+		if (level.getBlockState(under).getCollisionShape(level, under).isEmpty()) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockState beside = level.getBlockState(old.relative(d));
+				if (beside.isCollisionShapeFullBlock(level, old.relative(d)) && level.getBlockEntity(old.relative(d)) == null) {
+					back = beside;
+					break;
+				}
+			}
+		}
+		level.setBlockAndUpdate(old, back);
+		BlockPos now = helm(level, box, sea);
+		if (now == null) {
+			level.setBlockAndUpdate(old, was);
+			return old;
+		}
+		if (!now.equals(old)) {
+			com.jaymoskingdoms.sailing.Ship.moveHelm(level, old, now);
+		}
+		JaymosKingdoms.LOGGER.info("The helm at {} moved to her stern: {}", old.toShortString(), now.toShortString());
+		return now;
+	}
+
 	/** Boats whose chunks were loaded this tick (start chunk, packed → structure), looked at at the tick's end. */
 	private static final Map<Long, Structure> TO_RIG = new HashMap<>();
 
@@ -130,7 +201,7 @@ final class SeaSites {
 			Map<String, Rig> done = rigs(server);
 			for (Map.Entry<Long, Structure> e : due.entrySet()) {
 				Rig had = done.get(Long.toString(e.getKey()));
-				if (had != null && standing(level, had)) {
+				if (had != null && standing(level, had) && astern(level, "mos:" + e.getKey())) {
 					continue;
 				}
 				net.minecraft.world.level.ChunkPos from = net.minecraft.world.level.ChunkPos.unpack(e.getKey());
@@ -172,6 +243,13 @@ final class SeaSites {
 		return Factions.level(server).getAttachedOrElse(RIGGED, Map.of());
 	}
 
+	/** {@code rig} put down as the boat {@code key}'s (a Moog's boat's start chunk, packed; another mod's under its own mark). */
+	static void record(ServerLevel level, String key, Rig rig) {
+		Map<String, Rig> next = new HashMap<>(rigs(level.getServer()));
+		next.put(key, rig);
+		Factions.level(level.getServer()).setAttached(RIGGED, Map.copyOf(next));
+	}
+
 	/**
 	 * The boat at {@code path} in {@code box}, started in the chunk {@code ref}, rigged (once: what she got the first time
 	 * after that): her helm ({@link #helm}), and a long ship's guns ({@link #guns}).
@@ -179,6 +257,21 @@ final class SeaSites {
 	static Rig rig(ServerLevel level, long ref, String path, BoundingBox box) {
 		Map<String, Rig> all = rigs(level.getServer());
 		Rig had = all.get(Long.toString(ref));
+		String mark = "mos:" + ref;
+		if (had != null && had.helm().isPresent() && standing(level, had) && !astern(level, mark)) {
+			// (a helm the old rule set, near whichever end had deck, facing the other: at her stern now, facing her bow;
+			// the raft's is set by her own rigging, TraderRafts)
+			setAstern(level, mark);
+			BlockPos now = path.equals(RAFT) ? null : restern(level, had.helm().get(), box);
+			if (now == null || now.equals(had.helm().get())) {
+				return had;
+			}
+			Rig moved = new Rig(Optional.of(now), had.guns());
+			Map<String, Rig> next = new HashMap<>(all);
+			next.put(Long.toString(ref), moved);
+			Factions.level(level.getServer()).setAttached(RIGGED, Map.copyOf(next));
+			return moved;
+		}
 		// (2026-12-11, Andy's second clip of the same boat) a helm on record that isn't standing there (never set, broken,
 		// built over) counts as none, as long as there's still a boat there to set one on
 		if (had != null && (standing(level, had) || !sails(path))) {
@@ -202,10 +295,11 @@ final class SeaSites {
 		if (helm != null) {
 			// (Moog's boats are solid below their decks: cast off, she keeps the lines she lies on, Ship#LINES)
 			com.jaymoskingdoms.sailing.Ship.laidOn(level, helm, com.jaymoskingdoms.sailing.Ship.AS_SHE_LIES);
+			// (and only what's hers: not the sea bed under her keel, nor a boat lying against her)
+			com.jaymoskingdoms.sailing.Ship.boundTo(level, helm, box);
 		}
-		Map<String, Rig> next = new HashMap<>(all);
-		next.put(Long.toString(ref), rig);
-		Factions.level(level.getServer()).setAttached(RIGGED, Map.copyOf(next));
+		record(level, Long.toString(ref), rig);
+		setAstern(level, mark);
 		JaymosKingdoms.LOGGER.info("Rigged the {} at {}: helm {}, {} guns", path, box.getCenter().toShortString(),
 			helm == null ? "none" : helm.toShortString(), guns.size());
 		return rig;
@@ -267,6 +361,9 @@ final class SeaSites {
 
 	/** Her helm as rigged, if it still stands there; else one set now ({@link #helm}), or null. */
 	static @Nullable BlockPos helmOf(ServerLevel level, long ref, String path, BoundingBox box) {
+		if (path.equals(PILLAGER_SHIP)) {
+			return TownsTowersShips.helmOf(level, ref);
+		}
 		BlockPos at = rig(level, ref, path, box).helm().orElse(null);
 		if (at != null && level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM)) {
 			return at;
@@ -274,6 +371,8 @@ final class SeaSites {
 		BlockPos helm = helmFor(level, path, box);
 		if (helm != null) {
 			com.jaymoskingdoms.sailing.Ship.laidOn(level, helm, com.jaymoskingdoms.sailing.Ship.AS_SHE_LIES);
+			// (and only what's hers: not the sea bed under her keel, nor a boat lying against her)
+			com.jaymoskingdoms.sailing.Ship.boundTo(level, helm, box);
 		}
 		return helm;
 	}
@@ -340,18 +439,23 @@ final class SeaSites {
 				}
 			}
 			for (BlockPos[] r : picked) {
-				level.setBlockAndUpdate(r[0], com.jaymoskingdoms.sailing.Sailing.CANNON.defaultBlockState()
-					.setValue(com.jaymoskingdoms.sailing.ShipCannonBlock.FACING, way));
-				level.setBlockAndUpdate(r[1], Blocks.BARREL.defaultBlockState());
-				if (level.getBlockEntity(r[1]) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
-					barrel.setItem(0, new ItemStack(Items.GUNPOWDER, GUN_POWDER));
-					barrel.setItem(1, new ItemStack(com.jaymoskingdoms.sailing.Sailing.ROUND_SHOT, GUN_SHOT));
-					barrel.setChanged();
-				}
+				gun(level, r[0], r[1], way);
 				out.add(r[0].asLong());
 			}
 		}
 		return out;
+	}
+
+	/** A gun set at {@code at}, facing {@code way}, with a barrel of powder and round shot at {@code store} behind its breech. */
+	static void gun(ServerLevel level, BlockPos at, BlockPos store, Direction way) {
+		level.setBlockAndUpdate(at, com.jaymoskingdoms.sailing.Sailing.CANNON.defaultBlockState()
+			.setValue(com.jaymoskingdoms.sailing.ShipCannonBlock.FACING, way));
+		level.setBlockAndUpdate(store, Blocks.BARREL.defaultBlockState());
+		if (level.getBlockEntity(store) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
+			barrel.setItem(0, new ItemStack(Items.GUNPOWDER, GUN_POWDER));
+			barrel.setItem(1, new ItemStack(com.jaymoskingdoms.sailing.Sailing.ROUND_SHOT, GUN_SHOT));
+			barrel.setChanged();
+		}
 	}
 
 	private static int coord(BlockPos at, boolean alongX) {
@@ -434,6 +538,9 @@ final class SeaSites {
 
 	/** The plan path of one of Moog's boats we put people on (null: not one). */
 	static @Nullable String path(Identifier id) {
+		if (id.toString().equals(TownsTowersShips.PILLAGER_SHIP)) {
+			return PILLAGER_SHIP;
+		}
 		if (!id.getNamespace().equals(MOD)) {
 			return null;
 		}
@@ -442,7 +549,17 @@ final class SeaSites {
 	}
 
 	static boolean is(String path) {
-		return path.startsWith(PREFIX);
+		return path.startsWith(PREFIX) || path.equals(PILLAGER_SHIP);
+	}
+
+	/** Whether the boat at {@code path} is a sea rover's: a camp of pillagers' who put to sea in her ({@link PillagerShips}). */
+	static boolean rover(String path) {
+		return path.equals(LONG_SHIP) || path.equals(PILLAGER_SHIP);
+	}
+
+	/** The structure {@code path} is, by its own mod's id. */
+	static String structure(String path) {
+		return path.equals(PILLAGER_SHIP) ? TownsTowersShips.PILLAGER_SHIP : MOD + ":" + path.substring(PREFIX.length());
 	}
 
 	/**
@@ -450,6 +567,11 @@ final class SeaSites {
 	 * the highest such spot of each column, spread out, at most {@link #SPOTS}.
 	 */
 	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random) {
+		return deck(level, box, random, SPOTS);
+	}
+
+	/** {@link #deck(ServerLevel, BoundingBox, RandomSource)}, at most {@code most} of them. */
+	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random, int most) {
 		List<BlockPos> all = new ArrayList<>();
 		int sea = SeaTop.at(level, box);
 		for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -471,7 +593,7 @@ final class SeaSites {
 			}
 		}
 		List<BlockPos> picked = new ArrayList<>();
-		while (!all.isEmpty() && picked.size() < SPOTS) {
+		while (!all.isEmpty() && picked.size() < most) {
 			BlockPos at = all.remove(random.nextInt(all.size()));
 			boolean crowded = false;
 			for (BlockPos p : picked) {
@@ -507,57 +629,309 @@ final class SeaSites {
 	/**
 	 * Sets a ship's helm ({@link com.jaymoskingdoms.sailing.Sailing#HELM}) on the deck of the boat in {@code box}, so she is
 	 * a ship of blocks like any a player builds: cast off from the helm, or draw her with Ship's Plans and build more of
-	 * her from the kit. Nothing of hers is copied anywhere; she is Moog's own boat where the mod floated her. The helm
-	 * goes on her middle line within {@link #HELM_END} of one end of her length (the end with deck to stand it on),
-	 * facing the other, which is her bow from then on; if neither end has such deck (a cabin aft, a forecastle), anywhere
-	 * along her middle line, facing the further end. Where it went, or null if she has no such deck at all. Her deck is
-	 * looked for as high as {@link #deck} looks (the small ship's stands nine above the sea).
+	 * her from the kit. Nothing of hers is copied anywhere; she is the other mod's own boat where it floated her.
+	 * <p>
+	 * Andy (2026-12-23): the helm goes "toward the rear of the boat ... it's where the captain will be so they need to see
+	 * where the boat is headed", never with its back to her heading; his pick, at her stern on the highest open deck with
+	 * clear sky, facing her bow. Which end is her stern is read from her shape ({@link #lay}); the helm goes in the
+	 * aftmost {@link #STERN_SHARE} of her, at the place {@link #helmSpot} likes best, and faces the other end. If no
+	 * place there will do (a cabin over her whole stern), anywhere down her middle line, then any deck spot of hers,
+	 * then a plank of her deck, still facing her bow. Where it went, or null if she has no deck at all.
 	 */
 	static @Nullable BlockPos helm(ServerLevel level, BoundingBox box) {
-		boolean alongX = box.getXSpan() >= box.getZSpan();
-		int length = alongX ? box.getXSpan() : box.getZSpan();
+		return helm(level, box, SeaTop.at(level, box));
+	}
+
+	/** {@link #helm(ServerLevel, BoundingBox)} with the sea's level beside her known ({@code sea}: the first height above its top). */
+	static @Nullable BlockPos helm(ServerLevel level, BoundingBox box, int sea) {
+		Lay lay = lay(level, box, sea);
+		boolean alongX = lay.alongX();
 		int lo = alongX ? box.minX() : box.minZ(), hi = alongX ? box.maxX() : box.maxZ();
-		int mid = alongX ? (box.minZ() + box.maxZ()) / 2 : (box.minX() + box.maxX()) / 2;
-		int sea = SeaTop.at(level, box), halfway = (lo + hi) / 2;
-		for (int reach : new int[] {Math.max(2, (int) (length * HELM_END)), length - 2}) {
-			for (boolean fromLo : new boolean[] {true, false}) {
-				for (int step = 1; step <= reach; step++) {
-					int along = fromLo ? lo + step : hi - step;
-					for (int off : new int[] {0, 1, -1}) {
-						for (int y = sea + 1; y <= Math.min(box.maxY(), sea + 12); y++) {
-							BlockPos at = alongX ? new BlockPos(along, y, mid + off) : new BlockPos(mid + off, y, along);
-							BlockPos under = at.below();
-							if (clear(level, at) && clear(level, at.above()) && level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)
-								&& level.getFluidState(under).isEmpty()) {
-								// (she sails away from the end the helm stands nearer)
-								boolean aftLo = along <= halfway;
-								Direction bow = alongX ? (aftLo ? Direction.EAST : Direction.WEST) : (aftLo ? Direction.SOUTH : Direction.NORTH);
-								level.setBlockAndUpdate(at, com.jaymoskingdoms.sailing.Sailing.HELM.defaultBlockState()
-									.setValue(com.jaymoskingdoms.sailing.HelmBlock.FACING, bow));
-								return at;
-							}
-						}
-					}
-				}
-			}
+		Direction bow = lay.bow();
+		BlockPos at = helmSpot(level, box, sea, lay);
+		String where = "her stern";
+		if (at == null) {
+			// (a cabin over her whole stern, a stern too steep to stand on: down her middle line from her stern forward)
+			at = middleLine(level, box, sea, lay);
+			where = "her middle line";
 		}
-		// (2026-12-11, Andy: "this boat spawned with no helm") nowhere clear down her middle (a slab or stair deck, a cabin
-		// there, water lying on her): any deck spot of hers, nearest one of her ends; and failing that, a plank of her deck
-		BlockPos at = anyDeck(level, box, alongX, lo, hi);
 		boolean plank = false;
 		if (at == null) {
-			at = deckPlank(level, box, alongX, lo, hi, mid);
+			// (Andy, 2026-12-11: "this boat spawned with no helm") nowhere clear down her middle (a slab or stair deck, water
+			// lying on her): any deck spot of hers, nearest her stern; and failing that, a plank of her deck
+			at = anyDeck(level, box, alongX, lay.sternHi() ? hi : lo, sea);
+			where = "a deck spot off her middle";
+		}
+		if (at == null) {
+			at = deckPlank(level, box, alongX, lo, hi, lay.mid(), sea, lay.sternHi());
+			where = "a plank of her deck";
 			plank = true;
 		}
 		if (at == null) {
 			return null;
 		}
-		int along = alongX ? at.getX() : at.getZ();
-		boolean aftLo = along <= halfway;
-		Direction bow = alongX ? (aftLo ? Direction.EAST : Direction.WEST) : (aftLo ? Direction.SOUTH : Direction.NORTH);
 		level.setBlockAndUpdate(at, com.jaymoskingdoms.sailing.Sailing.HELM.defaultBlockState().setValue(com.jaymoskingdoms.sailing.HelmBlock.FACING, bow));
-		JaymosKingdoms.LOGGER.info("A helm set on a {} at {}", plank ? "plank of the deck" : "deck spot off her middle", at.toShortString());
+		JaymosKingdoms.LOGGER.info("A helm set on {} at {}, facing her bow ({}; {}){}", where, at.toShortString(), bow.getSerializedName(), lay.why(),
+			plank ? ", in place of the plank" : "");
 		return at;
+	}
+
+	/** The share of her length from her stern the helm is looked for in, and the share it likes best to stand at. */
+	static final float STERN_SHARE = 0.45F, HELM_AT_LEAST = 0.06F, HELM_AT_MOST = 0.3F;
+	/** The band about the sea's level her hull's breadth is measured in (below, above), and how high above it counts as raised. */
+	static final int WATERLINE_BELOW = 3, WATERLINE_ABOVE = 1, RAISED_FROM = 3, RAISED_TO = 7;
+	/** How far above the sea a helm's deck is looked for. */
+	static final int HELM_REACH = 16;
+
+	/**
+	 * How a boat lies in her box: along x or z, her middle line across it, which end is her stern, and why that end
+	 * ({@link #lay}'s reasons, for the log).
+	 */
+	record Lay(boolean alongX, int mid, boolean sternHi, int hullLo, int hullHi, String why) {
+		/** The way she heads: from her stern to her bow. */
+		Direction bow() {
+			return alongX ? (sternHi ? Direction.WEST : Direction.EAST) : (sternHi ? Direction.NORTH : Direction.SOUTH);
+		}
+
+		/** The end of her hull her stern is (along her length). */
+		int stern() {
+			return sternHi ? hullHi : hullLo;
+		}
+
+		/** Her hull's length at the waterline. */
+		int length() {
+			return hullHi - hullLo + 1;
+		}
+	}
+
+	/**
+	 * Which end of the boat in {@code box} is her stern, read from her shape the way a sailor would at a glance. Each sign
+	 * that differs enough between her ends gives a vote: her bow is the end that reaches out furthest past her hull at
+	 * the waterline (a bowsprit, a figurehead, a prow; two votes), her stern is the end that's broader at the waterline
+	 * (one vote), the end with more of her raised over her deck (a stern castle, a poop deck; one vote) and the end a
+	 * rudder hangs from (a single plank's width trailing below the waterline; one vote). Nothing to tell them apart: the
+	 * far end of her box (as she lies, x or z increasing) is her stern.
+	 */
+	static Lay lay(ServerLevel level, BoundingBox box, int sea) {
+		boolean alongX = box.getXSpan() >= box.getZSpan();
+		int lo = alongX ? box.minX() : box.minZ(), hi = alongX ? box.maxX() : box.maxZ();
+		int b0 = alongX ? box.minZ() : box.minX(), b1 = alongX ? box.maxZ() : box.maxX();
+		int length = hi - lo + 1, beam = b1 - b0 + 1;
+		boolean[][] foot = new boolean[length][beam];
+		int[] width = new int[length];
+		boolean[] any = new boolean[length];
+		long beamSum = 0L;
+		int footCount = 0;
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int a = 0; a < length; a++) {
+			for (int b = 0; b < beam; b++) {
+				for (int y = box.minY(); y <= box.maxY(); y++) {
+					set(at, alongX, lo + a, b0 + b, y);
+					if (!hull(level, at)) {
+						continue;
+					}
+					any[a] = true;
+					if (y >= sea - WATERLINE_BELOW && y <= sea + WATERLINE_ABOVE && !foot[a][b]) {
+						foot[a][b] = true;
+						width[a]++;
+						beamSum += b;
+						footCount++;
+					}
+				}
+			}
+		}
+		int hullLo = -1, hullHi = -1, extLo = -1, extHi = -1;
+		for (int a = 0; a < length; a++) {
+			if (width[a] > 0) {
+				hullHi = a;
+				if (hullLo < 0) {
+					hullLo = a;
+				}
+			}
+			if (any[a]) {
+				extHi = a;
+				if (extLo < 0) {
+					extLo = a;
+				}
+			}
+		}
+		int mid = alongX ? (box.minZ() + box.maxZ()) / 2 : (box.minX() + box.maxX()) / 2;
+		if (hullLo < 0) {
+			// (nothing of her at the sea's level: a boat aloft, a raft lying in the water)
+			return new Lay(alongX, mid, true, lo, hi, "no hull at the waterline");
+		}
+		mid = b0 + Math.round((float) beamSum / footCount);
+		int quarter = Math.max(2, (hullHi - hullLo + 1) / 4);
+		int vote = 0;
+		StringBuilder why = new StringBuilder();
+		// her bow reaches out past her hull (two votes)
+		int reachLo = hullLo - extLo, reachHi = extHi - hullHi;
+		if (Math.abs(reachLo - reachHi) >= 3) {
+			vote += reachLo > reachHi ? 2 : -2;
+			why.append("bow reaches out ").append(Math.max(reachLo, reachHi)).append(" past her hull; ");
+		}
+		// her stern is broader at the waterline
+		int broadLo = 0, broadHi = 0;
+		for (int i = 0; i < quarter; i++) {
+			broadLo += width[hullLo + i];
+			broadHi += width[hullHi - i];
+		}
+		if (differs(broadLo, broadHi)) {
+			vote += broadHi > broadLo ? 1 : -1;
+			why.append("broader aft; ");
+		}
+		// her stern is raised over her deck
+		int raisedLo = raised(level, box, alongX, lo, b0, foot, hullLo, 1, quarter, sea), raisedHi = raised(level, box, alongX, lo, b0, foot, hullHi, -1, quarter, sea);
+		if (differs(raisedLo, raisedHi)) {
+			vote += raisedHi > raisedLo ? 1 : -1;
+			why.append("raised aft; ");
+		}
+		// a rudder trails from her stern
+		int tailLo = 0, tailHi = 0;
+		while (hullLo + tailLo <= hullHi && width[hullLo + tailLo] <= 1) {
+			tailLo++;
+		}
+		while (hullHi - tailHi >= hullLo && width[hullHi - tailHi] <= 1) {
+			tailHi++;
+		}
+		if (Math.abs(tailLo - tailHi) >= 2) {
+			vote += tailHi > tailLo ? 1 : -1;
+			why.append("rudder aft; ");
+		}
+		if (vote == 0) {
+			why.append("ends alike, the far one taken; ");
+		}
+		return new Lay(alongX, mid, vote >= 0, lo + hullLo, lo + hullHi, why.toString().trim());
+	}
+
+	/** Whether two of {@link #lay}'s measures of her ends differ enough to tell them apart (a fifth, and more than two). */
+	private static boolean differs(int a, int b) {
+		return Math.abs(a - b) > Math.max(2.0F, 0.2F * Math.max(a, b));
+	}
+
+	/** How many columns of her waterline in the {@code quarter} from {@code end} (stepping {@code step}) have her raised high over it. */
+	private static int raised(ServerLevel level, BoundingBox box, boolean alongX, int lo, int b0, boolean[][] foot, int end, int step, int quarter,
+		int sea) {
+		int n = 0;
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < quarter; i++) {
+			int a = end + step * i;
+			for (int b = 0; b < foot[a].length; b++) {
+				if (!foot[a][b]) {
+					continue;
+				}
+				for (int y = sea + RAISED_FROM; y <= Math.min(box.maxY(), sea + RAISED_TO); y++) {
+					if (hull(level, set(at, alongX, lo + a, b0 + b, y))) {
+						n++;
+						break;
+					}
+				}
+			}
+		}
+		return n;
+	}
+
+	/** {@code at} set to the cell {@code along} her length and {@code across} her beam, at height {@code y}. */
+	private static BlockPos.MutableBlockPos set(BlockPos.MutableBlockPos at, boolean alongX, int along, int across, int y) {
+		return alongX ? at.set(along, y, across) : at.set(across, y, along);
+	}
+
+	/** Whether the block at {@code at} is of a boat's hull or works (solid, not the sea, not her sailcloth). */
+	private static boolean hull(ServerLevel level, BlockPos at) {
+		BlockState state = level.getBlockState(at);
+		return !state.isAir() && !state.getCollisionShape(level, at).isEmpty() && state.getFluidState().isEmpty()
+			&& !state.is(net.minecraft.tags.BlockTags.WOOL) && !(state.getBlock() instanceof com.jaymoskingdoms.sailing.SailBlock);
+	}
+
+	/**
+	 * The best place for her helm in the aftmost {@link #STERN_SHARE} of her, within two of her middle line: room to stand
+	 * at it, a sturdy deck under it, and deck about it (three or more of the eight places round it stand on deck too; not
+	 * a rail, a ridge or a roof's peak). Liked best: open sky over it (her sails don't count), the higher deck, between
+	 * {@link #HELM_AT_LEAST} and {@link #HELM_AT_MOST} of her length from her stern, on her middle line, and a clear look
+	 * forward. Null if nowhere there will do.
+	 */
+	private static @Nullable BlockPos helmSpot(ServerLevel level, BoundingBox box, int sea, Lay lay) {
+		int length = lay.length(), reach = Math.max(2, (int) (length * STERN_SHARE));
+		int fwd = lay.sternHi() ? -1 : 1;
+		BlockPos best = null;
+		float bestScore = Float.NEGATIVE_INFINITY;
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int k = 0; k <= reach; k++) {
+			int along = lay.stern() + fwd * k;
+			for (int off = -2; off <= 2; off++) {
+				int across = lay.mid() + off;
+				for (int y = sea + 1; y <= Math.min(box.maxY(), sea + HELM_REACH); y++) {
+					set(at, lay.alongX(), along, across, y);
+					if (!box.isInside(at) || !standable(level, at)) {
+						continue;
+					}
+					int deck = 0;
+					for (int da = -1; da <= 1; da++) {
+						for (int db = -1; db <= 1; db++) {
+							if ((da != 0 || db != 0) && standable(level, set(new BlockPos.MutableBlockPos(), lay.alongX(), along + da, across + db, y))) {
+								deck++;
+							}
+						}
+					}
+					if (deck < 3) {
+						continue;
+					}
+					int view = 0;
+					for (int d = 1; d <= 3; d++) {
+						BlockPos ahead = set(new BlockPos.MutableBlockPos(), lay.alongX(), along + fwd * d, across, y);
+						if (clear(level, ahead) && clear(level, ahead.above())) {
+							view++;
+						}
+					}
+					float share = (float) k / length;
+					float score = (openSky(level, at.immutable(), box) ? 60.0F : 0.0F) + 2.0F * (y - sea) + 2.0F * deck + 4.0F * view - 3.0F * Math.abs(off)
+						- 100.0F * Math.max(0.0F, share - HELM_AT_MOST) - 100.0F * Math.max(0.0F, HELM_AT_LEAST - share);
+					if (score > bestScore) {
+						bestScore = score;
+						best = at.immutable();
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/** The first place down her middle line from her stern forward a helm can stand (a sturdy deck under it, room to stand), or null. */
+	private static @Nullable BlockPos middleLine(ServerLevel level, BoundingBox box, int sea, Lay lay) {
+		int fwd = lay.sternHi() ? -1 : 1;
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int k = 1; k < lay.length() - 1; k++) {
+			for (int off : new int[] {0, 1, -1}) {
+				for (int y = Math.min(box.maxY(), sea + HELM_REACH); y > sea; y--) {
+					set(at, lay.alongX(), lay.stern() + fwd * k, lay.mid() + off, y);
+					if (box.isInside(at) && standable(level, at)) {
+						return at.immutable();
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Whether a helm (or someone at it) can stand at {@code at}: room for them, a sturdy dry deck under it. */
+	private static boolean standable(ServerLevel level, BlockPos at) {
+		BlockPos under = at.below();
+		return clear(level, at) && clear(level, at.above()) && level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)
+			&& level.getFluidState(under).isEmpty();
+	}
+
+	/** Whether nothing but sailcloth (or a sail of ours) is over {@code at}, to the top of her box and a little above it. */
+	private static boolean openSky(ServerLevel level, BlockPos at, BoundingBox box) {
+		BlockPos.MutableBlockPos up = at.mutable();
+		for (int y = at.getY() + 2; y <= box.maxY() + 4; y++) {
+			up.setY(y);
+			BlockState state = level.getBlockState(up);
+			if (!state.getCollisionShape(level, up).isEmpty() && !state.is(net.minecraft.tags.BlockTags.WOOL)
+				&& !(state.getBlock() instanceof com.jaymoskingdoms.sailing.SailBlock)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** How high above the sea a deck is looked for by the wider searches ({@link #anyDeck}, {@link #deckPlank}). */
@@ -570,10 +944,9 @@ final class SeaSites {
 
 	/**
 	 * Any place on her deck a helm can stand (dry, room to stand at it, something solid under it, whatever its shape: a
-	 * slab, a stair), the one nearest either end of her length; null if none.
+	 * slab, a stair), the one nearest her stern ({@code stern}, along her length); null if none.
 	 */
-	private static @Nullable BlockPos anyDeck(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi) {
-		int sea = SeaTop.at(level, box);
+	private static @Nullable BlockPos anyDeck(ServerLevel level, BoundingBox box, boolean alongX, int stern, int sea) {
 		BlockPos best = null;
 		int bestEnd = Integer.MAX_VALUE;
 		for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -586,8 +959,7 @@ final class SeaSites {
 					BlockPos under = at.below();
 					if (!level.getBlockState(under).getCollisionShape(level, under).isEmpty()) {
 						if (clear(level, at.above()) && level.getFluidState(under).isEmpty()) {
-							int along = alongX ? x : z;
-							int end = Math.min(along - lo, hi - along);
+							int end = Math.abs((alongX ? x : z) - stern);
 							if (end < bestEnd) {
 								best = at;
 								bestEnd = end;
@@ -602,30 +974,27 @@ final class SeaSites {
 	}
 
 	/**
-	 * The last resort: a plank of her deck down her middle (near an end first) turned into her helm, where the deck has
-	 * room above it to stand: a solid block, not a chest, a door, a hatch or her rigging. Null if even that can't be found.
+	 * The last resort: a plank of her deck down her middle (from her stern forward) turned into her helm, where the deck
+	 * has room above it to stand: a solid block, not a chest, a door, a hatch or her rigging. Null if even that can't be found.
 	 */
-	private static @Nullable BlockPos deckPlank(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi, int mid) {
-		int sea = SeaTop.at(level, box);
+	private static @Nullable BlockPos deckPlank(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi, int mid, int sea, boolean sternHi) {
 		int length = hi - lo;
 		for (int step = 1; step < length; step++) {
-			for (boolean fromLo : new boolean[] {true, false}) {
-				int along = fromLo ? lo + step : hi - step;
-				for (int off : new int[] {0, 1, -1, 2, -2}) {
-					for (int y = Math.min(box.maxY(), sea + DECK_REACH); y > sea; y--) {
-						BlockPos at = alongX ? new BlockPos(along, y, mid + off) : new BlockPos(mid + off, y, along);
-						if (clear(level, at)) {
-							continue;
-						}
-						BlockState there = level.getBlockState(at);
-						if (level.getFluidState(at).isEmpty() && level.getBlockEntity(at) == null && !there.canBeReplaced()
-							&& !there.is(net.minecraft.tags.BlockTags.DOORS) && !there.is(net.minecraft.tags.BlockTags.TRAPDOORS)
-							&& !there.is(net.minecraft.tags.BlockTags.FENCE_GATES) && !there.is(net.minecraft.tags.BlockTags.FENCES)
-							&& !there.is(net.minecraft.tags.BlockTags.WOOL) && clear(level, at.above()) && clear(level, at.above(2))) {
-							return at;
-						}
-						break;
+			int along = sternHi ? hi - step : lo + step;
+			for (int off : new int[] {0, 1, -1, 2, -2}) {
+				for (int y = Math.min(box.maxY(), sea + DECK_REACH); y > sea; y--) {
+					BlockPos at = alongX ? new BlockPos(along, y, mid + off) : new BlockPos(mid + off, y, along);
+					if (clear(level, at)) {
+						continue;
 					}
+					BlockState there = level.getBlockState(at);
+					if (level.getFluidState(at).isEmpty() && level.getBlockEntity(at) == null && !there.canBeReplaced()
+						&& !there.is(net.minecraft.tags.BlockTags.DOORS) && !there.is(net.minecraft.tags.BlockTags.TRAPDOORS)
+						&& !there.is(net.minecraft.tags.BlockTags.FENCE_GATES) && !there.is(net.minecraft.tags.BlockTags.FENCES)
+						&& !there.is(net.minecraft.tags.BlockTags.WOOL) && clear(level, at.above()) && clear(level, at.above(2))) {
+						return at;
+					}
+					break;
 				}
 			}
 		}

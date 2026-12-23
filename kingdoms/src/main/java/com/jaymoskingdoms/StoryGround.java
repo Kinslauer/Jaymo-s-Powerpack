@@ -447,6 +447,10 @@ public final class StoryGround {
 					Stacked.realm(level, start.getBoundingBox().getCenter().getY()).identifier());
 				return null;
 			}
+			if (start != null && start.isValid() && Isles.small(level, spot.chunk().getMiddleBlockX(), spot.chunk().getMiddleBlockZ())) {
+				JaymosKingdoms.LOGGER.info("The capital's village at chunk {} stands on a small island: passed over", spot.chunk());
+				return null;
+			}
 			return start != null && start.isValid() ? spot.placement().getLocatePos(start.getChunkPos()) : null;
 		}
 	}

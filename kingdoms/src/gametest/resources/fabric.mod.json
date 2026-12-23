@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
+			"com.jaymoskingdoms.IslesTests",
 			"com.jaymoskingdoms.LogCarryTests",
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",
@@ -16,7 +17,11 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.MaxWorldTests",
-			"com.jaymoskingdoms.SeatSiteTests"
+			"com.jaymoskingdoms.ShipHelmTests",
+			"com.jaymoskingdoms.sailing.ShipJoinTests",
+			"com.jaymoskingdoms.SeatSiteTests",
+			"com.jaymoskingdoms.sailing.DeckTests",
+			"com.jaymoskingdoms.ShipLifeTests"
 		]
 	},
 	"depends": {
