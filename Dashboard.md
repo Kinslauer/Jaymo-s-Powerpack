@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 10:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 10:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4017 Ember's Atlas minimap top-left in Antique style, badges under it (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4016 fishing rods with a line that hangs and swings, after Actually 3D Stuff (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4015 blows drawn across the view, at a readable pace (Powers, Kingdoms, 2026-12-23)
 - [ ] #4014 Hiders turn out for fires, nobody crouches in the open, busy means busy (Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3945 retro sounds - jsfxr cues for menus, lock-ons and power alerts (Powers, 2026-12-21)
 - [ ] #3944 Jade's look-at box switched on again (Powers, 2026-12-21)
 - [ ] #3943 no learning rings at the right edge (Powers, 2026-12-21)
-- [ ] #3942 Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box (Powers, 2026-12-21)
-- …and 1642 older ones.
+- …and 1643 older ones.
 
 ## Health
 
