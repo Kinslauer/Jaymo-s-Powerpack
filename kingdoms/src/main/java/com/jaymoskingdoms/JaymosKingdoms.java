@@ -1036,6 +1036,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Curiosity.register();
 		StreetFolk.register();
 		StreetSense.register();
+		WeatherLife.register();
 		Hush.register();
 		Manners.register();
 		Lanterns.register();
