@@ -71,8 +71,18 @@ public final class SmallTalk {
 		if (last != null && last == today) {
 			return false;
 		}
+		// (their name day comes before anything else they might bring up)
+		if (v.level() instanceof ServerLevel here && InnerLives.nameDay(here, v) && InnerLives.open(player, v, first)) {
+			LAST.put(pair, today);
+			return true;
+		}
 		if (LifeTalks.open(player, v, first)) {
 			// (Andy's pick b12: something weightier on their mind than the weather)
+			LAST.put(pair, today);
+			return true;
+		}
+		// (what's going on inside them: their dream, their mood, what they want from life)
+		if (InnerLives.open(player, v, first)) {
 			LAST.put(pair, today);
 			return true;
 		}
