@@ -732,6 +732,12 @@ def packModsNoCf = [
 	// recipes + JEI + loot) and limits Wither Armor retaliation to every 3rd hit (WitherThirdHitMixin); Jaymo's Kingdoms
 	// wires the sets into factions, Steam Town guards and armourer stalls (ImmersiveArmorsCompat). Needs Fabric API.
 	[dep: "maven.modrinth:immersive-armors:tHoXDaqe", cf: null],
+	// Immersive Paintings 0.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000; curseforge.com/minecraft/mc-mods/immersive-paintings,
+	// modrinth.com/mod/immersive-paintings; shipped untouched): players upload their own pictures and hang them with frames
+	// and depth, plus graffiti. Andy's picks (2026-12-23): Jaymo's Kingdoms switches its 25 bundled pictures off (outside
+	// artists' work, not its author's to give), takes its painting recipes away so our easel stretches the canvases, and ties
+	// them into the art trade, theft and guards (ImmersiveArt, mixin/paintings). Needs Fabric API and fzzy-config (above).
+	[dep: "maven.modrinth:immersive-paintings:KzGBa3Tc", cf: null],
 	// --- Sensible MC picks (Andy, 2026-11-16, docs/checklists/Sensible MC pick-list.md): performance ---
 	// Entity Culling (tr7zw's protective licence, tr7zw; shipped unchanged): skips drawing entities and block entities
 	// that can't be seen. Client-only. 1.12.1 for 26.3.

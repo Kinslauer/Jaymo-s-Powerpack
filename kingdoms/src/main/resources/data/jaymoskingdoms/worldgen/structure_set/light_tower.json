@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:light_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:fixed",
+    "x": 12,
+    "z": -82
+  }
+}

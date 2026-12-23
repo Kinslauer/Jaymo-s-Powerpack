@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:lerp",
+    "alpha": "jaymospowers:solmere/tower_island",
+    "first": "minecraft:overworld/erosion",
+    "second": 0.5
+  }
+}

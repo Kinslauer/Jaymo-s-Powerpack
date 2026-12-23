@@ -1,0 +1,16 @@
+{
+  "space.jaymospowers.dest.solmere": "Solmere",
+  "space.jaymospowers.dest.solmere.light": "pale gold light",
+  "space.jaymospowers.solmere.gravity": "Gravity: half again home's",
+  "space.jaymospowers.solmere.about": "The farthest light there is, and no chart had it. One land of tall cities in the middle of a wide, even sea, and wild islands past it. The ground pulls hard there, and that sea is rounder than any sea should be.",
+  "message.jaymospowers.solmere.charted": "There is a world out here, and it was on no chart. It is on yours now.",
+  "message.jaymospowers.solmere.waiting": "Solmere's air is closed. The land under it is still being made ready: %s%%",
+  "message.jaymospowers.solmere.restart": "Solmere's air is closed until the server next starts.",
+  "message.jaymospowers.solmere.failed": "Solmere's air is closed. Its land couldn't be fetched; an operator can try again with /solmere fetch.",
+  "biome.jaymospowers.solmere_sea": "The Carved Sea",
+  "biome.jaymospowers.solmere_shore": "Carved Shore",
+  "biome.jaymospowers.solmere_grassland": "Solmere Grassland",
+  "biome.jaymospowers.solmere_wilds": "Solmere Wilds",
+  "biome.jaymospowers.solmere_giant_pines": "Solmere Giant Pines",
+  "biome.jaymospowers.solmere_heights": "Solmere Heights"
+}

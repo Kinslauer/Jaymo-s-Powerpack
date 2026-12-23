@@ -466,7 +466,7 @@ public final class Echoes {
 		String act = switch (crime) {
 			case RUMMAGE, TAKE, CHEST, STOREHOUSE, SADDLEBAG, ROBBING, LIVESTOCK, PAINTING -> "reach";
 			case PICKPOCKET -> "lift";
-			case CROP, BED, JOB_BLOCK, BELL, BURGLARY -> "break";
+			case CROP, BED, JOB_BLOCK, BELL, BURGLARY, GRAFFITI -> "break";
 			case ASSAULT -> "strike";
 			case ARSON -> "kindle";
 			case BLOODLETTING -> "feed";

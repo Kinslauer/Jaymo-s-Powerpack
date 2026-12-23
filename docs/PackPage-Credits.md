@@ -19,3 +19,14 @@ The same credit is in `kingdoms/src/main/resources/assets/jaymoskingdoms/texture
 > bursts) are Will Tice's pixel-art effects, as used in Saint's Dragons.
 
 Add this line once any of those effects is in the pack (Andy, 2026-12-01: usable with credit to Will Tice).
+
+## Silveran666
+
+> **Solmere and the Tower of Light by Silveran666.** The hidden world's homeland is
+> [Fantasy Universe](https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland) by Silveran666, and the tower on its
+> own island is from their Fantasy Medieval City, both with their permission. Thank you, Silveran666!
+
+Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (2026-12-23) on condition of credit in the
+credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
+isn't in the pack: the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
+names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.

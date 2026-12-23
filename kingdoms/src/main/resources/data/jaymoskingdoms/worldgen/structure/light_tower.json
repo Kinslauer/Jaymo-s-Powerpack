@@ -1,0 +1,27 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/light_tower",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "set",
+  "footing": "minecraft:air",
+  "parts": [
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_0_0", "ground": 0, "dx": -66, "dz": -66},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_1_0", "ground": 0, "dx": -18, "dz": -66},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_2_0", "ground": 0, "dx": 30, "dz": -66},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_3_0", "ground": 0, "dx": 72, "dz": -66},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_0_1", "ground": 0, "dx": -66, "dz": -18},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_1_1", "ground": 0, "dx": -18, "dz": -18},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_2_1", "ground": 0, "dx": 30, "dz": -18},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_3_1", "ground": 0, "dx": 72, "dz": -18},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_0_2", "ground": 0, "dx": -66, "dz": 30},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_1_2", "ground": 0, "dx": -18, "dz": 30},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_2_2", "ground": 0, "dx": 30, "dz": 30},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_3_2", "ground": 0, "dx": 72, "dz": 30},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_0_3", "ground": 0, "dx": -66, "dz": 72},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_1_3", "ground": 0, "dx": -18, "dz": 72},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_2_3", "ground": 0, "dx": 30, "dz": 72},
+    {"template": "jaymoskingdoms:download/light_tower/light_tower_3_3", "ground": 0, "dx": 72, "dz": 72}
+  ]
+}

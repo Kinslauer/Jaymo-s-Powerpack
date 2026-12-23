@@ -48,7 +48,7 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final int BUTTON_H = 16;
 	/** Each world's size on the map (pixels), by destination index (the Verdant World is the small moon round its giant). */
 	private static final float[] SIZES = {3, 6, 6, 5, 8, 4};
-	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 6.0F;
+	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 6.0F, SOLMERE_SIZE = 6.0F;
 	/**
 	 * The map is the solar system as {@link Solar#mapPlace} lays it out (deep space's way round, x east and z south), turned
 	 * this far (degrees) so every world and the Black Reef fit inside the square map. Only the picture turns: bearings from
@@ -57,7 +57,8 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final double MAP_TURN = -155.0;
 	/** The map's order of worlds: Home first, then the destinations (the future left off). */
 	private static final int[] BODIES = {ZFighterSpace.HOME_INDEX, ZFighterSpace.CINDER, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA,
-		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.REEF};
+		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.REEF,
+		ZFighterSpace.SOLMERE};
 
 	private final int fuel;
 	/** The tank's size, the return stages packed, the pod's class, the worlds with a remembered landing, and whether the next landing is to be somewhere new. */
@@ -148,6 +149,7 @@ public class ZFighterStarMapScreen extends Screen {
 		}
 		double turn = Math.toRadians(MAP_TURN), c = Math.cos(turn), s = Math.sin(turn);
 		float size = index == ZFighterSpace.HOME_INDEX ? HOME_SIZE : index == ZFighterSpace.GIANT ? GIANT_SIZE : index == ZFighterSpace.REEF ? REEF_SIZE
+			: index == ZFighterSpace.SOLMERE ? SOLMERE_SIZE
 			: index == Solar.HOLLOW ? HOLLOW_SIZE : SIZES[index];
 		return new float[] {cx + (float)(p[0] * c - p[1] * s), cy + (float)(p[0] * s + p[1] * c), size};
 	}

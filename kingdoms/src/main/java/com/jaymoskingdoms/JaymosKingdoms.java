@@ -1905,6 +1905,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the gone-before: remains in the wild, their last camps, the ruins' traps, the headless rider
 		Remains.register();
 		com.jaymoskingdoms.creatures.Creatures.register();
+		com.jaymoskingdoms.wild.SolmereBeasts.register();
 		Necropolis.register();
 		Presence.register();
 		AttributePractice.register();
