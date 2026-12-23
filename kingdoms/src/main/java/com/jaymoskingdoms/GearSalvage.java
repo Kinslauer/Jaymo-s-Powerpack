@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  * with a worn-out piece of gear in the main hand (under {@link #BROKEN_BELOW} of its life left): the smith melts it down and hands
  * back {@link #RETURNED} of the metal it was made from ({@link #cost} ingots for the piece), as ingots, or for chain nuggets.
  * <p>
- * Smiths also take <b>unwanted</b> gear in any state, of any material, for {@link #FEE} emerald a piece: {@link #UNWANTED_CHANCE} of the
+ * Anything Jaymo's Powers' Deconstruct takes apart, a smith takes apart for a few coppers ({@link SmithTakesApart}). Other
+ * <b>unwanted</b> gear, in any state, of any material, they take for {@link #FEE} emerald a piece: {@link #UNWANTED_CHANCE} of the
  * time one of what repairs it comes back. Named, enchanted or found-quality pieces ask first (sneak-use again within
  * {@link #CONFIRM_TICKS} ticks); enchantments are lost. Found gear that is not worn out is reforged instead, unless an emerald is
  * held in the off hand.
@@ -59,12 +60,18 @@ public final class GearSalvage {
 				return InteractionResult.PASS;
 			}
 			ItemStack gear = sp.getMainHandItem();
-			if (!gear(gear)) {
-				return InteractionResult.PASS;
-			}
-			boolean worn = broken(gear) && !metal(gear).isEmpty();
-			if (!worn && FoundQuality.gear(gear) && FoundQuality.has(gear) && !sp.getOffhandItem().is(Items.EMERALD)) {
+			boolean isGear = gear(gear);
+			boolean worn = isGear && broken(gear) && !metal(gear).isEmpty();
+			if (isGear && !worn && FoundQuality.gear(gear) && FoundQuality.has(gear) && !sp.getOffhandItem().is(Items.EMERALD)) {
 				return reforge(sp, smith);
+			}
+			// anything Deconstruct knows, the smith takes apart, the whole stack, for a few coppers and a cut
+			if (!worn && SmithTakesApart.can(gear)) {
+				SmithTakesApart.serve(sp, smith);
+				return InteractionResult.SUCCESS;
+			}
+			if (!isGear) {
+				return InteractionResult.PASS;
 			}
 			if (!worn && !paid(sp, false)) {
 				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.salvage.fee", FEE));
@@ -101,7 +108,7 @@ public final class GearSalvage {
 	}
 
 	/** Whether the player already sneak-used a smith with this piece in the last {@link #CONFIRM_TICKS}; if not, starts the wait. */
-	private static boolean confirmed(ServerPlayer sp, ItemStack gear) {
+	static boolean confirmed(ServerPlayer sp, ItemStack gear) {
 		long now = sp.level().getGameTime();
 		Pending last = PENDING.remove(sp.getUUID());
 		if (last != null && last.item() == gear.getItem() && now - last.at() <= CONFIRM_TICKS) {

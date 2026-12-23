@@ -447,6 +447,23 @@ public final class Deconstruct {
 			return;
 		}
 		slot.setChanged();
+		List<ItemStack> back = takeApart(player, taken, share);
+		for (ItemStack part : back) {
+			player.getInventory().placeItemBackInInventory(part, Prediction.SERVER_ONLY);
+		}
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.4F,
+			1.1F + player.getRandom().nextFloat() * 0.2F);
+		if (back.isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.deconstruct.nothing", taken.getHoverName()));
+		}
+		player.containerMenu.broadcastChanges();
+	}
+
+	/**
+	 * What {@code taken} (the whole stack) comes apart into at {@code share} of what went in, less wear; its enchantments go
+	 * onto a plain book from {@code player}'s pack, if there is one. Also how Kingdoms' town smiths take things apart for coin.
+	 */
+	public static List<ItemStack> takeApart(ServerPlayer player, ItemStack taken, float share) {
 		float wear = taken.isDamageableItem() && taken.getMaxDamage() > 0 ? 1.0F - taken.getDamageValue() / (float)taken.getMaxDamage() : 1.0F;
 		List<ItemStack> back = new ArrayList<>();
 		if (taken.getItem() instanceof TinkerTool tool) {
@@ -476,15 +493,7 @@ public final class Deconstruct {
 			book.set(DataComponents.STORED_ENCHANTMENTS, enchantments);
 			back.add(book);
 		}
-		for (ItemStack part : back) {
-			player.getInventory().placeItemBackInInventory(part, Prediction.SERVER_ONLY);
-		}
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.4F,
-			1.1F + player.getRandom().nextFloat() * 0.2F);
-		if (back.isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.deconstruct.nothing", taken.getHoverName()));
-		}
-		player.containerMenu.broadcastChanges();
+		return back;
 	}
 
 	/** What one {@code item} comes apart into at full yield by recipe or data file (empty if it doesn't). */
