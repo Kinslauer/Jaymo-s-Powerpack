@@ -123,10 +123,12 @@ public final class HordeDays {
 		if (moon != null && moon.night() == day - 1 && Moons.Moon.parse(moon.moon()).blood()) {
 			return true;
 		}
-		if (day < FIRST_DAY) {
+		// (/maxworld counts the world as fully aged)
+		long aged = MaxWorld.aged(level.getServer(), day);
+		if (aged < FIRST_DAY) {
 			return false;
 		}
-		float age = Mth.clamp((day - ZombieHordes.GRACE_DAYS) / (float) ZombieHordes.RAMP_DAYS, 0.0F, 1.0F);
+		float age = Mth.clamp((aged - ZombieHordes.GRACE_DAYS) / (float) ZombieHordes.RAMP_DAYS, 0.0F, 1.0F);
 		return level.getRandom().nextFloat() < CHANCE + CHANCE_AGE * age;
 	}
 

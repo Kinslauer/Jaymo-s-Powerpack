@@ -29566,3 +29566,11 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - `client/EmbersRealms` (fed by `XaeroRealms`), `client/mixin/embersatlas/{EmbersMinimapRealmsMixin,EmbersWorldMapRealmsMixin}` (optional mixin config, hooked where Ember's Atlas draws slime chunks).
 - Cost: borders are worked out once per realm change; a few quads per visible border edge when the minimap terrain redraws and each world map frame.
 - Built; not played.
+
+## 0.24.80 (2026-12-23): /maxworld and /knowledge - test the world at max world tier (#4020)
+
+- **/maxworld** (ops, or a single player world's owner, as /unlockall; Andy: "i want to test what the world becomes at max world tier ... remove every restriction"): the world's own tier goes to Legend, so everyone (and anyone who joins while it's on) has Legend open and stands in it, and foes near them take it. Whatever a tier holds back is open. Deeds, great foes and Knowledge are left as they are (Andy's pick).
+- While it's on the world counts as fully aged (`MaxWorld.aged`): zombie hordes begun and at full age strength, horde days and Doomsday omens without waiting their days (Doomsday still needs its Super Blood Moon).
+- Saved on the world through restarts. **/maxworld undo** puts the world's tier and each player's tier and opened tier back (`max_world_before` on the player; someone away gets theirs back on their next join). Deeds and Knowledge gained meanwhile stay.
+- **/knowledge** shows your Knowledge level; **/knowledge <0-5> [player]** sets it (bosses below counted slain, above not, with the level chime; `Knowledge.set`). Same permission.
+- `MaxWorld`, hooks in `WorldTiers` (join), `ZombieHordes.day`, `HordeDays`, `Doomsday`; game test `MaxWorldTests`. Built; not played.

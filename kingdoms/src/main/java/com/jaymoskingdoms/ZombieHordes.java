@@ -359,7 +359,8 @@ public final class ZombieHordes {
 	}
 
 	static long day(MinecraftServer server) {
-		return Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L);
+		// (/maxworld counts the world as fully aged)
+		return MaxWorld.aged(server, Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L));
 	}
 
 	/** How dangerous {@code player}'s hordes are, 0 to 1: the world's age, their world tier, their armour, the local difficulty. */

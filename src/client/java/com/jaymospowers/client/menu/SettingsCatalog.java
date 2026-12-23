@@ -267,6 +267,10 @@ final class SettingsCatalog {
 			|| player().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 		choice("testing", "unlock_all", new String[] {"go"}, () -> 0, i -> command("unlockall"), op, false);
 		choice("testing", "unlock_all_undo", new String[] {"go"}, () -> 0, i -> command("unlockall undo"), op, false);
+		// /maxworld (Kingdoms): the world at its top tier with nothing held back, and its undo
+		BooleanSupplier kingdomsOp = () -> op.getAsBoolean() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
+		choice("testing", "max_world", new String[] {"go"}, () -> 0, i -> command("maxworld"), kingdomsOp, false);
+		choice("testing", "max_world_undo", new String[] {"go"}, () -> 0, i -> command("maxworld undo"), kingdomsOp, false);
 	}
 
 	private static void reducedMotion(String section) {

@@ -1,0 +1,137 @@
+{
+  "items": {
+    "villagemasquerade:armorer_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:armorer_goggles": {
+      "minecraft:leather": 2,
+      "minecraft:glass_pane": 2
+    },
+    "villagemasquerade:butcher_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:cartographer_harness": {
+      "minecraft:leather": 3,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:cleric_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:evoker_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:evoker_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:farmer_belt": {
+      "minecraft:leather": 2,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:fisherman_leggings": {
+      "minecraft:leather": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:fletcher_belt": {
+      "minecraft:leather": 2,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:iron_golem_chestplate": {
+      "minecraft:iron_ingot": 8
+    },
+    "villagemasquerade:iron_golem_leggings": {
+      "minecraft:iron_ingot": 7
+    },
+    "villagemasquerade:leatherworker_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:legacy_farmer_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:legacy_farmer_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:legacy_librarian_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:legacy_librarian_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:legacy_nitwit_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:legacy_nitwit_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:legacy_priest_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:legacy_priest_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:mason_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:nitwit_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:nitwit_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:pillager_leggings": {
+      "minecraft:leather": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:santa_leggings": {
+      "minecraft:red_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:toolsmith_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:vindicator_leggings": {
+      "minecraft:leather": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:wandering_trader_hood": {
+      "minecraft:blue_wool": 4
+    },
+    "villagemasquerade:wandering_trader_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:wandering_trader_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    },
+    "villagemasquerade:weaponsmith_apron": {
+      "minecraft:leather": 4,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:witch_leggings": {
+      "minecraft:white_wool": 5,
+      "minecraft:string": 1
+    },
+    "villagemasquerade:witch_robe": {
+      "minecraft:white_wool": 6,
+      "minecraft:string": 2
+    }
+  }
+}

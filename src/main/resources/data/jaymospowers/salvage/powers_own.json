@@ -1,0 +1,383 @@
+{
+  "items": {
+    "jaymospowers:alchemists_coat_boots": {
+      "minecraft:leather": 4
+    },
+    "jaymospowers:alchemists_coat_chestplate": {
+      "minecraft:leather": 8
+    },
+    "jaymospowers:alchemists_coat_helmet": {
+      "minecraft:leather": 5
+    },
+    "jaymospowers:alchemists_coat_leggings": {
+      "minecraft:leather": 7
+    },
+    "jaymospowers:arkenium_boots": {
+      "jaymospowers:arkenium_plate": 4
+    },
+    "jaymospowers:armorer_hat": {
+      "minecraft:leather": 3
+    },
+    "jaymospowers:armour_piercing_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:bane_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:beast_pelt_boots": {
+      "jaymospowers:beast_pelt": 4
+    },
+    "jaymospowers:bleeding_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:bog_iron_boots": {
+      "jaymospowers:bog_iron_ingot": 4
+    },
+    "jaymospowers:bog_iron_chestplate": {
+      "jaymospowers:bog_iron_ingot": 8
+    },
+    "jaymospowers:bog_iron_helmet": {
+      "jaymospowers:bog_iron_ingot": 5
+    },
+    "jaymospowers:bog_iron_leggings": {
+      "jaymospowers:bog_iron_ingot": 7
+    },
+    "jaymospowers:bone_knife": {
+      "minecraft:bone": 2
+    },
+    "jaymospowers:bronze_round_shield": {
+      "jaymospowers:bronze_ingot": 6
+    },
+    "jaymospowers:burrukai_plate_boots": {
+      "jaymospowers:burrukai_plate": 4
+    },
+    "jaymospowers:butcher_hat": {
+      "minecraft:white_wool": 2
+    },
+    "jaymospowers:diamond_broadsword": {
+      "minecraft:diamond": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_claymore": {
+      "minecraft:diamond": 5,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_cleaver": {
+      "minecraft:diamond": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_dagger": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_flanged_mace": {
+      "minecraft:diamond": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_glaive": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:diamond_hatchet": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_lance": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:diamond_longsword": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_machete": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_ninjato": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_rapier": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_round_shield": {
+      "minecraft:diamond": 6
+    },
+    "jaymospowers:diamond_saber": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:diamond_skewer": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:diamond_war_axe": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:diamond_war_scythe": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:farmer_hat": {
+      "minecraft:wheat": 4
+    },
+    "jaymospowers:fisherman_hat": {
+      "minecraft:leather": 3
+    },
+    "jaymospowers:fletcher_hat": {
+      "minecraft:leather": 2,
+      "minecraft:feather": 1
+    },
+    "jaymospowers:freezing_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:golden_ninjato": {
+      "minecraft:gold_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:grand_shield": {
+      "minecraft:iron_ingot": 6,
+      "minecraft:oak_planks": 6
+    },
+    "jaymospowers:gravitite_boots": {
+      "jaymospowers:enchanted_gravitite": 4
+    },
+    "jaymospowers:hunters_leathers_boots": {
+      "minecraft:leather": 4
+    },
+    "jaymospowers:hunters_leathers_chestplate": {
+      "minecraft:leather": 8
+    },
+    "jaymospowers:hunters_leathers_helmet": {
+      "minecraft:leather": 5
+    },
+    "jaymospowers:hunters_leathers_leggings": {
+      "minecraft:leather": 7
+    },
+    "jaymospowers:hunters_mail_boots": {
+      "jaymospowers:mail_ring": 4
+    },
+    "jaymospowers:hunters_mail_chestplate": {
+      "jaymospowers:mail_ring": 8
+    },
+    "jaymospowers:hunters_mail_helmet": {
+      "jaymospowers:mail_ring": 5
+    },
+    "jaymospowers:hunters_mail_leggings": {
+      "jaymospowers:mail_ring": 7
+    },
+    "jaymospowers:ichorcloth_boots": {
+      "minecraft:white_wool": 4
+    },
+    "jaymospowers:ichorcloth_hood": {
+      "minecraft:white_wool": 5
+    },
+    "jaymospowers:ichorcloth_leggings": {
+      "minecraft:white_wool": 7
+    },
+    "jaymospowers:ichorcloth_robe": {
+      "minecraft:white_wool": 8
+    },
+    "jaymospowers:injecting_scalpel": {
+      "minecraft:iron_ingot": 1
+    },
+    "jaymospowers:librarian_hat": {
+      "minecraft:white_wool": 3
+    },
+    "jaymospowers:morning_star": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:neptune_boots": {
+      "jaymospowers:zanite_gemstone": 4
+    },
+    "jaymospowers:neptune_chestplate": {
+      "jaymospowers:zanite_gemstone": 8
+    },
+    "jaymospowers:neptune_helmet": {
+      "jaymospowers:zanite_gemstone": 5
+    },
+    "jaymospowers:neptune_leggings": {
+      "jaymospowers:zanite_gemstone": 7
+    },
+    "jaymospowers:night_cloak": {
+      "minecraft:black_wool": 4
+    },
+    "jaymospowers:null_iron_boots": {
+      "jaymospowers:null_iron_ingot": 4
+    },
+    "jaymospowers:null_iron_chestplate": {
+      "jaymospowers:null_iron_ingot": 8
+    },
+    "jaymospowers:null_iron_helmet": {
+      "jaymospowers:null_iron_ingot": 5
+    },
+    "jaymospowers:null_iron_leggings": {
+      "jaymospowers:null_iron_ingot": 7
+    },
+    "jaymospowers:plate_carrier": {
+      "minecraft:iron_ingot": 4,
+      "minecraft:leather": 3
+    },
+    "jaymospowers:shepherd_hat": {
+      "minecraft:white_wool": 3
+    },
+    "jaymospowers:skyroot_shortsword": {
+      "jaymospowers:skyroot_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_broadsword": {
+      "minecraft:cobblestone": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_claymore": {
+      "minecraft:cobblestone": 5,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_cleaver": {
+      "minecraft:cobblestone": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_dagger": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_flanged_mace": {
+      "minecraft:cobblestone": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_glaive": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:stone_hatchet": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_lance": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:stone_longsword": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_machete": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_ninjato": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_rapier": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_saber": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:stone_skewer": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:stone_war_axe": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:stone_war_scythe": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:tide_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:toxin_blade": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:twinblade": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_broadsword": {
+      "minecraft:oak_planks": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_claymore": {
+      "minecraft:oak_planks": 5,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_cleaver": {
+      "minecraft:oak_planks": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_cudgel": {
+      "minecraft:oak_planks": 3
+    },
+    "jaymospowers:wooden_dagger": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_flanged_mace": {
+      "minecraft:oak_planks": 4,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_glaive": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:wooden_hatchet": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_lance": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:wooden_longsword": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_machete": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_ninjato": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_rapier": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_saber": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "jaymospowers:wooden_skewer": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:wooden_war_axe": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:wooden_war_scythe": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 2
+    },
+    "jaymospowers:zanite_boots": {
+      "jaymospowers:zanite_gemstone": 4
+    }
+  }
+}
