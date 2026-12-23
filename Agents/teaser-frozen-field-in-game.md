@@ -36,3 +36,5 @@ in parts, each merged: first the frozen field's opening and ending (36 s), by co
 - Found while testing on normal land, in the pack's own code (reported to the coordinator, not fixed here):
   `Crow.checkSpawn` reads biomes outside the region being generated (the game throws a ReportedException, not an
   IllegalStateException); `Beaver` has a tempt goal and no TEMPT_RANGE attribute.
+- Next part (Kingdoms, eight shots): nine questions asked on a saved pick page
+  (https://claude.ai/artifact/TZYqHHArE75AD5LSf41jHx). Nothing of it is built until Andy answers.
