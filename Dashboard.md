@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 23:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
 - [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
 - [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3967 carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (Kingdoms, 2026-12-22)
 - [ ] #3966 city walls - capitals ringed with a stone wall when the world is made (Kingdoms, 2026-12-22)
 - [ ] #3965 NPC blows come from their real swing (Powers, Kingdoms, 2026-12-22)
-- [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
-- …and 1658 older ones.
+- …and 1659 older ones.
 
 ## Health
 
