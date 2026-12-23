@@ -1,0 +1,16 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/netherwind",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "nether_land",
+  "headroom": 8,
+  "footing": "minecraft:blackstone",
+  "parts": [
+    {"template": "jaymoskingdoms:download/netherwind/netherwind_0_0", "ground": 11, "dx": -26, "dz": -27},
+    {"template": "jaymoskingdoms:download/netherwind/netherwind_1_0", "ground": 11, "dx": 22, "dz": -27},
+    {"template": "jaymoskingdoms:download/netherwind/netherwind_0_1", "ground": 11, "dx": -26, "dz": 21},
+    {"template": "jaymoskingdoms:download/netherwind/netherwind_1_1", "ground": 11, "dx": 22, "dz": 21}
+  ]
+}

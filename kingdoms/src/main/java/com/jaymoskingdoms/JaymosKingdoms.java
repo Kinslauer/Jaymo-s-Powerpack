@@ -998,9 +998,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		Isles.register();
 		LostCastles.register();
 		ReadySteadings.register();
+		MapBuilds.register();
 		HauntedManors.register();
 		JungleCities.register();
 		HighCitadels.register();
+		// who lives in the castles cut from downloaded maps, and in Castle Shift's
+		MapHolds.register();
+		com.jaymoskingdoms.nether.NetherHolds.register();
 		SteelWorks.register();
 		CastleSeizures.register();
 		// village mods 6, small structures: the tree sites (the hollow oak's hermit, the lookout's bandits, the hanging

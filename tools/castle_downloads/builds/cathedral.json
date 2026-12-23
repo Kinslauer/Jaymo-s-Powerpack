@@ -1,0 +1,152 @@
+{
+ "area": "area/cath",
+ "origin": [
+  2945,
+  50,
+  2865
+ ],
+ "box": [
+  2990,
+  3074,
+  2896,
+  2946
+ ],
+ "bottom": 55,
+ "top": 112,
+ "ground": 66,
+ "blend": 8,
+ "id": "jaymoskingdoms:download/cathedral/",
+ "name": "cathedral",
+ "out": "out/cathedral",
+ "chunk_entities": [],
+ "place": [
+  [
+   3059,
+   73,
+   2921,
+   "jaymoskingdoms:shrine[patron=truth]"
+  ],
+  [
+   3012,
+   67,
+   2909,
+   "minecraft:white_bed[facing=north,occupied=false,part=head]"
+  ],
+  [
+   3012,
+   67,
+   2910,
+   "minecraft:white_bed[facing=north,occupied=false,part=foot]"
+  ],
+  [
+   3015,
+   67,
+   2909,
+   "minecraft:white_bed[facing=north,occupied=false,part=head]"
+  ],
+  [
+   3015,
+   67,
+   2910,
+   "minecraft:white_bed[facing=north,occupied=false,part=foot]"
+  ],
+  [
+   3018,
+   67,
+   2909,
+   "minecraft:white_bed[facing=north,occupied=false,part=head]"
+  ],
+  [
+   3018,
+   67,
+   2910,
+   "minecraft:white_bed[facing=north,occupied=false,part=foot]"
+  ],
+  [
+   3021,
+   67,
+   2909,
+   "minecraft:white_bed[facing=north,occupied=false,part=head]"
+  ],
+  [
+   3021,
+   67,
+   2910,
+   "minecraft:white_bed[facing=north,occupied=false,part=foot]"
+  ],
+  [
+   3013,
+   67,
+   2909,
+   "minecraft:bookshelf"
+  ],
+  [
+   3016,
+   67,
+   2909,
+   "minecraft:bookshelf"
+  ],
+  [
+   3019,
+   67,
+   2909,
+   "minecraft:bookshelf"
+  ],
+  [
+   3010,
+   67,
+   2909,
+   "minecraft:lantern[hanging=false,waterlogged=false]"
+  ],
+  [
+   3024,
+   67,
+   2909,
+   "minecraft:lantern[hanging=false,waterlogged=false]"
+  ],
+  [
+   3026,
+   67,
+   2909,
+   "minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"
+  ],
+  [
+   3027,
+   67,
+   2909,
+   "minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"
+  ],
+  [
+   3028,
+   67,
+   2909,
+   "minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"
+  ]
+ ],
+ "folk": [
+  [
+   3056,
+   73,
+   2918,
+   "cleric"
+  ],
+  [
+   3056,
+   73,
+   2924,
+   "cleric"
+  ],
+  [
+   3012,
+   71,
+   2917,
+   "cleric"
+  ],
+  [
+   3044,
+   71,
+   2910,
+   "cleric"
+  ]
+ ]
+}

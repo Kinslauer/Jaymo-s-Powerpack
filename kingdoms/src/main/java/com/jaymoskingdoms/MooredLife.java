@@ -82,7 +82,8 @@ final class MooredLife {
 		@Override
 		public boolean send(LivingEntity hand, Vec3 to, double pace, long now) {
 			Vec3 at = this.ship.world(to);
-			return hand instanceof Mob m && !m.isPassenger() && m.getNavigation().moveTo(at.x, at.y, at.z, SPEED);
+			// (to the very place: moveTo by where it is counts the block beside it as there, and one a block off his work never starts it)
+			return hand instanceof Mob m && !m.isPassenger() && m.getNavigation().moveTo(m.getNavigation().createPath(at.x, at.y, at.z, 0), SPEED);
 		}
 
 		@Override

@@ -352,9 +352,9 @@ public final class KingdomEvents {
 			return null;
 		}
 		Faction kingdom = create(level, bell);
-		// (a castle town, a wild lost castle or a fen manor a player claims, a high citadel, a crown castle: the castle, house or citadel there is the seat)
+		// (a castle town, a wild lost castle or a fen manor a player claims, a high citadel, a crown castle, a capital cut from a map: the castle, house or citadel there is the seat)
 		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean || p instanceof SeatCompounds.BookCastle)
-			|| HauntedManors.manor(village) || HighCitadels.is(village) || CrownCastles.is(village);
+			|| HauntedManors.manor(village) || HighCitadels.is(village) || CrownCastles.is(village) || MapBuilds.seat(village) != null;
 		Castle.Keep keep = castleTown ? null : GrandSeats.beside(level, kingdom, bell, village.getBoundingBox());
 		Seats.Room store = pick.store();
 		String seatName;

@@ -206,6 +206,11 @@ final class Seats {
 		out.sort(Comparator.comparingLong(Building::volume).reversed());
 		// (a seat compound or a crown castle: its castle's rooms first, so the throne goes in the castle and not in a big house of the town round it)
 		BoundingBox castle = CrownCastles.castle(start);
+		if (MapBuilds.seat(start) instanceof MapBuilds.Piece hall) {
+			// (cut from a map in tiles, which say nothing of what stands in them: its main hall was marked as it was cut)
+			castle = hall.seat;
+			out.add(new Building(hall.seat, "main_hall"));
+		}
 		for (StructurePiece piece : start.getPieces()) {
 			if (piece instanceof SeatCompounds.Clean) {
 				castle = piece.getBoundingBox();
@@ -213,7 +218,7 @@ final class Seats {
 		}
 		if (castle != null) {
 			BoundingBox c = castle;
-			out.sort(Comparator.comparing((Building b) -> !c.isInside(b.box().getCenter())));
+			out.sort(Comparator.comparing((Building b) -> !b.box().equals(c)).thenComparing(b -> !c.isInside(b.box().getCenter())));
 		}
 		return out;
 	}

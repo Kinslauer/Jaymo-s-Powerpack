@@ -1,0 +1,108 @@
+{
+ "area": "area/port_city",
+ "origin": [
+  -430,
+  45,
+  -180
+ ],
+ "box": [
+  -418,
+  -268,
+  -124,
+  34
+ ],
+ "bottom": 50,
+ "top": 110,
+ "ground": 63,
+ "sea": 62,
+ "land": true,
+ "island": 60,
+ "margin": 1,
+ "id": "jaymoskingdoms:download/port_city/",
+ "name": "port_city",
+ "out": "out/port_city",
+ "chunk_entities": [],
+ "seat": [
+  -329,
+  -305,
+  69,
+  80,
+  -31,
+  -12
+ ],
+ "place": [
+ [-328, 68, -36, "jaymoskingdoms:shop_stall[facing=south]"],
+ [-325, 68, -36, "jaymoskingdoms:shop_stall[facing=south]"],
+ [-322, 68, -36, "jaymoskingdoms:shop_stall[facing=south]"],
+ [-319, 68, -36, "jaymoskingdoms:shop_stall[facing=south]"]
+ ],
+ "folk_every": 2,
+ "folk_trades": [
+  "fisherman",
+  "none",
+  "farmer",
+  "mason",
+  "none",
+  "librarian",
+  "weaponsmith",
+  "butcher",
+  "none",
+  "cartographer"
+ ],
+ "signs": {
+  "Harbour": [
+   "",
+   "Harbour",
+   "",
+   ""
+  ],
+  "Center": [
+   "",
+   "Market",
+   "",
+   ""
+  ],
+  "Mercato": [
+   "",
+   "Market",
+   "",
+   ""
+  ],
+  "Armory": [
+   "",
+   "Armoury",
+   "",
+   ""
+  ],
+  "STABLE": [
+   "",
+   "Stables",
+   "",
+   ""
+  ],
+  "INN SIlVER FISH": [
+   "The",
+   "Silver Fish",
+   "Inn",
+   ""
+  ],
+  "INN ALLA CARBONARA": [
+   "The",
+   "Harbour Inn",
+   "",
+   ""
+  ],
+  "^ Inn": [
+   "",
+   "Inn",
+   "",
+   ""
+  ],
+  "STATELY BUILDING": [
+   "",
+   "Town hall",
+   "",
+   ""
+  ]
+ }
+}

@@ -621,6 +621,11 @@ def packModsNoCf = [
 	// modrinth.com/datapack/tidal-towns): driftwood raft villages out on the deep ocean. Jaymo's Kingdoms makes each a
 	// Tideborn haven moored to the sea's trade (TidalTowns). Data only (structures), server-side worldgen. No CurseForge id looked up.
 	[dep: "maven.modrinth:tidal-towns:ahvrY85Y", cf: null],
+	// Castle Shift 0.3.0 (LGPL-3.0, by ksoichiro; shipped unchanged: modrinth.com/mod/castle-shift): small stone castles
+	// joined from 52 parts, so no two are quite alike. By itself about as common as villages; Jaymo's Kingdoms keeps one
+	// in six of its sites (PlacementReasons) and puts bandits or a lord in each (MapHolds). Server-side worldgen, needs
+	// only Fabric API. No CurseForge id looked up.
+	[dep: "maven.modrinth:castle-shift:ourVt02U", cf: null],
 	// Villages Unbound 1.0.1+mod (all rights reserved; by HardWater and ATi, the team behind Epic Structures: Villages;
 	// "feel free to add to any modpack"; linked unchanged: modrinth.com/datapack/villages-unbound): villages in biomes vanilla
 	// has none, each built in its biome's style from vanilla blocks (jungle, Nether, frozen ocean, mushroom island and old
@@ -1138,6 +1143,10 @@ def planeshiftJar = files("ports/planeshift/dist/planeshift-1.1.1-jaymo.1.jar")
 // Supplementaries and Quark blocks the pack doesn't have, so ports/integrated-villages rebuilds its data for 26.3 with
 // every building in vanilla blocks (PORT.md, build_port.py). Data only; needs Integrated API (packModsNoCf).
 def integratedVillagesJar = files("ports/integrated-villages/dist/integrated_villages-1.4.0+jaymo.26.3.jar")
+// Superfort (GPL-3.0, by superyahoomama: the Greco-Roman Castle map, curseforge.com/minecraft/worlds/greco-roman-castle):
+// the white hill castle and its town, cut from the map as structures Jaymo's Kingdoms places and founds. A jar of its own
+// because of its licence (ports/superfort/PORT.md, build_port.py). Data only.
+def superfortJar = files("ports/superfort/dist/superfort-1.0.0+jaymo.26.3.jar")
 // Ancient Remnants (Obscuria Modding License, by Obscuria; github.com/ObscuriaLithium/ancient-remnants): monoliths and
 // monuments with Elderhearts that grant blessings, research scraps and the codex. Its newest build is 26.1.x, so
 // ports/ancient-remnants is its 1.3.1 source ported to 26.3 Fabric (changes in ports/ancient-remnants/PORT.md). The
@@ -1376,6 +1385,7 @@ tasks.register("modpackMods", Sync) {
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
+	from superfortJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(packDir, "mods")
@@ -1397,7 +1407,7 @@ dependencies {
 }
 tasks.register("checkPackMods") {
 	// (Planeshift ships patched from ports/planeshift, not from a maven: One Dimension needs it)
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(planeshiftJar)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(superfortJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
 		"ports/ancient-remnants/fabric/src",
@@ -1532,6 +1542,7 @@ tasks.register("curseforgePack", Zip) {
 		from lukiJar
 		from planeshiftJar
 		from integratedVillagesJar
+		from superfortJar
 	from integratedVillagesJar
 		from taczOverhaulJar
 	from taczOverhaulJar
@@ -1579,7 +1590,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1628,6 +1639,7 @@ tasks.register("serverMods", Sync) {
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
+	from superfortJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(serverDir, "mods")
@@ -1656,6 +1668,7 @@ tasks.register("profileMods") {
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
 		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }
 		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
+		superfortJar.files.each { wanted << [jar: it, prefix: "superfort-"] }
 		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
