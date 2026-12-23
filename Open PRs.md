@@ -1,12 +1,12 @@
 ---
-updated: 2026-12-22 08:25
+updated: 2026-12-23 06:10
 ---
 # Open PRs
 
-1 open, as of 2026-12-22 08:25. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-23 06:10. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3963](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3963) Kitchen: hide the yellow interact box outside right-click and X reach
-- **Branch:** `codex/interact-reach` · **Updated:** 2026-12-22 (today)
+- **Branch:** `codex/interact-reach` · **Updated:** 2026-12-22 (1 day ago)
 - **Checks:** ✅ 6 passed
 - **Agent:** [[interact-reach]]
