@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 10:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -12,7 +12,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-Nothing stuck.
+- [[Agents/long-defence-one-take-in-game|long-defence-one-take-in-game]]: stalled, last change 2026-12-23. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
@@ -22,6 +22,14 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4026 the pillager ship has her guns and crew, and every crew lives aboard (Kingdoms, 2026-12-23)
+- [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
+- [ ] #4024 ships' helms at the stern, and Towns and Towers' ships sail (Kingdoms, 2026-12-23)
+- [ ] #4023 No kingdoms on small islands (Kingdoms, 2026-12-23)
+- [ ] #4022 castle sites never cut a building, a hill or the sea (Kingdoms, 2026-12-23)
+- [ ] #4021 A new world on a server gets a blank Ember's Atlas map (Powers, 2026-12-23)
+- [ ] #4018 fight to safety - runners turn on whoever corners them, acolytes stop running scared (Kingdoms, 2026-12-23)
+- [ ] #4017 Ember's Atlas minimap top-left in Antique style, badges under it (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4016 fishing rods with a line that hangs and swings, after Actually 3D Stuff (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4015 blows drawn across the view, at a readable pace (Powers, Kingdoms, 2026-12-23)
 - [ ] #4014 Hiders turn out for fires, nobody crouches in the open, busy means busy (Kingdoms, 2026-12-23)
@@ -74,19 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3957 talk dialogue review - no more dead ends, "Is that so?", vipers, limbs and gender (Kingdoms, 2026-12-22)
 - [ ] #3956 villagers sit, cook and talk in the square (Kingdoms, 2026-12-21)
 - [ ] #3955 the Lost Castle stands in the ground, not on it (Kingdoms, 2026-12-21)
-- [ ] #3954 guards per weapon, the long guard blocks, new long and low poses (Powers, Kingdoms, Kitchen, 2026-12-21)
-- [ ] #3952 Earlier warning before you go down (Powers, Kingdoms, 2026-12-21)
-- [ ] #3951 Hatchets, daggers and spears block on F (Powers, Kingdoms, Kitchen, 2026-12-21)
-- [ ] #3949 Limb by Limb handicaps - hop on one leg, crawl with none, nothing with no limbs (Powers, Kingdoms, Kitchen, 2026-12-21)
-- [ ] #3945 retro sounds - jsfxr cues for menus, lock-ons and power alerts (Powers, 2026-12-21)
-- [ ] #3944 Jade's look-at box switched on again (Powers, 2026-12-21)
-- [ ] #3943 no learning rings at the right edge (Powers, 2026-12-21)
-- [ ] #3942 Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box (Powers, 2026-12-21)
-- …and 1642 older ones.
+- …and 1650 older ones.
 
 ## Health
 
-9 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
