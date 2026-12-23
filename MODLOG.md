@@ -18482,3 +18482,10 @@ Not tested in game: only built by the PR checks.
 - **Imports**: Ember's Atlas no longer copies Xaero's Minimap waypoints or Xaero's World Map land into a server's map on first join (Andy: "Stop copying them, Xaero is out of the pack"). Xaero held one map for every world a server ever ran, so this brought in old worlds' deathpoints (20 on the Deck). Set in its pack defaults (autoImportWaypoints, autoImportMap false); the Import buttons in its marker list still work. Distant Horizons' far land stays on the map: it keeps its own cache per world.
 - `compat/WorldStamp` (configuration-phase payload), `client/EmbersAtlasWorlds`, `client/EmbersAtlasPreset`. Costs nothing per frame or tick: one small packet and a file check per join.
 - Built; not played.
+
+## 0.37.74 (2026-12-23): salvage - Deconstruct takes apart more, enchantments onto a book (#4028)
+
+- **More comes apart** (Andy's Salvage Workbench picks): things made more than one way come apart by their cheapest way; dyed things give the plain one back; stonecutter pieces give their share of the block (a slab half, stairs one); smithing work gives its base and addition (the template is used up); anything a `data/<ns>/salvage/*.json` file names comes apart as written (`{"items": {"mod:item": {"part:id": amount}}}`, read last, overrides). Raw logs, stone, cobble, sand, gravel and dirt stay whole; storage blocks, nuggets and dyes still do.
+- **Enchantments onto a book**: pulling apart enchanted gear with a plain book in your pack uses the book and gives an enchanted book with the enchantments; without one they're lost (the confirm message says so).
+- **JEI**: a Deconstruct page shows what each thing comes apart into, for one at full yield.
+- Classes: bits/Deconstruct (rebuild, made, readFiles, takeBook), client PullApartClient, client jei/DeconstructJei. Game tests: SalvageTests (6). Built and game-tested; not played.

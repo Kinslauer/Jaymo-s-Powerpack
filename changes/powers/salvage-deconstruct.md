@@ -1,5 +1,0 @@
-# salvage - Deconstruct takes apart more, enchantments onto a book
-- **More comes apart** (Andy's Salvage Workbench picks): things made more than one way come apart by their cheapest way; dyed things give the plain one back; stonecutter pieces give their share of the block (a slab half, stairs one); smithing work gives its base and addition (the template is used up); anything a `data/<ns>/salvage/*.json` file names comes apart as written (`{"items": {"mod:item": {"part:id": amount}}}`, read last, overrides). Raw logs, stone, cobble, sand, gravel and dirt stay whole; storage blocks, nuggets and dyes still do.
-- **Enchantments onto a book**: pulling apart enchanted gear with a plain book in your pack uses the book and gives an enchanted book with the enchantments; without one they're lost (the confirm message says so).
-- **JEI**: a Deconstruct page shows what each thing comes apart into, for one at full yield.
-- Classes: bits/Deconstruct (rebuild, made, readFiles, takeBook), client PullApartClient, client jei/DeconstructJei. Game tests: SalvageTests (6). Built and game-tested; not played.
