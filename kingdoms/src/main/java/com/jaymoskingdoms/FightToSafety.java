@@ -258,7 +258,9 @@ public final class FightToSafety {
 
 	/** {@code e} is set on {@code m} (its goal target or its brain's; unchecked, so no {@code canAttack} runs here). */
 	private static boolean after(Mob e, Mob m) {
-		return e.getTargetUnchecked() == m || e.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == m;
+		// (as Rulers.target: a brain without the memory, a zombie's say, throws on getMemory)
+		return e.getTargetUnchecked() == m || e.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
+			&& e.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == m;
 	}
 
 	/** On its feet and in the fight: alive, here, not downed, not a creative or spectating player. */
