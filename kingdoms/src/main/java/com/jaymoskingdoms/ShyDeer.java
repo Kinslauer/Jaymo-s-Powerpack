@@ -678,8 +678,8 @@ public final class ShyDeer {
 		return found;
 	}
 
-	/** Whether a scarecrow (Kitchen's or ours) keeps deer off {@code crop}. */
-	private static boolean guarded(ServerLevel level, BlockPos crop) {
+	/** Whether a scarecrow (Kitchen's or ours) keeps deer (and eagles) off {@code crop}. */
+	public static boolean guarded(ServerLevel level, BlockPos crop) {
 		return KitchenCompat.scarecrowed(level, crop) || strawScarecrow(level, crop) != null;
 	}
 

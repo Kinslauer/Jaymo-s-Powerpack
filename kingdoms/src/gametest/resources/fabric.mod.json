@@ -25,7 +25,8 @@
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
-			"com.jaymoskingdoms.ShipLifeTests"
+			"com.jaymoskingdoms.ShipLifeTests",
+			"com.jaymoskingdoms.primal.EagleTests"
 		]
 	},
 	"depends": {

@@ -1,7 +1,7 @@
 Primal (CurseForge mod-primal; mod id primal; github.com/AngelDGr/Primal), MIT licence (CurseForge, Modrinth and the
 mod's own mod_license; its repository carries no licence file).
-Kingdoms primal/* and client/primal/* port its deer, antlers and dreamcatcher: models, animations, textures, sounds and
-behaviour, rewritten for this pack's own shy deer. Credits: Tenebris Mors, Natsirt, Domino, Misty and Portakal.
+Kingdoms primal/* and client/primal/* port its deer, antlers, dreamcatcher, eagles, nest and eagle eggs: models,
+animations, textures, sounds and behaviour, rewritten for this pack. Credits: Tenebris Mors, Natsirt, Domino, Misty and Portakal.
 
 MIT License
 

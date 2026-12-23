@@ -9339,5 +9339,53 @@
 			"block/conduit/attack2",
 			"block/conduit/attack3"
 		]
+	},
+	"primal.eagle.idle": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.idle",
+		"sounds": [
+			"jaymoskingdoms:primal/eagle/eagle_idle1",
+			"jaymoskingdoms:primal/eagle/eagle_idle2",
+			"jaymoskingdoms:primal/eagle/eagle_idle3",
+			"jaymoskingdoms:primal/eagle/eagle_idle4",
+			"jaymoskingdoms:primal/eagle/eagle_idle5"
+		]
+	},
+	"primal.eagle.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.hurt",
+		"sounds": [
+			"jaymoskingdoms:primal/eagle/eagle_hurt1",
+			"jaymoskingdoms:primal/eagle/eagle_hurt2",
+			"jaymoskingdoms:primal/eagle/eagle_hurt3",
+			"jaymoskingdoms:primal/eagle/eagle_hurt4"
+		]
+	},
+	"primal.eagle.death": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.death",
+		"sounds": [
+			"jaymoskingdoms:primal/eagle/eagle_death1"
+		]
+	},
+	"primal.eagle.eat": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.eat",
+		"sounds": [
+			"mob/parrot/eat1",
+			"mob/parrot/eat2",
+			"mob/parrot/eat3"
+		]
+	},
+	"primal.eagle.flap": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.flap",
+		"sounds": [
+			"jaymoskingdoms:primal/eagle/eagle_flap1",
+			"jaymoskingdoms:primal/eagle/eagle_flap2",
+			"jaymoskingdoms:primal/eagle/eagle_flap3"
+		]
+	},
+	"primal.eagle.screech": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.eagle.screech",
+		"sounds": [
+			"jaymoskingdoms:primal/eagle/eagle_shriek1",
+			"jaymoskingdoms:primal/eagle/eagle_shriek2"
+		]
 	}
 }

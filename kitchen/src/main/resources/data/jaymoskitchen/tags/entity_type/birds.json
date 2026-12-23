@@ -21,6 +21,8 @@
 		{ "id": "alexsmobs:sunbird", "required": false },
 		{ "id": "cubeanimals:barnowl", "required": false },
 		{ "id": "cubeanimals:eagle", "required": false },
+		{ "id": "jaymoskingdoms:harpy_eagle", "required": false },
+		{ "id": "jaymoskingdoms:philippine_eagle", "required": false },
 		{ "id": "cubeanimals:toucan", "required": false },
 		{ "id": "naturalist:bird", "required": false },
 		{ "id": "naturalist:bluejay", "required": false },

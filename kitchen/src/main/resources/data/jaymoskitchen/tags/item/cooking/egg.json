@@ -15,6 +15,14 @@
       "required": false
     },
     {
+      "id": "jaymoskingdoms:harpy_eagle_egg",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:philippine_eagle_egg",
+      "required": false
+    },
+    {
       "id": "jaymospowers:prismallard_egg",
       "required": false
     }

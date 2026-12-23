@@ -2,8 +2,10 @@ package com.jaymoskingdoms.client.primal;
 
 import com.jaymoskingdoms.primal.AntlerBlock;
 import com.jaymoskingdoms.primal.DeerBreed;
+import com.jaymoskingdoms.primal.EagleBreed;
 import com.jaymoskingdoms.primal.HelmetAntlers;
 import com.jaymoskingdoms.primal.PrimalDeer;
+import com.jaymoskingdoms.primal.PrimalEagles;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.ChatFormatting;
@@ -23,6 +25,11 @@ public final class PrimalClient {
 		ModelLayerRegistry.registerModelLayer(DreamcatcherRenderer.LAYER, DreamcatcherRenderer::layer);
 		for (DeerBreed breed : DeerBreed.values()) {
 			EntityRenderers.register(PrimalDeer.type(breed), BreedDeerRenderer::new);
+		}
+		ModelLayerRegistry.registerModelLayer(WildEagleRenderer.GROWN, EagleGeometry::grown);
+		ModelLayerRegistry.registerModelLayer(WildEagleRenderer.YOUNG, EagleGeometry::young);
+		for (EagleBreed breed : EagleBreed.values()) {
+			EntityRenderers.register(PrimalEagles.type(breed), WildEagleRenderer::new);
 		}
 		BlockEntityRenderers.register(PrimalDeer.DREAMCATCHER_ENTITY, DreamcatcherRenderer::new);
 		HelmetAntlersLayer.register();

@@ -132,6 +132,89 @@ put(f'{D}/recipe/dreamcatcher.json', {'type': 'minecraft:crafting_shaped', 'cate
 LANG['block.jaymoskingdoms.dreamcatcher'] = 'Dreamcatcher'
 sound('dreamcatcher.strike', 'Dreamcatcher strikes', [f'block/conduit/attack{i}' for i in range(1, 4)])
 
+# ---- the eagles, their nests and eggs --------------------------------------------------------------------------------
+EAGLES = [('harpy_eagle', 'harpy', 'Harpy Eagle', 'polar_bear', 0xFFB9BEC6, 0xFFFFFFFF), ('philippine_eagle', 'philippine', 'Philippine Eagle', 'panda', 0xFFE0C090, 0xFFF2DCC0)]
+copy(f'{SRC}/textures/entity/eagle/baby/eagle.png', f'{A}/textures/entity/primal/eagle/chick.png')
+STAGES = ('', '_chipped', '_cracked')
+
+
+def model(src, name, up=0):
+    """A block model of Primal's as one of ours, its textures ours, raised by `up` pixels."""
+    text = re.sub(r'primal:block/', NS + 'block/primal/', open(f'{SRC}/models/block/{src}.json').read())
+    out = json.loads(text)
+    for key in ('format_version', 'credit'):
+        out.pop(key, None)
+    for e in out['elements']:
+        e.pop('color', None)
+        if not e.get('rotation', {}).get('angle'):
+            e.pop('rotation', None)
+        e['from'][1] += up
+        e['to'][1] += up
+    put(f'{A}/models/block/primal/{name}.json', out)
+
+
+model('nest', 'eagle_nest')
+nest = [{'apply': {'model': f'{NS}block/primal/eagle_nest_base'}}]
+model('nest_base', 'eagle_nest_base')
+for side in ('north', 'east', 'south', 'west'):
+    model(f'nest_{side}_side', f'eagle_nest_{side}')
+    nest.append({'apply': {'model': f'{NS}block/primal/eagle_nest_{side}'}, 'when': {side: 'true'}})
+for end in ('nest', 'nest_particle', 'eagle_egg_particle'):
+    copy(f'{SRC}/textures/block/{end}.png', f'{A}/textures/block/primal/{end}.png')
+ground = {}
+for eggs, word, shape in ((1, 'one', 'template_one_eagle_egg'), (2, 'two', 'template_two_eagle_eggs')):
+    model(shape, shape)
+    model(shape, shape + '_nest', 4)
+    for hatch, stage in enumerate(STAGES):
+        look = f'eagle_egg_{word}{stage}'
+        copy(f'{SRC}/textures/block/{look}.png', f'{A}/textures/block/primal/{look}.png')
+        for where in ('', '_nest'):
+            put(f'{A}/models/block/primal/{look}{where}.json', {'parent': f'{NS}block/primal/{shape}{where}', 'textures': {'egg': f'{NS}block/primal/{look}'}})
+        nest.append({'apply': {'model': f'{NS}block/primal/{look}_nest'}, 'when': {'eggs': str(eggs), 'hatch': str(hatch)}})
+        ground[f'eggs={eggs},hatch={hatch}'] = {'model': f'{NS}block/primal/{look}'}
+put(f'{A}/blockstates/eagle_nest.json', {'multipart': nest})
+put(f'{A}/items/eagle_nest.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}block/primal/eagle_nest'}})
+LANG['block.jaymoskingdoms.eagle_nest'] = 'Eagle Nest'
+copy(f'{SRC}/textures/item/eagle_egg.png', f'{A}/textures/item/primal/eagle_egg.png')
+put(f'{A}/models/item/eagle_egg.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}item/primal/eagle_egg'}})
+
+SILK = {'type': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}
+WHOLE = {'type': 'minecraft:any_of', 'terms': [SILK, {'type': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}}]}
+pools = [{'rolls': 1, 'condition': WHOLE, 'entries': [{'type': 'minecraft:item', 'name': NS + 'eagle_nest'}]},
+    {'rolls': 1, 'condition': {'type': 'minecraft:inverted', 'term': WHOLE}, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:stick', 'modifier': [
+        {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 3, 'max': 6}}, {'type': 'minecraft:explosion_decay'}]}]}]
+for name, coat, label, shell, tint, egg_tint in EAGLES:
+    copy(f'{SRC}/textures/entity/eagle/{coat}.png', f'{A}/textures/entity/primal/eagle/{coat}.png')
+    egg(name, shell, tint, label)
+    laid = name + '_egg'
+    put(f'{A}/items/{laid}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/eagle_egg',
+        'tints': [{'type': 'minecraft:constant', 'value': egg_tint - (1 << 32)}]}})
+    put(f'{A}/blockstates/{laid}.json', {'variants': ground})
+    LANG[f'block.jaymoskingdoms.{laid}'] = label + ' Egg'
+    # (one at a time: EagleEggBlock#playerDestroy)
+    drops(laid, {'type': 'minecraft:item', 'name': NS + laid})
+    for eggs in (1, 2):
+        pools.append({'rolls': 1, 'condition': {'type': 'minecraft:match_block', 'blocks': NS + 'eagle_nest', 'state': {'bird': coat, 'eggs': str(eggs)}},
+            'entries': [{'type': 'minecraft:item', 'name': NS + laid, 'modifier': [{'type': 'minecraft:set_count', 'count': eggs}]}]})
+    put(f'{D}/loot_table/entities/{name}.json', {'type': 'minecraft:entity', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item',
+        'name': 'minecraft:feather', 'modifier': [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}},
+        {'type': 'minecraft:enchanted_count_increase', 'count': {'type': 'minecraft:uniform', 'min': 0.0, 'max': 1.0}, 'enchantment': 'minecraft:looting'}]}]}],
+        'random_sequence': f'{NS}entities/{name}'})
+put(f'{D}/loot_table/blocks/eagle_nest.json', {'type': 'minecraft:block', 'pools': pools, 'random_sequence': f'{NS}blocks/eagle_nest'})
+biomes('harpy_eagle', 'jungle', 'sparse_jungle')
+biomes('philippine_eagle', 'bamboo_jungle')
+put(f'{D}/worldgen/feature/eagle_nest.json', {'type': NS + 'eagle_nest'})
+put(f'{D}/worldgen/placed_feature/eagle_nest.json', {'feature': NS + 'eagle_nest', 'placement': []})
+put(f'{D}/tags/entity_type/eagles.json', {'values': [NS + e[0] for e in EAGLES]})
+put(f'{D}/tags/entity_type/eagle_prey.json', {'values': ['minecraft:chicken', 'minecraft:rabbit', 'minecraft:parrot', f'#{NS}nature/small_prey',
+    {'id': 'naturalist:duck', 'required': False}]})
+sound('eagle.idle', 'Eagle calls', ours('eagle', *[f'eagle_idle{i}' for i in range(1, 6)]))
+sound('eagle.hurt', 'Eagle hurts', ours('eagle', *[f'eagle_hurt{i}' for i in range(1, 5)]))
+sound('eagle.death', 'Eagle dies', ours('eagle', 'eagle_death1'))
+sound('eagle.eat', 'Eagle eats', [f'mob/parrot/eat{i}' for i in range(1, 4)])
+sound('eagle.flap', 'Eagle flaps', ours('eagle', *[f'eagle_flap{i}' for i in range(1, 4)]))
+sound('eagle.screech', 'Eagle screeches', ours('eagle', 'eagle_shriek1', 'eagle_shriek2'))
+
 # ---- the shared files ------------------------------------------------------------------------------------------------
 put(f'{A}/lang/parts/primal.json', LANG)
 text = open(f'{A}/sounds.json').read().rstrip()

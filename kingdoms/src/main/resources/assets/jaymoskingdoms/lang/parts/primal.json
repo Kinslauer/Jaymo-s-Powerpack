@@ -20,5 +20,18 @@
   "tooltip.jaymoskingdoms.helmet_antlers.one": "An antler fixed to it",
   "tooltip.jaymoskingdoms.antler_helmet": "Craft beside a helmet to wear it",
   "block.jaymoskingdoms.dreamcatcher": "Dreamcatcher",
-  "subtitles.jaymoskingdoms.primal.dreamcatcher.strike": "Dreamcatcher strikes"
+  "subtitles.jaymoskingdoms.primal.dreamcatcher.strike": "Dreamcatcher strikes",
+  "block.jaymoskingdoms.eagle_nest": "Eagle Nest",
+  "item.jaymoskingdoms.harpy_eagle_spawn_egg": "Harpy Eagle Spawn Egg",
+  "entity.jaymoskingdoms.harpy_eagle": "Harpy Eagle",
+  "block.jaymoskingdoms.harpy_eagle_egg": "Harpy Eagle Egg",
+  "item.jaymoskingdoms.philippine_eagle_spawn_egg": "Philippine Eagle Spawn Egg",
+  "entity.jaymoskingdoms.philippine_eagle": "Philippine Eagle",
+  "block.jaymoskingdoms.philippine_eagle_egg": "Philippine Eagle Egg",
+  "subtitles.jaymoskingdoms.primal.eagle.idle": "Eagle calls",
+  "subtitles.jaymoskingdoms.primal.eagle.hurt": "Eagle hurts",
+  "subtitles.jaymoskingdoms.primal.eagle.death": "Eagle dies",
+  "subtitles.jaymoskingdoms.primal.eagle.eat": "Eagle eats",
+  "subtitles.jaymoskingdoms.primal.eagle.flap": "Eagle flaps",
+  "subtitles.jaymoskingdoms.primal.eagle.screech": "Eagle screeches"
 }
