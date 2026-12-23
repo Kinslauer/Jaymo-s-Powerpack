@@ -18468,3 +18468,17 @@ Not tested in game: only built by the PR checks.
   hangs still.
 - `client/fishing/{RodSwing,HoldMyItems}`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`, `tools/gen_rod_lines.py`.
 - Built; the swing's numbers run outside the game; not played, and not tried with shaders.
+
+## 0.37.72 (2026-12-23): Ember's Atlas minimap top-left in Antique style, badges under it (#4017)
+
+- **Map**: Ember's Atlas's minimap sits in the top-left corner and is drawn in its Antique style (inked land with symbols), as Andy asked ("bring embers to the left corner and make it the antique setting"). Set in its pack defaults (config/embersatlas/client-defaults.json) before it loads; once per install a corner, offset or style already saved in its client.json is dropped so it moves there too (marker jaymospowers-embersatlas-look-v1). It can still be moved or restyled in its own settings. Who sees it is unchanged: creative or the brass eyepiece.
+- **HUD**: the top-left rail (power badge, kin sense, party) moves down under the minimap and its coordinate lines while it shows there, the way it sat under Xaero's, and goes back up when it's hidden. HudZones gets reserveRail (same in all three copies).
+- `client/{EmbersAtlasPreset,EmbersAtlasHud}`, `client/hud/HudZones`. Cost: two field reads a frame.
+- Built; not played.
+
+## 0.37.73 (2026-12-23): A new world on a server gets a blank Ember's Atlas map (#4021)
+
+- **Map**: Ember's Atlas kept one map per server address, so a new Deck world opened on the last world's map (Andy, 12-23: a village on the map where today's world has deep ocean; it was the 12-22 world's). Now the server sends each joining player its world's stamp (seed and when the world was made, kept in the world folder as jaymospowers/world_made.txt) before the map opens, and a different stamp than last time on that server deletes that server's map folder (embersatlas/<address>), so the map starts blank. The first stamp a player gets for a server only is noted, so the map they have now is kept as it is (Andy's pick). Kept per player in config/jaymospowers/embersatlas-worlds.properties. Singleplayer worlds already had a map each.
+- **Imports**: Ember's Atlas no longer copies Xaero's Minimap waypoints or Xaero's World Map land into a server's map on first join (Andy: "Stop copying them, Xaero is out of the pack"). Xaero held one map for every world a server ever ran, so this brought in old worlds' deathpoints (20 on the Deck). Set in its pack defaults (autoImportWaypoints, autoImportMap false); the Import buttons in its marker list still work. Distant Horizons' far land stays on the map: it keeps its own cache per world.
+- `compat/WorldStamp` (configuration-phase payload), `client/EmbersAtlasWorlds`, `client/EmbersAtlasPreset`. Costs nothing per frame or tick: one small packet and a file check per join.
+- Built; not played.

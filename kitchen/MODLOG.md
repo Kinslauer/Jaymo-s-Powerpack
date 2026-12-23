@@ -5293,3 +5293,8 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
   jump and land: plain, cane pole, spinning, ledger, metal and netherite, in every view and in anyone's hands. The tighter
   the rod's drag, the less it sways. Nothing changes once the line is cast.
 - `pw/client/fishing/RodSwing`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`. Built; not played.
+
+## 0.10.0 (2026-12-23): HUD rail can sit under a top-left minimap (#4017)
+
+- HudZones gets reserveRail (same as the Powers and Kingdoms copies): the top-left rail starts under Ember's Atlas's minimap while it shows there.
+- Built; not played.

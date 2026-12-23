@@ -15,7 +15,8 @@
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.FoeTests",
-			"com.jaymoskingdoms.MaxWorldTests"
+			"com.jaymoskingdoms.MaxWorldTests",
+			"com.jaymoskingdoms.SeatSiteTests"
 		]
 	},
 	"depends": {
