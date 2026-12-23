@@ -1,0 +1,13 @@
+{
+	"parent": "minecraft:block/template_glass_pane_side",
+	"textures": {
+		"pane": {
+			"force_translucent": true,
+			"sprite": "jaymosnanites:block/shard_glass"
+		},
+		"edge": {
+			"force_translucent": true,
+			"sprite": "jaymosnanites:block/shard_glass_pane_top"
+		}
+	}
+}

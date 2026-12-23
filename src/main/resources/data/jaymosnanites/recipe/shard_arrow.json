@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" A ",
+		"ACA",
+		" A "
+	],
+	"key": {
+		"A": "minecraft:arrow",
+		"C": "jaymosnanites:shardling_crystal"
+	},
+	"result": {
+		"id": "jaymosnanites:shard_arrow",
+		"count": 4
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:flower_pot"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymosnanites:cube_bloom"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	],
+	"random_sequence": "jaymosnanites:blocks/potted_cube_bloom"
+}

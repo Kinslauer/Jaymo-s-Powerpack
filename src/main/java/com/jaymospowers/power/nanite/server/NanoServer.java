@@ -124,6 +124,8 @@ public final class NanoServer {
 		int dryTicks;
 		boolean jumpWasDown = true;
 		int sprintTicks = 1000;
+		/** Charged Lattice within reach, as of the last look (every half second). */
+		boolean byCharged;
 		int bridgeTicks;
 		/** A bridge you changed form off with someone still on it: it stays up under them till they're off. */
 		boolean bridgeLeft;
@@ -1137,6 +1139,13 @@ public final class NanoServer {
 			}
 			counters.lowWarned = false;
 			return state;
+		}
+		// beside charged Lattice: a little energy every tick, even while a power runs (it costs no minerals)
+		if (player.tickCount % 10 == 0) {
+			counters.byCharged = state.absorbed() && com.jaymospowers.power.nanite.nest.LatticeStorms.chargedNear(player);
+		}
+		if (counters.byCharged && NanoAttachments.energy(player) < EnergyRules.max(player)) {
+			NanoAttachments.setEnergy(player, Math.min(EnergyRules.max(player), NanoAttachments.energy(player) + com.jaymospowers.power.nanite.nest.LatticeStorms.FEED));
 		}
 		float energy = NanoAttachments.energy(player);
 		final int size = SizeRules.size(player);

@@ -506,6 +506,7 @@ public final class NaniteNest {
 		Block.popResource(level, heart, new ItemStack(NanoItems.SWARM_HEART));
 		Block.popResource(level, heart, new ItemStack(NanoItems.SEED_NANITES, 6 + random.nextInt(7)));
 		Block.popResource(level, heart, new ItemStack(Gadgets.GLOW_NANITES, 2 + random.nextInt(3)));
+		Block.popResource(level, heart, new ItemStack(NestBlocks.LATTICE_SEEDLING_ITEM, 1 + random.nextInt(2)));
 		Block.popResource(level, heart, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 4 + random.nextInt(5)));
 		level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 80, 1.5, 1.0, 1.5, 0.15);
 		level.sendParticles(new DustParticleOptions(NaniteMobs.AMETHYST, 1.4F), at.x, at.y, at.z, 60, 1.0, 0.8, 1.0, 0.1);
@@ -580,6 +581,11 @@ public final class NaniteNest {
 		final Map<String, Nest> all = new HashMap<>(level.getAttachedOrElse(NESTS, Map.of()));
 		all.put(Nest.key(nest.heart()), nest);
 		level.setAttached(NESTS, all);
+	}
+
+	/** (Kingdoms asks) Has a nest ever taken root in this world? */
+	public static boolean known(final ServerLevel level) {
+		return level.hasAttached(NESTS);
 	}
 
 	/** The nest whose heart is at {@code heart}, alive or dying, or null. */

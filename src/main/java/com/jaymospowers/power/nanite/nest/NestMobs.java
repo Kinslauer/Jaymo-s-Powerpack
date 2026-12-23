@@ -47,6 +47,10 @@ public final class NestMobs {
 	public static final EntityType<Shard> SHARD = register("shard",
 		EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.2F, 0.2F).clientTrackingRange(6).updateInterval(5).noLootTable());
 
+	/** A Shard Arrow in flight (see ShardArrow). */
+	public static final EntityType<ShardArrow> SHARD_ARROW = register("shard_arrow",
+		EntityType.Builder.<ShardArrow>of(ShardArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).noLootTable());
+
 	public static final Item SHARDLING_SPAWN_EGG = egg("shardling_spawn_egg", SHARDLING);
 	public static final Item SENTRY_SPAWN_EGG = egg("sentry_spawn_egg", SENTRY);
 	public static final Item LURKER_SPAWN_EGG = egg("lurker_spawn_egg", LURKER);

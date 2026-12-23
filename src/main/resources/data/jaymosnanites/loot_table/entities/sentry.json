@@ -34,6 +34,26 @@
 					}
 				}
 			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymosnanites:sentry_lens",
+					"modifier": {
+						"type": "minecraft:set_count",
+						"count": {
+							"type": "minecraft:uniform",
+							"min": 0,
+							"max": 1
+						}
+					}
+				}
+			],
+			"condition": {
+				"type": "minecraft:killed_by_player"
+			}
 		}
 	],
 	"random_sequence": "jaymosnanites:entities/sentry"

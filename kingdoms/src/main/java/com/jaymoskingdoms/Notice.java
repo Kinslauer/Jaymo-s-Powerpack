@@ -163,6 +163,8 @@ public final class Notice {
 			}
 			if (state.is(Blocks.TRIPWIRE)) {
 				into.add(new Spot(p.asLong(), Vec3.atCenterOf(p), SoundEvents.TRIPWIRE_ATTACH));
+			} else if (HomeTraps.isMossTrap(state)) {
+				into.add(new Spot(p.asLong() ^ 0x3055L << 40, Vec3.atCenterOf(p).add(0, 0.6, 0), SoundEvents.MOSS_STEP));
 			} else if (state.is(Creatures.TRAP_COVER)) {
 				into.add(new Spot(p.asLong() ^ 0xC0FEL << 40, Vec3.atCenterOf(p).add(0, 0.4, 0), SoundEvents.GRASS_BREAK));
 			} else if (wild && (state.is(Blocks.LEVER) || state.is(Blocks.TRIPWIRE_HOOK) || state.is(BlockTags.BUTTONS) || state.is(BlockTags.PRESSURE_PLATES))

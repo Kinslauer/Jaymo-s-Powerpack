@@ -638,6 +638,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SpiltLoot.register();
 		// (0.7.497) locks and keys: fitted locks, night locks on townsfolk's homes and shops, the key ring (and their attachments)
 		LOGGER.debug("locks attachments: {} {} {}", Locks.LOCKS, Locks.WORN_KEYS, NightLocks.INDEX);
+		LOGGER.debug("home traps attachment: {}", HomeTraps.LAID);
 		Locks.register();
 		// (where things came from, stolen marks, heirlooms, the strongbox)
 		Provenance.register();
@@ -677,6 +678,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();
+		HomeTraps.register();
 		// 0.7.126: crooks among the villagers (theft, muggings, arson, pickpockets, scams) and their attachments
 		LOGGER.debug("crook attachments: {} {} {}", Crooks.CROOK, Crooks.NOTORIETY, Crooks.HOME);
 		Crooks.register();

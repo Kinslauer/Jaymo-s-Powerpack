@@ -118,6 +118,12 @@ public final class NanoSounds {
 	public static final SoundEvent LATTICE_CHARGE = register("lattice_charge");
 	public static final SoundEvent LATTICE_FADE = register("lattice_fade");
 	public static final SoundEvent LATTICE_CRACKLE = register("lattice_crackle");
+	/** A Sentry Eye seeing something it watches for, and losing sight of it. */
+	public static final SoundEvent SENTRY_EYE_ON = register("sentry_eye_on");
+	public static final SoundEvent SENTRY_EYE_OFF = register("sentry_eye_off");
+	/** A Moss Trap snapping open, and settling back down. */
+	public static final SoundEvent MOSS_TRAP_SNAP = register("moss_trap_snap");
+	public static final SoundEvent MOSS_TRAP_RESET = register("moss_trap_reset");
 
 	// taking things in and out
 	public static final SoundEvent INSIDE_IN = register("inside_in");
