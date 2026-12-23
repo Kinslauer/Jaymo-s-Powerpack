@@ -48,6 +48,9 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   cave sketch and home (ScanPulse, HomeServer). The zoom itself is our own; its threat arrows start off, and markers and listening are left out.
 - Gathering (PullServer, JunkServer, ReachPower, PickupFilter, PickupScreen, PickupGroups, PullLook, ReachLook). Whose a thing on the ground is
   (Belongings) is our own; taking whole veins and hurrying crops along are left out.
+- Suit looks (Looks, ColorPickerScreen, NaniteCape, NaniteCompanion, SuitFit, the plate styles, chest lights, eyes and patterns in SuitRenderer and
+  TileTextures, the glider's wings in FormShapes, the 216 colours in SuitColors) and forms made of the suit (CubeCloud, SwarmShape, BridgeShape). The
+  layered plates' own chest lights, eyes and patterns (RigNanoSheets) are ours; team colours, earned lights, trails and nanite shapes are left out.
 - With friends (ShareRules, ShareServer, ShareStream, BoatRide, BoatSeatPositionMixin, BoatRiderLeaveMixin). Pets and companions climbing into
   the boat are our own.
 

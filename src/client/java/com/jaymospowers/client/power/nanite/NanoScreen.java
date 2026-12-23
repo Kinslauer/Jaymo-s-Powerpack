@@ -6,6 +6,7 @@ import java.util.List;
 import com.jaymospowers.client.power.nanite.look.TileTextures;
 import com.jaymospowers.client.power.nanite.voxel.VoxelLevels;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
+import com.jaymospowers.power.nanite.form.Looks;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
 import com.jaymospowers.power.nanite.form.NanoState;
 import com.jaymospowers.power.nanite.net.NanoPayloads;
@@ -157,7 +158,14 @@ public final class NanoScreen extends OptionsSubScreen {
 				Txt.t("screen.suit_plates.about", "The color of your suit's armor plates, mask and gauntlets.")),
 			suitColor(false, NanoSettings.suitLights, Txt.t("screen.suit_lights", "Lights"),
 				Txt.t("screen.suit_lights.about", "The color of your suit's light lines, eye slits and glow, and of its heads-up display.")));
+		this.list.addSmall(anyColor(true), anyColor(false));
 		this.list.addSmall(suitSteps(), null);
+
+		this.list.addHeader(Txt.t("screen.suit_looks", "Suit look (everyone sees it)").withStyle(ChatFormatting.AQUA));
+		this.list.addSmall(look(Looks.Part.STYLE, STYLES), look(Looks.Part.PATTERN, PATTERNS));
+		this.list.addSmall(look(Looks.Part.CHEST, CHESTS), look(Looks.Part.EYES, EYES));
+		this.list.addSmall(look(Looks.Part.CAPE, CAPES), look(Looks.Part.COMPANION, COMPANIONS));
+		this.list.addSmall(look(Looks.Part.WINGS, WINGS), null);
 
 		this.list.addHeader(Txt.t("screen.visor", "Visor (with the suit's helmet on)").withStyle(ChatFormatting.AQUA));
 		this.list.addSmall(
@@ -241,17 +249,94 @@ public final class NanoScreen extends OptionsSubScreen {
 		return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
 	}
 
-	/** A suit color button: the suit's own color, then the sixteen dyes (named the way the game names them). */
+	/** One choice for a part of the suit's look: its id (for its words in other languages), its name, and what it's like. */
+	private record Choice(String id, String name, String about) {
+	}
+
+	/** A part of the suit's look and its choices, in the order Looks numbers them. */
+	private record LookChoices(String id, String name, Choice... choices) {
+	}
+
+	private static final LookChoices STYLES = new LookChoices("style", "Plates",
+		new Choice("layered", "Layered", "Plates that pour out from your chest and lock over one another: the usual."),
+		new Choice("sleek", "Sleek", "Close to the body and smooth, a cube thin."),
+		new Choice("heavy", "Heavy", "Thick slabs with wide seams, a little darker."),
+		new Choice("scales", "Scales", "Row over row of small overlapping scales."),
+		new Choice("symbiote", "Symbiote", "Glossy black with white eyes, only a hint of your plates' color in it."));
+	private static final LookChoices PATTERNS = new LookChoices("pattern", "Pattern",
+		new Choice("none", "None", "No pattern: the usual."),
+		new Choice("circuits", "Circuits", "Faint lines of the suit's light across its plates, like a circuit board's."),
+		new Choice("stripes", "Stripes", "Faint bands of the suit's light round its plates."),
+		new Choice("chevrons", "Chevrons", "Faint chevrons of the suit's light down its plates."));
+	private static final LookChoices CHESTS = new LookChoices("chest", "Chest light",
+		new Choice("core", "Core", "A small core of light: the usual."),
+		new Choice("ring", "Ring", "A ring of light round a dark middle."),
+		new Choice("triangle", "Triangle", "A triangle of light, point up."),
+		new Choice("star", "Star", "A four-pointed star."),
+		new Choice("bar", "Bar", "A short bar of light across the chest."),
+		new Choice("none", "None", "No light on the chest."));
+	private static final LookChoices EYES = new LookChoices("eyes", "Eyes",
+		new Choice("slits", "Slits", "The narrow visor (a Symbiote's big white eyes): the usual."),
+		new Choice("round", "Big", "Two big glowing eyes."),
+		new Choice("band", "Band", "One band of light across the mask."),
+		new Choice("angry", "Angry", "Slanted slits, the inner corners low."),
+		new Choice("t", "T-visor", "A band across with a line down the middle."));
+	private static final LookChoices CAPES = new LookChoices("cape", "Cape",
+		new Choice("none", "None", "No cape: the usual."),
+		new Choice("short", "Short", "A cape of the suit's cubes to your hips, edged with its lights."),
+		new Choice("long", "Long", "A cape of the suit's cubes to your calves, edged with its lights."),
+		new Choice("split", "Split", "A long cape split up the middle into two tails."));
+	private static final LookChoices COMPANIONS = new LookChoices("companion", "Companion",
+		new Choice("none", "None", "Nothing floating beside you: the usual."),
+		new Choice("orb", "Orb", "A small orb of the suit's cubes floats by your shoulder."),
+		new Choice("ring", "Ring", "A turning ring of the suit's cubes floats by your shoulder."),
+		new Choice("cube", "Cube", "A turning cube of the suit's cubes floats by your shoulder."));
+	private static final LookChoices WINGS = new LookChoices("wings", "Glider wings",
+		new Choice("swept", "Swept", "Your cubes' usual swept wings, or with an elytra inside you, the elytra's own."),
+		new Choice("bat", "Bat", "A bat's wings, ribbed and scalloped."),
+		new Choice("bird", "Bird", "A bird's wings, feather by feather."),
+		new Choice("jet", "Jet", "A jet's straight wings and tail."));
+
+	/** A button for one part of the suit's look (Andy's nanite pick l1): each click the next choice, seen by everyone. */
+	private static AbstractWidget look(final Looks.Part part, final LookChoices of) {
+		final List<Integer> values = new java.util.ArrayList<>();
+		for (int i = 0; i < of.choices().length; i++) {
+			values.add(i);
+		}
+		final String key = "screen.suit_look." + of.id();
+		return CycleButton.<Integer>builder(v -> Txt.t(key + "." + of.choices()[v].id(), of.choices()[v].name()), part.in(NanoSettings.looks))
+			.withValues(values)
+			.withTooltip(v -> Tooltip.create(Txt.t(key + "." + of.choices()[v].id() + ".about", of.choices()[v].about())))
+			.create(Txt.t(key, of.name()), (button, v) -> NanoSettings.setLook(part, v));
+	}
+
+	/** Opens the grid of 216 colors more, for the plates or the lights. */
+	private AbstractWidget anyColor(final boolean plates) {
+		return net.minecraft.client.gui.components.Button.builder(plates ? Txt.t("screen.any_color.plates", "Any plate color...")
+				: Txt.t("screen.any_color.lights", "Any light color..."),
+				button -> this.minecraft.gui.setScreen(new ColorPickerScreen(this, plates)))
+			.tooltip(Tooltip.create(Txt.t("screen.any_color.about", "216 colors more, beside the dyes: pick one from a grid.")))
+			.build();
+	}
+
+	/**
+	 * A suit color button: the suit's own color, then the sixteen dyes (named the way the game names them), and the one you
+	 * picked from the grid, if it's on.
+	 */
 	private static AbstractWidget suitColor(final boolean plates, final int value, final Component name, final Component about) {
 		final List<Integer> values = new java.util.ArrayList<>();
 		for (int i = 0; i < com.jaymospowers.power.nanite.form.SuitColors.COUNT; i++) {
 			values.add(i);
 		}
+		if (com.jaymospowers.power.nanite.form.SuitColors.palette(value)) {
+			values.add(value);
+		}
 		return CycleButton.<Integer>builder(index -> {
 				final net.minecraft.world.item.DyeColor dye = com.jaymospowers.power.nanite.form.SuitColors.dye(index);
 				final int rgb = plates ? com.jaymospowers.power.nanite.form.SuitColors.plateTint(index) : com.jaymospowers.power.nanite.form.SuitColors.lightColor(index);
-				final Component word = dye != null ? Component.translatable("color.minecraft." + dye.getName())
-					: plates ? Txt.t("screen.suit_color.graphite", "Graphite") : Txt.t("screen.suit_color.nanite_cyan", "Nanite cyan");
+				final Component word = com.jaymospowers.power.nanite.form.SuitColors.palette(index) ? Txt.t("screen.suit_color.any", "Any color")
+					: dye != null ? Component.translatable("color.minecraft." + dye.getName())
+					: plates ? Txt.t("screen.suit_color.graphite", "Graphite") : Txt.t("screen.suit_color.own_lights", "Amethyst");
 				// a little square of the color, then its name in the button's own white
 				return Component.empty().append(Component.literal("\u25A0").withStyle(style -> style.withColor(rgb))).append(" ").append(word);
 			}, value)

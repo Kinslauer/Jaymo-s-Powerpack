@@ -217,11 +217,12 @@ public class NaniteBodyClient implements ClientModInitializer {
 		for (net.minecraft.client.KeyMapping key : NanoInput.GESTURE_KEYS) {
 			net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(key);
 		}
-		// on joining, tell the world which gestures are on (it checks the bridge's and the wall climber's itself) and the suit's colors
+		// on joining, tell the world which gestures are on (it checks the bridge's and the wall climber's itself) and the suit's colors and look
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
 			(handler, sender, client) -> client.execute(() -> {
 				NanoInput.sendGestures();
 				NanoInput.sendSuitColors();
+				NanoInput.sendLooks();
 				if (NanoSettings.threats) {
 					NanoInput.sendThreats();
 				}
@@ -284,6 +285,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new com.jaymospowers.client.power.nanite.look.ThrustJets(jetParent(avatar)));
 				helper.register(com.jaymospowers.client.power.nanite.look.NaniteArmor.layer(jetParent(avatar), context));
+				helper.register(new com.jaymospowers.client.power.nanite.look.NaniteCape(jetParent(avatar)));
+				helper.register(new com.jaymospowers.client.power.nanite.look.NaniteCompanion(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.WildSuitLook.Layer(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrappleStrand(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrabStrand(jetParent(avatar)));

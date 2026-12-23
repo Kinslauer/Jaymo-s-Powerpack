@@ -52,6 +52,11 @@ public final class VoxelRenderer {
 	public static long statNanos;
 	/** Tests only: draw every cube of every box, like before see-through cubes were left out. */
 	public static boolean everyCube;
+	/**
+	 * While a draw sets it: how much of a puffed-out box's grow its cubes keep (1: all, as the game shapes it; the suit's flat
+	 * pieces keep less, so they lie close over you, see SuitFit.press).
+	 */
+	static float press = 1.0F;
 
 	/**
 	 * Thrusters: the arms and legs whose palm or sole opens up into a nozzle while this model is drawn (null: none).
@@ -178,6 +183,7 @@ public final class VoxelRenderer {
 			// suited up: cubes that have turned into plates are drawn by the suit's own pass instead
 			final SuitRenderer.Frame suit = morph ? null : SuitRenderer.active;
 			final int suitRole = suit != null ? suit.role(part) : 0;
+			final int arm = suit != null && suitRole == SuitRenderer.ARMOR ? suit.arm(part) : 0;
 			final boolean nozzle = !morph && nozzles != null && detail.level() == 0 && nozzles.contains(part);
 			// the grapple arm (or the grabbing arm): this part's cubes stretched out along the strand
 			final VoxelStretch.Reach stretched = morph ? null : VoxelStretch.reachFor(part);
@@ -188,7 +194,7 @@ public final class VoxelRenderer {
 					drawToolCube(voxels, role == 1, tool, poseStack.last(), buffer, light, overlay, color, time, sizeMultiplier, halfU, halfV, detail.open());
 				} else {
 					drawCube(voxels, poseStack.last(), buffer, light, overlay, color, time, sizeMultiplier, halfU, halfV, detail.open(),
-						stretched != null ? null : suit, suitRole, nozzle, stretched);
+						stretched != null ? null : suit, suitRole, nozzle, stretched, arm);
 				}
 			}
 		}
@@ -406,7 +412,7 @@ public final class VoxelRenderer {
 		final VoxelCube voxels, final PoseStack.Pose pose, final VertexConsumer buffer,
 		final int light, final int overlay, final int color, final float time, final float sizeMultiplier,
 		final float halfU, final float halfV, final float open, final SuitRenderer.@Nullable Frame suit, final int suitRole, final boolean nozzle,
-		final VoxelStretch.@Nullable Reach stretched
+		final VoxelStretch.@Nullable Reach stretched, final int arm
 	) {
 		if (voxels.count == 0 && voxels.core == null) {
 			return;
@@ -433,11 +439,16 @@ public final class VoxelRenderer {
 			normals[face * 3 + 2] = scratch.z();
 		}
 
-		final float fill = voxels.fill(NanoSettings.cubeFill, open) * sizeMultiplier;
-		final boolean shimmer = NanoSettings.shimmer;
+		final float usualFill = voxels.fill(NanoSettings.cubeFill, open);
+		final float fill = usualFill * sizeMultiplier;
+		// (a heavy suit's or a symbiote's pieces are one solid slab: their cubes hold still)
+		final boolean shimmer = NanoSettings.shimmer && !(suit != null && SuitRenderer.solid(suit, suitRole));
 		final float[] data = voxels.data;
 		final float[] corners = new float[24];
 		final float[] looseAt = new float[4];
+		// a suit's flat pieces take their style's own silhouette (see SuitFit.shape)
+		final float[] shaped = suit != null && suitRole == SuitRenderer.ARMOR ? new float[7] : null;
+		final int style = shaped != null ? suit.style() : 0;
 		final int alpha = color >>> 24;
 		final int red = (color >> 16) & 0xFF;
 		final int green = (color >> 8) & 0xFF;
@@ -466,6 +477,15 @@ public final class VoxelRenderer {
 			float stretchX = 1.0F;
 			float stretchY = 1.0F;
 			float stretchZ = 1.0F;
+			if (shaped != null) {
+				SuitFit.shape(style, arm, voxels.box, data, o, shaped);
+				cx = shaped[0];
+				cy = shaped[1];
+				cz = shaped[2];
+				stretchX = shaped[3];
+				stretchY = shaped[4];
+				stretchZ = shaped[5];
+			}
 			if (moved != null) {
 				moved[0] = cx;
 				moved[1] = cy;
@@ -503,7 +523,7 @@ public final class VoxelRenderer {
 				scale *= SlipView.active.squeeze(wx, wy, wz); // streaming through bars: small right in them
 			}
 			if (suit != null) {
-				scale *= SuitRenderer.skinScale(suit, suitRole, wx, wy, wz, data[o], data[o + 1], data[o + 2], voxels.box);
+				scale *= SuitRenderer.skinScale(suit, suitRole, wx, wy, wz, data[o], data[o + 1], data[o + 2], voxels.box, usualFill);
 				if (scale <= 0.0F) {
 					continue; // a plate now (or a layer folded away)
 				}
@@ -524,7 +544,8 @@ public final class VoxelRenderer {
 				corners[corner * 3 + 2] = wz + sx * ez + sy * fz + sz * gz;
 			}
 
-			final int mask = (int) data[o + VoxelCube.FACES];
+			// (and the sides a swelling face's step shows, see SuitFit.shape)
+			final int mask = (int) data[o + VoxelCube.FACES] | (shaped != null ? (int) shaped[6] : 0);
 			for (int face = 0; face < 6; face++) {
 				if ((mask & (1 << face)) == 0) {
 					continue;

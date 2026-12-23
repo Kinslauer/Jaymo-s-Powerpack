@@ -11,6 +11,7 @@ import com.jaymospowers.client.power.nanite.look.BodyGlow;
 import com.jaymospowers.client.power.nanite.look.Glow;
 import com.jaymospowers.client.power.nanite.mixin.ModelPartAccessor;
 import com.jaymospowers.client.power.nanite.voxel.VoxelCube;
+import com.jaymospowers.power.nanite.form.Looks;
 import com.jaymospowers.power.nanite.form.MobCopy;
 import com.jaymospowers.power.nanite.form.NanoForm;
 import net.minecraft.client.model.geom.ModelPart;
@@ -67,6 +68,11 @@ public final class CubeCloud {
 	private final float[] targetSize;
 	private final float[] uv;
 	private final int[] layerOf;
+	/** Suited up as you changed, the form is made of the suit: its plates' color (ARGB; 0: your skin's own colors), and its lights'. */
+	private int suitTint;
+	private int suitLight;
+	/** The glider's wings as they were built (Looks.WINGS_...): another pick rebuilds them. */
+	private int wings;
 	private final float[] phase;
 	private final int[] tallestFirst;
 	/** Which cubes a form would rather use: armor 3, solid skin 2, see-through-able outer skin layer 1. */
@@ -793,7 +799,8 @@ public final class CubeCloud {
 			}
 		} else if (!this.dying && (wanted != this.form || (wanted == NanoForm.BLOCK && wantedBlock != this.block)
 			|| (wanted == NanoForm.MOB && !java.util.Objects.equals(frame.nano.mob().orElse(null), this.copy))
-			|| (wanted == NanoForm.SAY && this.live instanceof SayShape say && !say.text.equals(frame.nano.text())))) {
+			|| (wanted == NanoForm.SAY && this.live instanceof SayShape say && !say.text.equals(frame.nano.text()))
+			|| (wanted == NanoForm.GLIDER && Looks.Part.WINGS.in(frame.looks) != this.wings))) {
 			this.retarget(frame, wanted, wantedBlock, false);
 		}
 
@@ -1581,6 +1588,31 @@ public final class CubeCloud {
 		return this.anyFormColors;
 	}
 
+	/**
+	 * Suited up, a form is made of the suit: your skin's cubes take its plates' color, and its lines of light run through them
+	 * (see LiveShape.lines). Not a body still shaped like yours, nor a disguise: a block or a mob you copy looks like it, suit
+	 * or no suit. Wild nanites' own suit is black (see WildSuitLook).
+	 */
+	private void dress(final PlayerFrame frame, final NanoForm newForm) {
+		this.suitTint = 0;
+		if (!frame.suited || newForm.bodyShaped() || newForm == NanoForm.BLOCK || newForm == NanoForm.MOB) {
+			return;
+		}
+		final int style = Looks.style(frame.looks);
+		this.suitTint = 0xFF000000 | (this.wild >= 0 ? WILD_PLATES : com.jaymospowers.power.nanite.form.SuitColors.platePaint(frame.suitColors, style));
+		this.suitLight = com.jaymospowers.power.nanite.form.SuitColors.lightPaint(frame.suitColors, style);
+		for (int i = 0; i < this.n; i++) {
+			if (this.layerOf[i] == 0 && (this.liveColored == null || !this.liveColored[i])) {
+				// (each cube a shade lighter or darker, so the suit's color reads as nanites, not a flat paint)
+				final float vary = this.phase[i] / Mth.TWO_PI;
+				Arrays.fill(this.formColor, i * 6, i * 6 + 6, shade(this.suitTint, 0.84F + 0.16F * (vary - (float) Math.floor(vary))));
+			}
+		}
+	}
+
+	/** A wild host's plates in a form (glossy black, as their suit is). */
+	private static final int WILD_PLATES = 0x17151C;
+
 	private void retarget(final PlayerFrame frame, final NanoForm newForm, final @Nullable BlockState newBlock, final boolean firstTime) {
 		this.form = newForm;
 		this.block = newBlock;
@@ -1594,9 +1626,10 @@ public final class CubeCloud {
 				: FormShapes.squeeze();
 			case BOAT -> FormShapes.boat();
 			case GLIDER -> {
-				// (with an elytra inside, the elytra's own wings, in cubes)
-				final FormShape elytra = ElytraShape.forPlayer(frame);
-				yield elytra != null ? elytra : FormShapes.glider();
+				// (with an elytra inside, the elytra's own wings, in cubes, unless you picked others)
+				this.wings = Looks.Part.WINGS.in(frame.looks);
+				final FormShape elytra = this.wings == Looks.WINGS_SWEPT ? ElytraShape.forPlayer(frame) : null;
+				yield elytra != null ? elytra : FormShapes.glider(this.wings);
 			}
 			case CUSHION -> FormShapes.cushion();
 			case SQUEEZE -> FormShapes.squeeze();
@@ -1615,6 +1648,7 @@ public final class CubeCloud {
 			System.arraycopy(say.colors, 0, this.formColor, 0, this.n * 6);
 			this.liveColored = say.colored;
 		}
+		this.dress(frame, newForm);
 
 		// Hand out the shape's spots: high parts of the body go to high parts of the shape.
 		Arrays.fill(this.spotOf, -1);
@@ -2350,7 +2384,8 @@ public final class CubeCloud {
 			this.lastTarget[p + 1] = this.targetPos[p + 1];
 			this.lastTarget[p + 2] = this.targetPos[p + 2];
 			if (t >= this.switchAt[i]) {
-				this.usesFormColor[i] = formColors && this.spotOf[i] >= 0 || this.liveColored != null && this.liveColored[i];
+				this.usesFormColor[i] = formColors && this.spotOf[i] >= 0 || this.liveColored != null && this.liveColored[i]
+					|| this.suitTint != 0 && this.layerOf[i] == 0;
 			}
 			any |= this.usesFormColor[i];
 
@@ -3012,7 +3047,10 @@ public final class CubeCloud {
 		final float flash = kinetic.flash();
 		final float violet = charge > 0.0F || flash > 0.0F ? Math.min(1.0F, 0.35F + 0.65F * charge + flash) : 0.0F;
 		// a lava shell up (see LavaShellLook): every cube glows hot, molten light between them
-		final int light = this.shellHeat > 0.0F ? com.jaymospowers.client.power.nanite.look.LavaShellLook.MOLTEN : this.wild >= 0 ? this.wild : com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS;
+		final int light = this.shellHeat > 0.0F ? com.jaymospowers.client.power.nanite.look.LavaShellLook.MOLTEN : this.wild >= 0 ? this.wild
+			: this.suitTint != 0 ? this.suitLight : com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS;
+		// made of the suit: its lines of light glow once the cubes have settled (black lights don't shine)
+		final boolean lines = this.suitTint != 0 && light != 0 && this.time > this.latestRelease + LOCK_START;
 		final float seconds = ticks / 20.0F;
 		final float chargePulse = charge >= 1.0F ? 0.75F + 0.25F * Mth.sin(seconds * Mth.TWO_PI * 1.6F) : 1.0F;
 		final float crackleRate = 1.2F + 2.4F * charge;
@@ -3037,6 +3075,9 @@ public final class CubeCloud {
 			}
 			if (this.live != null && this.time > this.latestRelease) {
 				flare += this.live.glow(i, this.time);
+				if (lines && (this.liveColored == null || !this.liveColored[i])) {
+					flare += this.live.lines(i, this.time);
+				}
 			}
 			if (crackleOn > 0.0F) {
 				final float t = seconds * crackleRate + (((i * 0x9E3779B1) >>> 16) & 1023) / 1024.0F;

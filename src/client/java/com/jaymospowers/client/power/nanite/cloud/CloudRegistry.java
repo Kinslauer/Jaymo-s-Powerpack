@@ -50,6 +50,12 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<Integer> NANITE_ARMOR = RenderStateDataKey.create(() -> "jaymosnanites nanite armor");
 	/** Suited up: which nanite pieces carry suit enchantments (bits from SuitRules.bit), so they shimmer. */
 	public static final RenderStateDataKey<Integer> SUIT_GLINT = RenderStateDataKey.create(() -> "jaymosnanites suit glint");
+	/** How the suit looks beside its colors (Looks, packed). */
+	public static final RenderStateDataKey<Integer> LOOKS = RenderStateDataKey.create(() -> "jaymosnanites suit looks");
+	/** The suit's cape and its floating companion, if they're out (see NaniteCape, NaniteCompanion). */
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.NaniteCape.Drawn> CAPE = RenderStateDataKey.create(() -> "jaymosnanites cape");
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.NaniteCompanion.Drawn> COMPANION =
+		RenderStateDataKey.create(() -> "jaymosnanites companion");
 	/** The suit's colors (SuitColors, packed: plates and lights). */
 	public static final RenderStateDataKey<Integer> SUIT_COLORS = RenderStateDataKey.create(() -> "jaymosnanites suit colors");
 	/** Just soaked an enchanted book in: how bright the suit's violet flash is (0 to 1). */

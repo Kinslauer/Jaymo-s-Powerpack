@@ -168,7 +168,7 @@ public abstract class AvatarRendererMixin {
 			SuitRenderer.end();
 		});
 		if (suit != null) {
-			final TileTextures.Tiles plain = TileTextures.white();
+			final TileTextures.Tiles plain = TileTextures.white(suit.style());
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(plain != null ? plain.id() : CloudDraw.WHITE), (pose, buffer) -> {
 				final PoseStack armPose = new PoseStack();
 				armPose.last().set(pose);
@@ -184,7 +184,8 @@ public abstract class AvatarRendererMixin {
 		}
 		final net.minecraft.client.player.LocalPlayer self = Minecraft.getInstance().player;
 		final BodyGlow glow = (self != null && NanoAttachments.get(self).suited()
-			? BodyGlow.steady(time / 20.0F).withTint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(com.jaymospowers.power.nanite.form.SuitColors.of(self))))
+			? BodyGlow.steady(time / 20.0F).withTint(com.jaymospowers.power.nanite.form.SuitColors.lightPaint(com.jaymospowers.power.nanite.form.SuitColors.of(self),
+				com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(self))))
 			: BodyGlow.steady(time / 20.0F)).withEnergy(BodyGlow.energyLight(energy, time / 20.0F, player.getId())).molten(heat);
 		if (glow.any()) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
@@ -298,6 +299,14 @@ public abstract class AvatarRendererMixin {
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_HEAT, Math.max(com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player),
 			com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(player.getId())));
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_COLORS, com.jaymospowers.power.nanite.form.SuitColors.of(player));
+		((FabricRenderState) state).setData(CloudRegistry.LOOKS, com.jaymospowers.power.nanite.form.Looks.of(player));
+		// the suit's cape (it takes the place of a cape of the game's own) and its floating companion
+		final com.jaymospowers.client.power.nanite.look.NaniteCape.Drawn cape = com.jaymospowers.client.power.nanite.look.NaniteCape.of(player);
+		((FabricRenderState) state).setData(CloudRegistry.CAPE, cape);
+		if (cape != null) {
+			state.showCape = false;
+		}
+		((FabricRenderState) state).setData(CloudRegistry.COMPANION, com.jaymospowers.client.power.nanite.look.NaniteCompanion.of(player));
 		// on thrusters: lean into the flight (the game's own flying tilt, only as far as the lean has got), legs still
 		final com.jaymospowers.client.power.nanite.look.ThrustLook.Pose thrust = com.jaymospowers.client.power.nanite.look.ThrustLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.THRUST, thrust);

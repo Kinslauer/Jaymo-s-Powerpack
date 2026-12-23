@@ -43,6 +43,8 @@ public final class NanoSettings {
 		int suitLights = 0;
 		/** The footsteps the suit leaves (SuitColors.STEPS_*: none, prints, sparks, ripples). */
 		int suitSteps = 0;
+		/** How the suit looks beside its colors (Looks, packed). */
+		int looks = 0;
 		/** The visor: the sky view, the threat arrows (off until switched on), the clock and place names, the zoom's step. */
 		boolean skyView = true;
 		boolean threats = false;
@@ -78,6 +80,7 @@ public final class NanoSettings {
 			suitPlates = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitPlates);
 			suitLights = com.jaymospowers.power.nanite.form.SuitColors.valid(saved.suitLights);
 			suitSteps = com.jaymospowers.power.nanite.form.SuitColors.validSteps(saved.suitSteps);
+			looks = com.jaymospowers.power.nanite.form.Looks.clean(saved.looks);
 			skyView = saved.skyView;
 			threats = saved.threats;
 			visorClock = saved.visorClock;
@@ -109,6 +112,7 @@ public final class NanoSettings {
 		saved.suitPlates = suitPlates;
 		saved.suitLights = suitLights;
 		saved.suitSteps = suitSteps;
+		saved.looks = looks;
 		saved.skyView = skyView;
 		saved.threats = threats;
 		saved.visorClock = visorClock;
@@ -159,6 +163,8 @@ public final class NanoSettings {
 	public static volatile int suitPlates = 0;
 	public static volatile int suitLights = 0;
 	public static volatile int suitSteps = 0;
+	/** How the suit looks beside its colors (Looks, packed); everyone sees it. */
+	public static volatile int looks = 0;
 
 	/** The visor's sky view: up in the air, what's below out in the open, and where a glide or a fall will come down. */
 	public static volatile boolean skyView = true;
@@ -186,6 +192,12 @@ public final class NanoSettings {
 	public static void setSuitSteps(final int steps) {
 		suitSteps = com.jaymospowers.power.nanite.form.SuitColors.validSteps(steps);
 		NanoInput.sendSuitColors();
+	}
+
+	/** Picks one part of how your suit looks (Looks.Part): kept here, and the world told (so everyone sees it). */
+	public static void setLook(final com.jaymospowers.power.nanite.form.Looks.Part part, final int value) {
+		looks = part.with(looks, value);
+		NanoInput.sendLooks();
 	}
 
 	public static boolean gesture(final int bit) {

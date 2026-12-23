@@ -280,10 +280,20 @@ public final class NanoServer {
 				context.player().setAttached(NanoAttachments.SUIT_COLORS, packed);
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.LookPick.TYPE, (payload, context) -> pickLook(context.player(), payload.packed()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Say.TYPE, (payload, context) -> say(context.player(), payload.text()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Mimic.TYPE, (payload, context) -> mimic(context.player(), payload.entityId()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Grapple.TYPE, (payload, context) -> grapple(context.player(), payload.point()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.CopyMob.TYPE, (payload, context) -> copyMob(context.player(), payload.entityId()));
+	}
+
+	/** Someone picked how their suit looks: kept with anything that isn't a look put right, and everyone sees it. */
+	public static void pickLook(final ServerPlayer player, final int packed) {
+		final int look = com.jaymospowers.power.nanite.form.Looks.clean(packed);
+		final Integer had = player.getAttached(NanoAttachments.LOOKS);
+		if (had == null ? look != 0 : had != look) {
+			player.setAttached(NanoAttachments.LOOKS, look);
+		}
 	}
 
 	// ---------------------------------------------------------------- requests

@@ -170,7 +170,18 @@ public final class NanoPayloads {
 		}
 	}
 
-	/** Flip one of the /nano switches (feature bit, on or off). */
+	/** How the suit looks beside its colors, as the player picked it (see Looks: every part, packed). */
+	public record LookPick(int packed) implements CustomPacketPayload {
+		public static final Type<LookPick> TYPE = new Type<>(id("suit_looks"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LookPick> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, LookPick::packed, LookPick::new);
+
+		@Override
+		public Type<LookPick> type() {
+			return TYPE;
+		}
+	}
+
 	/** The suit's colors as the player picked them (see SuitColors: plates and lights, packed). */
 	public record SuitColorPick(int packed) implements CustomPacketPayload {
 		public static final Type<SuitColorPick> TYPE = new Type<>(id("suit_colors"));
@@ -183,6 +194,7 @@ public final class NanoPayloads {
 		}
 	}
 
+	/** Flip one of the /nano switches (feature bit, on or off). */
 	public record Toggle(long feature, boolean on) implements CustomPacketPayload {
 		public static final Type<Toggle> TYPE = new Type<>(id("toggle"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Toggle> CODEC =
@@ -752,6 +764,7 @@ public final class NanoPayloads {
 		PayloadTypeRegistry.serverboundPlay().register(SuitEnchant.TYPE, SuitEnchant.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GestureBits.TYPE, GestureBits.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SuitColorPick.TYPE, SuitColorPick.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(LookPick.TYPE, LookPick.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Say.TYPE, Say.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Mimic.TYPE, Mimic.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CopyMob.TYPE, CopyMob.CODEC);
