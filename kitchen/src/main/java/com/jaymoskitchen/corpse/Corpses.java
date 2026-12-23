@@ -496,10 +496,12 @@ public final class Corpses {
 		if (rodsFall) {
 			RodFall.fall(level, mob, kept);
 		}
-		if (!fades) {
+		boolean butchery = com.jaymoskitchen.butchery.Butchery.on();
+		if (!fades && butchery) {
 			birdMeat(mob, kept);
 		}
-		String death = kind == CorpseKind.ANIMAL ? CleanKill.of(mob) : CleanKill.CLEAN;
+		// (Vanilla+, no butchering: the body keeps just what the mob dropped, however it died)
+		String death = kind == CorpseKind.ANIMAL && butchery ? CleanKill.of(mob) : CleanKill.CLEAN;
 		// how it died costs it hide or meat (a wolf's kill, a burnt one, one beaten to death)
 		List<ItemStack> spoiled = CleanKill.spoil(death, kept);
 		corpse.setUp(look(mob), kind, kept, level.getRandom().nextInt(3) + 1);

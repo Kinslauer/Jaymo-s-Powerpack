@@ -185,6 +185,10 @@ public final class Butchers {
 	}
 
 	public static void register() {
+		if (!com.jaymoskitchen.butchery.Butchery.on()) {
+			// (Vanilla+: no butchering, so no butcher villagers taking bodies either)
+			return;
+		}
 		UseEntityCallback.EVENT.register(Butchers::onUse);
 		ServerTickEvents.END_SERVER_TICK.register(Butchers::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -218,7 +222,7 @@ public final class Butchers {
 
 	/** A grown villager whose trade is butchering (vanilla's butcher; MCA's villagers share the profession). */
 	public static boolean isButcher(Entity entity) {
-		return entity instanceof Villager villager && !villager.isBaby()
+		return com.jaymoskitchen.butchery.Butchery.on() && entity instanceof Villager villager && !villager.isBaby()
 			&& villager.getVillagerData().profession().is(VillagerProfession.BUTCHER);
 	}
 

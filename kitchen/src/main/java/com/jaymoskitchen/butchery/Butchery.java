@@ -72,7 +72,21 @@ public final class Butchery {
 	/** The same, for hooks that want the bottle drunk too (whose blood it is: {@link BloodBottleItem#donor}). */
 	private static final List<java.util.function.BiPredicate<ServerPlayer, ItemStack>> ON_DRINK_BOTTLE = new ArrayList<>();
 
+	/**
+	 * Andy (2026-12-23, of Vanilla+): "remove the butchering from vanilla+ using an axe on a corpse should now give its
+	 * regular drops". Butchering is Reason's: it runs only beside Jaymo's Powers (the main pack). Kitchen on its own
+	 * (Vanilla+) has none of it: no hooks, bleeding, skinning, gutting, cutting up, rough jobs or butcher villagers, and
+	 * an axe chopped into a carcass gives just what the animal would have dropped ({@code CorpseEntity#chopForDrops}).
+	 * Read on both sides, as Kitchen's freerun is ({@code KitchenFreerun}).
+	 */
+	private static final boolean ON = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers");
+
 	private Butchery() {
+	}
+
+	/** Whether butchering is in this game: only beside Jaymo's Powers (see {@link #ON}). */
+	public static boolean on() {
+		return ON;
 	}
 
 	public static void register() {
