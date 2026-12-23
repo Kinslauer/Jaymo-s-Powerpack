@@ -79,9 +79,15 @@ final class Castle {
 	record Site(BlockPos center, Direction facing, int floor, double score) {
 	}
 
-	/** The flattest spot {@code min}-{@code max} from the bell, big enough, with the fewest of the village's buildings in the way. */
+	/**
+	 * The flattest spot {@code min}-{@code max} from the bell, big enough, with the fewest of the village's buildings in the
+	 * way: one that cuts nothing ({@link SiteGround#unfit}) if there is one, else the best of the rest.
+	 */
 	static Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom) {
 		Site site = site(level, bell, halfWidth, min, max, turnFrom, false);
+		if (site == null) {
+			site = site(level, bell, halfWidth, min, max, turnFrom, false, false);
+		}
 		if (site == null) {
 			throw new IllegalStateException("no candidates");
 		}
@@ -89,16 +95,24 @@ final class Castle {
 	}
 
 	/**
-	 * As {@link #site(ServerLevel, BlockPos, int, int, int, double)}; with {@code madeOnly}, only spots whose land is
-	 * already made are looked at, and null if there are none. A castle raised beside a new capital in the background
+	 * As {@link #site(ServerLevel, BlockPos, int, int, int, double)}, but only a spot that cuts nothing ({@link
+	 * SiteGround#unfit}: no building, wall, hill or water in the way of its clearing), else null; with {@code madeOnly},
+	 * only spots whose land is already made are looked at. A castle raised beside a new capital in the background
 	 * ({@link GrandSeats#beside}, from {@link TownWakes}) looks only at made land: a 116-across castle's spots, generated to
 	 * be looked at, held the server thread 110 s on the Deck (2026-12-20).
 	 */
 	static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom,
 		boolean madeOnly) {
+		return site(level, bell, halfWidth, min, max, turnFrom, madeOnly, true);
+	}
+
+	/** The site; with {@code whole}, only one that cuts nothing ({@link SiteGround#unfit}), else null. */
+	private static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom,
+		boolean madeOnly, boolean whole) {
 		// (0.5.1) only ground already loaded, if there's any: a big seat's far candidates would otherwise be generated to look at
+		java.util.Map<String, Integer> refused = new java.util.TreeMap<>();
 		for (boolean onlyLoaded : madeOnly ? new boolean[] {true} : new boolean[] {true, false}) {
-			Site best = null;
+			List<Site> sites = new ArrayList<>();
 			for (int r = min; r <= max; r += 6) {
 				for (int i = 0; i < 16; i++) {
 					double a = turnFrom + i / 16.0 * Math.PI * 2.0;
@@ -113,14 +127,27 @@ final class Castle {
 						// (never raised over a player: they'd be walled in)
 						site = new Site(site.center(), site.facing(), site.floor(), site.score() + PLAYER_PENALTY);
 					}
-					if (best == null || site.score < best.score) {
-						best = site;
-					}
+					sites.add(site);
 				}
 			}
-			if (best != null) {
-				return best;
+			// (stable: of equal scores, the nearest first, as before)
+			sites.sort(java.util.Comparator.comparingDouble(Site::score));
+			for (Site site : sites) {
+				String why = whole ? SiteGround.unfit(level, site.center(), halfWidth, site.floor()) : null;
+				if (why == null) {
+					return site;
+				}
+				refused.merge(why.startsWith("it would cut") ? "it would cut a building" : why.replaceAll(" at -?\\d+, -?\\d+, -?\\d+$", ""), 1,
+					Integer::sum);
 			}
+			if (!sites.isEmpty()) {
+				// (land not yet made is looked at only when none was: generating a big seat's far spots stalls the server)
+				break;
+			}
+		}
+		if (!refused.isEmpty()) {
+			JaymosKingdoms.LOGGER.info("No spot {} across by {} would stand without cutting anything: {}", halfWidth * 2 + 1, bell.toShortString(),
+				refused);
 		}
 		return null;
 	}
@@ -170,8 +197,15 @@ final class Castle {
 			|| state.is(NATURAL_GROUND);
 	}
 
-	/** Builds the kingdom's seat (a random kind) and its watchtowers, in the village's materials. */
+	/**
+	 * Builds the kingdom's seat (a random kind) and its watchtowers, in the village's materials; water its blocks are laid
+	 * in goes, not pushed up round them ({@link StillWater}).
+	 */
 	static Keep build(ServerLevel level, Faction kingdom, BlockPos bell, @org.jspecify.annotations.Nullable Kind forced) {
+		return StillWater.hold(() -> raise(level, kingdom, bell, forced));
+	}
+
+	private static Keep raise(ServerLevel level, Faction kingdom, BlockPos bell, @org.jspecify.annotations.Nullable Kind forced) {
 		RandomSource random = level.getRandom();
 		// (0.5.1: a seat built from nothing is the citadel, unless an operator asks for one of the old kinds)
 		Kind kind = forced != null ? forced : Kind.CITADEL;
