@@ -29574,3 +29574,8 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - Saved on the world through restarts. **/maxworld undo** puts the world's tier and each player's tier and opened tier back (`max_world_before` on the player; someone away gets theirs back on their next join). Deeds and Knowledge gained meanwhile stay.
 - **/knowledge** shows your Knowledge level; **/knowledge <0-5> [player]** sets it (bosses below counted slain, above not, with the level chime; `Knowledge.set`). Same permission.
 - `MaxWorld`, hooks in `WorldTiers` (join), `ZombieHordes.day`, `HordeDays`, `Doomsday`; game test `MaxWorldTests`. Built; not played.
+
+## 0.24.81 (2026-12-23): A villager helping with a log takes the last step to it (#4029)
+
+- Someone coming to take the other end of a log could stop just out of reach (a path counts as walked a block short of where it goes) and stand there until the one waiting gave up and dragged it alone. Now they step straight to the end once their path is done (`LogHauls.helpTick`).
+- Checked with the Kingdoms game tests; not played.
