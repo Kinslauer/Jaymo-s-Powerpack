@@ -55,6 +55,41 @@ public final class LogHaulTests {
 		return tree;
 	}
 
+	/** What has hold of {@code v}, of the things {@link LogHauls#free} asks about (so a failure names what kept a neighbour from being asked). */
+	private static String keptBy(final Villager v) {
+		final StringBuilder why = new StringBuilder();
+		final java.util.function.BiConsumer<Boolean, String> note = (is, what) -> {
+			if (is) {
+				why.append(what).append(' ');
+			}
+		};
+		note.accept(v.isSleeping(), "asleep");
+		note.accept(v.hurtTime > 0, "hurt");
+		note.accept(Downed.isDowned(v), "downed");
+		note.accept(Captives.bound(v), "bound");
+		note.accept(LogHauls.busy(v), "a haul");
+		note.accept(LogCarry.holds(v), "a log");
+		note.accept(Comrades.target(v) != null, "a fight");
+		note.accept(McaCompat.busy(v), "MCA");
+		note.accept(McaCompat.panicking(v), "panic");
+		note.accept(Frights.afraid(v.getUUID()), "fright");
+		note.accept(RunForHelp.running(v), "running for help");
+		note.accept(Neighbours.meeting(v), "a neighbour");
+		note.accept(Overheard.inScene(v), "an overheard scene");
+		note.accept(SceneMood.held(v), "a scene's mood");
+		note.accept(Trespass.watching(v), "watching a trespasser");
+		note.accept(Approaches.talking(v), "an approach");
+		note.accept(Tag.playing(v), "tag");
+		note.accept(SpotLife.busy(v), "a spot indoors");
+		note.accept(SeatLife.busy(v), "a seat");
+		note.accept(HearthWork.busy(v) || HearthDays.busy(v), "hearth work");
+		note.accept(StreetFolk.held(v), "the street");
+		note.accept(Routines.busy(v), "a routine");
+		note.accept(Lumberjacks.busy(v), "lumber");
+		note.accept(!Routines.idle(v), "(not idle)");
+		return why.isEmpty() ? "nothing known" : why.toString().trim();
+	}
+
 	/** One of MCA's townsfolk, grown, at {@code x, z}. */
 	private static Villager townsperson(final GameTestHelper helper, final int x, final int z) {
 		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(x, 1, z));
@@ -133,13 +168,13 @@ public final class LogHaulTests {
 				}
 				final PeopleLedger.Person row = PeopleLedger.get(helper.getLevel().getServer()).person(hauler.getUUID());
 				throw helper.assertionException("no hand by tick %s: hauls begun %s, phase %s, the log liftable %s at %s, the hauler holds it %s at %s (no AI %s, asleep %s, riding %s, hurt %s, "
-					+ "path done %s, walk target %s, brain held %s, ledger row %s), hands %s, asked %s, the neighbour free %s, day time %s, players %s, near: %s",
+					+ "path done %s, walk target %s, brain held %s, ledger row %s), hands %s, asked %s, the neighbour free %s, day time %s, players %s, the neighbour is kept by: %s, near: %s",
 					helper.getTick(), asked[0], h == null ? -1 : h.phase, tree.liftable(), helper.relativeVec(tree.position()), holds, helper.relativeVec(hauler.position()),
 					hauler.isNoAi(), hauler.isSleeping(), hauler.isPassenger(), hauler.hurtTime, hauler.getNavigation().isDone(),
 					hauler.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).map(w -> w.getTarget().currentBlockPosition().toShortString()).orElse("none"),
 					LogHauls.brainStep(hauler), row == null ? "none" : row.ties().size() + " ties",
 					tree.load == null ? 0 : tree.load.hands.size(), h == null || h.help == null ? "nobody" : h.help.mob, LogHauls.free(neighbour),
-					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), near);
+					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), keptBy(neighbour), near);
 			}
 			if (h == null) {
 				if (tree.load == null && LogHauls.free(neighbour)) {

@@ -59,11 +59,13 @@ public final class StreetFolk {
 
 	/**
 	 * A townsperson who can take notice of something in the street: a villager awake and on their feet, not a foe of
-	 * {@code player}'s (when there is one), not downed, bound, fighting, fleeing or in a talk.
+	 * {@code player}'s (when there is one), not downed, bound, fighting, fleeing, in a talk or carrying a log.
 	 */
 	static boolean aware(Villager v, @Nullable ServerPlayer player) {
 		if (!v.isAlive() || v.isNoAi() || v.isSleeping() || v.isPassenger() || Downed.isDowned(v) || Captives.bound(v) || HeldFast.locked(v)
-			|| Frights.afraid(v.getUUID()) || McaCompat.panicking(v) || Comrades.target(v) != null || Conversations.busy(v)) {
+			|| Frights.afraid(v.getUUID()) || McaCompat.panicking(v) || Comrades.target(v) != null || Conversations.busy(v)
+			// (hands full of a log, their own or a neighbour's: they've no eyes for the street)
+			|| LogHauls.busy(v) || LogCarry.holds(v)) {
 			return false;
 		}
 		return player == null || !Hails.foe(v, player) && !Conversations.busy(player);
@@ -71,7 +73,9 @@ public final class StreetFolk {
 
 	/** {@link #aware}, and with nothing else to do just now: the routines, a meal, a talk, a job have no hold on them. */
 	static boolean free(Villager v, @Nullable ServerPlayer player) {
-		return aware(v, player) && !held(v) && CoinToss.free(v) && Routines.idle(v) && !TalkThreads.busy(v) && !GroundSeats.sitting(v);
+		return aware(v, player) && !held(v) && CoinToss.free(v) && Routines.idle(v) && !TalkThreads.busy(v) && !GroundSeats.sitting(v)
+			// (a realm's worker in the middle of a task isn't called off it)
+			&& !(v instanceof Worker w && w.role() >= 0 && !Workers.IDLE.contains(w.task()));
 	}
 
 	/** The aware townsfolk within {@code range} of {@code at} that {@code also} lets through, in no order. */
