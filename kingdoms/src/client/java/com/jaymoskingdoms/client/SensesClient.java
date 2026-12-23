@@ -115,9 +115,6 @@ public final class SensesClient {
 			ways = payload.ways();
 		}));
 		ClientPlayNetworking.registerGlobalReceiver(Noticers.Seen.TYPE, (payload, context) -> context.client().execute(() -> {
-			if (someoneNew(payload)) {
-				StealthRing.alert();
-			}
 			noticerIds = payload.ids();
 			noticerStates = payload.states();
 			noticerFills = payload.fills();
@@ -158,26 +155,6 @@ public final class SensesClient {
 		ScanViewClient.register();
 		// a spectator's lock-on holds the dev views on one NPC
 		DevFocusClient.register();
-	}
-
-	/** Whether {@code now} has anyone noticing you, or who has spotted you, that wasn't (or hadn't) before. */
-	private static boolean someoneNew(Noticers.Seen now) {
-		for (int i = 0; i < now.ids().length; i++) {
-			int st = now.states()[i];
-			if (st != Senses.NOTICING && st != Senses.SPOTTED) {
-				continue;
-			}
-			int was = Senses.IDLE;
-			for (int j = 0; j < noticerIds.length; j++) {
-				if (noticerIds[j] == now.ids()[i]) {
-					was = noticerStates[j];
-				}
-			}
-			if (was != Senses.SPOTTED && was != st) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
