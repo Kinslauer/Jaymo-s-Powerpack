@@ -76,6 +76,19 @@ public final class WaistDrum {
 		strap = box(-0.5F, -0.2F, -0.5F, 1.0F, 11.0F, 0.4F, PartPose.offsetAndRotation(-2.2F, 0.2F, -2.5F, 0.0F, 0.0F, -0.42F));
 	}
 
+	/**
+	 * The drum, drawn where {@code poseStack} is a player model's body (its neck the origin, down the way y grows): for a
+	 * body that isn't a player model's (a film's actor).
+	 */
+	public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords) {
+		if (shell == null) {
+			build();
+		}
+		collector.order(1).submitModelPart(shell, poseStack, RenderTypes.entityCutout(SHELL), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
+		collector.order(1).submitModelPart(hide, poseStack, RenderTypes.entityCutout(HIDE), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
+		collector.order(1).submitModelPart(strap, poseStack, RenderTypes.entityCutout(STRAP), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
+	}
+
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 		Layer(RenderLayerParent<S, HumanoidModel<S>> renderer) {
 			super(renderer);

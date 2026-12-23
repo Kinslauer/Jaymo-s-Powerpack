@@ -38,7 +38,9 @@ import net.minecraft.world.item.ItemStack;
  * Andy (2026-11-15): the Quiet One's Redeemer plate "should weave onto his body like the symbiote usually does". A set in
  * {@code WEAVES} isn't simply there: put on, it winds out over the body in the symbiote suit's order (the chest first,
  * then the arms, the head and the legs, the boots last), each piece growing out from its joint, twisting as it comes and
- * swollen at first, then settling flat.
+ * swollen at first, then settling flat. And what weaves on is the symbiote itself (Andy, 2026-12-23: "the white symbiote
+ * ... it's supposed to adapt to the armor he is in"): the set is drawn in the white suit's colour, its own light and
+ * shade kept, where Powers is loaded to give that colour.
  */
 final class FantasyArmourLayer extends GeoRenderLayer<FilmActor, Void, LivingEntityRenderState> {
 	static final String MOD = "fantasy_armor";
@@ -69,6 +71,8 @@ final class FantasyArmourLayer extends GeoRenderLayer<FilmActor, Void, LivingEnt
 	static final DataTicket<float[]> WORN_FOR = DataTicket.create("jaymoskingdoms_film_fantasy_worn", float[].class);
 	/** The set each actor had on each slot, and the tick it went on. */
 	private static final Map<FilmActor, Object[]> SEEN = new WeakHashMap<>();
+	/** Each woven set's texture, made the first time it is drawn. */
+	private static final Map<String, Identifier> WOVEN = new java.util.HashMap<>();
 
 	FantasyArmourLayer(GeoRenderer<FilmActor, Void, LivingEntityRenderState> renderer) {
 		super(renderer);
@@ -124,7 +128,7 @@ final class FantasyArmourLayer extends GeoRenderLayer<FilmActor, Void, LivingEnt
 					return;
 				}
 				model.getBone(own).ifPresent(piece -> {
-					Identifier texture = Identifier.fromNamespaceAndPath(MOD, "textures/armor/" + set + "_armor.png");
+					Identifier texture = texture(set);
 					int light = pass.packedLight(), overlay = pass.packedOverlay(), colour = pass.renderColor();
 					collector.submitCustomGeometry(pass.poseStack(), RenderTypes.armorCutoutNoCull(texture), (pose, buffer) -> {
 						PoseStack stack = new PoseStack();
@@ -136,6 +140,12 @@ final class FantasyArmourLayer extends GeoRenderLayer<FilmActor, Void, LivingEnt
 				});
 			}));
 		}
+	}
+
+	/** {@code set}'s texture: Fantasy Armor's own, or for a set that weaves on the white symbiote in its shape ({@link FilmGear#woven}). */
+	private static Identifier texture(String set) {
+		Identifier own = Identifier.fromNamespaceAndPath(MOD, "textures/armor/" + set + "_armor.png");
+		return WEAVES.contains(set) ? WOVEN.computeIfAbsent(set, k -> FilmGear.woven(own, k)) : own;
 	}
 
 	/** How far {@code bone} (slot {@code slot}'s) of {@code set} has woven on, 0 to 1: always 1 for a set that doesn't weave. */

@@ -1,0 +1,32 @@
+{
+ "area": "area/greek",
+ "origin": [
+  100,
+  45,
+  150
+ ],
+ "box": [
+  138,
+  268,
+  192,
+  352
+ ],
+ "bottom": 48,
+ "top": 180,
+ "ground": 72,
+ "blend": 24,
+ "id": "superfort:castle/",
+ "chunk_entities": [
+  "chunks/greek"
+ ],
+ "name": "greek_castle",
+ "out": "out/greek_castle",
+ "seat": [
+  184,
+  224,
+  77,
+  100,
+  251,
+  294
+ ]
+}

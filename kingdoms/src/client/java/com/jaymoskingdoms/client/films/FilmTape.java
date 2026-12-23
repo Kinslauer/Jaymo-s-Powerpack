@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * ({@code <game folder>/jaymoskingdoms/films/<film>.tape}) is played instead when there is one.
  */
 final class FilmTape {
-	static final int MAGIC = 0x4A4B4654, VERSION = 1;
+	/** (The version went up when The Long Defence was recut as one take: a tape of the film before that is not a tape of this one.) */
+	static final int MAGIC = 0x4A4B4654, VERSION = 2;
 	/** What can happen in a tick ({@link Event#type}). */
 	static final byte ACT = 0, REST = 1, ITEM = 2, MAIM = 3, HURT = 4, HIDE = 5, SOUND = 6, PARTICLE = 7, BOLT = 8, FLASH = 9, GIB = 10, UNGIB = 11,
 		TETHER = 12, GAIT = 13, PLACE = 14, IGNITE = 15, FLAME = 16, QUENCH = 17, CLOAK = 18, CHARGE = 19, DRESS = 20, AURA = 21,
@@ -97,12 +98,15 @@ final class FilmTape {
 	/** The tape of {@code film}: this game's own recording if it has one, else the one shipped; null if there's neither (or it can't be read). */
 	static @Nullable FilmTape find(String film) {
 		Path local = local(film);
-		try {
-			if (Files.isRegularFile(local)) {
-				try (InputStream in = Files.newInputStream(local)) {
-					return read(in);
-				}
+		if (Files.isRegularFile(local)) {
+			try (InputStream in = Files.newInputStream(local)) {
+				return read(in);
+			} catch (IOException | RuntimeException e) {
+				// (one recorded before the film was last recut, most likely: the shipped tape is the film as it is now)
+				JaymosKingdoms.LOGGER.warn("lore film {}: this game's own tape of it can't be read, playing the one shipped", film, e);
 			}
+		}
+		try {
 			Identifier id = JaymosKingdoms.id("films/" + film + ".tape");
 			var resource = Minecraft.getInstance().getResourceManager().getResource(id);
 			if (resource.isPresent()) {

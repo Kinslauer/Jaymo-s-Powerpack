@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "superfort",
+  "version": "1.0.0+jaymo.26.3",
+  "name": "Superfort",
+  "description": "superyahoomama's Greco-Roman castle and its town, cut out of the map and placed in the world by Jaymo's Kingdoms. Data only.",
+  "authors": [
+    "superyahoomama"
+  ],
+  "contributors": [
+    "Jaymo's pack (cut from the map for 26.3)"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/worlds/greco-roman-castle"
+  },
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.16",
+    "minecraft": "~26.3",
+    "jaymoskingdoms": "*"
+  }
+}

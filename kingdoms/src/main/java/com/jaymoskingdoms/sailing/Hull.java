@@ -79,6 +79,8 @@ public final class Hull {
 	public final int[] cannons, oarPieces, lights;
 	/** The pieces on its outside (walls, bottom and ends), which run into land first. */
 	public final int[] skin;
+	/** Whether she can lie on lava ({@link LavaSea#proof}). */
+	public final boolean lavaProof;
 	/** The helm's piece (-1: none). */
 	public final int helm;
 	/** Its reach from its own origin (blocks, across). */
@@ -296,6 +298,7 @@ public final class Hull {
 			}
 		}
 		this.skin = inside.toIntArray();
+		this.lavaProof = LavaSea.proof(this);
 	}
 
 	/**

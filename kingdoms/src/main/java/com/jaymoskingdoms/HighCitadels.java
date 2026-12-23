@@ -41,7 +41,9 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * State per citadel (by its start's chunk) in the level attachment {@code high_citadels}.
  * <p>The crown castles ({@link CrownCastles}) are founded the same way, the castle their seat: each kind of ready-made
- * capital is a {@link Kind}.
+ * capital is a {@link Kind}. So are the capitals cut from downloaded maps ({@link MapBuilds}): the port on its harbour,
+ * the hill castle, and the old hill town, whose four quarters are four structures (the one with the great hall is founded,
+ * the rest are guarded for whoever holds it).
  */
 final class HighCitadels {
 	static final Identifier ID = JaymosKingdoms.id("high_citadel");
@@ -52,12 +54,23 @@ final class HighCitadels {
 	 */
 	record Kind(Identifier structure, String piece, String fief, String prefix) {
 		boolean is(StructureStart start) {
-			return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains(this.piece));
+			return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains(this.piece)
+				|| p instanceof MapBuilds.Piece mp && mp.id().contains(this.piece));
 		}
 	}
 
 	static final Kind CITADEL = new Kind(ID, "high_citadel", "high_citadel", "");
-	static final List<Kind> KINDS = List.of(CITADEL, CrownCastles.KIND);
+	/** The capitals cut from downloaded maps ({@link MapBuilds}; the last two in their own jar, {@code ports/superfort}). */
+	static final Kind PORT = new Kind(JaymosKingdoms.id("port_city"), "download/port_city", "port_city", "port:");
+	static final Kind HILL_CASTLE = new Kind(Identifier.fromNamespaceAndPath("superfort", "hill_castle"), "superfort:castle", "hill_castle", "hill:");
+	static final List<Kind> KINDS = List.of(CITADEL, CrownCastles.KIND, PORT, HILL_CASTLE, quarter("nw"), quarter("ne"), quarter("sw"), quarter("se"));
+	/** A quarter of the old hill town with no hall of its own is its realm's whose seat is this near (blocks). */
+	static final double QUARTER_REACH = 320.0;
+
+	private static Kind quarter(String name) {
+		return new Kind(Identifier.fromNamespaceAndPath("superfort", "hill_town_" + name), "superfort:town", "hill_town", "town_" + name + ":");
+	}
+
 	/** A player this near the citadel's middle (blocks) founds it; starts are looked for this far round each player. */
 	static final double WAKE = 112.0;
 	static final int LOOK = 176, CHECK_TICKS = 40;
@@ -84,23 +97,24 @@ final class HighCitadels {
 			return;
 		}
 		Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		Map<Structure, Kind> sites = new HashMap<>();
 		for (Kind kind : KINDS) {
 			Structure site = structures.getValue(kind.structure());
-			if (site == null) {
+			if (site != null) {
+				sites.put(site, kind);
+			}
+		}
+		Set<StructureStart> seen = new HashSet<>();
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator()) {
 				continue;
 			}
-			Set<Long> seen = new HashSet<>();
-			for (ServerPlayer player : level.players()) {
-				if (player.isSpectator()) {
-					continue;
-				}
-				int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4, r = LOOK >> 4;
-				for (int cx = px - r; cx <= px + r; cx++) {
-					for (int cz = pz - r; cz <= pz + r; cz++) {
-						for (StructureStart start : Loaded.startsForStructure(level, cx, cz, s -> s == site)) {
-							if (seen.add(start.getChunkPos().pack())) {
-								look(level, start, kind);
-							}
+			int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4, r = LOOK >> 4;
+			for (int cx = px - r; cx <= px + r; cx++) {
+				for (int cz = pz - r; cz <= pz + r; cz++) {
+					for (StructureStart start : Loaded.startsForStructure(level, cx, cz, sites::containsKey)) {
+						if (seen.add(start)) {
+							look(level, start, sites.get(start.getStructure()));
 						}
 					}
 				}
@@ -121,6 +135,21 @@ final class HighCitadels {
 		MinecraftServer server = level.getServer();
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle);
 		Faction founded;
+		if (kind.fief().equals("hill_town") && MapBuilds.seat(start) == null) {
+			// (a quarter with houses only: kept from the builders of the realm in the town's hall, once there is one)
+			Faction holder = Factions.realmNear(server, middle, QUARTER_REACH);
+			if (holder != null) {
+				for (StructurePiece piece : start.getPieces()) {
+					Holds.guard(server, holder.id(), piece.getBoundingBox());
+				}
+				put(level, key, FOUNDED);
+			}
+			return;
+		}
+		if (MapBuilds.seat(start) instanceof MapBuilds.Piece hall && hall.gate != null) {
+			// (a port stands out in the harbour: the realm is founded at its gate, on the mainland)
+			top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hall.gate);
+		}
 		// (on a small island never a kingdom: a fief of the mainland's nearest, or it waits for one: Isles)
 		boolean isle = Isles.small(level, top);
 		if (!isle && Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING) == null) {

@@ -129,7 +129,7 @@ public final class ShipPlans {
 		for (BlockPos p : found) {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos q = p.relative(d);
-				if (!mine.contains(q.asLong()) && level.getFluidState(q).is(FluidTags.WATER)) {
+				if (!mine.contains(q.asLong()) && LavaSea.sea(level.getFluidState(q))) {
 					sea = Math.max(sea, q.getY());
 				}
 			}
@@ -380,7 +380,7 @@ public final class ShipPlans {
 				return InteractionResult.PASS;
 			}
 			BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-			if (hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
+			if (hit.getType() != HitResult.Type.BLOCK || !LavaSea.sea(level.getFluidState(hit.getBlockPos()))) {
 				if (player instanceof ServerPlayer p) {
 					p.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.kit_on_water"));
 				}

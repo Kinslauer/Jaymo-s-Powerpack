@@ -1,0 +1,39 @@
+{
+ "area": "area/cliff",
+ "origin": [
+  -738,
+  45,
+  -122
+ ],
+ "box": [
+  -604,
+  -480,
+  -44,
+  86
+ ],
+ "bottom": 48,
+ "top": 146,
+ "ground": 62,
+ "sea": 62,
+ "land": true,
+ "island": 60,
+ "id": "jaymoskingdoms:download/cliff_haven/",
+ "name": "cliff_haven",
+ "out": "out/cliff_haven",
+ "chunk_entities": [],
+ "swap": {
+  "cherry_leaves": "oak_leaves*",
+  "(stripped_)?cherry_(log|wood)": "spruce_wood",
+  "cherry_fence": "spruce_fence*",
+  "cherry_fence_gate": "spruce_fence_gate*",
+  "cherry_trapdoor": "spruce_trapdoor*",
+  "cherry_stairs": "spruce_stairs*",
+  "pink_petals": "air"
+ },
+ "loot": {
+  "(trapped_)?chest": [
+   "minecraft:chests/shipwreck_supply",
+   8
+  ]
+ }
+}

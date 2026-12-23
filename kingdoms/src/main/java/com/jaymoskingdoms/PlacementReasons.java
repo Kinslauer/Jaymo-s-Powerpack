@@ -135,6 +135,8 @@ public final class PlacementReasons {
 		tag("thin_quarter"), 25,
 		tag("thin_third"), 33,
 		tag("thin_half"), 50,
+		// (one in 32 chunks each way kept one time in six: about one in 80, as rare as a crown castle)
+		tag("thin_sixth"), 16,
 		// (one in 30 chunks each way kept two times in five: about one in 47)
 		tag("deep_towns"), 40);
 
