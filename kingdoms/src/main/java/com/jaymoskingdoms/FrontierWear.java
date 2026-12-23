@@ -413,6 +413,8 @@ public final class FrontierWear {
 				schematic(offers, "hedge");
 			}
 			ImmersiveArmorsCompat.shepherd(offers);
+		} else if (job.equals("fisherman")) {
+			AircraftCompat.fisherman(level, f, offers);
 		}
 	}
 
