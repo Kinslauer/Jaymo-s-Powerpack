@@ -29398,3 +29398,9 @@ plain, hard, and a child's own lines), 833 new lines in all; nothing opens the t
   and snowball fights tick only while they last and are capped.
 - Built and compiled; not played. Untested in play: every timing and range, how the scenes sit with MCA's own schedules,
   the footrace's runners on rough ground, and whether the reactions come too often or too seldom.
+
+## 0.24.63 (2026-12-23): stealth ring only when crouched low, kneeling or prone (#4007)
+
+- **Stealth ring**: (Andy 2026-12-23: "it should only be when you crouch, kneel or prone, not sneak, not walk") the ring round the crosshair now shows only in Powers' low crouch (soft while you move, full on one knee) or prone. It no longer pops up for three seconds when someone starts noticing you while you stand, walk or sneak; the eye at the top still tells you that.
+- `StealthRing` (alert timer gone), `SensesClient` (no longer raises it).
+- Built; not played.

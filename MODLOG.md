@@ -18425,3 +18425,9 @@ Not tested in game: only built by the PR checks.
 - **Shields out of the way**: the vanilla shield and every tower shield (any shield but a round one or a buckler) are drawn by the vanilla hands in first person, at the lower corner and raised in vanilla's block pose, with the weapon hand beside it. Before, combat mode hid the hands and the body raised the shield in its weapon-and-shield guard right in front of the camera. First-person Model's body arms hide while one is held (`FirstPersonModelMountedHandsMixin`), and the body's first-person melee stays off (`FirstPersonCombatStance.bodyMelee`); `ShieldCraft.vanillaHeld`/`holdsVanilla` say which shields.
 - Unchanged by Andy's picks: blocking (instant raise, parry window, shot reflect), F raising the shield, the body's weapon-and-shield guard others see, NPCs' shields. Round shields and bucklers keep the stance moves.
 - Built; not played.
+
+## 0.37.67 (2026-12-23): attack arrows removed (#4007)
+
+- **Blow warnings**: (Andy 2026-12-23: "remove the arrow attack indicators") the swing-path arcs with their arrowheads drawn on foes in view are gone, and so are the up/down chevrons and middle line in the edge glow. Every blow at you now shows only as the soft glow at the screen's edge toward the one swinging, in the same colours (white, violet unblockable, red too heavy, gold in the parry window, then steel/gold/white/red for how it met your guard). Web and Chrono danger sense keep their white flash and lightning. The small mark round the crosshair for a locked foe off the screen is unchanged.
+- `IncomingBlowsClient` (arc drawing, edge chevrons and their met effects removed).
+- Built; not played.
