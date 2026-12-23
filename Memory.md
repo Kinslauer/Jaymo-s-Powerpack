@@ -1403,3 +1403,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 teaser-frozen-field-in-game: The teaser uses the world's own land with a clear dawn and about 300 figures.
 - 2026-12-23 teaser-frozen-field-in-game: Built on PR 4027's branch head, pending its merge to open the main PR.
 - 2026-12-23 teaser-frozen-field-in-game: Found that Crow.checkSpawn reads biomes outside the region and Beaver lacks a TEMPT_RANGE attribute.
+- 2026-12-23 teaser-frozen-field-in-game: Nine questions were asked on a saved pick page for the Kingdoms teaser.
+- 2026-12-23 teaser-frozen-field-in-game: Nothing is built until Andy answers those questions.
+- 2026-12-23 teaser-frozen-field-in-game: The next part involves eight shots for the nine questions.
