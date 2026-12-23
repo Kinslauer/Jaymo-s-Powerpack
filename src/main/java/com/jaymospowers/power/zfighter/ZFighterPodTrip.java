@@ -16,6 +16,7 @@ import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
 import com.jaymospowers.power.zfighter.pod.PodTow;
 import com.jaymospowers.power.zfighter.pod.PodPart;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -801,6 +802,9 @@ public final class ZFighterPodTrip {
 			MawWorld.build(level);
 			List<BlockPos> decks = MawWorld.decks();
 			return decks.get(random.nextInt(decks.size()));
+		}
+		if (dest.level() == Solmere.LEVEL) {
+			return Solmere.landing(level);
 		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {

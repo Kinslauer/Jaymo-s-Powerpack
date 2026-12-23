@@ -25,9 +25,13 @@
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
-			"com.jaymoskingdoms.ShipLifeTests"
+			"com.jaymoskingdoms.ShipLifeTests",
+			"com.jaymoskingdoms.SolmereTests"
 		]
 	},
+	"mixins": [
+		"jaymoskingdoms-test.mixins.json"
+	],
 	"depends": {
 		"jaymoskingdoms": "*"
 	}

@@ -1,16 +1,12 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.MapDownload;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -71,12 +67,10 @@ public final class LosPerrito {
 
 	/**
 	 * A failed fetch is tried again after {@code RETRY_FIRST} ms, doubling each time, at most {@code RETRY_MAX} times (an op's
-	 * {@code /future fetch} always tries); a download that stalls this long (ms) with nothing coming fails; the answer's
-	 * headers must come within {@code HEADERS_WAIT}.
+	 * {@code /future fetch} always tries). The download itself is {@link MapDownload}'s.
 	 */
-	static final long RETRY_FIRST = 60_000L, STALL_MS = 120_000L;
+	static final long RETRY_FIRST = 60_000L;
 	static final int RETRY_MAX = 5;
-	static final Duration HEADERS_WAIT = Duration.ofMinutes(2);
 
 	private static volatile Stage stage = Stage.IDLE;
 	/** Bumped at each server start and stop: a fetch left over from another world (singleplayer) writes nothing. */
@@ -247,7 +241,10 @@ public final class LosPerrito {
 		Path serverDir = server.getServerDirectory();
 		Thread thread = new Thread(() -> {
 			try {
-				Path zip = fetch(building, serverDir, worldRoot, gen);
+				Path zip = MapDownload.fetch(building.fileName(), building.fileSize(), building.download(), serverDir, worldRoot, () -> gen != generation, (got, of) -> {
+					done = got;
+					total = of;
+				});
 				if (gen != generation) {
 					return;
 				}
@@ -274,75 +271,6 @@ public final class LosPerrito {
 		}, "Jaymo's Powers: the future's city");
 		thread.setDaemon(true);
 		thread.start();
-	}
-
-	/** A zip someone left for us, or a fresh download (kept as a .part until it's whole). */
-	private static Path fetch(CityMap building, Path serverDir, Path worldRoot, int gen) throws IOException, InterruptedException {
-		String fileName = building.fileName();
-		long fileSize = building.fileSize();
-		for (Path candidate : new Path[] {serverDir.resolve(fileName), worldRoot.resolve(fileName)}) {
-			if (Files.isRegularFile(candidate) && Files.size(candidate) == fileSize) {
-				done = fileSize;
-				return candidate;
-			}
-		}
-		Path part = worldRoot.resolve("jaymospowers-" + fileName + ".part");
-		Path whole = worldRoot.resolve("jaymospowers-" + fileName);
-		if (Files.isRegularFile(whole) && Files.size(whole) == fileSize) {
-			done = fileSize;
-			return whole;
-		}
-		HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.ALWAYS).connectTimeout(Duration.ofSeconds(30)).build();
-		HttpRequest request = HttpRequest.newBuilder(URI.create(building.download())).header("User-Agent", "JaymosPowers").timeout(HEADERS_WAIT).GET().build();
-		HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-		if (response.statusCode() / 100 != 2) {
-			throw new IOException("CurseForge answered " + response.statusCode());
-		}
-		long length = response.headers().firstValueAsLong("Content-Length").orElse(fileSize);
-		total = length > 0 ? length : fileSize;
-		try (InputStream in = response.body(); var out = Files.newOutputStream(part)) {
-			// (a watchdog closes the stream when nothing has come for STALL_MS, or the world is gone: the read then fails)
-			long[] last = {System.currentTimeMillis()};
-			boolean[] over = {false};
-			Thread watchdog = new Thread(() -> {
-				while (!over[0]) {
-					try {
-						Thread.sleep(5_000L);
-					} catch (InterruptedException e) {
-						return;
-					}
-					if (!over[0] && (gen != generation || System.currentTimeMillis() - last[0] > STALL_MS)) {
-						try {
-							in.close();
-						} catch (IOException ignored) {
-						}
-						return;
-					}
-				}
-			}, "Jaymo's Powers: the future's city watchdog");
-			watchdog.setDaemon(true);
-			watchdog.start();
-			try {
-				byte[] buffer = new byte[1 << 16];
-				int n;
-				while ((n = in.read(buffer)) > 0) {
-					out.write(buffer, 0, n);
-					done += n;
-					last[0] = System.currentTimeMillis();
-				}
-			} finally {
-				over[0] = true;
-				watchdog.interrupt();
-			}
-		}
-		if (gen != generation) {
-			throw new IOException("The world closed during the download");
-		}
-		if (Files.size(part) != fileSize) {
-			throw new IOException("The download came out " + Files.size(part) + " bytes, not " + fileSize);
-		}
-		Files.move(part, whole, StandardCopyOption.REPLACE_EXISTING);
-		return whole;
 	}
 
 	/** Region, entity and POI files into the dimension's folder; the map arts aside for {@link #finish}. Returns the map ids. */
@@ -415,9 +343,7 @@ public final class LosPerrito {
 				+ "\nmapOffset=" + offset + "\n");
 			mapOffset = offset;
 			// our own download goes once it's unpacked (a zip someone left for us stays where they put it)
-			if (zip.startsWith(worldRoot) && zip.getFileName().toString().startsWith("jaymospowers-")) {
-				Files.deleteIfExists(zip);
-			}
+			MapDownload.tidy(zip, worldRoot);
 			stage = Stage.READY;
 			JaymosPowers.LOGGER.info("{} is in place for the future ({} map arts from id {})", building.name(), maps.size(), offset);
 		} catch (IOException e) {

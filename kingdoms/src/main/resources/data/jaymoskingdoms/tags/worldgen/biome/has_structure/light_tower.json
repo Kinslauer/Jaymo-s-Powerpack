@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "jaymospowers:solmere_sea",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:solmere_shore",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:solmere_grassland",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:solmere_wilds",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:solmere_giant_pines",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:solmere_heights",
+      "required": false
+    }
+  ]
+}
