@@ -29298,3 +29298,10 @@ Not tested in game: only built by the PR checks.
 
 - New: lightning from Kingdoms' own storms and hurricanes is drawn to a player with a lightning rod inside their nanites, within 48 blocks, out under the sky. It goes to them before any rod on a roof. Without Powers, nothing changes.
 - Classes: Storms, Hurricanes, PowersCompat. Built, not played.
+
+## 0.24.57 (2026-12-23): Companions ride in your nanite boat (#3995)
+
+- Someone who goes along with you (following you, told to fight at your side, in your company, hired, lent to you, or an old companion) climbs
+  into the back of your nanite boat by themselves when you float beside them, and jumps out at a foe close by. Not anyone told to hold, stand,
+  patrol or clear, and not anyone down, bound or fighting.
+- Technical: new `Followers.ridesAlong`, called by Powers' `BoatRide`. A game test covers who may (`BoatCompanionTests`). Not played.
