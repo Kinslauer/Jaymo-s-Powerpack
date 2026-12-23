@@ -87,6 +87,9 @@ dependencies {
 	compileOnly fileTree("../libs") { include "mca-fabric-*.jar" }
 	// and in the dev game, to see its villagers in the test world
 	localRuntime fileTree("../libs") { include "mca-fabric-*.jar" }
+	// Immersive Paintings (GPL-3.0-only, by Conczin; in Powers' pack, shipped unchanged): ImmersiveArt and mixin/paintings tie
+	// its pictures into the art trade. Compiled against the pack's version, never required
+	compileOnly "maven.modrinth:immersive-paintings:KzGBa3Tc"
 	// Balkon's WeaponMod: Legacy (MIT; WeaponModJavelins): guards throw its javelins when it's loaded. Compiled against the
 	// pack's version, in the dev game (with Architectury, which it needs), never required
 	compileOnly "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.1"

@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -356,7 +357,7 @@ public final class Painters {
 						cryThief(level, v, player, w, Artworks.title(held));
 					}
 				}
-				for (Painting p : level.getEntitiesOfClass(Painting.class, v.getBoundingBox().inflate(KNOWS_RANGE))) {
+				for (HangingEntity p : level.getEntitiesOfClass(HangingEntity.class, v.getBoundingBox().inflate(KNOWS_RANGE), Artworks::isPicture)) {
 					Artworks.Hang h = p.getAttached(Artworks.HANG);
 					Artworks.Work w = h == null ? null : h.work().orElse(null);
 					if (w != null && w.stolen() && w.painter().equals(v.getUUID()) && h.hungBy().filter(player.getUUID()::equals).isPresent()

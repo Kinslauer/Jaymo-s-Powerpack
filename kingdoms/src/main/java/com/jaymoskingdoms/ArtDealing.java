@@ -172,6 +172,9 @@ final class ArtDealing {
 			Statues.standBought(level, f, sold);
 		} else if (f != null && variant != null) {
 			HungWorks.hangBought(level, f, variant, work);
+		} else if (f != null && ImmersiveArt.isItem(sold)) {
+			// (a canvas of a player's own picture goes up in their seat the same way)
+			ImmersiveArt.hangBought(level, f, sold, work);
 		}
 		if (f != null) {
 			// (a Painter's order for a noble's work: Careers)
