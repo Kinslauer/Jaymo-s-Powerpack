@@ -353,9 +353,11 @@ public final class ShipKits {
 			if (level.getBlockState(p).getBlock() instanceof ShipFrameBlock) {
 				left++;
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
-				if (seen.add(q.asLong()) && Ship.part(level.getBlockState(q))) {
+			for (int i = 0; i < Ship.AROUND.length; i++) {
+				BlockPos q = p.offset(Ship.AROUND[i]);
+				BlockState there = level.getBlockState(q);
+				if (!seen.contains(q.asLong()) && Ship.part(there) && (i < Ship.FACES || Ship.cornerPart(level, q, there))) {
+					seen.add(q.asLong());
 					open.add(q);
 				}
 			}

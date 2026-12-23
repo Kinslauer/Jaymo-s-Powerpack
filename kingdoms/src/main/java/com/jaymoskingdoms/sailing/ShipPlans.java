@@ -103,10 +103,11 @@ public final class ShipPlans {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.too_long", Ship.LONGEST));
 				return null;
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
+			// (joined as she casts off: face to face, or at an edge or a corner if it isn't the ground, Ship#AROUND)
+			for (int i = 0; i < Ship.AROUND.length; i++) {
+				BlockPos q = p.offset(Ship.AROUND[i]);
 				BlockState there = level.getBlockState(q);
-				if (seen.add(q.asLong()) && Ship.part(there)) {
+				if (!seen.contains(q.asLong()) && Ship.part(there) && (i < Ship.FACES || Ship.cornerPart(level, q, there)) && seen.add(q.asLong())) {
 					if (there.getBlock() instanceof ShipFrameBlock) {
 						player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.finish_frame"));
 						return null;
