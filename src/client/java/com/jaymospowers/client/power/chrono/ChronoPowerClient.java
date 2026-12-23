@@ -111,6 +111,7 @@ public final class ChronoPowerClient implements PowerClient {
 		ChronoFlowClient.init();
 		ChronoTimeStopClient.init();
 		ChronoSlowLook.init();
+		ChronoGlyphs.init();
 		ChronoCheatDeathClient.init();
 		ChronoStreak.init();
 		ChronoDecoyClient.init();
