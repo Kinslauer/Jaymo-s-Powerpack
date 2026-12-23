@@ -86,7 +86,7 @@ public final class Gutting {
 	static @Nullable InteractionResult use(CorpseEntity corpse, ServerLevel level, Player player, ItemStack held) {
 		// (a knife guts a monster where it lies: it never goes on the hook, where a knife guts an animal)
 		boolean knife = held.is(Butchery.SKINNING_KNIVES);
-		if (!(held.is(BLADES) || knife) || knife && !monster(corpse) || !gutable(corpse) || player.isShiftKeyDown()) {
+		if (!Butchery.on() || !(held.is(BLADES) || knife) || knife && !monster(corpse) || !gutable(corpse) || player.isShiftKeyDown()) {
 			return null;
 		}
 		return work(corpse, level, player, held);
