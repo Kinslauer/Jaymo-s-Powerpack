@@ -29579,3 +29579,8 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 
 - Someone coming to take the other end of a log could stop just out of reach (a path counts as walked a block short of where it goes) and stand there until the one waiting gave up and dragged it alone. Now they step straight to the end once their path is done (`LogHauls.helpTick`).
 - Checked with the Kingdoms game tests; not played.
+
+## 0.24.82 (2026-12-23): salvage - town smiths take a stack apart for coppers (#4031)
+
+- **Town smiths take things apart** (Andy's Salvage Workbench picks): sneak and use an armourer, weaponsmith or toolsmith with anything Deconstruct takes apart. The smith takes the whole stack apart for a few copper bits (2, and one more for every 16 in the stack) and keeps a cut. You get back 72% of what went in, less wear: more than an untrained hand (half), less than a seasoned Tinkerer or a Salvager. Enchantments go onto a plain book from your pack. Named, enchanted or found-quality pieces ask first. Worn-out metal gear still melts down, and found gear is still reforged; other gear Deconstruct doesn't know still goes for an emerald.
+- Classes: SmithTakesApart (new), GearSalvage. Game tests: SmithTakesApartTests (2). Needs Powers. Built and game-tested; not played.

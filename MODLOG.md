@@ -18505,3 +18505,7 @@ Not tested in game: only built by the PR checks.
   - Armour counts: helmet 5, chest 8, legs 7, boots 4.
 - Stay whole on purpose: totems, heavy core, enchanted books, relics, artifacts, named blades and souls weapons, titan armour, crowns, spell tomes, staffs and cores.
 - Game test: SalvageTests.foundGearComesApart. Built and game-tested; not played.
+
+## 0.37.77 (2026-12-23): salvage - Deconstruct's take-apart open to Kingdoms' town smiths (#4031)
+
+- Deconstruct.takeApart (split out of pull) lets Kingdoms' town smiths take a stack apart for coin. Nothing changes for players taking things apart themselves.
