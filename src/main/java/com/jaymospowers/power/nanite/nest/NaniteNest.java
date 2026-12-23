@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  * reach that grows with how much it holds ({@link #MASS_PER_RADIUS}), at most {@link #MAX_RADIUS} blocks. Cube Blooms come
  * up on it here and there.</li>
  * <li><b>Its creatures.</b> Lurkers settle on the moss at any hour; at night Shardlings and a Sentry or two come up out of
- * it. The more moss, the more of them.</li>
+ * it. The more moss, the more of them. Round an old nest come gentle ones too: Tumblers by day, Glimmers by night.</li>
  * <li><b>Killing it.</b> Nothing mines the heart. Cold does it: powder snow against its open sides, or ice or snow on all
  * four ({@link #coldness}), kept there for {@link #FREEZE_STEPS} seconds while its creatures come to stop you. Then the
  * heart breaks (leaving a Swarm Heart and what else it was made of, and the star under it), the cold runs out through the nest and freezes its
@@ -79,6 +79,12 @@ public final class NaniteNest {
 	/** One more of each kind for this much moss, and the most of each. */
 	static final int MASS_PER_LURKER = 60, MASS_PER_SHARDLING = 80, MASS_PER_SENTRY = 200;
 	static final int MOST_LURKERS = 4, MOST_SHARDLINGS = 3, MOST_SENTRIES = 2;
+	/**
+	 * An old nest: this much moss. Its moss brings gentle creatures out too, Tumblers by day and Glimmers by night, up to so
+	 * many round it (a tamed Tumbler isn't counted). They're no part of the nest: they don't fight for it, and its death leaves
+	 * them be.
+	 */
+	static final int OLD = 90, MOST_TUMBLERS = 2, MOST_GLIMMERS = 6, FLOCK = 3;
 	/** Nothing comes up nearer than this to a player (blocks). */
 	static final double UNSEEN = 12.0;
 	/** Its creatures wander this far past the moss at most (blocks). */
@@ -236,6 +242,7 @@ public final class NaniteNest {
 		final Nest grown = spread && felt.frost() == 0 ? grow(level, felt) : felt;
 		if (breed) {
 			breed(level, grown);
+			gentle(level, grown);
 		}
 	}
 
@@ -350,7 +357,7 @@ public final class NaniteNest {
 	// ---------------------------------------------------------------- its creatures
 
 	/** The creatures of the nest at {@code heart} that are about. */
-	static List<Mob> creatures(final ServerLevel level, final Nest nest) {
+	public static List<Mob> creatures(final ServerLevel level, final Nest nest) {
 		final long key = nest.heart().asLong();
 		return level.getEntitiesOfClass(Mob.class, new AABB(nest.heart()).inflate(radius(nest) + LEASH + 12.0),
 			mob -> mob.isAlive() && NestMobs.is(mob) && mob.getAttachedOrElse(NEST_OF, Long.MIN_VALUE) == key);
@@ -388,8 +395,29 @@ public final class NaniteNest {
 		}
 	}
 
-	/** One of {@code type} comes up somewhere on the moss, if there's a clear spot out of players' way. */
+	/** Round an old nest: a Tumbler out of the moss by day, a few Glimmers over it by night, till there are enough. */
+	public static void gentle(final ServerLevel level, final Nest nest) {
+		if (nest.mass() < OLD) {
+			return;
+		}
+		final AABB round = new AABB(nest.heart()).inflate(radius(nest) + LEASH + 12.0);
+		if (level.isDarkOutside()) {
+			final int about = level.getEntitiesOfClass(Glimmer.class, round, Mob::isAlive).size();
+			for (int i = about; i < Math.min(MOST_GLIMMERS, about + FLOCK); i++) {
+				comeUp(level, nest, NestMobs.GLIMMER, false);
+			}
+		} else if (level.getEntitiesOfClass(Tumbler.class, round, mob -> mob.isAlive() && !mob.isTame()).size() < MOST_TUMBLERS) {
+			comeUp(level, nest, NestMobs.TUMBLER, false);
+		}
+	}
+
+	/** One of the nest's own creatures comes up: it guards the moss, and stays by it. */
 	public static @Nullable Mob comeUp(final ServerLevel level, final Nest nest, final EntityType<? extends Mob> type) {
+		return comeUp(level, nest, type, true);
+	}
+
+	/** One of {@code type} comes up somewhere on the moss, if there's a clear spot out of players' way. */
+	private static @Nullable Mob comeUp(final ServerLevel level, final Nest nest, final EntityType<? extends Mob> type, final boolean its) {
 		final RandomSource random = level.getRandom();
 		final BlockPos heart = nest.heart();
 		final int r = radius(nest);
@@ -412,8 +440,12 @@ public final class NaniteNest {
 				continue;
 			}
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
-			mob.setAttached(NEST_OF, heart.asLong());
-			mob.setHomeTo(heart, r + LEASH);
+			if (its) {
+				mob.setAttached(NEST_OF, heart.asLong());
+			}
+			if (!(mob instanceof Glimmer)) { // (a Tumbler keeps to these parts till it's tamed)
+				mob.setHomeTo(heart, r + LEASH);
+			}
 			if (!level.addFreshEntity(mob)) {
 				return null;
 			}

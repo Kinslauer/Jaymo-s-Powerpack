@@ -2,6 +2,7 @@ package com.jaymospowers.power.nanite.nest;
 
 import com.jaymospowers.power.nanite.NaniteBody;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -104,6 +106,19 @@ public final class NestBlocks {
 	public static final Block SHARD_GLASS = block("shard_glass", TransparentBlock::new, glass());
 	public static final Block SHARD_GLASS_PANE = block("shard_glass_pane", IronBarsBlock::new, glass());
 
+	// ---- its gentle creatures' ----
+
+	/** A glimmer in a jar: hangs or stands like a lantern; open it (an empty hand) to let it go. */
+	public static final Block GLIMMER_JAR = block("glimmer_jar", GlimmerJarBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.COLOR_PURPLE).forceSolidOn().strength(0.6F).sound(SoundType.GLASS).lightLevel(state -> 12).noOcclusion()
+		.pushReaction(PushReaction.POPPED));
+
+	/** A crate of nanite steel that tamed Tumblers call home (see CubeCacheBlock). */
+	public static final Block CUBE_CACHE = block("cube_cache", CubeCacheBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL));
+	public static final BlockEntityType<CubeCacheBlockEntity> CUBE_CACHE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("cube_cache"),
+		new BlockEntityType<>(CubeCacheBlockEntity::new, Set.of(CUBE_CACHE)));
+
 	public static final Item LATTICE_ITEM = item(LATTICE);
 	public static final Item BLOOM_MOSS_ITEM = item(BLOOM_MOSS);
 	public static final Item CUBE_BLOOM_ITEM = item(CUBE_BLOOM);
@@ -111,6 +126,8 @@ public final class NestBlocks {
 	public static final Item LATTICE_SEEDLING_ITEM = item(LATTICE_SEEDLING);
 	public static final Item MOSS_TRAP_ITEM = item(MOSS_TRAP, Rarity.UNCOMMON);
 	public static final Item SENTRY_EYE_ITEM = item(SENTRY_EYE, Rarity.UNCOMMON);
+	public static final Item GLIMMER_JAR_ITEM = item(GLIMMER_JAR, Rarity.UNCOMMON);
+	public static final Item CUBE_CACHE_ITEM = plain("cube_cache", properties -> new CubeCacheItem(CUBE_CACHE, properties.useBlockDescriptionPrefix()), Rarity.COMMON);
 	public static final Item SHARD_GLASS_ITEM = item(SHARD_GLASS);
 	public static final Item SHARD_GLASS_PANE_ITEM = item(SHARD_GLASS_PANE);
 	/** What a Shardling leaves now and then: a crystal of its shards (Shard Glass and Shard Arrows). */
@@ -179,6 +196,12 @@ public final class NestBlocks {
 			output.accept(SHARD_GLASS_PANE_ITEM);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SHARD_ARROW));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
+			output.accept(CUBE_CACHE_ITEM);
+			for (GlimmerJarBlock.Color color : GlimmerJarBlock.Color.values()) {
+				output.accept(GlimmerJarBlock.jar(color));
+			}
+		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(output -> {
 			output.accept(SENTRY_EYE_ITEM);
 			output.accept(MOSS_TRAP_ITEM);

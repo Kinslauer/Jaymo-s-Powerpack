@@ -1,0 +1,7 @@
+{
+	"parent": "jaymosnanites:block/glimmer_jar",
+	"textures": {
+		"particle": "jaymosnanites:block/glimmer_jar_rose",
+		"jar": "jaymosnanites:block/glimmer_jar_rose"
+	}
+}

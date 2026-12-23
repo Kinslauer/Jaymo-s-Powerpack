@@ -14,6 +14,8 @@ public final class NestClient {
 		EntityRendererRegistry.register(NestMobs.SHARD, ShardRenderer::new);
 		EntityRendererRegistry.register(NestMobs.SHARD_ARROW, ShardArrowRenderer::new);
 		EntityRendererRegistry.register(NestMobs.SENTRY, SentryRenderer::new);
+		EntityRendererRegistry.register(NestMobs.GLIMMER, GlimmerRenderer::new);
+		EntityRendererRegistry.register(NestMobs.TUMBLER, TumblerRenderer::new);
 		EntityRendererRegistry.register(NestMobs.LURKER, LurkerRenderer::new);
 	}
 }

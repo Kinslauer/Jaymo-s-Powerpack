@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:block/cube_bottom_top",
+	"textures": {
+		"side": "jaymosnanites:block/cube_cache_side",
+		"top": "jaymosnanites:block/cube_cache_top",
+		"bottom": "jaymosnanites:block/cube_cache_bottom"
+	}
+}

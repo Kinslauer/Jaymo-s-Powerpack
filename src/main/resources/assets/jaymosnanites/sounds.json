@@ -594,5 +594,47 @@
       "jaymosnanites:lurker_close2"
     ],
     "subtitle": "subtitles.jaymosnanites.moss_trap_reset"
+  },
+  "glimmer_chime": {
+    "sounds": [
+      "jaymosnanites:glimmer_chime1",
+      "jaymosnanites:glimmer_chime2",
+      "jaymosnanites:glimmer_chime3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.glimmer_chime"
+  },
+  "glimmer_hurt": {
+    "sounds": [
+      "jaymosnanites:glimmer_hurt1",
+      "jaymosnanites:glimmer_hurt2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.glimmer_hurt"
+  },
+  "glimmer_death": {
+    "sounds": [
+      "jaymosnanites:glimmer_death"
+    ],
+    "subtitle": "subtitles.jaymosnanites.glimmer_death"
+  },
+  "tumbler_clack": {
+    "sounds": [
+      "jaymosnanites:tumbler_clack1",
+      "jaymosnanites:tumbler_clack2",
+      "jaymosnanites:tumbler_clack3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.tumbler_clack"
+  },
+  "tumbler_hurt": {
+    "sounds": [
+      "jaymosnanites:tumbler_hurt1",
+      "jaymosnanites:tumbler_hurt2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.tumbler_hurt"
+  },
+  "tumbler_death": {
+    "sounds": [
+      "jaymosnanites:tumbler_death"
+    ],
+    "subtitle": "subtitles.jaymosnanites.tumbler_death"
   }
 }

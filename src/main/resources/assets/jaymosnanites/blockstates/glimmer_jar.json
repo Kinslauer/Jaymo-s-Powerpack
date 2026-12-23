@@ -1,0 +1,22 @@
+{
+	"variants": {
+		"glimmer=amethyst,hanging=false": {
+			"model": "jaymosnanites:block/glimmer_jar"
+		},
+		"glimmer=amethyst,hanging=true": {
+			"model": "jaymosnanites:block/glimmer_jar_hanging"
+		},
+		"glimmer=gold,hanging=false": {
+			"model": "jaymosnanites:block/glimmer_jar_gold"
+		},
+		"glimmer=gold,hanging=true": {
+			"model": "jaymosnanites:block/glimmer_jar_gold_hanging"
+		},
+		"glimmer=rose,hanging=false": {
+			"model": "jaymosnanites:block/glimmer_jar_rose"
+		},
+		"glimmer=rose,hanging=true": {
+			"model": "jaymosnanites:block/glimmer_jar_rose_hanging"
+		}
+	}
+}

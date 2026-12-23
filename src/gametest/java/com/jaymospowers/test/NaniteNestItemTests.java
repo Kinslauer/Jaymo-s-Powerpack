@@ -6,13 +6,19 @@ import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
 import com.jaymospowers.power.nanite.form.NanoForm;
 import com.jaymospowers.power.nanite.form.NanoState;
+import com.jaymospowers.power.nanite.nest.CubeCacheBlockEntity;
+import com.jaymospowers.power.nanite.nest.Glimmer;
+import com.jaymospowers.power.nanite.nest.GlimmerJarBlock;
 import com.jaymospowers.power.nanite.nest.LatticeBlock;
 import com.jaymospowers.power.nanite.nest.LatticeStorms;
 import com.jaymospowers.power.nanite.nest.MossTrapBlock;
+import com.jaymospowers.power.nanite.nest.NaniteNest;
 import com.jaymospowers.power.nanite.nest.NestBlocks;
+import com.jaymospowers.power.nanite.nest.NestMobs;
 import com.jaymospowers.power.nanite.nest.SentryEyeBlock;
 import com.jaymospowers.power.nanite.nest.Shard;
 import com.jaymospowers.power.nanite.nest.ShardArrow;
+import com.jaymospowers.power.nanite.nest.Tumbler;
 import com.jaymospowers.power.nanite.server.NanoServer;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
@@ -26,10 +32,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -189,5 +198,92 @@ public final class NaniteNestItemTests {
 				.isPresent(), "the craft for %s", name);
 		}
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100, skyAccess = true)
+	public void onlyAnOldNestBringsOutGentleCreatures(final GameTestHelper helper) {
+		floor(helper, NestBlocks.BLOOM_MOSS);
+		final ServerLevel level = helper.getLevel();
+		final BlockPos heart = helper.absolutePos(new BlockPos(4, 1, 4));
+		final AABB here = new AABB(heart).inflate(5.0);
+		final java.util.function.IntSupplier gentle = () -> level.getEntitiesOfClass(Tumbler.class, here).size() + level.getEntitiesOfClass(Glimmer.class, here).size();
+		final NaniteNest.Nest young = new NaniteNest.Nest(heart, 30, 3, 3, 0, -1), old = new NaniteNest.Nest(heart, 120, 3, 3, 0, -1);
+		for (int i = 0; i < 60; i++) {
+			NaniteNest.gentle(level, young);
+		}
+		check(helper, gentle.getAsInt() == 0, "a young nest brings out nothing gentle");
+		for (int i = 0; i < 200; i++) {
+			NaniteNest.gentle(level, old);
+		}
+		final int out = gentle.getAsInt();
+		check(helper, out > 0, "an old one does");
+		check(helper, out <= (level.isDarkOutside() ? 6 : 2), "and never too many (%s)", out);
+		check(helper, NaniteNest.creatures(level, old).isEmpty(), "they're no part of the nest");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGlimmerGoesInAJarAndOutAgain(final GameTestHelper helper) {
+		floor(helper, Blocks.STONE);
+		final ServerLevel level = helper.getLevel();
+		final BlockPos at = new BlockPos(4, 1, 4);
+		final ServerPlayer player = survivor(helper, new BlockPos(2, 1, 2));
+		final Glimmer glimmer = helper.spawn(NestMobs.GLIMMER, at);
+		glimmer.setVariant(GlimmerJarBlock.Color.ROSE.ordinal());
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
+		glimmer.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		check(helper, glimmer.isRemoved(), "the glimmer's in the jar");
+		ItemStack jar = ItemStack.EMPTY;
+		for (ItemStack stack : player.getInventory()) {
+			if (stack.is(NestBlocks.GLIMMER_JAR_ITEM)) {
+				jar = stack;
+			}
+		}
+		check(helper, ItemStack.isSameItemSameComponents(jar, GlimmerJarBlock.jar(GlimmerJarBlock.Color.ROSE)), "a jar of its own color: %s", jar);
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		helper.setBlock(at, NestBlocks.GLIMMER_JAR.defaultBlockState().setValue(GlimmerJarBlock.GLIMMER, GlimmerJarBlock.Color.GOLD));
+		helper.useBlock(at, player);
+		helper.assertBlockPresent(Blocks.AIR, at);
+		final var out = level.getEntitiesOfClass(Glimmer.class, new AABB(helper.absolutePos(at)).inflate(1.0));
+		check(helper, out.size() == 1 && out.getFirst().variant() == GlimmerJarBlock.Color.GOLD.ordinal(), "the gold one's out again");
+		out.getFirst().discard();
+		helper.succeed();
+	}
+
+	/** A tame Tumbler with a Cube Cache takes its owner's own litter home, and leaves what someone else dropped where it lies. */
+	@GameTest(maxTicks = 400)
+	public void aTumblerFetchesHomeButTakesNothingOfAnyoneElses(final GameTestHelper helper) {
+		floor(helper, Blocks.STONE);
+		for (int i = 0; i < 8; i++) {
+			for (int y = 1; y < 3; y++) {
+				for (BlockPos wall : new BlockPos[] {new BlockPos(i, y, 0), new BlockPos(i, y, 7), new BlockPos(0, y, i), new BlockPos(7, y, i)}) {
+					helper.setBlock(wall, Blocks.GLASS);
+				}
+			}
+		}
+		final ServerLevel level = helper.getLevel();
+		final BlockPos box = new BlockPos(2, 1, 2);
+		helper.setBlock(box, NestBlocks.CUBE_CACHE);
+		final ServerPlayer owner = survivor(helper, new BlockPos(1, 1, 5)), other = survivor(helper, new BlockPos(5, 1, 1));
+		final Tumbler tumbler = helper.spawn(NestMobs.TUMBLER, new BlockPos(4, 1, 4));
+		tumbler.tame(owner);
+		tumbler.callHome(helper.absolutePos(box));
+		final ItemEntity loose = drop(helper, new ItemStack(Items.COPPER_INGOT, 3), 5.5, 5.5), own = drop(helper, new ItemStack(Items.IRON_INGOT), 2.5, 5.5),
+			theirs = drop(helper, new ItemStack(Items.DIAMOND), 4.5, 4.5);
+		own.setThrower(owner);
+		theirs.setThrower(other);
+		helper.succeedWhen(() -> {
+			final CubeCacheBlockEntity cache = (CubeCacheBlockEntity) level.getBlockEntity(helper.absolutePos(box));
+			check(helper, cache.countItem(Items.COPPER_INGOT) == 3 && cache.countItem(Items.IRON_INGOT) == 1, "what was lying about is in the cache");
+			check(helper, theirs.isAlive() && cache.countItem(Items.DIAMOND) == 0 && tumbler.getInventory().countItem(Items.DIAMOND) == 0,
+				"what someone else threw down still lies there");
+		});
+	}
+
+	private static ItemEntity drop(final GameTestHelper helper, final ItemStack stack, final double x, final double z) {
+		final Vec3 at = helper.absoluteVec(new Vec3(x, 1.1, z));
+		final ItemEntity item = new ItemEntity(helper.getLevel(), at.x, at.y, at.z, stack, 0.0, 0.0, 0.0);
+		helper.getLevel().addFreshEntity(item);
+		return item;
 	}
 }
