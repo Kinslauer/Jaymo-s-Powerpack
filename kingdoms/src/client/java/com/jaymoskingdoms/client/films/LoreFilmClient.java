@@ -426,6 +426,27 @@ public final class LoreFilmClient {
 		}
 	}
 
+	/** A film that is its own script, staged afresh each time on the world's own ground and never taped (the teaser's parts). */
+	interface Script {
+		/** The film's tick {@code t}: everyone where it has them. */
+		void tick(int t);
+
+		/** Whatever it did to this game beyond its cast and its blocks is undone (the film is over, or was cut short). */
+		void end();
+
+		/** The camera: {x, y, z, yaw, pitch}. */
+		double[] view(Minecraft minecraft, float t);
+
+		/** Its fades and whatever else it lays over the picture. */
+		void screen(GuiGraphicsExtractor graphics, float t, int width, int height, int bar);
+
+		/** The hour this game's clocks read just now. */
+		long hour();
+
+		/** Whether it wants the screen filter {@code id} left on. */
+		boolean keeps(Identifier id);
+	}
+
 	/** A film playing: the stage (where you stood, which way you faced), how far in, its actors and its set. */
 	static final class Film {
 		final String name;
@@ -477,8 +498,8 @@ public final class LoreFilmClient {
 		int thinned;
 		/** The Long Defence's own script (a staging of it; null for a tape of it and for the Second Defence). */
 		@Nullable LongDefenceTake take;
-		/** The teaser's frozen field ({@link TeaserField}): its own script, on the world's own ground, at dawn. */
-		@Nullable TeaserField field;
+		/** A film that is its own script (the teaser's parts: {@link TeaserField}, {@link TeaserCity}), on the world's own ground. */
+		@Nullable Script script;
 		/** The height you stood at (the land is levelled to it), and where the camera last was (what's heard is heard from there). */
 		int base;
 		@Nullable Vec3 eye;
@@ -576,7 +597,7 @@ public final class LoreFilmClient {
 		ShadowFlameParticle.register();
 		ClientPlayNetworking.registerGlobalReceiver(LoreFilms.Play.TYPE,
 			(payload, context) -> context.client().execute(() -> start(context.client(), payload.film(), Boolean.getBoolean(RECORD_PROPERTY), payload.ford(), payload.keep(),
-				payload.seat())));
+				payload.seat(), payload.site().stream().mapToInt(Integer::intValue).toArray())));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.isPaused()) {
 				tick(minecraft);
@@ -607,7 +628,7 @@ public final class LoreFilmClient {
 			return 0;
 		}
 		// (once the chat screen has closed)
-		minecraft.execute(() -> start(minecraft, name, record, null, null, false));
+		minecraft.execute(() -> start(minecraft, name, record, null, null, false, null));
 		return 1;
 	}
 
@@ -654,13 +675,13 @@ public final class LoreFilmClient {
 	/** The hour this game's clocks read while a film plays, on the day {@code time} is in (FilmNightMixin). */
 	public static long nightTime(long time) {
 		Film f = film;
-		return time - Math.floorMod(time, DAY) + (f != null && f.field != null ? TeaserField.HOUR : f != null && f.second ? DAWN : NIGHT);
+		return time - Math.floorMod(time, DAY) + (f != null && f.script != null ? f.script.hour() : f != null && f.second ? DAWN : NIGHT);
 	}
 
 	/** Whether the film playing wants the screen filter {@code id} left on (FilmNoFiltersMixin puts every other by). */
 	public static boolean keepsFilter(Identifier id) {
 		Film f = film;
-		return f != null && f.field != null && TeaserField.keeps(id);
+		return f != null && f.script != null && f.script.keeps(id);
 	}
 
 	/** How many times slower this game's clock runs while a film plays, for filming one on a slow machine (a JVM flag; 1 without it). */
@@ -687,7 +708,7 @@ public final class LoreFilmClient {
 	/** Whether a film set at night is playing (its night is lit its own way, DarkNights). */
 	public static boolean night() {
 		Film f = film;
-		return f != null && !f.second && f.field == null;
+		return f != null && !f.second && f.script == null;
 	}
 
 	/**
@@ -902,7 +923,7 @@ public final class LoreFilmClient {
 	 * Plays {@code name} where you stand: off its tape (this game's own recording, else the one shipped), or staged
 	 * afresh when there's none or {@code record} asks for a new tape to be made of it.
 	 */
-	private static void start(Minecraft minecraft, String name, boolean record, @Nullable BlockPos ford, @Nullable BlockPos keep, boolean seat) {
+	private static void start(Minecraft minecraft, String name, boolean record, @Nullable BlockPos ford, @Nullable BlockPos keep, boolean seat, int @Nullable [] site) {
 		if (!LoreFilms.ALL.contains(name) || minecraft.level == null || minecraft.player == null) {
 			return;
 		}
@@ -918,8 +939,23 @@ public final class LoreFilmClient {
 			f.length = LoreFilms.TEASER_TICKS;
 			f.viewBefore = minecraft.options.getCameraType();
 			film = f;
-			f.field = new TeaserField(f);
-			f.field.stage();
+			TeaserField field = new TeaserField(f);
+			f.script = field;
+			field.stage();
+			return;
+		}
+		if (LoreFilms.TEASER_CITY.equals(name)) {
+			if (site == null || site.length < com.jaymoskingdoms.FilmCity.SIZE) {
+				return;
+			}
+			lowEnd = null;
+			Film f = new Film(name, minecraft.level, minecraft.player.position(), 0.0F);
+			f.length = LoreFilms.TEASER_CITY_TICKS;
+			f.viewBefore = minecraft.options.getCameraType();
+			film = f;
+			TeaserCity city = new TeaserCity(f, site);
+			f.script = city;
+			city.stage();
 			return;
 		}
 		// (staged on a kingdom's seat: the stage's origin is on the land outside it, facing away, the seat standing where the Keep does)
@@ -1328,8 +1364,8 @@ public final class LoreFilmClient {
 			return;
 		}
 		film = null;
-		if (f.field != null) {
-			f.field.end();
+		if (f.script != null) {
+			f.script.end();
 		}
 		if (minecraft.level == f.level) {
 			f.level.setRainLevel(f.rain);
@@ -1983,7 +2019,7 @@ public final class LoreFilmClient {
 	static final long HUD_AWAY = 500L;
 
 	private static boolean settled(Minecraft minecraft, Film f) {
-		if (f.second || f.field != null) {
+		if (f.second || f.script != null) {
 			return true;
 		}
 		f.held = true;
@@ -1998,15 +2034,15 @@ public final class LoreFilmClient {
 		bars += ((f != null ? 1.0F : 0.0F) - bars) * 0.25F;
 		// music under it, in with the bars and lingering after them ({@link SceneMusic})
 		// (the teaser's frozen field has the hosts' own drums and horns, and then nothing: no score under it)
-		SceneMusic.scene("lore_film", f != null && f.field == null && minecraft.level == f.level && minecraft.player != null);
+		SceneMusic.scene("lore_film", f != null && f.script == null && minecraft.level == f.level && minecraft.player != null);
 		if (f == null) {
 			return;
 		}
 		if (minecraft.level != f.level || minecraft.player == null) {
 			// a new level (a dimension change, a respawn): its actors went with the old one; give the camera back
 			film = null;
-			if (f.field != null) {
-				f.field.end();
+			if (f.script != null) {
+				f.script.end();
 			}
 			if (f.viewBefore != null) {
 				minecraft.options.setCameraType(f.viewBefore);
@@ -2035,14 +2071,14 @@ public final class LoreFilmClient {
 		}
 		f.held = false;
 		int t = f.tick;
-		if (f.field == null) {
+		if (f.script == null) {
 			fog(f);
 			if (!f.second) {
 				LongDefenceTake.ambient(f, t);
 			}
 		}
-		if (f.field != null) {
-			f.field.tick(t);
+		if (f.script != null) {
+			f.script.tick(t);
 		} else if (f.play != null) {
 			replay(f, f.play, t);
 		} else if (f.second) {
@@ -2861,8 +2897,8 @@ public final class LoreFilmClient {
 		float t = Math.min(f.tick + (f.held ? 0.0F : partialTicks), f.length);
 		Vec3 pos;
 		Vec3 look;
-		if (f.field != null) {
-			return f.field.view(minecraft, t);
+		if (f.script != null) {
+			return f.script.view(minecraft, t);
 		}
 		if (f.second) {
 			if (t < Morning.WATER) {
@@ -2915,9 +2951,9 @@ public final class LoreFilmClient {
 		if (f != null) {
 			HudZones.hideFor(HUD_AWAY);
 			float t = f.tick + (f.held ? 0.0F : partial);
-			if (f.field != null) {
+			if (f.script != null) {
 				// (its own fades, the stopped clock's light, and the card it ends on; no bars over that)
-				f.field.screen(graphics, t, width, height, Math.round(height * BAR_SHARE * shown));
+				f.script.screen(graphics, t, width, height, Math.round(height * BAR_SHARE * shown));
 				return;
 			}
 			float dark = 0.0F;

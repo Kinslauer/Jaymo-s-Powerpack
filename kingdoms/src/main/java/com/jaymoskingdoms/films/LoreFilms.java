@@ -59,7 +59,14 @@ public final class LoreFilms {
 	 * them, the orcs from ahead), always at a clear dawn. {@code /kingdom film place teaser} finds open ground for it.
 	 */
 	public static final String TEASER = "teaser";
-	public static final List<String> ALL = List.of(LONG_DEFENCE, SECOND_DEFENCE, TEASER);
+	/**
+	 * The teaser's city shots, in a real capital (Andy's picks, 2026-12-23: "In real places of a world prepared for
+	 * filming: a real capital"; "In two halves, each merged so I can watch it: the city first (the dawn and the court, the
+	 * festival, the four seasons, the stolen crown, the dragon)"): the capital the player stands in or near
+	 * ({@link com.jaymoskingdoms.FilmCity}). {@code /kingdom film place teaser_city} takes them to the nearest.
+	 */
+	public static final String TEASER_CITY = "teaser_city";
+	public static final List<String> ALL = List.of(LONG_DEFENCE, SECOND_DEFENCE, TEASER, TEASER_CITY);
 	/** Lore books that carry a film: the book's id ({@link LoreBooks#idOf}) to the film it plays the first time it's opened. */
 	static final Map<String, String> BOOK_FILMS = Map.of(JaymosKingdoms.id("the_long_defence").toString(), LONG_DEFENCE);
 
@@ -68,7 +75,7 @@ public final class LoreFilms {
 	 * player takes no harm while one plays, since their keys don't answer. The protection ends early once they strike a blow
 	 * or walk off from where it began (a skipped film), so it can't be used as a shield.
 	 */
-	public static final int FILM_TICKS = 2347, SECOND_TICKS = 320, TEASER_TICKS = 724;
+	public static final int FILM_TICKS = 2347, SECOND_TICKS = 320, TEASER_TICKS = 724, TEASER_CITY_TICKS = 872;
 	/**
 	 * The Long Defence lays its ground on the player's game before it starts, and waits in the dark until that is drawn:
 	 * this long at the most (ticks). The player is kept from harm through the wait as well.
@@ -97,12 +104,14 @@ public final class LoreFilms {
 	/**
 	 * Tells a player's game to play a film. {@code seat}: the Long Defence is staged on a kingdom's seat ({@link #seatStage}):
 	 * {@code ford} is the stage's origin, on the land outside the seat, and {@code keep} is the seat itself, which stands
-	 * where the film's Keep does (so the film does not build one of its own).
+	 * where the film's Keep does (so the film does not build one of its own). {@code site}: the capital the teaser's city
+	 * shots are set in ({@link com.jaymoskingdoms.FilmCity#site}); empty for every other film.
 	 */
-	public record Play(String film, BlockPos ford, BlockPos keep, boolean seat) implements CustomPacketPayload {
+	public record Play(String film, BlockPos ford, BlockPos keep, boolean seat, List<Integer> site) implements CustomPacketPayload {
 		public static final Type<Play> TYPE = new Type<>(JaymosKingdoms.id("lore_film"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Play> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Play::film,
-			BlockPos.STREAM_CODEC, Play::ford, BlockPos.STREAM_CODEC, Play::keep, ByteBufCodecs.BOOL, Play::seat, Play::new);
+			BlockPos.STREAM_CODEC, Play::ford, BlockPos.STREAM_CODEC, Play::keep, ByteBufCodecs.BOOL, Play::seat,
+			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(com.jaymoskingdoms.FilmCity.SIZE)), Play::site, Play::new);
 
 		@Override
 		public Type<Play> type() {
@@ -126,7 +135,9 @@ public final class LoreFilms {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			WATCHING.remove(handler.player.getUUID());
 			WATCHING_AT.remove(handler.player.getUUID());
+			LOOKING.remove(handler.player.getUUID());
 		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LoreFilms::look);
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);
 			if (!stack.is(Items.WRITTEN_BOOK)) {
@@ -151,7 +162,8 @@ public final class LoreFilms {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("film").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-				.then(Commands.literal("place").then(Commands.literal(TEASER).executes(c -> place(c.getSource().getPlayerOrException()))))
+				.then(Commands.literal("place").then(Commands.literal(TEASER).executes(c -> place(c.getSource().getPlayerOrException())))
+					.then(Commands.literal(TEASER_CITY).executes(c -> placeCity(c.getSource().getPlayerOrException()))))
 				.then(Commands.argument("film", StringArgumentType.word()).suggests((c, b) -> {
 					ALL.forEach(b::suggest);
 					return b.buildFuture();
@@ -188,6 +200,65 @@ public final class LoreFilms {
 		return 1;
 	}
 
+	/**
+	 * {@code /kingdom film place teaser_city}: takes the player to the bell of the nearest capital the city shots can be set
+	 * in ({@link com.jaymoskingdoms.FilmCity#capital}), and says what it lacks once its land is there to be read. It plays
+	 * nothing.
+	 */
+	private static int placeCity(ServerPlayer player) {
+		net.minecraft.server.level.ServerLevel level = player.level();
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.not_here"));
+			return 0;
+		}
+		com.jaymoskingdoms.Faction realm = com.jaymoskingdoms.FilmCity.capital(level, player.blockPosition(), com.jaymoskingdoms.FilmCity.FARTHEST);
+		if (realm == null) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.city.none",
+				com.jaymoskingdoms.FilmCity.FARTHEST));
+			return 0;
+		}
+		int far = (int)Math.round(com.jaymoskingdoms.FilmCity.far(realm, player.blockPosition()));
+		// (its land may not be loaded yet: the bell's own place, and the ground is found once they are there)
+		BlockPos at = com.jaymoskingdoms.FilmCity.stand(level, realm);
+		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.city", realm.name(), far, TEASER_CITY));
+		LOOKING.put(player.getUUID(), level.getGameTime() + LOOK_AFTER);
+		return 1;
+	}
+
+	/** (Server) players the city finder has just moved: when (game time) to look at where they are and say what it lacks. */
+	private static final Map<java.util.UUID, Long> LOOKING = new java.util.HashMap<>();
+	static final int LOOK_AFTER = 60;
+
+	/** Tells players the city finder moved what their capital lacks, now its land has had time to load. */
+	private static void look(net.minecraft.server.MinecraftServer server) {
+		if (LOOKING.isEmpty()) {
+			return;
+		}
+		for (java.util.Iterator<Map.Entry<java.util.UUID, Long>> it = LOOKING.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<java.util.UUID, Long> e = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			if (player == null) {
+				it.remove();
+				continue;
+			}
+			if (player.level().getGameTime() < e.getValue()) {
+				continue;
+			}
+			it.remove();
+			com.jaymoskingdoms.Faction realm = com.jaymoskingdoms.FilmCity.capital(player.level(), player.blockPosition(), com.jaymoskingdoms.FilmCity.NEAR);
+			int[] site = realm == null ? null : com.jaymoskingdoms.FilmCity.site(player.level(), realm);
+			if (site != null && site[com.jaymoskingdoms.FilmCity.GATE_OUT] == com.jaymoskingdoms.FilmCity.NO_WALL) {
+				player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.city.no_wall"));
+			}
+			if (site != null) {
+				// (set down on the ground by the bell, now that it can be read)
+				BlockPos at = com.jaymoskingdoms.FilmCity.stand(player.level(), realm);
+				player.teleportTo(player.level(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
+			}
+		}
+	}
+
 	private static int command(java.util.Collection<ServerPlayer> players, String film) {
 		if (!ALL.contains(film)) {
 			return 0;
@@ -195,8 +266,7 @@ public final class LoreFilms {
 		int n = 0;
 		for (ServerPlayer p : players) {
 			if (canPlay(p)) {
-				play(p, film);
-				n++;
+				n += play(p, film) ? 1 : 0;
 			}
 		}
 		return n;
@@ -213,11 +283,35 @@ public final class LoreFilms {
 
 	/** How long {@code film} runs (ticks). */
 	public static int ticks(String film) {
-		return SECOND_DEFENCE.equals(film) ? SECOND_TICKS : TEASER.equals(film) ? TEASER_TICKS : FILM_TICKS;
+		return SECOND_DEFENCE.equals(film) ? SECOND_TICKS : TEASER.equals(film) ? TEASER_TICKS : TEASER_CITY.equals(film) ? TEASER_CITY_TICKS : FILM_TICKS;
 	}
 
-	/** Plays {@code film} for {@code player}. */
-	public static void play(ServerPlayer player, String film) {
+	/**
+	 * The teaser's city shots for {@code player}: set in the capital they stand in or near. They are stood by its bell
+	 * while it plays, so that all of the city is loaded on their game. False (and they are told) where no capital is near.
+	 */
+	private static boolean playCity(ServerPlayer player) {
+		net.minecraft.server.level.ServerLevel level = player.level();
+		com.jaymoskingdoms.Faction realm = com.jaymoskingdoms.FilmCity.capital(level, player.blockPosition(), com.jaymoskingdoms.FilmCity.NEAR);
+		int[] site = realm == null ? null : com.jaymoskingdoms.FilmCity.site(level, realm);
+		if (site == null) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.city.none",
+				(int)com.jaymoskingdoms.FilmCity.NEAR, TEASER_CITY));
+			return false;
+		}
+		BlockPos at = com.jaymoskingdoms.FilmCity.stand(level, realm);
+		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
+		ServerPlayNetworking.send(player, new Play(TEASER_CITY, realm.seat(), realm.seat(), false, java.util.Arrays.stream(site).boxed().toList()));
+		WATCHING.put(player.getUUID(), level.getGameTime() + TEASER_CITY_TICKS);
+		WATCHING_AT.put(player.getUUID(), new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5));
+		return true;
+	}
+
+	/** Plays {@code film} for {@code player}; false if it could not be. */
+	public static boolean play(ServerPlayer player, String film) {
+		if (TEASER_CITY.equals(film)) {
+			return canPlay(player) && playCity(player);
+		}
 		if (canPlay(player)) {
 			// (a film set at a place of the world's is told where: the ford and the keep, when the player is there)
 			BlockPos ford = player.blockPosition(), keep = ford.relative(player.getDirection().getOpposite(), NO_KEEP_BACK);
@@ -235,10 +329,12 @@ public final class LoreFilms {
 					seat = true;
 				}
 			}
-			ServerPlayNetworking.send(player, new Play(film, ford, keep, seat));
+			ServerPlayNetworking.send(player, new Play(film, ford, keep, seat, List.of()));
 			WATCHING.put(player.getUUID(), player.level().getGameTime() + ticks(film) + (LONG_DEFENCE.equals(film) ? SETTLE_TICKS : 0));
 			WATCHING_AT.put(player.getUUID(), player.position());
+			return true;
 		}
+		return false;
 	}
 
 	/**

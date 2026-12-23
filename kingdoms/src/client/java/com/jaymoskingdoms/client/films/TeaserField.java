@@ -77,7 +77,7 @@ import org.jspecify.annotations.Nullable;
  * {@code s} to your right; the camera keeps to the right of the lines. Its timings and places are the drawn film's.
  * Nothing here is taped: each playing is staged afresh, and no two fall out quite alike.
  */
-final class TeaserField {
+final class TeaserField implements LoreFilmClient.Script {
 	/** The hour this game's clocks read while it plays: the sun a little up, behind the orcs when you face east. */
 	static final long HOUR = 600L;
 	/** The film's beats (ticks): time stops; the tick freeze goes on; the opening ends; time starts; black; the end. */
@@ -955,7 +955,8 @@ final class TeaserField {
 
 	// ---- the film, tick by tick -------------------------------------------------------------------------------------------
 
-	void tick(int t) {
+	@Override
+	public void tick(int t) {
 		if (t < STOP) {
 			this.noise(t);
 		}
@@ -1280,7 +1281,8 @@ final class TeaserField {
 	}
 
 	/** The film is over, or cut short: the world's clock is let go, and nothing of the stopped one is left on the screen. */
-	void end() {
+	@Override
+	public void end() {
 		this.hush();
 		if (this.frozen) {
 			this.frozen = false;
@@ -1341,8 +1343,14 @@ final class TeaserField {
 		}
 	}
 
+	@Override
+	public long hour() {
+		return HOUR;
+	}
+
 	/** Whether the film keeps the screen filter {@code id} on (every other is put by while a film plays): the stopped clock's drained gold. */
-	static boolean keeps(Identifier id) {
+	@Override
+	public boolean keeps(Identifier id) {
 		return "jaymospowers".equals(id.getNamespace()) && id.getPath().equals("chrono_slow");
 	}
 
@@ -1390,7 +1398,8 @@ final class TeaserField {
 	/** What is drawn of the cast is two ticks behind the film's clock (set at a tick's end, moved there over the next): the camera keeps to that. */
 	static final double BEHIND = 2.0;
 
-	double[] view(Minecraft minecraft, float t) {
+	@Override
+	public double[] view(Minecraft minecraft, float t) {
 		// (between ticks by the game's real clock: a frozen game says every frame is the tick's end)
 		double at = this.f.tick + (this.f.held ? 0.0 : minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)) - BEHIND;
 		boolean out = this.f.tick > OPEN_END;
@@ -1433,7 +1442,8 @@ final class TeaserField {
 	static final String LINE = "what's yours";
 
 	/** Its fades, the light as the clock stops, the white it goes out on, and the card it ends on: black, the title, and the line beside it. */
-	void screen(GuiGraphicsExtractor graphics, float t, int width, int height, int bar) {
+	@Override
+	public void screen(GuiGraphicsExtractor graphics, float t, int width, int height, int bar) {
 		Minecraft minecraft = Minecraft.getInstance();
 		float at = this.f.tick + (this.f.held ? 0.0F : minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (this.f.tick > CUT) {
