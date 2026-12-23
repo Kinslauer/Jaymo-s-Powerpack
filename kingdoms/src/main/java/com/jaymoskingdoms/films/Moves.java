@@ -29,7 +29,13 @@ public final class Moves {
 	/** Moves that end held. */
 	public static final String[] HOLD = {"overhead", "chop", "wind_side", "behead", "wind_high", "hew", "thrust", "kneel", "kneel_up", "kneel_bow", "maimed", "impaled", "death_back",
 		"death_front", "death_drop", "death_headless", "summon", "cast_both", "cast_ward", "cast_high", "cast_blade", "cast_raise", "cast_ground", "cast_give", "point", "disarm",
-		"disarmed", "lunge", "look_about", "look_round", "sling", "glide"};
+		"disarmed", "lunge", "look_about", "look_round", "sling", "glide", "charge_fork", "drum_right", "drum_left", "horn_blow", "bear_standard", "ride",
+		"ride_leap", "teaser_knight", "teaser_knight_out"};
+	/**
+	 * Moves that go round until they are let go of (the teaser's hosts, tools/teaser_moves.py): a spear levelled at the
+	 * run, a weapon held high and shaken, a weapon shaken overhead on the march. Each is the upper body's alone.
+	 */
+	public static final String[] ROUND = {"charge_level", "charge_level_low", "charge_raise", "host_shake"};
 	/** How fast each moving loop carries a body of ordinary size at its own pace (blocks a second). */
 	private static final Map<String, Double> PACE = Map.of(WALK, 1.4, RUN, 3.5, SPRINT, 5.6, SHAMBLE, 1.6, FLEE, 4.0);
 	private static final Map<String, RawAnimation> LOOPS = new HashMap<>();
@@ -65,6 +71,9 @@ public final class Moves {
 		}
 		for (String name : HOLD) {
 			controller.triggerableAnim(name, RawAnimation.begin().thenPlayAndHold(name));
+		}
+		for (String name : ROUND) {
+			controller.triggerableAnim(name, RawAnimation.begin().thenLoop(name));
 		}
 		return controller;
 	}

@@ -66,6 +66,31 @@ public class FilmActor extends PathfinderMob implements GeoEntity {
 	public int shine;
 	/** Its blade is wind-imbued: lit currents run along it and trail off it. */
 	public boolean wind;
+	/**
+	 * The pack's harness on it, piece by piece, innermost first ({@code FilmHarnessLayer}). Each is
+	 * "model:texture:colour:grow@bone", everything after the model left out or empty for the usual: the model and the
+	 * texture are named as {@code heraldry_<name>} (the texture is the model's own unless given), the colour is a hex tint
+	 * (cloth's dye; none for plate), grow is how much larger it is drawn about its own middle (1.006 for arms laid over a
+	 * tabard), and the bone is the one that carries a piece not on its own (a helm in the hand, on "prop").
+	 */
+	public String[] harness = {};
+	/** Its skin's outer layer isn't drawn, so harness sits close on it. */
+	public boolean close;
+	/** The colour of its cloak's cloth (0: the cloth its skin carries). */
+	public int cloth;
+	/** Not held by a tick freeze the film has put on its game ({@code FilmFreeActorMixin}). */
+	public boolean free;
+	/** Wears a drummer's drum at the waist. */
+	public boolean drum;
+	/** Its weapon is in its scabbard: drawn on the hip (the "sheath" bone), not in the fist. */
+	public boolean sheathed;
+	/**
+	 * Other things of a film's that a tick freeze it has put on its game doesn't hold (a shield let fall in stopped time).
+	 * Emptied when the film ends; and it holds none of them in memory.
+	 */
+	public static final java.util.Set<net.minecraft.world.entity.Entity> LOOSE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+	/** How fast its moving loop plays, when the film says so itself (0 holds the stride where it is); under 0 it goes by how fast the body moves. */
+	public float pace = -1.0F;
 	/** Where the renderer last drew its fist and its blade's point (the world's), and the tick it did. */
 	public Vec3 fistAt = Vec3.ZERO, pointAt = Vec3.ZERO;
 	public int bladeSeen = -100;
@@ -139,9 +164,9 @@ public class FilmActor extends PathfinderMob implements GeoEntity {
 		Vec3 now = this.position();
 		double speed = Math.sqrt((now.x - this.last.x) * (now.x - this.last.x) + (now.z - this.last.z) * (now.z - this.last.z));
 		this.last = now;
-		boolean going = speed > STILL;
+		boolean going = this.pace >= 0.0F || speed > STILL;
 		this.gait = going ? this.moving : this.still;
-		this.gaitRate = going ? Moves.rate(this.moving, speed, this.getScale()) : 1.0F;
+		this.gaitRate = this.pace >= 0.0F ? this.pace : going ? Moves.rate(this.moving, speed, this.getScale()) : 1.0F;
 		if (this.setting > 0 && --this.setting == 0) {
 			this.ribbons = false;
 			this.stopTriggeredAnim("cloak", null);

@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import bbmodel_geckolib  # noqa: E402
 import humanoid_moves  # noqa: E402
+import teaser_moves  # noqa: E402
 from gen_tomb_undead import add_animations, bone_uuids_of, uid  # noqa: E402
 
 ART = os.path.join(ROOT, "kingdoms", "art")
@@ -164,6 +165,11 @@ def body(arm=4, piglin=False):
 				r.cube("elf", (x0, 28.2, 2.5), (x1, 29.5, 4.3), patch(FLESH, 2, 1), 0, (-28, sx * 14, 0), (sx * 4, 28, -1))
 	limb(r, "right_arm", "right_forearm", "right_hand", "body", 4, 4 + arm, 24, 18, (40, 16), (40, 32), arm, 5, 1)
 	limb(r, "left_arm", "left_forearm", "left_hand", "body", -4 - arm, -4, 24, 18, (32, 48), (48, 48), arm, -5, -1)
+	# two more that draw nothing: a sheathed sword is drawn on the hip here and not in the fist (FilmActor.sheathed), and
+	# a thing carried in a hand, or lifted off the head, rides "prop" wherever a move takes it (the teaser's knight's helm)
+	hip = teaser_moves.sheath()
+	r.bone("sheath", "waist", tuple(hip["origin"]), tuple(hip["rotation"]))
+	r.bone("prop", "root", (0, 0, 0))
 	# where the point of a held blade is (nothing drawn: the renderer reads where it has got to, FilmActorRenderer)
 	r.bone("blade_tip", "right_hand", (4 + arm / 2.0, 13.5 + BLADE[0], -0.5 - BLADE[1]))
 	# the fifth's cloak (hidden on everyone else): four lengths down the back, each hinged on the one above, wider
@@ -223,7 +229,7 @@ def main():
 	os.makedirs(ART, exist_ok=True)
 	for name, rig in (("film_actor", body()), ("film_actor_slim", body(arm=3)), ("film_actor_piglin", body(piglin=True))):
 		model = rig.project(name, skin)
-		add_animations(model, humanoid_moves.moves(leg=12.0), bone_uuids_of(model))
+		add_animations(model, humanoid_moves.moves(leg=12.0) + (teaser_moves.moves() if name == "film_actor" else []), bone_uuids_of(model))
 		with open(os.path.join(ART, name + ".bbmodel"), "w", encoding="utf-8", newline="\n") as f:
 			json.dump(model, f)
 		geo, anim, _ = bbmodel_geckolib.convert(model, name)

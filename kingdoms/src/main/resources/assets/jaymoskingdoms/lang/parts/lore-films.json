@@ -4,5 +4,10 @@
   "talk.jaymoskingdoms.zfighter.demon_master.story": "Work, is it? Or have you come down here for the story the surface forgot? We kept it. Down here, nothing is let go.",
   "talk.jaymoskingdoms.zfighter.demon_master.work": "The work.",
   "entity.jaymoskingdoms.film_actor": "Figure",
-  "subtitles.jaymoskingdoms.film.whale_breach": "Whale breaches"
+  "subtitles.jaymoskingdoms.film.whale_breach": "Whale breaches",
+  "commands.jaymoskingdoms.film.place.hill": "Open ground with a rise at its far end, %s blocks from where you stood. Look it over, then play it with /kingdom film %s",
+  "commands.jaymoskingdoms.film.place.level": "Level open ground, %s blocks from where you stood (no rise was found for the far end). Look it over, then play it with /kingdom film %s",
+  "commands.jaymoskingdoms.film.place.trees": "No bare grassland, snowfield or desert was found, so this is country where scattered trees grow. They stay standing in the film",
+  "commands.jaymoskingdoms.film.place.none": "No open, level ground found within %s blocks. Stand somewhere open and play the film there",
+  "commands.jaymoskingdoms.film.place.not_here": "The film is set in the Overworld"
 }
