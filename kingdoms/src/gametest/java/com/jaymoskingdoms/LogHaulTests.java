@@ -90,6 +90,14 @@ public final class LogHaulTests {
 		return why.isEmpty() ? "nothing known" : why.toString().trim();
 	}
 
+	/** Where the log's two ends are, how it leans, and where {@code v} stands (in the test's place). */
+	private static String ends(final GameTestHelper helper, final FallingTree tree, final Villager v) {
+		final LogCarry.Place place = tree.load != null && tree.load.last != null ? tree.load.last : new LogCarry.Place(tree.position(), tree.lean(), tree.heading());
+		final float[] span = LogCarry.span(tree.pieces());
+		return " its ends at " + helper.relativeVec(LogCarry.pointAt(place, span[0])) + " and " + helper.relativeVec(LogCarry.pointAt(place, span[1]))
+			+ ", lean " + tree.lean() + ", the neighbour at " + helper.relativeVec(v.position());
+	}
+
 	/** One of MCA's townsfolk, grown, at {@code x, z}. */
 	private static Villager townsperson(final GameTestHelper helper, final int x, final int z) {
 		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(x, 1, z));
@@ -139,7 +147,11 @@ public final class LogHaulTests {
 		});
 	}
 
-	@GameTest(maxTicks = 400)
+	/**
+	 * (Set well apart: which tests stand beside it changes with the order the batches run in, and it failed whenever another
+	 * batch had run first, its neighbour in a panic or the haul never finished.)
+	 */
+	@GameTest(maxTicks = 400, padding = 40)
 	public void aLongLogGetsANeighboursHand(final GameTestHelper helper) {
 		floor(helper);
 		final FallingTree tree = log(helper, 7, 0, 6);
@@ -174,7 +186,7 @@ public final class LogHaulTests {
 					hauler.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).map(w -> w.getTarget().currentBlockPosition().toShortString()).orElse("none"),
 					LogHauls.brainStep(hauler), row == null ? "none" : row.ties().size() + " ties",
 					tree.load == null ? 0 : tree.load.hands.size(), h == null || h.help == null ? "nobody" : h.help.mob, LogHauls.free(neighbour),
-					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), keptBy(neighbour), near);
+					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), keptBy(neighbour), near + ends(helper, tree, neighbour));
 			}
 			if (h == null) {
 				if (tree.load == null && LogHauls.free(neighbour)) {

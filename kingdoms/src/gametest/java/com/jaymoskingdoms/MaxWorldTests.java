@@ -71,6 +71,8 @@ public final class MaxWorldTests {
 		check(helper, WorldTiers.of(player) == WorldTiers.Tier.BORDERLANDS, "the player is back in Borderlands (got %s)", WorldTiers.of(player));
 		check(helper, !player.hasAttached(MaxWorld.BEFORE), "nothing is left kept on the player");
 		check(helper, !MaxWorld.stop(server), "turning it off again reports it was off");
+		// (gone from the server: this batch can come first, and the tests after it shouldn't start with someone already on)
+		server.getPlayerList().remove(player);
 		helper.succeed();
 	}
 }
