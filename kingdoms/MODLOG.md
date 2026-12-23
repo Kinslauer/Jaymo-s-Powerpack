@@ -29509,3 +29509,19 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - `StillWater` holds Flowing Fluids' displacement off (its public `isManeuveringFluids` flag, read by reflection) while a seat is raised (`Castle.build`, `GrandSeats.raise`, `Library.raise`, `SteelWorks.raise`), so water a block is laid in is replaced as in the plain game, not pushed up into the castle. This also takes away the 8 s server stall the footing caused.
 - Game tests `SeatSiteTests` (8): level ground takes a seat; water over the floor, a site half on the sea, a paved yard and a knoll 8 high turn it down; a tree doesn't; a seat that must stand somewhere takes the waterside but never built ground; the bank's slope, with a plank post and the ground under it left standing; streets and terrain count as open ground.
 - Built; not played. Worlds already made keep their cut seats and spilled water.
+
+## 0.24.75 (2026-12-23): ships' helms at the stern, and Towns and Towers' ships sail (#4024)
+
+- **The helm is where the captain stands**: on every boat we rig (Moog's, Towns and Towers', Tidal Towns') the helm now
+  goes at her stern, on the highest open deck with clear sky over it, facing her bow. Which end is her bow is read from
+  her shape: what reaches out past her hull, where she's broader, where she's raised, where a rudder trails
+  (`SeaSites.lay`, `helmSpot`). Before, it went near whichever end had deck and could face backwards.
+- **Old helms move once**: a helm the old rule set, on a boat nobody has cast off, moves to her stern when she next loads
+  (`SeaSites.restern`, kept in `helms_astern`). The trader's raft keeps her own.
+- **The pillager ship sails**: 374 blocks of her sails and spars touched the rest of her only at a corner, so they stayed
+  in the world when she cast off and held her still. A block touching a hull at an edge or a corner now goes with her,
+  never the ground, the sea bed or leaves (`Ship.AROUND`, `Ship.cornerPart`; Ship's Plans and build kits join the same
+  way). A ship may be 10,000 blocks (was 7,000); she is 7,099. A dock touching your own ship only at a corner goes too.
+- **Every boat in a Towns and Towers ship village has a helm** (`TownsTowersShips`), and each casts off with her own piece
+  only, also when you set a helm on her yourself.
+- Game tests: `ShipHelmTests`, `ShipJoinTests`. Built; not played.
