@@ -6,8 +6,8 @@ import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 
 /**
  * Draws an earth Sorcerer's golem ({@link com.jaymoskingdoms.EarthGolem}; RPG classes patch 7, E14: "one at a time; it crumbles
- * after 60 s"): the iron golem's own body, tinted the colour of packed earth. A placeholder until the models pass gives it a
- * body of its own.
+ * after 60 s"): the iron golem's own body, tinted the colour of packed earth, with mossy stones grown over it
+ * ({@link GolemGearLayer}).
  */
 public final class EarthGolemRenderer extends IronGolemRenderer {
 	/** The earth's tint over the iron golem's skin (ARGB). */

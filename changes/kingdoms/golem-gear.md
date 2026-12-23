@@ -1,0 +1,22 @@
+# town golems in 3D armour and arms
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
