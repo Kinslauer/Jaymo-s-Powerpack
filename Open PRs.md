@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-23 11:07
+updated: 2026-12-23 11:50
 ---
 # Open PRs
 
-5 open, as of 2026-12-23 11:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-23 11:50. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3963](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3963) Kitchen: hide the yellow interact box outside right-click and X reach
@@ -18,15 +18,10 @@ Andy merges only on "merge", one at a time.
 
 ## [#4020](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4020) Add /maxworld: test the world at max world tier with nothing held back
 - **Branch:** `claude/project-thread-mii06e` · **Updated:** 2026-12-23 (today)
-- **Checks:** ⏳ 4 of 4 running
+- **Checks:** ❌ failing: Build Powers
 - **Agent:** no agent note
 
-## [#4022](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4022) Castle sites never cut a building, a hill or the sea
-- **Branch:** `claude/project-thread-7yze22` · **Updated:** 2026-12-23 (today)
-- **Checks:** ⏳ 2 of 7 running
-- **Agent:** no agent note
-
-## [#4023](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4023) No kingdoms on small islands; free island villages trade by sea
-- **Branch:** `claude/project-thread-x9y2e2` · **Updated:** 2026-12-23 (today)
+## [#4026](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4026) Kingdoms: the pillager ship's guns and crew, and life aboard every crewed ship
+- **Branch:** `claude/project-thread-526j5z` · **Updated:** 2026-12-23 (today)
 - **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
