@@ -18,6 +18,8 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
+			"com.jaymoskingdoms.TemptRangeTests",
+			"com.jaymoskingdoms.ShoreSpawnTests",
 			"com.jaymoskingdoms.MaxWorldTests",
 			"com.jaymoskingdoms.ShipHelmTests",
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
