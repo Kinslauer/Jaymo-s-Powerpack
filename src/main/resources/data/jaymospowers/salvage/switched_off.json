@@ -1,0 +1,176 @@
+{
+  "items": {
+    "archers:aeternium_spear": {
+      "jaymospowers:star_metal_ingot": 1,
+      "minecraft:stick": 2
+    },
+    "archers:crystal_longbow": {
+      "minecraft:amethyst_shard": 4,
+      "minecraft:string": 3,
+      "jaymospowers:star_metal_ingot": 1
+    },
+    "archers:crystal_shortbow": {
+      "minecraft:amethyst_shard": 2,
+      "minecraft:string": 3,
+      "jaymospowers:star_metal_ingot": 1
+    },
+    "archers:large_quiver": {
+      "minecraft:string": 2,
+      "minecraft:nether_star": 1,
+      "minecraft:leather": 2,
+      "minecraft:netherite_scrap": 1
+    },
+    "archers:medium_quiver": {
+      "minecraft:string": 2,
+      "minecraft:gold_ingot": 1,
+      "minecraft:rabbit_hide": 3
+    },
+    "archers:ruby_heavy_crossbow": {
+      "archers:netherite_heavy_crossbow": 1
+    },
+    "archers:ruby_rapid_crossbow": {
+      "archers:netherite_rapid_crossbow": 1
+    },
+    "archers:ruby_spear": {
+      "archers:netherite_spear": 1
+    },
+    "archers:small_quiver": {
+      "minecraft:string": 2,
+      "minecraft:leather": 4
+    },
+    "jaymoskingdoms:dynamite": {
+      "minecraft:string": 0.5,
+      "minecraft:gunpowder": 1
+    },
+    "paladins:aeternium_claymore": {
+      "jaymospowers:star_metal_ingot": 4,
+      "minecraft:stick": 1
+    },
+    "paladins:aeternium_great_hammer": {
+      "jaymospowers:star_metal_ingot": 4,
+      "minecraft:stick": 1
+    },
+    "paladins:aeternium_kite_shield": {
+      "jaymospowers:star_metal_ingot": 6,
+      "minecraft:leather": 1
+    },
+    "paladins:aeternium_mace": {
+      "jaymospowers:star_metal_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "paladins:ruby_claymore": {
+      "paladins:netherite_claymore": 1
+    },
+    "paladins:ruby_great_hammer": {
+      "paladins:netherite_great_hammer": 1
+    },
+    "paladins:ruby_holy_staff": {
+      "minecraft:ghast_tear": 1,
+      "minecraft:gold_ingot": 2
+    },
+    "paladins:ruby_kite_shield": {
+      "paladins:netherite_kite_shield": 1
+    },
+    "paladins:ruby_mace": {
+      "paladins:netherite_mace": 1
+    },
+    "rogues:aeternium_dagger": {
+      "jaymospowers:star_metal_ingot": 1,
+      "minecraft:stick": 1
+    },
+    "rogues:aeternium_double_axe": {
+      "jaymospowers:star_metal_ingot": 4,
+      "minecraft:stick": 3
+    },
+    "rogues:aeternium_glaive": {
+      "jaymospowers:star_metal_ingot": 3,
+      "minecraft:stick": 2
+    },
+    "rogues:aeternium_sickle": {
+      "jaymospowers:star_metal_ingot": 2,
+      "minecraft:stick": 1
+    },
+    "rogues:ruby_dagger": {
+      "rogues:netherite_dagger": 1
+    },
+    "rogues:ruby_double_axe": {
+      "rogues:netherite_double_axe": 1
+    },
+    "rogues:ruby_glaive": {
+      "rogues:netherite_glaive": 1
+    },
+    "rogues:ruby_sickle": {
+      "rogues:netherite_sickle": 1
+    },
+    "runes:large_rune_pouch": {
+      "minecraft:string": 1,
+      "minecraft:white_wool": 3,
+      "minecraft:nether_star": 1
+    },
+    "runes:medium_rune_pouch": {
+      "minecraft:string": 1,
+      "minecraft:white_wool": 3,
+      "minecraft:phantom_membrane": 1
+    },
+    "runes:small_rune_pouch": {
+      "minecraft:string": 1,
+      "minecraft:white_wool": 3,
+      "minecraft:ink_sac": 1
+    },
+    "weaponmod:blunderbuss": {
+      "weaponmod:blunder-ironpart": 1,
+      "weaponmod:gun-stock": 1
+    },
+    "weaponmod:flintlock": {
+      "minecraft:iron_ingot": 2,
+      "minecraft:flint_and_steel": 1,
+      "minecraft:stick": 1,
+      "minecraft:oak_planks": 1
+    },
+    "weaponmod:musket": {
+      "weaponmod:musket-ironpart": 1,
+      "weaponmod:gun-stock": 1
+    },
+    "weaponmod:musketbayonet.copper": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.copper": 1
+    },
+    "weaponmod:musketbayonet.diamond": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.diamond": 1
+    },
+    "weaponmod:musketbayonet.gold": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.gold": 1
+    },
+    "weaponmod:musketbayonet.iron": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.iron": 1
+    },
+    "weaponmod:musketbayonet.netherite": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.netherite": 1
+    },
+    "weaponmod:musketbayonet.stone": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.stone": 1
+    },
+    "weaponmod:musketbayonet.wood": {
+      "weaponmod:musket": 1,
+      "weaponmod:knife.wood": 1
+    },
+    "wizards:staff_crystal_arcane": {
+      "minecraft:amethyst_shard": 2,
+      "minecraft:ender_pearl": 1,
+      "jaymospowers:star_metal_ingot": 2
+    },
+    "wizards:staff_ruby_fire": {
+      "minecraft:blaze_powder": 1,
+      "minecraft:gold_ingot": 2
+    },
+    "wizards:staff_smaragdant_frost": {
+      "minecraft:prismarine_crystals": 1,
+      "jaymospowers:star_metal_ingot": 2
+    }
+  }
+}

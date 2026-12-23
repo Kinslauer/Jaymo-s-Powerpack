@@ -1,0 +1,118 @@
+{
+  "items": {
+    "stellarity:ancient_wooden_sword": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    },
+    "stellarity:champion_boots": {
+      "minecraft:gold_ingot": 4
+    },
+    "stellarity:champion_chestplate": {
+      "minecraft:gold_ingot": 8
+    },
+    "stellarity:champion_helmet": {
+      "minecraft:gold_ingot": 5
+    },
+    "stellarity:champion_leggings": {
+      "minecraft:gold_ingot": 7
+    },
+    "stellarity:chorus_dagger": {
+      "stellarity:chorus_plating": 1,
+      "minecraft:stick": 1
+    },
+    "stellarity:clockwork_crossbow": {
+      "minecraft:copper_ingot": 3,
+      "minecraft:string": 2,
+      "minecraft:stick": 2
+    },
+    "stellarity:floral_boots": {
+      "minecraft:leather": 4,
+      "minecraft:poppy": 1
+    },
+    "stellarity:floral_chestplate": {
+      "minecraft:leather": 8,
+      "minecraft:poppy": 1
+    },
+    "stellarity:floral_helmet": {
+      "minecraft:leather": 5,
+      "minecraft:poppy": 1
+    },
+    "stellarity:floral_leggings": {
+      "minecraft:leather": 7,
+      "minecraft:poppy": 1
+    },
+    "stellarity:fluffy_hammer": {
+      "minecraft:white_wool": 4,
+      "minecraft:stick": 2
+    },
+    "stellarity:hallowed_boots": {
+      "stellarity:hallowed_ingot": 4
+    },
+    "stellarity:hallowed_chestplate": {
+      "stellarity:hallowed_ingot": 8
+    },
+    "stellarity:hallowed_helmet": {
+      "stellarity:hallowed_ingot": 5
+    },
+    "stellarity:hallowed_leggings": {
+      "stellarity:hallowed_ingot": 7
+    },
+    "stellarity:hematic_pickaxe": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:stick": 2
+    },
+    "stellarity:reinforced_horse_armor": {
+      "minecraft:iron_ingot": 9,
+      "minecraft:leather": 2
+    },
+    "stellarity:sandstorm_trident": {
+      "minecraft:gold_ingot": 3,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_axe": {
+      "minecraft:shulker_shell": 3,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_boots": {
+      "minecraft:shulker_shell": 4
+    },
+    "stellarity:shulker_chestplate": {
+      "minecraft:shulker_shell": 8
+    },
+    "stellarity:shulker_helmet": {
+      "minecraft:shulker_shell": 5
+    },
+    "stellarity:shulker_hoe": {
+      "minecraft:shulker_shell": 2,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_leggings": {
+      "minecraft:shulker_shell": 7
+    },
+    "stellarity:shulker_pickaxe": {
+      "minecraft:shulker_shell": 3,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_shovel": {
+      "minecraft:shulker_shell": 1,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_spear": {
+      "minecraft:shulker_shell": 1,
+      "minecraft:stick": 2
+    },
+    "stellarity:shulker_sword": {
+      "minecraft:shulker_shell": 2,
+      "minecraft:stick": 1
+    },
+    "stellarity:slayer_crossbow": {
+      "minecraft:iron_ingot": 3,
+      "minecraft:string": 2,
+      "minecraft:stick": 2
+    },
+    "stellarity:starless_scythe": {
+      "stellarity:enderite_shard": 3,
+      "minecraft:stick": 2
+    }
+  }
+}

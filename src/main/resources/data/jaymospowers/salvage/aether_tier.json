@@ -1,0 +1,60 @@
+{
+  "items": {
+    "archers:aether_heavy_crossbow": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    },
+    "archers:aether_longbow": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    },
+    "archers:aether_rapid_crossbow": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    },
+    "archers:aether_spear": {
+      "jaymospowers:zanite_gemstone": 1,
+      "minecraft:stick": 2
+    },
+    "paladins:aether_claymore": {
+      "jaymospowers:zanite_gemstone": 4,
+      "minecraft:stick": 1
+    },
+    "paladins:aether_great_hammer": {
+      "jaymospowers:zanite_gemstone": 4,
+      "minecraft:stick": 1
+    },
+    "paladins:aether_holy_staff": {
+      "jaymospowers:zanite_gemstone": 3,
+      "minecraft:gold_ingot": 2
+    },
+    "paladins:aether_kite_shield": {
+      "jaymospowers:zanite_gemstone": 6,
+      "minecraft:leather": 1
+    },
+    "paladins:aether_mace": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    },
+    "rogues:aether_dagger": {
+      "jaymospowers:zanite_gemstone": 1,
+      "minecraft:stick": 1
+    },
+    "rogues:aether_double_axe": {
+      "jaymospowers:zanite_gemstone": 4,
+      "minecraft:stick": 3
+    },
+    "rogues:aether_glaive": {
+      "jaymospowers:zanite_gemstone": 3,
+      "minecraft:stick": 2
+    },
+    "rogues:aether_sickle": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    },
+    "wizards:aether_wizard_staff": {
+      "jaymospowers:zanite_gemstone": 2,
+      "minecraft:stick": 1
+    }
+  }
+}
