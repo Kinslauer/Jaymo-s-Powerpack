@@ -130,6 +130,23 @@ public final class Knowledge {
 		return n;
 	}
 
+	/**
+	 * Sets {@code player}'s level to {@code level} (0 to {@link #MAX}): the bosses below it counted slain, those above it not,
+	 * with the chime of a new level. For testing ({@code /knowledge}); the rest of their deeds stay as they are.
+	 */
+	static void set(ServerPlayer player, int level) {
+		int lv = Math.clamp(level, 0, MAX);
+		WorldTiers.Progress p = WorldTiers.progress(player);
+		int bits = 0;
+		for (int i = 1; i <= lv; i++) {
+			bits |= BIT[i];
+		}
+		int knew = level(p.feats());
+		player.setAttached(WorldTiers.PROGRESS, new WorldTiers.Progress(p.foes(), (p.feats() & ~ALL) | bits, p.unlocked()));
+		Stats.attributes(player);
+		risen(player, knew, lv);
+	}
+
 	/** Whether {@code player} may use what level {@code need} opens. */
 	public static boolean has(Player player, int need) {
 		return player.isCreative() || level(player) >= need;

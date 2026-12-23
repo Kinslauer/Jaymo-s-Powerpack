@@ -756,6 +756,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("world tier attachments: {} {} {} {} {}", WorldTiers.TIER, WorldTiers.PROGRESS, WorldTiers.CHANGED, WorldTiers.MOB_TIER,
 			WorldTiers.FLOOR);
 		WorldTiers.register();
+		// /maxworld: the world at its top tier with nothing held back, for testing (its attachments)
+		LOGGER.debug("max world attachments: {} {}", MaxWorld.ON, MaxWorld.BEFORE);
+		MaxWorld.register();
 		Rematches.register();
 		HarshLands.register();
 		// Hostile Mobs Improve Over Time's levels follow the world tier, not play time

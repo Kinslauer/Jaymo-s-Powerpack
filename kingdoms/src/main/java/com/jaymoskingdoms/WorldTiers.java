@@ -303,6 +303,8 @@ public final class WorldTiers {
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload.tier()));
 		ServerTickEvents.END_SERVER_TICK.register(WorldTiers::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			// (/maxworld: lifted while it's on, put back if it was turned off while they were away; before the floor lifts them)
+			MaxWorld.joined(handler.player);
 			keepOpened(handler.player);
 			lift(handler.player);
 			luck(handler.player);
