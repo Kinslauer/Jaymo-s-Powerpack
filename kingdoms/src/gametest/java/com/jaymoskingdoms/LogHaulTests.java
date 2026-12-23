@@ -125,9 +125,22 @@ public final class LogHaulTests {
 			}
 			final LogHauls.Haul h = haul[0];
 			final boolean holds = tree.load != null && tree.load.of(hauler) != null;
-			check(helper, helper.getTick() < 395, "no hand by tick %s: hauls begun %s, the hauler holds it %s, hands %s, asked %s, the neighbour free %s",
-				helper.getTick(), asked[0], holds, tree.load == null ? 0 : tree.load.hands.size(), h == null || h.help == null ? "nobody" : h.help.mob,
-				LogHauls.free(neighbour));
+			if (helper.getTick() >= 395) {
+				// (never came to it: everything that could say why)
+				final StringBuilder near = new StringBuilder();
+				for (final net.minecraft.world.entity.Entity e : helper.getLevel().getEntities(hauler, hauler.getBoundingBox().inflate(6.0))) {
+					near.append(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()).append('@').append(e.blockPosition().subtract(helper.absolutePos(BlockPos.ZERO)).toShortString()).append("; ");
+				}
+				final PeopleLedger.Person row = PeopleLedger.get(helper.getLevel().getServer()).person(hauler.getUUID());
+				throw helper.assertionException("no hand by tick %s: hauls begun %s, phase %s, the log liftable %s at %s, the hauler holds it %s at %s (no AI %s, asleep %s, riding %s, hurt %s, "
+					+ "path done %s, walk target %s, brain held %s, ledger row %s), hands %s, asked %s, the neighbour free %s, day time %s, players %s, near: %s",
+					helper.getTick(), asked[0], h == null ? -1 : h.phase, tree.liftable(), helper.relativeVec(tree.position()), holds, helper.relativeVec(hauler.position()),
+					hauler.isNoAi(), hauler.isSleeping(), hauler.isPassenger(), hauler.hurtTime, hauler.getNavigation().isDone(),
+					hauler.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).map(w -> w.getTarget().currentBlockPosition().toShortString()).orElse("none"),
+					LogHauls.brainStep(hauler), row == null ? "none" : row.ties().size() + " ties",
+					tree.load == null ? 0 : tree.load.hands.size(), h == null || h.help == null ? "nobody" : h.help.mob, LogHauls.free(neighbour),
+					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), near);
+			}
 			if (h == null) {
 				if (tree.load == null && LogHauls.free(neighbour)) {
 					haul[0] = LogHauls.haul(helper.getLevel(), hauler, tree, () -> home, s -> {
