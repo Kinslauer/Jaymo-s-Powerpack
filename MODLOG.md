@@ -18437,3 +18437,9 @@ Not tested in game: only built by the PR checks.
 - **Beheadings sound**: Andy asked for "a sound effect to a decapitation, like a crushing gourd and ripping paper". A head of flesh coming off (any cause but the quiet pieces of a blast) now plays `jaymospowers:gore.decapitation` (subtitle "Head torn off") at the neck: the rind's crack, a hollow knock and a wet crunch of pulp, with a fibrous paper-like rip over its tail. Four variants, pitch wanders a little. Not for bone or metal heads (skeletons, androids).
 - The sounds are our own, made from noise and tones by `tools/gen_decapitation_sounds.py` (nothing sampled); files in `sounds/gore/`. `Dismember.DECAPITATION_SOUND`, played in `Dismember.lose`.
 - Built; not played or listened to in game.
+
+## 0.37.69 (2026-12-23): character names, never usernames, in Powers' lines (#4011)
+
+- Andy, "no mention of player names. only ever the custom, randomized if they default": Powers' lines, labels and records that named a player by account name now use their display name (with Kingdoms, their character name): Z Fighter tourney judge, crowd and alliance lines, the Other World's spirits, crowds, masters and kin, battle royale fighters and the winners' post, invasion defenders, the Web symbiote's whispers, decoys, fish catch tags, fishermen's board, fish pots, severed heads, ki sense, Cortex foe HUD, nanite tags, suit HUD and power wheel copy slot, energy share hint, boss share cards, Web grudges, nanite cocoons (core/Names).
+- Unmasking a player's corpse names their character, not their account (Names.real, set by Kingdoms).
+- Commands and the server log still use account names. Built; not played.

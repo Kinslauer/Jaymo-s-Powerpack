@@ -1,4 +1,0 @@
-# character names, never usernames, in Powers' lines
-- Andy, "no mention of player names. only ever the custom, randomized if they default": Powers' lines, labels and records that named a player by account name now use their display name (with Kingdoms, their character name): Z Fighter tourney judge, crowd and alliance lines, the Other World's spirits, crowds, masters and kin, battle royale fighters and the winners' post, invasion defenders, the Web symbiote's whispers, decoys, fish catch tags, fishermen's board, fish pots, severed heads, ki sense, Cortex foe HUD, nanite tags, suit HUD and power wheel copy slot, energy share hint, boss share cards, Web grudges, nanite cocoons (core/Names).
-- Unmasking a player's corpse names their character, not their account (Names.real, set by Kingdoms).
-- Commands and the server log still use account names. Built; not played.
