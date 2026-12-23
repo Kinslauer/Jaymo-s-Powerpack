@@ -13,7 +13,7 @@ import net.minecraft.world.level.GameType;
  * a player stands in Legend with their deeds as they were, and the world counts as fully aged; turned off, the tiers are as
  * they were and what was gained meanwhile stays. Knowledge is its own command ({@link Knowledge#set}). It runs in a batch
  * of its own ({@link #ALONE}): turning it on lifts every player on the server, the other tests' mock players too (a tier
- * up hands them the Rung Journal, which took the log carriers' hands).
+ * up puts the Rung Journal in their inventory, and the log carrying tests beside it failed).
  */
 public final class MaxWorldTests {
 	private static final String ALONE = "jaymoskingdoms-test:max_world";
