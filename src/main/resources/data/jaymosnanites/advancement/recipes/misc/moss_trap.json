@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_lurker_jaw": {
+			"conditions": {
+				"items": [
+					{
+						"items": "jaymosnanites:lurker_jaw"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"has_the_recipe": {
+			"conditions": {
+				"recipes": "jaymosnanites:moss_trap"
+			},
+			"trigger": "minecraft:recipe_unlocked"
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_lurker_jaw"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"jaymosnanites:moss_trap"
+		]
+	}
+}

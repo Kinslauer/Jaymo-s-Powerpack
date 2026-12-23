@@ -12,6 +12,7 @@ public final class NestClient {
 		NestModels.init();
 		EntityRendererRegistry.register(NestMobs.SHARDLING, ShardlingRenderer::new);
 		EntityRendererRegistry.register(NestMobs.SHARD, ShardRenderer::new);
+		EntityRendererRegistry.register(NestMobs.SHARD_ARROW, ShardArrowRenderer::new);
 		EntityRendererRegistry.register(NestMobs.SENTRY, SentryRenderer::new);
 		EntityRendererRegistry.register(NestMobs.LURKER, LurkerRenderer::new);
 	}

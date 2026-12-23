@@ -1,0 +1,142 @@
+{
+	"variants": {
+		"facing=north,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye"
+		},
+		"facing=north,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye"
+		},
+		"facing=north,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye"
+		},
+		"facing=north,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on"
+		},
+		"facing=north,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on"
+		},
+		"facing=north,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on"
+		},
+		"facing=east,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 90
+		},
+		"facing=east,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 90
+		},
+		"facing=east,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 90
+		},
+		"facing=east,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 90
+		},
+		"facing=east,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 90
+		},
+		"facing=east,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 90
+		},
+		"facing=south,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 180
+		},
+		"facing=south,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 180
+		},
+		"facing=south,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 180
+		},
+		"facing=south,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 180
+		},
+		"facing=south,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 180
+		},
+		"facing=south,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 180
+		},
+		"facing=west,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 270
+		},
+		"facing=west,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 270
+		},
+		"facing=west,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"y": 270
+		},
+		"facing=west,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 270
+		},
+		"facing=west,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 270
+		},
+		"facing=west,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"y": 270
+		},
+		"facing=up,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 270
+		},
+		"facing=up,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 270
+		},
+		"facing=up,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 270
+		},
+		"facing=up,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 270
+		},
+		"facing=up,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 270
+		},
+		"facing=up,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 270
+		},
+		"facing=down,powered=false,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 90
+		},
+		"facing=down,powered=false,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 90
+		},
+		"facing=down,powered=false,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye",
+			"x": 90
+		},
+		"facing=down,powered=true,watch=monsters": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 90
+		},
+		"facing=down,powered=true,watch=players": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 90
+		},
+		"facing=down,powered=true,watch=creatures": {
+			"model": "jaymosnanites:block/sentry_eye_on",
+			"x": 90
+		}
+	}
+}

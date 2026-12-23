@@ -136,6 +136,11 @@ final class Trespass {
 		}
 	}
 
+	/** {@code player} is a guest under someone's roof just now (let in for a quest's talk, or let be). */
+	static boolean guest(ServerPlayer player) {
+		return VISITS.containsKey(player.getUUID()) || EXCUSED.containsKey(player.getUUID());
+	}
+
 	private static boolean atHome(GlobalPos home, Entity who) {
 		BlockPos bed = home.pos();
 		double dx = bed.getX() + 0.5 - who.getX(), dz = bed.getZ() + 0.5 - who.getZ();

@@ -1,0 +1,24 @@
+{
+	"variants": {
+		"open=false": [
+			{
+				"model": "jaymosnanites:block/bloom_moss"
+			},
+			{
+				"model": "jaymosnanites:block/bloom_moss",
+				"y": 90
+			},
+			{
+				"model": "jaymosnanites:block/bloom_moss",
+				"y": 180
+			},
+			{
+				"model": "jaymosnanites:block/bloom_moss",
+				"y": 270
+			}
+		],
+		"open=true": {
+			"model": "jaymosnanites:block/moss_trap_open"
+		}
+	}
+}

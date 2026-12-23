@@ -25,6 +25,8 @@ public final class NanoDamage {
 	public static final ResourceKey<DamageType> SWARM_STING = key("swarm_sting");
 	/** The grapple arm's hand squeezing a hostile mob (see server.YankServer). */
 	public static final ResourceKey<DamageType> GRAPPLE_SQUEEZE = key("grapple_squeeze");
+	/** A Moss Trap's bite (see nest.MossTrapBlock). */
+	public static final ResourceKey<DamageType> MOSS_TRAP = key("moss_trap");
 	/** The Unbound's spear: through armour and shields. */
 	public static final ResourceKey<DamageType> UNBINDING = key("unbinding");
 	/**

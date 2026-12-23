@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Contraption</b> (5; rank 2 is Educated Guess): sneak and use copper nuggets with gunpowder in the pack and a scrap
  * bundle is built in moments; thrown, it bursts with a flash, a net, a healing mist, water, oil or a bang, or is a dud. With
  * Educated Guess a dud comes back to hand.</li>
- * <li><b>Dismantle</b> (10): sneak and use an empty hand on a trap (a tripwire, its hook, a pressure plate) to take it apart,
+ * <li><b>Dismantle</b> (10): sneak and use an empty hand on a trap (a tripwire, its hook, a pressure plate, a Moss Trap, a Sentry Eye) to take it apart,
  * or on a locked chest to open the lock; golems and clockwork foes take far more from a Tinkerer's blows.</li>
  * <li><b>Iron Pup</b> (12), then <b>Iron Defender</b> or <b>Iron Hound</b> (18): a clockwork dog built at a station (sneak and
  * use it empty-handed with the parts in the pack): it follows, bites and fetches what lies about to you. The Defender stays
@@ -275,7 +275,7 @@ public final class TinkerPerks {
 	private static boolean dismantleTrap(ServerPlayer player, ServerLevel level, BlockPos pos) {
 		Block block = level.getBlockState(pos).getBlock();
 		boolean trap = block instanceof TripWireBlock || block instanceof TripWireHookBlock || block instanceof BasePressurePlateBlock
-			|| block instanceof com.jaymoskingdoms.creatures.TrapCoverBlock;
+			|| block instanceof com.jaymoskingdoms.creatures.TrapCoverBlock || HomeTraps.isTrap(level.getBlockState(pos));
 		if (!trap || ClassTrees.has(player, DISMANTLE_KEY) == 0) {
 			return false;
 		}

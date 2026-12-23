@@ -567,5 +567,32 @@
       "jaymosnanites:inside_out"
     ],
     "subtitle": "subtitles.jaymosnanites.inside_out"
+  },
+  "sentry_eye_on": {
+    "subtitle": "subtitles.jaymosnanites.sentry_eye_on",
+    "sounds": [
+      "jaymosnanites:sentry_eye_on"
+    ]
+  },
+  "sentry_eye_off": {
+    "subtitle": "subtitles.jaymosnanites.sentry_eye_off",
+    "sounds": [
+      "jaymosnanites:sentry_eye_off"
+    ]
+  },
+  "moss_trap_snap": {
+    "sounds": [
+      "jaymosnanites:lurker_bite1",
+      "jaymosnanites:lurker_bite2",
+      "jaymosnanites:lurker_bite3"
+    ],
+    "subtitle": "subtitles.jaymosnanites.moss_trap_snap"
+  },
+  "moss_trap_reset": {
+    "sounds": [
+      "jaymosnanites:lurker_close1",
+      "jaymosnanites:lurker_close2"
+    ],
+    "subtitle": "subtitles.jaymosnanites.moss_trap_reset"
   }
 }

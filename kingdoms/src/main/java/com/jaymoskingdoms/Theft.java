@@ -765,6 +765,13 @@ public final class Theft {
 	static List<LivingEntity> crimeWitnesses(ServerLevel level, Faction f, ServerPlayer player) {
 		List<LivingEntity> out = witnesses(level, f, player);
 		out.removeIf(e -> e instanceof Villager v && Bearings.shields(v, player));
+		if (out.isEmpty() && !Blessings.unseen(player)) {
+			// (nobody's eyes, but a trapped home's Sentry Eye had them in sight)
+			LivingEntity told = HomeTraps.saw(level, f, player);
+			if (told != null && !(told instanceof Villager v && Bearings.shields(v, player))) {
+				out.add(told);
+			}
+		}
 		return out;
 	}
 

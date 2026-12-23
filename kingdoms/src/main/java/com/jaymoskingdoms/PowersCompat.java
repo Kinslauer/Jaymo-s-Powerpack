@@ -8053,6 +8053,42 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Tells Powers' Moss Traps who a thief is, for the ones kept in a home's floor ({@code MossTrapBlock.thieves}; {@link HomeTraps}). */
+	static void mossTrapThieves(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos> test) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.nest.MossTrapBlock"), "thieves",
+				java.lang.invoke.MethodType.methodType(void.class, java.util.function.BiPredicate.class)).invoke(test);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Moss Trap (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle nestsKnown;
+	private static boolean lookedForNests;
+
+	/** Whether a nanite nest has ever taken root in {@code level} (Powers' {@code NaniteNest.known}), so its creatures' leavings are about. */
+	static boolean nestsKnown(net.minecraft.server.level.ServerLevel level) {
+		if (!lookedForNests) {
+			lookedForNests = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					nestsKnown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.nest.NaniteNest"), "known",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerLevel.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite nests (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return nestsKnown != null && (boolean)nestsKnown.invoke(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle rodHost;
 	private static boolean lookedForRodHost;
 
