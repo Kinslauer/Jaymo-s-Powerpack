@@ -29345,3 +29345,9 @@ Not tested in game: only built by the PR checks.
 - **Its monolith blocks break only to a diamond-tier or better Tinkers tool**, like ours. Loose ground, plants, logs and leaves round them break as normal.
 - Classes: `remnants/AncientRemnantsCompat` (`ground`, `at`, `guarded`, `protects`), `remnants/Monoliths` (`tick`, `breaking`), new `mixin/remnants/ElderheartGuardMixin` (`jaymoskingdoms.remnants.mixins.json`). `docs/remnants.md` updated.
 - Compiled; not played. The guard and the block rule were not seen in game.
+
+## 0.24.61 (2026-12-23): The Cast Out road empties Ember's Atlas too (#4002)
+
+- **Cast Out road**: while your own kind are still turning you away, a hidden Unmapped effect is kept on you, and the rules Jaymo's Powers writes for Ember's Atlas take its minimap, world map and markers away while it holds (Unmapped). Our own maps go blank as before (CastOutMap).
+- Realms aren't on Ember's Atlas's map yet; they stay on the journal's map page and the character menu's Map page.
+- Build not run here; the PR checks compile it. Not played.

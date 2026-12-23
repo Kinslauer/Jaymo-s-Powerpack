@@ -18402,3 +18402,10 @@ Not tested in game: only built by the PR checks.
 - Its library Fragmentum has no 26.3 build, so its calls are swapped for plain code in the port. Every change is listed in `ports/ancient-remnants/PORT.md`.
 - Built by the pack tasks and shipped like Tempestra (`buildAncientRemnants`). It needs Forge Config API Port and YACL, which the pack already ships.
 - Built, and booted on its own on a dedicated server to Done. Its structures locate and its loot tables roll. Not played in the full pack.
+
+## 0.37.64 (2026-12-23): Ember's Atlas is the pack's map (#4002)
+
+- **Map**: Ember's Atlas 1.2.1 joins the pack in place of Xaero's (Andy: "Build it"), downloaded from Modrinth or CurseForge as its license asks. Its world map is everyone's; its minimap shows only in creative mode or with the brass eyepiece fitted, the rule our own minimap had. That's done with its server rules file (config/embersatlas/rules.json, written once by EmbersAtlasRules; an older file is kept as rules.json.before-jaymospowers) and a hidden Map Sight effect on whoever should see it.
+- **Our minimap**: the top-left minimap (MinimapHud) no longer draws when Ember's Atlas is loaded. The journal's map page and the character menu's Map page stay, with realms and the Cast Out blank.
+- **Keys**: once per install (KeyConflicts), Ember's Atlas's world map moves from M (the journal) to N, and its new marker (B), enlarge minimap (Z), marker list (U) and ping (middle mouse) keys start unbound. Its key names weren't known here, so they're found by name or Controls heading and each is logged on the first start.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: whether its rules read our effect, its key names, and the minimap gating are all unchecked in game. Its = and - zoom keys are left on, the same keys the Wind power's defaults use.
