@@ -133,6 +133,7 @@ https://claude.ai/artifact/DJgp8W4XAaLJPyuTMVxBED). The game fetches each one fr
 | Pixel Perfection Fidelity R2.0 | SourAlien, from XSSheep's Pixel Perfection | CC BY 4.0 (its source CC BY-SA 4.0) | the base, under the Reason look |
 | Medieval Items! 1.2 | its Modrinth author (project L6chz93w) | CC BY 4.0; changed: its axe textures are removed on download, at Andy's request | just above Pixel Perfection Fidelity |
 | Framed Glass Panes V97 | Kai1907 | MIT | on top |
+| Actually 3D Stuff 1.5 | Arch1vways | MIT | just above our 3D items |
 | Red Bricks 1.0.5 | Lobster Project | MIT | on top |
 | Medieval Tactical Shield 1.1 | its Modrinth author (project pwDKTTxF) | MIT | on top |
 

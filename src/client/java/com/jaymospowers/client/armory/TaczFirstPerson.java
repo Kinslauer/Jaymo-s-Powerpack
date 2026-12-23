@@ -61,9 +61,9 @@ public final class TaczFirstPerson {
 		}
 	}
 
-	/** Puts {@code item} on First-person Model's vanilla-hands list (also the musket's, {@link MusketSights}). */
+	/** Puts {@code item} on First-person Model's vanilla-hands list (also the musket's, {@link MusketSights}, and the fishing rod's). */
 	@SuppressWarnings("unchecked")
-	static void addToVanillaHands(String item) {
+	public static void addToVanillaHands(String item) {
 		try {
 			Class<?> core = Class.forName("dev.tr7zw.firstperson.FirstPersonModelCore");
 			Object instance = core.getField("instance").get(null);

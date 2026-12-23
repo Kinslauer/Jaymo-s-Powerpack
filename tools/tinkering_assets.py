@@ -505,6 +505,10 @@ def fishing_rod(tcon):
             layer(tcon, "fishing_rod", "string" + state, "fishing_rod/string" + state, 1, "bowstring", rod, done),
             layer(tcon, "fishing_rod", "hook" + state, "fishing_rod/hook" + state, 2, "arrow_head", rod, done))
     cast = {"type": "minecraft:condition", "property": "minecraft:fishing_rod/cast", "on_true": look("_cast"), "on_false": look("")}
+    # in a hand the line hangs and swings from the tip (client/fishing/RodSwing), so the rod is drawn without one
+    cast = {"type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": ["thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand", "firstperson_righthand"],
+                       "model": look("_cast")}], "fallback": cast}
     write(os.path.join(ASSETS, "items", "tinker_fishing_rod.json"), {"model": broken_or(look("_broken"), cast)})
 
 

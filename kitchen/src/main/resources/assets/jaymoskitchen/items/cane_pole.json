@@ -1,14 +1,32 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:fishing_rod/cast",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "jaymoskitchen:item/cane_pole_cast"
-    },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "jaymoskitchen:item/cane_pole"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "thirdperson_lefthand",
+          "thirdperson_righthand",
+          "firstperson_lefthand",
+          "firstperson_righthand"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskitchen:item/held/cane_pole"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:fishing_rod/cast",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "jaymoskitchen:item/cane_pole_cast"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "jaymoskitchen:item/cane_pole"
+      }
     }
   }
 }

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.fishing.mixin;
 
+import com.jaymoskitchen.pw.client.fishing.RodSwing;
 import com.jaymoskitchen.pw.client.fishing.RodTip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -21,5 +22,6 @@ abstract class RodTipHandsMixin {
 	private void jaymoskitchen$fish_rodTip(float frameInterp, PoseStack poseStack, SubmitNodeCollector collector, PlayerRenderState playerState,
 		FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
 		RodTip.hands(state, poseStack.last().pose());
+		RodSwing.hands(state);
 	}
 }

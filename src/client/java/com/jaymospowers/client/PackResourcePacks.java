@@ -58,6 +58,8 @@ final class PackResourcePacks {
 	static final String OFF = "-off";
 
 	static final String BASE = "<base>";
+	/** Just above our own 3D items pack, so it wins over that and every other pack keeps its own say. */
+	static final String ABOVE_HELD = "<held>";
 
 	private static final List<Pack> PACKS = List.of(
 		// "MCA - Default Medieval" (by DE4THR4SH, CurseForge 667175) dresses MCA's villagers in vanilla-style medieval
@@ -172,6 +174,12 @@ final class PackResourcePacks {
 		new Pack("Red Bricks", "jaymospowers-red-bricks-v1", "RedBricks", "RedBricks 26.2+.zip",
 			"https://cdn.modrinth.com/data/D05iZg4c/versions/Yallap1R/RedBricks%2026.2%2B.zip",
 			"0c94a4da2a83cfce7abdd283f51b478f941038a3", false),
+		// "Actually 3D Stuff" (by Arch1vways, MIT; its page: "Can I use it in my modpack? Sure"), 1.5 (project 405SacPR),
+		// fetched unchanged. Andy (2026-12-23): "i like how the fishing rod animates". 3D models for most held items; the
+		// plain fishing rod's line and float move through Hold My Items (client/fishing/HoldMyItems), only for that rod.
+		new Pack("Actually 3D Stuff", "jaymospowers-actually-3d-stuff-v1", "Actually 3D Stuff", "Actually 3D Stuff.zip",
+			"https://cdn.modrinth.com/data/405SacPR/versions/4V80raWR/Actually%203D%20Stuff.zip",
+			"f1a414190b379292602a3f01c0add6e733fe3849", false, ABOVE_HELD),
 		// "Medieval Tactical Shield" (MIT): a bigger shield through Entity Model Features, 1.1 for 1.21.8 (project pwDKTTxF).
 		new Pack("Medieval Tactical Shield", "jaymospowers-tactical-shield-v1", "Medieval Tactical Shield", "Medieval Tactical Shield 1.1.zip",
 			"https://cdn.modrinth.com/data/pwDKTTxF/versions/c45rsgJs/Medieval%20Tactical%20Shield%201.1.zip",
@@ -354,8 +362,8 @@ final class PackResourcePacks {
 
 	/**
 	 * Where a pack goes in the selected list (first = bottom). On top by default; {@link #BASE} goes just under the
-	 * lowest resource pack file or pack of ours, so the game's and mods' own packs stay beneath it; a file prefix goes
-	 * just above that file.
+	 * lowest resource pack file or pack of ours, so the game's and mods' own packs stay beneath it; {@link #ABOVE_HELD} goes
+	 * just above our 3D items; a file prefix goes just above that file.
 	 */
 	static int placeAt(List<String> selected, @Nullable String place) {
 		if (place == null) {
@@ -363,6 +371,12 @@ final class PackResourcePacks {
 		}
 		for (int i = 0; i < selected.size(); i++) {
 			String id = selected.get(i);
+			if (ABOVE_HELD.equals(place)) {
+				if (id.contains(com.jaymospowers.JaymosPowers.MOD_ID) && id.endsWith("held_3d")) {
+					return i + 1;
+				}
+				continue;
+			}
 			if (BASE.equals(place) ? id.startsWith("file/") || id.contains(com.jaymospowers.JaymosPowers.MOD_ID)
 					: id.startsWith("file/" + place)) {
 				return BASE.equals(place) ? i : i + 1;
