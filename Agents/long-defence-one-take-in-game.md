@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: The Long Defence restaged in the game as the one-take film
 branch: claude/project-thread-hgxy4z
 with: 
@@ -28,3 +28,4 @@ owns:
 
 ## Done
 (not finished)
+- 2026-12-23 11:07 No sign of work for 30 min: marked stalled (whoever ran it stopped).
