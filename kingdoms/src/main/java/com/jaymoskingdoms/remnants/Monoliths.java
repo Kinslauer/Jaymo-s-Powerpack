@@ -62,8 +62,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #RAISE_CHANCE} every {@link #RAISE_TICKS}, never within {@link #SPACING} of another). Its element follows the
  * biome ({@link Element#of}). A player coming near an awake monolith wakes its Giant ({@link AetherGiant}), which rises
  * beside it and keeps to it. Slain, the Giant leaves its monolith dark for good, and the first Giant slain in the world
- * raises the world tier for everyone ({@link WorldTiers#raiseFloor}). With Ancient Remnants loaded (once it has a 26.3
- * build) its own monoliths wake Giants too ({@link AncientRemnantsCompat}).
+ * raises the world tier for everyone ({@link WorldTiers#raiseFloor}). With Ancient Remnants loaded (the pack ships our
+ * 26.3 port of it) its own monoliths take the place of ours and wake the Giants instead ({@link AncientRemnantsCompat}).
  */
 public final class Monoliths {
 	/** How often the monoliths are looked over (ticks), and how near a player must come to wake its Giant. */
@@ -285,7 +285,9 @@ public final class Monoliths {
 			upgradeHearts(level);
 		}
 		MonolithHeart.tick(level, all(level));
-		if (now % RAISE_TICKS == 0) {
+		// Ancient Remnants' own monoliths replace ours while it is loaded (Andy): none of ours are raised then, and the ones
+		// already standing stay
+		if (now % RAISE_TICKS == 0 && !AncientRemnantsCompat.LOADED) {
 			RandomSource random = level.getRandom();
 			for (ServerPlayer player : level.players()) {
 				if (random.nextFloat() < RAISE_CHANCE && Encounters.inTheWild(server, level, player)
@@ -583,16 +585,22 @@ public final class Monoliths {
 		if (!(level instanceof ServerLevel server) || player.isCreative() || server != Factions.level(server.getServer())) {
 			return true;
 		}
+		boolean monolith = false;
 		for (Monolith m : all(server)) {
 			if (m.ours() && part(m.pos(), pos) && (m.element().builtOf(state) || state.is(MonolithGlyphs.glyph(m.element())))) {
-				if (highTinkers(player.getMainHandItem())) {
-					return true;
-				}
-				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.monolith.needs_tinkers").withStyle(ChatFormatting.GRAY));
-				return false;
+				monolith = true;
+				break;
 			}
 		}
-		return true;
+		// Ancient Remnants' monoliths are held to the same rule (Andy)
+		if (!monolith && !AncientRemnantsCompat.protects(server, pos, state)) {
+			return true;
+		}
+		if (highTinkers(player.getMainHandItem())) {
+			return true;
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.monolith.needs_tinkers").withStyle(ChatFormatting.GRAY));
+		return false;
 	}
 
 	/** Whether {@code stack} is one of Jaymo's Powers' Tinkers mining tools of {@link #TINKERS_TIER_TAG}'s tier or better. */
