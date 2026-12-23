@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 10:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 11:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,7 +20,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/long-defence-one-take-in-game|long-defence-one-take-in-game]] · 💻 Odysseus · running
 
 
 ## In review
@@ -34,6 +33,7 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
+- [ ] [[Agents/long-defence-one-take-in-game|long-defence-one-take-in-game]] · 💻 Odysseus · stalled
 
 
 ## Done
