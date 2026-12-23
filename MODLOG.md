@@ -18409,3 +18409,13 @@ Not tested in game: only built by the PR checks.
 - **Our minimap**: the top-left minimap (MinimapHud) no longer draws when Ember's Atlas is loaded. The journal's map page and the character menu's Map page stay, with realms and the Cast Out blank.
 - **Keys**: once per install (KeyConflicts), Ember's Atlas's world map moves from M (the journal) to N, and its new marker (B), enlarge minimap (Z), marker list (U) and ping (middle mouse) keys start unbound. Its key names weren't known here, so they're found by name or Controls heading and each is logged on the first start.
 - Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: whether its rules read our effect, its key names, and the minimap gating are all unchecked in game. Its = and - zoom keys are left on, the same keys the Wind power's defaults use.
+
+## 0.37.65 (2026-12-23): glyphs follow a Chrono who holds the clock, with a shimmer (#4009)
+
+- **Glyphs**: in Time Stop, and while a Chrono slows time, about two dozen gold glyphs circle him loosely, stream out
+  behind as he walks and gather back when he stops. When time runs on they burst outward and fade. Everyone sees them,
+  held players too. In his own first person only a few drift at the edges, never over the crosshair (`ChronoGlyphs`).
+- **Shimmer**: a soft glassy sound goes with them, faint while he stands and rising as he moves. It is loudest within 3
+  blocks of the camera and silent by 16 (`ChronoShimmer`, sound made by `tools/gen_chrono_shimmer.py`).
+- Velox and the escapement implant slow time without the glyphs. Low-end mode shows 12. An invisible Chrono shows none.
+- Built; not played. The motion was checked by running the code outside the game.
