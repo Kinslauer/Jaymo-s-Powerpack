@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 13:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,12 +22,14 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4028 salvage - Deconstruct takes apart more, enchantments onto a book (Powers, 2026-12-23)
 - [ ] #4026 the pillager ship has her guns and crew, and every crew lives aboard (Kingdoms, 2026-12-23)
 - [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
 - [ ] #4024 ships' helms at the stern, and Towns and Towers' ships sail (Kingdoms, 2026-12-23)
 - [ ] #4023 No kingdoms on small islands (Kingdoms, 2026-12-23)
 - [ ] #4022 castle sites never cut a building, a hill or the sea (Kingdoms, 2026-12-23)
 - [ ] #4021 A new world on a server gets a blank Ember's Atlas map (Powers, 2026-12-23)
+- [ ] #4020 Settings: Max world tier buttons (Powers, Kingdoms, 2026-12-23)
 - [ ] #4019 Kingdoms on Ember's Atlas's map, as on Xaero's (Kingdoms, 2026-12-23)
 - [ ] #4018 fight to safety - runners turn on whoever corners them, acolytes stop running scared (Kingdoms, 2026-12-23)
 - [ ] #4017 Ember's Atlas minimap top-left in Antique style, badges under it (Powers, Kingdoms, Kitchen, 2026-12-23)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3960 the night at court: the ruler to bed, two watches, true labels (Kingdoms, 2026-12-22)
 - [ ] #3959 court held in the throne room: buildings read room by room, and the Room Marker (Kingdoms, 2026-12-22)
 - [ ] #3958 chimneys only where they belong: none over hall campfires, led round rooms above (Kingdoms, 2026-12-22)
-- [ ] #3957 talk dialogue review - no more dead ends, "Is that so?", vipers, limbs and gender (Kingdoms, 2026-12-22)
-- [ ] #3956 villagers sit, cook and talk in the square (Kingdoms, 2026-12-21)
-- …and 1651 older ones.
+- …and 1653 older ones.
 
 ## Health
 
