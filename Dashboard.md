@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 14:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 19:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
+- [ ] #4029 A villager helping with a log takes the last step to it (Kingdoms, 2026-12-23)
 - [ ] #4028 salvage - Deconstruct takes apart more, enchantments onto a book (Powers, 2026-12-23)
 - [ ] #4026 the pillager ship has her guns and crew, and every crew lives aboard (Kingdoms, 2026-12-23)
 - [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3962 last stock lines - gifts, courting, homes, chores, cries and news in our own words (Kingdoms, 2026-12-22)
 - [ ] #3961 fists punch twice as fast (Powers, Kingdoms, 2026-12-22)
 - [ ] #3960 the night at court: the ruler to bed, two watches, true labels (Kingdoms, 2026-12-22)
-- [ ] #3959 court held in the throne room: buildings read room by room, and the Room Marker (Kingdoms, 2026-12-22)
-- …and 1654 older ones.
+- …and 1655 older ones.
 
 ## Health
 
