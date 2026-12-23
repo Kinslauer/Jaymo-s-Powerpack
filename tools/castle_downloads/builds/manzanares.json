@@ -1,0 +1,30 @@
+{
+ "area": "area/manz",
+ "origin": [
+  130,
+  1,
+  166
+ ],
+ "box": [
+  145,
+  252,
+  170,
+  274
+ ],
+ "bottom": 2,
+ "top": 62,
+ "ground": 3,
+ "entrance": [
+  150,
+  3,
+  224,
+  "west"
+ ],
+ "id": "jaymoskingdoms:download/manzanares/",
+ "tile": 128,
+ "chunk_entities": [
+  "chunks/manz"
+ ],
+ "name": "manzanares",
+ "out": "out/manzanares"
+}

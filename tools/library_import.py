@@ -58,13 +58,15 @@ SOURCES = {
     # (CurseForge only, for 1.21.1: file 10022618 is tavernsandadventurers-fabric-1.21.1-0.5.0.jar)
     "taverns_adventurers": ("https://www.curseforge.com/api/v1/mods/1740114/files/10022618/download",
                             "Taverns & Adventurers 0.5.0", "YourLocalHyper", "MIT", "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers"),
+    # (a map, not a mod: its castle is cut out by tools/castle_downloads, not here)
+    "manzanares": (None, "Castillo de Manzanares el Real", "MrPeponGOLD", "MIT", "https://www.curseforge.com/minecraft/worlds/castillo-manzanares-el-real"),
 }
 
 # The licences' own words for the notices, taken from each jar; else the SPDX text (with the author's notice for MIT).
 SPDX = "https://raw.githubusercontent.com/spdx/license-list-data/main/text/%s.txt"
 SPDX_IDS = {"cinchs": ["MIT"], "lone_houses": ["MIT"], "towny": ["MIT"], "berezka": ["MIT"], "castles_outposts": ["MIT"],
             "battle_castles": ["Apache-2.0", "AFL-3.0"], "lost_castle": ["LGPL-3.0-only", "GPL-3.0-only"],
-            "little_structures": ["LGPL-3.0-only", "GPL-3.0-only"], "sohatuy": ["Apache-2.0"], "taverns_adventurers": ["MIT"]}
+            "little_structures": ["LGPL-3.0-only", "GPL-3.0-only"], "sohatuy": ["Apache-2.0"], "taverns_adventurers": ["MIT"], "manzanares": ["MIT"]}
 LICENCE_FILES = ["LICENSE", "LICENSE.txt", "LICENSE.md", "license.txt", "COPYING", "COPYING.LESSER", "LICENSE-MIT"]
 
 # ---- the picks --------------------------------------------------------------------------------------------------
@@ -991,6 +993,12 @@ def main():
             entry("lost_castle", ident, "The Lost Castle, piece " + part, template, [], ["PLAINS", "TAIGA", "SNOWY"])
         notes["lost_castle"] = "The castle's nine pieces, each its own building (joined, the castle is wider than the mason's table)."
 
+    # Manzanares: cut from its map by tools/castle_downloads into structure/download/, so this script never rewrites it
+    entry("manzanares", "manzanares", "Castle of Manzanares", "jaymoskingdoms:download/manzanares/manzanares_0_0", [], ["PLAINS", "SAVANNA"],
+          castle=True, buried=2)
+    notes["manzanares"] = ("The castle cut out of its map (tools/castle_downloads), its blocks brought up to the game's current names, and "
+                           "a street entrance marked before the gate.")
+
     for e in IN_PACK:
         d = {"id": e["id"], "name": e["name"].capitalize(), "source": e["template"], "kinds": e["kinds"], "lands": e["lands"],
              "author": e["author"], "licence": e["licence"], "link": e["link"], "in_pack": True}
@@ -1030,7 +1038,7 @@ def main():
         lines.append("- **%s** by %s (%s), %s: %s." % (title, author, licence, link, ", ".join(e["name"] for e in used)))
         lines.append("  Changed: saved as plain structure files, air and structure voids left out, block contents (chests, signs) left out."
                      + (" " + notes[slug] if slug in notes else ""))
-        text = jar(slug).licence()
+        text = jar(slug).licence() if SOURCES[slug][0] else None
         if not text:
             parts = []
             for spdx in SPDX_IDS[slug]:

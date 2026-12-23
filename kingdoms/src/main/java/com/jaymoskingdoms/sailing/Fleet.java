@@ -316,9 +316,20 @@ public final class Fleet {
 		if (ship == null) {
 			// (she wouldn't go: take her up again)
 			int sea = level.getSeaLevel() - 1;
+			BlockState water = Blocks.WATER.defaultBlockState();
+			BlockPos.MutableBlockPos beside = new BlockPos.MutableBlockPos();
+			for (BlockPos at : where) {
+				// (laid on a sea of lava, wherever its level is: lava again up to that)
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					if (LavaSea.lava(level, beside.setWithOffset(at, d))) {
+						sea = water.is(Blocks.LAVA) ? Math.max(sea, at.getY()) : at.getY();
+						water = Blocks.LAVA.defaultBlockState();
+					}
+				}
+			}
 			for (BlockPos at : where) {
 				level.removeBlockEntity(at);
-				level.setBlock(at, at.getY() <= sea ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(),
+				level.setBlock(at, at.getY() <= sea ? water : Blocks.AIR.defaultBlockState(),
 					Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 			}
 			return null;
@@ -532,9 +543,10 @@ public final class Fleet {
 
 	/** Whether there's water {@code depth} blocks deep (or more) below {@code at}. */
 	public static boolean deep(ServerLevel level, BlockPos at, int depth) {
+		boolean lava = LavaSea.lava(level, at);
 		for (int d = 1; d <= depth; d++) {
 			BlockPos p = at.below(d);
-			if (!com.jaymoskingdoms.Loaded.made(level, p) || !level.getFluidState(p).is(FluidTags.WATER)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, p) || !level.getFluidState(p).is(lava ? FluidTags.LAVA : FluidTags.WATER)) {
 				return false;
 			}
 		}
@@ -573,10 +585,11 @@ public final class Fleet {
 
 	/** Deep water every few blocks out to {@code reach} round {@code top}. */
 	public static boolean roomy(ServerLevel level, BlockPos top, int reach) {
+		boolean lava = LavaSea.lava(level, top);
 		for (int dx = -reach; dx <= reach; dx += 7) {
 			for (int dz = -reach; dz <= reach; dz += 7) {
 				BlockPos p = top.offset(dx, 0, dz);
-				if (!com.jaymoskingdoms.Loaded.made(level, p) || !level.getFluidState(p).is(FluidTags.WATER) || !deep(level, p, 3)) {
+				if (!com.jaymoskingdoms.Loaded.made(level, p) || !level.getFluidState(p).is(lava ? FluidTags.LAVA : FluidTags.WATER) || !deep(level, p, 3)) {
 					return false;
 				}
 			}
@@ -741,7 +754,8 @@ public final class Fleet {
 			}
 		}
 		// (and it's the sea there, not a gap over land)
-		return level.getFluidState(p.set(Mth.floor(x), keel, Mth.floor(z))).is(FluidTags.WATER);
+		var sea = level.getFluidState(p.set(Mth.floor(x), keel, Mth.floor(z)));
+		return sea.is(FluidTags.WATER) || h.lavaProof && sea.is(FluidTags.LAVA);
 	}
 
 	/** Whether the water's open along {@code yaw} for {@code reach} blocks ahead of her bow, her beam wide. */

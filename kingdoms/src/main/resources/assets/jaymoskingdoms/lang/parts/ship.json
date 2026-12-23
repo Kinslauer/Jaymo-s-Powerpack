@@ -3,6 +3,7 @@
   "ship.jaymoskingdoms.too_long": "Too long for one ship (the most is %s blocks): is the hull still tied to the land?",
   "ship.jaymoskingdoms.land": "The hull is joined to the land: cut it free first",
   "ship.jaymoskingdoms.not_afloat": "The hull must float free on water to cast off",
+  "ship.jaymoskingdoms.lava_burns": "Lava burns through this hull: only crimson or warped timbers float on it",
   "ship.jaymoskingdoms.too_heavy": "She's too heavy to float: lighter blocks, or more dry hull",
   "ship.jaymoskingdoms.no_room": "No room to drop anchor here",
   "ship.jaymoskingdoms.anchor_to_use": "Drop anchor to use that",

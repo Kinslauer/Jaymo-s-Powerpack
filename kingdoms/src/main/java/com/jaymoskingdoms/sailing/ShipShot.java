@@ -206,6 +206,13 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			this.discard();
 			return;
 		}
+		if (LavaSea.lava(level, BlockPos.containing(next))) {
+			// a miss into a sea of lava: it swallows the shot
+			level.sendParticles(ParticleTypes.LAVA, next.x, next.y + 0.5, next.z, 12, 0.4, 0.2, 0.4, 0.0);
+			level.playSound(null, next.x, next.y, next.z, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.6F, 0.6F);
+			this.discard();
+			return;
+		}
 		this.setPos(next);
 		this.setDeltaMovement(move.add(0.0, -GRAVITY * kind.gravity, 0.0));
 		level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 1, 0.03, 0.03, 0.03, 0.0);

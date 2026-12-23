@@ -225,6 +225,15 @@ final class Corsairs implements Ship.Captaincy {
 	@Override
 	public @Nullable Input helm(ServerLevel level, Ship ship, Crew crew) {
 		long now = level.getGameTime();
+		if (LavaRovers.is(crew)) {
+			// the piglins' lava ships: guns as anyone's, the rest their own way
+			LavaRovers.look(level, ship, crew);
+			if (now % 2 == 0) {
+				this.gunnery(level, ship, crew, crew.target >= 0 && level.getEntity(crew.target) instanceof Ship s && !s.isRemoved() && !s.foundering() ? s : null, now);
+			}
+			LavaRovers.deckwork(level, ship, crew);
+			return LavaRovers.helm(level, ship, crew);
+		}
 		// (0.7.437) a far ground's sea rover long out with nobody near is gone again (and a merchantman met at sea, SeaPassers)
 		if ((crew.side == Crew.Side.PIRATE || crew.side == Crew.Side.MERCHANT) && FarGrounds.stowIdle(level, ship)) {
 			return null;
@@ -582,6 +591,10 @@ final class Corsairs implements Ship.Captaincy {
 	 */
 	private ShotKind pick(ServerLevel level, Ship ship, Crew crew, @Nullable Ship foe) {
 		float roll = level.getRandom().nextFloat();
+		if (foe == null && LavaRovers.is(crew)) {
+			// (nothing that bursts: their own castle's behind whoever they're firing on)
+			return crew.shore != null && crew.shore.distanceTo(ship.position()) < GRAPE_RANGE * GRAPE_PICK && roll < 0.7F ? ShotKind.GRAPE : ShotKind.ROUND;
+		}
 		if (foe != null) {
 			double d = ship.distanceTo(foe);
 			if (roll < 0.12F) {
@@ -1001,7 +1014,7 @@ final class Corsairs implements Ship.Captaincy {
 	}
 
 	/** One step of {@code hand}'s walk: their station moved along it, and them turned the way they're going. */
-	private static void step(Ship ship, LivingEntity hand, Vec3 seat, Crew.Walk walk) {
+	static void step(Ship ship, LivingEntity hand, Vec3 seat, Crew.Walk walk) {
 		Vec3 next = walk.way.get(0);
 		Vec3 d = next.subtract(seat);
 		double len = d.length();
@@ -1091,6 +1104,14 @@ final class Corsairs implements Ship.Captaincy {
 			player = by instanceof Player p ? (ServerPlayer)p : null;
 		}
 		DamageSource source = player != null ? level.damageSources().playerAttack(player) : level.damageSources().drown();
+		if (LavaRovers.is(crew)) {
+			// (nobody's news: her crew go into the lava with her)
+			for (LivingEntity hand : ship.crewAboard()) {
+				hand.setInvulnerableTime(0);
+				hand.hurtServer(level, source, Float.MAX_VALUE);
+			}
+			return;
+		}
 		// (Andy, 2026-11-15) a navy's prisoners, a pirate's captives, pulled out before the rest go down with her
 		SeaPrisoners.taken(level, ship, crew, by);
 		for (LivingEntity hand : ship.crewAboard()) {
@@ -1167,6 +1188,10 @@ final class Corsairs implements Ship.Captaincy {
 		List<ItemStack> loot = new ArrayList<>();
 		switch (crew.side) {
 			case PIRATE -> {
+				if (LavaRovers.is(crew)) {
+					LavaRovers.stock(loot, random);
+					break;
+				}
 				loot.addAll(Money.stacks(Money.worth(4 + random.nextInt(9))));
 				loot.add(new ItemStack(Items.GOLD_INGOT, 2 + random.nextInt(5)));
 				loot.add(new ItemStack(Items.GOLD_NUGGET, 8 + random.nextInt(17)));

@@ -320,6 +320,8 @@ public final class Ship extends Entity {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("ship"));
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<Ship>of(Ship::new, MobCategory.MISC)
 			.noLootTable()
+			// (a hull on lava is never on fire herself: it's her timbers that keep it out)
+			.fireImmune()
 			.sized(1.0F, 1.0F)
 			.clientTrackingRange(12)
 			.updateInterval(1)
@@ -509,8 +511,8 @@ public final class Ship extends Entity {
 			z1 = Math.max(z1, p.getZ());
 		}
 		// it must float on water: water under some of its keel, and the sea's level beside it
-		int sea = Integer.MIN_VALUE;
-		boolean wetKeel = false;
+		int sea = Integer.MIN_VALUE, lavaSea = Integer.MIN_VALUE;
+		boolean wetKeel = false, hotKeel = false;
 		LongOpenHashSet mine = new LongOpenHashSet();
 		for (BlockPos p : found) {
 			mine.add(p.asLong());
@@ -519,12 +521,21 @@ public final class Ship extends Entity {
 			if (!mine.contains(p.below().asLong()) && level.getFluidState(p.below()).is(FluidTags.WATER)) {
 				wetKeel = true;
 			}
+			hotKeel |= !mine.contains(p.below().asLong()) && LavaSea.lava(level, p.below());
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos q = p.relative(d);
 				if (!mine.contains(q.asLong()) && level.getFluidState(q).is(FluidTags.WATER)) {
 					sea = Math.max(sea, q.getY());
+				} else if (!mine.contains(q.asLong()) && LavaSea.lava(level, q)) {
+					lavaSea = Math.max(lavaSea, q.getY());
 				}
 			}
+		}
+		// (no water about her, but a sea of lava: she floats on that, if she's built for it)
+		boolean lava = !(wetKeel && sea != Integer.MIN_VALUE) && hotKeel && lavaSea != Integer.MIN_VALUE;
+		if (lava) {
+			wetKeel = true;
+			sea = lavaSea;
 		}
 		// (a balloon needs no water: looked at once her hull is worked out; a wreck lies on the bottom, the sea all round her)
 		boolean afloat = (wetKeel || salvage) && sea != Integer.MIN_VALUE;
@@ -558,13 +569,17 @@ public final class Ship extends Entity {
 			tell(player, Component.translatable("ship.jaymoskingdoms.not_afloat"));
 			return null;
 		}
+		if (lava && afloat && !lifted && !hull.lavaProof) {
+			tell(player, Component.translatable("ship.jaymoskingdoms.lava_burns"));
+			return null;
+		}
 		// the water in her hold comes up with her: a wreck's, or one anchored with her hold still flooded (Flooding)
 		int flooded = 0;
 		boolean wasFlooded = Flooding.wasFlooded(level, helm);
 		if (afloat && (salvage || wasFlooded)) {
 			for (long cell : hull.enclosed) {
 				BlockPos at = origin.offset(BlockPos.of(cell).offset(0, keel, 0).rotate(back));
-				if (level.getFluidState(at).is(FluidTags.WATER)) {
+				if (level.getFluidState(at).is(lava ? FluidTags.LAVA : FluidTags.WATER)) {
 					flooded++;
 				}
 			}
@@ -601,7 +616,7 @@ public final class Ship extends Entity {
 		ship.snapTo(origin.getX() + 0.5, origin.getY() + keel, origin.getZ() + 0.5, facing.toYRot(), 0.0F);
 		ship.crew = crew;
 		// the blocks leave the world: water fills in below the sea's level, air above (the dry hold too)
-		BlockState water = Blocks.WATER.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		BlockState water = (lava ? Blocks.LAVA : Blocks.WATER).defaultBlockState(), air = Blocks.AIR.defaultBlockState();
 		int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 		List<BlockPos> order = new ArrayList<>(found);
 		order.sort((a, b) -> Boolean.compare(level.getBlockState(a).isCollisionShapeFullBlock(level, a), level.getBlockState(b).isCollisionShapeFullBlock(level, b)));
@@ -620,7 +635,7 @@ public final class Ship extends Entity {
 		if (player != null) {
 			player.startRiding(ship);
 			level.playSound(null, helm, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
-			level.playSound(null, helm, afloat ? SoundEvents.BOAT_PADDLE_WATER : SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.4F, 0.7F);
+			level.playSound(null, helm, lava ? SoundEvents.BUCKET_FILL_LAVA : afloat ? SoundEvents.BOAT_PADDLE_WATER : SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.4F, 0.7F);
 			// (a raft town's own ship sailed off is taken from it)
 			com.jaymoskingdoms.TidalTowns.sailedOff(level, helm, player);
 		}
@@ -1050,7 +1065,7 @@ public final class Ship extends Entity {
 		// the wake and the creak of her timbers
 		if (!flying && this.speed > 0.1 && this.tickCount % 4 == 0) {
 			Vec3 bow = this.toWorld(0.0, h.draft, h.maxZ + 0.5);
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, bow.x, bow.y, bow.z, 6, 0.6, 0.1, 0.6, 0.1);
+			level.sendParticles(this.onLava ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.SPLASH, bow.x, bow.y, bow.z, this.onLava ? 1 : 6, 0.6, 0.1, 0.6, 0.1);
 		}
 		if (this.speed > 0.05) {
 			com.jaymoskingdoms.WorldSounds.hull(level, this, new Vec3(this.getX(), this.getY() + h.draft, this.getZ()), this.speed, this.sail > 0.0);
@@ -1183,7 +1198,11 @@ public final class Ship extends Entity {
 		double surface = Double.NEGATIVE_INFINITY;
 		for (double z : new double[] {0.0, h.minZ + 0.5, h.maxZ - 0.5}) {
 			Vec3 w = this.toWorld(0.0, 0.0, z);
-			surface = Math.max(surface, surface(level, w.x, at.y + this.draft(h) + 3.0, w.z));
+			double here = surface(level, w.x, at.y + this.draft(h) + 3.0, w.z, h.lavaProof);
+			if (here > surface) {
+				surface = here;
+				this.onLava = LavaSea.lava(level, BlockPos.containing(w.x, here - 0.2, w.z));
+			}
 		}
 		if (this.flying()) {
 			// a balloon: toward the height she's making for, and onto the water if that's under it
@@ -1203,15 +1222,18 @@ public final class Ship extends Entity {
 		return at.y + Mth.clamp((target - at.y) * SETTLE, -SETTLE_MOST, SETTLE_MOST);
 	}
 
-	/** The water's surface under (x, z), looking down from {@code fromY} a few blocks (-infinity: none). */
-	static double surface(Level level, double x, double fromY, double z) {
+	/** Whether the sea she lies on is lava (looked at as she settles on it). */
+	private boolean onLava;
+
+	/** The sea's surface under (x, z), water or, for a hull that's {@code proof} against it, lava, looking down from {@code fromY} a few blocks (-infinity: none). */
+	static double surface(Level level, double x, double fromY, double z, boolean proof) {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(fromY), Mth.floor(z));
 		for (int i = 0; i < 10; i++, p.move(Direction.DOWN)) {
 			if (!com.jaymoskingdoms.Loaded.made(level, p)) {
 				return Double.NEGATIVE_INFINITY;
 			}
 			FluidState fluid = level.getFluidState(p);
-			if (fluid.is(FluidTags.WATER)) {
+			if (fluid.is(FluidTags.WATER) || proof && fluid.is(FluidTags.LAVA)) {
 				return p.getY() + fluid.getHeight(level, p);
 			}
 			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
@@ -1484,7 +1506,7 @@ public final class Ship extends Entity {
 			BlockPos c = BlockPos.of(cell);
 			if (this.wetInHold(h, c.getX(), c.getY(), c.getZ())) {
 				if (level.getBlockState(at).isAir() || level.getBlockState(at).canBeReplaced() && level.getFluidState(at).isEmpty()) {
-					level.setBlock(at, Blocks.WATER.defaultBlockState(), quiet);
+					level.setBlock(at, (this.onLava ? Blocks.LAVA : Blocks.WATER).defaultBlockState(), quiet);
 				}
 				continue;
 			}
@@ -2407,7 +2429,7 @@ public final class Ship extends Entity {
 		this.shine(level, h);
 		if (!air && this.sinking % 3 == 0) {
 			Vec3 at = this.toWorld((this.random.nextFloat() - 0.5) * (h.maxX - h.minX), h.draft, (this.random.nextFloat() - 0.5) * (h.maxZ - h.minZ));
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.05);
+			level.sendParticles(this.onLava ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.05);
 		}
 		com.jaymoskingdoms.WorldSounds.sinking(level, this);
 	}

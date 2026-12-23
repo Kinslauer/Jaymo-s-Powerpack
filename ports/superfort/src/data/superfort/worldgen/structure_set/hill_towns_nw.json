@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "superfort:hill_town_nw",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 128,
+    "separation": 48,
+    "salt": 1223170307,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 16
+    }
+  }
+}

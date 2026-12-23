@@ -1,0 +1,53 @@
+# Map builds credits
+
+Buildings cut out of other people's maps and placed in the world by Jaymo's Kingdoms (`MapBuilds`). Each author is
+credited here with a link. They were cut with `tools/castle_downloads`.
+
+**Medieval Port City**, by **ForgiaDeiBuilder** (MIT): https://www.curseforge.com/minecraft/worlds/medieval-port-city
+(CurseForge project 862643, file 6117736). Four builds from the one map, in `structure/download/`:
+- `port_city`, the walled port: a rare ready-made capital on coasts.
+- `piglin_castle`, the dark island castle: on the Nether's lava sea, held by piglins.
+- `cliff_haven`, the village on the sea cliff: a pirates' haven.
+- `cathedral`, the great church: alone in the countryside, kept by priests of the Truth.
+
+**Netherwind**, by **Hardmuscle** (MIT): https://www.curseforge.com/minecraft/worlds/netherwind (project 1722079, file
+9035458): `structure/download/netherwind`, a keep in the Nether held by monsters.
+
+**Castillo de Manzanares el Real**, by **MrPeponGOLD** (MIT):
+https://www.curseforge.com/minecraft/worlds/castillo-manzanares-el-real (project 995904, file 5512068):
+`structure/download/manzanares`, a castle new kingdoms may be given as their seat. In LIBRARY-CREDITS.md too.
+
+The Greco-Roman castle and its town are GPL-3.0, so they ship apart from Jaymo's Kingdoms in their own jar with that
+licence (`ports/superfort`).
+
+What we changed:
+- Older chunks brought up to the game's current format with the game's own upgrader.
+- Each build cut out with the skin of the land it stands on; the rest of the map is left out, and the game fills stone
+  (blackstone in the Nether) under it as it places it.
+- Chests, barrels and furnaces emptied; some of them hold the game's or Jaymo's Kingdoms' own loot. Signs wiped, but for
+  a few place names put into English. Blocks of iron, gold, diamond and emerald, ores, beacons, shulker boxes, spawners,
+  TNT, command blocks and portals swapped for plain blocks or taken out.
+- The cliff village's cherry wood and blossom made spruce and oak.
+- The piglin castle's water made lava, and its moored ships left out: seven of Jaymo's Kingdoms' own lie there instead.
+- Beds, an altar and market stalls added where a household, priests or traders need them.
+
+## The MIT License
+
+Copyright (c) ForgiaDeiBuilder
+Copyright (c) Hardmuscle
+Copyright (c) MrPeponGOLD
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

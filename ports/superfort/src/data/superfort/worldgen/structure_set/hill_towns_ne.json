@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "superfort:hill_town_ne",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:quarter",
+    "of": {
+      "type": "minecraft:random_spread",
+      "spacing": 128,
+      "separation": 48,
+      "salt": 1223170307,
+      "exclusion_zone": {
+        "other_set": "minecraft:villages",
+        "chunk_count": 16
+      }
+    },
+    "dx": 12,
+    "dz": 0
+  }
+}
