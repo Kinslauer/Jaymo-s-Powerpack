@@ -6,6 +6,10 @@
   "button.jaymospowers.pull_apart": "Deconstruct",
   "button.jaymospowers.pull_apart.hover": "Deconstruct mode: hold a click on a thing to take it apart into what it was made of (wool into string, a crafted tool into its materials...).",
   "button.jaymospowers.pull_apart.hover_on": "Deconstruct mode is on. Click to turn it off.",
-  "message.jaymospowers.deconstruct.confirm": "Take %s apart? Hold on it again to confirm; any enchantment on it is lost.",
+  "message.jaymospowers.deconstruct.confirm": "Take %s apart? Hold on it again to confirm. A plain book in your pack takes its enchantments; without one they're lost.",
+  "jei.jaymospowers.deconstruct": "Deconstruct",
+  "jei.jaymospowers.deconstruct.how": "Shown for one at full yield. You get half back, more as a Tinkerer or with the Salvager perk, less the more worn it is; a fraction is a chance of one more.",
+  "jei.jaymospowers.deconstruct.each": "For one: %s.",
+  "jei.jaymospowers.deconstruct.book": "Enchantments come off onto a plain book from your pack.",
   "message.jaymospowers.deconstruct.nothing": "Nothing worth keeping came out of the %s."
 }
