@@ -21,7 +21,8 @@ import net.minecraft.util.Mth;
  * creative and tech users after implants?", then "Yes, eyepiece"): only in creative mode, or with the brass eyepiece
  * fitted ({@link ImplantKind#EYEPIECE}). North up, you in the middle, the Map page's waypoints on it ({@link MapScreen}),
  * held to its edge when they're further off. It's the first row of the top-left rail ({@link HudZones#RAIL}), so the
- * badges stack under it. Kingdoms' Cast Out road hides it ({@link MenuTabs#mapBlank}).
+ * badges stack under it. Kingdoms' Cast Out road hides it ({@link MenuTabs#mapBlank}). Not drawn with Ember's Atlas,
+ * whose own minimap keeps the same rule ({@code compat.EmbersAtlasRules}).
  */
 public final class MinimapHud {
 	/** The rail row: over the power badge (row 10) and everything under it. */
@@ -43,6 +44,10 @@ public final class MinimapHud {
 
 	/** From {@code JaymosPowersClient}. */
 	public static void init() {
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("embersatlas")) {
+			// (Andy, 2026-12-23) Ember's Atlas's minimap takes over, under the same rule (compat.EmbersAtlasRules)
+			return;
+		}
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("minimap"), MinimapHud::draw);
 	}
 

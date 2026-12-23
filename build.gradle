@@ -597,6 +597,11 @@ def packMods = [
 	// MC Hub KKP 0.22.2 (by XERRON_77; all rights reserved, shipped unchanged: curseforge.com/minecraft/mc-mods/mc-hub-kkp):
 	// the library and F6 settings screen Hold Drop to Throw KKP needs.
 	[dep: "curse.maven:mc-hub-kkp-1804700:9964261", cf: [1804700, 9964261]],
+	// Ember's Atlas (Ember's Modding License v2.0, TysonTheEmber; a pack may only download it from Modrinth or CurseForge,
+	// never ship or change its jar, so it stays out of packModsNoCf): the pack's map (Andy, 2026-12-23: "Build it"), in place
+	// of Xaero's. Its minimap only in creative or with the brass eyepiece, its world map on N, Cast Out empties both
+	// (compat.EmbersAtlasRules, Kingdoms' Unmapped, KeyConflicts). Client and server. 1.2.1 for 26.3 (Fabric API only).
+	[dep: "maven.modrinth:embers-atlas:9CxTgUnl", cf: [1815809, 10538706]],
 ]
 // on Modrinth, but CurseForge has no file matching the version we use (checked 2026-11-04), so the CurseForge manifest
 // can't list them: the CurseForge import zip carries the jars themselves (overrides/mods), and they're in modpack/mods
@@ -921,8 +926,8 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:passive-shield:ih2WFeUv", cf: null],
 	// --- Sensible MC picks: map and HUD ---
 	// (Xaero's Minimap and Xaero's World Map left, 2026-12-14. Andy: "remove xaeros, we will use our map for now and no in
-	// game minimap till antique atlas or embers". The character menu's Map page and the journal's map page are the map
-	// now. Their hooks in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
+	// game minimap till antique atlas or embers". Ember's Atlas took their place on 2026-12-23 (in packMods). Their hooks
+	// in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
 	// AppleSkin (Unlicense, squeek502): shows saturation and what a food restores. Client and server. 3.0.10+mc26.3 for
 	// 26.3.
 	[dep: "maven.modrinth:appleskin:PHjDtQay", cf: null],
