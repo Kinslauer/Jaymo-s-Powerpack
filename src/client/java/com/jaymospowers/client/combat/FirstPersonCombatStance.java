@@ -79,7 +79,10 @@ public final class FirstPersonCombatStance {
 
 	/** Use the same decision for the camera body's arms and the separate vanilla hands pass. */
 	public static boolean bodyMelee(LocalPlayer player) {
+		// (Andy, 2026-12-23) the vanilla shield and tower shields are drawn the vanilla way, by the hands, raised in the corner
+		// (the body raised them in its weapon-and-shield guard right before the camera)
 		if (!FirstPersonCompat.bodyShown() || player.isUsingItem() && !player.isBlocking() || LedgeClient.active()
+			|| com.jaymospowers.combat.ShieldCraft.holdsVanilla(player)
 			|| TaczFirstPerson.holdingGun(player) || com.jaymospowers.client.armory.BayonetClient.firstPersonClip(player)) {
 			return false;
 		}
