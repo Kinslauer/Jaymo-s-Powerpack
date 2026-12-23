@@ -727,6 +727,8 @@ public final class Bounties {
 		for (Component habit : Habits.lines(server, b.target())) {
 			Crumbs.person(player, b.target(), b.name(), habit);
 		}
+		// (and one of their habits, if they've any: where and when they can be caught)
+		FoeHabits.notice(level, player, b.target());
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bounty.took", Component.literal(b.name()), coin(server, b.court(), b.price()))
 			.withStyle(ChatFormatting.GOLD));
 		player.sendSystemMessage(where(level, taken, player.getUUID()).copy().withStyle(ChatFormatting.YELLOW));

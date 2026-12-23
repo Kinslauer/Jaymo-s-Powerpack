@@ -401,6 +401,10 @@ final class Raids {
 		}
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
+		if (Sides.holdsBack(level, Rivals.of(server, camp.id()))) {
+			// (short of stores, or lately beaten: half its raids stay home)
+			return false;
+		}
 		boolean pirates = Camps.pirate(server, camp.id());
 		BlockPos muster = pirates ? PirateCoves.landing(level, target) : muster(level, camp, target);
 		if (muster == null || raiding(camp.id())) {

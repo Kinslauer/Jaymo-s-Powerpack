@@ -530,6 +530,8 @@ public final class Theft {
 			return;
 		}
 		commit(player, level, f, Crime.BURGLARY, pos, owner != null ? Weight.HEAVY : null, false);
+		// (whoever of the house sees it holds it against them)
+		Foes.homeRobbed(level, player, pos);
 	}
 
 	private static void broke(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {

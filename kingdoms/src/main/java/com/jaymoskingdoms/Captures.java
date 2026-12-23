@@ -504,6 +504,10 @@ final class Captures {
 	 */
 	static void handedOver(ServerLevel level, ServerPlayer player, LivingEntity body, @Nullable Faction court) {
 		OutpostRule.leaderCaptured(level, player, body);
+		if (court != null) {
+			// (given up to a court's cells by you: they hold it against you)
+			Foes.wronged(body, player, Foes.JAILED);
+		}
 		String mood = mood(body);
 		if (court != null && (mood.equals("quiet") || mood.equals("hope"))) {
 			Reputation.change(player, court, QUIET_NAME);

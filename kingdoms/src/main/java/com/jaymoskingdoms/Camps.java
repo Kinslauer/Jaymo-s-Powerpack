@@ -669,6 +669,11 @@ public final class Camps {
 	/** {@code days}' growth: what the camp takes in by its own hands, and (as it ages) another raider. */
 	static void grow(ServerLevel level, Faction camp, int days) {
 		MinecraftServer server = level.getServer();
+		// (its side's coin pays for it: with an empty strongbox it grows at a third the pace)
+		days = Sides.growth(server, camp.id(), days);
+		if (days <= 0) {
+			return;
+		}
 		if (IllagerSites.is(server, camp.id())) {
 			// (a held place's people bring in their own, and are made up again at their posts)
 			IllagerSites.grow(level, camp, days);

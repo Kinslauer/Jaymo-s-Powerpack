@@ -772,6 +772,10 @@ public final class Identities {
 
 	/** The mask went on or came off: every settlement whose people saw it (and didn't know) knows now. */
 	private static void revealed(ServerLevel level, ServerPlayer player, String key, String how) {
+		if (!how.equals("masked")) {
+			// (a grudge held against the mask is held against the face now, by whoever saw it come off)
+			Foes.unmaskedSeen(level, player, key);
+		}
 		for (Map.Entry<Faction, LivingEntity> e : witnesses(level, player, REVEAL_RANGE, true).entrySet()) {
 			if (!linked(level.getServer(), key, e.getKey().id(), player)) {
 				link(level, player, key, e.getKey(), e.getValue(), how);

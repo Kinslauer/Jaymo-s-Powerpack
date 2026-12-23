@@ -972,6 +972,8 @@ public final class Lasso {
 		hold.tying = -1;
 		holder.stopUsingItem();
 		hogtie(level, held);
+		// (tied hand and foot by you: they hold it against you)
+		com.jaymoskingdoms.Foes.wronged(held, holder, com.jaymoskingdoms.Foes.HOGTIED);
 		hold.mode = Hold.TIED;
 		hold.length = Math.min(hold.length, TIED_GAP);
 		holder.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.hogtied", held.getDisplayName()).withStyle(ChatFormatting.GOLD));
