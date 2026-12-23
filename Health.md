@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 22:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 17:27). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
@@ -16,8 +16,8 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Questions waiting on Andy
 
-- [[Inbox/ihg-hair-models-2|ihg-hair-models-2]]: blocked since 2026-12-20: 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-12-20: 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
+- [[Inbox/ihg-hair-models-2|ihg-hair-models-2]]: blocked since 2026-12-19: 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-12-19: 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-12-02: 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Tasks for nobody

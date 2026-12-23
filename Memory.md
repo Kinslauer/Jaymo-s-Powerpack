@@ -1400,3 +1400,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 castles-from-maps: Town on the Mountain waits for its maker's licence answer.
 - 2026-12-23 castles-from-maps: McBuild files are Andy's own world only, never git.
 - 2026-12-23 castles-from-maps: Castles and towns were compiled and read by the game's codecs.
+- 2026-12-23 teaser-frozen-field-in-game: The teaser uses the world's own land with a clear dawn and about 300 figures.
+- 2026-12-23 teaser-frozen-field-in-game: Built on PR 4027's branch head, pending its merge to open the main PR.
+- 2026-12-23 teaser-frozen-field-in-game: Found that Crow.checkSpawn reads biomes outside the region and Beaver lacks a TEMPT_RANGE attribute.
