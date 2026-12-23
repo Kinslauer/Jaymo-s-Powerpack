@@ -32,6 +32,8 @@ abstract class McaGuardFoesMixin {
 			|| com.jaymoskingdoms.Colours.spares(guard, entity)
 			// (Andy, 2026-11-26) nor a sellsword or creature its camp has hired (CampBeasts#spares): MCA's guards go for any monster
 			|| com.jaymoskingdoms.CampBeasts.spares(guard, entity)
+			// (Andy's fight-to-safety picks, f3) nor the Unlit at the dead (or at those they spare), till the dead strike first
+			|| entity != null && com.jaymoskingdoms.Unlit.spares(guard, entity)
 			// nor one of the same band, whatever mask they wear (raiders are guards by trade: FrontierCast)
 			|| entity != null && com.jaymoskingdoms.Loans.sameBand(guard, entity)
 			// skip targets this guard recently dropped as unreachable or out of sight

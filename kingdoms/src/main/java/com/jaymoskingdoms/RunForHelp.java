@@ -112,6 +112,10 @@ public final class RunForHelp {
 				it.remove();
 				continue;
 			}
+			if (FightToSafety.turned(mob)) {
+				// (caught on the way: fighting its way out first, FightToSafety; the run goes on after)
+				continue;
+			}
 			double near = run.answering() ? FACED : TOLD;
 			mob.getLookControl().setLookAt(to, 30.0F, 30.0F);
 			if (mob.distanceToSqr(to) > near * near) {

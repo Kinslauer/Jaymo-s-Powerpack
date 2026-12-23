@@ -266,6 +266,10 @@ public final class BreakOff {
 		if (now < NOT_BEFORE.getOrDefault(m, 0L) || !able(level, m) || Comrades.busy(m)) {
 			return;
 		}
+		if (Unlit.holdsGround(m)) {
+			// (Andy's fight-to-safety picks, f2) the Unlit never fall back in their own crypt
+			return;
+		}
 		float line = line(m);
 		LivingEntity leader = BandLeaders.leaderOf(level, m, Comrades.side(m));
 		if (leader != null) {
@@ -473,6 +477,18 @@ public final class BreakOff {
 	}
 
 	private static void away(ServerLevel level, Mob m, State s, long now) {
+		if ((now - s.phaseStart) % LOOK == 0) {
+			// (Andy, 2026-12-23: "anyone who decides to run should fight to safety") caught on the way, or its way shut:
+			// it turns and fights its way out (FightToSafety), then breaks off again once it has room
+			LivingEntity pressing = FightToSafety.pressed(m, m.tickCount - (int) (now - s.phaseStart), s.dest);
+			if (pressing != null) {
+				end(m, now, false);
+				NOT_BEFORE.put(m, now + CORNER_GAP);
+				Comrades.aim(m, pressing);
+				FightToSafety.say(level, m);
+				return;
+			}
+		}
 		Comrades.stand(m);
 		boolean far = m.position().distanceTo(s.from) >= RETREAT_BLOCKS;
 		boolean there = s.dest == null || m.position().distanceToSqr(Vec3.atBottomCenterOf(s.dest)) < 2.0;
