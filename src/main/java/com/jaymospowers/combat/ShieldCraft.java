@@ -121,6 +121,24 @@ public final class ShieldCraft {
 		return stack.has(DataComponents.BLOCKS_ATTACKS) && !Guard.weaponGuard(stack);
 	}
 
+	/**
+	 * Andy (2026-12-23): "blocking with a vanilla shield also still obscures the view, please return it and other tower
+	 * shields to vanilla function and visual". The vanilla shield and every big one: any shield but a round one or a buckler
+	 * (his 12-14 split), which keep the stance moves.
+	 */
+	public static boolean vanillaHeld(ItemStack stack) {
+		if (stack.isEmpty() || !isShield(stack)) {
+			return false;
+		}
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return !path.contains("round") && !path.contains("buckler");
+	}
+
+	/** Whether {@code entity} holds a {@link #vanillaHeld} shield in either hand. */
+	public static boolean holdsVanilla(net.minecraft.world.entity.LivingEntity entity) {
+		return vanillaHeld(entity.getOffhandItem()) || vanillaHeld(entity.getMainHandItem());
+	}
+
 	private static int level(ServerLevel level, ResourceKey<Enchantment> key, ItemStack stack) {
 		Optional<Holder.Reference<Enchantment>> holder = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key);
 		return holder.map(h -> EnchantmentHelper.getItemEnchantmentLevel(h, stack)).orElse(0);
