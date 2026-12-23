@@ -146,6 +146,9 @@ dependencies {
 	// Xaero's World Map (all rights reserved, thexaero; in Powers' pack): the journal map page's button opens it
 	// (client/XaeroJournalMap). Compiled against the pack's version, never required.
 	compileOnly "maven.modrinth:xaeros-world-map:VM8lNSSM"
+	// Ember's Atlas (Ember's Modding License v2.0, TysonTheEmber; in Powers' pack, which downloads it unchanged): the
+	// journal's map page draws its minimap and opens its world map (client/EmbersJournalMap). Compiled against, never required.
+	compileOnly "maven.modrinth:embers-atlas:9CxTgUnl"
 	// Hold Drop to Throw KKP (all rights reserved, XERRON_77; in Powers' pack): mixin/holddroptothrow routes a hold-Q toss
 	// of the lasso to Lasso.tossFromDrop instead of dropping the item. Compiled against, never required.
 	compileOnly "curse.maven:hold-drop-to-throw-kkp-1812768:9973567"
