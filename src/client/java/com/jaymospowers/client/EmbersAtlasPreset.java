@@ -34,6 +34,13 @@ public final class EmbersAtlasPreset implements PreLaunchEntrypoint {
 	static final String MARKER = "jaymospowers-embersatlas-look-v1";
 	/** The pack's defaults: the corner, its own 8 px from the edges, and the ink-drawn style. */
 	static final Map<String, String> LOOK = Map.of("anchor", "TOP_LEFT", "theme", "embersatlas:antique");
+	/**
+	 * Off in the pack's defaults: copying Xaero's Minimap waypoints and Xaero's World Map land into a server's map the first
+	 * time it opens (Andy, 2026-12-23: "Stop copying them (Xaero is out of the pack)"). Xaero kept one map for every world a
+	 * server ever ran, so what it held for the Deck was old worlds' deathpoints and land. Distant Horizons' land stays on: it
+	 * keeps one cache per world.
+	 */
+	static final Map<String, Boolean> IMPORTS = Map.of("autoImportWaypoints", false, "autoImportMap", false);
 	/** What's dropped from the player's own file, once: where it sat and how it was drawn. */
 	static final List<String> RESET = List.of("anchor", "offsetX", "offsetY", "theme");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -53,6 +60,13 @@ public final class EmbersAtlasPreset implements PreLaunchEntrypoint {
 			for (Map.Entry<String, String> e : LOOK.entrySet()) {
 				JsonElement now = pack.get(e.getKey());
 				if (now == null || !now.isJsonPrimitive() || !now.getAsString().equals(e.getValue())) {
+					pack.addProperty(e.getKey(), e.getValue());
+					changed = true;
+				}
+			}
+			for (Map.Entry<String, Boolean> e : IMPORTS.entrySet()) {
+				JsonElement now = pack.get(e.getKey());
+				if (now == null || !now.isJsonPrimitive() || now.getAsBoolean() != e.getValue()) {
 					pack.addProperty(e.getKey(), e.getValue());
 					changed = true;
 				}
