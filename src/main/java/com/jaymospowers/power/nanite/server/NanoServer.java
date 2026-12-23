@@ -575,6 +575,7 @@ public final class NanoServer {
 				// your game drew the pulse (it checked there was enough); the world takes what it costs
 				if (state.feature(NanoFeatures.SCAN) && !player.isSpectator()) {
 					spend(player, EnergyRules.SCAN);
+					NaniteDeeds.scanned(player);
 					HomeServer.scanned(player);
 				}
 			}
@@ -1159,6 +1160,7 @@ public final class NanoServer {
 				player.sendOverlayMessage(Txt.t("share.flock", "Flying together: a quarter less energy while you stay close"));
 			}
 			counters.flocking = now;
+			NaniteDeeds.together(player, now);
 		}
 		if (counters.flocking && upkeep > 0.0F && (state.form() == NanoForm.THRUST || state.form() == NanoForm.SWARM)) {
 			final float giant = size == SizeRules.GIANT ? EnergyRules.GIANT : 0.0F;
@@ -1791,6 +1793,7 @@ public final class NanoServer {
 		ChillServer.warm(player, "a kinetic blast"); // (all that energy let out at once warms the nanites up)
 		final ServerLevel level = player.level();
 		final int charge = NanoAttachments.charge(player);
+		NaniteDeeds.blasted(player, charge);
 		final float power = KineticRules.power(charge);
 		// the blast's enchantments (see SuitEnchants): Piercing reaches farther, Multishot spreads wider, Power hits harder,
 		// Punch throws farther, Flame sets things alight, Channeling calls lightning down in a thunderstorm
@@ -1919,6 +1922,7 @@ public final class NanoServer {
 	 * too; other players only where players can hurt each other; with a mace inside, everything it hits), the ground's dust flies up in a ring, and everyone sees your legs burst out across the ground.
 	 */
 	private static void slam(final ServerPlayer player, final double fallDistance) {
+		NaniteDeeds.landed(player, fallDistance);
 		final ServerLevel level = player.level();
 		final float power = LandingRules.power(fallDistance);
 		// with a mace inside: a real smash (see MaceSmash), its damage the mace's own, over an area that grows with the fall
@@ -2521,6 +2525,7 @@ public final class NanoServer {
 		}
 		if (current.form() != next.form() || !current.mob().equals(next.mob())) {
 			player.refreshDimensions();
+			NaniteDeeds.became(player, next);
 			NaniteBody.LOG.debug("{} -> {}", player.getName().getString(), next.form());
 			if (current.absorbed() && next.absorbed()) {
 				formSound(player, current.form(), next.form());

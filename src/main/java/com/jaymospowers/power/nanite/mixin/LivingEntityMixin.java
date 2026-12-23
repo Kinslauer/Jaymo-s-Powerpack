@@ -272,6 +272,7 @@ public abstract class LivingEntityMixin {
 		if (blocked > 0 && (Object) this instanceof ServerPlayer player
 			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
 			com.jaymospowers.power.nanite.server.NanoServer.shieldHit(player, source, blocked);
+			com.jaymospowers.power.nanite.server.NaniteDeeds.held(player, blocked);
 		}
 		return blocked;
 	}

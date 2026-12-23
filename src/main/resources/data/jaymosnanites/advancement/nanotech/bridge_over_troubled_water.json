@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:water_bucket"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.bridge_over_troubled_water"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.bridge_over_troubled_water.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	}
+}

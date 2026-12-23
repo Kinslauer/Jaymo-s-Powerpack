@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/unbound",
+	"display": {
+		"icon": {
+			"id": "minecraft:nether_star"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.all_of_it"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.all_of_it.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 200
+	}
+}

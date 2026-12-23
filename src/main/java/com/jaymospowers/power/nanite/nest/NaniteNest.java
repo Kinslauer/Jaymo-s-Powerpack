@@ -620,6 +620,16 @@ public final class NaniteNest {
 		return level.hasAttached(NESTS);
 	}
 
+	/** Is there a living nest's heart within {@code range} blocks of {@code pos}? */
+	public static boolean near(final ServerLevel level, final BlockPos pos, final double range) {
+		for (Nest nest : level.getAttachedOrElse(NESTS, Map.<String, Nest>of()).values()) {
+			if (nest.dying() < 0 && nest.heart().closerThan(pos, range)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The nest whose heart is at {@code heart}, alive or dying, or null. */
 	public static @Nullable Nest at(final ServerLevel level, final BlockPos heart) {
 		return level.getAttachedOrElse(NESTS, Map.of()).get(Nest.key(heart));

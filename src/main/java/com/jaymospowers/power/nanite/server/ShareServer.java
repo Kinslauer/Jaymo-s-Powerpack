@@ -173,6 +173,7 @@ public final class ShareServer {
 		final float in = out * ShareRules.IN / ShareRules.OUT;
 		NanoAttachments.setEnergy(to, Math.min(EnergyRules.max(to), NanoAttachments.energy(to) + in));
 		share.given += out;
+		NaniteDeeds.gave(giver, out);
 		share.got += in;
 		// a soft chime where it lands, each second (higher as they fill)
 		if (giver.tickCount % 20 == 0) {

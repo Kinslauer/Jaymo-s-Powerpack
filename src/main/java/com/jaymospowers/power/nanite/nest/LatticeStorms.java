@@ -1,6 +1,7 @@
 package com.jaymospowers.power.nanite.nest;
 
 import com.jaymospowers.power.nanite.NanoSounds;
+import com.jaymospowers.power.nanite.server.NaniteDeeds;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +33,8 @@ public final class LatticeStorms {
 	public static final int STRUCK = 6;
 	/** ...and the lattice joined to it, this far from the strike, up to this many blocks. */
 	public static final int SPREAD = 24;
+	/** How near (blocks) someone sees it happen. */
+	private static final double WATCHED = 48.0;
 	public static final int MOST = 256;
 	/** Charged Lattice within this many blocks feeds you energy... */
 	public static final double NEAR = 2.5;
@@ -102,6 +106,11 @@ public final class LatticeStorms {
 		}
 		if (charged > 0) {
 			level.playSound(null, at, NanoSounds.LATTICE_CHARGE, SoundSource.BLOCKS, 2.0F, 1.0F);
+			for (ServerPlayer player : level.players()) {
+				if (player.blockPosition().closerThan(at, WATCHED)) {
+					NaniteDeeds.award(player, "caught_lightning");
+				}
+			}
 		}
 		return charged;
 	}

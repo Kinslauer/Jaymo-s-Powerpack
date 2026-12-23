@@ -1,0 +1,36 @@
+{
+	"parent": "jaymosnanites:nanotech/the_nest",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:swarm_heart"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.the_heart_of_it"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.the_heart_of_it.desc"
+		},
+		"frame": "goal",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "jaymosnanites:swarm_heart"
+					}
+				]
+			}
+		}
+	},
+	"requirements": [
+		[
+			"got"
+		]
+	],
+	"rewards": {
+		"experience": 30
+	}
+}

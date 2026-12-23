@@ -1,0 +1,36 @@
+{
+	"parent": "jaymosnanites:nanotech/the_nest",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:glimmer_jar"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.jar_of_light"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.jar_of_light.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"got": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "jaymosnanites:glimmer_jar"
+					}
+				]
+			}
+		}
+	},
+	"requirements": [
+		[
+			"got"
+		]
+	],
+	"rewards": {
+		"experience": 5
+	}
+}

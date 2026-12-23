@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:redstone_torch"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.pass_it_on"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.pass_it_on.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

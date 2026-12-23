@@ -56,6 +56,9 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
 - The gentle creatures round an old nest (nest/Glimmer, GlimmerJarBlock, Tumbler, CubeCacheBlock, CubeCacheBlockEntity, CubeCacheItem, with
   their models, textures, sounds, loot and craft), the glimmer recoloured to amethyst. When they come out, and what a Tumbler leaves alone
   (what others dropped or own), are our own.
+- The abandoned camps (camp/NaniteCampStructure, NaniteCampPiece, FieldNotes, OpenBookMixin, their chests' loot) and the advancements
+  (server/NaniteDeeds, NaniteTradeMixin, data advancement/nanotech). The notes' words, the nest and Unbound advancements and how rare the
+  camps are, are our own.
 - With friends (ShareRules, ShareServer, ShareStream, BoatRide, BoatSeatPositionMixin, BoatRiderLeaveMixin). Pets and companions climbing into
   the boat are our own.
 

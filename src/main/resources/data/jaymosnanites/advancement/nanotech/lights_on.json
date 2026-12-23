@@ -1,0 +1,35 @@
+{
+	"parent": "jaymosnanites:nanotech/seeded",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:glow_nanites"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.lights_on"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.lights_on.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:placed_block",
+			"conditions": {
+				"location": {
+					"type": "minecraft:match_block",
+					"blocks": "jaymosnanites:glow_nanites"
+				}
+			}
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 5
+	}
+}

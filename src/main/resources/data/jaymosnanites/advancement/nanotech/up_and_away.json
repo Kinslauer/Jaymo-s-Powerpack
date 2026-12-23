@@ -1,0 +1,47 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:feather"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.up_and_away"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.up_and_away.desc"
+		},
+		"frame": "goal",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"scan": {
+			"trigger": "minecraft:impossible"
+		},
+		"thrust": {
+			"trigger": "minecraft:impossible"
+		},
+		"glide": {
+			"trigger": "minecraft:impossible"
+		},
+		"landing": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"scan"
+		],
+		[
+			"thrust"
+		],
+		[
+			"glide"
+		],
+		[
+			"landing"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

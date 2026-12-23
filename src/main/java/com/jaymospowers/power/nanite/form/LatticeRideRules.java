@@ -66,6 +66,7 @@ public final class LatticeRideRules {
 		player.setAttached(NanoAttachments.LATTICE_RIDE, true);
 		AWAY.remove(player.getUUID());
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymospowers.power.nanite.NanoSounds.LATTICE_CRACKLE, SoundSource.PLAYERS, 0.8F, 1.3F);
+		com.jaymospowers.power.nanite.server.NaniteDeeds.award(player, "lattice_road");
 	}
 
 	public static void off(final ServerPlayer player) {

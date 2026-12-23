@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:diamond_pickaxe"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.diamond_sense"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.diamond_sense.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/root",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:cube_bloom"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.the_nest"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.the_nest.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

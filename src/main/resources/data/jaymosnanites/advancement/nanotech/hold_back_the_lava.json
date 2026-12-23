@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/seeded",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:nanite_foam"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.hold_back_the_lava"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.hold_back_the_lava.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}
