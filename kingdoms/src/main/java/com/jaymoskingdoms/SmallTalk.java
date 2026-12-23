@@ -81,8 +81,8 @@ public final class SmallTalk {
 			LAST.put(pair, today);
 			return true;
 		}
-		// (what's going on inside them: their dream, their mood, what they want from life)
-		if (InnerLives.open(player, v, first)) {
+		// (a raffle ticket on a festival day, then what's going on inside them: their dream, their mood, what they want from life)
+		if (FestivalGames.open(player, v, first) || InnerLives.open(player, v, first)) {
 			LAST.put(pair, today);
 			return true;
 		}

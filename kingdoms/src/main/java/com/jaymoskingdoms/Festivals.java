@@ -147,6 +147,11 @@ public final class Festivals {
 		return GOING.containsKey(v.getUUID());
 	}
 
+	/** ({@link FestivalGames}) {@code v} is wanted for a game: their part in the festival is over for now, and they may join again after. */
+	static void excuse(Villager v) {
+		GOING.remove(v.getUUID());
+	}
+
 	/** (0.7.102) {@code v} is raising a toast at a festival just now (and sells drink: {@link Remedies}). */
 	static boolean toasting(Villager v) {
 		Going g = GOING.get(v.getUUID());
