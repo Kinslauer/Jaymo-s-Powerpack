@@ -1406,3 +1406,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 teaser-frozen-field-in-game: Nine questions were asked on a saved pick page for the Kingdoms teaser.
 - 2026-12-23 teaser-frozen-field-in-game: Nothing is built until Andy answers those questions.
 - 2026-12-23 teaser-frozen-field-in-game: The next part involves eight shots for the nine questions.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task moved to the Agents/Done folder.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into the master branch.
+- 2026-12-23 long-defence-one-take-in-game: The task status changed from in-review to done.
