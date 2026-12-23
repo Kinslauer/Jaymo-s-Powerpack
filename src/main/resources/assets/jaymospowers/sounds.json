@@ -5315,6 +5315,15 @@
 		],
 		"subtitle": "subtitles.jaymospowers.fall.far_thud"
 	},
+	"chrono.glyph_shimmer": {
+		"sounds": [
+			{
+				"name": "jaymospowers:chrono/glyph_shimmer",
+				"preload": true
+			}
+		],
+		"subtitle": "subtitles.jaymospowers.chrono.glyph_shimmer"
+	},
 	"chrono.leap_rewind": {
 		"sounds": [
 			"jaymospowers:chrono/leap_rewind"

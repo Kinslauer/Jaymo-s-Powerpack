@@ -2,3 +2,5 @@ leap_rewind.ogg (Chrono's Sneak+B leap wind-up): cut from "Rewinding Tape Record
 https://freesound.org/s/329715/, released under Creative Commons 0 (public domain dedication,
 https://creativecommons.org/publicdomain/zero/1.0/). Three pieces from 4 s to 7.8 s, each played faster than the last
 (1x, 1.25x, 1.6x), cross-faded, faded in and out and levelled, so the rewind speeds up toward the leap.
+
+glyph_shimmer.ogg (the glyphs round a Chrono holding the clock): made by tools/gen_chrono_shimmer.py, nothing sampled.
