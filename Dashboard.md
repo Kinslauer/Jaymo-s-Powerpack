@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 10:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 05:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4014 Hiders turn out for fires, nobody crouches in the open, busy means busy (Kingdoms, 2026-12-23)
 - [ ] #4013 zombies keep their arms and legs after a burning body's ragdoll (Kitchen, 2026-12-23)
 - [ ] #4012 A body lying where someone downed crawls isn't flung about (Kitchen, 2026-12-23)
 - [ ] #4011 character names, never usernames, in Powers' lines (Powers, Kingdoms, Kitchen, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3941 A body lying on the ground stays where it came to rest (Kitchen, 2026-12-21)
 - [ ] #3940 No blood from burning or uncut bodies, and burning flesh shows charred bone (Powers, Kitchen, 2026-12-21)
 - [ ] #3939 Bleeding and final deaths follow the survival difficulty (Powers, Kitchen, 2026-12-21)
-- [ ] #3938 Four hearts on an empty stomach; hunger and thirst wait while you're downed (Kitchen, 2026-12-21)
-- …and 1638 older ones.
+- …and 1639 older ones.
 
 ## Health
 
