@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
@@ -177,10 +176,6 @@ public final class Unlit {
 	private static final Map<Mob, Long> CAST = new WeakHashMap<>();
 	/** A passing player → when one of them last let them by with a word (game time). */
 	private static final Map<UUID, Long> WAVED = new HashMap<>();
-	/** (fight-to-safety f3) One of the dead in a quarrel with the sect (it or one of them struck first) → till when (game time). */
-	private static final Map<LivingEntity, Long> QUARREL = new WeakHashMap<>();
-	/** How long a quarrel with one of the dead lasts after its last blow (ticks). */
-	static final long QUARREL_TICKS = 20L * 60;
 
 	private Unlit() {
 	}
@@ -227,7 +222,6 @@ public final class Unlit {
 			BARS.clear();
 			PROVOKED.clear();
 			WAVED.clear();
-			QUARREL.clear();
 		});
 	}
 
@@ -255,17 +249,6 @@ public final class Unlit {
 	/** One of the Unlit or their thralls. */
 	public static boolean sect(@Nullable Entity e) {
 		return e != null && (e.hasAttached(RANK) || thrall(e));
-	}
-
-	/** One of the dead that isn't the sect's own: a skeleton, a stray, a zombie and the like, come up of itself. */
-	static boolean strangeDead(@Nullable Entity e) {
-		return e != null && e.is(EntityTypeTags.UNDEAD) && !sect(e) && !(e instanceof Player);
-	}
-
-	/** {@code dead} is in a quarrel with the sect: it, or one of them, struck lately. */
-	private static boolean quarrel(LivingEntity dead) {
-		Long until = QUARREL.get(dead);
-		return until != null && until > dead.level().getGameTime();
 	}
 
 	/**
@@ -313,10 +296,6 @@ public final class Unlit {
 	 * a captive, or a player they let by ({@link #passes}); nor anyone at a captive of theirs.
 	 */
 	public static boolean spares(LivingEntity attacker, LivingEntity target) {
-		if (strangeDead(attacker) && sect(target) || sect(attacker) && strangeDead(target)) {
-			// (Andy's fight-to-safety picks, f3) the dead and the sect who serve the dead leave each other be, till one strikes
-			return !quarrel(sect(attacker) ? target : attacker);
-		}
 		if (!sect(attacker)) {
 			return false;
 		}
@@ -710,13 +689,6 @@ public final class Unlit {
 
 	/** A blow landed: a player struck one of the sect (it remembers), or a Deacon or the Hierophant hurt enough to rally. */
 	private static void struck(ServerLevel level, LivingEntity victim, DamageSource source, float taken) {
-		if (taken > 0.0F && source.getEntity() instanceof LivingEntity by) {
-			// (f3) a blow between the sect and one of the dead starts a quarrel between them
-			LivingEntity dead = sect(victim) && strangeDead(by) ? by : sect(by) && strangeDead(victim) ? victim : null;
-			if (dead != null) {
-				QUARREL.put(dead, level.getGameTime() + QUARREL_TICKS);
-			}
-		}
 		if (taken <= 0.0F || !sect(victim)) {
 			return;
 		}

@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Who</b> (a1): every grown one who runs (townsfolk in a fright or MCA's panic, one running for help, a guard whose band
  * broke, one a brutal kill scared off ({@link Dread}), and fighters falling back ({@link BreakOff})). Children never turn: they
  * run on, and beg if caught.</li>
- * <li><b>From whom</b> (a2): a monster or beast, or a person out to kill (armed: a blade, an axe, a spear, a mace, a bow). One
+ * <li><b>From whom</b> (a2): a monster or beast, or a person out to kill (armed: a blade, an axe, a spear, a mace, a bow; or one who struck them and
+ * drew blood). One
  * only roughing them up with bare fists, or a guard come to arrest them, is still begged ({@link SelfPreservation}). Never a
  * creeper: that one they only run from.</li>
  * <li><b>When</b> (w1): the foe is on them ({@link #PRESS}, after them or it struck them lately) and either their way out is shut
@@ -242,7 +243,7 @@ public final class FightToSafety {
 				continue;
 			}
 			double d = e.distanceToSqr(m);
-			if (d >= bestD || e instanceof Creeper || Comrades.side(e).equals(mine) || !turnsOn(e)) {
+			if (d >= bestD || e instanceof Creeper || Comrades.side(e).equals(mine) || !turnsOn(m, e)) {
 				continue;
 			}
 			boolean caught = hit && struckAt >= since + CAUGHT_AFTER;
@@ -266,10 +267,11 @@ public final class FightToSafety {
 	}
 
 	/**
-	 * (a2) {@code foe} is one to fight free of: a monster or a beast, or a person out to kill (armed). One roughing them up with
-	 * bare fists, or a guard making an arrest, is begged instead ({@link SelfPreservation}).
+	 * (a2) {@code foe} is one {@code runner} fights free of: a monster or a beast, or a person out to kill (armed, or the one
+	 * who struck them and they're bleeding). One roughing them up with bare fists, or a guard making an arrest, is begged
+	 * instead ({@link SelfPreservation}).
 	 */
-	static boolean turnsOn(LivingEntity foe) {
+	static boolean turnsOn(LivingEntity runner, LivingEntity foe) {
 		if (foe instanceof Enemy || !Temperaments.humanoid(foe) && !(foe instanceof Player)) {
 			return true;
 		}
@@ -277,7 +279,11 @@ public final class FightToSafety {
 			return false;
 		}
 		ItemStack hand = foe.getMainHandItem();
-		return Blows.weapon(hand) || hand.getItem() instanceof BowItem || hand.getItem() instanceof CrossbowItem;
+		if (Blows.weapon(hand) || hand.getItem() instanceof BowItem || hand.getItem() instanceof CrossbowItem) {
+			return true;
+		}
+		// (already drew their blood: Jaymo's Powers' cuts)
+		return runner.getLastHurtByMob() == foe && PowersCompat.cuts(runner) > 0;
 	}
 
 	/**
