@@ -19,6 +19,8 @@ public final class NestModels {
 	private NestModels() {
 	}
 
+	public static final ModelLayerLocation TUMBLER = layer("tumbler");
+	public static final ModelLayerLocation GLIMMER = layer("glimmer");
 	public static final ModelLayerLocation SHARDLING = layer("shardling");
 	public static final ModelLayerLocation SENTRY = layer("sentry");
 	public static final ModelLayerLocation LURKER = layer("lurker");
@@ -30,6 +32,8 @@ public final class NestModels {
 	}
 
 	public static void init() {
+		ModelLayerRegistry.registerModelLayer(TUMBLER, NestModels::tumbler);
+		ModelLayerRegistry.registerModelLayer(GLIMMER, NestModels::glimmer);
 		ModelLayerRegistry.registerModelLayer(SHARDLING, NestModels::shardling);
 		ModelLayerRegistry.registerModelLayer(SENTRY, NestModels::sentry);
 		ModelLayerRegistry.registerModelLayer(LURKER, NestModels::lurker);
@@ -39,6 +43,26 @@ public final class NestModels {
 	/** A texture of theirs. */
 	public static Identifier texture(final String name) {
 		return Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "textures/entity/nanite/nest/" + name + ".png");
+	}
+
+	/** tumbler: its boxes (made with its texture by tools/v124/mobs.py). */
+	public static LayerDefinition tumbler() {
+		final MeshDefinition mesh = new MeshDefinition();
+		final PartDefinition root = mesh.getRoot();
+		final PartDefinition frame = root.addOrReplaceChild("frame", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, -6.0F, -6.0F, 12.0F, 12.0F, 12.0F), PartPose.offset(0.0F, 18.0F, 0.0F));
+		final PartDefinition core = root.addOrReplaceChild("core", CubeListBuilder.create().texOffs(0, 24).addBox(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F), PartPose.offset(0.0F, 18.0F, 0.0F));
+		return LayerDefinition.create(mesh, 64, 48);
+	}
+
+	/** glimmer: its boxes (made with its texture by tools/v124/mobs.py). */
+	public static LayerDefinition glimmer() {
+		final MeshDefinition mesh = new MeshDefinition();
+		final PartDefinition root = mesh.getRoot();
+		final PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offset(0.0F, 21.5F, 0.0F));
+		final PartDefinition wing_left = body.addOrReplaceChild("wing_left", CubeListBuilder.create().texOffs(0, 8).addBox(0.0F, 0.0F, -1.0F, 3.0F, 0.0F, 2.0F), PartPose.offset(0.5F, -1.5F, 0.0F));
+		final PartDefinition wing_right = body.addOrReplaceChild("wing_right", CubeListBuilder.create().texOffs(12, 8).addBox(-3.0F, 0.0F, -1.0F, 3.0F, 0.0F, 2.0F), PartPose.offset(-0.5F, -1.5F, 0.0F));
+		final PartDefinition motes = root.addOrReplaceChild("motes", CubeListBuilder.create().texOffs(16, 0).addBox(2.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F).texOffs(16, 4).addBox(-3.5F, 0.5F, -0.5F, 1.0F, 1.0F, 1.0F), PartPose.offset(0.0F, 21.5F, 0.0F));
+		return LayerDefinition.create(mesh, 32, 16);
 	}
 
 	/** shardling: its boxes (made with its texture by tools/v124/mobs.py). */

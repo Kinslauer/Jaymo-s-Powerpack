@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"ISI",
+		"ICI"
+	],
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"S": "jaymosnanites:seed_nanites",
+		"C": "minecraft:chest"
+	},
+	"result": {
+		"id": "jaymosnanites:cube_cache",
+		"count": 1
+	}
+}

@@ -19,8 +19,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * A nanite nest's creatures (Nanotech Body's): the Shardling (a crystal star that fires its shards at you) and its Shard,
- * the Sentry (a floating searchlight that calls the Shardlings), and the Lurker (a block of moss with teeth). None come into
- * the world on their own: they come up out of a nest's moss (see NaniteNest).
+ * the Sentry (a floating searchlight that calls the Shardlings), and the Lurker (a block of moss with teeth); and round an old
+ * nest, two gentle ones: Glimmers and Tumblers. None come into the world on their own: they come up out of a nest's moss (see
+ * NaniteNest).
  */
 public final class NestMobs {
 	private NestMobs() {
@@ -44,6 +45,19 @@ public final class NestMobs {
 				.defaultAttributes(Lurker::createAttributes))
 			.sized(0.98F, 0.98F).eyeHeight(0.6F).clientTrackingRange(10).notInPeaceful());
 
+	/** The gentle ones, that come out round an old nest (see NaniteNest): they're no part of it, and outlive it. */
+	public static final EntityType<Glimmer> GLIMMER = register("glimmer",
+		FabricEntityType.Builder.createMob(Glimmer::new, MobCategory.AMBIENT, mob -> mob
+				.spawnPlacement(SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING, Glimmer::canSpawn)
+				.defaultAttributes(Glimmer::createAttributes))
+			.sized(0.3F, 0.3F).eyeHeight(0.15F).clientTrackingRange(8));
+
+	public static final EntityType<Tumbler> TUMBLER = register("tumbler",
+		FabricEntityType.Builder.createMob(Tumbler::new, MobCategory.CREATURE, mob -> mob
+				.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Tumbler::canSpawn)
+				.defaultAttributes(Tumbler::createAttributes))
+			.sized(0.8F, 0.8F).eyeHeight(0.5F).clientTrackingRange(10));
+
 	public static final EntityType<Shard> SHARD = register("shard",
 		EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.2F, 0.2F).clientTrackingRange(6).updateInterval(5).noLootTable());
 
@@ -55,7 +69,10 @@ public final class NestMobs {
 	public static final Item SENTRY_SPAWN_EGG = egg("sentry_spawn_egg", SENTRY);
 	public static final Item LURKER_SPAWN_EGG = egg("lurker_spawn_egg", LURKER);
 
-	/** One of a nest's own creatures? */
+	public static final Item GLIMMER_SPAWN_EGG = egg("glimmer_spawn_egg", GLIMMER);
+	public static final Item TUMBLER_SPAWN_EGG = egg("tumbler_spawn_egg", TUMBLER);
+
+	/** One of a nest's own creatures, that guard it (not the gentle ones round an old one)? */
 	public static boolean is(final Entity entity) {
 		return entity instanceof Shardling || entity instanceof Sentry || entity instanceof Lurker;
 	}
@@ -76,6 +93,8 @@ public final class NestMobs {
 			output.accept(SHARDLING_SPAWN_EGG);
 			output.accept(SENTRY_SPAWN_EGG);
 			output.accept(LURKER_SPAWN_EGG);
+			output.accept(GLIMMER_SPAWN_EGG);
+			output.accept(TUMBLER_SPAWN_EGG);
 		});
 	}
 }

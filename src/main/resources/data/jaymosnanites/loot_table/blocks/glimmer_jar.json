@@ -1,0 +1,43 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			},
+			"entries": [
+				{
+					"type": "minecraft:alternatives",
+					"children": [
+						{
+							"type": "minecraft:item",
+							"name": "jaymosnanites:glimmer_jar",
+							"condition": {
+								"type": "minecraft:match_block",
+								"blocks": "jaymosnanites:glimmer_jar",
+								"state": {
+									"glimmer": "amethyst"
+								}
+							}
+						},
+						{
+							"type": "minecraft:item",
+							"name": "jaymosnanites:glimmer_jar",
+							"modifier": [
+								{
+									"type": "minecraft:copy_state",
+									"block": "jaymosnanites:glimmer_jar",
+									"properties": [
+										"glimmer"
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"random_sequence": "jaymosnanites:blocks/glimmer_jar"
+}

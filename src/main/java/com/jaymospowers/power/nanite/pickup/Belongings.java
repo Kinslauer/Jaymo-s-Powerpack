@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -69,17 +71,22 @@ public final class Belongings {
 		}
 	}
 
+	/** For a creature that fetches for {@code owner}: {@code item} is free to take, or its owner threw it down themselves. */
+	public static boolean freeOrThrownBy(final ItemEntity item, final UUID owner) {
+		final NaniteItemEntityAccessor access = (NaniteItemEntityAccessor) item;
+		final EntityReference<Entity> thrower = access.jaymospowers$thrower();
+		return (thrower == null || thrower.getUUID().equals(owner)) && item.getAge() != FOR_GOOD && othersNot(item, owner);
+	}
+
+	/** Not kept for someone other than {@code who}, nor fallen from them. */
+	private static boolean othersNot(final ItemEntity item, final UUID who) {
+		final UUID only = ((NaniteItemEntityAccessor) item).jaymospowers$target(), from = item.getAttached(FELL_FROM);
+		return (only == null || only.equals(who)) && (from == null || from.equals(who));
+	}
+
 	/** Whether {@code item} is free for {@code player}'s nanites to take: nobody dropped it, and it's nobody else's. */
 	public static boolean free(final ItemEntity item, final Player player) {
 		final NaniteItemEntityAccessor access = (NaniteItemEntityAccessor) item;
-		if (access.jaymospowers$thrower() != null || item.getAge() == FOR_GOOD) {
-			return false;
-		}
-		final UUID only = access.jaymospowers$target();
-		if (only != null && !only.equals(player.getUUID())) {
-			return false;
-		}
-		final UUID from = item.getAttached(FELL_FROM);
-		return from == null || from.equals(player.getUUID());
+		return access.jaymospowers$thrower() == null && item.getAge() != FOR_GOOD && othersNot(item, player.getUUID());
 	}
 }

@@ -53,6 +53,9 @@ Later additions, from "Nanotech Body" 1.32.0+mc26.3 (branch `mc26.3`, commit 90c
   layered plates' own chest lights, eyes and patterns (RigNanoSheets) are ours; team colours, earned lights, trails and nanite shapes are left out.
 - Things from a nest (nest/ShardArrow, ShardArrowItem, MossTrapBlock, SentryEyeBlock, GlimleafBlock, LatticeTreeFeature, LatticeStorms and the
   charged LatticeBlock, with their textures, models, sounds, crafts and loot), recoloured to amethyst. Not brought: anything that spreads its biome.
+- The gentle creatures round an old nest (nest/Glimmer, GlimmerJarBlock, Tumbler, CubeCacheBlock, CubeCacheBlockEntity, CubeCacheItem, with
+  their models, textures, sounds, loot and craft), the glimmer recoloured to amethyst. When they come out, and what a Tumbler leaves alone
+  (what others dropped or own), are our own.
 - With friends (ShareRules, ShareServer, ShareStream, BoatRide, BoatSeatPositionMixin, BoatRiderLeaveMixin). Pets and companions climbing into
   the boat are our own.
 
