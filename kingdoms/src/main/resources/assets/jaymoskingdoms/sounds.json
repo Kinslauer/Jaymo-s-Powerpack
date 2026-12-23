@@ -7921,6 +7921,20 @@
 			"jaymoskingdoms:camp_alarm/barbarian_4"
 		]
 	},
+	"camp_alarm.barbarian_answer": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.barbarian_answer",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/barbarian_answer_1",
+			"jaymoskingdoms:camp_alarm/barbarian_answer_2"
+		]
+	},
+	"camp_alarm.barbarian_crest": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.barbarian_crest",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/barbarian_crest_1",
+			"jaymoskingdoms:camp_alarm/barbarian_crest_2"
+		]
+	},
 	"camp_alarm.orc": {
 		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.orc",
 		"sounds": [
@@ -7930,6 +7944,20 @@
 			"jaymoskingdoms:camp_alarm/orc_4"
 		]
 	},
+	"camp_alarm.orc_answer": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.orc_answer",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/orc_answer_1",
+			"jaymoskingdoms:camp_alarm/orc_answer_2"
+		]
+	},
+	"camp_alarm.orc_crest": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.orc_crest",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/orc_crest_1",
+			"jaymoskingdoms:camp_alarm/orc_crest_2"
+		]
+	},
 	"camp_alarm.goblin": {
 		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin",
 		"sounds": [
@@ -7937,6 +7965,20 @@
 			"jaymoskingdoms:camp_alarm/goblin_2",
 			"jaymoskingdoms:camp_alarm/goblin_3",
 			"jaymoskingdoms:camp_alarm/goblin_4"
+		]
+	},
+	"camp_alarm.goblin_answer": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin_answer",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/goblin_answer_1",
+			"jaymoskingdoms:camp_alarm/goblin_answer_2"
+		]
+	},
+	"camp_alarm.goblin_crest": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin_crest",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/goblin_crest_1",
+			"jaymoskingdoms:camp_alarm/goblin_crest_2"
 		]
 	},
 	"decaying_king_idle": {

@@ -1,9 +1,11 @@
-"""Synthesizes distinct alert sounds for barbarian, orc and goblin encampments (CampAlarm),
-each layered with shouts and chants from the camp's members:
+"""Synthesizes the barbarian, orc and goblin camps' calls (CampAlarm, WarDrums), each built up in layers of horns, drums and
+voices (Andy, 2026-12-23: "all the encampment blares should be layered and longer, the orcs the longest"):
   kingdoms/src/main/resources/assets/jaymoskingdoms/sounds/camp_alarm/
-    barbarian_1..4.ogg   wild curved war-horn calls layered with raiders' war-cries & chants
-    orc_1..4.ogg         heavy pounding war drums + low tusk-horn + deep guttural orc war-chants
-    goblin_1..4.ogg      frantic small-drum clatter + crooked horn + chaotic goblin yips & shrieks
+    <kind>_1..4.ogg          the camp alarm: goblins 8 s, barbarians 11 s, orcs 15 s
+    <kind>_answer_1..2.ogg   someone else in the camp taking the alarm up
+    <kind>_crest_1..2.ogg    a band on the march, as it first comes into sight: goblins 4 s, barbarians 6 s, orcs 9 s
+  barbarian: war horns one over another and the raiders' shouts; orc: war drums, tusk-horns and guttural chants;
+  goblin: hand-drums and rattles, crooked horns and yips.
 
 Run from the repository root:
 
@@ -353,502 +355,214 @@ def goblin_horn_shriek(seconds, pitch_pts, amp_pts, rng, wobble_rate=14.0, wobbl
     return np.tanh((sig + chiff) * 1.65) * amp_env
 
 
-# ---- Barbarian war horns + raiders' shouts & chants ------------------------------------------------------------------
+# ---- Parts the calls are built from ------------------------------------------------------------------------------------
 
 
-def make_barbarian_1(rng):
-    """Deep rising-swell war horn answered by a swelling wave of raiders' battle-shouts."""
-    out = np.zeros(int(2.9 * SR))
-    call = war_horn_note(
-        2.05,
-        [(0.0, 142.0), (0.09, 178.0), (0.35, 185.0), (0.78, 182.0), (1.0, 162.0)],
-        [(0.0, 0.0), (0.07, 0.85), (0.22, 1.0), (0.76, 0.92), (0.94, 0.25), (1.0, 0.0)],
+def note_hz(semitones):
+    """Semitones above a low D: every kind's horns are tuned to it, so a camp's answers and its call agree."""
+    return 73.416 * 2 ** (semitones / 12.0)
+
+
+def tusk(out, at, seconds, semitones, rng, gain):
+    """A long orc tusk-horn: scooped up to the note, swelling while the breath lasts, and let sag."""
+    f = note_hz(semitones)
+    a = min(0.4, 0.5 / seconds)
+    place(out, gain * orc_horn_blast(
+        seconds,
+        [(0.0, f * 0.82), (a, f), (0.5, f * 1.012), (1.0 - a * 0.6, f), (1.0, f * 0.86)],
+        [(0.0, 0.0), (a * 0.5, 0.55), (0.25 + a, 0.8), (0.8, 1.0), (1.0 - a * 0.35, 0.7), (1.0, 0.0)],
         rng,
-        brightness=1.05,
-        rasp=0.22,
-        vib_rate=4.8,
-        vib_depth=0.014,
-    )
-    place(out, call, 0.04)
-    # Camp erupts in staggered shouts answering the horn
+    ), at)
+
+
+def war_horn(out, at, seconds, semitones, rng, gain, brightness=1.1):
+    """A long barbarian war horn, held."""
+    f = note_hz(semitones)
+    a = min(0.4, 0.3 / seconds)
+    place(out, gain * war_horn_note(
+        seconds,
+        [(0.0, f * 0.86), (a, f), (0.8, f * 1.004), (1.0, f * 0.95)],
+        [(0.0, 0.0), (a * 0.7, 0.8), (0.45, 1.0), (0.85, 0.9), (1.0, 0.0)],
+        rng, brightness=brightness, rasp=0.2, vib_rate=4.9, vib_depth=0.010,
+    ), at)
+
+
+def crooked_horn(out, at, seconds, semitones, rng, gain, wobble_rate=16.0):
+    """A goblin's crooked horn, cracking up to the note and never quite holding it."""
+    f = note_hz(semitones)
+    place(out, gain * goblin_horn_shriek(
+        seconds,
+        [(0.0, f * 0.84), (0.14, f * 1.02), (0.45, f * 0.97), (0.7, f * 1.05), (1.0, f * 0.84)],
+        [(0.0, 0.0), (0.08, 0.88), (0.76, 0.84), (1.0, 0.0)],
+        rng, wobble_rate=wobble_rate, wobble_depth=0.036,
+    ), at)
+
+
+def orc_voices(out, at, seconds, rng, gain, n=11, roar=False):
     crowd_shout(
-        out, 0.65, 0.55, rng, n_voices=7, pitch_range=(125.0, 205.0),
-        vowels=["ah", "eh", "aw"], spread=0.16, contour="shout", gain=0.46,
+        out, at, seconds, rng, n_voices=n, pitch_range=(64.0, 112.0),
+        vowels=["ah", "aw", "oh"] if roar else ["uh", "oh"], tract_range=(0.74, 0.88),
+        spread=0.22 if roar else 0.05, contour="roar" if roar else "chant",
+        grit=0.48, breath=0.22, sub_growl=0.45, onset_burst="g", gain=gain,
     )
+
+
+def raider_voices(out, at, seconds, rng, gain, n=10, roar=False):
     crowd_shout(
-        out, 1.35, 1.05, rng, n_voices=10, pitch_range=(120.0, 215.0),
-        vowels=["ah", "oh", "aw"], spread=0.22, contour="roar", gain=0.62,
+        out, at, seconds, rng, n_voices=n, pitch_range=(114.0, 210.0),
+        vowels=["ah", "aw", "oh"] if roar else ["eh", "ah"], spread=0.22 if roar else 0.06,
+        contour="roar" if roar else "chant", grit=0.3, gain=gain,
     )
-    return outdoor_reverb(out, rng, seconds=1.2, decay=0.30, wet=0.26)
 
 
-def make_barbarian_2(rng):
-    """Urgent double-blast war horn with a sharp rally shout between blasts and a roaring war-cry after."""
-    out = np.zeros(int(2.95 * SR))
-    first = war_horn_note(
-        0.52,
-        [(0.0, 172.0), (0.14, 198.0), (0.8, 196.0), (1.0, 184.0)],
-        [(0.0, 0.0), (0.10, 0.95), (0.68, 0.90), (1.0, 0.0)],
-        rng,
-        brightness=1.15,
-        rasp=0.24,
-        vib_rate=5.5,
-        vib_depth=0.008,
-    )
-    second = war_horn_note(
-        1.50,
-        [(0.0, 188.0), (0.12, 220.0), (0.55, 224.0), (0.85, 218.0), (1.0, 192.0)],
-        [(0.0, 0.0), (0.08, 0.92), (0.25, 1.0), (0.78, 0.90), (1.0, 0.0)],
-        rng,
-        brightness=1.2,
-        rasp=0.20,
-        vib_rate=5.4,
-        vib_depth=0.016,
-    )
-    place(out, first, 0.04)
-    place(out, second, 0.72)
-    # Sharp collective shout right after first blast
+def goblin_voices(out, at, seconds, rng, gain, n=8):
     crowd_shout(
-        out, 0.44, 0.36, rng, n_voices=8, pitch_range=(130.0, 210.0),
-        vowels=["eh", "ah"], spread=0.07, contour="chant", gain=0.52,
+        out, at, seconds, rng, n_voices=n, pitch_range=(270.0, 470.0),
+        vowels=["ee", "eh", "ah"], tract_range=(1.20, 1.44), spread=0.12 if seconds < 0.35 else 0.26,
+        contour="yip", grit=0.37, breath=0.25, gain=gain,
     )
-    # Full camp war-cry swelling under & past the second blast
-    crowd_shout(
-        out, 1.48, 0.95, rng, n_voices=11, pitch_range=(118.0, 212.0),
-        vowels=["ah", "aw", "oh"], spread=0.18, contour="roar", gain=0.64,
-    )
-    return outdoor_reverb(out, rng, seconds=1.2, decay=0.28, wet=0.25)
 
 
-def make_barbarian_3(rng):
-    """Fifth-jump rallying horn with rhythmic barbarian war-chanting ('HEY! HAH! HEY! HAH!') joining in."""
-    out = np.zeros(int(2.9 * SR))
-    low = war_horn_note(
-        0.72,
-        [(0.0, 152.0), (0.15, 174.0), (0.85, 176.0), (1.0, 180.0)],
-        [(0.0, 0.0), (0.10, 0.88), (0.80, 0.92), (1.0, 0.0)],
-        rng,
-        brightness=1.0,
-        rasp=0.20,
-        vib_rate=4.6,
-        vib_depth=0.010,
-    )
-    high = war_horn_note(
-        1.45,
-        [(0.0, 248.0), (0.08, 262.0), (0.65, 260.0), (0.90, 245.0), (1.0, 218.0)],
-        [(0.0, 0.0), (0.06, 0.95), (0.20, 1.0), (0.76, 0.88), (1.0, 0.0)],
-        rng,
-        brightness=1.35,
-        rasp=0.16,
-        vib_rate=6.0,
-        vib_depth=0.015,
-    )
-    place(out, low, 0.04)
-    place(out, high, 0.70)
-    # Rhythmic four-beat war chant riding alongside the horn
-    for at, vset, dur, g in (
-        (0.68, ["eh", "ah"], 0.30, 0.48),
-        (1.12, ["ah", "aw"], 0.32, 0.54),
-        (1.56, ["eh", "ah"], 0.30, 0.56),
-        (1.98, ["ah", "oh"], 0.58, 0.64),
-    ):
-        crowd_shout(
-            out, at, dur, rng, n_voices=9, pitch_range=(122.0, 204.0),
-            vowels=vset, spread=0.06, contour="chant" if dur < 0.4 else "roar", gain=g,
-        )
-    return outdoor_reverb(out, rng, seconds=1.2, decay=0.30, wet=0.27)
+def beats(start, end, slow, quick):
+    """Stroke times from start to end, the gap closing from slow to quick seconds."""
+    times = []
+    t = start
+    while t < end:
+        times.append(t)
+        t += slow + (quick - slow) * min(1.0, (t - start) / (end - start))
+    return times
 
 
-def make_barbarian_4(rng):
-    """Heavy dark triple-pulse dread horn with call-and-response camp shouts after each pulse."""
-    out = np.zeros(int(3.0 * SR))
-    for at, dur, f0, f1 in (
-        (0.04, 0.42, 132.0, 148.0),
-        (0.62, 0.42, 136.0, 150.0),
-        (1.20, 1.20, 140.0, 154.0),
-    ):
-        blast = war_horn_note(
-            dur,
-            [(0.0, f0), (0.16, f1), (0.78, f1 * 0.98), (1.0, f0 * 0.92)],
-            [(0.0, 0.0), (0.10, 0.95), (0.72, 0.90), (1.0, 0.0)],
-            rng,
-            brightness=0.9,
-            rasp=0.28,
-            vib_rate=4.2,
-            vib_depth=0.012,
-        )
-        place(out, blast, at)
-
-    # Call-and-response chants ("HO! ... HO! ... HAAAH!")
-    crowd_shout(
-        out, 0.34, 0.30, rng, n_voices=8, pitch_range=(112.0, 185.0),
-        vowels=["oh", "aw"], spread=0.05, contour="chant", gain=0.52,
-    )
-    crowd_shout(
-        out, 0.92, 0.30, rng, n_voices=9, pitch_range=(115.0, 192.0),
-        vowels=["oh", "ah"], spread=0.05, contour="chant", gain=0.58,
-    )
-    crowd_shout(
-        out, 1.72, 0.92, rng, n_voices=11, pitch_range=(112.0, 200.0),
-        vowels=["ah", "aw", "oh"], spread=0.14, contour="roar", gain=0.66,
-    )
-    return outdoor_reverb(out, rng, seconds=1.2, decay=0.32, wet=0.25)
+# ---- The calls: each builds up, layer on layer. (seconds in as a share of the whole call, semitones over the low D) ------
 
 
-# ---- Orc encampment alerts (heavy war drums + tusk-horn + deep guttural orc war-chants) ------------------------------
+# Per version: the horns that come in one over another, and the drums' first and last gap.
+ORC_CALLS = [
+    ([(0.09, 0), (0.28, 7), (0.47, 12)], 1.10, 0.42),
+    ([(0.05, 0), (0.30, 5), (0.52, 7)], 0.92, 0.46),
+    ([(0.14, 0), (0.36, 3), (0.50, 12)], 1.20, 0.36),
+    ([(0.07, -2), (0.26, 5), (0.50, 10)], 1.00, 0.40),
+]
+BARBARIAN_CALLS = [
+    [(0.01, 12), (0.24, 19), (0.45, 24)],
+    [(0.01, 12), (0.20, 12), (0.42, 19)],
+    [(0.01, 7), (0.26, 12), (0.48, 19)],
+    [(0.01, 12), (0.22, 15), (0.46, 22)],
+]
+GOBLIN_CALLS = [
+    [(0.02, 30), (0.16, 34), (0.32, 31), (0.50, 36), (0.68, 37)],
+    [(0.02, 34), (0.22, 36), (0.42, 33), (0.60, 38)],
+    [(0.02, 29), (0.13, 31), (0.25, 34), (0.46, 31), (0.62, 36)],
+    [(0.02, 28), (0.18, 33), (0.36, 35), (0.52, 32), (0.70, 38)],
+]
+# The last share of a call is its horns and echo dying away.
+RING = 0.10
 
 
-def make_orc_1(rng):
-    """Thunder Roll: rapid heavy war-drum roll into pounding downbeats + guttural orc chant on every strike."""
-    out = np.zeros(int(3.1 * SR))
-    hits = [
-        (0.02, 0.72, 54.0),
-        (0.16, 0.78, 52.0),
-        (0.30, 0.85, 50.0),
-        (0.46, 1.12, 42.0),
-        (0.86, 0.76, 56.0),
-        (1.04, 1.08, 43.0),
-        (1.44, 0.80, 54.0),
-        (1.62, 1.18, 41.0),
-        (2.04, 0.98, 44.0),
-    ]
-    for at, hard, p in hits:
-        place(out, orc_drum_hit(hard, rng, pitch_base=p), at)
-
-    horn = orc_horn_blast(
-        1.55,
-        [(0.0, 96.0), (0.14, 112.0), (0.70, 108.0), (1.0, 88.0)],
-        [(0.0, 0.0), (0.10, 0.68), (0.72, 0.62), (1.0, 0.0)],
-        rng,
-    )
-    place(out, horn * 0.50, 0.48)
-
-    # Heavy orc war-chant locked to the big downbeats ("HUH! ... HAH! ... GRAAAH!")
-    for at, dur, vset, cont, g in (
-        (0.46, 0.34, ["uh", "oh"], "chant", 0.62),
-        (1.04, 0.34, ["aw", "ah"], "chant", 0.66),
-        (1.62, 0.34, ["uh", "aw"], "chant", 0.68),
-        (2.04, 0.72, ["ah", "aw", "oh"], "roar", 0.74),
-    ):
-        crowd_shout(
-            out, at, dur, rng, n_voices=10, pitch_range=(68.0, 112.0),
-            vowels=vset, tract_range=(0.76, 0.88), spread=0.045 if cont == "chant" else 0.12,
-            contour=cont, grit=0.45, breath=0.22, sub_growl=0.42, onset_burst="g", gain=g,
-        )
-    return outdoor_reverb(out, rng, seconds=1.1, decay=0.25, wet=0.20, hi=2400.0)
+def orc_call(rng, seconds, version):
+    """War drums first and quickening, a chant on the heavy strokes, tusk-horns piling up over them, and a roar to end on."""
+    horns, slow, quick = ORC_CALLS[version]
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    strokes = beats(0.02, end - 0.5, slow, quick)
+    for i, at in enumerate(strokes):
+        grown = at / end
+        heavy = i % 4 == 0
+        hard = (1.15 if heavy else 0.86 if i % 2 == 0 else 0.7) * (0.8 + 0.35 * grown)
+        place(out, orc_drum_hit(hard, rng, pitch_base=41.0 if heavy else 52.0, decay=0.36, slap_gain=0.75), at)
+        if grown > 0.45 and i % 2:
+            # (the smaller drums join, between the strokes)
+            place(out, orc_drum_hit(0.5, rng, pitch_base=70.0), at + 0.5 * quick)
+        if i % 2 == 0 and at < end - 3.0:
+            orc_voices(out, at, 0.34, rng, 0.38 + 0.3 * grown)
+    place(out, orc_drum_hit(1.35, rng, pitch_base=39.0, decay=0.42), end - 0.5)
+    for n, (share, semitones) in enumerate(horns):
+        at = share * seconds
+        tusk(out, at, end - at + 0.25 * n, semitones, rng, (0.62, 0.48, 0.42)[n])
+    orc_voices(out, end - 2.6, 1.6, rng, 0.62, n=12, roar=True)
+    orc_voices(out, end - 1.2, 1.5, rng, 0.85, n=14, roar=True)
+    return outdoor_reverb(out, rng, seconds=1.5, decay=0.32, wet=0.24, hi=2400.0)
 
 
-def make_orc_2(rng):
-    """Double-Drum Alarm: alternating bass & mid-low war drums with stomping 'HO-HAH!' orc chants."""
-    out = np.zeros(int(3.1 * SR))
-    hits = [
-        (0.02, 1.12, 42.0),
-        (0.24, 0.72, 62.0),
-        (0.46, 1.08, 42.0),
-        (0.68, 0.78, 60.0),
-        (0.90, 1.14, 40.0),
-        (1.12, 0.75, 62.0),
-        (1.34, 1.10, 42.0),
-        (1.56, 0.85, 58.0),
-        (1.78, 1.20, 39.0),
-        (2.14, 1.02, 42.0),
-    ]
-    for at, hard, p in hits:
-        place(out, orc_drum_hit(hard, rng, pitch_base=p, decay=0.30), at)
-
-    for at, dur, f0, f1 in ((0.44, 0.55, 104.0, 96.0), (1.32, 0.85, 108.0, 90.0)):
-        bark = orc_horn_blast(
-            dur,
-            [(0.0, f0 * 0.92), (0.16, f0), (0.75, f1), (1.0, f1 * 0.88)],
-            [(0.0, 0.0), (0.12, 0.70), (0.75, 0.65), (1.0, 0.0)],
-            rng,
-        )
-        place(out, bark * 0.45, at)
-
-    # Stomping rhythmic chants on the main drum strikes
-    for at, dur, vset, cont, g in (
-        (0.04, 0.28, ["oh", "uh"], "chant", 0.58),
-        (0.46, 0.28, ["ah", "aw"], "chant", 0.62),
-        (0.90, 0.28, ["oh", "uh"], "chant", 0.64),
-        (1.34, 0.28, ["ah", "aw"], "chant", 0.66),
-        (1.78, 0.85, ["aw", "ah", "oh"], "roar", 0.76),
-    ):
-        crowd_shout(
-            out, at, dur, rng, n_voices=10, pitch_range=(66.0, 108.0),
-            vowels=vset, tract_range=(0.75, 0.87), spread=0.04 if cont == "chant" else 0.11,
-            contour=cont, grit=0.48, breath=0.20, sub_growl=0.45, onset_burst="g", gain=g,
-        )
-    return outdoor_reverb(out, rng, seconds=1.1, decay=0.24, wet=0.20, hi=2400.0)
+def barbarian_call(rng, seconds, version):
+    """One war horn, a second and a third over it, the raiders shouting back between, and their war-cry at the end."""
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    horns = BARBARIAN_CALLS[version]
+    for n, (share, semitones) in enumerate(horns):
+        at = share * seconds
+        # (each blower takes a breath and comes in again until the end)
+        breath = (0.36, 0.30, 0.44)[n] * seconds
+        while end - at > 0.8:
+            length = min(breath, end - at)
+            war_horn(out, at, length, semitones, rng, (0.72, 0.55, 0.45)[n], brightness=1.0 + 0.12 * n)
+            at += length + 0.28
+    shouts = beats(0.22 * seconds, end - 2.4, 1.5, 0.62)
+    for i, at in enumerate(shouts):
+        raider_voices(out, at, 0.34, rng, 0.34 + 0.26 * i / max(1, len(shouts) - 1))
+    for i, at in enumerate(beats(0.45 * seconds, end, 0.9, 0.45)):
+        place(out, orc_drum_hit(0.55 + 0.25 * (i % 2 == 0), rng, pitch_base=58.0), at)
+    raider_voices(out, end - 2.0, 1.4, rng, 0.52, n=11, roar=True)
+    raider_voices(out, end - 1.1, 1.4, rng, 0.72, n=14, roar=True)
+    return outdoor_reverb(out, rng, seconds=1.5, decay=0.34, wet=0.27)
 
 
-def make_orc_3(rng):
-    """Warchief's Rally Beat: double-slam shout, escalating drum flurry + rising growls, huge unison bellow."""
-    out = np.zeros(int(3.2 * SR))
-    hits = [
-        (0.02, 1.14, 41.0),
-        (0.32, 1.14, 41.0),
-        (0.76, 0.75, 58.0),
-        (0.96, 0.80, 56.0),
-        (1.14, 0.86, 54.0),
-        (1.30, 0.92, 52.0),
-        (1.44, 0.98, 48.0),
-        (1.58, 1.05, 45.0),
-        (1.78, 1.24, 39.0),
-        (2.12, 1.16, 40.0),
-    ]
-    for at, hard, p in hits:
-        place(out, orc_drum_hit(hard, rng, pitch_base=p, decay=0.32), at)
-
-    horn = orc_horn_blast(
-        1.25,
-        [(0.0, 108.0), (0.12, 122.0), (0.60, 114.0), (1.0, 86.0)],
-        [(0.0, 0.0), (0.08, 0.72), (0.72, 0.64), (1.0, 0.0)],
-        rng,
-    )
-    place(out, horn * 0.48, 1.15)
-
-    # Opening double-grunt ("HUH! HUH!"), building chant, massive war-roar on final slams
-    crowd_shout(
-        out, 0.04, 0.24, rng, n_voices=9, pitch_range=(68.0, 108.0),
-        vowels=["uh", "oh"], tract_range=(0.75, 0.87), spread=0.035,
-        contour="chant", grit=0.45, sub_growl=0.45, onset_burst="g", gain=0.60,
-    )
-    crowd_shout(
-        out, 0.34, 0.26, rng, n_voices=9, pitch_range=(70.0, 112.0),
-        vowels=["aw", "ah"], tract_range=(0.75, 0.87), spread=0.035,
-        contour="chant", grit=0.48, sub_growl=0.45, onset_burst="g", gain=0.64,
-    )
-    crowd_shout(
-        out, 1.05, 0.48, rng, n_voices=8, pitch_range=(72.0, 116.0),
-        vowels=["oh", "uh"], tract_range=(0.76, 0.88), spread=0.14,
-        contour="shout", grit=0.46, sub_growl=0.40, onset_burst="g", gain=0.56,
-    )
-    crowd_shout(
-        out, 1.76, 1.05, rng, n_voices=12, pitch_range=(66.0, 114.0),
-        vowels=["ah", "aw", "oh"], tract_range=(0.74, 0.88), spread=0.12,
-        contour="roar", grit=0.52, sub_growl=0.48, onset_burst="g", gain=0.78,
-    )
-    return outdoor_reverb(out, rng, seconds=1.1, decay=0.26, wet=0.21, hi=2400.0)
-
-
-def make_orc_4(rng):
-    """Marching Dread Cadence: heavy tribal war drums + deep rhythmic war-chant over a dark horn drone."""
-    out = np.zeros(int(3.15 * SR))
-    hits = [
-        (0.02, 1.16, 40.0),
-        (0.42, 0.70, 64.0),
-        (0.60, 0.94, 46.0),
-        (0.98, 1.16, 40.0),
-        (1.38, 0.72, 64.0),
-        (1.56, 0.96, 46.0),
-        (1.94, 1.20, 39.0),
-        (2.18, 0.86, 52.0),
-        (2.38, 1.08, 41.0),
-    ]
-    for at, hard, p in hits:
-        place(out, orc_drum_hit(hard, rng, pitch_base=p, decay=0.34, slap_gain=0.68), at)
-
-    drone = orc_horn_blast(
-        2.05,
-        [(0.0, 88.0), (0.25, 98.0), (0.75, 100.0), (0.90, 114.0), (1.0, 92.0)],
-        [(0.0, 0.0), (0.22, 0.44), (0.70, 0.52), (0.86, 0.72), (1.0, 0.0)],
-        rng,
-    )
-    place(out, drone * 0.44, 0.28)
-
-    # Heavy tribal cadence chant ("UHG! ... HOH! ... UHG! ... GRAAAH!")
-    for at, dur, vset, cont, g in (
-        (0.04, 0.36, ["uh", "oh"], "chant", 0.62),
-        (0.60, 0.32, ["oh", "aw"], "chant", 0.58),
-        (0.98, 0.36, ["uh", "oh"], "chant", 0.66),
-        (1.56, 0.32, ["aw", "ah"], "chant", 0.64),
-        (1.94, 0.90, ["ah", "aw", "oh"], "roar", 0.76),
-    ):
-        crowd_shout(
-            out, at, dur, rng, n_voices=11, pitch_range=(64.0, 106.0),
-            vowels=vset, tract_range=(0.74, 0.86), spread=0.05 if cont == "chant" else 0.13,
-            contour=cont, grit=0.46, breath=0.22, sub_growl=0.46, onset_burst="g", gain=g,
-        )
-    return outdoor_reverb(out, rng, seconds=1.1, decay=0.26, wet=0.21, hi=2400.0)
-
-
-# ---- Goblin encampment alerts (frantic small-drum clatter + crooked horn + chaotic goblin yips & shrieks) ------------
-
-
-def make_goblin_1(rng):
-    """Shrill Double-Toot & Clatter answered by chaotic overlapping goblin yips and shrieks."""
-    out = np.zeros(int(2.6 * SR))
-    for at, hard, p in (
-        (0.02, 0.75, 160.0), (0.14, 0.65, 185.0), (0.25, 0.85, 150.0),
-        (0.48, 0.70, 175.0), (0.60, 0.80, 155.0), (0.74, 0.65, 190.0),
-        (0.86, 0.90, 148.0), (1.02, 0.72, 170.0), (1.16, 0.78, 155.0),
-        (1.32, 0.68, 185.0), (1.46, 0.85, 145.0),
-    ):
-        place(out, goblin_drum_tap(hard, rng, pitch_base=p), at)
-    for at in (0.18, 0.64, 1.08, 1.50):
-        place(out, goblin_rattle(0.75, rng), at)
-
-    h1 = goblin_horn_shriek(
-        0.48,
-        [(0.0, 390.0), (0.15, 455.0), (0.8, 440.0), (1.0, 410.0)],
-        [(0.0, 0.0), (0.08, 0.86), (0.75, 0.80), (1.0, 0.0)],
-        rng,
-        wobble_rate=15.0,
-    )
-    h2 = goblin_horn_shriek(
-        0.82,
-        [(0.0, 460.0), (0.14, 535.0), (0.65, 520.0), (1.0, 445.0)],
-        [(0.0, 0.0), (0.08, 0.90), (0.76, 0.84), (1.0, 0.0)],
-        rng,
-        wobble_rate=17.0,
-    )
-    place(out, h1 * 0.70, 0.12)
-    place(out, h2 * 0.74, 0.72)
-
-    # Chaotic goblin yips & shrieks answering the horn
-    crowd_shout(
-        out, 0.42, 0.34, rng, n_voices=7, pitch_range=(280.0, 450.0),
-        vowels=["ee", "eh", "ah"], tract_range=(1.22, 1.42), spread=0.18,
-        contour="yip", grit=0.35, breath=0.25, gain=0.58,
-    )
-    crowd_shout(
-        out, 1.18, 0.68, rng, n_voices=10, pitch_range=(265.0, 465.0),
-        vowels=["eh", "ee", "ah"], tract_range=(1.20, 1.44), spread=0.28,
-        contour="yip", grit=0.38, breath=0.26, gain=0.66,
-    )
-    return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.18, hi=4200.0)
-
-
-def make_goblin_2(rng):
-    """Screeching Alarm Whistle layered with a frantic chattering goblin mob chant."""
-    out = np.zeros(int(2.65 * SR))
-    at = 0.02
-    for i in range(14):
-        hard = 0.58 + 0.32 * ((i % 3 == 0) or i >= 11)
-        p = 148.0 + (i % 4) * 16.0
-        place(out, goblin_drum_tap(hard, rng, pitch_base=p), at)
+def goblin_call(rng, seconds, version):
+    """Hand-drums and rattles tumbling faster and faster, crooked horns squawking over each other, and the whole pack yelling."""
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    taps = beats(0.02, end, 0.26, 0.10)
+    for i, at in enumerate(taps):
+        grown = at / end
+        hard = (0.6 + 0.3 * grown) * (1.15 if i % 3 == 0 else 0.85)
+        place(out, goblin_drum_tap(hard, rng, pitch_base=146.0 + (i * 23) % 48), at + rng.uniform(-0.012, 0.012))
         if i % 3 == 1:
-            place(out, goblin_rattle(0.65, rng), at + 0.03)
-        at += 0.115 if i < 8 else 0.135
-
-    whistle = goblin_horn_shriek(
-        1.50,
-        [(0.0, 470.0), (0.12, 585.0), (0.35, 515.0), (0.58, 610.0), (0.82, 540.0), (1.0, 430.0)],
-        [(0.0, 0.0), (0.06, 0.84), (0.28, 0.90), (0.75, 0.84), (1.0, 0.0)],
-        rng,
-        wobble_rate=19.0,
-        wobble_depth=0.045,
-    )
-    place(out, whistle * 0.68, 0.14)
-
-    # Rapid chattering goblin chant bursts ("YIP-YAP-YIP-YAAH!")
-    for at_v, dur, vset, cont, g in (
-        (0.32, 0.24, ["ee", "eh"], "yip", 0.52),
-        (0.68, 0.24, ["ah", "eh"], "yip", 0.56),
-        (1.04, 0.26, ["ee", "ah"], "yip", 0.60),
-        (1.42, 0.68, ["eh", "ee", "ah"], "yip", 0.68),
-    ):
-        crowd_shout(
-            out, at_v, dur, rng, n_voices=8, pitch_range=(275.0, 460.0),
-            vowels=vset, tract_range=(1.22, 1.44), spread=0.12 if dur < 0.35 else 0.24,
-            contour=cont, grit=0.36, breath=0.24, gain=g,
-        )
-    return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.18, hi=4500.0)
+            place(out, goblin_rattle(0.5 + 0.25 * grown, rng), at + 0.03)
+    for n, (share, semitones) in enumerate(GOBLIN_CALLS[version]):
+        at = share * seconds
+        crooked_horn(out, at, min(0.55 + 0.32 * n, end - at), semitones, rng, 0.52 + 0.05 * n, wobble_rate=14.0 + 1.5 * n)
+    yells = beats(0.12 * seconds, end - 1.6, 0.85, 0.42)
+    for i, at in enumerate(yells):
+        goblin_voices(out, at, rng.uniform(0.24, 0.4), rng, 0.36 + 0.24 * i / max(1, len(yells) - 1))
+    goblin_voices(out, end - 1.5, 0.9, rng, 0.58, n=10)
+    goblin_voices(out, end - 0.8, 0.95, rng, 0.7, n=12)
+    return outdoor_reverb(out, rng, seconds=1.0, decay=0.22, wet=0.20, hi=4300.0)
 
 
-def make_goblin_3(rng):
-    """Triple-Squawk Scramble with call-and-response goblin yells after each squawk."""
-    out = np.zeros(int(2.65 * SR))
-    for at, dur, f0, f1 in (
-        (0.04, 0.34, 370.0, 415.0),
-        (0.52, 0.34, 410.0, 465.0),
-        (1.02, 0.80, 460.0, 525.0),
-    ):
-        sq = goblin_horn_shriek(
-            dur,
-            [(0.0, f0), (0.18, f1), (0.78, f1 * 0.97), (1.0, f0 * 0.92)],
-            [(0.0, 0.0), (0.10, 0.86), (0.72, 0.80), (1.0, 0.0)],
-            rng,
-            wobble_rate=14.0,
-            wobble_depth=0.032,
-        )
-        place(out, sq * 0.72, at)
-
-    for at, hard, p in (
-        (0.02, 0.82, 150.0), (0.24, 0.65, 180.0), (0.38, 0.78, 160.0),
-        (0.52, 0.85, 148.0), (0.76, 0.68, 185.0), (0.88, 0.80, 158.0),
-        (1.02, 0.92, 145.0), (1.22, 0.70, 178.0), (1.38, 0.75, 162.0),
-        (1.56, 0.88, 145.0), (1.76, 0.72, 175.0),
-    ):
-        place(out, goblin_drum_tap(hard, rng, pitch_base=p), at)
-    for at in (0.34, 0.84, 1.32, 1.70):
-        place(out, goblin_rattle(0.70, rng), at)
-
-    # Call-and-response goblin yells after each horn squawk
-    crowd_shout(
-        out, 0.28, 0.26, rng, n_voices=7, pitch_range=(285.0, 440.0),
-        vowels=["eh", "ee"], tract_range=(1.24, 1.42), spread=0.09,
-        contour="yip", grit=0.35, gain=0.56,
-    )
-    crowd_shout(
-        out, 0.78, 0.26, rng, n_voices=8, pitch_range=(290.0, 455.0),
-        vowels=["ah", "eh"], tract_range=(1.24, 1.42), spread=0.09,
-        contour="yip", grit=0.36, gain=0.60,
-    )
-    crowd_shout(
-        out, 1.44, 0.74, rng, n_voices=10, pitch_range=(270.0, 470.0),
-        vowels=["ee", "eh", "ah"], tract_range=(1.20, 1.44), spread=0.22,
-        contour="yip", grit=0.38, gain=0.68,
-    )
-    return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.18, hi=4200.0)
+# ---- The answers: someone else in the camp takes it up from where they stand ----------------------------------------------
 
 
-def make_goblin_4(rng):
-    """Frantic Camp Clamor: accelerating percussion + escalating chaotic goblin shrieks & horn blast."""
-    out = np.zeros(int(2.7 * SR))
-    times = [0.02, 0.18, 0.32, 0.45, 0.56, 0.66, 0.75, 0.84, 0.94, 1.08, 1.22, 1.38, 1.54, 1.70]
-    for i, at in enumerate(times):
-        hard = 0.55 + 0.42 * min(1.0, i / 8.0)
-        p = 142.0 + ((i * 23) % 52)
-        place(out, goblin_drum_tap(hard, rng, pitch_base=p), at)
-        if i % 2 == 0:
-            place(out, goblin_rattle(0.68, rng), at + 0.02)
+def orc_answer(rng, seconds, version):
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    tusk(out, 0.02, end * 0.55, (7, 0)[version], rng, 0.7)
+    tusk(out, end * 0.45, end * 0.55, (12, 7)[version], rng, 0.55)
+    for i, at in enumerate(beats(0.3, end, 0.8, 0.45)):
+        place(out, orc_drum_hit(0.95 if i % 2 == 0 else 0.65, rng, pitch_base=46.0 if i % 2 == 0 else 58.0), at)
+    orc_voices(out, end - 1.3, 1.4, rng, 0.7, n=5, roar=True)
+    return outdoor_reverb(out, rng, seconds=1.3, decay=0.30, wet=0.24, hi=2400.0)
 
-    low_crack = goblin_horn_shriek(
-        0.44,
-        [(0.0, 345.0), (0.20, 380.0), (0.85, 372.0), (1.0, 355.0)],
-        [(0.0, 0.0), (0.08, 0.82), (0.78, 0.78), (1.0, 0.0)],
-        rng,
-        wobble_rate=13.0,
-    )
-    high_blast = goblin_horn_shriek(
-        0.90,
-        [(0.0, 485.0), (0.10, 545.0), (0.55, 510.0), (0.82, 530.0), (1.0, 435.0)],
-        [(0.0, 0.0), (0.07, 0.88), (0.76, 0.82), (1.0, 0.0)],
-        rng,
-        wobble_rate=18.0,
-        wobble_depth=0.042,
-    )
-    place(out, low_crack * 0.68, 0.44)
-    place(out, high_blast * 0.74, 0.92)
 
-    # Escalating mob clamor building through the horn and exploding at the end
-    crowd_shout(
-        out, 0.25, 0.40, rng, n_voices=6, pitch_range=(270.0, 430.0),
-        vowels=["eh", "ee"], tract_range=(1.22, 1.42), spread=0.20,
-        contour="yip", grit=0.34, gain=0.48,
-    )
-    crowd_shout(
-        out, 0.82, 0.50, rng, n_voices=8, pitch_range=(285.0, 455.0),
-        vowels=["ah", "ee"], tract_range=(1.20, 1.44), spread=0.22,
-        contour="yip", grit=0.38, gain=0.58,
-    )
-    crowd_shout(
-        out, 1.48, 0.78, rng, n_voices=11, pitch_range=(275.0, 480.0),
-        vowels=["ee", "eh", "ah"], tract_range=(1.20, 1.45), spread=0.26,
-        contour="yip", grit=0.40, gain=0.68,
-    )
-    return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.19, hi=4300.0)
+def barbarian_answer(rng, seconds, version):
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    war_horn(out, 0.02, end * 0.42, (12, 19)[version], rng, 0.75)
+    war_horn(out, end * 0.50, end * 0.50, (19, 24)[version], rng, 0.7, brightness=1.2)
+    raider_voices(out, end * 0.42, 0.34, rng, 0.45, n=4)
+    raider_voices(out, end - 1.1, 1.2, rng, 0.6, n=5, roar=True)
+    return outdoor_reverb(out, rng, seconds=1.3, decay=0.32, wet=0.27)
+
+
+def goblin_answer(rng, seconds, version):
+    out = np.zeros(int(seconds * SR))
+    end = seconds * (1.0 - RING)
+    for i, at in enumerate(beats(0.02, end, 0.2, 0.11)):
+        place(out, goblin_drum_tap(0.6 if i % 3 else 0.85, rng, pitch_base=150.0 + (i * 19) % 40), at)
+    crooked_horn(out, 0.1, end * 0.35, (34, 31)[version], rng, 0.62)
+    crooked_horn(out, end * 0.5, end * 0.48, (37, 36)[version], rng, 0.68, wobble_rate=18.0)
+    goblin_voices(out, end * 0.36, 0.3, rng, 0.5, n=4)
+    goblin_voices(out, end - 0.9, 0.85, rng, 0.62, n=5)
+    return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.18, hi=4300.0)
 
 
 # ---- Master & encode -------------------------------------------------------------------------------------------------
@@ -879,25 +593,22 @@ def encode_ogg(samples, path):
     print("wrote", os.path.relpath(path, ROOT))
 
 
+# kind: (its call, an answer, the seed), and how long each sound is (seconds). CampAlarm and WarDrums hold the same lengths.
+KINDS = {
+    "goblin": (goblin_call, goblin_answer, 3300, {"alarm": 8.0, "answer": 3.5, "crest": 4.0}),
+    "barbarian": (barbarian_call, barbarian_answer, 3100, {"alarm": 11.0, "answer": 5.0, "crest": 6.0}),
+    "orc": (orc_call, orc_answer, 3200, {"alarm": 15.0, "answer": 7.0, "crest": 9.0}),
+}
+
+
 def main():
-    jobs = [
-        ("barbarian_1", make_barbarian_1, 3101),
-        ("barbarian_2", make_barbarian_2, 3102),
-        ("barbarian_3", make_barbarian_3, 3103),
-        ("barbarian_4", make_barbarian_4, 3104),
-        ("orc_1", make_orc_1, 3201),
-        ("orc_2", make_orc_2, 3202),
-        ("orc_3", make_orc_3, 3203),
-        ("orc_4", make_orc_4, 3204),
-        ("goblin_1", make_goblin_1, 3301),
-        ("goblin_2", make_goblin_2, 3302),
-        ("goblin_3", make_goblin_3, 3303),
-        ("goblin_4", make_goblin_4, 3304),
-    ]
-    for name, fn, seed in jobs:
-        rng = np.random.default_rng(seed)
-        samples = fn(rng)
-        encode_ogg(samples, os.path.join(OUT_DIR, f"{name}.ogg"))
+    for kind, (call, answer, seed, seconds) in KINDS.items():
+        for v in range(4):
+            encode_ogg(call(np.random.default_rng(seed + 1 + v), seconds["alarm"], v), os.path.join(OUT_DIR, f"{kind}_{v + 1}.ogg"))
+        for v in range(2):
+            encode_ogg(answer(np.random.default_rng(seed + 11 + v), seconds["answer"], v),
+                       os.path.join(OUT_DIR, f"{kind}_answer_{v + 1}.ogg"))
+            encode_ogg(call(np.random.default_rng(seed + 21 + v), seconds["crest"], v), os.path.join(OUT_DIR, f"{kind}_crest_{v + 1}.ogg"))
 
 
 if __name__ == "__main__":

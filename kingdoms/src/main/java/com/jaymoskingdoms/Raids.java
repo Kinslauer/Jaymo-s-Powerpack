@@ -129,6 +129,8 @@ final class Raids {
 		/** Whether the band passed the remembered approach and whether it has noted its own way in. */
 		boolean pastWay;
 		boolean wayNoted;
+		/** A player has seen the band on this march, so its call has gone up ({@link WarDrums#crest}). */
+		boolean sighted;
 		/** (r1) Where it mustered, for band members who join it late. */
 		@Nullable BlockPos muster;
 
@@ -609,6 +611,7 @@ final class Raids {
 			case MARCH -> {
 				boolean arrived = now - raid.phaseAt > MARCH_TICKS;
 				// (an orc or barbarian band beats its war drum as it comes)
+				raid.sighted |= !raid.sighted && WarDrums.crest(level, raid.camp, party, now);
 				WarDrums.march(level, raid.camp, party, now);
 				// a camp that has got into this town before comes the same way in (docs/Pawn-Plan.md row B2)
 				BlockPos way = Wayfinding.wayIn(server, raid.camp, raid.target);

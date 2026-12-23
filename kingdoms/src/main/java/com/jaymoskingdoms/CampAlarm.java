@@ -12,14 +12,11 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -48,8 +45,9 @@ import org.jspecify.annotations.Nullable;
  * builders, folk or MCA villagers) is struck within {@link #area} of its fire by someone not of the camp, the one struck
  * (or, if it fell, the nearest of its own who saw) drops the fight and runs for the fire, crying out as it goes.</li>
  * <li><b>The horn.</b> At the fire (within {@link #HORN_AT}), or after {@link #RUN_TICKS} wherever it got to, it raises
- * a goat horn and blows the call. If the one struck was at the fire already, the horn goes at once. If the runner is cut
- * down on the way, the next one of the camp struck runs instead.</li>
+ * a goat horn and blows the call, long and in layers ({@link CampCalls}), stood where it is. One or two others in the camp
+ * answer from where they stand. Cut down the blower and the call breaks off, but the camp is roused. If the one struck was
+ * at the fire already, the horn goes at once. If the runner is cut down on the way, the next one of the camp struck runs instead.</li>
  * <li><b>The alert.</b> From the horn the whole camp is on alert. Its fighters (and its brave: {@link Temperaments#fearless})
  * go for the nearest foe in the camp's ground: whoever struck any of the camp, and any monster that walks in. With no foe
  * in sight they patrol, each walking to a fresh spot round the fire's ring every {@link #PATROL_EVERY} ticks. The rest
@@ -74,9 +72,6 @@ public final class CampAlarm {
 	/** Paces: the runner, a defender going for a foe, a patrol (villager walk speeds; folk navigation speeds are the second of each). */
 	static final float RUN_SPEED = 1.0F, DEFEND_SPEED = 0.9F, PATROL_SPEED = 0.55F;
 	static final double FOLK_RUN = 1.3, FOLK_DEFEND = 1.2, FOLK_PATROL = 0.8;
-	/** The horn: how loud (16 blocks a unit) and how long it's held up (ticks). */
-	static final float HORN_VOLUME = 6.0F;
-	static final long HORN_HOLD = 60L;
 	/** The alert: it stands down once no foe has been on the ground this long, and never before it has lasted this long (ticks). */
 	static final long CALM_TICKS = 20L * 180, MIN_ALERT = 20L * 300;
 	/** (Andy's stealth pick h2) This many fighters hold the palisade on the side the last foe was, with no foe in sight. */
@@ -91,16 +86,13 @@ public final class CampAlarm {
 	/** Lines each (lang {@code talk.jaymoskingdoms.camp_alarm.<key>.<n>}). */
 	static final int RUN_LINES = 6, HORN_LINES = 6, CALM_LINES = 5;
 
-	/** Distinct alert sounds by camp kind ({@code tools/gen_camp_alarm_sounds.py}), each with multiple variants. */
-	static final Identifier BARBARIAN_SOUND_ID = JaymosKingdoms.id("camp_alarm.barbarian");
-	static final Identifier ORC_SOUND_ID = JaymosKingdoms.id("camp_alarm.orc");
-	static final Identifier GOBLIN_SOUND_ID = JaymosKingdoms.id("camp_alarm.goblin");
-	static final Holder<SoundEvent> BARBARIAN_SOUND = Registry.registerForHolder(
-		BuiltInRegistries.SOUND_EVENT, BARBARIAN_SOUND_ID, SoundEvent.createVariableRangeEvent(BARBARIAN_SOUND_ID));
-	static final Holder<SoundEvent> ORC_SOUND = Registry.registerForHolder(
-		BuiltInRegistries.SOUND_EVENT, ORC_SOUND_ID, SoundEvent.createVariableRangeEvent(ORC_SOUND_ID));
-	static final Holder<SoundEvent> GOBLIN_SOUND = Registry.registerForHolder(
-		BuiltInRegistries.SOUND_EVENT, GOBLIN_SOUND_ID, SoundEvent.createVariableRangeEvent(GOBLIN_SOUND_ID));
+	/** When others in the camp take the call up (share of its length), if they aren't this near a foe (blocks). */
+	static final double[] ANSWER_AT = {0.3, 0.55};
+	static final double ANSWER_CLEAR = 10.0;
+	/** The least room between those sounding (blocks), so the answers come from elsewhere in the camp. */
+	static final double ANSWER_APART = 8.0;
+	/** With no player this near, a horn goes back down (its holder may be about to unload, and mustn't be saved without what it held). */
+	static final double HORN_SEEN = 96.0;
 
 	/** A camp's alarm: who's running with it (null once the horn's blown), who's struck the camp, when it went up. */
 	private static final class Alarm {
@@ -113,6 +105,9 @@ public final class CampAlarm {
 		/** (Andy's stealth pick h2) Where a foe was last on the camp's ground. */
 		@Nullable Vec3 lastAt;
 		final Set<UUID> foes = new HashSet<>();
+		/** When others in the camp take the call up (soonest first), at the horn's own pitch so they agree. */
+		final List<Long> answers = new ArrayList<>();
+		float pitch = 1.0F;
 
 		Alarm(int camp) {
 			this.camp = camp;
@@ -122,16 +117,17 @@ public final class CampAlarm {
 	private static final Map<Integer, Alarm> ALARMS = new HashMap<>();
 	/** Patrollers: when each next picks a spot. */
 	private static final Map<Mob, Long> PATROL_NEXT = new WeakHashMap<>();
-	/** Who's holding the horn up: what their hand held before, and until when. */
+	/** Who's holding a horn up: what their hand held before, until when, whose camp, and the alarm they blow (null: only an answer). */
 	private static final Map<Mob, Held> HORNS = new WeakHashMap<>();
 
-	private record Held(ItemStack before, long until) {
+	private record Held(ItemStack before, long until, int camp, @Nullable CampCalls alarm) {
 	}
 
 	private CampAlarm() {
 	}
 
 	static void register() {
+		CampCalls.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(CampAlarm::struck);
 		ServerTickEvents.END_SERVER_TICK.register(CampAlarm::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -312,36 +308,117 @@ public final class CampAlarm {
 
 	// ---- the horn ---------------------------------------------------------------------------------------------------------
 
-	/** The camp's own alert sound: war horns for barbarians, heavy drums for orcs, frantic horn-and-clatter for goblins. */
-	static Holder<SoundEvent> alertSound(MinecraftServer server, Faction camp) {
-		String kind = Camps.kind(server, camp.id());
-		if (OrcCamps.KIND.equals(kind)) {
-			return ORC_SOUND;
-		}
-		if (GoblinVillages.KIND.equals(kind)) {
-			return GOBLIN_SOUND;
-		}
-		return BARBARIAN_SOUND;
-	}
-
 	private static void sound(ServerLevel level, Faction camp, Alarm a, Mob blower, long now) {
 		a.runner = null;
 		a.sounded = now;
 		a.lastFoe = now;
-		raiseHorn(blower, now);
-		level.playSound(null, blower.getX(), blower.getY(), blower.getZ(), alertSound(level.getServer(), camp), SoundSource.NEUTRAL,
-			HORN_VOLUME, 0.96F + level.getRandom().nextFloat() * 0.08F);
+		a.pitch = 0.96F + level.getRandom().nextFloat() * 0.08F;
+		CampCalls call = calls(level.getServer(), camp);
+		// (one or two others take it up from where they stand: {@link #answer})
+		int answers = 1 + level.getRandom().nextInt(ANSWER_AT.length);
+		for (int i = 0; i < answers; i++) {
+			a.answers.add(now + (long)(call.alarmTicks * ANSWER_AT[i]));
+		}
+		raiseHorn(blower, now + call.alarmTicks, a.camp, call);
+		level.playSound(null, blower.getX(), blower.getY(), blower.getZ(), call.alarm, SoundSource.NEUTRAL, call.volume(), a.pitch);
 		Speech.say(level, blower, Component.translatable("talk.jaymoskingdoms.camp_alarm.horn." + level.getRandom().nextInt(HORN_LINES)), Speech.RED, 48.0);
 	}
 
-	/** {@code m} raises a goat horn to its lips (whatever its hand held goes back after {@link #HORN_HOLD}). */
-	private static void raiseHorn(Mob m, long now) {
+	/** The calls {@code camp}'s people sound. */
+	private static CampCalls calls(MinecraftServer server, Faction camp) {
+		CampCalls call = CampCalls.of(Camps.kind(server, camp.id()));
+		return call == null ? CampCalls.BARBARIAN : call;
+	}
+
+	/** An answer that's due: one of the camp's own, clear of the foes and well apart from whoever is sounding, takes the call up. */
+	private static void answer(ServerLevel level, Faction camp, Alarm a, List<Mob> people, List<LivingEntity> foes, long now) {
+		if (a.answers.isEmpty() || a.answers.getFirst() > now) {
+			return;
+		}
+		a.answers.removeFirst();
+		Mob best = null;
+		double bestD = ANSWER_APART * ANSWER_APART;
+		for (Mob m : people) {
+			if (HORNS.containsKey(m)) {
+				continue;
+			}
+			LivingEntity foe = nearest(m, foes);
+			if (foe != null && foe.distanceToSqr(m) < ANSWER_CLEAR * ANSWER_CLEAR) {
+				continue;
+			}
+			// (the farthest from everyone with a horn up)
+			double d = Double.MAX_VALUE;
+			for (Map.Entry<Mob, Held> horn : HORNS.entrySet()) {
+				if (horn.getValue().camp() == a.camp) {
+					d = Math.min(d, horn.getKey().distanceToSqr(m));
+				}
+			}
+			if (d > bestD) {
+				bestD = d;
+				best = m;
+			}
+		}
+		if (best == null) {
+			return;
+		}
+		CampCalls call = calls(level.getServer(), camp);
+		raiseHorn(best, now + call.answerTicks, a.camp, null);
+		level.playSound(null, best.getX(), best.getY(), best.getZ(), call.answer, SoundSource.NEUTRAL, call.volume(), a.pitch);
+	}
+
+	/**
+	 * {@code m} raises a goat horn to its lips, until {@code until} (whatever its hand held goes back then), stood where it is.
+	 * {@code alarm}: the call it blows, if it's the alarm itself.
+	 */
+	private static void raiseHorn(Mob m, long until, int camp, @Nullable CampCalls alarm) {
 		if (!HORNS.containsKey(m)) {
-			HORNS.put(m, new Held(m.getMainHandItem().copy(), now + HORN_HOLD));
+			HORNS.put(m, new Held(m.getMainHandItem().copy(), until, camp, alarm));
 			m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
 			m.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 		}
 		m.startUsingItem(InteractionHand.MAIN_HAND);
+	}
+
+	/** Whoever has a horn up keeps blowing it where they stand; cut down, their call stops with them (the camp is roused all the same). */
+	private static void horns(ServerLevel level, long now) {
+		List<Mob> done = new ArrayList<>();
+		HORNS.forEach((m, held) -> {
+			if (held.until() <= now) {
+				done.add(m);
+			} else if (!m.isAlive() || Downed.isDowned(m)) {
+				done.add(m);
+				if (held.alarm() != null) {
+					cut(level, m, held.alarm());
+					Alarm a = ALARMS.get(held.camp());
+					if (a != null) {
+						// (those already answering carry on; no one else takes it up)
+						a.answers.clear();
+					}
+				}
+			} else if (!level.hasNearbyAlivePlayer(m.getX(), m.getY(), m.getZ(), HORN_SEEN)) {
+				done.add(m);
+			} else {
+				Comrades.stand(m);
+				m.getNavigation().stop();
+				if (!m.isUsingItem()) {
+					// (a goat horn's own breath is shorter than an orc's)
+					m.startUsingItem(InteractionHand.MAIN_HAND);
+				}
+			}
+		});
+		done.forEach(CampAlarm::lowerHorn);
+	}
+
+	/** {@code blower}'s alarm breaks off for everyone who could hear it. */
+	private static void cut(ServerLevel level, Mob blower, CampCalls call) {
+		ClientboundStopSoundPacket packet = new ClientboundStopSoundPacket(call.alarmId, SoundSource.NEUTRAL);
+		// (a little past its reach: they may have walked since it began)
+		double far = call.reach + 32.0;
+		for (ServerPlayer p : level.players()) {
+			if (p.distanceToSqr(blower) <= far * far) {
+				p.connection.send(packet);
+			}
+		}
 	}
 
 	private static void lowerHorn(Mob m) {
@@ -363,13 +440,7 @@ public final class CampAlarm {
 		}
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
-		List<Mob> done = new ArrayList<>();
-		HORNS.forEach((m, held) -> {
-			if (held.until() <= now || !m.isAlive()) {
-				done.add(m);
-			}
-		});
-		done.forEach(CampAlarm::lowerHorn);
+		horns(level, now);
 		if (ALARMS.isEmpty()) {
 			return;
 		}
@@ -424,6 +495,7 @@ public final class CampAlarm {
 			a.lastAt = foes.get(0).position();
 		}
 		List<Mob> people = level.getEntitiesOfClass(Mob.class, ground.inflate(16.0, 0.0, 16.0), m -> member(m, camp.id()));
+		answer(level, camp, a, people, foes, now);
 		// (Andy's stealth picks d1, d2) the world tier of the players about keeps it on alert longer
 		double sharp = StealthTiers.sharpest(level, Vec3.atCenterOf(fire));
 		if (foes.isEmpty() && now - a.lastFoe >= CALM_TICKS * sharp && now - a.sounded >= MIN_ALERT * sharp) {
