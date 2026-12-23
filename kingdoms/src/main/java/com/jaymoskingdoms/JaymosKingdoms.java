@@ -858,6 +858,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.412: the hard roads (still in chains, sentenced, evicted, cast out) and their attachments
 		LOGGER.debug("story hard attachments: {} {} {}", StoryHard.SHACKLE, StoryHard.EVICTED, StoryHard.CAST_OUT);
 		StoryHard.register();
+		// (Andy, 2026-12-23) the Cast Out road empties Ember's Atlas too: a hidden effect its rules read (Unmapped)
+		Unmapped.register();
 		// (0.7.524) left for dead by thinking killers: taken captive, gear worn or buried (Powers' death by cause)
 		Captors.register();
 		CaptiveConduct.register();

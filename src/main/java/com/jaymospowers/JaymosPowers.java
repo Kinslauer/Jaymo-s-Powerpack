@@ -409,6 +409,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.ButterfingersFuture.init();
 		// (0.20.30) One Dimension's default stack: the Aether over the Overworld over the Nether (compat.Stacked)
 		com.jaymospowers.compat.OneDimensionDefaults.init();
+		// Ember's Atlas is the map: its minimap only in creative or with the brass eyepiece (its rules file, compat.EmbersAtlasRules)
+		com.jaymospowers.compat.EmbersAtlasRules.init();
 		// (0.20.51) Subtle Effects' bone sprites on hurt skeletons off; our splinters instead
 		com.jaymospowers.compat.SubtleEffectsCompat.init();
 		// (0.20.104) Homesteads' workstation advancements only for placing the workstation (not any block)
