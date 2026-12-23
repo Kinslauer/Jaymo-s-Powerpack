@@ -48,14 +48,22 @@ final class SiteGround {
 	/** The most the ground may rise over the floor. */
 	static final int CUT_MAX = 8;
 
+	/** What a site must keep clear of. */
+	enum Need {
+		/** Buildings, walls, water and hills. */
+		WHOLE,
+		/** Buildings and walls: a seat that has to stand somewhere may be dug into a hill or stand by water. */
+		NOTHING_BUILT
+	}
+
 	private SiteGround() {
 	}
 
 	/**
 	 * Why a seat {@code half} either way of {@code center}, its floor at {@code floor} (the first air over the land), can't
-	 * be raised there; null if it can.
+	 * be raised there by {@code need}; null if it can.
 	 */
-	static @Nullable String unfit(ServerLevel level, BlockPos center, int half, int floor) {
+	static @Nullable String unfit(ServerLevel level, BlockPos center, int half, int floor, Need need) {
 		int x0 = center.getX() - half - GAP, x1 = center.getX() + half + GAP, z0 = center.getZ() - half - GAP, z1 = center.getZ() + half + GAP;
 		if (Holds.guarded(level.getServer(), x0, z0, x1, z1, 0)) {
 			return "a realm's building stands there";
@@ -64,7 +72,7 @@ final class SiteGround {
 		if (piece != null) {
 			return piece;
 		}
-		return land(level, center, half, floor, GAP);
+		return land(level, center, half, floor, GAP, need);
 	}
 
 	/** The structure piece (or city wall) a clearing of {@code x0..x1, z0..z1} from {@code floor} up would cut; null if none. */
@@ -152,7 +160,7 @@ final class SiteGround {
 	 * will. Its water and hill are looked for out to {@code gap} round it too (where the cut land is banked back, {@link
 	 * #GAP}).
 	 */
-	static @Nullable String land(ServerLevel level, BlockPos center, int half, int floor, int gap) {
+	static @Nullable String land(ServerLevel level, BlockPos center, int half, int floor, int gap, Need need) {
 		int step = half > 10 ? 2 : 1;
 		int samples = 0, water = 0, built = 0;
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -171,7 +179,7 @@ final class SiteGround {
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(dx, 0, dz));
 				at.set(top.getX(), top.getY() - 1, top.getZ());
 				if (!level.getFluidState(at).isEmpty()) {
-					if (at.getY() >= floor) {
+					if (need == Need.WHOLE && at.getY() >= floor) {
 						return "water stands over its floor at " + at.toShortString();
 					}
 					if (on) {
@@ -185,7 +193,7 @@ final class SiteGround {
 					at.move(0, -1, 0);
 					state = level.getBlockState(at);
 				}
-				if (at.getY() >= floor + CUT_MAX) {
+				if (need == Need.WHOLE && at.getY() >= floor + CUT_MAX) {
 					return "a hill would be cut away at " + at.toShortString();
 				}
 				if (on && !Castle.natural(state) && !state.is(Blocks.FARMLAND) && level.getFluidState(at).isEmpty()) {
@@ -193,7 +201,7 @@ final class SiteGround {
 				}
 			}
 		}
-		if (water > samples * WATER_SHARE) {
+		if (need == Need.WHOLE && water > samples * WATER_SHARE) {
 			return "it is " + Math.round(water * 100.0 / samples) + "% water";
 		}
 		if (built > samples * BUILT_SHARE) {

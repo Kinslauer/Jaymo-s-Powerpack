@@ -79,19 +79,20 @@ final class Castle {
 	record Site(BlockPos center, Direction facing, int floor, double score) {
 	}
 
+	/** Where nothing nearer will do without cutting a building, a site is looked for this much further out. */
+	static final int SITE_FURTHER = 96, LAST_REACH = 640;
+
 	/**
-	 * The flattest spot {@code min}-{@code max} from the bell, big enough, with the fewest of the village's buildings in the
-	 * way: one that cuts nothing ({@link SiteGround#unfit}) if there is one, else the best of the rest.
+	 * The flattest spot {@code min}-{@code max} from the bell, big enough, that cuts nothing ({@link SiteGround#unfit}); if
+	 * there is none, one dug into a hill or by the water, looked for up to {@link #SITE_FURTHER} further out too. Null
+	 * rather than one that would cut a building.
 	 */
-	static Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom) {
+	static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom) {
 		Site site = site(level, bell, halfWidth, min, max, turnFrom, false);
 		if (site == null) {
-			site = site(level, bell, halfWidth, min, max, turnFrom, false, false);
+			site = site(level, bell, halfWidth, min, max, turnFrom, false, SiteGround.Need.NOTHING_BUILT);
 		}
-		if (site == null) {
-			throw new IllegalStateException("no candidates");
-		}
-		return site;
+		return site != null ? site : site(level, bell, halfWidth, max + 6, max + SITE_FURTHER, turnFrom, false, SiteGround.Need.NOTHING_BUILT);
 	}
 
 	/**
@@ -103,12 +104,12 @@ final class Castle {
 	 */
 	static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom,
 		boolean madeOnly) {
-		return site(level, bell, halfWidth, min, max, turnFrom, madeOnly, true);
+		return site(level, bell, halfWidth, min, max, turnFrom, madeOnly, SiteGround.Need.WHOLE);
 	}
 
-	/** The site; with {@code whole}, only one that cuts nothing ({@link SiteGround#unfit}), else null. */
+	/** The best-scored spot that keeps clear of what {@code need} says ({@link SiteGround#unfit}), else null. */
 	private static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom,
-		boolean madeOnly, boolean whole) {
+		boolean madeOnly, SiteGround.Need need) {
 		// (0.5.1) only ground already loaded, if there's any: a big seat's far candidates would otherwise be generated to look at
 		java.util.Map<String, Integer> refused = new java.util.TreeMap<>();
 		for (boolean onlyLoaded : madeOnly ? new boolean[] {true} : new boolean[] {true, false}) {
@@ -127,13 +128,18 @@ final class Castle {
 						// (never raised over a player: they'd be walled in)
 						site = new Site(site.center(), site.facing(), site.floor(), site.score() + PLAYER_PENALTY);
 					}
+					if (!onlyLoaded && need == SiteGround.Need.NOTHING_BUILT
+						&& SiteGround.unfit(level, center, halfWidth, site.floor(), need) == null) {
+						// (land made only to be looked at: the nearest that will do, not all of it for the best)
+						return site;
+					}
 					sites.add(site);
 				}
 			}
 			// (stable: of equal scores, the nearest first, as before)
 			sites.sort(java.util.Comparator.comparingDouble(Site::score));
 			for (Site site : sites) {
-				String why = whole ? SiteGround.unfit(level, site.center(), halfWidth, site.floor()) : null;
+				String why = SiteGround.unfit(level, site.center(), halfWidth, site.floor(), need);
 				if (why == null) {
 					return site;
 				}
@@ -227,6 +233,13 @@ final class Castle {
 			case CASTLE -> site(level, bell, half, SITE_MIN + 10, SITE_MAX + 12, 0.0);
 			default -> site(level, bell, half, SITE_MIN, SITE_MAX, 0.0);
 		};
+		if (site == null) {
+			// (a kingdom must have a seat, and there's no clear land in reach: a small keep, well past the town)
+			if (kind != Kind.KEEP) {
+				return raise(level, kingdom, bell, Kind.KEEP);
+			}
+			site = lastResort(level, bell, half);
+		}
 		Palette p = Palette.at(level, bell);
 		Frame frame = new Frame(site.center(), site.facing(), site.floor(), switch (kind) {
 			case KEEP -> KEEP_DEPTH / 2;
@@ -250,12 +263,30 @@ final class Castle {
 		return kind == Kind.CITADEL || kind == Kind.WALLED ? keep : watchtowers(level, bell, p, random, keep);
 	}
 
+	/**
+	 * Where a keep stands when no land in reach is clear: further and further out until some is, looked for up to {@link
+	 * #LAST_REACH} from the bell.
+	 */
+	private static Site lastResort(ServerLevel level, BlockPos bell, int half) {
+		for (int from = SITE_MAX + SITE_FURTHER + 6; from < LAST_REACH; from += SITE_FURTHER) {
+			Site site = site(level, bell, half, from, from + SITE_FURTHER - 6, 0.0, false, SiteGround.Need.NOTHING_BUILT);
+			if (site != null) {
+				return site;
+			}
+		}
+		throw new IllegalStateException("no land clear of buildings within " + LAST_REACH + " of " + bell.toShortString());
+	}
+
 	/** {@code keep} with {@link #WATCHTOWERS} watchtowers raised round the town's edge, their tops among its posts. */
 	private static Keep watchtowers(ServerLevel level, BlockPos bell, Palette p, RandomSource random, Keep keep) {
 		List<BlockPos> posts = new ArrayList<>(keep.posts());
 		double turn = random.nextDouble() * Math.PI * 2.0;
 		for (int i = 0; i < WATCHTOWERS; i++) {
 			Site spot = site(level, bell, 3, TOWER_MIN, TOWER_MAX, turn + i * Math.PI * 2.0 / WATCHTOWERS);
+			if (spot == null) {
+				// (nowhere clear of what stands there: the town does with fewer)
+				continue;
+			}
 			posts.add(watchtower(level, new Frame(spot.center(), spot.facing(), spot.floor(), 2), p, random));
 		}
 		return new Keep(keep.throne(), keep.cellar(), keep.gate(), keep.hall(), List.copyOf(posts));

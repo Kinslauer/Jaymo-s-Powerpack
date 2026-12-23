@@ -36,7 +36,7 @@ public final class SeatSiteTests {
 	private static String why(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos middle = helper.absolutePos(new BlockPos(3, 1, 3));
-		return SiteGround.land(level, middle, 2, middle.getY(), 0);
+		return SiteGround.land(level, middle, 2, middle.getY(), 0, SiteGround.Need.WHOLE);
 	}
 
 	@GameTest(skyAccess = true)
@@ -87,6 +87,24 @@ public final class SeatSiteTests {
 	}
 
 	@GameTest(skyAccess = true)
+	public void aSeatThatMustStandStillCutsNoBuilding(final GameTestHelper helper) {
+		flat(helper);
+		final ServerLevel level = helper.getLevel();
+		final BlockPos middle = helper.absolutePos(new BlockPos(3, 1, 3));
+		for (int x = 0; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 0, 6), Blocks.WATER);
+		}
+		String why = SiteGround.land(level, middle, 2, middle.getY(), 0, SiteGround.Need.NOTHING_BUILT);
+		check(helper, why == null, "by the water, if it must: %s", why);
+		for (int x = 0; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 0, 2), Blocks.STONE_BRICKS);
+		}
+		why = SiteGround.land(level, middle, 2, middle.getY(), 0, SiteGround.Need.NOTHING_BUILT);
+		check(helper, why != null && why.endsWith("% built on"), "never over a building: %s", why);
+		helper.succeed();
+	}
+
+	@GameTest(skyAccess = true)
 	public void aHillTurnsASiteDownAndATreeDoesNot(final GameTestHelper helper) {
 		flat(helper);
 		// a tree as tall as the test on the ground: its ground is level, so the site stands
@@ -105,7 +123,7 @@ public final class SeatSiteTests {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos middle = helper.absolutePos(new BlockPos(3, 1, 3));
 		// (the test is 8 high: the floor is put 2 under its ground, so the knoll's top stands 8 over it)
-		why = SiteGround.land(level, middle, 2, middle.getY() - 2, 0);
+		why = SiteGround.land(level, middle, 2, middle.getY() - 2, 0, SiteGround.Need.WHOLE);
 		check(helper, why != null && why.startsWith("a hill would be cut away"), "a knoll 8 over the floor: %s", why);
 		helper.succeed();
 	}
