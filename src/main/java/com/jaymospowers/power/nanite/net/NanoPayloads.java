@@ -145,6 +145,8 @@ public final class NanoPayloads {
 		/** The visor's threat arrows switched on, or off (they start off): the world only looks for threats for those who want them. */
 		public static final int THREATS_ON = 104;
 		public static final int THREATS_OFF = 105;
+		/** Sharing your energy with the friend you're looking at, or stopping (see server ShareServer). */
+		public static final int SHARE = 106;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =

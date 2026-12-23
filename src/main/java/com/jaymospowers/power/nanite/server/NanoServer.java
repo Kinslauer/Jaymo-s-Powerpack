@@ -184,6 +184,9 @@ public final class NanoServer {
 		double lastZ;
 		/** When energy was last spent (the player's own tick count): it starts refilling a second after. */
 		int lastSpend = -1000;
+		/** Flying together with a friend (see ShareRules.flocking), as of the last look; and when they were last told. */
+		boolean flocking;
+		int flockSaid = -1000;
 		/** Told already that energy is running low (until it's back up). */
 		boolean lowWarned;
 		/** The tick a fall's landing is softened with energy on (the cushion, a superhero landing). */
@@ -218,6 +221,8 @@ public final class NanoServer {
 		HomeServer.init();
 		ThreatServer.init();
 		PullServer.init();
+		ShareServer.init();
+		BoatRide.init();
 		JunkServer.init();
 		ReachPower.init();
 		com.jaymospowers.power.nanite.pickup.Belongings.init();
@@ -562,6 +567,7 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.THREATS_ON -> ThreatServer.want(player, true);
+			case NanoPayloads.Action.SHARE -> ShareServer.toggle(player);
 			case NanoPayloads.Action.THREATS_OFF -> ThreatServer.want(player, false);
 			case NanoPayloads.Action.DECOY -> DecoyPower.toggle(player);
 			case NanoPayloads.Action.SIZE -> SizePower.toggle(player);
@@ -1125,7 +1131,20 @@ public final class NanoServer {
 		float energy = NanoAttachments.energy(player);
 		final int size = SizeRules.size(player);
 		final Input input = player.getLastClientInput();
-		final float upkeep = state.absorbed() ? EnergyRules.upkeep(player, state, size, input.sprint() && input.forward()) : 0.0F;
+		float upkeep = state.absorbed() ? EnergyRules.upkeep(player, state, size, input.sprint() && input.forward()) : 0.0F;
+		// flying together: with a friend flying within 6 blocks, the thrusters and the swarm cost a quarter less
+		if (player.tickCount % 10 == 0) {
+			final boolean now = com.jaymospowers.power.nanite.form.ShareRules.flocking(player, player.level().players());
+			if (now && !counters.flocking && player.tickCount - counters.flockSaid > 600) {
+				counters.flockSaid = player.tickCount;
+				player.sendOverlayMessage(Txt.t("share.flock", "Flying together: a quarter less energy while you stay close"));
+			}
+			counters.flocking = now;
+		}
+		if (counters.flocking && upkeep > 0.0F && (state.form() == NanoForm.THRUST || state.form() == NanoForm.SWARM)) {
+			final float giant = size == SizeRules.GIANT ? EnergyRules.GIANT : 0.0F;
+			upkeep = (upkeep - giant) * com.jaymospowers.power.nanite.form.ShareRules.FLOCK_SHARE + giant;
+		}
 		if (upkeep > 0.0F) {
 			energy = Math.max(0.0F, energy - upkeep);
 			counters.lastSpend = player.tickCount;

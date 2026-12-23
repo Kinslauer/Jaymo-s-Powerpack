@@ -418,6 +418,10 @@ public final class NanoInput {
 			} else if (state.absorbed() && player.isShiftKeyDown() && com.jaymospowers.power.nanite.form.Upgrades.food(player.getMainHandItem())) {
 				// crouching with something the nanites grow on in hand: they eat it (see UpgradeServer.feedFromHand)
 				send(new NanoPayloads.Action(NanoPayloads.Action.FEED));
+			} else if (state.absorbed() && player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
+				&& com.jaymospowers.client.power.nanite.look.ShareStream.aimed(player) != null) {
+				// crouching empty-handed, looking at a friend with nanites in them (or giving already): your energy streams across, or stops
+				send(new NanoPayloads.Action(NanoPayloads.Action.SHARE));
 			} else if (state.absorbed() && player.isShiftKeyDown()) {
 				// crouching with anything else, or nothing: into the nanites with it, or out of them (see InsideServer.key)
 				send(new NanoPayloads.InsideAct(NanoPayloads.InsideAct.KEY, 0));

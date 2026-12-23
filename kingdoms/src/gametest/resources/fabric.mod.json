@@ -9,7 +9,8 @@
 			"com.jaymoskingdoms.LogCarryTests",
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",
-			"com.jaymoskingdoms.CrouchOverlayTests"
+			"com.jaymoskingdoms.CrouchOverlayTests",
+			"com.jaymoskingdoms.BoatCompanionTests"
 		]
 	},
 	"depends": {

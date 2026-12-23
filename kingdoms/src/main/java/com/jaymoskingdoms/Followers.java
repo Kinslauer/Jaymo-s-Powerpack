@@ -149,6 +149,28 @@ public final class Followers {
 			|| CallToArms.calledBy(villager, player);
 	}
 
+	/**
+	 * Whether {@code e} goes where {@code player} goes and may climb into the back of their nanite boat (Jaymo's Powers'
+	 * {@code BoatRide}): a villager following them, or theirs under no order to stay put; not down, bound or in a fight.
+	 */
+	public static boolean ridesAlong(Entity e, ServerPlayer player) {
+		if (!e.isAlive() || Downed.isDowned(e)) {
+			return false;
+		}
+		if (!(e instanceof Villager v)) {
+			return e instanceof net.minecraft.world.entity.Mob m && Quips.companion(m, player);
+		}
+		if (Captives.bound(v) || Comrades.target(v) != null) {
+			return false;
+		}
+		Order order = v.getAttached(ORDER);
+		if (order != null && (order.kind() != FOLLOW && order.kind() != FIGHT && order.kind() != FREE)) {
+			return false;
+		}
+		return player.getUUID().equals(McaCompat.following(v)) || order != null && order.kind() == FIGHT && order.by().equals(player.getUUID())
+			|| Company.ownedBy(v, player) || RivalParties.hiredBy(v, player) || Loans.borrowedBy(v, player);
+	}
+
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */
 	private static boolean crewOf(Villager v, ServerPlayer player) {
 		return Crewmen.tagged(v) && v.getVehicle() instanceof Ship ship && ship.helmsman() == player;

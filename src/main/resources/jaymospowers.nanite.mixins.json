@@ -48,6 +48,8 @@
 		"BeeAccessor",
 		"NaniteItemEntityAccessor",
 		"NanitePickupMixin",
+		"BoatSeatPositionMixin",
+		"BoatRiderLeaveMixin",
 		"FoxAccessor",
 		"FireworkLifetimeAccessor",
 		"LightningTargetMixin",
