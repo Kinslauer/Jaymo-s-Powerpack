@@ -18489,3 +18489,7 @@ Not tested in game: only built by the PR checks.
 - **Enchantments onto a book**: pulling apart enchanted gear with a plain book in your pack uses the book and gives an enchanted book with the enchantments; without one they're lost (the confirm message says so).
 - **JEI**: a Deconstruct page shows what each thing comes apart into, for one at full yield.
 - Classes: bits/Deconstruct (rebuild, made, readFiles, takeBook), client PullApartClient, client jei/DeconstructJei. Game tests: SalvageTests (6). Built and game-tested; not played.
+
+## 0.37.75 (2026-12-23): Settings: Max world tier buttons (#4020)
+
+- Settings, Testing (ops): "Max world tier" (Turn on) and "Max world off" (Undo) send Kingdoms' /maxworld and /maxworld undo, for ops and a single player world's owner, shown only with Kingdoms loaded. Built; not played.
