@@ -445,6 +445,11 @@ public final class LoreFilmClient {
 
 		/** Whether it wants the screen filter {@code id} left on. */
 		boolean keeps(Identifier id);
+
+		/** Whether its clock stands at tick {@code t} for now (asked every tick of the game's until it says no: land it is about to show is still on its way). */
+		default boolean waits(int t) {
+			return false;
+		}
 	}
 
 	/** A film playing: the stage (where you stood, which way you faced), how far in, its actors and its set. */
@@ -635,6 +640,16 @@ public final class LoreFilmClient {
 	/** Whether a film is playing (movement keys don't answer). */
 	public static boolean locked() {
 		return film != null;
+	}
+
+	/**
+	 * Whether {@code entity} is put by while a film plays (FilmHidesViewerMixin): you, and everyone and every animal of the
+	 * place itself, so that only the film's own cast is seen (Andy's pick: "They are hidden on my screen until it ends...
+	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the
+	 * server's ever has. Armour stands are furniture, and stay.
+	 */
+	public static boolean hides(Entity entity) {
+		return film != null && entity instanceof LivingEntity && entity.getId() >= 0 && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
 	}
 
 	/** The hour a film is set at (ticks into the day: night, the moon well up), and a day's length. */
@@ -2067,6 +2082,10 @@ public final class LoreFilmClient {
 		f.level.setRainLevel(0.0F);
 		f.level.setThunderLevel(0.0F);
 		if (f.tick == 0 && !settled(minecraft, f)) {
+			return;
+		}
+		if (f.script != null && f.script.waits(f.tick)) {
+			f.held = true;
 			return;
 		}
 		f.held = false;

@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -27,19 +29,56 @@ public final class FilmCity {
 	private FilmCity() {
 	}
 
+	/** The finder reads the land of this many of the nearest capitals, looking for one a wall rings. */
+	static final int LOOKED_AT = 12;
+
 	/**
 	 * The nearest capital to {@code from} within {@code within} blocks that the city shots can be set in: a kingdom that
 	 * stands, with a keep (a throne to film). A fiefdom's seat only where no kingdom is in reach.
 	 */
 	public static @Nullable Faction capital(ServerLevel level, BlockPos from, double within) {
-		if (level != Factions.level(level.getServer())) {
-			return null;
+		List<Faction> realms = capitals(level, from, within);
+		return realms.isEmpty() ? null : realms.get(0);
+	}
+
+	/**
+	 * The capital the finder takes a player to: of the {@link #LOOKED_AT} nearest within {@code within} blocks, the
+	 * nearest a city wall rings (the first shot goes in under its gate), kingdoms before fiefdoms; the nearest of all where
+	 * none of them is walled. Each one's seat is loaded to be read (a command's doing, once: never in play).
+	 */
+	public static @Nullable Faction finest(ServerLevel level, BlockPos from, double within) {
+		List<Faction> realms = capitals(level, from, within);
+		Faction walled = null;
+		for (Faction f : realms.subList(0, Math.min(LOOKED_AT, realms.size()))) {
+			boolean ringed = walled(level, f);
+			JaymosKingdoms.LOGGER.info("city finder: {} ({}) {} blocks off, {}", f.name(), f.type(), Math.round(far(f, from)), ringed ? "walled" : "no wall");
+			if (ringed && (walled == null || walled.type() != FactionType.KINGDOM && f.type() == FactionType.KINGDOM)) {
+				walled = f;
+			}
 		}
-		List<Faction> realms = Factions.all(level.getServer()).stream()
+		return walled != null ? walled : realms.isEmpty() ? null : realms.get(0);
+	}
+
+	private static List<Faction> capitals(ServerLevel level, BlockPos from, double within) {
+		if (level != Factions.level(level.getServer())) {
+			return List.of();
+		}
+		return Factions.all(level.getServer()).stream()
 			.filter(f -> f.type().isRealm() && !f.fallen() && Factions.keep(level.getServer(), f.id()) != null && far(f, from) <= within)
 			.sorted(Comparator.<Faction>comparingInt(f -> f.type() == FactionType.KINGDOM ? 0 : 1).thenComparingDouble(f -> far(f, from)))
 			.toList();
-		return realms.isEmpty() ? null : realms.get(0);
+	}
+
+	/** Whether a city wall rings {@code f}'s seat, its land (and the land its town was laid out from) loaded to be read. */
+	private static boolean walled(ServerLevel level, Faction f) {
+		BlockPos seat = f.seat();
+		for (LongSet starts : level.getChunk(seat.getX() >> 4, seat.getZ() >> 4).getAllReferences().values()) {
+			for (long start : starts) {
+				ChunkPos at = ChunkPos.unpack(start);
+				level.getChunk(at.x(), at.z());
+			}
+		}
+		return CityWalls.around(level, seat) != null;
 	}
 
 	/** How far {@code f}'s bell is from {@code from}, over the ground (blocks). */

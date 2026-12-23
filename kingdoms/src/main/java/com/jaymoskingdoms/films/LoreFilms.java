@@ -119,6 +119,32 @@ public final class LoreFilms {
 		}
 	}
 
+	/**
+	 * (From a player's game) The film they are watching has its camera somewhere else in the capital than they stand: a
+	 * game is only sent the land round its player, so the film asks for them to be stood at {@code at} while it is there
+	 * ({@link #stand}). {@code back}: the film is over, and they go back to where they were.
+	 */
+	public record Stand(BlockPos at, boolean back) implements CustomPacketPayload {
+		public static final Type<Stand> TYPE = new Type<>(JaymosKingdoms.id("lore_film_stand"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Stand> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Stand::at,
+			ByteBufCodecs.BOOL, Stand::back, Stand::new);
+
+		@Override
+		public Type<Stand> type() {
+			return TYPE;
+		}
+	}
+
+	/** Someone a film carries about its capital: where they were and how they faced when it began, the capital's bell, and when their game last asked. */
+	private record Carried(net.minecraft.world.phys.Vec3 from, float yaw, float pitch, BlockPos bell, long heard) {
+	}
+
+	/** (Server) players the teaser's city shots carry about ({@link Stand}). */
+	private static final Map<java.util.UUID, Carried> CARRIED = new java.util.HashMap<>();
+	/** A film may stand its viewer this far from the capital's bell at the most (blocks); one whose game hasn't asked for this long (ticks) is taken to be done. */
+	static final double CARRY_REACH = 420.0;
+	static final int CARRY_QUIET = 200;
+
 	private LoreFilms() {
 	}
 
@@ -131,11 +157,18 @@ public final class LoreFilms {
 		JaymosKingdoms.LOGGER.debug("lore film attachment: {}", SEEN);
 		FilmActor.register();
 		PayloadTypeRegistry.clientboundPlay().register(Play.TYPE, Play.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Stand.TYPE, Stand.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Stand.TYPE, (payload, context) -> context.server().execute(() -> stand(context.player(), payload)));
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(LoreFilms::harm);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			WATCHING.remove(handler.player.getUUID());
 			WATCHING_AT.remove(handler.player.getUUID());
 			LOOKING.remove(handler.player.getUUID());
+			// (gone in the middle of the city shots: they are saved where they stood when it began)
+			Carried carried = CARRIED.remove(handler.player.getUUID());
+			if (carried != null) {
+				handler.player.snapTo(carried.from(), carried.yaw(), carried.pitch());
+			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LoreFilms::look);
 		UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -211,7 +244,7 @@ public final class LoreFilms {
 			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.not_here"));
 			return 0;
 		}
-		com.jaymoskingdoms.Faction realm = com.jaymoskingdoms.FilmCity.capital(level, player.blockPosition(), com.jaymoskingdoms.FilmCity.FARTHEST);
+		com.jaymoskingdoms.Faction realm = com.jaymoskingdoms.FilmCity.finest(level, player.blockPosition(), com.jaymoskingdoms.FilmCity.FARTHEST);
 		if (realm == null) {
 			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.city.none",
 				com.jaymoskingdoms.FilmCity.FARTHEST));
@@ -232,6 +265,17 @@ public final class LoreFilms {
 
 	/** Tells players the city finder moved what their capital lacks, now its land has had time to load. */
 	private static void look(net.minecraft.server.MinecraftServer server) {
+		if (!CARRIED.isEmpty() && server.getTickCount() % 20 == 0) {
+			// (a film that never said it was over: its player's game crashed out of it, or has no such film)
+			for (Map.Entry<java.util.UUID, Carried> e : List.copyOf(CARRIED.entrySet())) {
+				ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+				if (player == null) {
+					CARRIED.remove(e.getKey());
+				} else if (player.level().getGameTime() - e.getValue().heard() > CARRY_QUIET) {
+					home(player, e.getValue());
+				}
+			}
+		}
 		if (LOOKING.isEmpty()) {
 			return;
 		}
@@ -287,8 +331,10 @@ public final class LoreFilms {
 	}
 
 	/**
-	 * The teaser's city shots for {@code player}: set in the capital they stand in or near. They are stood by its bell
-	 * while it plays, so that all of the city is loaded on their game. False (and they are told) where no capital is near.
+	 * The teaser's city shots for {@code player}: set in the capital they stand in or near. A capital is wider than the
+	 * land a game is sent round its player, so while it plays their game asks for them to be stood near wherever its
+	 * camera is ({@link Stand}), and they are put back where they were when it ends. False (and they are told) where no
+	 * capital is near.
 	 */
 	private static boolean playCity(ServerPlayer player) {
 		net.minecraft.server.level.ServerLevel level = player.level();
@@ -299,12 +345,48 @@ public final class LoreFilms {
 				(int)com.jaymoskingdoms.FilmCity.NEAR, TEASER_CITY));
 			return false;
 		}
-		BlockPos at = com.jaymoskingdoms.FilmCity.stand(level, realm);
-		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
 		ServerPlayNetworking.send(player, new Play(TEASER_CITY, realm.seat(), realm.seat(), false, java.util.Arrays.stream(site).boxed().toList()));
-		WATCHING.put(player.getUUID(), level.getGameTime() + TEASER_CITY_TICKS);
-		WATCHING_AT.put(player.getUUID(), new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5));
+		CARRIED.put(player.getUUID(), new Carried(player.position(), player.getYRot(), player.getXRot(), realm.seat(), level.getGameTime()));
+		WATCHING.put(player.getUUID(), level.getGameTime() + CARRY_QUIET);
+		WATCHING_AT.put(player.getUUID(), player.position());
 		return true;
+	}
+
+	/**
+	 * A carried player's game asks for them to be stood somewhere in the capital, or says its film is over. They are
+	 * moved only while the city shots play for them and only about that capital; each asking keeps them from harm a
+	 * little longer (the film runs by their game's clock, which a slow game stretches).
+	 */
+	private static void stand(ServerPlayer player, Stand asked) {
+		Carried carried = CARRIED.get(player.getUUID());
+		if (carried == null) {
+			return;
+		}
+		if (asked.back()) {
+			home(player, carried);
+			return;
+		}
+		net.minecraft.server.level.ServerLevel level = player.level();
+		BlockPos at = asked.at();
+		double dx = at.getX() - carried.bell().getX(), dz = at.getZ() - carried.bell().getZ();
+		if (dx * dx + dz * dz > CARRY_REACH * CARRY_REACH || at.getY() < level.getMinY() || at.getY() > level.getMaxY()) {
+			return;
+		}
+		net.minecraft.world.phys.Vec3 to = new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		if (player.position().distanceToSqr(to) > 1.0) {
+			player.teleportTo(level, to.x, to.y, to.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+		}
+		CARRIED.put(player.getUUID(), new Carried(carried.from(), carried.yaw(), carried.pitch(), carried.bell(), level.getGameTime()));
+		WATCHING.put(player.getUUID(), level.getGameTime() + CARRY_QUIET);
+		WATCHING_AT.put(player.getUUID(), to);
+	}
+
+	/** A carried player back where they stood when the film began. */
+	private static void home(ServerPlayer player, Carried carried) {
+		CARRIED.remove(player.getUUID());
+		WATCHING.remove(player.getUUID());
+		WATCHING_AT.remove(player.getUUID());
+		player.teleportTo(player.level(), carried.from().x, carried.from().y, carried.from().z, java.util.Set.of(), carried.yaw(), carried.pitch(), false);
 	}
 
 	/** Plays {@code film} for {@code player}; false if it could not be. */
