@@ -301,6 +301,14 @@ final class Couriers {
 			}
 			return;
 		}
+		if (FoeLetters.out(sender, letter.to(), PigeonPost.words(letter))) {
+			// (for someone on their People page: they see it goes; the answer comes by the post)
+			hand.shrink(1);
+			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			say(level, v, "off");
+			McaCompat.hearts(v, sender, HEARTS);
+			return;
+		}
 		if (PowersCompat.letterOut(sender, letter.to(), PigeonPost.words(letter))) {
 			// (for one of Powers' people, such as a Verdant-born fighter's foster mother: they see it goes)
 			hand.shrink(1);

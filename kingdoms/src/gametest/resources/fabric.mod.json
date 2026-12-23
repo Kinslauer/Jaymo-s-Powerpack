@@ -12,7 +12,9 @@
 			"com.jaymoskingdoms.CrouchOverlayTests",
 			"com.jaymoskingdoms.BoatCompanionTests",
 			"com.jaymoskingdoms.HomeTrapTests",
-			"com.jaymoskingdoms.StreetLifeTests"
+			"com.jaymoskingdoms.StreetLifeTests",
+			"com.jaymoskingdoms.PeopleLedgerTests",
+			"com.jaymoskingdoms.FoeTests"
 		]
 	},
 	"depends": {

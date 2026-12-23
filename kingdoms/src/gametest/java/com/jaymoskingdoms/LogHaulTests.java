@@ -109,16 +109,63 @@ public final class LogHaulTests {
 		floor(helper);
 		final FallingTree tree = log(helper, 7, 0, 6);
 		final Villager hauler = townsperson(helper, 1, 4);
-		townsperson(helper, 6, 2);
+		// The nearest free neighbour within LogHauls.HELP_RANGE is the one asked. That range reaches the townsfolk of the tests
+		// beside this one, who can't come through the walls between, and one caught up in something of their own is never
+		// asked. So this neighbour stands nearer the log than any of them can, is kept there until asked, and the haul
+		// starts (and starts again) only while they're free.
+		final Villager neighbour = townsperson(helper, 3, 4);
+		final Vec3 stood = neighbour.position();
 		final BlockPos home = helper.absolutePos(new BlockPos(1, 1, 1));
-		final LogHauls.Haul haul = LogHauls.haul(helper.getLevel(), hauler, tree, () -> home, s -> {
-		});
-		helper.succeedWhen(() -> {
-			check(helper, haul.end() == LogHauls.End.GOING, "the haul gave up (%s)", haul.end());
-			check(helper, tree.load != null && tree.load.of(hauler) != null, "the hauler holds it");
-			check(helper, tree.load.hands.size() == 2, "a neighbour has the other end (hands %s)", tree.load.hands.size());
-			check(helper, tree.load.far == null, "carried between them, not dragged");
-			LogHauls.cancel(haul);
+		final LogHauls.Haul[] haul = {null};
+		final int[] asked = {0};
+		helper.onEachTick(() -> {
+			if (!LogHauls.helping(neighbour)) {
+				neighbour.getNavigation().stop();
+				neighbour.snapTo(stood.x, stood.y, stood.z, neighbour.getYRot(), neighbour.getXRot());
+			}
+			final LogHauls.Haul h = haul[0];
+			final boolean holds = tree.load != null && tree.load.of(hauler) != null;
+			if (helper.getTick() >= 395) {
+				// (never came to it: everything that could say why)
+				final StringBuilder near = new StringBuilder();
+				for (final net.minecraft.world.entity.Entity e : helper.getLevel().getEntities(hauler, hauler.getBoundingBox().inflate(6.0))) {
+					near.append(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()).append('@').append(e.blockPosition().subtract(helper.absolutePos(BlockPos.ZERO)).toShortString()).append("; ");
+				}
+				final PeopleLedger.Person row = PeopleLedger.get(helper.getLevel().getServer()).person(hauler.getUUID());
+				throw helper.assertionException("no hand by tick %s: hauls begun %s, phase %s, the log liftable %s at %s, the hauler holds it %s at %s (no AI %s, asleep %s, riding %s, hurt %s, "
+					+ "path done %s, walk target %s, brain held %s, ledger row %s), hands %s, asked %s, the neighbour free %s, day time %s, players %s, near: %s",
+					helper.getTick(), asked[0], h == null ? -1 : h.phase, tree.liftable(), helper.relativeVec(tree.position()), holds, helper.relativeVec(hauler.position()),
+					hauler.isNoAi(), hauler.isSleeping(), hauler.isPassenger(), hauler.hurtTime, hauler.getNavigation().isDone(),
+					hauler.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).map(w -> w.getTarget().currentBlockPosition().toShortString()).orElse("none"),
+					LogHauls.brainStep(hauler), row == null ? "none" : row.ties().size() + " ties",
+					tree.load == null ? 0 : tree.load.hands.size(), h == null || h.help == null ? "nobody" : h.help.mob, LogHauls.free(neighbour),
+					Habits.part(helper.getLevel()), helper.getLevel().getServer().getPlayerList().getPlayers().size(), near);
+			}
+			if (h == null) {
+				if (tree.load == null && LogHauls.free(neighbour)) {
+					haul[0] = LogHauls.haul(helper.getLevel(), hauler, tree, () -> home, s -> {
+					});
+					asked[0]++;
+				}
+				return;
+			}
+			check(helper, h.end() == LogHauls.End.GOING, "the haul gave up (%s)", h.end());
+			if (!holds) {
+				// (still on their way to it)
+				return;
+			}
+			if (h.help == null) {
+				// (their neighbour was caught up in something the moment they took hold, so nobody was asked: set down, and again)
+				LogHauls.cancel(h);
+				haul[0] = null;
+				return;
+			}
+			check(helper, h.help.mob == neighbour, "the neighbour beside them is the one asked, not %s", h.help.mob);
+			if (tree.load.hands.size() == 2) {
+				check(helper, tree.load.far == null, "carried between them, not dragged");
+				LogHauls.cancel(h);
+				helper.succeed();
+			}
 		});
 	}
 

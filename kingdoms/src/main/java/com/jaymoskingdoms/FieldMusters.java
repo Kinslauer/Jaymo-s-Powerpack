@@ -241,7 +241,7 @@ final class FieldMusters {
 	}
 
 	/** (o2) A camp's band as a crowd: no ranks, no bows, its chief at its front. */
-	private static Host crowd(int side, Faction camp, int fighters) {
+	static Host crowd(int side, Faction camp, int fighters) {
 		int size = Mth.clamp(FEUD_MIN + fighters / 2, FEUD_MIN, FEUD_MAX);
 		return new Host(side, camp.id(), List.of(new Band(camp.id(), size, 0, 0)), 0, size, 0, 0, FieldBattles.H_CROWD, 0);
 	}
@@ -541,6 +541,8 @@ final class FieldMusters {
 			}
 			case FieldBattles.K_FEUD -> {
 				take(server, winner == 0 ? from : target, winner == 0 ? target : from, FEUD_TAKE);
+				// (two sides' camps: their standing, and their war if they've one)
+				SideWars.fought(level, from, target, winner);
 			}
 			case FieldBattles.K_REBELLION -> {
 				if (winner == 0) {

@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
@@ -84,7 +85,14 @@ public final class JournalLog {
 		}
 		Map<String, String> people = player.getAttachedOrElse(PEOPLE, Map.of());
 		String id = who.getUUID().toString();
-		if (name.equals(people.get(id)) || people.size() >= MAX_PEOPLE && !people.containsKey(id)) {
+		if (name.equals(people.get(id))) {
+			return;
+		}
+		// learning someone's name is a dealing with them: they go in the people ledger
+		if (who instanceof LivingEntity living) {
+			PeopleLedger.dealt(living, player, PeopleLedger.NAMED);
+		}
+		if (people.size() >= MAX_PEOPLE && !people.containsKey(id)) {
 			return;
 		}
 		// a new map, so it is saved

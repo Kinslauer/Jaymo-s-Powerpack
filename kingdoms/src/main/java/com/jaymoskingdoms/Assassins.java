@@ -281,6 +281,11 @@ final class Assassins {
 		return null;
 	}
 
+	/** (Truces: a warning) Whether a blade has been paid for on {@code player}. */
+	static boolean contractedOn(MinecraftServer server, UUID player) {
+		return contractOn(server, player.toString()) != null;
+	}
+
 	private static void remove(MinecraftServer server, String target) {
 		List<Contract> all = new ArrayList<>(contracts(server));
 		if (all.removeIf(c -> c.target().equals(target))) {

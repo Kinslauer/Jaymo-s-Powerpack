@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "ancient_remnants:configurable_random_spread",
+    "salt": 912372,
+    "spacing_config": "@SENTINEL_MONOLITH_PLACEMENT_SPACING",
+    "separation_config": "@SENTINEL_MONOLITH_PLACEMENT_SEPARATION"
+  },
+  "structures": [
+    {
+      "structure": "ancient_remnants:sentinel_monolith",
+      "weight": 1
+    }
+  ]
+}

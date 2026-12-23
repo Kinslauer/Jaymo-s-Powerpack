@@ -47,10 +47,26 @@ Differences that remain from the originals (on purpose):
 - World tier: the first Giant to fall broadcasts the news and raises the world's **floor** tier to Borderlands
   (`Monoliths.FIRST_GIANT_TIER`). Every player below it is lifted to it (now and when they join), and nobody can go
   below it. Each Giant also counts as a great foe for everyone's own tier progress.
-- `AncientRemnantsCompat`: if Ancient Remnants is ever loaded (a 26.3 build), its monoliths are found by structure id
-  and wake Giants too. It only reads structure ids; nothing of the mod is changed.
+- `AncientRemnantsCompat`: Ancient Remnants is found by structure id and wakes Giants at its monoliths. See below.
 - Ops: `/kingdom monolith raise [highfield|magnetic|arctic|irradiated]` (12 blocks ahead), `/kingdom monolith list`,
   `/kingdom tier floor <tier>` (sets the floor; lowering it too).
+
+## Ancient Remnants in the pack (2026-12-23)
+Andy asked for Ancient Remnants itself. Obscuria gave written permission on 2026-12-22 to ship a 26.3 port inside the
+pack only, under its own name and credited. Its 1.3.1 source is ported in `ports/ancient-remnants`, and every change
+is in its `PORT.md`. Andy's picks for how it meets our remnants:
+- **Its monoliths replace ours.** While it is loaded, `Monoliths` raises none of its own. The monoliths of ours that
+  already stand in old worlds stay, and keep their Giants.
+- **Giants wake at its monoliths** (`AncientRemnantsCompat`). Each `*_monolith` structure of its own near a player is
+  remembered as an Aether monolith. Its element still comes from the biome (`Element.of`). Its monoliths float, so the
+  remembered foot is the lowest ground on a ring just outside the structure, and the Giant rises from there. Its
+  monuments wake no Giant.
+- **The Giant guards the Elderheart.** An Elderheart in one of its monoliths grants no blessing while that monolith's
+  Giant lives. The player is told the Giant still stands guard (`mixin/remnants/ElderheartGuardMixin`, which wraps the
+  Elderheart's nearest-player lookup). Monument Elderhearts bless as before.
+- **Its monolith blocks break only to a diamond-tier Tinkers tool**, like ours (`Monoliths.breaking`,
+  `AncientRemnantsCompat.protects`). This covers any block in one of its monolith pieces, except loose ground, plants,
+  logs, leaves and liquids.
 
 ## Art
 - Giant model `client/remnants/GiantModel` (128x128 texture, drawn at 2.5x), skins painted by

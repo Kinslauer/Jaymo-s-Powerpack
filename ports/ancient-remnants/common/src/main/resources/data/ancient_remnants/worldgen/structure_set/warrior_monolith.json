@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "ancient_remnants:configurable_random_spread",
+    "salt": 353292,
+    "spacing_config": "@WARRIOR_MONOLITH_PLACEMENT_SPACING",
+    "separation_config": "@WARRIOR_MONOLITH_PLACEMENT_SEPARATION"
+  },
+  "structures": [
+    {
+      "structure": "ancient_remnants:warrior_monolith",
+      "weight": 1
+    }
+  ]
+}

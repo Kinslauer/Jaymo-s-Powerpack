@@ -363,7 +363,7 @@ final class Caravans {
 		all.remove(Integer.toString(c.id()));
 		Map<String, Long> next = new HashMap<>(l.next());
 		// ((0.7.490) an ogre hold's haul is timed by its hold, not by the camp it hauls to; a smuggler's run by its den)
-		if (!c.smuggle()) {
+		if (!c.smuggle() && !Sides.supply(server, c.id())) {
 			next.put(c.hold() >= 0 ? TradeRoutes.holdKey(c.hold()) : Integer.toString(c.home()), nextSend);
 		}
 		save(server, new Ledger(all, next, l.pending(), l.nextId()));
@@ -971,12 +971,21 @@ final class Caravans {
 	/** At the far end: its load handed over; the carts loaded again for home (what the fiefdom lacks), and turned round. */
 	private static @Nullable Caravan arrive(ServerLevel level, Caravan c, long now) {
 		MinecraftServer server = level.getServer();
+		if (Sides.supply(server, c.id())) {
+			// (a side's supply cart at its other camp: its stores are the better for it, and the cart is done)
+			Sides.cartIn(server, c.id());
+			return null;
+		}
 		if (!c.back()) {
 			// (a grain cart someone rode with, or meant to rob: PairedWork)
 			PairedWork.arrived(level, c);
 		}
 		Faction home = Factions.get(server, c.home());
 		Faction lord = Factions.get(server, c.lord());
+		if (!c.back() && c.trade() && home != null && lord != null) {
+			// (two sides that trade stand a little better with each other)
+			SideWars.dealt(server, home, lord);
+		}
 		if (home != null && lord != null && !c.smuggle() && c.hold() < 0) {
 			// (a town wanting a horse for its mill buys one off the caravan: MillHorses)
 			MillHorses.caravanCame(level, c.back() ? home : lord, goal(server, c, home, lord));
@@ -1692,7 +1701,10 @@ final class Caravans {
 		PairedWork.robbed(level, wagon.caravan(), player);
 		Faction f = Factions.get(server, wagon.faction());
 		String tribe = f != null && f.type() == FactionType.BARBARIAN ? Tribes.of(server, f.id()) : null;
-		if (get(server, wagon.caravan()) instanceof Caravan run && run.smuggle()) {
+		if (Sides.supply(server, wagon.caravan())) {
+			// (a side's supply cart: its stores are the poorer, and it knows who)
+			Sides.cartRobbed(level, wagon.caravan(), player);
+		} else if (get(server, wagon.caravan()) instanceof Caravan run && run.smuggle()) {
 			// (a smuggler's cart: nobody he can go to the law about)
 			Smuggling.robbed(level, wagon, player, run);
 		} else if (tribe != null) {

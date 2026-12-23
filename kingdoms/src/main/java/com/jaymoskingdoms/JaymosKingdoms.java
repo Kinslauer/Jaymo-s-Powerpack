@@ -1389,6 +1389,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.109: each villager remembers each player (gifts, trades, crimes, rescues...), and the chat AI is told (and its attachment)
 		LOGGER.debug("memory attachment: {}", Recollections.MEMORIES);
 		Recollections.register();
+		PeopleLedger.register();
+		Foes.register();
+		Funerals.register();
+		FoeHabits.register();
+		Truces.register();
+		Sides.register();
+		Missed.register();
 		ForgottenLives.register();
 		SharedHistory.register();
 		Offers.register();
