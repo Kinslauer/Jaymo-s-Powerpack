@@ -157,6 +157,8 @@ public final class Crewmen {
 	static void release(PathfinderMob mob, Crew crew) {
 		mob.stopRiding();
 		mob.removeAttached(Ship.SEAT);
+		ShipLife.leave(mob);
+		mob.removeAttached(CampNights.ASLEEP);
 		crew.walks.remove(mob.getUUID());
 		mob.removeTag(TAG);
 		mob.removeTag(sideTag(crew.side));
@@ -836,7 +838,7 @@ public final class Crewmen {
 	 * temperament.
 	 */
 	private static void chatter(ServerLevel level, PathfinderMob mob, Worker w, Ship ship, Crew crew, long now) {
-		if (crew.target >= 0 || mob.isSleeping()) {
+		if (crew.target >= 0 || mob.isSleeping() || CampNights.asleep(mob) || ShipLife.of(crew).talking()) {
 			return;
 		}
 		boolean captain = mob.getUUID().equals(crew.captain);

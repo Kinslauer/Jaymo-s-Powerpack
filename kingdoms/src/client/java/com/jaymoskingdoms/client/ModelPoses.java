@@ -37,6 +37,7 @@ public final class ModelPoses {
 		TavernDancePose.apply(model, state);
 		CaptivePose.apply(model, state);
 		PastimePose.apply(model, state);
+		com.jaymoskingdoms.client.sailing.DeckPose.apply(model, state);
 		FeignPose.apply(model, state);
 		WaryPose.apply(model, state);
 		WatchPose.apply(model, state);

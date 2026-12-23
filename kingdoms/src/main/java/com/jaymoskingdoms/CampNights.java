@@ -267,7 +267,7 @@ public final class CampNights {
 	static final float SNORE_CHANCE = 0.25F;
 
 	/** (s2) A snore: MCA's for its villagers, a deep breath for anyone else. */
-	private static void snore(Mob m) {
+	static void snore(Mob m) {
 		net.minecraft.sounds.SoundEvent sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
 			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("mca", McaCompat.female(m) ? "villager.female.snore" : "villager.male.snore"))
 			.orElse(null);

@@ -37,7 +37,13 @@ import org.jspecify.annotations.Nullable;
 public final class TownsTowersShips {
 	/** Towns and Towers' mod id, and the structures of its with ships in them. */
 	static final String MOD = "t_and_t";
-	static final Set<String> IDS = Set.of("towns_and_towers:pillager_outpost_ocean", "towns_and_towers:village_ocean");
+	static final String PILLAGER_SHIP = "towns_and_towers:pillager_outpost_ocean";
+	static final Set<String> IDS = Set.of(PILLAGER_SHIP, "towns_and_towers:village_ocean");
+	/**
+	 * The pillagers' ship's guns: this many a side (Andy's pick, 2026-12-23), of the cannon their builder made her of
+	 * other blocks ({@link #mock}).
+	 */
+	static final int GUNS_A_SIDE = 4;
 
 	/**
 	 * On the Overworld: each piece of one of these looked at so far ("start chunk, packed:piece") → the helm set on her
@@ -82,6 +88,9 @@ public final class TownsTowersShips {
 				StructureStart start = startChunk == null ? null : startChunk.getStartForStructure(e.getValue());
 				if (start != null && start.isValid()) {
 					rig(level, e.getKey(), start);
+					if (PILLAGER_SHIP.equals(String.valueOf(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(e.getValue())))) {
+						arm(level, e.getKey(), start);
+					}
 				}
 			}
 		});
@@ -136,6 +145,91 @@ public final class TownsTowersShips {
 		if (next != null) {
 			level.setAttached(RIGGED, Map.copyOf(next));
 		}
+	}
+
+	/** The pillagers' ship's mark in {@link SeaSites#rigs}, beside the long ships' (hers started in chunk {@code ref}). */
+	private static String armed(long ref) {
+		return "tt:" + ref;
+	}
+
+	/** Her helm (the pillagers' ship started in chunk {@code ref}) where it stands; null if she has none, or has sailed. */
+	static @Nullable BlockPos helmOf(ServerLevel level, long ref) {
+		for (Map.Entry<String, List<Long>> e : level.getAttachedOrElse(RIGGED, Map.of()).entrySet()) {
+			if (e.getKey().startsWith(ref + ":") && !e.getValue().isEmpty()) {
+				BlockPos at = BlockPos.of(e.getValue().getFirst());
+				if (level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM)) {
+					return at;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The pillagers' ship given her guns ({@link #guns}), once, when all of her is made and her helm still stands. */
+	private static void arm(ServerLevel level, long ref, StructureStart start) {
+		if (SeaSites.rigs(level.getServer()).containsKey(armed(ref))) {
+			return;
+		}
+		BlockPos helm = helmOf(level, ref);
+		BoundingBox box = helm == null ? null : pieceAt(level, helm);
+		if (box == null || !Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+			return;
+		}
+		List<Long> guns = guns(level, box);
+		SeaSites.record(level, armed(ref), new SeaSites.Rig(java.util.Optional.of(helm), guns));
+		JaymosKingdoms.LOGGER.info("The pillagers' ship at {}: {} guns", helm.toShortString(), guns.size());
+	}
+
+	/**
+	 * Real guns for the mock ones along the sides of the ship in {@code box}: each a ship's cannon where its barrel stood,
+	 * facing out through the port the builder left it (opened), with a barrel of powder and round shot in place of its
+	 * breech ({@link SeaSites#gun}) and its cheeks cleared away for the gunner. At most {@link #GUNS_A_SIDE} a side, on
+	 * the lowest deck that has them. Where they went (packed).
+	 */
+	static List<Long> guns(ServerLevel level, BoundingBox box) {
+		Map<net.minecraft.core.Direction, List<BlockPos>> found = new java.util.EnumMap<>(net.minecraft.core.Direction.class);
+		for (BlockPos at : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			net.minecraft.core.Direction way = mock(level, at);
+			if (way != null) {
+				found.computeIfAbsent(way, d -> new java.util.ArrayList<>()).add(at.immutable());
+			}
+		}
+		List<Long> out = new java.util.ArrayList<>();
+		for (Map.Entry<net.minecraft.core.Direction, List<BlockPos>> side : found.entrySet()) {
+			net.minecraft.core.Direction way = side.getKey(), along = way.getClockWise();
+			side.getValue().stream().sorted(java.util.Comparator.comparingInt(BlockPos::getY)).limit(GUNS_A_SIDE).forEach(at -> {
+				BlockPos breech = at.relative(way.getOpposite()), port = at.relative(way, 2);
+				for (BlockPos cheek : new BlockPos[] {breech.relative(along), breech.relative(along.getOpposite())}) {
+					if (level.getBlockState(cheek).is(net.minecraft.tags.BlockTags.TRAPDOORS)) {
+						level.setBlockAndUpdate(cheek, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					}
+				}
+				var gate = level.getBlockState(port);
+				level.setBlockAndUpdate(port, gate.setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, true));
+				SeaSites.gun(level, at, breech, way);
+				out.add(at.asLong());
+			});
+		}
+		return out;
+	}
+
+	/**
+	 * The way the mock cannon whose barrel is at {@code at} points, or null if there isn't one: polished deepslate, a stair
+	 * for its breech behind it, and a fence gate for its port two blocks ahead.
+	 */
+	static net.minecraft.core.@Nullable Direction mock(ServerLevel level, BlockPos at) {
+		if (!level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE)) {
+			return null;
+		}
+		for (net.minecraft.core.Direction way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			var breech = level.getBlockState(at.relative(way.getOpposite()));
+			if (breech.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+				&& breech.getValue(net.minecraft.world.level.block.StairBlock.FACING) == way
+				&& level.getBlockState(at.relative(way, 2)).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock) {
+				return way;
+			}
+		}
+		return null;
 	}
 
 	/**

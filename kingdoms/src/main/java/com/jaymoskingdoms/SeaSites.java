@@ -60,6 +60,11 @@ final class SeaSites {
 	static final String MOD = "mos", PREFIX = "mos/";
 	static final String LONG_SHIP = PREFIX + "long_ship", HAULER_SHIP = PREFIX + "hauling_ship_1", SMALL_SHIP = PREFIX + "ship_small",
 		TRAVEL_SHIP = PREFIX + "rare_travel_ship", RAFT = PREFIX + "wanderer_raft";
+	/**
+	 * Towns and Towers' pillagers' ship, whose people are the long ships' kind (Andy's picks, 2026-12-23: she "acts like
+	 * the long ships"). {@link TownsTowersShips} rigs her, helm and guns; everything after is as for a long ship.
+	 */
+	static final String PILLAGER_SHIP = "tt/pillager_outpost_ocean";
 	/** The peaceful folk's roles (MCA villagers of no settlement). */
 	static final int SKIPPER = 120, HAULER = 121, FISHER = 122, PASSENGER = 123;
 	/** A small ship's site once she's a realm's smack ({@link #smack}): sailed away, or left empty. */
@@ -68,6 +73,8 @@ final class SeaSites {
 	static final int ROAM = 5;
 	/** The most deck spots looked for, and how far apart they are kept (blocks). */
 	static final int SPOTS = 10, APART = 2;
+	/** The same, on the pillagers' ship: her hands and a warlord. */
+	static final int PILLAGER_SPOTS = 14;
 	/**
 	 * A long ship's guns: this many a side, at these shares of the stretch her rails run (the nearest place in them that
 	 * takes one, never nearer another than this), and the powder and round shot in the barrel behind each one's breech.
@@ -236,6 +243,13 @@ final class SeaSites {
 		return Factions.level(server).getAttachedOrElse(RIGGED, Map.of());
 	}
 
+	/** {@code rig} put down as the boat {@code key}'s (a Moog's boat's start chunk, packed; another mod's under its own mark). */
+	static void record(ServerLevel level, String key, Rig rig) {
+		Map<String, Rig> next = new HashMap<>(rigs(level.getServer()));
+		next.put(key, rig);
+		Factions.level(level.getServer()).setAttached(RIGGED, Map.copyOf(next));
+	}
+
 	/**
 	 * The boat at {@code path} in {@code box}, started in the chunk {@code ref}, rigged (once: what she got the first time
 	 * after that): her helm ({@link #helm}), and a long ship's guns ({@link #guns}).
@@ -281,10 +295,10 @@ final class SeaSites {
 		if (helm != null) {
 			// (Moog's boats are solid below their decks: cast off, she keeps the lines she lies on, Ship#LINES)
 			com.jaymoskingdoms.sailing.Ship.laidOn(level, helm, com.jaymoskingdoms.sailing.Ship.AS_SHE_LIES);
+			// (and only what's hers: not the sea bed under her keel, nor a boat lying against her)
+			com.jaymoskingdoms.sailing.Ship.boundTo(level, helm, box);
 		}
-		Map<String, Rig> next = new HashMap<>(all);
-		next.put(Long.toString(ref), rig);
-		Factions.level(level.getServer()).setAttached(RIGGED, Map.copyOf(next));
+		record(level, Long.toString(ref), rig);
 		setAstern(level, mark);
 		JaymosKingdoms.LOGGER.info("Rigged the {} at {}: helm {}, {} guns", path, box.getCenter().toShortString(),
 			helm == null ? "none" : helm.toShortString(), guns.size());
@@ -347,6 +361,9 @@ final class SeaSites {
 
 	/** Her helm as rigged, if it still stands there; else one set now ({@link #helm}), or null. */
 	static @Nullable BlockPos helmOf(ServerLevel level, long ref, String path, BoundingBox box) {
+		if (path.equals(PILLAGER_SHIP)) {
+			return TownsTowersShips.helmOf(level, ref);
+		}
 		BlockPos at = rig(level, ref, path, box).helm().orElse(null);
 		if (at != null && level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM)) {
 			return at;
@@ -354,6 +371,8 @@ final class SeaSites {
 		BlockPos helm = helmFor(level, path, box);
 		if (helm != null) {
 			com.jaymoskingdoms.sailing.Ship.laidOn(level, helm, com.jaymoskingdoms.sailing.Ship.AS_SHE_LIES);
+			// (and only what's hers: not the sea bed under her keel, nor a boat lying against her)
+			com.jaymoskingdoms.sailing.Ship.boundTo(level, helm, box);
 		}
 		return helm;
 	}
@@ -420,18 +439,23 @@ final class SeaSites {
 				}
 			}
 			for (BlockPos[] r : picked) {
-				level.setBlockAndUpdate(r[0], com.jaymoskingdoms.sailing.Sailing.CANNON.defaultBlockState()
-					.setValue(com.jaymoskingdoms.sailing.ShipCannonBlock.FACING, way));
-				level.setBlockAndUpdate(r[1], Blocks.BARREL.defaultBlockState());
-				if (level.getBlockEntity(r[1]) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
-					barrel.setItem(0, new ItemStack(Items.GUNPOWDER, GUN_POWDER));
-					barrel.setItem(1, new ItemStack(com.jaymoskingdoms.sailing.Sailing.ROUND_SHOT, GUN_SHOT));
-					barrel.setChanged();
-				}
+				gun(level, r[0], r[1], way);
 				out.add(r[0].asLong());
 			}
 		}
 		return out;
+	}
+
+	/** A gun set at {@code at}, facing {@code way}, with a barrel of powder and round shot at {@code store} behind its breech. */
+	static void gun(ServerLevel level, BlockPos at, BlockPos store, Direction way) {
+		level.setBlockAndUpdate(at, com.jaymoskingdoms.sailing.Sailing.CANNON.defaultBlockState()
+			.setValue(com.jaymoskingdoms.sailing.ShipCannonBlock.FACING, way));
+		level.setBlockAndUpdate(store, Blocks.BARREL.defaultBlockState());
+		if (level.getBlockEntity(store) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
+			barrel.setItem(0, new ItemStack(Items.GUNPOWDER, GUN_POWDER));
+			barrel.setItem(1, new ItemStack(com.jaymoskingdoms.sailing.Sailing.ROUND_SHOT, GUN_SHOT));
+			barrel.setChanged();
+		}
 	}
 
 	private static int coord(BlockPos at, boolean alongX) {
@@ -514,6 +538,9 @@ final class SeaSites {
 
 	/** The plan path of one of Moog's boats we put people on (null: not one). */
 	static @Nullable String path(Identifier id) {
+		if (id.toString().equals(TownsTowersShips.PILLAGER_SHIP)) {
+			return PILLAGER_SHIP;
+		}
 		if (!id.getNamespace().equals(MOD)) {
 			return null;
 		}
@@ -522,7 +549,17 @@ final class SeaSites {
 	}
 
 	static boolean is(String path) {
-		return path.startsWith(PREFIX);
+		return path.startsWith(PREFIX) || path.equals(PILLAGER_SHIP);
+	}
+
+	/** Whether the boat at {@code path} is a sea rover's: a camp of pillagers' who put to sea in her ({@link PillagerShips}). */
+	static boolean rover(String path) {
+		return path.equals(LONG_SHIP) || path.equals(PILLAGER_SHIP);
+	}
+
+	/** The structure {@code path} is, by its own mod's id. */
+	static String structure(String path) {
+		return path.equals(PILLAGER_SHIP) ? TownsTowersShips.PILLAGER_SHIP : MOD + ":" + path.substring(PREFIX.length());
 	}
 
 	/**
@@ -530,6 +567,11 @@ final class SeaSites {
 	 * the highest such spot of each column, spread out, at most {@link #SPOTS}.
 	 */
 	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random) {
+		return deck(level, box, random, SPOTS);
+	}
+
+	/** {@link #deck(ServerLevel, BoundingBox, RandomSource)}, at most {@code most} of them. */
+	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random, int most) {
 		List<BlockPos> all = new ArrayList<>();
 		int sea = SeaTop.at(level, box);
 		for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -551,7 +593,7 @@ final class SeaSites {
 			}
 		}
 		List<BlockPos> picked = new ArrayList<>();
-		while (!all.isEmpty() && picked.size() < SPOTS) {
+		while (!all.isEmpty() && picked.size() < most) {
 			BlockPos at = all.remove(random.nextInt(all.size()));
 			boolean crowded = false;
 			for (BlockPos p : picked) {
