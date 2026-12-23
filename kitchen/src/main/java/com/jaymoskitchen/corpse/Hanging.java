@@ -126,7 +126,7 @@ public final class Hanging {
 
 	/** Whether {@code corpse} can go on a hook at all: an animal's body that bleeds (not a fish, nor a machine). */
 	static boolean hangable(CorpseEntity corpse) {
-		return corpse.kind() == CorpseKind.ANIMAL && !corpse.isFish() && !corpse.isMachine() && !corpse.isHeavy();
+		return Butchery.on() && corpse.kind() == CorpseKind.ANIMAL && !corpse.isFish() && !corpse.isMachine() && !corpse.isHeavy();
 	}
 
 	/**
@@ -141,6 +141,10 @@ public final class Hanging {
 
 	/** {@code player} hangs {@code corpse} (carried or dragged) on the hook at {@code hook}. */
 	public static boolean hang(CorpseEntity corpse, Player player, BlockPos hook) {
+		if (!Butchery.on()) {
+			// (Vanilla+: no butchering, nothing hangs)
+			return false;
+		}
 		if (corpse.strung() != null || !hangable(corpse) && !hangsAsPerson(corpse)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hook.wont_hang"));
 			return false;
@@ -160,6 +164,9 @@ public final class Hanging {
 	 * looking up at it) the nearest one right by the click. Null for none, or a click on a butcher block.
 	 */
 	public static @Nullable BlockPos hookAt(Level level, BlockPos clicked, Vec3 hit) {
+		if (!Butchery.on()) {
+			return null;
+		}
 		BlockState state = level.getBlockState(clicked);
 		if (Butchery.isHook(state)) {
 			return clicked;
@@ -295,6 +302,9 @@ public final class Hanging {
 	 * started on: bled, being bled, or one too big to lift held a cleaver on). Null: none of this, it's used as before.
 	 */
 	static @Nullable InteractionResult use(CorpseEntity corpse, ServerLevel level, Player player, ItemStack held) {
+		if (!Butchery.on()) {
+			return null;
+		}
 		boolean hung = corpse.hook() != null;
 		int stage = corpse.butcherStage();
 		boolean cleaver = held.is(Butchery.CLEAVERS), knife = held.is(Butchery.SKINNING_KNIVES);
@@ -393,7 +403,7 @@ public final class Hanging {
 	 * it drains into a grate under it like a carcass (bottled from there), and that's all. Null: not that.
 	 */
 	static @Nullable InteractionResult bleedPerson(CorpseEntity corpse, ServerLevel level, Player player, ItemStack held) {
-		if (corpse.hook() == null || corpse.kind() == CorpseKind.ANIMAL || !hangsAsPerson(corpse)
+		if (!Butchery.on() || corpse.hook() == null || corpse.kind() == CorpseKind.ANIMAL || !hangsAsPerson(corpse)
 			|| !held.is(Butchery.CLEAVERS) && !held.is(Butchery.SKINNING_KNIVES)) {
 			return null;
 		}
