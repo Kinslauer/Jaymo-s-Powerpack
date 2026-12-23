@@ -29785,3 +29785,10 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   `ImmersivePaintingEntityMixin` (optional, only with his mod); recipe overrides for his painting and glowing painting.
 - Built; not played. Not checked in a running game: the mixins applying, his screen refusing a picture with our
   message, nobles hanging a canvas, guards scrubbing graffiti, his bundled pictures being gone.
+
+## 0.24.90 (2026-12-23): the tower of light, and Solmere's beasts (#4038)
+
+- **The tower of light** (Silveran666's, with their permission) stands on its own small island in Solmere's sea, with its floating platforms and the great seal over it.
+- **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
+- For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
+- Game tests pass; not played.
