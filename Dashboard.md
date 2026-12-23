@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 04:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 04:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4011 character names, never usernames, in Powers' lines (Powers, Kingdoms, Kitchen, 2026-12-23)
+- [ ] #4010 vanilla and tower shields drawn the vanilla way in first person (Powers, 2026-12-23)
 - [ ] #4009 glyphs follow a Chrono who holds the clock, with a shimmer (Powers, 2026-12-23)
+- [ ] #4008 beheading sound: a gourd caving in and a wet rip (Powers, Kingdoms, Kitchen, 2026-12-23)
+- [ ] #4007 attack arrows removed (Powers, Kingdoms, 2026-12-23)
+- [ ] #4006 Hail wheel clicks no longer punch; skills only in combat mode (Kingdoms, 2026-12-23)
 - [ ] #4004 NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (Kingdoms, 2026-12-23)
 - [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
@@ -77,12 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3938 Four hearts on an empty stomach; hunger and thirst wait while you're downed (Kitchen, 2026-12-21)
 - [ ] #3937 Hard-start warnings listed as hints (Powers, Kingdoms, 2026-12-21)
 - [ ] #3936 Final-death warning on the wake line, shorter battering and knock-outs (Powers, Kingdoms, 2026-12-21)
-- [ ] #3935 Villager foes get their own attack turns at a player (Kingdoms, 2026-12-21)
-- [ ] #3934 Downed: dress your own cuts, tear a rag, rise with a breath (Powers, 2026-12-21)
-- [ ] #3933 Cleave combat for every weapon, and Killing Cleave executions (Powers, Kingdoms, 2026-12-21)
-- [ ] #3932 survival picks 1 - cuts bleed 6 points then scab, heavy bleeds until stemmed, the bleeding sign counts down (Powers, 2026-12-21)
-- [ ] #3931 Geese migrate: they gather in autumn, leave south in Vs, winter in the hot lands and come back in spring (Kingdoms, 2026-12-21)
-- …and 1631 older ones.
+- …and 1636 older ones.
 
 ## Health
 
