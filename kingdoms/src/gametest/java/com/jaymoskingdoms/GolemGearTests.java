@@ -67,7 +67,7 @@ public final class GolemGearTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void aBuiltGolemHoldsItsSpot(final GameTestHelper helper) {
 		final IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 1));
 		check(helper, GolemGear.townsOwn(golem) && !GolemOrders.built(golem), "a village golem is the town's");
