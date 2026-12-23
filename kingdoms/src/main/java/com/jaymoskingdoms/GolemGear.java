@@ -205,8 +205,11 @@ public final class GolemGear {
 
 	// ---- earning it -----------------------------------------------------------------------------------------------------
 
-	/** How many pieces a golem of {@code f} may wear: by its realm's riches or by its own walls, whichever gives more. */
+	/** How many pieces a golem of {@code f} may wear: by its realm's riches or by its own walls, whichever gives more; a haven's by the works it has raised. */
 	static int allowance(MinecraftServer server, Faction f) {
+		if (Havens.is(server, f)) {
+			return Math.min(HavenGrowth.works(server, f), WEALTHY_PIECES);
+		}
 		int rich = switch (WalledTowns.wealth(server, f)) {
 			case WEALTHY -> WEALTHY_PIECES;
 			case PROSPEROUS -> PROSPEROUS_PIECES;

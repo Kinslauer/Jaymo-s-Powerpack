@@ -9,7 +9,7 @@
   - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
   - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
   - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
-- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
 - **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
 - **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
 - **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
@@ -19,4 +19,5 @@
 - **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
 - Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
 - Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
 - Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
