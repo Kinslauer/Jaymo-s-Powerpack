@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: The Long Defence restaged in the game as the one-take film
 branch: claude/project-thread-hgxy4z
 with: 
@@ -42,3 +42,4 @@ owns:
   23 and 17), a break throws two stick-thin slivers gone after 50 ticks, new tape (436 KB). The cloud game draws 3 to 7
   frames a second, so a capture for Andy is made with `tick rate 2` and sped up ten times (60 fps, 51 to 60 new frames
   a second). Replayed from the shipped tape at normal speed in low-end mode (118 s).
+- 2026-12-23 17:47 PR #4027 is merged into master; moved to Agents/Done.
