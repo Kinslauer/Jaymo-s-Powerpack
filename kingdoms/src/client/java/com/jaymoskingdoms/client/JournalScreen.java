@@ -82,6 +82,10 @@ final class JournalScreen extends Screen {
 	static final boolean XAERO_MINIMAP = FabricLoader.getInstance().isModLoaded("xaerominimap");
 	/** Xaero's World Map is installed: the map page has a button that opens it ({@link XaeroJournalMap}). */
 	static final boolean XAERO_WORLD_MAP = FabricLoader.getInstance().isModLoaded("xaeroworldmap");
+	/** Ember's Atlas is installed: the map page shows its minimap and its "World map" button opens its world map ({@link EmbersJournalMap}), before Xaero's. */
+	static final boolean EMBERS_ATLAS = FabricLoader.getInstance().isModLoaded("embersatlas");
+	/** The zoom step of Ember's Atlas's map on the page, kept between openings; -1 until set (starts at the player's own). */
+	private static int atlasZoom = -1;
 
 	private final Journal.Book book;
 	private final KeyMapping key;
@@ -151,12 +155,20 @@ final class JournalScreen extends Screen {
 		return Math.max(4 + MenuCompat.STRIP, (this.height - panelH()) / 2);
 	}
 
-	/** Xaero's minimap's width when the map page shows it, else -1 (our own map). */
+	/** Whether the map page shows Ember's Atlas's map now ({@link EmbersJournalMap#ready}). */
+	private static boolean atlas() {
+		return EMBERS_ATLAS && EmbersJournalMap.ready();
+	}
+
+	/** The width of a map mod's map when the map page shows one (Ember's Atlas's in our own map's box, or Xaero's minimap), else -1 (our own map). */
 	private int xaeroWidth() {
+		if (atlas()) {
+			return mapSize();
+		}
 		return XAERO_MINIMAP ? XaeroJournalMinimap.width() : -1;
 	}
 
-	/** The map box's width on the map page: Xaero's minimap's, or our own map's. */
+	/** The map box's width on the map page: a map mod's, or our own map's. */
 	private int shownMapSize() {
 		int xaero = xaeroWidth();
 		return xaero > 0 ? xaero : mapSize();
@@ -266,16 +278,23 @@ final class JournalScreen extends Screen {
 		int fy = top() + panelH() - FOOTER + 4;
 		if (page == MAP) {
 			int bx = left() + 12 + shownMapSize() + 12;
-			boolean ours = xaeroWidth() <= 0;
+			boolean atlas = atlas();
+			boolean ours = atlas || xaeroWidth() <= 0;
 			if (ours) {
+				// (Ember's Atlas's map zooms by its own steps)
+				int step = atlas ? atlasZoom() : zoom, steps = atlas ? EmbersJournalMap.ZOOMS : ZOOMS.length;
 				Button in = FlatButton.builder(Component.literal("+"), b -> zoom(-1)).bounds(bx, top() + BODY_Y, 20, 16).build();
 				Button out = FlatButton.builder(Component.literal("-"), b -> zoom(1)).bounds(bx + 24, top() + BODY_Y, 20, 16).build();
-				in.active = zoom > 0;
-				out.active = zoom < ZOOMS.length - 1;
+				in.active = step > 0;
+				out.active = step < steps - 1;
 				addRenderableWidget(in);
 				addRenderableWidget(out);
 			}
-			if (XAERO_WORLD_MAP) {
+			if (atlas) {
+				int wx = bx + 48;
+				addRenderableWidget(FlatButton.builder(Component.translatable("journal.jaymoskingdoms.world_map"), b -> EmbersJournalMap.openWorldMap())
+					.bounds(wx, top() + BODY_Y, Math.min(90, left() + panelW() - 9 - wx), 16).build());
+			} else if (XAERO_WORLD_MAP) {
 				int wx = ours ? bx + 48 : bx;
 				addRenderableWidget(FlatButton.builder(Component.translatable("journal.jaymoskingdoms.world_map"), b -> XaeroJournalMap.open(this))
 					.bounds(wx, top() + BODY_Y, Math.min(90, left() + panelW() - 9 - wx), 16).build());
@@ -296,8 +315,20 @@ final class JournalScreen extends Screen {
 	}
 
 	private void zoom(int by) {
-		zoom = lastZoom = Mth.clamp(zoom + by, 0, ZOOMS.length - 1);
+		if (atlas()) {
+			atlasZoom = Mth.clamp(atlasZoom() + by, 0, EmbersJournalMap.ZOOMS - 1);
+		} else {
+			zoom = lastZoom = Mth.clamp(zoom + by, 0, ZOOMS.length - 1);
+		}
 		rebuildWidgets();
+	}
+
+	/** Ember's Atlas's zoom step on the page: the last one picked here, at first the player's own. */
+	private static int atlasZoom() {
+		if (atlasZoom < 0) {
+			atlasZoom = EmbersJournalMap.playerZoom();
+		}
+		return atlasZoom;
 	}
 
 	@Override
@@ -315,7 +346,7 @@ final class JournalScreen extends Screen {
 			return PowersGuide.scroll((int)x, (int)y, scrollY);
 		}
 		if (page == MAP) {
-			if (scrollY != 0 && xaeroWidth() <= 0) {
+			if (scrollY != 0 && (atlas() || xaeroWidth() <= 0)) {
 				zoom(scrollY > 0 ? -1 : 1);
 			}
 			return true;
@@ -1050,8 +1081,17 @@ final class JournalScreen extends Screen {
 		if (player == null || level == null) {
 			return;
 		}
+		if (atlas()) {
+			int size = mapSize();
+			Ui.well(graphics, x - 1, y - 1, size + 2, size + 2);
+			if (EmbersJournalMap.draw(graphics, x, y, size, atlasZoom())) {
+				// (Ember's Atlas's map draws you, the land, its markers and what's about; beside it, where you stand)
+				graphics.text(this.font, Component.translatable("journal.jaymoskingdoms.at", player.getBlockX(), player.getBlockZ()), x + size + 12, y + 24, COLOR_DIM);
+				return;
+			}
+		}
 		int xaero = xaeroWidth();
-		if (xaero > 0 && XaeroJournalMinimap.draw(graphics, x, y, partial)) {
+		if (xaero > 0 && XAERO_MINIMAP && XaeroJournalMinimap.draw(graphics, x, y, partial)) {
 			// (Xaero's minimap draws you, the land and its waypoints; beside it, where you stand)
 			int lx = x + xaero + 12, ly = y + 24;
 			graphics.text(this.font, Component.translatable("journal.jaymoskingdoms.at", player.getBlockX(), player.getBlockZ()), lx, ly, COLOR_DIM);

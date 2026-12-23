@@ -86,6 +86,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.menu.MinimapHud.init();
+		// Ember's Atlas's minimap in the top-left corner pushes the badge rail down under it
+		EmbersAtlasHud.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();
 		ExpressionBuild.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
