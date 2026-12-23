@@ -11,6 +11,11 @@ interface LiveShape {
 	 */
 	void place(PlayerFrame frame, float time, float half, float[] targetPos, float[] targetRot, float[] targetSize);
 
+	/** Made of the suit (you were suited up as you changed): its lines of light, how bright this cube is in them (0: not in one). */
+	default float lines(final int i, final float time) {
+		return 0.0F;
+	}
+
 	/** Extra nanite light on this cube right now (0 for none): sparkles, flashes where something hit. */
 	default float glow(final int i, final float time) {
 		return 0.0F;

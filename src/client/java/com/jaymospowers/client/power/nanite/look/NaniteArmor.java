@@ -82,14 +82,16 @@ public final class NaniteArmor extends RenderLayer<AvatarRenderState, PlayerMode
 		// the plates and the lights each in the player's own color (the pictures are shades of gray, painted the way dyed armor is)
 		final Integer colors = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
 		final int packed = colors != null ? colors : 0;
-		final ItemStack lights = paint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(packed)), false);
+		final Integer looks = ((FabricRenderState) state).getData(CloudRegistry.LOOKS);
+		final int style = com.jaymospowers.power.nanite.form.Looks.style(looks != null ? looks : 0);
+		final ItemStack lights = paint(com.jaymospowers.power.nanite.form.SuitColors.lightPaint(packed, style), false);
 		for (EquipmentSlot slot : ORDER) {
 			if ((build & SuitRules.bit(slot)) != 0) {
 				final boolean shines = plain && glint != null && (glint & SuitRules.bit(slot)) != 0;
 				final EquipmentClientInfo.LayerType type =
 					slot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID;
 				this.equipment.renderLayers(type, ASSET, this.models.get(slot), state,
-					paint(com.jaymospowers.power.nanite.form.SuitColors.plateTint(com.jaymospowers.power.nanite.form.SuitColors.plates(packed)), shines),
+					paint(com.jaymospowers.power.nanite.form.SuitColors.platePaint(packed, style), shines),
 					poseStack, collector, light, null, state.outlineColor, 1);
 				// the lights go on after the plates, so they win where they sit on the same spot
 				this.equipment.renderLayers(type, LIGHTS, this.models.get(slot), state, lights, poseStack, collector, light, null, state.outlineColor, 3);

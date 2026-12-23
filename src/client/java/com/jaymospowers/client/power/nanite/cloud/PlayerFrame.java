@@ -130,6 +130,10 @@ public final class PlayerFrame {
 	/** A decoy's cubes coming back from where it was (from the world), and this pass's, once taken up. */
 	@Nullable Back pendingBack;
 	public @Nullable Back newBack;
+	/** Suited up, the suit's colors (SuitColors, packed) and its look (Looks, packed): what the forms are made of then. */
+	public boolean suited;
+	public int suitColors;
+	public int looks;
 	/** The kinetic charge this pass (the cube cloud's light turns brighter and violet with it). */
 	public com.jaymospowers.client.power.nanite.look.KineticLook.Charge kinetic = com.jaymospowers.client.power.nanite.look.KineticLook.Charge.NONE;
 	/** A step up or off an edge that just happened and hasn't been poured yet (the body flows over it). */
@@ -278,6 +282,11 @@ public final class PlayerFrame {
 		}
 		this.gaps = !this.gui && (nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.SWARM)
 			&& !this.dying ? ((FabricRenderState) state).getData(CloudRegistry.GAPS) : null;
+		final Integer colorsNow = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
+		final Integer looksNow = ((FabricRenderState) state).getData(CloudRegistry.LOOKS);
+		this.suited = nanoState.suited();
+		this.suitColors = colorsNow != null ? colorsNow : 0;
+		this.looks = looksNow != null ? looksNow : 0;
 		this.cloudMode = this.cloud != null || !nanoState.form().bodyShaped() || this.newHit != null || this.dying
 			|| this.newSplat != null || this.newSlam != null || this.newPart != null || this.absorbStarting || this.blending || this.decoyLook()
 			|| this.newStep != null || this.gaps != null;
@@ -290,8 +299,7 @@ public final class PlayerFrame {
 			: BodyGlow.NONE;
 		if (nanoState.suited()) {
 			// suited up, the light between the cubes is the suit's lights' color
-			final Integer colors = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
-			this.glow = this.glow.withTint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(colors != null ? colors : 0)));
+			this.glow = this.glow.withTint(com.jaymospowers.power.nanite.form.SuitColors.lightPaint(this.suitColors, com.jaymospowers.power.nanite.form.Looks.style(this.looks)));
 		}
 		if (this.wild >= 0) {
 			this.glow = this.glow.withTint(this.wild);

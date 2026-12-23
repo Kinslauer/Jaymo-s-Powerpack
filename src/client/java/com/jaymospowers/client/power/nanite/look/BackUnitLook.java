@@ -102,8 +102,8 @@ public final class BackUnitLook {
 				return;
 			}
 			final int colors = SuitColors.of(player);
-			final int plates = SuitColors.plateTint(SuitColors.plates(colors));
-			final int lights = SuitColors.lightColor(SuitColors.lights(colors));
+			final int plates = SuitColors.platePaint(colors, com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(player)));
+			final int lights = SuitColors.lightPaint(colors, com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(player)));
 			final float energy = Math.max(0.35F, NanoLook.energy(player));
 			final boolean over = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !HiddenArmor.hidden(player, EquipmentSlot.CHEST);
 			final ModelPart part = unit();

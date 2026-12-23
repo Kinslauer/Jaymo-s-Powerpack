@@ -1311,6 +1311,13 @@ public final class NanoInput {
 		}
 	}
 
+	/** Tells the world how your suit looks beside its colors (it passes it on to everyone). */
+	public static void sendLooks() {
+		if (ClientPlayNetworking.canSend(NanoPayloads.LookPick.TYPE)) {
+			ClientPlayNetworking.send(new NanoPayloads.LookPick(NanoSettings.looks));
+		}
+	}
+
 	public static boolean worldHasMod() {
 		return ClientPlayNetworking.canSend(NanoPayloads.Action.TYPE);
 	}

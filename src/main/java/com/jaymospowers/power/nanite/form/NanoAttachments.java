@@ -187,6 +187,17 @@ public final class NanoAttachments {
 	);
 
 	/**
+	 * How the suit looks beside its colors (see Looks: plate style, chest light, eyes, wings, cape, pattern, companion), as
+	 * its owner picked: sent and synced as the colors are.
+	 */
+	public static final AttachmentType<Integer> LOOKS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_looks"),
+		builder -> builder
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/**
 	 * The suit's colors (see SuitColors), as its owner picked them on the powers screen: sent by their game on joining
 	 * and whenever they change, and synced to everyone so they all see the same suit. Not saved: it comes back on joining.
 	 */
