@@ -316,7 +316,7 @@ final class Breakouts {
 		long now = level.getGameTime();
 		Long paid = BRIBED.remove(player.getUUID());
 		long notBefore = paid != null && paid > now ? now + BRIBED_DELAY : now;
-		Slip slip = new Slip(f.id(), jail.cell(), held, now, notBefore, false, player.getName().getString(), false);
+		Slip slip = new Slip(f.id(), jail.cell(), held, now, notBefore, false, CharacterNames.nameOf(player).getString(), false);
 		putSlip(level.getServer(), player.getUUID(), slip);
 		Mob seer = seenBy(level, f, player);
 		if (seer != null) {

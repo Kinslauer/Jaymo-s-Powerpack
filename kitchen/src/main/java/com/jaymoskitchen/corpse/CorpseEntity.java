@@ -2912,8 +2912,8 @@ public class CorpseEntity extends Entity {
 	}
 
 	/**
-	 * A dead zombie's bones get up as a skeleton, as tall as the body was, from where they lie; empty-handed, what was on the
-	 * body left lying. The body (or the bones) is gone.
+	 * A dead zombie's bones get up as a skeleton, as tall as the body was, from where they lie; empty-handed (it fights with its
+	 * fists till it finds a weapon: {@link RisenBones}), what was on the body left lying. The body (or the bones) is gone.
 	 */
 	private void riseAsSkeleton(ServerLevel level) {
 		net.minecraft.world.entity.monster.skeleton.Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
@@ -2929,6 +2929,8 @@ public class CorpseEntity extends Entity {
 			for (EquipmentSlot slot : EquipmentSlot.values()) {
 				skeleton.setItemSlot(slot, ItemStack.EMPTY);
 			}
+			// Andy (2026-12-23): no bow, it fights with its fists until it finds a weapon (RisenBones)
+			skeleton.addTag(RisenBones.TAG);
 			skeleton.snapTo(getX(), getY(), getZ(), getYRot(), 0.0F);
 			level.addFreshEntity(skeleton);
 			Reanimation.start(level, skeleton);

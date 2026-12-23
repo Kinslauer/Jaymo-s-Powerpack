@@ -364,7 +364,9 @@ public final class RoyalRemains {
 		if (guard && !Downed.isDowned(bearer) && now <= d.until && d.stage.compareTo(Stage.STRIP) <= 0) {
 			// (a guard fetching the body or running it home doesn't stop to fight)
 			disengage(bearer);
-		} else if (bearer.getTarget() != null || Downed.isDowned(bearer) || now > d.until || bearer instanceof Villager v && McaCompat.panicking(v)) {
+		} else if (bearer.getTarget() != null || Downed.isDowned(bearer) || now > d.until || bearer instanceof Villager v && McaCompat.panicking(v)
+			// (b1, Andy 2026-12-23) called off to a fire: the ruler's body is set down, not walked on with while the town burns
+			|| Undertakers.busy(bearer)) {
 			// set upon (or it's taking too long): put down, and fetched again once it's safe
 			if (holding) {
 				KitchenCompat.throwAt(corpse, bearer.position());

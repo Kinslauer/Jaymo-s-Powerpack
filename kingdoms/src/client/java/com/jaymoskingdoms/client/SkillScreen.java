@@ -437,7 +437,7 @@ final class SkillScreen extends Screen {
 					if (x - 80 < 8) {
 						break;
 					}
-					x = foot(x, fy, 80, Component.translatable("standing.jaymoskingdoms.give", friend.getName()), b -> {
+					x = foot(x, fy, 80, Component.translatable("standing.jaymoskingdoms.give", com.jaymoskingdoms.CharacterNames.nameOf(friend)), b -> {
 						ClientPlayNetworking.send(new Sparks.Give(friend.getUUID()));
 						this.sparkGiven = true;
 						rebuildWidgets();

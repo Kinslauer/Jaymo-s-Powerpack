@@ -181,7 +181,7 @@ final class Doubts {
 		BorrowedFaces.lied(p);
 		if (!BorrowedFaces.drop(p)) {
 			Doubts.raise(level, p.blockPosition());
-			ShapeshifterAlarm.seen(level, p, p.getName(), null, null);
+			ShapeshifterAlarm.seen(level, p, CharacterNames.nameOf(p), null, null);
 		}
 	}
 }

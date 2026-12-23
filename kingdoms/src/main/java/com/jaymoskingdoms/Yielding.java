@@ -186,7 +186,7 @@ public final class Yielding {
 				say(level, player, foe, "bandit_purse", Speech.YELLOW);
 			} else {
 				List<ItemStack> gear = TakenGear.takeFrom(player, ROB_GEAR);
-				TakenGear.keep(level, foe, gear, player.getUUID(), player.getName().getString());
+				TakenGear.keep(level, foe, gear, player.getUUID(), CharacterNames.nameOf(player).getString());
 				say(level, player, foe, gear.isEmpty() ? "bandit_nothing" : "bandit_gear", Speech.YELLOW);
 			}
 			standDown(level, player, foe, foes);

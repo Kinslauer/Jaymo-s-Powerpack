@@ -132,7 +132,7 @@ public final class BorrowedFaces {
 	/** {@code p}'s borrowed face comes off, and any villager who sees it has found them out. False if they wore none. */
 	static boolean drop(ServerPlayer p) {
 		UUID wore = p.getAttached(FACE_OF);
-		Component woreName = p.level().getEntity(wore == null ? p.getUUID() : wore) instanceof Villager v ? v.getName() : p.getName();
+		Component woreName = p.level().getEntity(wore == null ? p.getUUID() : wore) instanceof Villager v ? CharacterNames.nameOf(v) : CharacterNames.nameOf(p);
 		boolean wronged = Boolean.TRUE.equals(p.removeAttached(WRONGED));
 		if (!shed(p)) {
 			return false;

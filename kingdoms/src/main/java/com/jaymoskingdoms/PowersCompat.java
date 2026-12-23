@@ -63,6 +63,23 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
+		try {
+			// (2026-12-23) Andy: "no mention of player names. only ever the custom": an unmasking in Powers names the character
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.core.Names").getField("trueName");
+			java.util.function.Function<net.minecraft.world.entity.player.Player, net.minecraft.network.chat.Component> real =
+				p -> p instanceof net.minecraft.server.level.ServerPlayer sp ? Identities.trueName(sp) : p.getDisplayName();
+			field.set(null, real);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
+			// ...and a dead player's body in Kitchen is "Zalo's corpse", never the account name's
+			java.lang.reflect.Field field = Class.forName("com.jaymoskitchen.corpse.PlayerCorpses").getField("names");
+			java.util.function.Function<net.minecraft.server.level.ServerPlayer, String> real = sp -> Identities.trueName(sp).getString();
+			field.set(null, real);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Kitchen, or an older one without it)
+		}
 	}
 
 	/** How often a soldier with a blade digs it into the ground against a push. */

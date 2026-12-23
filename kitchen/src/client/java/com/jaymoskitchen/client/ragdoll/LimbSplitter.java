@@ -44,14 +44,43 @@ final class LimbSplitter {
 	private static final float LOWER_WIDTH = 0.985F;
 
 	/**
-	 * A limb that has halves: the limb, its halves, how thick it is front to back (pixels), whether the game had its
-	 * cubes hidden itself, and the second skins on it cut with it.
+	 * A limb that has halves: the limb, its halves, how thick it is front to back (pixels), and the second skins on it cut
+	 * with it.
+	 * <p>
+	 * Andy (2026-12-23): "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos". Each
+	 * split used to keep whether the limb's cubes were hidden when it was made, and put that back every time the model was
+	 * drawn whole again. A burning body's flesh is hidden part by part as it burns to the bone (Jaymo's Powers skips the
+	 * limb's cubes for that one draw), so a split first made on a burning zombie's ragdoll kept "hidden" for good, and every
+	 * zombie that renderer drew after had no arms or legs. Now {@link #show} notes only whether it hid the limb itself, and
+	 * {@link #rest} undoes just that, whatever else hides the limb for a draw.
 	 */
-	record Split(ModelPart limb, ModelPart upper, ModelPart lower, float thickness, boolean hiddenBefore, List<Overlay> overlays) {
+	static final class Split {
+		final ModelPart limb, upper, lower;
+		final float thickness;
+		final List<Overlay> overlays;
+		/** Whether {@link #show} hid the limb's own cubes (they were drawn till then), for {@link #rest} to show them again. */
+		boolean hidByShow;
+
+		Split(ModelPart limb, ModelPart upper, ModelPart lower, float thickness, List<Overlay> overlays) {
+			this.limb = limb;
+			this.upper = upper;
+			this.lower = lower;
+			this.thickness = thickness;
+			this.overlays = overlays;
+		}
 	}
 
 	/** A part lying over a limb, and its two halves, which hang from the limb's halves. */
-	record Overlay(ModelPart whole, ModelPart upper, ModelPart lower, boolean hiddenBefore) {
+	static final class Overlay {
+		final ModelPart whole, upper, lower;
+		/** Whether {@link #show} hid its cubes, as for {@link Split#hidByShow}. */
+		boolean hidByShow;
+
+		Overlay(ModelPart whole, ModelPart upper, ModelPart lower) {
+			this.whole = whole;
+			this.upper = upper;
+			this.lower = lower;
+		}
 	}
 
 	private static final Map<ModelPart, List<Split>> BY_ROOT = new WeakHashMap<>();
@@ -152,7 +181,7 @@ final class LimbSplitter {
 				ModelPart overlayUp = new ModelPart(up, new HashMap<>()), overlayLow = new ModelPart(low, new HashMap<>());
 				upperChildren.put("jaymoskitchen_" + child.getKey(), overlayUp);
 				lowerChildren.put("jaymoskitchen_" + child.getKey(), overlayLow);
-				overlays.add(new Overlay(whole, overlayUp, overlayLow, whole.skipDraw));
+				overlays.add(new Overlay(whole, overlayUp, overlayLow));
 			}
 		}
 		ModelPart upperPart = new ModelPart(upper, upperChildren);
@@ -165,7 +194,7 @@ final class LimbSplitter {
 		children.put(UPPER, upperPart);
 		children.put(LOWER, lowerPart);
 		access.jaymoskitchen$setChildren(children);
-		return new Split(limb, upperPart, lowerPart, maxZ - minZ, limb.skipDraw, overlays);
+		return new Split(limb, upperPart, lowerPart, maxZ - minZ, overlays);
 	}
 
 	/**
@@ -173,7 +202,10 @@ final class LimbSplitter {
 	 * carries it back: a knee 0 to 89 degrees, an elbow 0 to minus that).
 	 */
 	static void show(Split split, float bend) {
-		split.limb.skipDraw = true;
+		if (!split.limb.skipDraw) {
+			split.limb.skipDraw = true;
+			split.hidByShow = true;
+		}
 		split.upper.visible = true;
 		split.lower.visible = true;
 		split.lower.resetPose();
@@ -188,7 +220,10 @@ final class LimbSplitter {
 			// whether it shows at all is the game's to say (a player can turn each sleeve off)
 			overlay.upper.visible = overlay.whole.visible;
 			overlay.lower.visible = overlay.whole.visible;
-			overlay.whole.skipDraw = true;
+			if (!overlay.whole.skipDraw) {
+				overlay.whole.skipDraw = true;
+				overlay.hidByShow = true;
+			}
 		}
 	}
 
@@ -202,11 +237,18 @@ final class LimbSplitter {
 			return;
 		}
 		for (Split split : known) {
-			split.limb.skipDraw = split.hiddenBefore;
+			// (only what show hid: anything else hiding the limb for a draw puts it back itself)
+			if (split.hidByShow) {
+				split.limb.skipDraw = false;
+				split.hidByShow = false;
+			}
 			split.upper.visible = false;
 			split.lower.visible = false;
 			for (Overlay overlay : split.overlays) {
-				overlay.whole.skipDraw = overlay.hiddenBefore;
+				if (overlay.hidByShow) {
+					overlay.whole.skipDraw = false;
+					overlay.hidByShow = false;
+				}
 			}
 		}
 	}

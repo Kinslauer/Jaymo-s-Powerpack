@@ -923,6 +923,6 @@ public final class FieldHeralds {
 			Quests.give(best, banner);
 		}
 		// (Andy's a2: the one the bards sing of)
-		return best == null ? null : best.getName().getString();
+		return best == null ? null : CharacterNames.nameOf(best).getString();
 	}
 }

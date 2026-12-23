@@ -588,7 +588,7 @@ final class Meetings {
 			if (one.fate().equals(Fate.KILLED.name()) && person(one.kind()) && !one.body().isEmpty()) {
 				Entity dead = load(level, one.body());
 				if (dead != null && (dead.hasCustomName() || McaCompat.isMca(dead))) {
-					RoadWord.namedDead(level, dead.getName().getString(), killers, at);
+					RoadWord.namedDead(level, CharacterNames.nameOf(dead).getString(), killers, at);
 					break;
 				}
 			}

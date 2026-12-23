@@ -1,0 +1,8 @@
+{
+  "talk_busy.jaymoskingdoms.fire.0": "Not now, %s! The town's burning!",
+  "talk_busy.jaymoskingdoms.fire.1": "Fire! Grab a bucket or get out of the way!",
+  "talk_busy.jaymoskingdoms.snap.fire.0": "Houses are going up and you want a word, %s? Fetch water!",
+  "talk_busy.jaymoskingdoms.snap.fire.1": "Every breath I waste on you, %s, the fire takes another roof!",
+  "talk_busy.jaymoskingdoms.gesture.fire": "*They point at the smoke and run on past you, waving you to follow.*",
+  "jaymoskingdoms.context.busy.fire": "busy (fighting the fire)"
+}

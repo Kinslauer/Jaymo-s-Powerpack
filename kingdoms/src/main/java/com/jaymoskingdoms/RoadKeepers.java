@@ -252,7 +252,7 @@ public final class RoadKeepers {
 					return;
 				}
 				String side = m.bout ? "bout" : "hostile";
-				Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.road_keeper." + side + ".pitch." + m.said, player.getName()),
+				Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.road_keeper." + side + ".pitch." + m.said, CharacterNames.nameOf(player)),
 					m.bout ? Speech.GOLD : Speech.RED);
 				m.said++;
 				if (m.said >= LINES) {

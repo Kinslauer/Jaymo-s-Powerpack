@@ -602,7 +602,7 @@ public final class ZFighterVerdantStart {
 	/** What {@code player} goes by (their character name, with Kingdoms). */
 	static Component who(ServerPlayer player) {
 		Object name = KingdomsCompat.call("CharacterNames", "character", new Class<?>[] {ServerPlayer.class}, null, player);
-		return name instanceof String n && !n.isBlank() ? Component.literal(n) : player.getName();
+		return name instanceof String n && !n.isBlank() ? Component.literal(n) : com.jaymospowers.core.Names.of(player);
 	}
 
 	// ---------------------------------------------------------------- writing back (q18), and tournaments won

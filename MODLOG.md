@@ -18425,3 +18425,21 @@ Not tested in game: only built by the PR checks.
 - **Shields out of the way**: the vanilla shield and every tower shield (any shield but a round one or a buckler) are drawn by the vanilla hands in first person, at the lower corner and raised in vanilla's block pose, with the weapon hand beside it. Before, combat mode hid the hands and the body raised the shield in its weapon-and-shield guard right in front of the camera. First-person Model's body arms hide while one is held (`FirstPersonModelMountedHandsMixin`), and the body's first-person melee stays off (`FirstPersonCombatStance.bodyMelee`); `ShieldCraft.vanillaHeld`/`holdsVanilla` say which shields.
 - Unchanged by Andy's picks: blocking (instant raise, parry window, shot reflect), F raising the shield, the body's weapon-and-shield guard others see, NPCs' shields. Round shields and bucklers keep the stance moves.
 - Built; not played.
+
+## 0.37.67 (2026-12-23): attack arrows removed (#4007)
+
+- **Blow warnings**: (Andy 2026-12-23: "remove the arrow attack indicators") the swing-path arcs with their arrowheads drawn on foes in view are gone, and so are the up/down chevrons and middle line in the edge glow. Every blow at you now shows only as the soft glow at the screen's edge toward the one swinging, in the same colours (white, violet unblockable, red too heavy, gold in the parry window, then steel/gold/white/red for how it met your guard). Web and Chrono danger sense keep their white flash and lightning. The small mark round the crosshair for a locked foe off the screen is unchanged.
+- `IncomingBlowsClient` (arc drawing, edge chevrons and their met effects removed).
+- Built; not played.
+
+## 0.37.68 (2026-12-23): beheading sound: a gourd caving in and a wet rip (#4008)
+
+- **Beheadings sound**: Andy asked for "a sound effect to a decapitation, like a crushing gourd and ripping paper". A head of flesh coming off (any cause but the quiet pieces of a blast) now plays `jaymospowers:gore.decapitation` (subtitle "Head torn off") at the neck: the rind's crack, a hollow knock and a wet crunch of pulp, with a fibrous paper-like rip over its tail. Four variants, pitch wanders a little. Not for bone or metal heads (skeletons, androids).
+- The sounds are our own, made from noise and tones by `tools/gen_decapitation_sounds.py` (nothing sampled); files in `sounds/gore/`. `Dismember.DECAPITATION_SOUND`, played in `Dismember.lose`.
+- Built; not played or listened to in game.
+
+## 0.37.69 (2026-12-23): character names, never usernames, in Powers' lines (#4011)
+
+- Andy, "no mention of player names. only ever the custom, randomized if they default": Powers' lines, labels and records that named a player by account name now use their display name (with Kingdoms, their character name): Z Fighter tourney judge, crowd and alliance lines, the Other World's spirits, crowds, masters and kin, battle royale fighters and the winners' post, invasion defenders, the Web symbiote's whispers, decoys, fish catch tags, fishermen's board, fish pots, severed heads, ki sense, Cortex foe HUD, nanite tags, suit HUD and power wheel copy slot, energy share hint, boss share cards, Web grudges, nanite cocoons (core/Names).
+- Unmasking a player's corpse names their character, not their account (Names.real, set by Kingdoms).
+- Commands and the server log still use account names. Built; not played.

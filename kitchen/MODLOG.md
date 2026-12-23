@@ -5262,3 +5262,27 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Kitchen on its own (Vanilla+): an axe (or a knife) chopped into an animal's body 4 times, anywhere and at any size, drops exactly what the animal dropped when it died and the body is gone (`CorpseEntity.chopForDrops`). No rough-job halving, no butcher-block bonus, no hides lost to how it died, no unbled spoilage, no extra bird meat.
 - Gone in Vanilla+: meat hooks (nothing hangs, people included), bleeding, skinning, gutting (animals and monsters), cutting big carcasses up piece by piece, cracking small ones with a rock, butcher villagers taking bodies, and the "lay it on a Butcher Block" line on the carry card. Monsters' bodies still open their loot screen as before.
 - Built; not played.
+
+## 0.9.95 (2026-12-23): skeletons risen from rotted zombies fight unarmed until they find a weapon (#4008)
+
+- **Fists first**: Andy: a zombie that deteriorates into a skeleton "should not just get bows, they still fight unarmed until they find a weapon". A skeleton that rises from a rotted or eaten-down zombie corpse is tagged `jaymoskitchen.risen_bones`, gets up empty-handed and punches (the game's own skeleton melee goal for an empty hand).
+- **Finds a weapon**: new `corpse/RisenBones` goal: with no foe it walks to any weapon it can see on the ground within 16 blocks; in a fight only one within 4 blocks, else it keeps punching. It takes one (blade, axe, spear, mace, trident, bow or crossbow) into its hand, fights with it from then on and drops it when it falls. Goal is given again on load from the tag.
+- Built; not played.
+
+## 0.9.96 (2026-12-23): player corpses and catches by character name (#4011)
+
+- A dead player's body is "<character>'s corpse", not the account name's (PlayerCorpses.names, set by Kingdoms to the character name); fish catch tags and fish pots name the angler by display name. Andy: "no mention of player names. only ever the custom".
+- Built; not played.
+
+## 0.9.97 (2026-12-23): A body lying where someone downed crawls isn't flung about (#4012)
+
+- Andy (Reason, 2026-12-23, clip 04-10-34 at 13-21 s): "Bodies still glitching when downed". A pillager's body by a wall flipped and hopped on the spot, on and on, while he walked up and gutted it.
+- Someone downed (Jaymo's Powers) was solid to every body that touched them, as four low boxes along their length, whether the body lay on top of them or not. A body lying on the ground where someone downed lay, or crawled to, was inside those boxes and was shoved out of them every tick they moved; crawling and turning away from whoever came near, they swept through it and kept flinging it for as long as they moved.
+- Now someone downed holds up only a body lying on top of them: its middle above their top when they first meet, kept until it sinks clearly below it (`LevelRagdollWorld#downedUnder`, sharing the heap's kept order, `kept`). A body on the ground beside or under them doesn't feel them, as the one under a heap doesn't feel the one on top.
+- Replayed off-game with a pillager's measured body: someone downed turning on the spot or crawling through a lying body moved its parts up to 0.36 blocks a tick and kept 14 of 16 bodies stirring; with the change none moved. A body dropped across someone lying still still rests on them (8 of 8).
+- All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
+
+## 0.9.98 (2026-12-23): zombies keep their arms and legs after a burning body's ragdoll (#4013)
+
+- **Limbless zombies fixed**: Andy: "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos" (clip 2026-12-23 04-11-34, MCA zombie villagers drawn as a head and a robe). A ragdoll's bending arms and legs (`ragdoll/LimbSplitter`) remembered whether each limb was hidden when its halves were first made, and set that back whenever the model was drawn whole again. A body burning to the bone has its flesh hidden part by part for each draw, so halves first made on a burning zombie's ragdoll remembered "hidden" for good, and every living zombie that renderer drew after had no arms or legs. Now the splitter only undoes the hiding it did itself.
+- Built; not played.

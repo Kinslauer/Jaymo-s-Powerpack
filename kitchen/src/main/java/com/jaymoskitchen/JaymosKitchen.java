@@ -82,6 +82,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.archery.WallPins.register();
 		// (0.5.84) the risen dead get up from where they lay
 		com.jaymoskitchen.corpse.Reanimation.register();
+		com.jaymoskitchen.corpse.RisenBones.register();
 		com.jaymoskitchen.archery.StuckArrows.register();
 		Corpses.register();
 		com.jaymoskitchen.corpse.GoreRules.register();

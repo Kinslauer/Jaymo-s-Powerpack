@@ -372,7 +372,7 @@ public final class TwoStrangers {
 		if (now % LINE_TICKS >= 20) {
 			return;
 		}
-		Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.two_strangers." + side + ".pitch." + a.said(), player.getName()),
+		Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.two_strangers." + side + ".pitch." + a.said(), CharacterNames.nameOf(player)),
 			a.gentle() ? Speech.GOLD : Speech.RED);
 		int said = a.said() + 1;
 		if (said < LINES) {
@@ -496,7 +496,7 @@ public final class TwoStrangers {
 		HUNTS.put(player.getUUID(), new Hunt(rival.getUUID(), now + RIVAL_TICKS));
 		Comrades.aim(rival, player);
 		Speech.say(level, rival, Component.translatable("speech.jaymoskingdoms.two_strangers.rival." + (gentleRival ? "gentle" : "ruthless") + "."
-			+ level.getRandom().nextInt(LINES), player.getName()), Speech.RED, 32.0);
+			+ level.getRandom().nextInt(LINES), CharacterNames.nameOf(player)), Speech.RED, 32.0);
 	}
 
 	private static String rivalName(Pact p) {

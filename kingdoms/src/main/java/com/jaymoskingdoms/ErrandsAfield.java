@@ -294,7 +294,7 @@ public final class ErrandsAfield {
 		}
 		List<Mob> men = level.getEntitiesOfClass(Mob.class, chief.getBoundingBox().inflate(MEN_NEAR), m -> m != chief && m.isAlive() && campOf(m) == camp);
 		DUELS.add(new Duel(player, chief, camp, men, level.getGameTime() + DUEL_TICKS));
-		Speech.say(level, chief, Component.translatable("errand.jaymoskingdoms.chief.called." + level.getRandom().nextInt(LINES), player.getName()), Speech.RED, 32.0);
+		Speech.say(level, chief, Component.translatable("errand.jaymoskingdoms.chief.called." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player)), Speech.RED, 32.0);
 		level.playSound(null, chief.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.HOSTILE, 1.2F, 0.6F);
 		if (!men.isEmpty()) {
 			Mob one = men.getFirst();
@@ -420,7 +420,7 @@ public final class ErrandsAfield {
 		LivingEntity r = ruler;
 		ErrandScenes.later(level, 50, () -> {
 			if (r.isAlive()) {
-				Speech.tell(level, r, player, Component.translatable("errand.jaymoskingdoms.oath.rise", player.getName(), realm.name()), Speech.GOLD);
+				Speech.tell(level, r, player, Component.translatable("errand.jaymoskingdoms.oath.rise", CharacterNames.nameOf(player), realm.name()), Speech.GOLD);
 			}
 		});
 		boolean falseOath = Quests.log(player).stream().anyMatch(q -> q.kind() == Quest.REGICIDE && !q.counted() && q.objective().target().equals("realm:" + realm.id()));
@@ -482,7 +482,7 @@ public final class ErrandsAfield {
 		Entity warlord = q == null ? null : level.getEntity(q.giver().uuid());
 		Entity speaker = warlord instanceof LivingEntity l && l.isAlive() && l.distanceTo(player) < 64.0 ? warlord : men.isEmpty() ? null : men.getFirst();
 		if (speaker != null) {
-			Speech.say(level, speaker, Component.translatable("errand.jaymoskingdoms.war.muster." + level.getRandom().nextInt(LINES), player.getName(), target.name()),
+			Speech.say(level, speaker, Component.translatable("errand.jaymoskingdoms.war.muster." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player), target.name()),
 				Speech.GOLD, 40.0);
 		}
 		int i = 0;
@@ -524,7 +524,7 @@ public final class ErrandsAfield {
 			level.setBlockAndUpdate(sign, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, random.nextInt(16)));
 			if (level.getBlockEntity(sign) instanceof SignBlockEntity be) {
 				List<Component> rows = List.of(Component.translatable("errand.jaymoskingdoms.war.grave.0"), Component.translatable("errand.jaymoskingdoms.war.grave.1"),
-					Component.literal(player.getName().getString()), Component.empty());
+					Component.literal(CharacterNames.nameOf(player).getString()), Component.empty());
 				be.setText(new SignText(rows, rows, DyeColor.GRAY, false), SignTextSlot.FRONT);
 				be.setWaxed(true);
 			}
@@ -799,7 +799,7 @@ public final class ErrandsAfield {
 			if (captain instanceof Mob m) {
 				m.getLookControl().setLookAt(player, 30.0F, 30.0F);
 			}
-			Speech.tell(level, captain, player, Component.translatable("errand.jaymoskingdoms.ship.greet." + level.getRandom().nextInt(LINES), player.getName(),
+			Speech.tell(level, captain, player, Component.translatable("errand.jaymoskingdoms.ship.greet." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player),
 				ship.crew == null ? "" : ship.crew.name), Speech.WHITE);
 		}
 	}

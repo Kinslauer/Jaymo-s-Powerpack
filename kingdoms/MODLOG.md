@@ -29398,3 +29398,38 @@ plain, hard, and a child's own lines), 833 new lines in all; nothing opens the t
   and snowball fights tick only while they last and are capped.
 - Built and compiled; not played. Untested in play: every timing and range, how the scenes sit with MCA's own schedules,
   the footrace's runners on rough ground, and whether the reactions come too often or too seldom.
+
+## 0.24.63 (2026-12-23): stealth ring only when crouched low, kneeling or prone (#4007)
+
+- **Stealth ring**: (Andy 2026-12-23: "it should only be when you crouch, kneel or prone, not sneak, not walk") the ring round the crosshair now shows only in Powers' low crouch (soft while you move, full on one knee) or prone. It no longer pops up for three seconds when someone starts noticing you while you stand, walk or sneak; the eye at the top still tells you that.
+- `StealthRing` (alert timer gone), `SensesClient` (no longer raises it).
+- Built; not played.
+
+## 0.24.64 (2026-12-23): no world-tier weapon for skeletons risen from rotted zombies (#4008)
+
+- `MonsterGear.dress` gives a skeleton tagged `jaymoskitchen.risen_bones` (Kitchen's skeletons risen from rotted zombies) armour as any monster, but no weapon or shield, so it fights unarmed until it finds one (Andy, 2026-12-23).
+- Built; not played.
+
+## 0.24.65 (2026-12-23): Hail wheel clicks no longer punch; skills only in combat mode (#4006)
+
+- **Hail wheel**: a left click on the hail wheel is the wheel's alone again. Jaymo's Powers reads left clicks before vanilla's attack, and since a swing at someone living puts combat mode on, picking on the wheel while looking at the person put combat mode on and threw a punch (the wheel then vanished, as it only stands out of combat mode). The wheel now reads the click first, in its own phase ahead of Powers' fight, the spirits' jab and the sun glance (HailsClient.PICK_PHASE); a click it takes, or the key held from one, goes nowhere else. HailPickMixin still stands in front of Better Combat.
+- **Skills only in combat mode** (Andy: "skills should not be accessible outside combat mode, sometimes i switch to my 1 slot item and it throws the whirlwind"): out of combat mode nothing casts from the skill bar: not the number keys, not right click (the "first skill on right click" setting was casting the big axe's Whirlwind on right click outside combat mode), and not a bar key bound of its own. A cast still going when combat mode ends is called off. Without Jaymo's Powers there's no combat mode and the bar works as before (CombatBar.shut, SkillBarShutMixin on Spell Engine's SpellHotbar.handleSlotsInternal).
+- Built; not played.
+
+## 0.24.66 (2026-12-23): told names over heads, never usernames (#4011)
+
+- **"Call me The Guard" shows over their head**: one who kept their name but told you what to call them (What do I call you?: "The Guard", "The Smith", a made-up name) now wears that name over their head, to you alone, until you learn their real one. Before, an unmet villager's name tag was simply hidden (IntroNameTagMixin, Withholding.standIn).
+- **No player usernames anywhere**: Andy, "no mention of player names. only ever the custom, randomized if they default". Every line, label and record that named a player through the account name now uses their character name (the one picked in MCA's creator, or the random one given for keeping the username; a costume's while masked): court charges and cheers, errand callers, chiefs, oaths, ship greetings, road keepers, two strangers, bank inheritance letters, letters of credit, heirloom blades, shadow names, guild ledger authors, life-aim pages, cafe boards, stall holders, paintings, hair locks, blood bottles, firsts, breakouts, mourning, hunters' marks, mage-school reads, fight pits, contracts, scrying, recollections, the people ledger (CharacterNames.nameOf / plainName).
+- Kingdoms hands Powers and Kitchen the character name too (PowersCompat), so unmasking a player's corpse names who they are and a dead player's body is "<character>'s corpse".
+- Commands and the server log still use account names. Built; not played.
+
+## 0.24.67 (2026-12-23): Hiders turn out for fires, nobody crouches in the open, busy means busy (#4014)
+
+Andy: "anyone busy should not sit inactive like this, he is hiding in plain sight, and could easily fight the fire instead".
+- **A fire beats hiding** (f1, f2): a grown villager hiding from bloodshed who hears the fire alarm lets go of the fright and is turned out to the fire, even while the fighting goes on. Once the fire's out they go back into hiding if a quiet minute hasn't passed since the last blood, or back to their day. Nobody is sent to hide while the alarm rings, and one off at a fire is never the one to peek out for the all-clear (Panics).
+- **No crouching in plain sight** (h1): with home too far or cut off, the nearest roofed building with a door now counts out to 48 blocks (was 16), looked for ring by ring from where they stand, skipping chunks not loaded. With none, they no longer crouch behind a bush in the open: they run away from the danger on their feet, and whenever whoever drew the blood (or the spot it happened) can see them again, they move on. Hiding indoors is as it was (h2).
+- **Busy reasons that stood idle** (b1), each checked:
+  - "busy (hiding)" was shown for anyone with the fire alarm, running to the fire, and for anyone merely near danger. The first now says **busy (fighting the fire)** (new lines in `lang/parts/busy-fire.json`, a fire bubble); the second **busy (watching for danger)**, a reason that had lines but was never given.
+  - Gravediggers kept digging, and a ruler's bearers kept carrying, after they were called to a fire: each tick the duty walked them back. They now set it down, as the town's other bearers and mourners already did.
+  - Fighting, running from danger, talking, tending, seeing to the dead, prisoners, looting and late: all end on a give-up time or need them moving; nothing else found idle.
+- Built; not played.

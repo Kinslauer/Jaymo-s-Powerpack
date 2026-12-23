@@ -22,6 +22,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -29,6 +31,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
@@ -177,6 +180,16 @@ public final class HailsClient {
 	/** The question the wheel last showed answers to ({@link AskHails#asked}), so a new one starts on its first answer. */
 	private static int answersFor = -1;
 	private static double wheel;
+	/**
+	 * The wheel's left clicks are read ahead of every other left click (Andy, 2026-12-23: "trying to hail this npc ... it made
+	 * me punch"): Jaymo's Powers' own clicks (its fight's phase, where a swing at someone living puts combat mode on and the
+	 * string throws the blow), the spirits' jab ({@code SpiritKey}) and the sun glance all read the click before vanilla's
+	 * attack, where {@code HailPickMixin} used to be the first to see it.
+	 */
+	static final Identifier PICK_PHASE = JaymosKingdoms.id("hail_pick");
+	private static final Identifier POWERS_FIGHT = Identifier.fromNamespaceAndPath("jaymospowers", "before_fight");
+	private static final Identifier POWERS_OLD_PHASE = Identifier.fromNamespaceAndPath("jaymospowers", "before_combo_clash");
+
 	/** This press of attack picked on the wheel, and this press of use went back on it (holding either repeats nothing). */
 	private static boolean pickHeld, useHeld;
 	/** Whom the wheel was closed on (right click on the topics), -1 for none; and the question it was closed under. */
@@ -230,6 +243,13 @@ public final class HailsClient {
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("hails"), HailsClient::draw);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(PICK_PHASE, POWERS_FIGHT);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(PICK_PHASE, POWERS_OLD_PHASE);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(PICK_PHASE, com.jaymoskingdoms.client.spirits.SpiritKey.JAB_PHASE);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(PICK_PHASE, Event.DEFAULT_PHASE);
+		// (a click the wheel takes, or the key still held from one, stops here: nobody else's left click hears it, and
+		// vanilla's attack is called off; HailPickMixin still stands in front of Better Combat's)
+		ClientPreAttackCallback.EVENT.register(PICK_PHASE, (minecraft, player, clicks) -> clicks > 0 ? pick() : pickHeld);
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
 				Class<?> lock = Class.forName("com.jaymospowers.client.LockOnClient");
@@ -605,7 +625,7 @@ public final class HailsClient {
 	}
 
 	/**
-	 * Left click (from {@code HailPickMixin}): opens the lit topic, goes Back, says the lit act or answer (back to the
+	 * Left click (from {@link #PICK_PHASE}, ahead of everyone's left clicks, and {@code HailPickMixin}): opens the lit topic, goes Back, says the lit act or answer (back to the
 	 * topics, on the topic it came from), or does the plain right click when that's lit. False when it isn't ours to take
 	 * (no wheel, sneaking, a screen open), and the click swings as ever.
 	 */

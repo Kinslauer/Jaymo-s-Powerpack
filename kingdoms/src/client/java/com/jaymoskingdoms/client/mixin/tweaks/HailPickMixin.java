@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Left click with the hail wheel up picks its lit spoke ({@link HailsClient#pick}): a topic, Back, words to say, an answer,
  * or the plain right click. Holding it then neither swings nor digs. With no wheel up, or sneaking, the click is as it
- * always was. Ahead of the default priority so Better Combat doesn't take the click first.
+ * always was. Ahead of the default priority so Better Combat doesn't take the click first. The click is first read in
+ * {@link HailsClient#PICK_PHASE}, before Jaymo's Powers' own left clicks (which would put combat mode on and swing); a
+ * click taken there is held here ({@link HailsClient#pickHeld}), so it's picked once.
  */
 @Mixin(value = Minecraft.class, priority = 900)
 abstract class HailPickMixin {

@@ -369,7 +369,7 @@ public final class BlightSpread {
 				continue;
 			}
 			v.getLookControl().setLookAt(who, 30.0F, 30.0F);
-			Speech.say(level, v, Component.translatable("blight_spread.jaymoskingdoms.grief." + random.nextInt(GRIEF_LINES), who.getName()), GRIEF_COLOUR,
+			Speech.say(level, v, Component.translatable("blight_spread.jaymoskingdoms.grief." + random.nextInt(GRIEF_LINES), CharacterNames.nameOf(who)), GRIEF_COLOUR,
 				GRIEF_RANGE);
 		}
 	}

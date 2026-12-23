@@ -285,6 +285,7 @@ public final class ThoughtBubbles {
 			case LOOT -> LOOTING;
 			case LATE -> LATE;
 			case HIDING -> FRIGHTENED;
+			case FIRE -> FIRE;
 		};
 	}
 

@@ -779,7 +779,7 @@ final class ErrandScenes {
 				}
 			}));
 		}
-		Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.charge." + level.getRandom().nextInt(LINES), player.getName(),
+		Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.charge." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player),
 			Quests.title(q)), Speech.GOLD, COURT_RANGE + 6.0);
 		if (court.isEmpty()) {
 			return;
@@ -819,7 +819,7 @@ final class ErrandScenes {
 			Mob one = court.getFirst();
 			later(level, 20, () -> {
 				if (one.isAlive()) {
-					Speech.say(level, one, Component.translatable("errand.jaymoskingdoms.court.cheer." + level.getRandom().nextInt(LINES), player.getName()),
+					Speech.say(level, one, Component.translatable("errand.jaymoskingdoms.court.cheer." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player)),
 						Speech.GOLD, 16.0);
 				}
 			});
@@ -830,13 +830,13 @@ final class ErrandScenes {
 			}
 			if (q.kind() == Quest.WARBAND) {
 				// (back from the sack: a feast at the warlord's side)
-				Speech.tell(level, king, player, Component.translatable("errand.jaymoskingdoms.court.feast." + level.getRandom().nextInt(LINES), player.getName()), Speech.GOLD);
+				Speech.tell(level, king, player, Component.translatable("errand.jaymoskingdoms.court.feast." + level.getRandom().nextInt(LINES), CharacterNames.nameOf(player)), Speech.GOLD);
 				player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20 * 6, 0));
 				give(player, new ItemStack(Items.COOKED_BEEF, 4));
 				give(player, new ItemStack(Items.BREAD, 2));
 				level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 1.0F);
 			} else if (!DeedTitles.has(player, DeedTitles.Deed.CHAMPION)) {
-				Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.title", player.getName(), DeedTitles.title(DeedTitles.Deed.CHAMPION)),
+				Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.title", CharacterNames.nameOf(player), DeedTitles.title(DeedTitles.Deed.CHAMPION)),
 					Speech.GOLD, COURT_RANGE + 6.0);
 				DeedTitles.add(player, DeedTitles.Deed.CHAMPION, 1);
 				level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.6F, 1.0F);
@@ -1015,7 +1015,7 @@ final class ErrandScenes {
 			}
 			level.setBlockAndUpdate(at, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, out));
 			if (level.getBlockEntity(at) instanceof SignBlockEntity be) {
-				List<Component> rows = List.of(Component.translatable("errand.jaymoskingdoms.relief.carved.0"), Component.literal(player.getName().getString()),
+				List<Component> rows = List.of(Component.translatable("errand.jaymoskingdoms.relief.carved.0"), Component.literal(CharacterNames.nameOf(player).getString()),
 					Component.translatable("errand.jaymoskingdoms.relief.carved.1"), Component.empty());
 				be.setText(new SignText(rows, rows, DyeColor.BROWN, false), SignTextSlot.FRONT);
 				be.setWaxed(true);

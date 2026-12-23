@@ -81,7 +81,7 @@ public final class BossShare {
 					return f;
 				});
 				fight.harm.merge(player.getUUID(), taken, Float::sum);
-				fight.names.put(player.getUUID(), player.getGameProfile().name());
+				fight.names.put(player.getUUID(), Names.plain(player));
 				fight.health = Math.max(0.0F, entity.getHealth());
 			}
 		});
@@ -94,7 +94,7 @@ public final class BossShare {
 					fight.health = entity.getMaxHealth();
 				}
 				fight.harm.merge(player.getUUID(), fight.health, Float::sum);
-				fight.names.put(player.getUUID(), player.getGameProfile().name());
+				fight.names.put(player.getUUID(), Names.plain(player));
 			}
 			if (fight != null) {
 				fell(entity, fight);

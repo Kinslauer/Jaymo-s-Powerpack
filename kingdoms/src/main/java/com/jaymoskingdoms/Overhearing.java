@@ -249,6 +249,6 @@ final class Overhearing {
 	}
 
 	private static String nameOf(ServerLevel level, UUID id) {
-		return level.getEntity(id) instanceof LivingEntity e ? e.getName().getString() : "";
+		return level.getEntity(id) instanceof LivingEntity e ? CharacterNames.nameOf(e).getString() : "";
 	}
 }

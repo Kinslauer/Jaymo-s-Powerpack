@@ -165,7 +165,7 @@ final class EaselPainting {
 		player.getMainHandItem().shrink(1);
 		Artworks.Grade grade = grade(random, Careers.of(player).rank(Careers.Job.PAINTER.key), variant);
 		Faction f = Theft.lawAt(level, w.easel);
-		Artworks.Work work = new Artworks.Work(player.getUUID(), player.getName().getString(), grade.ordinal(), level.getGameTime() / 24000L,
+		Artworks.Work work = new Artworks.Work(player.getUUID(), CharacterNames.nameOf(player).getString(), grade.ordinal(), level.getGameTime() / 24000L,
 			f == null ? -1 : f.id(), false);
 		ItemStack stack = Artworks.stack(variant, work);
 		Component title = Artworks.title(stack);
