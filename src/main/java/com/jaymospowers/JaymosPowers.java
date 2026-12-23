@@ -411,6 +411,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.OneDimensionDefaults.init();
 		// Ember's Atlas is the map: its minimap only in creative or with the brass eyepiece (its rules file, compat.EmbersAtlasRules)
 		com.jaymospowers.compat.EmbersAtlasRules.init();
+		// each joining player is told which world this is (seed and when it was made), so their map starts afresh on a new one
+		com.jaymospowers.compat.WorldStamp.init();
 		// (0.20.51) Subtle Effects' bone sprites on hurt skeletons off; our splinters instead
 		com.jaymospowers.compat.SubtleEffectsCompat.init();
 		// (0.20.104) Homesteads' workstation advancements only for placing the workstation (not any block)

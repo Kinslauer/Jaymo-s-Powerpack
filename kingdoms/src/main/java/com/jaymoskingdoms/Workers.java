@@ -131,6 +131,10 @@ public final class Workers {
 			Slaves.tick(level, w);
 			return true;
 		}
+		if (FightToSafety.brainStep(mob)) {
+			// (Andy, 2026-12-23) running, and caught or its way shut: it fights its way out, its brain waiting meanwhile
+			return true;
+		}
 		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob) || Mourners.busy(mob)) {
 			// running for a guard (or a guard on the way), or burying someone: both walk them, and their brain waits
 			// (and one at a grave they keep, or seeing the one they mourned again: Mourners)

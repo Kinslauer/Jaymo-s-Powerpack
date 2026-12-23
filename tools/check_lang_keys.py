@@ -96,6 +96,8 @@ FAMILIES = [
 	('speech.jaymoskingdoms.unlit.spot.{0}', [['0', '1', '2', '3']]),
 	('speech.jaymoskingdoms.unlit.{0}.{1}', [['take', 'pass'], ['0', '1', '2']]),
 	('speech.jaymoskingdoms.unlit.learned.{0}', [['fire', 'shot', 'blunt', 'blade', 'magic', 'beast']]),
+	# FightToSafety.say: nextInt(LINES = 4)
+	('speech.jaymoskingdoms.fight_free.{0}', [['0', '1', '2', '3']]),
 	('identity.jaymoskingdoms.unlit.{0}', [['acolyte', 'bonereader', 'gravewright', 'deacon', 'hierophant']]),
 	('book.jaymoskingdoms.unlit_notes.{0}.{1}', [['0', '1', '2'], ['0', '1']]),
 	# SickShunning: turned away from a talk or a trade, and stepping back (nextInt(TALK_LINES / TRADE_LINES / BACK_LINES))

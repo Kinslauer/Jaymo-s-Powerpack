@@ -86,6 +86,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.menu.MinimapHud.init();
+		// Ember's Atlas's minimap in the top-left corner pushes the badge rail down under it
+		EmbersAtlasHud.init();
+		// a server's new world gets a blank Ember's Atlas map (the old world's map is deleted)
+		EmbersAtlasWorlds.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();
 		ExpressionBuild.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
