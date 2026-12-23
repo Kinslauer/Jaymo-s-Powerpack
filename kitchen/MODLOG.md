@@ -5273,3 +5273,11 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - A dead player's body is "<character>'s corpse", not the account name's (PlayerCorpses.names, set by Kingdoms to the character name); fish catch tags and fish pots name the angler by display name. Andy: "no mention of player names. only ever the custom".
 - Built; not played.
+
+## 0.9.97 (2026-12-23): A body lying where someone downed crawls isn't flung about (#4012)
+
+- Andy (Reason, 2026-12-23, clip 04-10-34 at 13-21 s): "Bodies still glitching when downed". A pillager's body by a wall flipped and hopped on the spot, on and on, while he walked up and gutted it.
+- Someone downed (Jaymo's Powers) was solid to every body that touched them, as four low boxes along their length, whether the body lay on top of them or not. A body lying on the ground where someone downed lay, or crawled to, was inside those boxes and was shoved out of them every tick they moved; crawling and turning away from whoever came near, they swept through it and kept flinging it for as long as they moved.
+- Now someone downed holds up only a body lying on top of them: its middle above their top when they first meet, kept until it sinks clearly below it (`LevelRagdollWorld#downedUnder`, sharing the heap's kept order, `kept`). A body on the ground beside or under them doesn't feel them, as the one under a heap doesn't feel the one on top.
+- Replayed off-game with a pillager's measured body: someone downed turning on the spot or crawling through a lying body moved its parts up to 0.36 blocks a tick and kept 14 of 16 bodies stirring; with the change none moved. A body dropped across someone lying still still rests on them (8 of 8).
+- All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
