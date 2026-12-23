@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,14 +25,15 @@ import net.minecraft.server.level.ServerPlayer;
  * <ul>
  * <li>the world's own tier ({@link WorldTiers#floor}) is Legend, so every player stands in Legend and every foe near them
  * takes it;</li>
- * <li>every player, and anyone who joins while it's on, has every rung's deeds done: the great foes counted, the Nether,
- * Wither and Dragon, the ladder's exit deeds and Knowledge 1 to 5. So whatever any tier, deed or knowledge level holds back
- * ({@link TierGate}, illager forts, steam towns, the Deeps and the rest) is open;</li>
+ * <li>every player, and anyone who joins while it's on, has Legend open and stands in it, so whatever a tier holds back
+ * ({@link TierGate}, illager forts, steam towns, the Deeps and the rest) is open. Their deeds, great foes and Knowledge are
+ * left as they are (Andy's pick: Knowledge is its own command, {@code /knowledge <level>});</li>
  * <li>the world counts as fully aged ({@link #aged}): zombie hordes at full strength, horde days and Doomsday omens without
  * waiting their days.</li>
  * </ul>
- * Each player's own tier, great foes and deeds from before are kept on them ({@link #BEFORE}) and put back on the undo (or
- * when they next join, if they were away). The player's own unlocks (skills, powers, spells) are {@code /unlockall}'s.
+ * Each player's tier and opened tier from before are kept on them ({@link #BEFORE}) and put back on the undo (or when they
+ * next join, if they were away); deeds and Knowledge gained meanwhile stay. The player's own unlocks (skills, powers,
+ * spells) are {@code /unlockall}'s.
  * Ops, or a single player world's owner, as {@code /unlockall} is.
  */
 public final class MaxWorld {
@@ -38,11 +41,11 @@ public final class MaxWorld {
 	static final AttachmentType<Integer> ON = AttachmentRegistry.create(JaymosKingdoms.id("max_world"),
 		builder -> builder.persistent(Codec.INT));
 
-	/** A player's world tier standing from before the switch: their tier and their progress up the ladder. */
-	record Before(int tier, WorldTiers.Progress progress) {
+	/** A player's world tier standing from before the switch: the tier they stood in and the highest opened to them by hand. */
+	record Before(int tier, int unlocked) {
 		static final Codec<Before> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("tier").forGetter(Before::tier),
-			WorldTiers.Progress.CODEC.fieldOf("progress").forGetter(Before::progress)
+			Codec.INT.fieldOf("unlocked").forGetter(Before::unlocked)
 		).apply(i, Before::new));
 	}
 
@@ -82,7 +85,6 @@ public final class MaxWorld {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			lift(player);
 		}
-		// (lifts every player to it, again, now that their deeds are in)
 		WorldTiers.setFloor(server, WorldTiers.Tier.LEGEND.ordinal());
 		return !was;
 	}
@@ -113,21 +115,16 @@ public final class MaxWorld {
 		}
 	}
 
-	/** Every rung's deeds done for {@code player}, their standing from before kept (only the first time). */
+	/** Legend opened to {@code player} and stood in, their standing from before kept (only the first time). */
 	static void lift(ServerPlayer player) {
 		WorldTiers.Progress was = WorldTiers.progress(player);
 		if (!player.hasAttached(BEFORE)) {
-			player.setAttached(BEFORE, new Before(WorldTiers.of(player).ordinal(), was));
-		}
-		int feats = 0;
-		for (int bit : WorldTiers.Progress.BITS) {
-			feats |= bit;
+			player.setAttached(BEFORE, new Before(WorldTiers.of(player).ordinal(), was.unlocked()));
 		}
 		int top = WorldTiers.Tier.LEGEND.ordinal();
-		WorldTiers.Progress max = new WorldTiers.Progress(Math.max(was.foes(), WorldTiers.foesNeeded(top)), was.feats() | feats, top);
-		if (!max.equals(was)) {
-			// (quietly, for the deeds: the one line is the tier's own "entered")
-			player.setAttached(WorldTiers.PROGRESS, max);
+		if (was.unlocked() < top) {
+			// (quietly: the one line is the tier's own "entered")
+			player.setAttached(WorldTiers.PROGRESS, new WorldTiers.Progress(was.foes(), was.feats(), top));
 			Stats.attributes(player);
 		}
 		if (WorldTiers.of(player).ordinal() < top) {
@@ -135,14 +132,15 @@ public final class MaxWorld {
 		}
 	}
 
-	/** {@code player}'s tier, great foes and deeds as they were before the switch, if it lifted them. */
+	/** {@code player}'s tier and opened tier as they were before the switch, if it lifted them (deeds gained meanwhile stay). */
 	static void putBack(ServerPlayer player) {
 		Before before = player.getAttached(BEFORE);
 		if (before == null) {
 			return;
 		}
 		player.removeAttached(BEFORE);
-		player.setAttached(WorldTiers.PROGRESS, before.progress());
+		WorldTiers.Progress now = WorldTiers.progress(player);
+		player.setAttached(WorldTiers.PROGRESS, new WorldTiers.Progress(now.foes(), now.feats(), before.unlocked()));
 		Stats.attributes(player);
 		// (not below the world's own floor, as anyone)
 		int tier = Math.max(before.tier(), WorldTiers.floor(player.level().getServer()));
@@ -162,6 +160,24 @@ public final class MaxWorld {
 		dispatcher.register(Commands.literal("maxworld").requires(MaxWorld::allowed)
 			.executes(MaxWorld::startCommand)
 			.then(Commands.literal("undo").executes(MaxWorld::stopCommand)));
+		// (Andy's pick: Knowledge on its own command) /knowledge shows yours, /knowledge <0-5> [player] sets it
+		dispatcher.register(Commands.literal("knowledge").requires(MaxWorld::allowed)
+			.executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				c.getSource().sendSuccess(() -> Component.translatable("command.jaymoskingdoms.knowledge.is", Knowledge.level(player)), false);
+				return Knowledge.level(player);
+			})
+			.then(Commands.argument("level", IntegerArgumentType.integer(0, Knowledge.MAX))
+				.executes(c -> knowledgeCommand(c, c.getSource().getPlayerOrException()))
+				.then(Commands.argument("player", EntityArgument.player())
+					.executes(c -> knowledgeCommand(c, EntityArgument.getPlayer(c, "player"))))));
+	}
+
+	private static int knowledgeCommand(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+		int level = IntegerArgumentType.getInteger(c, "level");
+		Knowledge.set(player, level);
+		c.getSource().sendSuccess(() -> Component.translatable("command.jaymoskingdoms.knowledge.set", CharacterNames.nameOf(player), level), true);
+		return 1;
 	}
 
 	private static int startCommand(CommandContext<CommandSourceStack> c) {

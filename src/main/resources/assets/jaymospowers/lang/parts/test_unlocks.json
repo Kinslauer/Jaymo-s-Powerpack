@@ -17,9 +17,9 @@
 	"setting.jaymospowers.unlock_all_undo.tip": "Puts back how you were before Unlock everything, as /unlockall undo does.",
 	"setting.jaymospowers.unlock_all_undo.go": "Undo",
 	"setting.jaymospowers.max_world": "Max world tier",
-	"setting.jaymospowers.max_world.tip": "Puts the whole world at Legend with every tier's deeds done and the world counted as fully aged, for everyone here and anyone who joins, as /maxworld does. Stays on until you undo it.",
+	"setting.jaymospowers.max_world.tip": "Puts the whole world and everyone in it at Legend, and counts the world as fully aged, as /maxworld does. Anyone who joins is lifted too. Stays on until you undo it. Knowledge is its own command: /knowledge 0-5.",
 	"setting.jaymospowers.max_world.go": "Turn on",
 	"setting.jaymospowers.max_world_undo": "Max world off",
-	"setting.jaymospowers.max_world_undo.tip": "Puts the world's tier and everyone's tier, great foes and deeds back to how they were before Max world tier, as /maxworld undo does.",
+	"setting.jaymospowers.max_world_undo.tip": "Puts the world's tier and everyone's tier back to how they were before Max world tier, as /maxworld undo does.",
 	"setting.jaymospowers.max_world_undo.go": "Undo"
 }

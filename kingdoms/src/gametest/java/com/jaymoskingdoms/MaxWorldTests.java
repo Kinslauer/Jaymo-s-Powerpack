@@ -10,8 +10,9 @@ import net.minecraft.world.level.GameType;
 /**
  * Andy (2026-12-23): "the next time i launch i want to test what the world becomes at max world tier, i want to see
  * everything possible so that should remove every restriction" ({@link MaxWorld}). Turned on, the world's floor is Legend,
- * a player stands in Legend with every rung's deeds and Knowledge 1 to 5, and the world counts as fully aged; turned off,
- * all of it is as it was. (On and off in one tick, so the tests running beside it never see a Legend world.)
+ * a player stands in Legend with their deeds as they were, and the world counts as fully aged; turned off, the tiers are as
+ * they were and what was gained meanwhile stays. Knowledge is its own command ({@link Knowledge#set}). (On and off in one
+ * tick, so the tests running beside it never see a Legend world.)
  */
 public final class MaxWorldTests {
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
@@ -40,24 +41,30 @@ public final class MaxWorldTests {
 			check(helper, WorldTiers.floor(server) == WorldTiers.Tier.LEGEND.ordinal(), "the world's floor is Legend (got %s)", WorldTiers.floor(server));
 			check(helper, WorldTiers.of(player) == WorldTiers.Tier.LEGEND, "the player stands in Legend (got %s)", WorldTiers.of(player));
 			final WorldTiers.Progress p = WorldTiers.progress(player);
-			for (int bit : WorldTiers.Progress.BITS) {
-				check(helper, p.has(bit), "every deed is done (missing %s)", WorldTiers.Progress.featKey(bit));
-			}
-			check(helper, p.foes() >= WorldTiers.foesNeeded(WorldTiers.Tier.LEGEND.ordinal()), "the great foes are counted (got %s)", p.foes());
 			check(helper, p.open() == WorldTiers.Tier.LEGEND.ordinal(), "Legend is open (got %s)", p.open());
-			check(helper, Knowledge.level(p.feats()) == 5, "Knowledge 5 (got %s)", Knowledge.level(p.feats()));
+			check(helper, p.feats() == start.feats() && p.foes() == start.foes(), "the deeds and great foes are left as they were (got %s)", p);
 			check(helper, TierGate.maxGrade(player) >= TierGate.LEGENDARY_GRADE, "Legendary gear is offered (grade %s)", TierGate.maxGrade(player));
 			check(helper, ZombieHordes.begun(server), "the hordes have begun");
 			check(helper, MaxWorld.aged(server, 0L) >= ZombieHordes.GRACE_DAYS + ZombieHordes.RAMP_DAYS, "the world counts as fully aged");
 			check(helper, MaxWorld.aged(server, 0L) >= HordeDays.FIRST_DAY, "horde days can come");
 			check(helper, !MaxWorld.start(server), "turning it on again reports it was on");
+			// Knowledge on its own: up to 5, then down to 2 (the other deeds untouched), then 5 again, gained while it's on
+			Knowledge.set(player, 5);
+			check(helper, Knowledge.level(player) == 5, "Knowledge set to 5 (got %s)", Knowledge.level(player));
+			Knowledge.set(player, 2);
+			check(helper, Knowledge.level(player) == 2, "Knowledge set down to 2 (got %s)", Knowledge.level(player));
+			check(helper, WorldTiers.progress(player).has(WorldTiers.Progress.FORGED), "the forged deed stays");
+			check(helper, !WorldTiers.progress(player).has(WorldTiers.Progress.KNOW_3), "nothing above level 2 is left");
+			Knowledge.set(player, 5);
 		} finally {
 			MaxWorld.stop(server);
 		}
 
 		check(helper, !MaxWorld.on(server), "it's off");
 		check(helper, WorldTiers.floor(server) == floor, "the world's floor is back (got %s, was %s)", WorldTiers.floor(server), floor);
-		check(helper, WorldTiers.progress(player).equals(start), "the player's deeds are back (got %s)", WorldTiers.progress(player));
+		check(helper, WorldTiers.progress(player).unlocked() == start.unlocked(), "the player's opened tier is back (got %s)", WorldTiers.progress(player));
+		check(helper, Knowledge.level(player) == 5 && WorldTiers.progress(player).has(WorldTiers.Progress.FORGED),
+			"what was gained while it was on stays (got %s)", WorldTiers.progress(player));
 		check(helper, WorldTiers.of(player) == WorldTiers.Tier.BORDERLANDS, "the player is back in Borderlands (got %s)", WorldTiers.of(player));
 		check(helper, !player.hasAttached(MaxWorld.BEFORE), "nothing is left kept on the player");
 		check(helper, !MaxWorld.stop(server), "turning it off again reports it was off");

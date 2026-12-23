@@ -1,6 +1,8 @@
 {
-  "command.jaymoskingdoms.maxworld.on": "Max world is on: the world stands at Legend with every deed done, and counts as fully aged. /maxworld undo puts it back.",
-  "command.jaymoskingdoms.maxworld.again": "Max world was already on: everyone here stands at Legend with every deed done.",
-  "command.jaymoskingdoms.maxworld.off": "Max world is off: the world's tier and everyone's tier, great foes and deeds are back as they were.",
-  "command.jaymoskingdoms.maxworld.not_on": "Max world isn't on."
+  "command.jaymoskingdoms.maxworld.on": "Max world is on: the world and everyone in it stand at Legend, and it counts as fully aged. /maxworld undo puts it back.",
+  "command.jaymoskingdoms.maxworld.again": "Max world was already on: everyone here stands at Legend.",
+  "command.jaymoskingdoms.maxworld.off": "Max world is off: the world's tier and everyone's tier are back as they were.",
+  "command.jaymoskingdoms.maxworld.not_on": "Max world isn't on.",
+  "command.jaymoskingdoms.knowledge.is": "Your Knowledge level: %s",
+  "command.jaymoskingdoms.knowledge.set": "%s's Knowledge is now level %s."
 }
