@@ -86,6 +86,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.GolemLiveryLayer.extract(entity, state);
 		// and an NPC archer's quiver (Sidearms)
 		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
+		// a drummer's drum (Drummers)
+		com.jaymoskingdoms.client.WaistDrum.extract(entity, state);
 		// (0.7.641) a stake in a vampire
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
 		// a soldier's rank on their helm (Ranks#CREST)

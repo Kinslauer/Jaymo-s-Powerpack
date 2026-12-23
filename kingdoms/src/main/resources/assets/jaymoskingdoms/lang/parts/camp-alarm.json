@@ -24,5 +24,8 @@
   "subtitles.jaymoskingdoms.camp_alarm.goblin_answer": "Goblin horn answers",
   "subtitles.jaymoskingdoms.camp_alarm.barbarian_crest": "Barbarian warband sounds its horns",
   "subtitles.jaymoskingdoms.camp_alarm.orc_crest": "Orc warband sounds drums and horns",
-  "subtitles.jaymoskingdoms.camp_alarm.goblin_crest": "Goblin warband clamors"
+  "subtitles.jaymoskingdoms.camp_alarm.goblin_crest": "Goblin warband clamors",
+  "subtitles.jaymoskingdoms.camp_alarm.goblin_racket": "Goblins raise a racket",
+  "subtitles.jaymoskingdoms.war_drum.beat": "War drummer beats",
+  "entity.jaymoskingdoms.orc_drummer_of": "Orc Drummer of %s"
 }

@@ -7981,6 +7981,31 @@
 			"jaymoskingdoms:camp_alarm/goblin_crest_2"
 		]
 	},
+	"camp_alarm.goblin_racket": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin_racket",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/goblin_racket_1",
+			"jaymoskingdoms:camp_alarm/goblin_racket_2",
+			"jaymoskingdoms:camp_alarm/goblin_racket_3",
+			"jaymoskingdoms:camp_alarm/goblin_racket_4"
+		]
+	},
+	"war_drum.heavy": {
+		"subtitle": "subtitles.jaymoskingdoms.war_drum.beat",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/drum_heavy_1",
+			"jaymoskingdoms:camp_alarm/drum_heavy_2",
+			"jaymoskingdoms:camp_alarm/drum_heavy_3"
+		]
+	},
+	"war_drum.light": {
+		"subtitle": "subtitles.jaymoskingdoms.war_drum.beat",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/drum_light_1",
+			"jaymoskingdoms:camp_alarm/drum_light_2",
+			"jaymoskingdoms:camp_alarm/drum_light_3"
+		]
+	},
 	"decaying_king_idle": {
 		"subtitle": "subtitles.jaymoskingdoms.decaying_king_idle",
 		"sounds": [

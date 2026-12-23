@@ -348,6 +348,9 @@ public final class Workers {
 		}
 		if (!(mob instanceof Folk) && Raids.isRaider(mob)) {
 			// (0.7.295) a camp's villager out on a raid: its march and plunder; its ways in a fight as at home
+			if (Drummers.is(mob)) {
+				Drummers.note(mob);
+			}
 			if (Greenskins.isRole(w.role())) {
 				Greenskins.step(level, w);
 			}

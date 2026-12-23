@@ -587,6 +587,15 @@ final class OrcBuildings {
 	}
 
 	/** The top of a gate tower, where a ranger stands ({@code side} -1 left of the gate, 1 right). */
+	/** One of the camp's two big war drums ({@code side} -1 or 1: the bone block it stands on), and where its drummer stands to beat it. */
+	static BlockPos drum(BlockPos fire, Direction gate, int side) {
+		return new CampBuildings.Placer(fire, gate, 0).at(side * 3, 0, -3);
+	}
+
+	static BlockPos drumStand(BlockPos fire, Direction gate, int side) {
+		return new CampBuildings.Placer(fire, gate, 0).at(side * 3, 0, -2);
+	}
+
 	static BlockPos towerTop(BlockPos fire, Direction gate, int side) {
 		return new CampBuildings.Placer(fire, gate, 0).at(side * (GATE_HALF + 2), TOWER_HIGH + 1, -RING_RADIUS + 1);
 	}

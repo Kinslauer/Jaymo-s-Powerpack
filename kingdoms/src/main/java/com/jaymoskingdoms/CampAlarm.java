@@ -496,6 +496,11 @@ public final class CampAlarm {
 		}
 		List<Mob> people = level.getEntitiesOfClass(Mob.class, ground.inflate(16.0, 0.0, 16.0), m -> member(m, camp.id()));
 		answer(level, camp, a, people, foes, now);
+		String kind = Camps.kind(server, camp.id());
+		if (GoblinVillages.KIND.equals(kind) && (!foes.isEmpty() || now - a.lastFoe <= CampRacket.LINGER)) {
+			// (a goblin village keeps its racket up for as long as there's a fight, and a little after)
+			CampRacket.keep(level, camp.id(), people, foes, now);
+		}
 		// (Andy's stealth picks d1, d2) the world tier of the players about keeps it on alert longer
 		double sharp = StealthTiers.sharpest(level, Vec3.atCenterOf(fire));
 		if (foes.isEmpty() && now - a.lastFoe >= CALM_TICKS * sharp && now - a.sounded >= MIN_ALERT * sharp) {
@@ -506,8 +511,14 @@ public final class CampAlarm {
 		// (Andy's stealth pick h2) more lights at night, and the palisade held on the side the foe was last
 		boolean lights = level.isDarkOutside() && now % LIGHTS_EVERY < STEP_EVERY;
 		List<Mob> holders = foes.isEmpty() ? holders(people, fire, wall, a) : List.of();
+		List<Mob> drummers = new ArrayList<>();
 		for (Mob m : people) {
 			if (HORNS.containsKey(m)) {
+				continue;
+			}
+			if (Drummers.is(m)) {
+				// (an orc camp's drummers pound its war drums for as long as it's on alert, and fight only who comes at them)
+				drummers.add(m);
 				continue;
 			}
 			if (lights && fighter(m) && m instanceof PathfinderMob pm) {
@@ -538,6 +549,9 @@ public final class CampAlarm {
 				continue;
 			}
 			patrol(level, m, fire, wall, now);
+		}
+		if (!drummers.isEmpty()) {
+			Drummers.camp(level, camp, fire, drummers, foes, calls(server, camp).reach, now);
 		}
 	}
 
@@ -591,7 +605,7 @@ public final class CampAlarm {
 		}
 		List<Mob> fighters = new ArrayList<>();
 		for (Mob m : people) {
-			if (fighter(m) && !HORNS.containsKey(m)) {
+			if (fighter(m) && !HORNS.containsKey(m) && !Drummers.is(m)) {
 				fighters.add(m);
 			}
 		}

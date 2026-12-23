@@ -205,7 +205,7 @@ public final class Barbarians {
 	 */
 	static void addGoals(Folk folk, GoalSelector goals, GoalSelector targets) {
 		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true,
-			(target, level) -> (isRaider(folk) || Sorcery.campCaster(folk)) && prey(folk.factionId(), target)));
+			(target, level) -> (isRaider(folk) || Sorcery.campCaster(folk)) && !Drummers.holdsBack(folk) && prey(folk.factionId(), target)));
 		// ((0.7.148) and a camp's MCA villagers)
 		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true,
 			(target, level) -> folk.combatant() && !isBarbarian(folk) && (target instanceof Folk other ? isBarbarian(other) : isCampVillager(target))));

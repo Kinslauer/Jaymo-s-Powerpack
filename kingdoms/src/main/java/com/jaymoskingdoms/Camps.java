@@ -222,7 +222,7 @@ public final class Camps {
 			PirateCoves.clear();
 			Pirates.clear();
 			SkyPirates.clear();
-			WarDrums.clear();
+			CampRacket.clear();
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> Raids.loaded(entity));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

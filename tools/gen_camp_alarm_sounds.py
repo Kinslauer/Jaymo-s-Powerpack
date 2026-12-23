@@ -4,6 +4,8 @@ voices (Andy, 2026-12-23: "all the encampment blares should be layered and longe
     <kind>_1..4.ogg          the camp alarm: goblins 8 s, barbarians 11 s, orcs 15 s
     <kind>_answer_1..2.ogg   someone else in the camp taking the alarm up
     <kind>_crest_1..2.ogg    a band on the march, as it first comes into sight: goblins 4 s, barbarians 6 s, orcs 9 s
+    goblin_racket_1..4.ogg   4 s of the goblins' din (pots and pans, drums, horns, yelling), played in overlapping waves
+    drum_heavy_1..3.ogg, drum_light_1..3.ogg   one stroke of a drummer's drum (Drummers)
   barbarian: war horns one over another and the raiders' shouts; orc: war drums, tusk-horns and guttural chants;
   goblin: hand-drums and rattles, crooked horns and yips.
 
@@ -565,6 +567,53 @@ def goblin_answer(rng, seconds, version):
     return outdoor_reverb(out, rng, seconds=0.9, decay=0.20, wet=0.18, hi=4300.0)
 
 
+# ---- The goblins' racket, kept up for as long as there is a fight, and the drummers' single strokes --------------------------
+
+
+def clang(hard, rng, pitch=620.0):
+    """A pot, pan or shield struck with a stick: a few partials that don't agree, and the stick's crack."""
+    t = t_axis(0.5)
+    ring = np.zeros(len(t))
+    for ratio, amp, decay in ((1.0, 1.0, 0.11), (2.76, 0.7, 0.08), (5.4, 0.45, 0.05), (8.93, 0.3, 0.03)):
+        ring += amp * np.sin(2.0 * np.pi * pitch * ratio * rng.uniform(0.985, 1.015) * t + rng.uniform(0, 6.28)) * np.exp(-t / decay)
+    crack = bandpass(rng.standard_normal(len(t)), 1500.0, 7000.0) * np.exp(-t / 0.006) * 0.9
+    return np.tanh((ring * 0.6 + crack) * 1.4) * np.clip(t / 0.001, 0.0, 1.0) * hard
+
+
+def goblin_racket(rng, seconds, version):
+    """A slice of the din with no beginning or end to it: pots and pans, hand-drums, rattles, squawking horns and yelling."""
+    out = np.zeros(int(seconds * SR))
+    for at in beats(0.0, seconds - 0.3, 0.17, 0.13):
+        place(out, goblin_drum_tap(rng.uniform(0.55, 0.9), rng, pitch_base=rng.uniform(140.0, 195.0)), at + rng.uniform(-0.02, 0.02))
+    # (pots and pans, two or three goblins at them, none in time with another)
+    for banger in range(3):
+        pitch = (540.0, 760.0, 980.0)[(banger + version) % 3]
+        at = rng.uniform(0.0, 0.2)
+        while at < seconds - 0.4:
+            place(out, clang(rng.uniform(0.5, 0.85), rng, pitch * rng.uniform(0.97, 1.03)) * 0.55, at)
+            at += rng.uniform(0.16, 0.34) * (1.0 + 0.5 * (banger == 2))
+    for at in np.arange(0.1, seconds - 0.2, 0.37):
+        place(out, goblin_rattle(rng.uniform(0.5, 0.8), rng), at + rng.uniform(-0.03, 0.03))
+    for n in range(3):
+        at = (0.05 + 1.25 * n + 0.3 * version) % (seconds - 1.3)
+        crooked_horn(out, at, rng.uniform(0.7, 1.2), (30, 34, 36, 31)[(n + version) % 4], rng, 0.42, wobble_rate=14.0 + 2.0 * n)
+    for at in np.arange(0.0, seconds - 0.7, 0.62):
+        goblin_voices(out, at + rng.uniform(0.0, 0.1), rng.uniform(0.3, 0.55), rng, rng.uniform(0.34, 0.5), n=6)
+    out = outdoor_reverb(out, rng, seconds=0.8, decay=0.18, wet=0.16, hi=4500.0)
+    # (it joins the next slice: in and out quickly, the wave after already sounding)
+    edge = int(0.25 * SR)
+    out[:edge] *= np.linspace(0.0, 1.0, edge)
+    return out
+
+
+def drum_stroke(rng, heavy):
+    """One stroke of a drummer's waist drum (Drummers plays them one at a time, so the pace can change)."""
+    out = np.zeros(int(1.3 * SR))
+    place(out, orc_drum_hit(1.15 if heavy else 0.72, rng, pitch_base=rng.uniform(40.0, 44.0) if heavy else rng.uniform(52.0, 60.0),
+                            decay=0.36 if heavy else 0.26, slap_gain=0.75), 0.005)
+    return outdoor_reverb(out, rng, seconds=1.0, decay=0.22, wet=0.2, hi=2400.0)
+
+
 # ---- Master & encode -------------------------------------------------------------------------------------------------
 
 
@@ -593,6 +642,9 @@ def encode_ogg(samples, path):
     print("wrote", os.path.relpath(path, ROOT))
 
 
+# A slice of the goblins' racket (seconds): CampRacket starts the next before one ends.
+RACKET_SECONDS = 4.0
+
 # kind: (its call, an answer, the seed), and how long each sound is (seconds). CampAlarm and WarDrums hold the same lengths.
 KINDS = {
     "goblin": (goblin_call, goblin_answer, 3300, {"alarm": 8.0, "answer": 3.5, "crest": 4.0}),
@@ -609,6 +661,11 @@ def main():
             encode_ogg(answer(np.random.default_rng(seed + 11 + v), seconds["answer"], v),
                        os.path.join(OUT_DIR, f"{kind}_answer_{v + 1}.ogg"))
             encode_ogg(call(np.random.default_rng(seed + 21 + v), seconds["crest"], v), os.path.join(OUT_DIR, f"{kind}_crest_{v + 1}.ogg"))
+    for v in range(4):
+        encode_ogg(goblin_racket(np.random.default_rng(3340 + v), RACKET_SECONDS, v), os.path.join(OUT_DIR, f"goblin_racket_{v + 1}.ogg"))
+    for v in range(3):
+        encode_ogg(drum_stroke(np.random.default_rng(3260 + v), True), os.path.join(OUT_DIR, f"drum_heavy_{v + 1}.ogg"))
+        encode_ogg(drum_stroke(np.random.default_rng(3270 + v), False), os.path.join(OUT_DIR, f"drum_light_{v + 1}.ogg"))
 
 
 if __name__ == "__main__":

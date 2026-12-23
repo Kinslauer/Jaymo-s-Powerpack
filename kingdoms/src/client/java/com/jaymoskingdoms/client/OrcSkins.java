@@ -43,6 +43,8 @@ final class OrcSkins {
 			RANGERS[i] = JaymosKingdoms.id("textures/entity/orc/ranger_" + i + ".png");
 		}
 		JaymosKingdomsClient.SKINS.put(Orcs.GRUNT, state -> GRUNTS[state.variant % GRUNT_FACES]);
+		// (a drummer has a grunt's face; his drum is WaistDrum's)
+		JaymosKingdomsClient.SKINS.put(Orcs.DRUMMER, state -> GRUNTS[state.variant % GRUNT_FACES]);
 		JaymosKingdomsClient.SKINS.put(Orcs.RANGER, state -> RANGERS[state.variant % RANGER_FACES]);
 		JaymosKingdomsClient.SKINS.put(Orcs.SHAMAN, state -> SHAMAN);
 		JaymosKingdomsClient.SKINS.put(Orcs.WARCHIEF, state -> WARCHIEF);

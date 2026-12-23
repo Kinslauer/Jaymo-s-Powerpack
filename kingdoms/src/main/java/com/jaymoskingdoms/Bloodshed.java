@@ -319,7 +319,7 @@ public final class Bloodshed {
 		boolean spoke = false;
 		for (LivingEntity e : standing) {
 			LivingEntity foe = foe(e, by);
-			if (foe == null || routed(e) || Captains.is(e) || !(e instanceof PathfinderMob pm) || level.getRandom().nextFloat() >= routChance(e)) {
+			if (foe == null || routed(e) || Captains.is(e) || Drummers.heartened(e) || !(e instanceof PathfinderMob pm) || level.getRandom().nextFloat() >= routChance(e)) {
 				continue;
 			}
 			rout(level, pm, foe);
