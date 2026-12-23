@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 05:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 05:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,6 +31,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4008 beheading sound: a gourd caving in and a wet rip (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4007 attack arrows removed (Powers, Kingdoms, 2026-12-23)
 - [ ] #4006 Hail wheel clicks no longer punch; skills only in combat mode (Kingdoms, 2026-12-23)
+- [ ] #4005 goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (Kingdoms, 2026-12-23)
 - [ ] #4004 NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (Kingdoms, 2026-12-23)
 - [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3942 Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box (Powers, 2026-12-21)
 - [ ] #3941 A body lying on the ground stays where it came to rest (Kitchen, 2026-12-21)
 - [ ] #3940 No blood from burning or uncut bodies, and burning flesh shows charred bone (Powers, Kitchen, 2026-12-21)
-- [ ] #3939 Bleeding and final deaths follow the survival difficulty (Powers, Kitchen, 2026-12-21)
-- …and 1639 older ones.
+- …and 1640 older ones.
 
 ## Health
 
