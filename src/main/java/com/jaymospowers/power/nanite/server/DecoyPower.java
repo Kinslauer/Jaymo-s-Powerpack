@@ -139,7 +139,7 @@ public final class DecoyPower {
 		((MannequinAccess) body).nanotech$hideDescription(true);
 		final String name = state.mimic().isPresent() && state.feature(NanoFeatures.COPY_NAME)
 			? copiedName(player, state.mimic().get())
-			: player.getName().getString();
+			: com.jaymospowers.core.Names.of(player).getString();
 		body.setCustomName(Component.literal(name));
 		body.setCustomNameVisible(true);
 		body.setMainArm(player.getMainArm());
@@ -425,7 +425,7 @@ public final class DecoyPower {
 	private static String copiedName(final ServerPlayer player, final ResolvableProfile copied) {
 		final java.util.UUID id = copied.partialProfile().id();
 		final ServerPlayer them = id == null ? null : player.level().getServer().getPlayerList().getPlayer(id);
-		return them != null ? them.getDisplayName().getString() : copied.name().orElse(player.getName().getString());
+		return them != null ? them.getDisplayName().getString() : copied.name().orElse(com.jaymospowers.core.Names.of(player).getString());
 	}
 
 	public static void init() {

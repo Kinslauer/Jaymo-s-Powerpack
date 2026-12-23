@@ -166,7 +166,7 @@ public final class StoryKit {
 			Relics.enchantment(level, Enchantments.SHARPNESS).ifPresent(h -> sword.enchant(h, FALLBACK_SHARPNESS));
 			Relics.enchantment(level, Enchantments.UNBREAKING).ifPresent(h -> sword.enchant(h, FALLBACK_UNBREAKING));
 		}
-		blade.set(DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.heirloom", player.getName()).withStyle(style -> style.withItalic(false)
+		blade.set(DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.heirloom", CharacterNames.nameOf(player)).withStyle(style -> style.withItalic(false)
 			.withColor(ChatFormatting.AQUA)));
 		CustomData.update(DataComponents.CUSTOM_DATA, blade, tag -> tag.putString(HEIRLOOM_KEY, player.getStringUUID()));
 		player.getInventory().placeItemBackInInventory(blade, Prediction.SERVER_ONLY);

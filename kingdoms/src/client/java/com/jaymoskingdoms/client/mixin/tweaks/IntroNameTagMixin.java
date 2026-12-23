@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client.mixin.tweaks;
 
 import com.jaymoskingdoms.Introductions;
+import com.jaymoskingdoms.Withholding;
 import com.jaymoskingdoms.client.JobTitles;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -17,6 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * once you know it, a ruler's carries their title ("Queen Elsa"), and (0.7.220) a player's job shows under it ("Master
  * Woodcutter", {@link JobTitles}) where nothing else does. Before Jaymo's Powers puts a costume's name on
  * the avatar's state, which still shows to everyone.
+ * <p>
+ * (2026-12-23) Andy: "This guy told me to call him guard, so that should really show above him". One who kept their
+ * name but told you what to call them ({@link Withholding#standIn}: "The Guard", "The Smith", a made-up name) wears
+ * that over their head, to you alone, until you learn their real one.
  */
 @Mixin(EntityRenderer.class)
 abstract class IntroNameTagMixin {
@@ -26,6 +31,12 @@ abstract class IntroNameTagMixin {
 			return;
 		}
 		if (!Introductions.knownHere(entity)) {
+			Component standIn = Withholding.standIn(Introductions.viewer.get(), entity);
+			if (standIn != null) {
+				state.nameTag = standIn;
+				state.scoreText = null;
+				return;
+			}
 			state.nameTag = null;
 			state.scoreText = null;
 			return;

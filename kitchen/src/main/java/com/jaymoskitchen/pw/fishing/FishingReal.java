@@ -577,7 +577,7 @@ public final class FishingReal {
         } else {
             ItemStack loot = FishCatch.loot(kind, kg);
             if (!loot.isEmpty() && sp != null && !loot.is(FishCatch.SHARK_MEAT)) {
-                FishCatch.tag(loot, sp, kg, player.getName().getString(), level, legend);
+                FishCatch.tag(loot, sp, kg, player.getDisplayName().getString(), level, legend);
             }
             if (!loot.isEmpty()) {
                 gives.add(loot);
@@ -585,7 +585,7 @@ public final class FishingReal {
             if (sharkLike(kind) && FishSpecies.SHARK_JAW != null && sp != null) {
                 // the jaw is kept: it carries the catch, so it mounts on a plaque
                 ItemStack jaw = new ItemStack(FishSpecies.SHARK_JAW);
-                FishCatch.tag(jaw, sp, kg, player.getName().getString(), level, legend);
+                FishCatch.tag(jaw, sp, kg, player.getDisplayName().getString(), level, legend);
                 jaw.set(FishCatch.CATCH, FishCatch.info(jaw).withAliveUntil(0L));
                 gives.add(jaw);
             }

@@ -440,7 +440,7 @@ public final class ZFighterTourneyBeats {
 			}
 		}
 		if (known != null && random.nextInt(3) == 0) {
-			line = Component.translatable("tourney.jaymospowers.talk.player." + random.nextInt(3), known.getName());
+			line = Component.translatable("tourney.jaymospowers.talk.player." + random.nextInt(3), com.jaymospowers.core.Names.of(known));
 		} else if (random.nextInt(4) == 0 && roster.stream().anyMatch(Champion::ill)) {
 			Champion ill = roster.stream().filter(Champion::ill).findFirst().orElseThrow();
 			line = Component.translatable("tourney.jaymospowers.talk.ill." + random.nextInt(2), ill.name());
@@ -573,7 +573,7 @@ public final class ZFighterTourneyBeats {
 	static boolean known(ServerLevel level, String kingdom, ServerPlayer player) {
 		CompoundTag book = book(level, kingdom);
 		return book.getCompoundOrEmpty("fame").getIntOr(player.getUUID().toString(), 0) >= 2
-			|| book.getListOrEmpty("winners").stream().anyMatch(t -> t instanceof StringTag s && s.value().equals(player.getName().getString()));
+			|| book.getListOrEmpty("winners").stream().anyMatch(t -> t instanceof StringTag s && s.value().equals(com.jaymospowers.core.Names.of(player).getString()));
 	}
 
 	/**
@@ -817,11 +817,11 @@ public final class ZFighterTourneyBeats {
 		Event e = event;
 		LivingEntity judge = judge();
 		if (judge != null) {
-			say(judge, Component.translatable("tourney.jaymospowers.judge.wrote." + player.getRandom().nextInt(3), player.getName()), WORD_COLOR, SAY_RANGE * 2.0);
+			say(judge, Component.translatable("tourney.jaymospowers.judge.wrote." + player.getRandom().nextInt(3), com.jaymospowers.core.Names.of(player)), WORD_COLOR, SAY_RANGE * 2.0);
 			judge.level().playSound(null, judge.getX(), judge.getY() + 1.0, judge.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		}
 		if (e != null && known(e.level, e.kingdom, player)) {
-			crowdSays("tourney.jaymospowers.crowd.known", 3, CHEER_COLOR, 3, SoundEvents.VILLAGER_CELEBRATE, player.getName());
+			crowdSays("tourney.jaymospowers.crowd.known", 3, CHEER_COLOR, 3, SoundEvents.VILLAGER_CELEBRATE, com.jaymospowers.core.Names.of(player));
 		}
 	}
 
@@ -882,7 +882,7 @@ public final class ZFighterTourneyBeats {
 		Champion c = key.isEmpty() ? null : champion(level, kingdom, key);
 		Component line;
 		if (foe != null && c != null && beaten(level, kingdom, key, foe.getUUID()) >= 2) {
-			line = Component.translatable("tourney.jaymospowers.words.again." + random.nextInt(3), foe.getName());
+			line = Component.translatable("tourney.jaymospowers.words.again." + random.nextInt(3), com.jaymospowers.core.Names.of(foe));
 		} else if (tyrantsMan) {
 			line = Component.translatable("tourney.jaymospowers.words.tyrant." + random.nextInt(3));
 		} else if (c != null && c.ill()) {
@@ -975,10 +975,10 @@ public final class ZFighterTourneyBeats {
 			keep(level, kingdom, book);
 			if (loser != null && "time".equals(how) && loser.entityTags().contains(ILL_TAG)
 				&& level.getGameTime() - STRUCK.getOrDefault(loser.getUUID(), Long.MIN_VALUE / 2) >= GENTLE_TICKS) {
-				if (crowdSays("tourney.jaymospowers.crowd.kind", 3, CHEER_COLOR, 2, SoundEvents.VILLAGER_CELEBRATE, winPlayer.getName()).isEmpty()) {
+				if (crowdSays("tourney.jaymospowers.crowd.kind", 3, CHEER_COLOR, 2, SoundEvents.VILLAGER_CELEBRATE, com.jaymospowers.core.Names.of(winPlayer)).isEmpty()) {
 					LivingEntity judge = judge();
 					if (judge != null) {
-						say(judge, Component.translatable("tourney.jaymospowers.crowd.kind.0", winPlayer.getName()), CHEER_COLOR, SAY_RANGE * 2.0);
+						say(judge, Component.translatable("tourney.jaymospowers.crowd.kind.0", com.jaymospowers.core.Names.of(winPlayer)), CHEER_COLOR, SAY_RANGE * 2.0);
 					}
 				}
 			}
@@ -1248,14 +1248,14 @@ public final class ZFighterTourneyBeats {
 			if (OFFERS.getOrDefault(other.getUUID(), Set.of()).contains(player.getUUID())) {
 				ally(player, other);
 			} else {
-				player.sendOverlayMessage(Component.translatable("tourney.jaymospowers.alliance.offered", other.getName()));
-				other.sendOverlayMessage(Component.translatable("tourney.jaymospowers.alliance.offered_you", player.getName()));
+				player.sendOverlayMessage(Component.translatable("tourney.jaymospowers.alliance.offered", com.jaymospowers.core.Names.of(other)));
+				other.sendOverlayMessage(Component.translatable("tourney.jaymospowers.alliance.offered_you", com.jaymospowers.core.Names.of(player)));
 			}
 			return false;
 		}
 		RandomSource random = player.getRandom();
 		boolean yes = random.nextFloat() < (who instanceof ZFighterRogue ? ROGUE_ALLIES : GIFTED_ALLIES);
-		say(who, Component.translatable("tourney.jaymospowers.alliance." + (yes ? "yes." : "no.") + random.nextInt(2), player.getName()), WORD_COLOR, SAY_RANGE);
+		say(who, Component.translatable("tourney.jaymospowers.alliance." + (yes ? "yes." : "no.") + random.nextInt(2), com.jaymospowers.core.Names.of(player)), WORD_COLOR, SAY_RANGE);
 		if (yes) {
 			ally(player, who);
 			if (who instanceof Mob mob && mob.getTarget() == player) {

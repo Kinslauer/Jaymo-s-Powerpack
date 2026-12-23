@@ -16,6 +16,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
 import org.jspecify.annotations.Nullable;
@@ -150,5 +151,23 @@ public final class CharacterNames {
 	public static @Nullable Component shown(Player player) {
 		Component name = of(player);
 		return name == null ? null : PlayerTeam.formatNameForTeam(player.getTeam(), name);
+	}
+
+	/**
+	 * (2026-12-23) Andy: "there should also be no mention of player names. only ever the custom, randomized if they
+	 * default". What to call {@code e} in a line, a label or a record: a player by what they show as ({@link
+	 * Identities#shownName} on a server: their character name, or a costume's while masked; their display name on a
+	 * client, "Stranger" before you've met), never their username ({@link Entity#getName}); anyone else by their own name.
+	 */
+	public static Component nameOf(Entity e) {
+		if (e instanceof ServerPlayer sp) {
+			return Identities.shownName(sp);
+		}
+		return e instanceof Player p ? p.getDisplayName() : e.getName();
+	}
+
+	/** {@link #nameOf} as plain text, for names kept in records (an owner, a maker, a seller). */
+	public static String plainName(Entity e) {
+		return nameOf(e).getString();
 	}
 }

@@ -301,7 +301,7 @@ public final class LifeAims {
 			String name = CharacterNames.character(player);
 			Classes.PlayerClass cls = Classes.classOf(player);
 			Heritage.Kind heritage = Heritage.of(player);
-			ServerPlayNetworking.send(player, new Page(page, !BOOK_ROADS.contains(road), name == null ? player.getGameProfile().name() : name,
+			ServerPlayNetworking.send(player, new Page(page, !BOOK_ROADS.contains(road), name == null ? CharacterNames.plainName(player) : name,
 				cls == null ? "" : cls.key(), heritage == null ? "" : heritage.key()));
 		}
 	}

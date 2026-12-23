@@ -185,7 +185,7 @@ final class ZFighterOtherWorldBeats {
 			// (a child is no soul in the queue, but the scroll does not leave it out)
 			note(killer, "killed_child", child.getName().getString(), "");
 		} else if (dead instanceof Player victim) {
-			note(killer, "player", victim.getName().getString(), "");
+			note(killer, "player", com.jaymospowers.core.Names.of(victim).getString(), "");
 		} else if (Mortality.boss(dead)) {
 			note(killer, "boss", dead.getName().getString(), "");
 		}
@@ -571,7 +571,7 @@ final class ZFighterOtherWorldBeats {
 		}
 		LivingEntity judge = judge(world);
 		List<Component> lines = new ArrayList<>();
-		lines.add(Component.translatable("otherworld.jaymospowers.scroll.open." + player.getRandom().nextInt(LINES), player.getName()));
+		lines.add(Component.translatable("otherworld.jaymospowers.scroll.open." + player.getRandom().nextInt(LINES), com.jaymospowers.core.Names.of(player)));
 		ListTag ledger = player.getAttachedOrElse(LEDGER, new CompoundTag()).getListOrEmpty("lines");
 		int from = Math.max(0, ledger.size() - SCROLL_LINES);
 		for (int i = from; i < ledger.size(); i++) {
@@ -623,7 +623,7 @@ final class ZFighterOtherWorldBeats {
 			if (s.part == Part.QUEUE && s.owner.equals(player.getUUID()) && slainBy(s, player) && world.getEntity(e.getKey()) instanceof LivingEntity body) {
 				String town = s.who.getStringOr("town", "");
 				say(body, Component.translatable("otherworld.jaymospowers.wronged." + (town.isEmpty() ? "road." : "town.") + player.getRandom().nextInt(LINES),
-					player.getName(), town), WRONGED_COLOR);
+					com.jaymospowers.core.Names.of(player), town), WRONGED_COLOR);
 				WAITING.put(player.getUUID(), new Waiting(e.getKey(), world.getServer().overworld().getGameTime() + ANSWER_TICKS));
 				return;
 			}
@@ -667,14 +667,14 @@ final class ZFighterOtherWorldBeats {
 			if (SORRY_ACTS.contains(act)) {
 				WAITING.remove(player.getUUID());
 				Karma.add(player, SORRY);
-				say(who, Component.translatable("otherworld.jaymospowers.wronged.sorry." + random.nextInt(LINES), player.getName()), SOUL_COLOR);
+				say(who, Component.translatable("otherworld.jaymospowers.wronged.sorry." + random.nextInt(LINES), com.jaymospowers.core.Names.of(player)), SOUL_COLOR);
 				MagicFx.ring(player.level(), who.position().add(0.0, 0.1, 0.0), 1.2F, MagicFx.LIGHT_COLOR);
 				return;
 			}
 			if (MEAN.contains(act)) {
 				WAITING.remove(player.getUUID());
 				Karma.add(player, HAD_IT_COMING);
-				say(who, Component.translatable("otherworld.jaymospowers.wronged.had_it." + random.nextInt(LINES), player.getName()), WRONGED_COLOR);
+				say(who, Component.translatable("otherworld.jaymospowers.wronged.had_it." + random.nextInt(LINES), com.jaymospowers.core.Names.of(player)), WRONGED_COLOR);
 				player.level().playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
 				return;
 			}
@@ -683,7 +683,7 @@ final class ZFighterOtherWorldBeats {
 			case QUEUE -> {
 				if (slainBy(soul, player)) {
 					say(who, Component.translatable("otherworld.jaymospowers.slain." + (MEAN.contains(act) ? "mean." : "said.") + random.nextInt(LINES),
-						player.getName()), WRONGED_COLOR);
+						com.jaymospowers.core.Names.of(player)), WRONGED_COLOR);
 				} else {
 					String town = soul.who.getStringOr("town", "");
 					say(who, Component.translatable("otherworld.jaymospowers.queue." + (town.isEmpty() ? "road." : "town.") + random.nextInt(LINES), town), SOUL_COLOR);
@@ -696,8 +696,8 @@ final class ZFighterOtherWorldBeats {
 					giveErrand(player, who, soul);
 				}
 			}
-			case CROWD -> say(who, Component.translatable("otherworld.jaymospowers.crowd.hail." + random.nextInt(LINES), player.getName()), SOUL_COLOR);
-			case MASTER -> say(who, Component.translatable("otherworld.jaymospowers.master.again." + random.nextInt(LINES), player.getName()), SOUL_COLOR);
+			case CROWD -> say(who, Component.translatable("otherworld.jaymospowers.crowd.hail." + random.nextInt(LINES), com.jaymospowers.core.Names.of(player)), SOUL_COLOR);
+			case MASTER -> say(who, Component.translatable("otherworld.jaymospowers.master.again." + random.nextInt(LINES), com.jaymospowers.core.Names.of(player)), SOUL_COLOR);
 		}
 	}
 
@@ -753,7 +753,7 @@ final class ZFighterOtherWorldBeats {
 			return;
 		}
 		if (carries(player, soul.errand)) {
-			say(spirit, Component.translatable("otherworld.jaymospowers.road.carrying." + player.getRandom().nextInt(LINES), player.getName()), SOUL_COLOR);
+			say(spirit, Component.translatable("otherworld.jaymospowers.road.carrying." + player.getRandom().nextInt(LINES), com.jaymospowers.core.Names.of(player)), SOUL_COLOR);
 			return;
 		}
 		ListTag open = open(player).copy();
@@ -781,7 +781,7 @@ final class ZFighterOtherWorldBeats {
 				ZFighterSagaBeats.later(30, () -> {
 					if (who.isAlive()) {
 						say(who, Component.translatable("otherworld.jaymospowers.kin_heard." + player.getRandom().nextInt(LINES), e.getStringOr("spirit", ""),
-							player.getName()), KIN_COLOR);
+							com.jaymospowers.core.Names.of(player)), KIN_COLOR);
 					}
 				});
 				return true;
@@ -918,7 +918,7 @@ final class ZFighterOtherWorldBeats {
 		ZFighterSagaBeats.later(10, () -> {
 			if (spirit.isAlive()) {
 				say(spirit, master != null
-					? Component.translatable("otherworld.jaymospowers.master.enter." + random.nextInt(LINES), player.getName(), styleName)
+					? Component.translatable("otherworld.jaymospowers.master.enter." + random.nextInt(LINES), com.jaymospowers.core.Names.of(player), styleName)
 					: Component.translatable("otherworld.jaymospowers.spirit.enter." + random.nextInt(LINES), name, styleName), SOUL_COLOR);
 			}
 		});
@@ -983,7 +983,7 @@ final class ZFighterOtherWorldBeats {
 			}
 			world.sendParticles(MagicFx.LIGHT, body.getX(), body.getY() + 2.1, body.getZ(), 6, 0.2, 0.1, 0.2, 0.02);
 			if (n++ % 3 == round % 3 || last) {
-				say(body, Component.translatable("otherworld.jaymospowers.crowd." + (last ? "won." : "round.") + random.nextInt(LINES), player.getName()), CHEER_COLOR);
+				say(body, Component.translatable("otherworld.jaymospowers.crowd." + (last ? "won." : "round.") + random.nextInt(LINES), com.jaymospowers.core.Names.of(player)), CHEER_COLOR);
 			}
 		}
 		if (n > 0) {
@@ -1007,7 +1007,7 @@ final class ZFighterOtherWorldBeats {
 					for (Map.Entry<UUID, Soul> e : SOULS.entrySet()) {
 						if (e.getValue() == soul && world.getEntity(e.getKey()) instanceof LivingEntity body) {
 							ZFighterSagaBeats.later(20, () -> say(body, Component.translatable("otherworld.jaymospowers.master.word." + random.nextInt(LINES),
-								player.getName()), SOUL_COLOR));
+								com.jaymospowers.core.Names.of(player)), SOUL_COLOR));
 						}
 					}
 				});
@@ -1082,7 +1082,7 @@ final class ZFighterOtherWorldBeats {
 						if (who instanceof Mob mob) {
 							mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 						}
-						say(who, Component.translatable("otherworld.jaymospowers.woke." + h + "." + line, player.getName()), KIN_COLOR);
+						say(who, Component.translatable("otherworld.jaymospowers.woke." + h + "." + line, com.jaymospowers.core.Names.of(player)), KIN_COLOR);
 					}
 				});
 				told++;
@@ -1105,7 +1105,7 @@ final class ZFighterOtherWorldBeats {
 				ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 				if (world != null && player != null && world.getEntity(e.getValue().soul()) instanceof LivingEntity body) {
 					// (no answer is an answer: nothing on the page either way)
-					say(body, Component.translatable("otherworld.jaymospowers.wronged.silence." + player.getRandom().nextInt(LINES), player.getName()), SOUL_COLOR);
+					say(body, Component.translatable("otherworld.jaymospowers.wronged.silence." + player.getRandom().nextInt(LINES), com.jaymospowers.core.Names.of(player)), SOUL_COLOR);
 				}
 			}
 		}
@@ -1137,7 +1137,7 @@ final class ZFighterOtherWorldBeats {
 				if (s.part == Part.ROAD && !s.called && mob.distanceToSqr(owner) < CALL_RANGE * CALL_RANGE) {
 					// (it calls to you as you pass: hail it, or ask about its work, for the errand)
 					s.called = true;
-					say(mob, Component.translatable("otherworld.jaymospowers.road.call." + owner.getRandom().nextInt(LINES), owner.getName()), SOUL_COLOR);
+					say(mob, Component.translatable("otherworld.jaymospowers.road.call." + owner.getRandom().nextInt(LINES), com.jaymospowers.core.Names.of(owner)), SOUL_COLOR);
 				}
 				if (now % 10 == 0) {
 					world.sendParticles(MagicFx.LIGHT, mob.getX(), mob.getY() + 0.3, mob.getZ(), 1, 0.25, 0.1, 0.25, 0.0);

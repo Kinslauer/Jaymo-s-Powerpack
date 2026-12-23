@@ -110,7 +110,7 @@ public final class Firsts {
 		Map<String, Cut> cut = world.getAttachedOrElse(CUT, Map.of());
 		if (!cut.containsKey(id)) {
 			Map<String, Cut> now = new HashMap<>(cut);
-			now.put(id, new Cut(player.getName().getString(), day));
+			now.put(id, new Cut(CharacterNames.nameOf(player).getString(), day));
 			world.setAttached(CUT, Map.copyOf(now));
 		}
 	}

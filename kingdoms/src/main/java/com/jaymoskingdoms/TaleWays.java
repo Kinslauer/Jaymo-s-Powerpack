@@ -596,10 +596,10 @@ final class TaleWays {
 		} else if (how.equals("bribe") && won) {
 			Money.charge(player, Tales.faction(player, run), Money.worth(price(t, who)));
 			Recollections.remember(who, player, Recollections.Kind.BRIBED, Component.empty());
-			Witnesses.saw(player, who, "bribe", who.getName().getString(), who);
+			Witnesses.saw(player, who, "bribe", CharacterNames.nameOf(who).getString(), who);
 		} else if (how.equals("threaten")) {
 			Recollections.remember(who, player, Recollections.Kind.THREATENED, Component.empty());
-			Witnesses.saw(player, who, "threaten", who.getName().getString(), who);
+			Witnesses.saw(player, who, "threaten", CharacterNames.nameOf(who).getString(), who);
 		}
 		if (!won && player.level() instanceof ServerLevel level) {
 			MutableComponent refuse = Tales.words(player, run, t, "refuse");

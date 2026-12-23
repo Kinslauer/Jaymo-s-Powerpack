@@ -432,7 +432,7 @@ final class CourtLife {
 		ServerPlayer watcher = watcher(level, jester, ruler);
 		int roll = random.nextInt(10);
 		if (asking != null && roll < 3) {
-			jest(level, jester, asking, "petitioner", Component.literal(asking.getName().getString()));
+			jest(level, jester, asking, "petitioner", Component.literal(CharacterNames.nameOf(asking).getString()));
 		} else if (watcher != null && roll < 6) {
 			if (random.nextInt(RUMOUR_ODDS) == 0) {
 				Component said = RumourChains.begin(level, jester, watcher);

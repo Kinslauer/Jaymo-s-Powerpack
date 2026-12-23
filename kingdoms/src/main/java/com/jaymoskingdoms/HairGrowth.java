@@ -858,7 +858,7 @@ public final class HairGrowth {
 		player.setAttached(CUT_AT, level.getGameTime());
 		player.getItemInHand(hand).hurtAndBreak(1, player, hand);
 		player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
-		ItemStack lock = Hair.lockOf(player.getUUID(), player.getName().getString());
+		ItemStack lock = Hair.lockOf(player.getUUID(), CharacterNames.nameOf(player).getString());
 		if (!player.getInventory().add(lock)) {
 			player.drop(lock, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
@@ -1275,7 +1275,7 @@ public final class HairGrowth {
 		if (p.cutRows() > 0.0F) {
 			player.setAttached(CUT_AT, player.level().getGameTime());
 			if (!p.burn() && p.tailor() != null) {
-				HairBasket.add(player.level(), p.tailor(), player.getUUID(), player.getName().getString(), p.cutRows());
+				HairBasket.add(player.level(), p.tailor(), player.getUUID(), CharacterNames.nameOf(player).getString(), p.cutRows());
 			}
 		}
 	}

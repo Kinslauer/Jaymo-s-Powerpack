@@ -577,7 +577,7 @@ final class Contracts {
 			QuestJobs.done(level, holder, done);
 			Faction f = town(level, q);
 			if (f != null) {
-				ending(level, holder, f, person.getName().getString(), s, true);
+				ending(level, holder, f, CharacterNames.nameOf(person).getString(), s, true);
 				if (!beast) {
 					Reputation.change(holder, f, -MURDER_REPUTATION);
 				}
@@ -605,7 +605,7 @@ final class Contracts {
 		Faction f = town(level, q);
 		if (f != null) {
 			Reputation.change(player, f, LIFT_REPUTATION);
-			ending(level, player, f, person.getName().getString(), s, false);
+			ending(level, player, f, CharacterNames.nameOf(person).getString(), s, false);
 		}
 		if (person instanceof Villager v) {
 			McaCompat.hearts(v, player, LIFT_HEARTS * 5);
