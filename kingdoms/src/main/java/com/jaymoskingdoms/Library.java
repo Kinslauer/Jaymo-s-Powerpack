@@ -649,18 +649,22 @@ final class Library {
 		BlockPos corner = new BlockPos(site.center().getX() - w / 2, site.floor() - b.buried(), site.center().getZ() - d / 2);
 		BoundingBox box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + w - 1, corner.getY() + bp.height() - 1,
 			corner.getZ() + d - 1);
-		GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
-		hollow(level, bp, corner, site.floor(), turn);
-		List<BlockPos> frames = new ArrayList<>();
-		for (Blueprint.Placement pl : bp.blocks()) {
-			BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), bp.width(), bp.depth(), turn));
-			if (pl.state().is(Blocks.END_PORTAL_FRAME)) {
-				frames.add(at);
+		// (water a block is laid in goes, not pushed up into the castle: StillWater)
+		Blueprint plan = bp;
+		StillWater.hold(() -> {
+			GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
+			hollow(level, plan, corner, site.floor(), turn);
+			List<BlockPos> frames = new ArrayList<>();
+			for (Blueprint.Placement pl : plan.blocks()) {
+				BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), plan.width(), plan.depth(), turn));
+				if (pl.state().is(Blocks.END_PORTAL_FRAME)) {
+					frames.add(at);
+				}
+				level.setBlock(at, lived(bed(pl)).rotate(turn), Block.UPDATE_CLIENTS);
 			}
-			level.setBlock(at, lived(bed(pl)).rotate(turn), Block.UPDATE_CLIENTS);
-		}
-		vault(level, frames);
-		GrandSeats.footing(level, box, corner.getY());
+			vault(level, frames);
+			GrandSeats.footing(level, box, corner.getY());
+		});
 		Holds.guard(server, kingdom.id(), box);
 		// the throne on its main floor, the panic room under it, archers on the walls round it (as a village seat's)
 		Seats.Room room = Seats.court(level, new Seats.Building(box, "jaymoskingdoms:castle/" + b.id()), bell);
