@@ -5281,3 +5281,8 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Now someone downed holds up only a body lying on top of them: its middle above their top when they first meet, kept until it sinks clearly below it (`LevelRagdollWorld#downedUnder`, sharing the heap's kept order, `kept`). A body on the ground beside or under them doesn't feel them, as the one under a heap doesn't feel the one on top.
 - Replayed off-game with a pillager's measured body: someone downed turning on the spot or crawling through a lying body moved its parts up to 0.36 blocks a tick and kept 14 of 16 bodies stirring; with the change none moved. A body dropped across someone lying still still rests on them (8 of 8).
 - All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
+
+## 0.9.98 (2026-12-23): zombies keep their arms and legs after a burning body's ragdoll (#4013)
+
+- **Limbless zombies fixed**: Andy: "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos" (clip 2026-12-23 04-11-34, MCA zombie villagers drawn as a head and a robe). A ragdoll's bending arms and legs (`ragdoll/LimbSplitter`) remembered whether each limb was hidden when its halves were first made, and set that back whenever the model was drawn whole again. A body burning to the bone has its flesh hidden part by part for each draw, so halves first made on a burning zombie's ragdoll remembered "hidden" for good, and every living zombie that renderer drew after had no arms or legs. Now the splitter only undoes the hiding it did itself.
+- Built; not played.
