@@ -121,15 +121,18 @@ final class HighCitadels {
 		MinecraftServer server = level.getServer();
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle);
 		Faction founded;
-		if (Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING) == null) {
+		// (on a small island never a kingdom: a fief of the mainland's nearest, or it waits for one: Isles)
+		boolean isle = Isles.small(level, top);
+		if (!isle && Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING) == null) {
 			founded = KingdomEvents.foundIn(level, top, start);
 		} else {
-			Faction lord = lord(server, top);
+			Faction lord = isle ? Isles.lord(level, top) : lord(server, top);
 			if (lord == null) {
 				// (a realm stands near and none has room for a fiefdom: it waits, and is looked at again later)
 				return;
 			}
 			founded = GrimSites.foundFief(level, start, kind.fief(), lord, "message.jaymoskingdoms." + kind.fief() + ".fiefdom");
+			Isles.settle(level, founded);
 		}
 		if (founded == null) {
 			JaymosKingdoms.LOGGER.info("The {} at {} has no hall fit for a seat", kind.fief(), middle);

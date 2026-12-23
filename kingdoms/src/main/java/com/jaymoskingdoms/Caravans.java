@@ -452,8 +452,8 @@ final class Caravans {
 		Ledger l = ledger(server);
 		int id = l.nextId();
 		boolean mounted = f.type().isRealm() && Wealth.atLeast(server, f, Wealth.Tier.PROSPEROUS);
-		// (village mods patch 7) a raft town's output goes by skiff from its mooring (TidalTowns)
-		boolean raft = TidalTowns.is(server, f);
+		// (village mods patch 7) a raft town's output goes by skiff from its mooring (TidalTowns), and a free island village's (Isles)
+		boolean raft = Isles.port(server, f);
 		Caravan c = new Caravan(id, f.id(), to.id(), false, raft ? TradeRoutes.quay(server, f) : start(f), carts, HAVEN_GUARDS + carts.size() / CARTS_PER_GUARD, mounted && !raft, now,
 			now + STOP_TICKS / 2, raft ? TradeRoutes.BOAT : TradeRoutes.CART, false, -1, false);
 		Map<String, Caravan> all = new HashMap<>(l.caravans());
@@ -646,8 +646,11 @@ final class Caravans {
 		Ledger l = ledger(server);
 		int id = l.nextId();
 		int guards = GUARDS_BASE + carts.size() / CARTS_PER_GUARD;
-		boolean mounted = Wealth.atLeast(server, lord, Wealth.Tier.PROSPEROUS);
-		Caravan c = new Caravan(id, f.id(), lord.id(), false, start(f), carts, guards, mounted, now, now + STOP_TICKS / 2, TradeRoutes.CART, false, -1, false);
+		// (an island's fief sends its tribute over by skiff: there is no road off the island, Isles)
+		boolean isle = Isles.seaborne(server, f);
+		boolean mounted = !isle && Wealth.atLeast(server, lord, Wealth.Tier.PROSPEROUS);
+		Caravan c = new Caravan(id, f.id(), lord.id(), false, isle ? TradeRoutes.quay(server, f) : start(f), carts, guards, mounted, now, now + STOP_TICKS / 2,
+			isle ? TradeRoutes.BOAT : TradeRoutes.CART, false, -1, false);
 		Map<String, Caravan> all = new HashMap<>(l.caravans());
 		all.put(Integer.toString(id), c);
 		Map<String, Long> next = new HashMap<>(l.next());

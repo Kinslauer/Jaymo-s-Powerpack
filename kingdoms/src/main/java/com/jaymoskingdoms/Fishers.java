@@ -115,12 +115,12 @@ final class Fishers {
 			return;
 		}
 		for (Faction f : Factions.all(server)) {
-			// (village mods patch 7) a raft town's own fishers put out from its mooring too (TidalTowns)
-			boolean raft = TidalTowns.is(server, f);
+			// (village mods patch 7) a raft town's own fishers put out from its mooring too (TidalTowns), and a free island village's (Isles)
+			boolean raft = Isles.port(server, f);
 			if (!f.type().isRealm() && !raft || f.fallen()) {
 				continue;
 			}
-			Navies.Harbour h = raft ? TidalTowns.moor(level, f) : Navies.harbour(server, f.id());
+			Navies.Harbour h = raft ? Isles.moor(level, f) : Navies.harbour(server, f.id());
 			if (h == null || !level.isPositionEntityTicking(h.mooring())) {
 				continue;
 			}
@@ -352,7 +352,7 @@ final class Fishers {
 	private static BlockPos tripGrounds(ServerLevel level, Crew crew, RandomSource random) {
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.get(server, crew.faction);
-		Navies.Harbour h = f == null ? null : TidalTowns.is(server, f) ? TidalTowns.moor(level, f) : Navies.harbour(server, f.id());
+		Navies.Harbour h = f == null ? null : Isles.port(server, f) ? Isles.moor(level, f) : Navies.harbour(server, f.id());
 		return h != null ? grounds(level, h, random) : nextGround(level, crew.home, random);
 	}
 

@@ -237,7 +237,7 @@ public final class VillageStyles {
 			Direction toward = Direction.getApproximateNearest(player.getX() - at.getX(), 0, player.getZ() - at.getZ());
 			Direction gate = style.facer != null ? style.facer.face(level, at, toward) : toward;
 			if (style.capital) {
-				if (foundCapital(level, style, at, floor, gate) != null) {
+				if (!Isles.small(level, at) && foundCapital(level, style, at, floor, gate) != null) {
 					return;
 				}
 			} else {

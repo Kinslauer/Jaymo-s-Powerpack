@@ -54,10 +54,11 @@ public final class Villages {
 
 	/**
 	 * (0.7.598) A new village sides with the nearest standing kingdom within {@link #ALLY_REACH} of its bell (Andy: the
-	 * smaller villages are "allied to larger kingdoms"). None that near: it stands alone, as before.
+	 * smaller villages are "allied to larger kingdoms"). None that near, or on a small island ({@link Isles}): it stands alone.
 	 */
 	static void ally(MinecraftServer server, @Nullable Faction village) {
-		if (village == null) {
+		// (a small island's village is free, and lives by the sea: Isles)
+		if (village == null || Isles.settle(Factions.level(server), village)) {
 			return;
 		}
 		Faction nearest = null;

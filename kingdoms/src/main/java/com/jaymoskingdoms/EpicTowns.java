@@ -261,6 +261,11 @@ public final class EpicTowns {
 		}
 		Laying laying = LAYING.get(centre.pack());
 		if (laying == null) {
+			if (Isles.small(level, at.getX(), at.getZ())) {
+				RAISE_FAILED.add(centre.pack());
+				JaymosKingdoms.LOGGER.info("No kingdom is raised at {}: it is a small island", at);
+				return null;
+			}
 			String id = villageFor(Palette.at(level, at));
 			Optional<Holder.Reference<Structure>> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(id));
 			if (holder.isEmpty()) {
@@ -435,6 +440,10 @@ public final class EpicTowns {
 		Far looking = far;
 		if (now - looking.since() > FAR_WAIT_TICKS) {
 			return pass(looking, "its land was not made in time");
+		}
+		if (Isles.small(level, looking.chunk().getMiddleBlockX(), looking.chunk().getMiddleBlockZ())) {
+			// (before its land is made)
+			return pass(looking, "it stands on a small island");
 		}
 		level.getChunkSource().addTicketWithRadius(FAR, looking.chunk(), FAR_LAND);
 		LevelChunk chunk = level.getChunkSource().getChunkNow(looking.chunk().x(), looking.chunk().z());
