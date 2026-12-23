@@ -26,8 +26,9 @@ import org.jspecify.annotations.Nullable;
  * who could spot you ({@link Noticers.Seen}), pointing their way: ahead at the top, behind at the bottom.
  * <ul>
  * <li><b>When</b> (c1, "crouch not sneak, gets stronger if you stop to kneel"): in Jaymo's Powers' low crouch, or prone.
- * Soft ({@link #SOFT}) while you move, full strength once you stop (on one knee, or lying still). Standing or in a plain
- * sneak it comes up for {@link #ALERT_TICKS} each time someone starts noticing you or spots you.</li>
+ * Soft ({@link #SOFT}) while you move, full strength once you stop (on one knee, or lying still). (2026-12-23, Andy: "it
+ * should only be when you crouch, kneel or prone, not sneak, not walk".) Standing, walking or in a plain sneak it never
+ * shows, not even when someone starts noticing you: the eye at the top tells you that.</li>
  * <li><b>Colour</b> (c3): dim grey, could spot you but hasn't noticed; white filling to amber, noticing; red, spotted you;
  * a broken amber arc, searching. With Colour-blind colours on, amber is sky blue and red is violet (c7). A red arc blinks
  * just after you're spotted, only with Flashes on Full.</li>
@@ -47,8 +48,6 @@ final class StealthRing {
 	static final float SOFT = 0.6F;
 	/** Fading in and out (a quarter second), and between soft and full, a tick. */
 	private static final float FADE = 0.2F, FIRM = 0.1F;
-	/** Standing, how long (ticks) it stays up after someone starts noticing you. */
-	static final int ALERT_TICKS = 60;
 	/** Moving less than this a tick (blocks, across the ground), for this many ticks, is stopped: Powers' {@code Kneel}'s own rule. */
 	private static final double STILL = 0.03;
 	private static final int KNEEL_AFTER = 8;
@@ -72,7 +71,7 @@ final class StealthRing {
 
 	private static boolean low;
 	private static float shown, lastShown, strength = SOFT, lastStrength = SOFT;
-	private static int alertLeft, stillFor, ticks;
+	private static int stillFor, ticks;
 	/** Whose pocket a lift would go in (-1: nobody's), and the chance they'd feel it (percent). */
 	private static int oddsMark = -1, oddsPercent;
 
@@ -104,13 +103,8 @@ final class StealthRing {
 		low = false;
 		shown = lastShown = 0.0F;
 		strength = lastStrength = SOFT;
-		alertLeft = stillFor = 0;
+		stillFor = 0;
 		oddsMark = -1;
-	}
-
-	/** Someone has just started noticing you, or spotted you. */
-	static void alert() {
-		alertLeft = ALERT_TICKS;
 	}
 
 	/** Whether you're down in the low crouch or prone, where the stealth HUD shows in full. */
@@ -130,16 +124,13 @@ final class StealthRing {
 			&& (PowersCompat.prone(me) || me.isShiftKeyDown() && PowersCompat.lowStance(me));
 		double dx = me == null ? 0.0 : me.getX() - me.xo, dz = me == null ? 0.0 : me.getZ() - me.zo;
 		stillFor = low && me.onGround() && dx * dx + dz * dz < STILL * STILL ? stillFor + 1 : 0;
-		if (alertLeft > 0) {
-			alertLeft--;
-		}
 		lastShown = shown;
-		boolean up = StealthHudSettings.ring() && (low || alertLeft > 0);
+		boolean up = StealthHudSettings.ring() && low;
 		shown = up ? Math.min(1.0F, shown + FADE) : Math.max(0.0F, shown - FADE);
 		lastStrength = strength;
-		// (a warning on your feet is at full strength; fading out, it keeps the strength it had)
+		// (fading out, it keeps the strength it had)
 		if (up) {
-			float to = !low || stillFor >= KNEEL_AFTER ? 1.0F : SOFT;
+			float to = stillFor >= KNEEL_AFTER ? 1.0F : SOFT;
 			strength += Mth.clamp(to - strength, -FIRM, FIRM);
 		}
 	}
