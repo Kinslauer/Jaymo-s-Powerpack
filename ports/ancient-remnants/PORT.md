@@ -54,6 +54,8 @@ there is no 26.2 or 26.3 build.
   - needs Forge Config API Port;
   - recommends YACL for the config screen;
   - its description and contributors say it is this pack's 26.3 port, made with Obscuria's permission.
+  - its `id` and its `java`, `minecraft` and `fabricloader` needs are written out, not `${...}` placeholders, so
+    the pack's `checkPackMods` can read them from source.
 
 ## Sending it back to Obscuria
 Upstream builds every loader from `common/` and uses Fragmentum throughout. A pull request back would put the

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "${mod_id}",
+  "id": "ancient_remnants",
   "version": "${version}",
   "name": "${mod_name}",
   "description": "${description} Ported to 26.3 Fabric for Jaymo's Powers, with Obscuria's permission.",
@@ -32,9 +32,9 @@
     "${mod_id}.fabric.mixins.json"
   ],
   "depends": {
-    "java": ">=${java_version}",
-    "minecraft": "~${minecraft_version}",
-    "fabricloader": ">=${fabric_loader_version}",
+    "java": ">=25",
+    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
     "fabric-api": "*",
     "forgeconfigapiport": "*"
   },
