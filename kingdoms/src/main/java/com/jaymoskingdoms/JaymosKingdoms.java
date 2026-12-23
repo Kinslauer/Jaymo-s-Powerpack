@@ -1034,6 +1034,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// coins tossed from the hand draw the villagers near to scramble for them
 		CoinToss.register();
 		Curiosity.register();
+		StreetFolk.register();
+		StreetSense.register();
 		Hush.register();
 		Manners.register();
 		Lanterns.register();
