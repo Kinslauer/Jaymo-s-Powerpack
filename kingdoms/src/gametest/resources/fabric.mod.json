@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymoskingdoms.IslesTests",
+			"com.jaymoskingdoms.SmithTakesApartTests",
 			"com.jaymoskingdoms.LogCarryTests",
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",

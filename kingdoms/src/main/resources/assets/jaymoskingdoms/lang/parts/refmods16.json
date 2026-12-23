@@ -121,5 +121,8 @@
   "message.jaymoskingdoms.salvage.fee": "The smith breaks down unwanted gear for %s emerald a piece.",
   "message.jaymoskingdoms.salvage.confirm": "The smith weighs %s. Sneak and use the smith again to have it broken down; any enchantment on it is lost.",
   "message.jaymoskingdoms.salvage.unwanted": "The smith breaks it down and hands you %1$s %2$s.",
-  "message.jaymoskingdoms.salvage.nothing": "The smith breaks it down. Nothing in it worth keeping."
+  "message.jaymoskingdoms.salvage.nothing": "The smith breaks it down. Nothing in it worth keeping.",
+  "message.jaymoskingdoms.salvage.take_apart_cost": "The smith would take apart %1$s for %2$s.",
+  "message.jaymoskingdoms.salvage.take_apart_confirm": "The smith weighs %s. Sneak and use the smith again to have it taken apart; a plain book in your pack takes its enchantments, without one they're lost.",
+  "message.jaymoskingdoms.salvage.taken_apart": "The smith takes apart %1$s %2$s for %3$s and keeps a cut of the parts."
 }
