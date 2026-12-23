@@ -54,7 +54,7 @@ def add_animations(model, anims, bone_uuids):
 			for ch, frames in channels.items():
 				for t, v in frames:
 					keys.append({"channel": ch, "data_points": [{"x": v[0], "y": v[1], "z": v[2]}], "uuid": uid(), "time": t,
-								 "color": -1, "interpolation": "catmullrom"})
+								 "color": -1, "interpolation": a.get("lerp", "catmullrom")})
 			animators[bone_uuids[bone]] = {"name": bone, "type": "bone", "keyframes": keys}
 		model.setdefault("animations", []).append({"uuid": uid(), "name": a["name"], "loop": a["loop"], "override": False,
 												   "length": a["length"], "snapping": 24, "selected": False, "anim_time_update": "",

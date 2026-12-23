@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
@@ -72,6 +73,8 @@ public final class ChronoGlyphs {
 	}
 
 	private static final Int2ObjectMap<Swarm> SWARMS = new Int2ObjectOpenHashMap<>();
+	/** Who else holds the clock here, by entity id: a film's Chrono, who is an actor and no player ({@link #mark}). */
+	private static final it.unimi.dsi.fastutil.ints.IntSet MARKED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
 	private static @Nullable ClientLevel level;
 
 	private ChronoGlyphs() {
@@ -89,7 +92,24 @@ public final class ChronoGlyphs {
 		return ChronoTimeStopClient.isOwner(player) || player.hasAttached(ChronoSlowTime.SLOWING) && Powers.has(player, ChronoPower.INSTANCE);
 	}
 
+	/**
+	 * A film's Chrono (Kingdoms' teaser): {@code entity} has the glyphs and their shimmer from now on as a Chrono holding
+	 * the clock does, or, {@code holding} false, lets them go (they burst outward and fade).
+	 */
+	public static void mark(Entity entity, boolean holding) {
+		if (holding) {
+			MARKED.add(entity.getId());
+		} else {
+			MARKED.remove(entity.getId());
+		}
+	}
+
+	private static boolean holds(Entity entity) {
+		return entity instanceof Player player ? holdsClock(player) : MARKED.contains(entity.getId());
+	}
+
 	private static void clear() {
+		MARKED.clear();
 		for (Swarm swarm : SWARMS.values()) {
 			swarm.live = false; // (its shimmer fades itself out)
 		}
@@ -109,13 +129,22 @@ public final class ChronoGlyphs {
 				SWARMS.put(player.getId(), new Swarm(player.position(), LowEndMode.on() ? COUNT_LOW : COUNT, level.getRandom()));
 			}
 		}
+		for (var it = MARKED.iterator(); it.hasNext();) {
+			int id = it.nextInt();
+			Entity marked = level.getEntity(id);
+			if (marked == null) {
+				it.remove();
+			} else if (shown(marked) && !SWARMS.containsKey(id)) {
+				SWARMS.put(id, new Swarm(marked.position(), LowEndMode.on() ? COUNT_LOW : COUNT, level.getRandom()));
+			}
+		}
 		if (SWARMS.isEmpty()) {
 			return;
 		}
 		for (Iterator<Int2ObjectMap.Entry<Swarm>> it = SWARMS.int2ObjectEntrySet().iterator(); it.hasNext();) {
 			Int2ObjectMap.Entry<Swarm> entry = it.next();
 			Swarm swarm = entry.getValue();
-			Player player = level.getEntity(entry.getIntKey()) instanceof Player p ? p : null;
+			Entity player = level.getEntity(entry.getIntKey());
 			if (player != null && !shown(player)) {
 				// gone unseen: nothing may give him away
 				swarm.live = false;
@@ -123,7 +152,7 @@ public final class ChronoGlyphs {
 				continue;
 			}
 			swarm.step(player == null ? swarm.feet : player.position(), player == null ? swarm.height : player.getBbHeight(),
-				player != null && player.isAlive() && holdsClock(player));
+				player != null && player.isAlive() && holds(player));
 			if (swarm.done()) {
 				it.remove();
 			} else if (swarm.live) {
@@ -132,7 +161,7 @@ public final class ChronoGlyphs {
 		}
 	}
 
-	private static boolean shown(Player player) {
+	private static boolean shown(Entity player) {
 		return !player.isInvisible() && !player.isSpectator();
 	}
 

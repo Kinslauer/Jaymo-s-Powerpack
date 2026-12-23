@@ -51,7 +51,15 @@ public final class LoreFilms {
 	 * in the keep, the last of the old legion going back into the ground. No words. It plays at the ford itself.
 	 */
 	public static final String SECOND_DEFENCE = "second_defence";
-	public static final List<String> ALL = List.of(LONG_DEFENCE, SECOND_DEFENCE);
+	/**
+	 * The Reason teaser, staged in the game for whoever records it (Andy, 2026-12-23: "can you do an in game render for
+	 * both now?"; by command only: no book or teller plays it). Its first part is the frozen field: two hosts run at each
+	 * other, time is stopped a step before they meet and one knight walks out between them; then time runs on. It is
+	 * played where the player stands, on the world's own ground, facing the way they face (the men come from behind
+	 * them, the orcs from ahead), always at a clear dawn. {@code /kingdom film place teaser} finds open ground for it.
+	 */
+	public static final String TEASER = "teaser";
+	public static final List<String> ALL = List.of(LONG_DEFENCE, SECOND_DEFENCE, TEASER);
 	/** Lore books that carry a film: the book's id ({@link LoreBooks#idOf}) to the film it plays the first time it's opened. */
 	static final Map<String, String> BOOK_FILMS = Map.of(JaymosKingdoms.id("the_long_defence").toString(), LONG_DEFENCE);
 
@@ -60,7 +68,7 @@ public final class LoreFilms {
 	 * player takes no harm while one plays, since their keys don't answer. The protection ends early once they strike a blow
 	 * or walk off from where it began (a skipped film), so it can't be used as a shield.
 	 */
-	public static final int FILM_TICKS = 2347, SECOND_TICKS = 320;
+	public static final int FILM_TICKS = 2347, SECOND_TICKS = 320, TEASER_TICKS = 724;
 	/**
 	 * The Long Defence lays its ground on the player's game before it starts, and waits in the dark until that is drawn:
 	 * this long at the most (ticks). The player is kept from harm through the wait as well.
@@ -143,6 +151,7 @@ public final class LoreFilms {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("film").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("place").then(Commands.literal(TEASER).executes(c -> place(c.getSource().getPlayerOrException()))))
 				.then(Commands.argument("film", StringArgumentType.word()).suggests((c, b) -> {
 					ALL.forEach(b::suggest);
 					return b.buildFuture();
@@ -150,6 +159,33 @@ public final class LoreFilms {
 					.executes(c -> command(List.of(c.getSource().getPlayerOrException()), StringArgumentType.getString(c, "film")))
 					.then(Commands.argument("players", EntityArgument.players())
 						.executes(c -> command(EntityArgument.getPlayers(c, "players"), StringArgumentType.getString(c, "film"))))))));
+	}
+
+	/**
+	 * {@code /kingdom film place teaser}: finds open ground for the frozen field ({@link FilmFields}) and takes the player
+	 * there, facing the way the film will (east, where the sun comes up behind the orcs). It plays nothing: the film's own
+	 * command does, once they have looked the place over.
+	 */
+	private static int place(ServerPlayer player) {
+		net.minecraft.server.level.ServerLevel level = player.level();
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.not_here"));
+			return 0;
+		}
+		FilmFields.Field field = FilmFields.frozenField(level, player.blockPosition());
+		if (field == null) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.none", FilmFields.FARTHEST));
+			return 0;
+		}
+		BlockPos at = field.at();
+		int far = (int)Math.round(Math.sqrt(at.distSqr(player.blockPosition())));
+		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), -90.0F, 0.0F, true);
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+			field.hill() ? "commands.jaymoskingdoms.film.place.hill" : "commands.jaymoskingdoms.film.place.level", far, TEASER));
+		if (!field.bare()) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("commands.jaymoskingdoms.film.place.trees"));
+		}
+		return 1;
 	}
 
 	private static int command(java.util.Collection<ServerPlayer> players, String film) {
@@ -177,7 +213,7 @@ public final class LoreFilms {
 
 	/** How long {@code film} runs (ticks). */
 	public static int ticks(String film) {
-		return SECOND_DEFENCE.equals(film) ? SECOND_TICKS : FILM_TICKS;
+		return SECOND_DEFENCE.equals(film) ? SECOND_TICKS : TEASER.equals(film) ? TEASER_TICKS : FILM_TICKS;
 	}
 
 	/** Plays {@code film} for {@code player}. */

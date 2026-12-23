@@ -7,6 +7,7 @@ import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer.RenderData;
 import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.films.FilmActor;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -46,9 +48,17 @@ public final class FilmActorRenderer extends GeoEntityRenderer<FilmActor, Living
 		super(context, new Model());
 		this.shadowRadius = SHADOW;
 		FilmGear.assets = context.getEquipmentAssets();
-		this.withRenderLayer(new ItemInHandGeoLayer<>(context, this, "right_hand", "left_hand"));
+		this.withRenderLayer(new ItemInHandGeoLayer<FilmActor, Void, LivingEntityRenderState>(context, this, "right_hand", "left_hand") {
+			// a sheathed weapon is drawn where its scabbard holds it, on the hip
+			@Override
+			protected RenderData renderDataForHand(String bone, HumanoidArm arm, FilmActor actor, LivingEntityRenderState state) {
+				return super.renderDataForHand(actor.sheathed && arm == HumanoidArm.RIGHT ? "sheath" : bone, arm, actor, state);
+			}
+		});
 		// Fantasy Armor's sets, where the cast wears them (its own GeckoLib models; FilmGear can't paint those)
 		this.withRenderLayer(new FantasyArmourLayer(this));
+		// the pack's own harness, where the cast wears that (the teaser's hosts)
+		this.withRenderLayer(new FilmHarnessLayer(this));
 	}
 
 	/** One set of animations; the body and the skin are the actor's own. */

@@ -111,7 +111,8 @@ final class FilmGear {
 			any |= !worn.isEmpty();
 			key.append(worn.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(worn.getItem()).toString()).append(',');
 		}
-		return any ? key.append(actor.body == FilmActor.SLIM ? "slim" : "wide").toString() : "";
+		String worn = any ? key.append(actor.body == FilmActor.SLIM ? "slim" : "wide").toString() : "";
+		return actor.close || actor.cloth != 0 ? worn + ";" + (actor.close ? "close" : "") + ";" + Integer.toHexString(actor.cloth) : worn;
 	}
 
 	/** {@code skin} with the armour of {@code key} on it. */
@@ -120,9 +121,41 @@ final class FilmGear {
 			// a real player cast as themselves (the Second Defence's morning): their own skin, as their game has it
 			return playerSkin(skin.substring(PLAYER.length()));
 		}
-		Identifier plain = JaymosKingdoms.id("textures/entity/film/" + skin + ".png");
+		// (a skin named with a folder is another of the pack's: "guard/cold_3" is a guard's face)
+		Identifier plain = JaymosKingdoms.id("textures/entity/" + (skin.indexOf('/') < 0 ? "film/" : "") + skin + ".png");
 		boolean suit = skin.equals(SUIT) || skin.equals(HALF_SUIT);
 		return key.isEmpty() && !suit ? plain : MADE.computeIfAbsent(skin + "|" + key, k -> make(plain, suit ? suited(skin.equals(SUIT)) : null, key, MADE.size()));
+	}
+
+	/** The outer layer of a skin, box by box ({u, v, w, h}): the hat, the jacket, the sleeves and the trouser legs. */
+	static final int[][] OUTER = {{32, 0, 32, 16}, {16, 32, 24, 16}, {40, 32, 16, 16}, {48, 48, 16, 16}, {0, 32, 16, 16}, {0, 48, 16, 16}};
+	/** Where a skin carries its cloak's cloth ({u, v, w, h}; tools/gen_film_actor.py's CLOTH), and the wool a cloak of another colour is cut from. */
+	static final int[] CLOTH = {56, 32, 8, 16};
+	static final Identifier WOOL = Identifier.withDefaultNamespace("textures/block/white_wool.png");
+
+	/** {@code img}'s outer layer taken off, so that harness sits close on the body under it. */
+	private static void bare(NativeImage img) {
+		for (int[] box : OUTER) {
+			for (int y = box[1]; y < box[1] + box[3]; y++) {
+				for (int x = box[0]; x < box[0] + box[2]; x++) {
+					img.setPixel(x, y, 0);
+				}
+			}
+		}
+	}
+
+	/** {@code img}'s cloak cloth as wool dyed {@code colour}. */
+	private static void cloth(NativeImage img, int colour) {
+		NativeImage wool = read(WOOL);
+		for (int y = 0; y < CLOTH[3]; y++) {
+			for (int x = 0; x < CLOTH[2]; x++) {
+				int weave = wool == null ? -1 : wool.getPixel(x % wool.getWidth(), y % wool.getHeight());
+				img.setPixel(CLOTH[0] + x, CLOTH[1] + y, ARGB.opaque(ARGB.multiply(ARGB.opaque(weave), ARGB.opaque(colour))));
+			}
+		}
+		if (wool != null) {
+			wool.close();
+		}
 	}
 
 	/** His skin in Powers' white suit, {@code whole} or half grown; null where Powers isn't there to give it. */
@@ -224,6 +257,18 @@ final class FilmGear {
 				img.close();
 			}
 			return plain;
+		}
+		// (after the armour: ";close" for no outer layer, then the cloak's cloth)
+		String[] asked = key.split(";", -1);
+		key = asked[0];
+		if (asked.length > 2) {
+			if (!asked[1].isEmpty()) {
+				bare(img);
+			}
+			int colour = Integer.parseUnsignedInt(asked[2], 16);
+			if (colour != 0) {
+				cloth(img, colour);
+			}
 		}
 		String[] ids = (key.isEmpty() ? ",,,,wide" : key).split(",", -1);
 		boolean[] worn = new boolean[64 * 64];

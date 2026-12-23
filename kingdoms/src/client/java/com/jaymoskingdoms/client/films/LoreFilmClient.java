@@ -477,6 +477,8 @@ public final class LoreFilmClient {
 		int thinned;
 		/** The Long Defence's own script (a staging of it; null for a tape of it and for the Second Defence). */
 		@Nullable LongDefenceTake take;
+		/** The teaser's frozen field ({@link TeaserField}): its own script, on the world's own ground, at dawn. */
+		@Nullable TeaserField field;
 		/** The height you stood at (the land is levelled to it), and where the camera last was (what's heard is heard from there). */
 		int base;
 		@Nullable Vec3 eye;
@@ -652,13 +654,40 @@ public final class LoreFilmClient {
 	/** The hour this game's clocks read while a film plays, on the day {@code time} is in (FilmNightMixin). */
 	public static long nightTime(long time) {
 		Film f = film;
-		return time - Math.floorMod(time, DAY) + (f != null && f.second ? DAWN : NIGHT);
+		return time - Math.floorMod(time, DAY) + (f != null && f.field != null ? TeaserField.HOUR : f != null && f.second ? DAWN : NIGHT);
+	}
+
+	/** Whether the film playing wants the screen filter {@code id} left on (FilmNoFiltersMixin puts every other by). */
+	public static boolean keepsFilter(Identifier id) {
+		Film f = film;
+		return f != null && f.field != null && TeaserField.keeps(id);
+	}
+
+	/** How many times slower this game's clock runs while a film plays, for filming one on a slow machine (a JVM flag; 1 without it). */
+	private static final float SLOW = slowFlag();
+
+	private static float slowFlag() {
+		try {
+			return Mth.clamp(Float.parseFloat(System.getProperty("jaymoskingdoms.filmSlow", "1")), 1.0F, 40.0F);
+		} catch (NumberFormatException e) {
+			return 1.0F;
+		}
+	}
+
+	/** (FilmSlowClockMixin) */
+	public static float slowed() {
+		return film != null ? SLOW : 1.0F;
+	}
+
+	/** The next number for something a film puts into the world itself (none of the server's are ever under zero). */
+	static int propId() {
+		return nextId--;
 	}
 
 	/** Whether a film set at night is playing (its night is lit its own way, DarkNights). */
 	public static boolean night() {
 		Film f = film;
-		return f != null && !f.second;
+		return f != null && !f.second && f.field == null;
 	}
 
 	/**
@@ -880,6 +909,17 @@ public final class LoreFilmClient {
 		stop(minecraft);
 		if (LoreFilms.SECOND_DEFENCE.equals(name)) {
 			startMorning(minecraft, name, record, ford, keep);
+			return;
+		}
+		if (LoreFilms.TEASER.equals(name)) {
+			// (staged afresh each time, on the ground you stand on: it has no tape)
+			lowEnd = null;
+			Film f = new Film(name, minecraft.level, minecraft.player.position(), minecraft.player.getYRot());
+			f.length = LoreFilms.TEASER_TICKS;
+			f.viewBefore = minecraft.options.getCameraType();
+			film = f;
+			f.field = new TeaserField(f);
+			f.field.stage();
 			return;
 		}
 		// (staged on a kingdom's seat: the stage's origin is on the land outside it, facing away, the seat standing where the Keep does)
@@ -1288,6 +1328,9 @@ public final class LoreFilmClient {
 			return;
 		}
 		film = null;
+		if (f.field != null) {
+			f.field.end();
+		}
 		if (minecraft.level == f.level) {
 			f.level.setRainLevel(f.rain);
 			f.level.setThunderLevel(f.thunder);
@@ -1940,7 +1983,7 @@ public final class LoreFilmClient {
 	static final long HUD_AWAY = 500L;
 
 	private static boolean settled(Minecraft minecraft, Film f) {
-		if (f.second) {
+		if (f.second || f.field != null) {
 			return true;
 		}
 		f.held = true;
@@ -1954,13 +1997,17 @@ public final class LoreFilmClient {
 		Film f = film;
 		bars += ((f != null ? 1.0F : 0.0F) - bars) * 0.25F;
 		// music under it, in with the bars and lingering after them ({@link SceneMusic})
-		SceneMusic.scene("lore_film", f != null && minecraft.level == f.level && minecraft.player != null);
+		// (the teaser's frozen field has the hosts' own drums and horns, and then nothing: no score under it)
+		SceneMusic.scene("lore_film", f != null && f.field == null && minecraft.level == f.level && minecraft.player != null);
 		if (f == null) {
 			return;
 		}
 		if (minecraft.level != f.level || minecraft.player == null) {
 			// a new level (a dimension change, a respawn): its actors went with the old one; give the camera back
 			film = null;
+			if (f.field != null) {
+				f.field.end();
+			}
 			if (f.viewBefore != null) {
 				minecraft.options.setCameraType(f.viewBefore);
 			}
@@ -1987,12 +2034,16 @@ public final class LoreFilmClient {
 			return;
 		}
 		f.held = false;
-		fog(f);
 		int t = f.tick;
-		if (!f.second) {
-			LongDefenceTake.ambient(f, t);
+		if (f.field == null) {
+			fog(f);
+			if (!f.second) {
+				LongDefenceTake.ambient(f, t);
+			}
 		}
-		if (f.play != null) {
+		if (f.field != null) {
+			f.field.tick(t);
+		} else if (f.play != null) {
 			replay(f, f.play, t);
 		} else if (f.second) {
 			morning(f, t);
@@ -2810,6 +2861,9 @@ public final class LoreFilmClient {
 		float t = Math.min(f.tick + (f.held ? 0.0F : partialTicks), f.length);
 		Vec3 pos;
 		Vec3 look;
+		if (f.field != null) {
+			return f.field.view(minecraft, t);
+		}
 		if (f.second) {
 			if (t < Morning.WATER) {
 				// from among the last of them on the far bank, back over the water at the keep
@@ -2861,6 +2915,11 @@ public final class LoreFilmClient {
 		if (f != null) {
 			HudZones.hideFor(HUD_AWAY);
 			float t = f.tick + (f.held ? 0.0F : partial);
+			if (f.field != null) {
+				// (its own fades, the stopped clock's light, and the card it ends on; no bars over that)
+				f.field.screen(graphics, t, width, height, Math.round(height * BAR_SHARE * shown));
+				return;
+			}
 			float dark = 0.0F;
 			if (!f.second && t >= LongDefenceTake.SUMMON && t < LongDefenceTake.RISING + 30) {
 				// the dark gathers as he raises his arms, and lets go once the dead are coming
