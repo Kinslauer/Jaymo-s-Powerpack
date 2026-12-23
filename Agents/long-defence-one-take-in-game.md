@@ -1,14 +1,17 @@
 ---
-status: running
+status: in-review
 task: The Long Defence restaged in the game as the one-take film
 branch: claude/project-thread-hgxy4z
 with: 
-pr: 
+pr: 4027
 mods: Kingdoms
 versions: 
 started: 2026-12-23
 owns:
   - kingdoms/src/client/java/com/jaymoskingdoms/client/films/LoreFilmClient.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/films/LongDefenceTake.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/films/LongDefenceSet.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/films/FilmCamera.java
   - kingdoms/src/main/java/com/jaymoskingdoms/films/LoreFilms.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/films/long_defence.tape
   - kingdoms/tools/humanoid_moves.py
@@ -27,4 +30,10 @@ owns:
 - The drawn film's source: project files art-overhaul/long-defence/one-take/src.
 
 ## Done
-(not finished)
+- PR 4027 (open, waiting on Andy to merge and watch it in the full pack). The film is the script `LongDefenceTake` on the
+  set `LongDefenceSet` (real blocks, on the viewer's screen only) with the camera in `FilmCamera`; `LoreFilmClient` is
+  the stage. Tapes carry version 2. Stamping clips are in `kingdoms/tools/humanoid_moves.py`.
+- Played in the cloud six times (staged in normal mode, replayed from the shipped tape in low-end mode, 118 s both).
+  Not checked: shader packs, sound, a kingdom's seat, multiplayer, the full pack.
+- The film no longer shows the four fighting in pairs back to back (Lore, "How they fought it"); Andy has been told.
+- Next for this thread: the Reason teaser in the game, in parts (frozen field's opening and ending first).
