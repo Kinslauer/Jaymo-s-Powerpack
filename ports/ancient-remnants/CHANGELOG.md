@@ -1,0 +1,1 @@
+* Fixed incompatibility with Cristel Lib causing a crash on startup
