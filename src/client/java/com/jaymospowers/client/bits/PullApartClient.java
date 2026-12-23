@@ -71,11 +71,8 @@ public final class PullApartClient {
 	public static void init() {
 		// what the server takes apart by recipe (Deconstruct)
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.bits.Deconstruct.Known.TYPE, (payload, ctx) -> {
-			java.util.Set<net.minecraft.world.item.Item> known = new java.util.HashSet<>();
-			for (net.minecraft.resources.Identifier id : payload.items()) {
-				net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).ifPresent(known::add);
-			}
-			com.jaymospowers.bits.Deconstruct.clientKnown = known;
+			com.jaymospowers.bits.Deconstruct.clientParts = java.util.Map.copyOf(payload.parts());
+			com.jaymospowers.bits.Deconstruct.clientKnown = java.util.Set.copyOf(payload.parts().keySet());
 		});
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) {
