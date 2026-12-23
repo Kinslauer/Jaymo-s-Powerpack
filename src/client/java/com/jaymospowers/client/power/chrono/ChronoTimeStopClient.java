@@ -62,6 +62,11 @@ public final class ChronoTimeStopClient {
 		return owner >= 0;
 	}
 
+	/** Whether {@code player} is the Chrono who stopped time (on this client). */
+	static boolean isOwner(net.minecraft.world.entity.player.Player player) {
+		return active() && player.getId() == owner;
+	}
+
 	/** Whether the local player is held by a stopped world: anyone but the Chrono who stopped it. */
 	public static boolean held() {
 		LocalPlayer player = Minecraft.getInstance().player;

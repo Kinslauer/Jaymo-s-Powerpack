@@ -605,3 +605,16 @@ the held phase, which is Overclock's. Ideas only from another mod's speedster; a
 - **Running rings** (`ChronoRings`): a closed circle of radius 2 to 6 raises a vortex.
 - **Slow time** (`ChronoSlowTime`, `.` held): vanilla's tick freeze plus one stepped world tick in five.
 - **Marked run** (`ChronoSpeedKeys`, `ChronoMarkRun`): Sneak + `/` marks, `/` runs there.
+
+## Glyphs on the Chrono who holds the clock
+
+Andy, 2026-12-23: glyphs that follow him "as a new way to signify the chrono within timestop", with "a slight shimmer as
+they move, heard louder whenever the camera is close". His picks: Time Stop and slowed time, a loose circle that streams
+out behind and gathers back, about 24, gold, a few at the edges of his own view, an outward burst when time runs on.
+
+- **`ChronoGlyphs`** (client): 24 runes (12 in low-end mode), drawn each frame and not as particles, since the stopped
+  clock holds particles still. Shown to everyone, for the owner of a `ChronoTimeStop` and for a Chrono with
+  `ChronoSlowTime.SLOWING`; not for Velox or the escapement implant, which slow time too. Hidden while he is invisible.
+- **`ChronoShimmer`** (client): one loop per Chrono (`chrono.glyph_shimmer`, made by `tools/gen_chrono_shimmer.py`),
+  full within 3 blocks of the camera and silent by 16, faint standing and rising to a sprint.
+- No packet and nothing on the server: both read state every client already has.
