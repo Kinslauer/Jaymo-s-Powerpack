@@ -90,7 +90,8 @@ Added for the Darktide overhaul (Andy picked "new effect types" on its picklist)
 
 ## Not moved
 
-- `kingdoms/.../client/films/LoreFilmClient.java` (8 dusts): the film thread owns it (PR #1284).
+- `kingdoms/.../client/films/LoreFilmClient.java` (2 dusts: the mist in a spray of blood, and the specks in the sparks it
+  throws where Jaymo's Powers isn't loaded): the film thread owns it (PR #1284).
 - Loops that dot their own line or circle without a shared helper (Z Fighter ring arenas, ki rain, Chrono's clock,
   gravity wave, spirit arms, champion tell rings in `MoveKit`, `PatronWrath`, `HeritageKits`, the Aetherion dragon).
   They use the typed particles; each is a per-ability change to a beam or ring.

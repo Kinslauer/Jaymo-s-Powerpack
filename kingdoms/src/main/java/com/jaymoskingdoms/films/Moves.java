@@ -12,16 +12,24 @@ import java.util.Map;
  * are started on its "action" controller by name, a held pose staying until the next move or {@code stopTriggeredAnim}.
  */
 public final class Moves {
-	/** Loops: standing, a fighting stance, a walk, a run, a low sprint, the dead's drag, a rout, climbing out of the ground, hung in the air from cords. */
+	/**
+	 * Loops: standing, a fighting stance, a walk, a run, a low sprint, the dead's drag, a rout, climbing out of the ground,
+	 * hung in the air from cords. (And two more, by their names: "spent_knees" and "spent_brow", a man who has just stamped
+	 * a fire out with his hands on his knees, or an arm across his brow.)
+	 */
 	public static final String IDLE = "idle", GUARD = "guard", WALK = "walk", RUN = "run", SPRINT = "sprint", SHAMBLE = "shamble", FLEE = "flee",
 		CLAW_UP = "claw_up", HANG = "hang";
-	/** One-off moves, over when they're done. */
+	/**
+	 * One-off moves, over when they're done. The last eighteen are ways of stamping a fire out, what the legs do and what
+	 * the arms do meanwhile ("stamp_wide": the right boot brought down, arms flung wide), so no two men at it look alike.
+	 */
 	public static final String[] ONCE = {"swing_across", "swing_down", "swing_back", "block", "stagger", "rise", "cast_right", "cast_left", "cast_push", "cast_push_left", "cast_draw", "cast_sweep",
-		"tree_flip", "dodge_roll"};
+		"tree_flip", "dodge_roll", "stamp_wide", "hop_up", "trample_pump", "scuff_low", "stamp_high_face", "grind_low", "stamp_pump", "scuff_wide", "hop_wide", "trample_face",
+		"stamp_high_up", "grind_wide", "stamp_high_pump", "stamp_low", "stamp_high_wide", "scuff_pump", "grind_face", "stamp_up"};
 	/** Moves that end held. */
 	public static final String[] HOLD = {"overhead", "chop", "wind_side", "behead", "wind_high", "hew", "thrust", "kneel", "kneel_up", "kneel_bow", "maimed", "impaled", "death_back",
 		"death_front", "death_drop", "death_headless", "summon", "cast_both", "cast_ward", "cast_high", "cast_blade", "cast_raise", "cast_ground", "cast_give", "point", "disarm",
-		"disarmed", "lunge", "look_about", "sling", "glide"};
+		"disarmed", "lunge", "look_about", "look_round", "sling", "glide"};
 	/** How fast each moving loop carries a body of ordinary size at its own pace (blocks a second). */
 	private static final Map<String, Double> PACE = Map.of(WALK, 1.4, RUN, 3.5, SPRINT, 5.6, SHAMBLE, 1.6, FLEE, 4.0);
 	private static final Map<String, RawAnimation> LOOPS = new HashMap<>();

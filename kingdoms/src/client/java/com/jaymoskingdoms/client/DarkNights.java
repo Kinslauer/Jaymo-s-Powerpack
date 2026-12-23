@@ -233,6 +233,9 @@ public final class DarkNights {
 		if (com.jaymoskingdoms.client.films.LoreFilmClient.night()) {
 			// a lore film's night is its own: bright enough under the moon to read the fight, whatever the real one is
 			state.skyFactor = com.jaymoskingdoms.client.films.LoreFilmClient.MOONLIGHT;
+			state.skyLightColor = com.jaymoskingdoms.client.films.LoreFilmClient.MOON;
+			state.ambientColor = new Vector3f(state.ambientColor).max(com.jaymoskingdoms.client.films.LoreFilmClient.MOON_FILL);
+			state.blockLightTint = com.jaymoskingdoms.client.films.LoreFilmClient.FIRELIGHT;
 			return;
 		}
 		state.skyFactor *= Mth.lerp(lastNight, 1.0F, lastMoon);

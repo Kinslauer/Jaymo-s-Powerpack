@@ -60,7 +60,12 @@ public final class LoreFilms {
 	 * player takes no harm while one plays, since their keys don't answer. The protection ends early once they strike a blow
 	 * or walk off from where it began (a skipped film), so it can't be used as a shield.
 	 */
-	public static final int FILM_TICKS = 1144, SECOND_TICKS = 320;
+	public static final int FILM_TICKS = 2347, SECOND_TICKS = 320;
+	/**
+	 * The Long Defence lays its ground on the player's game before it starts, and waits in the dark until that is drawn:
+	 * this long at the most (ticks). The player is kept from harm through the wait as well.
+	 */
+	public static final int SETTLE_TICKS = 60;
 	/** The Second Defence's closing is set at the ford when the player is within this of it; else where they stand, a keep taken to be this far behind them. */
 	static final double SITE_NEAR = 96.0;
 	static final int NO_KEEP_BACK = 30;
@@ -195,7 +200,7 @@ public final class LoreFilms {
 				}
 			}
 			ServerPlayNetworking.send(player, new Play(film, ford, keep, seat));
-			WATCHING.put(player.getUUID(), player.level().getGameTime() + ticks(film));
+			WATCHING.put(player.getUUID(), player.level().getGameTime() + ticks(film) + (LONG_DEFENCE.equals(film) ? SETTLE_TICKS : 0));
 			WATCHING_AT.put(player.getUUID(), player.position());
 		}
 	}
