@@ -120,8 +120,9 @@ public final class PeopleLedgerTests {
 				dealt.add(new PeopleLedger.Dealing(d % 2 == 0 ? "trade" : "struck", n + d));
 			}
 			ties.put(UUID.randomUUID(), new PeopleLedger.Tie(n % 9 - 4, 0, fights, fights, 0, 0, n, n + 5, new BlockPos(n, 64, -n), "minecraft:overworld",
-				List.copyOf(dealt)));
+				List.copyOf(dealt), 0, 0, 0, 0, "", 0L));
 		}
-		return new PeopleLedger.Person("Person " + n, "", new BlockPos(n, 64, n), "minecraft:overworld", flags, n, -1L, Map.copyOf(ties));
+		return new PeopleLedger.Person("Person " + n, "", new BlockPos(n, 64, n), "minecraft:overworld", flags, n, -1L, Map.copyOf(ties), "SPITEFUL",
+			List.of());
 	}
 }

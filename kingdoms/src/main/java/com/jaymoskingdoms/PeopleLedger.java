@@ -68,7 +68,7 @@ public final class PeopleLedger extends SavedData {
 	static final int WIN_WEIGHT = 4, HURT_WEIGHT = 3, ESCAPE_WEIGHT = 4, FIGHT_WEIGHT = 2;
 
 	/** A person's marks. */
-	public static final int RIVAL = 1, CAPTAIN = 2, TRUCE = 4, KIN_OF_KILLER = 8, DEAD = 16, KILLER = 32;
+	public static final int RIVAL = 1, CAPTAIN = 2, TRUCE = 4, KIN_OF_KILLER = 8, DEAD = 16, KILLER = 32, FOE = 64;
 	/** Marks that keep a row however full the ledger is (one who killed a player, and their family), and that move it on each day. */
 	static final int KEPT = RIVAL | CAPTAIN | TRUCE | KIN_OF_KILLER | KILLER, OFF_SCREEN = RIVAL | CAPTAIN | TRUCE;
 
@@ -93,9 +93,9 @@ public final class PeopleLedger extends SavedData {
 	 * days first and last dealt with, where that last was, and the last few dealings (the latest last).
 	 */
 	public record Tie(int mood, int grudge, int fights, int hurts, int wins, int escapes, long met, long last, BlockPos where,
-		String dim, List<Dealing> dealings) {
+		String dim, List<Dealing> dealings, int step, int beaten, int returns, int marks, String nick, long truce) {
 		static Tie fresh(long day, BlockPos where, String dim) {
-			return new Tie(0, 0, 0, 0, 0, 0, day, day, where.immutable(), dim, List.of());
+			return new Tie(0, 0, 0, 0, 0, 0, day, day, where.immutable(), dim, List.of(), 0, 0, 0, 0, "", 0L);
 		}
 
 		/** How much this tie is worth keeping. */
@@ -112,7 +112,7 @@ public final class PeopleLedger extends SavedData {
 			while (list.size() > DEALINGS) {
 				list.removeFirst();
 			}
-			return new Tie(mood, grudge, fights, hurts, wins, escapes, met, day, at.immutable(), in, List.copyOf(list));
+			return new Tie(mood, grudge, fights, hurts, wins, escapes, met, day, at.immutable(), in, List.copyOf(list), step, beaten, returns, marks, nick, truce);
 		}
 
 		boolean dealtToday(String kind, long day) {
@@ -125,11 +125,38 @@ public final class PeopleLedger extends SavedData {
 		}
 
 		public Tie withMood(int m) {
-			return new Tie(m, grudge, fights, hurts, wins, escapes, met, last, where, dim, dealings);
+			return new Tie(m, grudge, fights, hurts, wins, escapes, met, last, where, dim, dealings, step, beaten, returns, marks, nick, truce);
 		}
 
 		public Tie withCounts(int g, int f, int h, int w, int e) {
-			return new Tie(mood, g, f, h, w, e, met, last, where, dim, dealings);
+			return new Tie(mood, g, f, h, w, e, met, last, where, dim, dealings, step, beaten, returns, marks, nick, truce);
+		}
+
+		/** The foe's side of it (Foes): how far their hate has gone, beaten at it, back stronger, what's passed, what they're called. */
+		public Tie withFoe(int st, int bt, int rt, int mk, String nk) {
+			return new Tie(mood, grudge, fights, hurts, wins, escapes, met, last, where, dim, dealings, st, bt, rt, mk, nk, truce);
+		}
+
+		public Tie withGrudge(int g) {
+			return withCounts(g, fights, hurts, wins, escapes);
+		}
+
+		/** In a truce until day {@code until} (0: none); the mark that goes with it is {@link Foes#TRUCE}. */
+		public Tie withTruce(long until) {
+			Tie t = new Tie(mood, grudge, fights, hurts, wins, escapes, met, last, where, dim, dealings, step, beaten, returns, marks, nick, until);
+			return until > 0L ? t.marked(Foes.TRUCE) : t.unmarked(Foes.TRUCE);
+		}
+
+		public Tie unmarked(int mark) {
+			return withFoe(step, beaten, returns, marks & ~mark, nick);
+		}
+
+		public Tie marked(int mark) {
+			return withFoe(step, beaten, returns, marks | mark, nick);
+		}
+
+		public boolean has(int mark) {
+			return (marks & mark) != 0;
 		}
 	}
 
@@ -138,7 +165,8 @@ public final class PeopleLedger extends SavedData {
 	 * settlement's seat, else where they were first dealt with) and its world, their marks, the day last dealt with by
 	 * anyone, the day they died (-1: alive), and their ties to players.
 	 */
-	public record Person(String name, String side, BlockPos home, String dim, int flags, long seen, long died, Map<UUID, Tie> ties) {
+	public record Person(String name, String side, BlockPos home, String dim, int flags, long seen, long died, Map<UUID, Tie> ties, String temper,
+		List<String> habits) {
 		public boolean is(int flag) {
 			return (flags & flag) != 0;
 		}
@@ -147,8 +175,16 @@ public final class PeopleLedger extends SavedData {
 			return died >= 0L;
 		}
 
+		public Person withHabits(List<String> h) {
+			return new Person(name, side, home, dim, flags, seen, died, ties, temper, List.copyOf(h));
+		}
+
+		public Person withSide(String s) {
+			return new Person(name, s, home, dim, flags, seen, died, ties, temper, habits);
+		}
+
 		public Person flagged(int set, int clear) {
-			return new Person(name, side, home, dim, (flags | set) & ~clear, seen, died, ties);
+			return new Person(name, side, home, dim, (flags | set) & ~clear, seen, died, ties, temper, habits);
 		}
 
 		public Person withTie(UUID player, Tie tie) {
@@ -162,7 +198,7 @@ public final class PeopleLedger extends SavedData {
 				}
 				next.remove(oldest);
 			}
-			return new Person(name, side, home, dim, flags, Math.max(seen, tie.last()), died, Map.copyOf(next));
+			return new Person(name, side, home, dim, flags, Math.max(seen, tie.last()), died, Map.copyOf(next), temper, habits);
 		}
 
 		/** How much this person is worth keeping (l3): never dropped while kept by a mark. */
@@ -202,6 +238,44 @@ public final class PeopleLedger extends SavedData {
 	/** Those the daily pass looks at (the dead, and those who live off-screen), so it never walks the whole ledger. */
 	private final HashSet<UUID> watched = new HashSet<>();
 	private long day;
+	/** Word of deaths on its way to the family ({@link Words}), and the burials to come ({@link Funerals}). */
+	private final List<Words.Word> words = new ArrayList<>();
+	private final List<Funerals.Burial> burials = new ArrayList<>();
+
+	/** What's happened to people lately, the oldest first, for the sheet a town's board has for one who's been away ({@link Missed}). */
+	private final List<News> news = new ArrayList<>();
+	/** The most of it kept. */
+	static final int NEWS_KEPT = 200;
+
+	/**
+	 * One thing that happened: the day, to whom (their id, or null for a side's news), their name (or a side's), what
+	 * ({@code died}, {@code rose}, {@code rival}, {@code deserted}, {@code buried}, {@code sacked}, {@code truce_broken}), and who else.
+	 */
+	record News(long day, @Nullable UUID who, String name, String kind, String other) {
+	}
+
+	List<News> news() {
+		return news;
+	}
+
+	/** Something happened on {@code day} to {@code who} ({@code name}): kept for the sheets. */
+	void news(long day, @Nullable UUID who, String name, String kind, String other) {
+		news.add(new News(day, who, name, kind, other));
+		while (news.size() > NEWS_KEPT) {
+			news.removeFirst();
+		}
+		setDirty();
+	}
+
+	/** The word still on its way (change it, then {@link #setDirty}). */
+	List<Words.Word> words() {
+		return words;
+	}
+
+	/** The burials still to come (change it, then {@link #setDirty}). */
+	List<Funerals.Burial> burials() {
+		return burials;
+	}
 
 	PeopleLedger() {
 		this(Map.of(), -1L);
@@ -313,8 +387,18 @@ public final class PeopleLedger extends SavedData {
 		}
 	}
 
+	/** Whether anyone in {@code p} still holds a grudge (the daily pass lets it go, by temperament: Foes). */
+	static boolean held(Person p) {
+		for (Tie t : p.ties().values()) {
+			if (t.grudge() > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void watch(UUID id, Person p) {
-		if (p.dead() || (p.flags() & OFF_SCREEN) != 0) {
+		if (p.dead() || (p.flags() & (OFF_SCREEN | FOE)) != 0 || held(p)) {
 			watched.add(id);
 		} else {
 			watched.remove(id);
@@ -357,6 +441,7 @@ public final class PeopleLedger extends SavedData {
 		String dim = level.dimension().identifier().toString();
 		Tie was = p.ties().get(key);
 		Tie tie = was == null ? Tie.fresh(today, player.blockPosition(), dim) : was;
+		boolean again = tie.dealtToday(kind, today);
 		// (a fight, either way, and a hurt done them, count once a day however many blows)
 		boolean fight = kind.equals(FOUGHT) || kind.equals(STRUCK);
 		if (fight && !tie.dealtToday(FOUGHT, today) && !tie.dealtToday(STRUCK, today)) {
@@ -369,7 +454,8 @@ public final class PeopleLedger extends SavedData {
 			tie = tie.withCounts(tie.grudge(), tie.fights(), tie.hurts(), tie.wins() + 1, tie.escapes());
 		}
 		tie = tie.dealt(kind, today, player.blockPosition(), dim).withMood(Recollections.leaning(who, player));
-		ledger.put(id, p.withTie(key, tie));
+		tie = Foes.judge(who, player, kind, tie, again);
+		ledger.put(id, foeMarked(p.withTie(key, tie)));
 	}
 
 	private static Person fresh(LivingEntity who, ServerLevel level, long today) {
@@ -382,7 +468,9 @@ public final class PeopleLedger extends SavedData {
 			}
 		}
 		int flags = Captains.is(who) ? CAPTAIN : 0;
-		return new Person(who.getName().getString(), side, home.immutable(), level.dimension().identifier().toString(), flags, today, -1L, Map.of());
+		Temperaments.Temperament t = Temperaments.of(who);
+		return new Person(who.getName().getString(), side, home.immutable(), level.dimension().identifier().toString(), flags, today, -1L, Map.of(),
+			t == null ? "" : t.name(), List.of());
 	}
 
 	/** {@code had}, with their name and side as they are now (a rename, a captain made). */
@@ -393,7 +481,7 @@ public final class PeopleLedger extends SavedData {
 		if (name.equals(had.name()) && flags == had.flags() && side.equals(had.side())) {
 			return had;
 		}
-		return new Person(name.isBlank() ? had.name() : name, side, had.home(), had.dim(), flags, had.seen(), had.died(), had.ties());
+		return new Person(name.isBlank() ? had.name() : name, side, had.home(), had.dim(), flags, had.seen(), had.died(), had.ties(), had.temper(), had.habits());
 	}
 
 	/** {@code who}'s side: a captain's ladder or his camp's, else the realm or camp they belong to, else none. */
@@ -439,12 +527,47 @@ public final class PeopleLedger extends SavedData {
 		return false;
 	}
 
+	/** {@code p}, marked a foe while any of its ties has gone past a grudge (Foes), and not once none has. */
+	static Person foeMarked(Person p) {
+		boolean foe = false, truce = false;
+		for (Tie t : p.ties().values()) {
+			foe |= t.step() > 0;
+			truce |= t.truce() > 0L;
+		}
+		int set = (foe ? FOE : 0) | (truce ? TRUCE : 0);
+		return (p.flags() & (FOE | TRUCE)) == set ? p : p.flagged(set, (FOE | TRUCE) & ~set);
+	}
+
+	/**
+	 * Changes {@code id}'s tie to {@code key} (a player life, or a mask) by {@code how}, loaded or not; nothing if there's no
+	 * such tie. True if there was.
+	 */
+	boolean change(UUID id, UUID key, java.util.function.UnaryOperator<Tie> how) {
+		Person p = people.get(id);
+		Tie t = p == null ? null : p.ties().get(key);
+		if (t == null) {
+			return false;
+		}
+		put(id, foeMarked(p.withTie(key, how.apply(t))));
+		return true;
+	}
+
+	/** {@code who}'s tie to {@code player} (as {@link #change}), made if they had none, as a dealing of {@code kind}. */
+	static void change(LivingEntity who, ServerPlayer player, String kind, java.util.function.UnaryOperator<Tie> how) {
+		if (!Recollections.rememberer(who) || !(who.level() instanceof ServerLevel level)) {
+			return;
+		}
+		dealt(who, player, kind);
+		get(level.getServer()).change(who.getUUID(), Recollections.key(player, who), how);
+	}
+
 	/** {@code id} died: the row is kept a while, marked dead. */
 	static void died(MinecraftServer server, UUID id) {
 		PeopleLedger ledger = get(server);
 		Person p = ledger.people.get(id);
 		if (p != null && !p.dead()) {
-			ledger.put(id, new Person(p.name(), p.side(), p.home(), p.dim(), p.flags() | DEAD, p.seen(), Deeds.today(server), p.ties()));
+			ledger.put(id, new Person(p.name(), p.side(), p.home(), p.dim(), p.flags() | DEAD, p.seen(), Deeds.today(server), p.ties(), p.temper(), p.habits()));
+			ledger.news(Deeds.today(server), id, p.name(), "died", "");
 		}
 	}
 
@@ -455,6 +578,7 @@ public final class PeopleLedger extends SavedData {
 		day = today;
 		List<UUID> gone = new ArrayList<>();
 		List<Map.Entry<UUID, Person>> offScreen = new ArrayList<>();
+		List<UUID> holding = new ArrayList<>();
 		for (UUID id : watched) {
 			Person p = people.get(id);
 			if (p == null) {
@@ -466,10 +590,24 @@ public final class PeopleLedger extends SavedData {
 			} else if (!p.dead() && (p.flags() & OFF_SCREEN) != 0) {
 				offScreen.add(e);
 			}
+			if (!p.dead() && held(p)) {
+				holding.add(id);
+			}
 		}
 		for (UUID id : gone) {
 			people.remove(id);
 			watched.remove(id);
+		}
+		// (grudges below the breaking point let go a little each day, by temperament: Foes, pick a2)
+		for (UUID id : holding) {
+			Person p = people.get(id);
+			if (p != null) {
+				Person after = Foes.letGo(p, today);
+				if (after != p) {
+					people.put(id, foeMarked(after));
+					watch(id, people.get(id));
+				}
+			}
 		}
 		if (server != null) {
 			for (Map.Entry<UUID, Person> e : offScreen) {
@@ -502,7 +640,9 @@ public final class PeopleLedger extends SavedData {
 		if (p.dead()) {
 			lines.add(Component.translatable("journal.jaymoskingdoms.people.dead", p.died()));
 		} else {
-			String mood = t.mood() >= FOND ? "fond" : t.mood() <= Recollections.REFUSE ? "resentful" : t.mood() <= WARY ? "wary" : "easy";
+			// (Andy's pick a9: fond, wary, resentful, vengeful, murderous; how far a foe's hate has gone comes first)
+			String mood = t.step() >= Foes.MURDEROUS ? "murderous" : t.step() == Foes.VENGEFUL ? "vengeful"
+				: t.step() == Foes.RESENTFUL || t.mood() <= Recollections.REFUSE ? "resentful" : t.mood() >= FOND ? "fond" : t.mood() <= WARY ? "wary" : "easy";
 			lines.add(Component.translatable("journal.jaymoskingdoms.people.mood." + mood));
 		}
 		Faction town = null;
@@ -513,6 +653,8 @@ public final class PeopleLedger extends SavedData {
 		}
 		lines.add(town != null ? Component.translatable("journal.jaymoskingdoms.people.seen.town", town.name(), t.last())
 			: Component.translatable("journal.jaymoskingdoms.people.seen.near", t.where().getX(), t.where().getZ(), t.last()));
+		lines.addAll(Foes.page(p, t));
+		lines.addAll(FoeHabits.page(player, id, p));
 		if (t.fights() > 0 || t.hurts() > 0 || t.wins() > 0) {
 			lines.add(Component.translatable("journal.jaymoskingdoms.people.counts", t.fights(), t.hurts(), t.wins()));
 		}
@@ -549,8 +691,12 @@ public final class PeopleLedger extends SavedData {
 			CompoundTag ties = new CompoundTag();
 			p.ties().forEach((who, tie) -> {
 				CompoundTag c = new CompoundTag();
-				c.putIntArray("n", new int[] {tie.mood(), tie.grudge(), tie.fights(), tie.hurts(), tie.wins(), tie.escapes()});
-				c.putLongArray("t", new long[] {tie.met(), tie.last(), tie.where().asLong()});
+				c.putIntArray("n", new int[] {tie.mood(), tie.grudge(), tie.fights(), tie.hurts(), tie.wins(), tie.escapes(), tie.step(), tie.beaten(),
+					tie.returns(), tie.marks()});
+				if (!tie.nick().isEmpty()) {
+					c.putString("nick", tie.nick());
+				}
+				c.putLongArray("t", new long[] {tie.met(), tie.last(), tie.where().asLong(), tie.truce()});
 				c.putString("dim", tie.dim());
 				ListTag kinds = new ListTag();
 				long[] days = new long[tie.dealings().size()];
@@ -564,9 +710,44 @@ public final class PeopleLedger extends SavedData {
 				ties.put(who.toString(), c);
 			});
 			t.put("ties", ties);
+			if (!p.temper().isEmpty()) {
+				t.putString("temper", p.temper());
+			}
+			if (!p.habits().isEmpty()) {
+				ListTag hs = new ListTag();
+				p.habits().forEach(h -> hs.add(StringTag.valueOf(h)));
+				t.put("habits", hs);
+			}
 			all.put(id.toString(), t);
 		});
 		out.put("people", all);
+		if (!words.isEmpty()) {
+			ListTag ws = new ListTag();
+			words.forEach(w -> ws.add(w.toNbt()));
+			out.put("words", ws);
+		}
+		if (!burials.isEmpty()) {
+			ListTag bs = new ListTag();
+			burials.forEach(b -> bs.add(b.toNbt()));
+			out.put("burials", bs);
+		}
+		if (!news.isEmpty()) {
+			ListTag ns = new ListTag();
+			for (News n : news) {
+				CompoundTag t = new CompoundTag();
+				t.putLong("day", n.day());
+				if (n.who() != null) {
+					t.putString("who", n.who().toString());
+				}
+				t.putString("name", n.name());
+				t.putString("kind", n.kind());
+				if (!n.other().isEmpty()) {
+					t.putString("other", n.other());
+				}
+				ns.add(t);
+			}
+			out.put("news", ns);
+		}
 		return out;
 	}
 
@@ -587,20 +768,48 @@ public final class PeopleLedger extends SavedData {
 					continue;
 				}
 				CompoundTag c = tt.getCompoundOrEmpty(whoKey);
-				int[] n = Arrays.copyOf(c.getIntArray("n").orElse(new int[0]), 6);
-				long[] w = Arrays.copyOf(c.getLongArray("t").orElse(new long[0]), 3);
+				int[] n = Arrays.copyOf(c.getIntArray("n").orElse(new int[0]), 10);
+				long[] w = Arrays.copyOf(c.getLongArray("t").orElse(new long[0]), 4);
 				ListTag kinds = c.getListOrEmpty("k");
 				long[] days = c.getLongArray("d").orElse(new long[0]);
 				List<Dealing> dealt = new ArrayList<>();
 				for (int i = 0; i < Math.min(kinds.size(), days.length); i++) {
 					dealt.add(new Dealing(kinds.getStringOr(i, ""), days[i]));
 				}
-				ties.put(who, new Tie(n[0], n[1], n[2], n[3], n[4], n[5], w[0], w[1], BlockPos.of(w[2]), c.getStringOr("dim", ""), List.copyOf(dealt)));
+				ties.put(who, new Tie(n[0], n[1], n[2], n[3], n[4], n[5], w[0], w[1], BlockPos.of(w[2]), c.getStringOr("dim", ""), List.copyOf(dealt),
+					n[6], n[7], n[8], n[9], c.getStringOr("nick", ""), w[3]));
+			}
+			List<String> habits = new ArrayList<>();
+			ListTag hs = t.getListOrEmpty("habits");
+			for (int i = 0; i < hs.size(); i++) {
+				habits.add(hs.getStringOr(i, ""));
 			}
 			people.put(id, new Person(t.getStringOr("name", ""), t.getStringOr("side", ""), BlockPos.of(t.getLongOr("home", 0L)),
-				t.getStringOr("dim", ""), t.getIntOr("flags", 0), t.getLongOr("seen", 0L), t.getLongOr("died", -1L), Map.copyOf(ties)));
+				t.getStringOr("dim", ""), t.getIntOr("flags", 0), t.getLongOr("seen", 0L), t.getLongOr("died", -1L), Map.copyOf(ties),
+				t.getStringOr("temper", ""), List.copyOf(habits)));
 		}
-		return new PeopleLedger(people, in.getLongOr("day", -1L));
+		PeopleLedger ledger = new PeopleLedger(people, in.getLongOr("day", -1L));
+		ListTag ws = in.getListOrEmpty("words");
+		for (int i = 0; i < ws.size(); i++) {
+			Words.Word w = Words.Word.fromNbt(ws.getCompoundOrEmpty(i));
+			if (w != null) {
+				ledger.words.add(w);
+			}
+		}
+		ListTag bs = in.getListOrEmpty("burials");
+		for (int i = 0; i < bs.size(); i++) {
+			Funerals.Burial b = Funerals.Burial.fromNbt(bs.getCompoundOrEmpty(i));
+			if (b != null) {
+				ledger.burials.add(b);
+			}
+		}
+		ListTag ns = in.getListOrEmpty("news");
+		for (int i = 0; i < ns.size(); i++) {
+			CompoundTag t = ns.getCompoundOrEmpty(i);
+			ledger.news.add(new News(t.getLongOr("day", 0L), uuid(t.getStringOr("who", "")), t.getStringOr("name", ""), t.getStringOr("kind", ""),
+				t.getStringOr("other", "")));
+		}
+		return ledger;
 	}
 
 	private static @Nullable UUID uuid(String s) {

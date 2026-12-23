@@ -524,6 +524,10 @@ public final class Tribes {
 	/** Musters a hunting band of {@code camp} (of {@code tribe}) out of sight of {@code player}, after them. */
 	private static boolean hunt(ServerLevel level, String tribe, Faction camp, ServerPlayer player, int grudge) {
 		RandomSource random = level.getRandom();
+		if (Sides.holdsBack(level, tribe)) {
+			// (short of stores, or lately beaten: half its hunting bands stay home)
+			return false;
+		}
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		int r = HUNT_NEAR + random.nextInt(HUNT_FAR - HUNT_NEAR);
 		BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * r, player.getY(), player.getZ() + Math.sin(angle) * r);

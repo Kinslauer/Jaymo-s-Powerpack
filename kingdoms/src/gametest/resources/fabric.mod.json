@@ -12,7 +12,8 @@
 			"com.jaymoskingdoms.CrouchOverlayTests",
 			"com.jaymoskingdoms.BoatCompanionTests",
 			"com.jaymoskingdoms.HomeTrapTests",
-			"com.jaymoskingdoms.PeopleLedgerTests"
+			"com.jaymoskingdoms.PeopleLedgerTests",
+			"com.jaymoskingdoms.FoeTests"
 		]
 	},
 	"depends": {

@@ -272,6 +272,8 @@ public final class BountyBoard extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
+			// (a sheet of what happened while they were away, if the town has one up for them)
+			Missed.take(server, sp, pos);
 			if (pinned(state) && !player.isSecondaryUseActive()) {
 				Bounties.pull(server, sp, pos);
 			} else {

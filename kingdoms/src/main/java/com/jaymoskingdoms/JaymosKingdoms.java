@@ -1384,6 +1384,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("memory attachment: {}", Recollections.MEMORIES);
 		Recollections.register();
 		PeopleLedger.register();
+		Foes.register();
+		Funerals.register();
+		FoeHabits.register();
+		Truces.register();
+		Sides.register();
+		Missed.register();
 		ForgottenLives.register();
 		SharedHistory.register();
 		Offers.register();

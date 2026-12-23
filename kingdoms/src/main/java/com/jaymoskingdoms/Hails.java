@@ -299,7 +299,13 @@ public final class Hails {
 		 * (Andy's log-carry pick n2) to a grown townsperson, holding a log or standing by one: take the other end
 		 * ({@link LogHauls#askHand}). Last again.
 		 */
-		GIVE_HAND(Topic.FRIENDLY);
+		GIVE_HAND(Topic.FRIENDLY),
+		/**
+		 * (Andy's foes picks h1, c2, h3) to one who's backed down from you or whom you spared: offer a truce ({@link Truces#offer});
+		 * to one who knew someone lately dead: ask where and when they're buried ({@link Funerals#ask}); to one fond of you after a
+		 * truce or a fight side by side: ask them to come with you ({@link Truces#join}). Last again.
+		 */
+		OFFER_TRUCE(Topic.CALM), ASK_BURIAL(Topic.KNOW), ASK_JOIN(Topic.FRIENDLY);
 		// (the 65th act to the 128th ride in Offer#more: hiBit; the 129th and on in Offer#last: lastBit)
 
 		public final Topic topic;
@@ -567,7 +573,10 @@ public final class Hails {
 	 */
 	static long last(ServerPlayer player, LivingEntity who) {
 		return (RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L)
-			| (LogHauls.handOffered(player, who) ? Act.GIVE_HAND.lastBit() : 0L);
+			| (LogHauls.handOffered(player, who) ? Act.GIVE_HAND.lastBit() : 0L)
+			| (Truces.offered(player, who) ? Act.OFFER_TRUCE.lastBit() : 0L)
+			| (Funerals.offered(player, who) ? Act.ASK_BURIAL.lastBit() : 0L)
+			| (Truces.joinOffered(player, who) ? Act.ASK_JOIN.lastBit() : 0L);
 	}
 
 	/** The third word of {@link #sayable}'s answer: the acts past the 128th, where it has them (0 where it gives only two words). */
@@ -1267,6 +1276,10 @@ public final class Hails {
 			return;
 		}
 		mob.getLookControl().setLookAt(player);
+		if (Foes.answer(level, player, mob, act)) {
+			// (a foe who came to have it out with you: this was your answer)
+			return;
+		}
 		switch (act) {
 			case GREET -> greet(level, player, mob);
 			case COMPLIMENT -> compliment(level, player, mob);
@@ -1330,6 +1343,9 @@ public final class Hails {
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case RECRUIT_SQUAD -> RecruitingHalls.ask(level, player, mob);
 			case GIVE_HAND -> LogHauls.askHand(level, player, mob);
+			case OFFER_TRUCE -> Truces.offer(level, player, mob);
+			case ASK_BURIAL -> Funerals.ask(level, player, mob);
+			case ASK_JOIN -> Truces.join(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
@@ -1381,7 +1397,7 @@ public final class Hails {
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
-		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND);
+		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND, Act.OFFER_TRUCE, Act.ASK_BURIAL, Act.ASK_JOIN);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
@@ -1528,6 +1544,8 @@ public final class Hails {
 		}
 		// (Andy's pick A12) a neighbour a friend asked you to say hello to
 		FriendAsks.greeted(player, mob);
+		// (one fond of you may let slip a habit of a foe of yours they're close to)
+		FoeHabits.gossip(level, player, mob);
 		// (Andy's pick E5) and they take in how you look
 		Likes.lookedAt(level, player, mob);
 		long now = level.getGameTime();
@@ -1706,6 +1724,8 @@ public final class Hails {
 				Retaliation.letGo(player, level, mob);
 			}
 			calm(mob);
+			// (a grudge they hold eases a little for it)
+			Foes.eased(mob, player, Foes.DEFUSED);
 			say(level, player, mob, "defuse.ok." + level.getRandom().nextInt(LINES), Speech.WHITE);
 		} else {
 			set(m, tension + 0.5F, now);

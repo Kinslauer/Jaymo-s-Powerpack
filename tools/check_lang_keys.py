@@ -126,6 +126,39 @@ FAMILIES = [
 		'tribute.open', 'tribute.paid', 'tribute.war'], ['0', '1', '2']]),
 	('outpost.jaymoskingdoms.{0}.shout.{1}', [['counter', 'splinter'], ['0', '1', '2']]),
 	('work_orders.jaymoskingdoms.task.{0}', [['crops', 'haul', 'cook', 'mend', 'watch']]),
+	# Foes: what a foe says (nextInt(LINES = 3)), by grudge step where it's glued; bynames; the challenge letter's three lines
+	('foe.jaymoskingdoms.{0}.{1}', [['start.1', 'start.2', 'start.3', 'confront.1', 'confront.2', 'confront.3', 'drawn', 'back_off',
+		'unmoved', 'stare', 'guard', 'finish', 'desert', 'desert.with', 'challenge.1', 'challenge.2', 'challenge.3'], ['0', '1', '2']]),
+	('foe.jaymoskingdoms.nick.{0}', [['thrice_fled', 'twice_fled', 'tight_lipped', 'lame', 'bereft', 'forsworn', 'unforgiving',
+		'downed_you', 'downed_you.at']]),
+	('foe.jaymoskingdoms.nick.temper.{0}', [['kindhearted', 'cheerful', 'devout', 'dutiful', 'brave', 'proud', 'greedy', 'suspicious', 'timid',
+		'hotheaded', 'spiteful', 'gloomy']]),
+	('crier.jaymoskingdoms.town.{0}.{1}', [['challenge', 'burial'], ['0', '1', '2']]),
+	('journal.jaymoskingdoms.people.returns.{0}', [['1', '2', '3']]),
+	# Foes, Funerals, Truces, Questioning, FoeLetters: the dealings they write on the People page
+	('journal.jaymoskingdoms.people.did.{0}', [['downed', 'hogtied', 'pet_hurt', 'pet_killed', 'home_robbed', 'jailed', 'broke_truce',
+		'defiled', 'friend_hurt', 'friend_killed', 'unmasked', 'greeted', 'defused', 'respects', 'paid', 'escaped', 'backed_off',
+		'heard_death', 'truce', 'watched', 'owes_you', 'heard_of', 'purse_taken', 'deserted', 'wrote_peace', 'wrote_threat',
+		'wrote_coin', 'joined', 'saw_forsworn', 'buried']]),
+	# Truces and Funerals (nextInt(LINES = 3)), the three hail acts, FoeHabits
+	('truce.jaymoskingdoms.{0}.{1}', [['no', 'yes', 'join'], ['0', '1', '2']]),
+	('funeral.jaymoskingdoms.{0}.{1}', [['grief', 'thanks', 'killer_came'], ['0', '1', '2']]),
+	('funeral.jaymoskingdoms.ask.{0}', [['killer', 'today', 'tomorrow', 'days']]),
+	('hail.jaymoskingdoms.act.{0}', [['offer_truce', 'ask_burial', 'ask_join']]),
+	('hail.jaymoskingdoms.you.{0}.{1}', [['offer_truce', 'ask_burial', 'ask_join'], ['0', '1', '2', '3']]),
+	('habit.jaymoskingdoms.{0}', [['tavern', 'road', 'kin', 'haunt', 'every.2', 'every.3', 'every.4', 'gossip.0', 'gossip.1', 'gossip.2']]),
+	# SideWars: a war's goal (0 to 2) in its start and its win; Missed: the kinds PeopleLedger.news is given; FoeLetters
+	('news.jaymoskingdoms.sidewar.{0}', [['start.0', 'start.1', 'start.2', 'won.0', 'won.1', 'won.2', 'broke.0', 'peace', 'burnt']]),
+	('side.jaymoskingdoms.{0}', [['hollow', 'unlit']]),
+	('missed.jaymoskingdoms.{0}', [['died', 'rose', 'rival', 'deserted', 'sacked', 'tell.0', 'tell.1', 'tell.2']]),
+	('letter.jaymoskingdoms.foe.{0}.{1}', [['coin.proud', 'coin.settled', 'coin.some', 'threat.cowed', 'threat.angered', 'peace.refused',
+		'peace.taken'], ['0', '1']]),
+	# Questioning: the answers added with fear and the side's keeps (nextInt(LINES = 3)), and their menu lines
+	('dialogue.chat.jaymoskingdoms.question.{0}.{1}', [['enough', 'purse', 'debt', 'kin.none', 'kin.some', 'why.coin', 'why.fear',
+		'why.oath', 'why.glory', 'why.grudge', 'why.born', 'keeps.unknown', 'keeps.coin', 'keeps.stores', 'habit.none', 'habit.lie',
+		'habit.told', 'kinhabit.none', 'trap'], ['0', '1', '2']]),
+	('{0}.jaymoskingdoms_q_{1}', [['dialogue.main', 'talkwheel.jaymoskingdoms'], ['habit', 'kinhabit', 'coin', 'stores', 'kin', 'why', 'purse', 'debt']]),
+	('journal.jaymoskingdoms.people.mood.{0}', [['fond', 'easy', 'wary', 'resentful', 'vengeful', 'murderous']]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)
