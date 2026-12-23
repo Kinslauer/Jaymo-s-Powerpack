@@ -11,17 +11,20 @@ import net.minecraft.world.level.GameType;
  * Andy (2026-12-23): "the next time i launch i want to test what the world becomes at max world tier, i want to see
  * everything possible so that should remove every restriction" ({@link MaxWorld}). Turned on, the world's floor is Legend,
  * a player stands in Legend with their deeds as they were, and the world counts as fully aged; turned off, the tiers are as
- * they were and what was gained meanwhile stays. Knowledge is its own command ({@link Knowledge#set}). (On and off in one
- * tick, so the tests running beside it never see a Legend world.)
+ * they were and what was gained meanwhile stays. Knowledge is its own command ({@link Knowledge#set}). It runs in a batch
+ * of its own ({@link #ALONE}): turning it on lifts every player on the server, the other tests' mock players too (a tier
+ * up hands them the Rung Journal, which took the log carriers' hands).
  */
 public final class MaxWorldTests {
+	private static final String ALONE = "jaymoskingdoms-test:max_world";
+
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);
 		}
 	}
 
-	@GameTest
+	@GameTest(environment = ALONE)
 	public void maxWorldLiftsEverythingAndPutsItBack(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
