@@ -18509,3 +18509,9 @@ Not tested in game: only built by the PR checks.
 ## 0.37.77 (2026-12-23): salvage - Deconstruct's take-apart open to Kingdoms' town smiths (#4031)
 
 - Deconstruct.takeApart (split out of pull) lets Kingdoms' town smiths take a stack apart for coin. Nothing changes for players taking things apart themselves.
+
+## 0.37.78 (2026-12-23): Castle Shift, and the white hill castle, in the pack (#4033)
+
+- **Castle Shift** 0.3.0 (ksoichiro, LGPL-3.0, unchanged): small stone castles of many layouts, thinned to about a sixth and lived in by Jaymo's Kingdoms.
+- **Superfort** (`ports/superfort`, GPL-3.0): superyahoomama's Greco-Roman castle and its town, as a jar of its own because of its licence. Kingdoms places and founds them.
+- `checkPackMods` passes; not played.

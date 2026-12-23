@@ -29603,3 +29603,22 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   biome source there (`FarBiomes#at`, as `TavernLodges` did); where crows spawn is unchanged.
 - **Anacondas** (Alex's Mobs) in a new river had the same fault (`Anacondas#jungleNear`), fixed the same way.
 - Game tests: `TemptRangeTests` (every Kingdoms and Powers mob that follows held food has the range) and `ShoreSpawnTests`.
+
+## 0.24.85 (2026-12-23): eight castles and towns from downloaded maps, and ships that sail lava (#4033)
+
+- **Manzanares** is one more castle a new kingdom can be given as its seat, in plains, hills and savanna, and it is in the mason's pattern books. A square stone castle with four round towers and two courts.
+- **The port city**, rare, on coasts: a walled harbour town with a church, a lighthouse and a gate to the mainland. It's founded as a ready-made capital the way the crown castles are (or as a near kingdom's fief), its court in the town hall, and four market stalls players can rent stand on its square.
+- **The white hill castle**, rare, in hills and mountains, a ready-made capital; and **the old columned town**, rarer still, the whole of it with its windmills and fields, a capital round its great hall. Both are superyahoomama's, GPL-3.0, so they come in a jar of their own (`superfort`).
+- **The cathedral**, rare, alone in the countryside: an altar of the Truth, clerics, and beds for them.
+- **The cliff haven**, rare, on sea cliffs: pirates live in it as in a cove, with their ship off it.
+- **Netherwind**, rare, in the Nether: a nine-towered keep with twelve wither skeletons, four blazes, a fortress knight and bastion-grade loot.
+- **The piglin castle**, rare, on the Nether's lava sea: piglins and brutes inside, and seven crimson ships out on the lava round it, three with guns. Wear gold and the crews leave you be (the brutes never do). A ship sunk stays sunk.
+- **Ships sail lava** if their hull is crimson or warped. Any other hull won't cast off on it, and says why. Shot that misses goes into the lava with a splash of it.
+- **Castle Shift's castles** (the mod is new in the pack) stand about a sixth as often as it would place them, with bandits in them, or a lord where a near kingdom has room for one more fief.
+- Rare means one try every 80 chunks, as for the crown castles (the old town every 128). All that belong to a kingdom can be seized. They come only in land nobody has been to yet.
+- For us: `MapBuilds` (structure type `map_build`, placement `quarter`), `MapHolds`, `nether/NetherHolds`, `LavaRovers`, `sailing/LavaSea`, `HighCitadels.Kind`; cut with `tools/castle_downloads`; credits in `MAP-BUILDS-CREDITS.md`.
+- Built; not played. How often each finds a fitting site, how the edges meet the ground, and the ships on lava are all still to be seen. Lava may show inside an open hold below the waterline.
+
+## 0.24.86 (2026-12-23): pillagers on a ship at anchor get to their work (#4033)
+
+- A pillager standing one block from where he was wanted (her bow, her rail, a barrel to sit on) never set off for it, and stood about till he gave up. Now he walks the last block.
