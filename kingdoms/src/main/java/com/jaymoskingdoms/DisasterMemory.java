@@ -33,12 +33,14 @@ public final class DisasterMemory {
 	/** The lines there are for each kind. */
 	static final int LINES = 2;
 
-	record Memory(int faction, String kind, int magnitude, long day) {
+	/** {@code by}: whose doing it was, if the town knows (a player's great strike, {@link Strikes}); empty for the world's own. */
+	record Memory(int faction, String kind, int magnitude, long day, String by) {
 		static final Codec<Memory> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("faction").forGetter(Memory::faction),
 			Codec.STRING.fieldOf("kind").forGetter(Memory::kind),
 			Codec.INT.fieldOf("magnitude").forGetter(Memory::magnitude),
-			Codec.LONG.fieldOf("day").forGetter(Memory::day)).apply(i, Memory::new));
+			Codec.LONG.fieldOf("day").forGetter(Memory::day),
+			Codec.STRING.optionalFieldOf("by", "").forGetter(Memory::by)).apply(i, Memory::new));
 	}
 
 	static final AttachmentType<List<Memory>> REMEMBERED = AttachmentRegistry.create(JaymosKingdoms.id("disaster_memory"),
@@ -58,12 +60,12 @@ public final class DisasterMemory {
 	}
 
 	/** (DisasterRelief) A disaster of {@code kind} and {@code magnitude} has struck {@code f}: remembered if it was great. */
-	static void struck(ServerLevel level, Faction f, String kind, int magnitude) {
+	static void struck(ServerLevel level, Faction f, String kind, int magnitude, String by) {
 		if (magnitude < GREAT) {
 			return;
 		}
 		List<Memory> all = new ArrayList<>(level.getAttachedOrElse(REMEMBERED, List.of()));
-		all.add(new Memory(f.id(), kind, magnitude, day(level)));
+		all.add(new Memory(f.id(), kind, magnitude, day(level), by));
 		List<Memory> mine = all.stream().filter(m -> m.faction() == f.id()).toList();
 		if (mine.size() > KEPT) {
 			all.remove(mine.get(0));
@@ -111,7 +113,10 @@ public final class DisasterMemory {
 			}
 			HEARD.put(player.getUUID(), now);
 			long ago = Math.max(1L, today - memory.day());
-			Component words = Component.translatable("memory.jaymoskingdoms." + memory.kind() + "." + level.getRandom().nextInt(LINES), ago);
+			// (a player's strike, and they know whose: the name goes with it)
+			Component words = memory.by().isEmpty()
+				? Component.translatable("memory.jaymoskingdoms." + memory.kind() + "." + level.getRandom().nextInt(LINES), ago)
+				: Component.translatable("memory.jaymoskingdoms." + memory.kind() + ".by." + level.getRandom().nextInt(LINES), ago, memory.by());
 			Speech.say(level, speaker, words, Speech.WHITE, SPEAKER_NEAR + 2.0);
 		}
 	}

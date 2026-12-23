@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.576) Villagers run from explosions they hear (Andy, 2026-11-05, seven-mods picklist): within {@link #HEAR}
@@ -25,8 +27,12 @@ public final class BlastFright {
 	private BlastFright() {
 	}
 
-	/** A blast at {@code at}: the villagers who hear it run. */
-	public static void heard(ServerLevel level, Vec3 at) {
+	/**
+	 * A blast at {@code at}: the villagers who hear it run, and (Andy's destruction pick b3) the guards who hear it come over to
+	 * see, as to a gunshot or a crash ({@link Uproar#loud}); {@code source}, whoever set it off, is the one they'll be after if
+	 * they find them at it.
+	 */
+	public static void heard(ServerLevel level, Vec3 at, @Nullable Entity source) {
 		long now = level.getGameTime();
 		if (level == lastLevel && now - lastTick < SAME_TICKS && at.distanceToSqr(lastAt) < SAME_NEAR * SAME_NEAR) {
 			return;
@@ -34,7 +40,7 @@ public final class BlastFright {
 		lastLevel = level;
 		lastAt = at;
 		lastTick = now;
-		Frights.blast(level, at);
+		Uproar.loud(level, at, HEAR, source);
 	}
 
 	/** {@code v} keeps its post: a guard, an archer, a soldier, or already in a fight. */

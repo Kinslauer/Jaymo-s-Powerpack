@@ -51,6 +51,10 @@ import org.jspecify.annotations.Nullable;
 final class Oddities {
 	/** Powers' tag prefix, and the kinds it marks. */
 	static final String PREFIX = "jaymospowers_odd:";
+	/** Powers' mark of whose a strange thing is (a meteor's caster). */
+	static final String BY = "jaymospowers_by:";
+	/** The lines there are of a meteor whose caster the talk names. */
+	static final int METEOR_BY_LINES = 4;
 	static final String METEOR = "meteor", STAR = "star", SYMBIOTE = "symbiote", SHADE = "shade", POWER = "power/";
 	/**
 	 * Powers' marks beside {@link #SYMBIOTE} on a player in the red or the white suit: the people tell them from the black
@@ -131,6 +135,8 @@ final class Oddities {
 		Vec3 at;
 		long seen;
 		final Set<UUID> criers = new HashSet<>();
+		/** Whose it is (Powers marks a meteor with its caster, {@link #BY}), or null. */
+		@Nullable UUID by;
 
 		Rock(String kind, Vec3 at) {
 			this.kind = kind;
@@ -168,6 +174,20 @@ final class Oddities {
 
 	static boolean has(Entity e, String kind) {
 		return e.entityTags().contains(PREFIX + kind);
+	}
+
+	/** Whose {@code e} is, by Powers' mark ({@link #BY}), or null. */
+	static @Nullable UUID by(Entity e) {
+		for (String tag : e.entityTags()) {
+			if (tag.startsWith(BY)) {
+				try {
+					return UUID.fromString(tag.substring(BY.length()));
+				} catch (IllegalArgumentException ex) {
+					return null;
+				}
+			}
+		}
+		return null;
 	}
 
 	/** The power {@code e} (a player) just used, by id path, or null. */
@@ -243,7 +263,11 @@ final class Oddities {
 			}
 			String kind = has(e, METEOR) ? METEOR : has(e, STAR) ? STAR : null;
 			if (kind != null && e.isAlive()) {
-				Rock rock = ROCKS.computeIfAbsent(e.getUUID(), id -> new Rock(kind, e.position()));
+				Rock rock = ROCKS.computeIfAbsent(e.getUUID(), id -> {
+					Rock r = new Rock(kind, e.position());
+					r.by = by(e);
+					return r;
+				});
 				rock.at = e.position();
 				rock.seen = now;
 				watchSky(server, level, e, rock, now);
@@ -265,6 +289,11 @@ final class Oddities {
 				continue;
 			}
 			lookAt(p, rock);
+			// (Andy's destruction pick b2) watching it come down with its caster in sight, they know whose it is
+			if (seen.by != null && !(p instanceof Player) && server.getPlayerList().getPlayer(seen.by) instanceof ServerPlayer caster
+				&& caster.level() == level && caster.distanceToSqr(p) <= Strikes.TIE_RANGE * Strikes.TIE_RANGE && p.hasLineOfSight(caster)) {
+				Strikes.tie(caster, p, now);
+			}
 			if (seen.criers.size() < SKY_CRIERS && !seen.criers.contains(p.getUUID()) && free(p, now)) {
 				seen.criers.add(p.getUUID());
 				say(level, p, p.isBaby() ? "child" : seen.kind, Speech.YELLOW, now);
@@ -274,7 +303,7 @@ final class Oddities {
 
 	/** It came down: those near run from the spot, one says where, and it's talked about. */
 	private static void landed(MinecraftServer server, ServerLevel level, Rock rock, long now) {
-		news(new News(rock.kind, BlockPos.containing(rock.at), now, null));
+		news(new News(rock.kind, BlockPos.containing(rock.at), now, Strikes.tiedName(server, rock.by, now)));
 		LivingEntity talker = null;
 		for (LivingEntity p : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(rock.at)).inflate(IMPACT_TALK), e -> person(server, e))) {
 			double d = p.position().distanceTo(rock.at);
@@ -441,6 +470,10 @@ final class Oddities {
 			String power = best.kind().substring(POWER.length());
 			String family = POWERS.contains(power) ? "talk.jaymoskingdoms.gossip.odd.power." + power : "talk.jaymoskingdoms.gossip.odd.power";
 			return Component.translatable(Rulers.herHere(line(family, level.getRandom()), villager), best.who() == null ? Component.literal("?") : best.who());
+		}
+		if (METEOR.equals(best.kind()) && best.who() != null) {
+			// (Andy's destruction pick b2) they know whose it was
+			return Component.translatable("talk.jaymoskingdoms.gossip.odd.meteor_by." + level.getRandom().nextInt(METEOR_BY_LINES), blocks, way, best.who());
 		}
 		return Component.translatable(line("talk.jaymoskingdoms.gossip.odd." + best.kind(), level.getRandom()), blocks, way);
 	}

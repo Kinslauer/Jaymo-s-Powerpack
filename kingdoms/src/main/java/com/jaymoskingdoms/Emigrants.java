@@ -127,7 +127,11 @@ public final class Emigrants {
 	static final String EXPELLED = "expelled";
 	/** (Andy's noble tyrant, q26) a woman who laid down her arms under his law, gone to take them up elsewhere. */
 	static final String ARMS = "arms";
-	static final String[] REASONS = {RIDICULED, PURIST, TYRANNY, GRUDGE, GLOOM, WANDER, EXPELLED, ARMS};
+	/** (Andy's destruction pick l1) afraid: their town was wrecked by a great strike ({@link Strikes#fear}). */
+	static final String FEAR = "fear";
+	static final String[] REASONS = {RIDICULED, PURIST, TYRANNY, GRUDGE, GLOOM, WANDER, EXPELLED, ARMS, FEAR};
+	/** A family's own leaving, told by their children's children, is one of the reasons before this one (not a woman's arms, nor a strike's fear). */
+	static final int OLD_REASONS = java.util.Arrays.asList(REASONS).indexOf(ARMS);
 	/** (0.7.221) A purist who digs in drives those not of his blood out: this much more a day; stopped at the gate, they won't try again for this long. */
 	static final float EXPEL = 0.12F;
 	static final long CAUGHT_TICKS = 24000L;
@@ -564,6 +568,8 @@ public final class Emigrants {
 			why[6] = EXPEL;
 		}
 		why[7] = NobleTyrants.armsElsewhere(v);
+		// (Andy's destruction pick l1) a town lately wrecked: more so if their home was hit, less as it's mended
+		why[8] = Strikes.fear(level, f, v);
 		if (McaCompat.mood(v) <= UNHAPPY_MOOD) {
 			// ((0.7.221) a ruler's reforms ease all three: Reforms)
 			why[4] = Reforms.ease(level.getServer(), ruler, UNHAPPY);
@@ -996,8 +1002,8 @@ public final class Emigrants {
 		}
 		// (their family's own reason, always the same for them)
 		UUID id = v.getUUID();
-		// (not the last, ARMS: that one is a woman's own leaving, never a family's)
-		String reason = REASONS[(int)Math.floorMod(id.getMostSignificantBits() ^ id.getLeastSignificantBits(), (long)REASONS.length - 1)];
+		// (not ARMS, a woman's own leaving, never a family's, nor FEAR after it, a strike of these days)
+		String reason = REASONS[(int)Math.floorMod(id.getMostSignificantBits() ^ id.getLeastSignificantBits(), (long)OLD_REASONS)];
 		if (RIDICULED.equals(reason) && Prejudice.degree(VillagerHeritage.of(v)) == 0) {
 			reason = WANDER;
 		}

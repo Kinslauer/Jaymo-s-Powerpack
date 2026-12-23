@@ -98,7 +98,26 @@ public final class DisasterRelief {
 		}
 	}
 
+	/**
+	 * ({@link Strikes}, Andy's destruction pick m1) A player's great strike on {@code f}, of {@code magnitude}, counts as a
+	 * disaster of its own: the news, the repairs paid, the ruler's temper, the relief quests, and the town's long memory of it
+	 * (naming {@code by}, if they know whose it was; empty if not). What the treasury paid.
+	 */
+	static long strike(ServerLevel level, Faction f, int magnitude, String by) {
+		if (f.fallen() || f.type() == FactionType.BARBARIAN || level != Factions.level(level.getServer())) {
+			return 0L;
+		}
+		return hit(level, f, STRIKE, magnitude, true, by);
+	}
+
+	/** The kind a player's great strike is in the books ({@link #strike}). */
+	static final String STRIKE = "strike";
+
 	private static void hit(ServerLevel level, Faction f, String kind, int magnitude, boolean quiet) {
+		hit(level, f, kind, magnitude, quiet, "");
+	}
+
+	private static long hit(ServerLevel level, Faction f, String kind, int magnitude, boolean quiet, String by) {
 		MinecraftServer server = level.getServer();
 		Component what = Component.translatable("relief.jaymoskingdoms.kind." + kind);
 		Component headline = Component.translatable("relief.jaymoskingdoms.struck", f.name(), what).withStyle(ChatFormatting.GOLD);
@@ -111,10 +130,10 @@ public final class DisasterRelief {
 			case "wildfire" -> COST_FIRE;
 			case "flood" -> COST_FLOOD;
 			case "quake" -> COST_QUAKE * magnitude;
-			case "volcano", "tsunami", "hurricane", "avalanche", "landslide", "meteor" -> COST_GREAT * magnitude;
+			case "volcano", "tsunami", "hurricane", "avalanche", "landslide", "meteor", STRIKE -> COST_GREAT * magnitude;
 			default -> COST_STORM;
 		};
-		DisasterMemory.struck(level, f, kind, magnitude);
+		DisasterMemory.struck(level, f, kind, magnitude, by);
 		Tempers.Temper temper = Tempers.of(f);
 		if (temper == Tempers.Temper.NOBLE || temper == Tempers.Temper.NOBLE_TYRANT) {
 			// (Andy's noble tyrant, q8) he pays for the repairs as a noble does
@@ -152,6 +171,7 @@ public final class DisasterRelief {
 			// folk shut in by the rubble, and a neighbour asking for them
 			QuakeRescue.struck(level, f, magnitude);
 		}
+		return paid;
 	}
 
 	/** News to the players near {@code f}'s seat. */
