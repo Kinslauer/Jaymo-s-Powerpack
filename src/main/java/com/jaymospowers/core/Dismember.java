@@ -29,6 +29,7 @@ import com.jaymospowers.core.wounds.Downed;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -227,6 +228,12 @@ public final class Dismember {
 	/** Weapons that cut (besides swords and axes, and anything named like a blade). */
 	public static final TagKey<net.minecraft.world.item.Item> SEVERING = TagKey.create(Registries.ITEM, JaymosPowers.id("severing"));
 	public static final ResourceKey<DamageType> DECAPITATION = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("decapitation"));
+	/**
+	 * Andy (2026-12-23): "add a sound effect to a decapitation, like a crushing gourd and ripping paper". Played where a head
+	 * of flesh comes off ({@code sounds/gore/decapitation_1..4}, made by {@code tools/gen_decapitation_sounds.py}); not for
+	 * bone or metal heads, nor for the quiet pieces of a body a blast tears apart.
+	 */
+	public static final SoundEvent DECAPITATION_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("gore.decapitation"));
 
 	private static final String[] BLADE_WORDS = {"sword", "katana", "knife", "dagger", "cleaver", "glaive", "machete", "saber", "sabre",
 		"ninjato", "scythe", "kunai", "halberd", "blade", "claymore", "hatchet", "war_axe", "battleaxe", "battle_axe", "scimitar", "rapier",
@@ -1822,6 +1829,11 @@ public final class Dismember {
 			}
 			if (target.isAlive() && BladeBlood.bleeds(target) && !seared) {
 				startBeating(level, target, part);
+			}
+			if (part == HEAD && !quiet && BladeBlood.bleeds(target) && !target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
+				// the neck gives: a gourd caving in and a wet rip
+				Vec3 at = stump(target, HEAD);
+				level.playSound(null, at.x, at.y, at.z, DECAPITATION_SOUND, SoundSource.HOSTILE, 1.0F, 0.9F + target.getRandom().nextFloat() * 0.2F);
 			}
 			if (!quiet) {
 				// Limb by Limb's tear on each client (Kitchen): the body jolts away with a cry and a crack, bits of flesh burst out
