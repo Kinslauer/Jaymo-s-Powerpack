@@ -60,6 +60,10 @@ public final class CarryCard {
 		String what = showing == 1 ? "dragging" : "carrying";
 		List<FormattedCharSequence> lines = new ArrayList<>();
 		for (String action : showing == 1 ? DRAG : CARRY) {
+			if (action.equals("butcher") && !com.jaymoskitchen.butchery.Butchery.on()) {
+				// (no butchering in Vanilla+: nothing to lay it on a butcher block for)
+				continue;
+			}
 			lines.addAll(font.split(Component.translatable("hint.jaymoskitchen.carry_card." + what + "." + action), WIDTH - 2 * PAD));
 		}
 		int h = PAD + 10 + lines.size() * 9 + PAD - 2;
