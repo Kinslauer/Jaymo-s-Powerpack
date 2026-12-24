@@ -3,6 +3,7 @@ package com.jaymoskingdoms.wild;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.primal.EagleNests;
+import com.jaymoskingdoms.primal.LogSnake;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -138,13 +139,13 @@ public final class SnakeWays {
 			return;
 		}
 		SWAYING.put(snake, at);
-		// (the anaconda is drawn in many parts that don't turn together: it only lies still)
-		Postures.hold(snake, ANACONDA.equals(BuiltInRegistries.ENTITY_TYPE.getKey(snake.getType())) ? Postures.Kind.STILL : Postures.Kind.SWAY, ticks);
+		// (the anaconda is drawn in many parts that don't turn together: it only lies still; the log snake has a dance of its own)
+		Postures.hold(snake, snake instanceof LogSnake || ANACONDA.equals(BuiltInRegistries.ENTITY_TYPE.getKey(snake.getType())) ? Postures.Kind.STILL : Postures.Kind.SWAY, ticks);
 		Postures.forget(snake);
 	}
 
 	/** Whether {@code m} is a snake held by music. */
-	static boolean swaying(Mob m) {
+	public static boolean swaying(Mob m) {
 		return !SWAYING.isEmpty() && SWAYING.containsKey(m);
 	}
 

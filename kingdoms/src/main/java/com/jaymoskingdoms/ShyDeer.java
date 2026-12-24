@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.primal.DeerBreed;
 import com.jaymoskingdoms.primal.DeerLeap;
+import com.jaymoskingdoms.primal.EagleNests;
+import com.jaymoskingdoms.primal.HollowLogs;
 import com.jaymoskingdoms.primal.PrimalDeer;
 import com.jaymoskingdoms.props.PropBlock;
 import com.jaymoskingdoms.wild.Nature;
@@ -96,7 +98,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #CROWD_RANGE}; never in the Nether.</li>
  * <li><b>Born in the wild</b> ({@link #wild}, from {@code mixin/tweaks/DeerSpawnMixin}): no deer spawns
  * within {@link #SEAT_RANGE} of a settlement's seat, {@link #PLACE_RANGE} of anything people use (a bed, a workstation, a
- * bell: any point of interest but a wild bee nest), in lamplight ({@link #LIT}), by a scarecrow, within
+ * bell: any point of interest but a wild bee nest, an eagle's or a hollow log), in lamplight ({@link #LIT}), by a scarecrow, within
  * {@link #SPAWN_CLEAR} of a player or {@link #PEOPLE_CLEAR} of anyone else, or round a home they've been scared off.</li>
  * <li><b>Breeds in their own lands</b> ({@link #registerHerds}): where one of Primal's breeds lives it comes in half of the
  * herds the land already had, so there are no more deer than before; the few of its lands that had none get a few.</li>
@@ -595,8 +597,8 @@ public final class ShyDeer {
 		}
 		int reach = poiReach(level, pos);
 		if (reach > 0) {
-			BlockPos poi = level.getPoiManager().findClosest(type -> !type.is(PoiTypes.BEE_NEST), pos, reach,
-				PoiManager.Occupancy.ANY).orElse(null);
+			BlockPos poi = level.getPoiManager().findClosest(type -> !type.is(PoiTypes.BEE_NEST) && !type.is(EagleNests.POI)
+				&& !type.is(HollowLogs.POI), pos, reach, PoiManager.Occupancy.ANY).orElse(null);
 			if (poi != null) {
 				return Vec3.atCenterOf(poi);
 			}

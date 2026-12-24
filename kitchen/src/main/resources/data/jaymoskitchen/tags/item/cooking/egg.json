@@ -33,6 +33,7 @@
     {
       "id": "jaymospowers:prismallard_egg",
       "required": false
-    }
+    },
+    { "id": "jaymoskingdoms:cassowary_egg", "required": false }
   ]
 }

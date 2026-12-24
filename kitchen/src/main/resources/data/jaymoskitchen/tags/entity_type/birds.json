@@ -44,6 +44,7 @@
 		{ "id": "reanimal:penguin", "required": false },
 		{ "id": "reanimal:pigeon", "required": false },
 		{ "id": "reanimal:toucan", "required": false },
-		{ "id": "reanimal:vulture", "required": false }
+		{ "id": "reanimal:vulture", "required": false },
+		{ "id": "jaymoskingdoms:cassowary", "required": false }
 	]
 }

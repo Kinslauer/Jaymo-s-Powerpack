@@ -86,7 +86,7 @@ public record EagleEyrie() implements Feature {
 		}
 		boolean eggs = random.nextFloat() < EGGS;
 		for (BlockPos p : heap) {
-			BlockState state = EagleNests.sides(level, p, nest);
+			BlockState state = HeapedNest.sides(level, p, nest);
 			if (eggs && p == heap.getLast()) {
 				state = state.setValue(EagleNest.EGGS, 1 + random.nextInt(2)).setValue(EagleNest.BIRD, breed);
 			}

@@ -29,6 +29,8 @@
 			"com.jaymoskingdoms.ShipLifeTests",
 			"com.jaymoskingdoms.SolmereTests",
 			"com.jaymoskingdoms.primal.EagleTests",
+			"com.jaymoskingdoms.primal.CassowaryTests",
+			"com.jaymoskingdoms.primal.LogSnakeTests",
 			"com.jaymoskingdoms.wild.BeastWaysTests"
 		]
 	},

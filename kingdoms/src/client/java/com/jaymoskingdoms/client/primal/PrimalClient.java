@@ -4,8 +4,10 @@ import com.jaymoskingdoms.primal.AntlerBlock;
 import com.jaymoskingdoms.primal.DeerBreed;
 import com.jaymoskingdoms.primal.EagleBreed;
 import com.jaymoskingdoms.primal.HelmetAntlers;
+import com.jaymoskingdoms.primal.PrimalCassowary;
 import com.jaymoskingdoms.primal.PrimalDeer;
 import com.jaymoskingdoms.primal.PrimalEagles;
+import com.jaymoskingdoms.primal.PrimalSnake;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.ChatFormatting;
@@ -34,6 +36,13 @@ public final class PrimalClient {
 			}
 		}
 		BlockEntityRenderers.register(PrimalDeer.DREAMCATCHER_ENTITY, DreamcatcherRenderer::new);
+		ModelLayerRegistry.registerModelLayer(CassowaryRenderer.GROWN, CassowaryGeometry::grown);
+		ModelLayerRegistry.registerModelLayer(CassowaryRenderer.YOUNG, CassowaryGeometry::young);
+		EntityRenderers.register(PrimalCassowary.CASSOWARY, CassowaryRenderer::new);
+		ModelLayerRegistry.registerModelLayer(LogSnakeRenderer.GROWN, SnakeGeometry::grown);
+		ModelLayerRegistry.registerModelLayer(LogSnakeRenderer.YOUNG, SnakeGeometry::young);
+		EntityRenderers.register(PrimalSnake.SNAKE, LogSnakeRenderer::new);
+		NeckSnakeLayer.register();
 		EagleBandLayer.register();
 		HelmetAntlersLayer.register();
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {

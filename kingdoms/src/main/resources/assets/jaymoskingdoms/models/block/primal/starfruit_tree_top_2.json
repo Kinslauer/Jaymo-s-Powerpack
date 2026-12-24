@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/primal/template_starfruit_tree_top",
+  "textures": {
+    "texture": "jaymoskingdoms:block/primal/starfruit_tree_2"
+  }
+}

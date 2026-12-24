@@ -1,8 +1,6 @@
 package com.jaymoskingdoms.primal;
 
-import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -17,22 +15,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -46,79 +35,25 @@ import org.jspecify.annotations.Nullable;
  * their own time. An empty hand takes an egg out and an egg in hand is laid in; its birds see to a thief
  * ({@link EagleNests#robbed}).
  */
-public class EagleNest extends Block {
-	static final Map<Direction, BooleanProperty> SIDES = Map.of(Direction.NORTH, PipeBlock.NORTH, Direction.EAST, PipeBlock.EAST,
-		Direction.SOUTH, PipeBlock.SOUTH, Direction.WEST, PipeBlock.WEST);
+public class EagleNest extends HeapedNest {
 	public static final IntegerProperty EGGS = IntegerProperty.create("eggs", 0, 2);
 	public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
 	public static final EnumProperty<EagleBreed> BIRD = EnumProperty.create("bird", EagleBreed.class);
-	/** How deep it is (blocks). */
-	static final double DEEP = 0.25;
 	/** An egg moves on a step at one random tick in this many (Primal's; three steps, about half an hour in all). */
 	static final int HATCH_ODDS = 10;
 
-	private static final VoxelShape EMPTY = Block.box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0);
 	private static final VoxelShape ONE = Shapes.or(EMPTY, Block.box(4.0, 4.0, 3.0, 8.0, 10.0, 7.0));
 	private static final VoxelShape TWO = Shapes.or(ONE, Block.box(9.0, 4.0, 9.0, 13.0, 10.0, 13.0));
 
 	public EagleNest(Properties properties) {
 		super(properties);
-		BlockState state = this.stateDefinition.any().setValue(EGGS, 0).setValue(HATCH, 0).setValue(BIRD, EagleBreed.HARPY);
-		for (BooleanProperty side : SIDES.values()) {
-			state = state.setValue(side, true);
-		}
-		this.registerDefaultState(state);
+		this.registerDefaultState(this.rimmed().setValue(EGGS, 0).setValue(HATCH, 0).setValue(BIRD, EagleBreed.HARPY));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(PipeBlock.NORTH, PipeBlock.EAST, PipeBlock.SOUTH, PipeBlock.WEST, EGGS, HATCH, BIRD);
-	}
-
-	/** Whether a nest at {@code pos} shows its rim toward {@code d}: not against another nest, nor a wall. */
-	static boolean rim(LevelReader level, BlockPos pos, Direction d) {
-		BlockPos beside = pos.relative(d);
-		BlockState there = level.getBlockState(beside);
-		return !there.is(PrimalEagles.NEST) && !there.isFaceSturdy(level, beside, d.getOpposite());
-	}
-
-	@Override
-	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return EagleNests.sides(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
-	}
-
-	@Override
-	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-		BlockPos under = pos.below();
-		BlockState on = level.getBlockState(under);
-		return on.isFaceSturdy(level, under, Direction.UP, SupportType.CENTER) || on.is(net.minecraft.tags.BlockTags.LEAVES);
-	}
-
-	@Override
-	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighbour,
-		BlockState neighbourState, RandomSource random) {
-		if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
-			return Blocks.AIR.defaultBlockState();
-		}
-		return direction.getAxis().isHorizontal() ? state.setValue(SIDES.get(direction), rim(level, pos, direction)) : state;
-	}
-
-	@Override
-	protected BlockState rotate(BlockState state, Rotation rotation) {
-		BlockState out = state;
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			out = out.setValue(SIDES.get(rotation.rotate(d)), state.getValue(SIDES.get(d)));
-		}
-		return out;
-	}
-
-	@Override
-	protected BlockState mirror(BlockState state, Mirror mirror) {
-		BlockState out = state;
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			out = out.setValue(SIDES.get(mirror.mirror(d)), state.getValue(SIDES.get(d)));
-		}
-		return out;
+		super.createBlockStateDefinition(builder);
+		builder.add(EGGS, HATCH, BIRD);
 	}
 
 	@Override
@@ -128,11 +63,6 @@ public class EagleNest extends Block {
 			case 1 -> ONE;
 			default -> TWO;
 		};
-	}
-
-	@Override
-	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return EMPTY;
 	}
 
 	// ---- eggs ------------------------------------------------------------------------------------------------------------

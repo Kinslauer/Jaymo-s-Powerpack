@@ -26,4 +26,8 @@ Pick page: https://claude.ai/artifact/TQjQXChsidYUM1zsSe8FZs (Andy saved all 26 
 3. **The two eagles we have** get the same ways, and `ea_tame`, `ea_farm`.
 4. **Bears, lions, snakes, sharks, walrus**: `ot_honey`, `ot_worn`, `ot_pride`, `ot_maul`, `ot_music`, `ot_chest`,
    `ot_eggs`, `ot_shark`, `ot_conduit`, `ot_walrus`, on the animals we have.
-5. **`po_casso`** (cassowary) and **`po_snake`** (Primal's snake).
+5. **`po_casso`** (cassowary) and **`po_snake`** (Primal's snake). New: `Cassowary`, `CassowaryGrounds`,
+   `OddFruits`; `LogSnake` ("Log Snake", as Naturalist has a Snake), `HollowLog`, `HollowTrees`, `NeckSnake`.
+
+Left out of patch 5: young born inside a log, the petrified fruit's sixteen facings (it has four), the flakes a shedding
+snake drops as it goes, and the rare "weird apple" among the cassowary's seeds.

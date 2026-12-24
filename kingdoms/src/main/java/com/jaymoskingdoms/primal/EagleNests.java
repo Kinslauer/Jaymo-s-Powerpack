@@ -6,7 +6,6 @@ import com.jaymoskingdoms.wild.FedPredators;
 import java.util.List;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 public final class EagleNests {
 	/** Every kind of eagle that lives by these ways. */
 	static final TagKey<EntityType<?>> EAGLES = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("eagles"));
-	private static final ResourceKey<PoiType> POI = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, JaymosKingdoms.id("eagle_nest"));
+	public static final ResourceKey<PoiType> POI = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, JaymosKingdoms.id("eagle_nest"));
 	/** How far one looks for a nest, how far off a nest's own birds are counted (blocks). */
 	static final int LOOK = 64;
 	static final double OWN = 64.0;
@@ -230,7 +229,7 @@ public final class EagleNests {
 		if (!there.isAir() && !there.canBeReplaced() || !there.getFluidState().isEmpty() || !nest.canSurvive(level, at)) {
 			return false;
 		}
-		level.setBlock(at, sides(level, at, nest), Block.UPDATE_ALL);
+		level.setBlock(at, HeapedNest.sides(level, at, nest), Block.UPDATE_ALL);
 		mind.nest(at);
 		return true;
 	}
@@ -265,20 +264,12 @@ public final class EagleNests {
 		if (is(old, "has_egg")) {
 			nest = nest.setValue(EagleNest.EGGS, 1).setValue(EagleNest.BIRD, EagleBreed.GOLDEN);
 		}
-		level.setBlock(pos, sides(level, pos, nest), Block.UPDATE_ALL);
+		level.setBlock(pos, HeapedNest.sides(level, pos, nest), Block.UPDATE_ALL);
 		own(mob, pos);
 		return true;
 	}
 
 	private static boolean is(BlockState state, String name) {
 		return state.getBlock().getStateDefinition().getProperty(name) instanceof BooleanProperty p && state.getValue(p);
-	}
-
-	/** {@code nest} with its rims as they stand at {@code at}. */
-	static BlockState sides(net.minecraft.world.level.LevelReader level, BlockPos at, BlockState nest) {
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			nest = nest.setValue(EagleNest.SIDES.get(d), EagleNest.rim(level, at, d));
-		}
-		return nest;
 	}
 }

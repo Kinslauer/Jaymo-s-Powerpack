@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/primal/petrified_fruit"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/primal/petrified_fruit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/primal/petrified_fruit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/primal/petrified_fruit",
+      "y": 270
+    }
+  }
+}

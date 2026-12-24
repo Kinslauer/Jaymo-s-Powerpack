@@ -9387,5 +9387,154 @@
 			"jaymoskingdoms:primal/eagle/eagle_shriek1",
 			"jaymoskingdoms:primal/eagle/eagle_shriek2"
 		]
+	},
+	"primal.cassowary.idle": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.cassowary.idle",
+		"sounds": [
+			"jaymoskingdoms:primal/cassowary/cassowary_idle1",
+			"jaymoskingdoms:primal/cassowary/cassowary_idle2",
+			"jaymoskingdoms:primal/cassowary/cassowary_idle3"
+		]
+	},
+	"primal.cassowary.lunge": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.cassowary.lunge",
+		"sounds": [
+			"jaymoskingdoms:primal/cassowary/cassowary_lunge1",
+			"jaymoskingdoms:primal/cassowary/cassowary_lunge2"
+		]
+	},
+	"primal.cassowary.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.cassowary.hurt",
+		"sounds": [
+			"jaymoskingdoms:primal/cassowary/cassowary_hurt1",
+			"jaymoskingdoms:primal/cassowary/cassowary_hurt2",
+			"jaymoskingdoms:primal/cassowary/cassowary_hurt3",
+			"jaymoskingdoms:primal/cassowary/cassowary_hurt4"
+		]
+	},
+	"primal.cassowary.death": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.cassowary.death",
+		"sounds": [
+			"jaymoskingdoms:primal/cassowary/cassowary_death1"
+		]
+	},
+	"primal.cassowary.eat": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.cassowary.eat",
+		"sounds": [
+			"mob/parrot/eat1",
+			"mob/parrot/eat2",
+			"mob/parrot/eat3"
+		]
+	},
+	"primal.snake.idle": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.idle",
+		"sounds": [
+			"jaymoskingdoms:primal/snake/snake_idle1",
+			"jaymoskingdoms:primal/snake/snake_idle2",
+			"jaymoskingdoms:primal/snake/snake_idle3",
+			"jaymoskingdoms:primal/snake/snake_idle4"
+		]
+	},
+	"primal.snake.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.hurt",
+		"sounds": [
+			"jaymoskingdoms:primal/snake/snake_hurt1",
+			"jaymoskingdoms:primal/snake/snake_hurt2",
+			"jaymoskingdoms:primal/snake/snake_hurt3"
+		]
+	},
+	"primal.snake.death": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.death",
+		"sounds": [
+			"jaymoskingdoms:primal/snake/snake_death1"
+		]
+	},
+	"primal.snake.eat": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.eat",
+		"sounds": [
+			"item/bottle/drink_honey1",
+			"item/bottle/drink_honey2"
+		]
+	},
+	"primal.snake.snore": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.snore",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_snoring1",
+				"attenuation_distance": 12,
+				"volume": 0.6
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_snoring2",
+				"attenuation_distance": 12,
+				"volume": 0.6
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_snoring3",
+				"attenuation_distance": 12,
+				"volume": 0.6
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_snoring4",
+				"attenuation_distance": 12,
+				"volume": 0.6
+			}
+		]
+	},
+	"primal.snake.log_in": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.log_in",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_pop_in1",
+				"attenuation_distance": 14,
+				"pitch": 0.7
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_pop_in1",
+				"attenuation_distance": 14,
+				"pitch": 0.8
+			}
+		]
+	},
+	"primal.snake.log_out": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.log_out",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_pop_out1",
+				"attenuation_distance": 14,
+				"pitch": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_pop_out1",
+				"attenuation_distance": 14,
+				"pitch": 1.0
+			},
+			{
+				"name": "jaymoskingdoms:primal/snake/snake_pop_out1",
+				"attenuation_distance": 14,
+				"pitch": 1.1
+			}
+		]
+	},
+	"primal.snake.shed": {
+		"subtitle": "subtitles.jaymoskingdoms.primal.snake.shed",
+		"sounds": [
+			{
+				"name": "block/sweet_berry_bush/break1",
+				"pitch": 1.4
+			},
+			{
+				"name": "block/sweet_berry_bush/break2",
+				"pitch": 1.4
+			},
+			{
+				"name": "block/sweet_berry_bush/break3",
+				"pitch": 1.4
+			},
+			{
+				"name": "block/sweet_berry_bush/break4",
+				"pitch": 1.4
+			}
+		]
 	}
 }

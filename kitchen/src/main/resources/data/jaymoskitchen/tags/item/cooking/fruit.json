@@ -17,6 +17,9 @@
     {
       "id": "jaymospowers:white_apple",
       "required": false
-    }
+    },
+    { "id": "jaymoskingdoms:litchi", "required": false },
+    { "id": "jaymoskingdoms:kiwano", "required": false },
+    { "id": "jaymoskingdoms:starfruit", "required": false }
   ]
 }

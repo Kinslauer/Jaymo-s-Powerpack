@@ -47,6 +47,7 @@
     { "id": "naturalist:butterfly", "required": false },
     { "id": "naturalist:dragonfly", "required": false },
     { "id": "naturalist:firefly", "required": false },
-    { "id": "naturalist:lizard_tail", "required": false }
+    { "id": "naturalist:lizard_tail", "required": false },
+    { "id": "jaymoskingdoms:log_snake", "required": false }
   ]
 }

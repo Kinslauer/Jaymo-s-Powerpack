@@ -192,6 +192,10 @@
     "jaymoskingdoms:iron_spoils_barrel",
     "jaymoskingdoms:gold_spoils_barrel",
     "jaymoskingdoms:diamond_spoils_barrel",
-    "jaymoskingdoms:supply_crate"
+    "jaymoskingdoms:supply_crate",
+    "#jaymoskingdoms:hollow_logs",
+    "jaymoskingdoms:cassowary_nest",
+    "jaymoskingdoms:litchi_tree",
+    "jaymoskingdoms:starfruit_tree"
   ]
 }
