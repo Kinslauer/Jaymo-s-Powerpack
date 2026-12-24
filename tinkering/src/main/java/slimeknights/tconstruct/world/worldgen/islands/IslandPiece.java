@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.world.worldgen.islands;
 
+import slimeknights.tconstruct.world.worldgen.WorldgenTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -26,7 +26,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.block.SlimeVineBlock;
 
 import javax.annotation.Nullable;
@@ -99,7 +98,7 @@ public class IslandPiece extends TemplateStructurePiece {
       }
       case "tconstruct:slime_tall_grass" -> {
         if (rand.nextBoolean()) {
-          Optional<Block> plant = this.structure.getGrasses().getRandomValue(rand);
+          Optional<Block> plant = this.structure.getGrasses().getRandom(rand);
           if (plant.isPresent()) {
             Block block = plant.get();
             BlockState state = block.defaultBlockState();
@@ -146,22 +145,12 @@ public class IslandPiece extends TemplateStructurePiece {
 
   /* Registry helpers, perhaps put somewhere better? */
 
-  /** Gets a registry, or falls back to builtin */
-  private static <T> Registry<T> getRegistry(ResourceKey<? extends Registry<T>> registryKey, Registry<T> builtIn, StructurePieceSerializationContext context) {
-    Optional<? extends Registry<T>> registry = context.registryAccess().registry(registryKey);
-    if (registry.isPresent()) {
-      return registry.get();
-    } else {
-      return builtIn;
-    }
-  }
-
   /** Finds a registry object */
   @Nullable
   private static <T> T find(Registry<T> registry, String key) {
     Identifier id = Identifier.tryParse(key);
     if (id != null) {
-      return registry.get(id);
+      return registry.getValue(id);
     }
     return null;
   }

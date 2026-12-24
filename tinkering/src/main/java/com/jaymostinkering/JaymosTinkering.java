@@ -4,6 +4,7 @@ import com.jaymostinkering.dangers.SmelteryDangers;
 import com.jaymostinkering.neo.NeoShim;
 import com.jaymostinkering.neo.fml.ModContainer;
 import com.jaymostinkering.neo.fml.common.Subscribers;
+import com.jaymostinkering.world.WorldAdditions;
 import net.fabricmc.api.ModInitializer;
 import slimeknights.mantle.Mantle;
 import slimeknights.tconstruct.TConstruct;
@@ -40,5 +41,6 @@ public final class JaymosTinkering implements ModInitializer {
     FluidEvents.register();
     SmelteryDangers.init();
     NeoShim.finishInit();
+    WorldAdditions.init();
   }
 }

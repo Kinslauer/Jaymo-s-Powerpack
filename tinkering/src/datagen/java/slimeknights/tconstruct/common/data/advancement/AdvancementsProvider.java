@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.common.data.advancement;
 
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.advancements.triggers.ImpossibleTrigger;
 import com.jaymostinkering.datagen.RegistryOwners;
 import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonElement;
@@ -139,14 +138,8 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
     return RegistryOwners.reference(registries, key);
   }
 
-  /** Whether the slime island structures exist in this build. They arrive with world generation; an advancement naming a missing structure fails to load */
-  private static final boolean SLIME_ISLANDS = false;
-
-  /** Criterion for standing in the given slime island. Until the islands exist it can't be met, which keeps the advancements below it in place */
+  /** Criterion for standing in the given slime island */
   private Criterion<?> foundIsland(ResourceKey<Structure> island) {
-    if (!SLIME_ISLANDS) {
-      return CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance());
-    }
     return PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(reference(island)));
   }
 

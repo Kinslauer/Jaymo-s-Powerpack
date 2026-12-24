@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.worldgen.islands;
 
+import slimeknights.tconstruct.world.worldgen.WorldgenTypes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.AccessLevel;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.FoliageType;
 
@@ -36,7 +36,8 @@ public class IslandStructure extends Structure {
           WeightedList.codec(Identifier.CODEC).fieldOf("templates").forGetter(s -> s.templates),
           WeightedList.codec(Feature.CODEC).fieldOf("trees").forGetter(s -> s.trees),
           BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("vines").forGetter(s -> s.vines),
-          WeightedList.codec(BuiltInRegistries.BLOCK.byNameCodec()).fieldOf("grasses").forGetter(s -> s.grasses)))
+          WeightedList.codec(BuiltInRegistries.BLOCK.byNameCodec()).fieldOf("grasses").forGetter(s -> s.grasses),
+          Solitude.CODEC.optionalFieldOf("solitude", Solitude.NONE).forGetter(s -> s.solitude)))
         .apply(inst, IslandStructure::new));
 
   @Getter
@@ -46,14 +47,16 @@ public class IslandStructure extends Structure {
   private final Optional<Block> vines;
   @Getter
   private final WeightedList<Block> grasses;
+  private final Solitude solitude;
 
-  public IslandStructure(StructureSettings settings, IslandPlacement placement, WeightedList<Identifier> templates, WeightedList<Holder<Feature>> trees, Optional<Block> vines, WeightedList<Block> grasses) {
+  public IslandStructure(StructureSettings settings, IslandPlacement placement, WeightedList<Identifier> templates, WeightedList<Holder<Feature>> trees, Optional<Block> vines, WeightedList<Block> grasses, Solitude solitude) {
     super(settings);
     this.placement = placement;
     this.templates = templates;
     this.trees = trees;
     this.vines = vines;
     this.grasses = grasses;
+    this.solitude = solitude;
   }
 
   @Override
@@ -69,15 +72,12 @@ public class IslandStructure extends Structure {
 
   @Override
   public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-    // get height
-    // biome check
-//    BlockPos targetPos = context.chunkPos().getMiddleBlockPosition(height);
-//    if (!context.validBiome().test(generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(targetPos.getX()), QuartPos.fromBlock(targetPos.getY()), QuartPos.fromBlock(targetPos.getZ()), context.randomState().sampler()))) {
-//      return Optional.empty();
-//    }
-
-    // find variant
-    return onTopOfChunkCenter(context, Types.WORLD_SURFACE, builder -> this.generatePieces(builder, context));
+    // the cheap checks first: a neighbouring town is only looked for once the island itself could stand here
+    if (placement == IslandPlacement.SKY && !solitude.hasSky(context)) {
+      return Optional.empty();
+    }
+    return onTopOfChunkCenter(context, Types.WORLD_SURFACE, builder -> this.generatePieces(builder, context))
+      .filter(stub -> context.isValidBiome(stub) && !solitude.isCrowded(context));
   }
 
   private void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
@@ -86,6 +86,9 @@ public class IslandStructure extends Structure {
     if (template.isPresent()) {
       Rotation rotation = Rotation.getRandom(random);
       int height = placement.getHeight(context.chunkPos(), context.chunkGenerator(), context.heightAccessor(), rotation, random, context.randomState());
+      if (placement == IslandPlacement.SKY) {
+        height = solitude.capHeight(height);
+      }
       BlockPos targetPos = context.chunkPos().getMiddleBlockPosition(height);
       Mirror mirror = Util.getRandom(Mirror.values(), random);
       builder.addPiece(new IslandPiece(context.structureTemplateManager(), this, template.get(), targetPos, trees.getRandom(random).map(Holder::value).orElse(null), rotation, mirror));
@@ -117,6 +120,7 @@ public class IslandStructure extends Structure {
     @Nullable
     @Accessors(fluent = true)
     private Block vines;
+    private Solitude solitude = Solitude.NONE;
 
     /** Adds the given template to the builder */
     public Builder addTemplate(Identifier template, int weight) {
@@ -167,9 +171,15 @@ public class IslandStructure extends Structure {
       return this;
     }
 
+    /** Keeps the island out of the way of others, see {@link Solitude} */
+    public Builder solitude(Solitude solitude) {
+      this.solitude = solitude;
+      return this;
+    }
+
     /** Builds the final config */
     public IslandStructure build(StructureSettings settings) {
-      return new IslandStructure(settings, placement, templates.build(), trees.build(), Optional.ofNullable(vines), grasses.build());
+      return new IslandStructure(settings, placement, templates.build(), trees.build(), Optional.ofNullable(vines), grasses.build(), solitude);
     }
   }
 }
