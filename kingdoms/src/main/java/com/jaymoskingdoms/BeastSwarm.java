@@ -229,7 +229,7 @@ public final class BeastSwarm {
 						go(beast, trouble.position(), 1.6, now);
 						if (beast.distanceTo(trouble) <= REACH + trouble.getBbWidth() * 0.5 && now - swarm.bitAt.getOrDefault(beast, 0L) >= BITE_EVERY) {
 							swarm.bitAt.put(beast, now);
-							beast.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+							beast.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 							trouble.hurtServer(level, level.damageSources().mobAttack(beast), BITE);
 							level.playSound(null, beast.getX(), beast.getY(), beast.getZ(), SoundEvents.FOX_BITE, SoundSource.NEUTRAL, 0.8F, 1.2F);
 						}
