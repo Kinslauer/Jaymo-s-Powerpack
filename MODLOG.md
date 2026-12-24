@@ -18800,3 +18800,7 @@ Not tested in game: only built by the PR checks.
 - A mech can go without a boss bar and carry its own name (`FutureMech`).
 - Silveran666, VarunaLLC and Chloriz are on the credits screen for the new castles.
 - Not played.
+
+## 0.38.10 (2026-12-24): Honor City on the credits screen (#4077)
+
+- Silveran666 is credited for Honor City on the credits screen.
