@@ -167,6 +167,8 @@ public final class LogHaulTests {
 		final int[] asked = {0};
 		helper.onEachTick(() -> {
 			if (!LogHauls.helping(neighbour)) {
+				// (an errand of their day, taken up while they're kept here, would never be walked, and never end)
+				Routines.release(helper.getLevel(), neighbour);
 				neighbour.getNavigation().stop();
 				neighbour.snapTo(stood.x, stood.y, stood.z, neighbour.getYRot(), neighbour.getXRot());
 			}

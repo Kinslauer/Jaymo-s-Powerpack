@@ -140,6 +140,8 @@ extends Entity {
     private List<SnowmanModel.Decor> decorCache = List.of();
     private int homingTargetId = -1;
     private float damageMultiplier = 1.0f;
+    /** Never hurts anyone (Cryo's Snow mode): it coats, shoves and floors only. */
+    private boolean gentle;
     private int botOwnerId = -1;
     public static final double LOB_GRAVITY = 0.03;
     public static final double LOB_DRAG = 0.99;
@@ -200,7 +202,6 @@ extends Entity {
     }
 
     public static boolean barrageThrow(ServerLevel world, Player player, boolean left) {
-        Vec3 target;
         Vec3 look = player.getLookAngle();
         Vec3 right = new Vec3(-look.z, 0.0, look.x);
         right = right.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
@@ -255,12 +256,29 @@ extends Entity {
         if (invSize <= 0.0f) {
             world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), best.getX(), best.getY() + 0.2, best.getZ(), 6, 0.15, 0.1, 0.15, 0.05);
         }
+        BigSnowballEntity.sendFromHand(world, player, left, best, invSize > 0.0f);
+        return true;
+    }
+
+    /** A hand-sized ball made of nothing (Cryo's barrage) leaves {@code left}'s hand: it coats what it hits and never hurts. */
+    public static void conjuredThrow(ServerLevel world, Player player, boolean left, float size) {
+        BigSnowballEntity ball = new BigSnowballEntity(world, player.getX(), player.getY(), player.getZ());
+        ball.setSize(size);
+        ball.setGentle(true);
+        BigSnowballEntity.sendFromHand(world, player, left, ball, true);
+    }
+
+    private static void sendFromHand(ServerLevel world, Player player, boolean left, BigSnowballEntity best, boolean fresh) {
+        Vec3 look = player.getLookAngle();
+        Vec3 right = new Vec3(-look.z, 0.0, look.x);
+        right = right.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
+        Vec3 eye = player.getEyePosition();
         float size = best.getSize();
         Vec3 hand = eye.add(right.scale(left ? -0.42 : 0.42)).add(0.0, -0.35, 0.0).add(look.scale(0.55));
         best.setPos(hand.x, hand.y - (double)(size / 2.0f), hand.z);
         Vec3 far = eye.add(look.scale(40.0));
         BlockHitResult aimHit = world.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, (Entity)player));
-        Vec3 vec3 = target = aimHit.getType() == HitResult.Type.MISS ? far : aimHit.getLocation();
+        Vec3 target = aimHit.getType() == HitResult.Type.MISS ? far : aimHit.getLocation();
         if (target.distanceToSqr(eye) < 9.0) {
             target = eye.add(look.scale(3.0));
         }
@@ -273,11 +291,10 @@ extends Entity {
         Vec3 v = dir.scale(1.9).add((world.getRandom().nextDouble() - 0.5) * spread, (world.getRandom().nextDouble() - 0.5) * spread, (world.getRandom().nextDouble() - 0.5) * spread);
         best.setDeltaMovement(v);
         best.needsSync = true;
-        if (invSize > 0.0f) {
+        if (fresh) {
             world.addFreshEntity((Entity)best);
         }
         world.playSound(null, hand.x, hand.y, hand.z, ModSounds.SNOW_CRUNCH, SoundSource.PLAYERS, 0.4f, 1.1f + world.getRandom().nextFloat() * 0.3f);
-        return true;
     }
 
     /** A hand-sized ball from the hand on that arm's side, or -1 if it holds none. */
@@ -482,6 +499,10 @@ extends Entity {
     /** Lets this ball grow to {@code cap} (Cryo's giant balls); never lowers it. */
     public void raiseSizeCap(float cap) {
         this.sizeCap = Math.max(this.sizeCap, Math.min(MAX_SIZE, cap));
+    }
+
+    public void setGentle(boolean gentle) {
+        this.gentle = gentle;
     }
 
     public void setSize(float size) {
@@ -1239,7 +1260,7 @@ extends Entity {
         boolean big = size >= 1.0f;
         float maxDamage = !big ? (this.isPacked() ? SnowBlow.PACKED_STING : SnowBlow.STING)
             : (4.0f + size * 8.0f) * (0.5f + 0.5f * this.charge) * this.damageMultiplier * (this.isPacked() ? 1.5f : 1.0f);
-        List<LivingEntity> inside = SnowEngulf.burst(world, this, this.damageSources().thrown((Entity)this, (Entity)thrower), maxDamage * 1.5f + 6.0f);
+        List<LivingEntity> inside = SnowEngulf.burst(world, this, this.damageSources().thrown((Entity)this, (Entity)thrower), this.gentle ? 0.0f : maxDamage * 1.5f + 6.0f);
         LivingEntity directTarget = hitEntity;
         List<Entity> nearby = world.getEntities((Entity)this, this.getBoundingBox().inflate(radius), e -> e instanceof LivingEntity && e.isAlive() && (e != thrower || e == hitEntity) && !inside.contains(e));
         for (Entity e2 : nearby) {
@@ -1261,7 +1282,9 @@ extends Entity {
                 }
                 continue;
             }
-            SnowBlow.hurt(world, living, source, damage);
+            if (!this.gentle) {
+                SnowBlow.hurt(world, living, source, damage);
+            }
             if (direct && big) {
                 SnowBlow.floor(living, this.getDeltaMovement(), size);
             }
@@ -1451,7 +1474,9 @@ extends Entity {
             if (SnowEngulf.tryEngulf(world, living, this)) continue;
             Compat.knockback(living, 0.4 + (double)size * 0.4, -dir.x, -dir.z, this.damageSources().thrown((Entity)this, (Entity)pusher), 1.0f + size * 2.0f);
             if (size < SnowBlow.FLOORS_FROM) continue;
-            SnowBlow.hurt(world, living, this.damageSources().thrown(this, pusher), 1.0f + size * 2.0f);
+            if (!this.gentle) {
+                SnowBlow.hurt(world, living, this.damageSources().thrown(this, pusher), 1.0f + size * 2.0f);
+            }
             SnowBlow.floor(living, dir, size);
         }
     }
@@ -1523,7 +1548,7 @@ extends Entity {
             living.setIsInPowderSnow(true);
             if (!world.isClientSide()) {
                 if (living.canFreeze()) {
-                    living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze(), living.getTicksFrozen() + 3));
+                    SnowFrost.chill(living, living.getTicksFrozen() + 3);
                 }
                 if (!living.isOnFire()) continue;
                 living.extinguishFire();
@@ -1692,6 +1717,7 @@ extends Entity {
 
     protected void addAdditionalSaveData(ValueOutput view) {
         view.putFloat("size_cap", this.sizeCap);
+        view.putBoolean("gentle", this.gentle);
         view.putFloat("size", this.getSize());
         view.putInt("ammo", this.getAmmo());
         view.putInt("idle", this.idleTicks);
@@ -1705,6 +1731,7 @@ extends Entity {
 
     protected void readAdditionalSaveData(ValueInput view) {
         this.sizeCap = Math.max(SnowHooks.EVERYDAY_MAX_SIZE, view.getFloatOr("size_cap", SnowHooks.EVERYDAY_MAX_SIZE));
+        this.gentle = view.getBooleanOr("gentle", false);
         this.setSize(view.getFloatOr("size", 0.25f));
         this.setAmmo(view.getIntOr("ammo", 1));
         this.idleTicks = view.getIntOr("idle", 0);

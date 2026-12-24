@@ -2,12 +2,18 @@ package com.jaymoskitchen.snow;
 
 import com.jaymoskitchen.snow.util.SnowEngulf;
 import com.jaymoskitchen.snow.util.SnowFrost;
+import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.snow.network.SnowNetworking;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -44,6 +50,9 @@ public final class SnowHooks {
 
 	private static @Nullable BiConsumer<ServerPlayer, int[]> struggle;
 	private static BiPredicate<ServerPlayer, LivingEntity> play = (thrower, target) -> false;
+
+	private static BiConsumer<ServerLevel, Vec3> impact = (level, at) -> {
+	};
 
 	private SnowHooks() {
 	}
@@ -146,5 +155,53 @@ public final class SnowHooks {
 	/** For any mod with something worn on the hands (Powers' and Kingdoms' hand places): hands it covers. */
 	public static void addCoveredHands(Predicate<Player> covered) {
 		COVERED_HANDS.add(covered);
+	}
+
+	// ---- for Cryo (Jaymo's Powers) ----
+
+	/** An entity tag on a thrown snowball whose thrower lays its snow (Cryo's shards): Kitchen adds none of its own. */
+	public static final String OWN_SNOW = "jaymoskitchen.own_snow";
+	/** The most ice {@link #setIce} shows. */
+	public static final int MOST_ICE = 10;
+	/** How much of Cryo's ice crusts a body (0 to {@link #MOST_ICE}), for every screen near to draw: ice only, no snow. */
+	public static final AttachmentType<Integer> ICE = AttachmentRegistry.create(JaymosKitchen.id("snow_ice"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Snow of {@code size} landing on {@code target} from {@code by}, in the face or not, as a thrown ball's would. */
+	public static void hit(ServerLevel level, LivingEntity target, float size, boolean face, @Nullable Entity by) {
+		SnowFrost.hit(level, target, size, face, by);
+	}
+
+	/** Whether {@code target} is frozen solid in snow-packed ice. */
+	public static boolean frozen(LivingEntity target) {
+		return SnowFrost.isFrozen(target);
+	}
+
+	/** Shows {@code ice} (0 to {@link #MOST_ICE}) of ice crusted on {@code target}. */
+	public static void setIce(LivingEntity target, int ice) {
+		int now = Math.clamp(ice, 0, MOST_ICE);
+		if (now == target.getAttachedOrElse(ICE, 0)) {
+			return;
+		}
+		if (now == 0) {
+			target.removeAttached(ICE);
+		} else {
+			target.setAttached(ICE, now);
+		}
+	}
+
+	/** For Cryo: told where every snowball bursts, so one that hits a shell of its ice packs it thicker. */
+	public static void onImpact(BiConsumer<ServerLevel, Vec3> listener) {
+		impact = listener;
+	}
+
+	/** A snowball burst at {@code at}. */
+	public static void impacted(ServerLevel level, Vec3 at) {
+		impact.accept(level, at);
+	}
+
+	/** {@code player} throws a hand-sized ball made of nothing, from that arm, that coats and never hurts (Cryo's barrage). */
+	public static void conjureThrow(ServerPlayer player, boolean left, float size) {
+		SnowNetworking.queueConjured(player, left, size);
 	}
 }

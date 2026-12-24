@@ -1,5 +1,6 @@
 package com.jaymospowers.power.cryo;
 
+import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.BodyPart;
@@ -53,6 +54,8 @@ public final class CryoPicks {
 	static final double EYES_REACH = 20.0;
 	static final int EYES_MAX = 200, FREEZE_TICKS = 120, EYES_GRACE = 6, EYES_HIT_EVERY = 10, MIN_FOOD = 6;
 	static final float EYES_DAMAGE = 0.5F, EXHAUSTION = 0.01F;
+	/** Snow mode: the gaze settles snow of this size (blocks, as a ball) every beat: half a hand-sized ball's worth. */
+	static final float GAZE_SNOW = 0.25F;
 	/** Held stiff this long once frozen (refreshed while it stays on target). */
 	static final int STIFF_TICKS = 24;
 	/** Volley: how many, ticks apart, spread (radians), speed, life, damage, slow ticks. */
@@ -278,6 +281,9 @@ public final class CryoPicks {
 			if (!snow) {
 				target.hurtServer(level, owner.damageSources().playerAttack(owner), EYES_DAMAGE * strength);
 				CryoFrostbite.bite(target, owner, 1);
+			}
+			if (snow) {
+				KitchenSnow.hit(level, target, GAZE_SNOW, false, owner);
 			}
 			level.sendParticles(ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 4, 0.2, 0.3, 0.2, 0.02);
 		}
