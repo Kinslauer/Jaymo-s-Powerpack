@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,14 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
+- [ ] #4097 Win over a beaten champion (Kingdoms, 2026-12-24)
+- [ ] #4096 The Druid's beast swarm (Kingdoms, 2026-12-24)
+- [ ] #4095 The ape's last stand, and wild apes in the Verdant World (Powers, Kingdoms, 2026-12-24)
+- [ ] #4093 Rubber-folk: slingshot and parachute (Powers, 2026-12-24)
+- [ ] #4092 Smoke: wholly smoke seeps through walls (Powers, 2026-12-24)
+- [ ] #4090 Throw a friend at a foe (Powers, 2026-12-24)
+- [ ] #4089 Wind: Call the Storm (Powers, Kingdoms, 2026-12-24)
 - [ ] #4088 Cold Sweat picks, wave 3 - the chameleon and its molt armour (Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4087 Cold Sweat picks, wave 2b - soulspring lamp and soul stalk (Kitchen, 2026-12-24)
 - [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
@@ -74,15 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4022 castle sites never cut a building, a hill or the sea (Kingdoms, 2026-12-23)
 - [ ] #4021 A new world on a server gets a blank Ember's Atlas map (Powers, 2026-12-23)
 - [ ] #4020 Settings: Max world tier buttons (Powers, Kingdoms, 2026-12-23)
-- [ ] #4019 Kingdoms on Ember's Atlas's map, as on Xaero's (Kingdoms, 2026-12-23)
-- [ ] #4018 fight to safety - runners turn on whoever corners them, acolytes stop running scared (Kingdoms, 2026-12-23)
-- [ ] #4017 Ember's Atlas minimap top-left in Antique style, badges under it (Powers, Kingdoms, Kitchen, 2026-12-23)
-- [ ] #4016 fishing rods with a line that hangs and swings, after Actually 3D Stuff (Powers, Kingdoms, Kitchen, 2026-12-23)
-- [ ] #4015 blows drawn across the view, at a readable pace (Powers, Kingdoms, 2026-12-23)
-- [ ] #4014 Hiders turn out for fires, nobody crouches in the open, busy means busy (Kingdoms, 2026-12-23)
-- [ ] #4013 zombies keep their arms and legs after a burning body's ragdoll (Kitchen, 2026-12-23)
-- [ ] #4012 A body lying where someone downed crawls isn't flung about (Kitchen, 2026-12-23)
-- …and 1661 older ones.
+- …and 1669 older ones.
 
 ## Health
 
