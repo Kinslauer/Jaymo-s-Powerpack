@@ -10,12 +10,12 @@ import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Whether the locked foe's name and health show over their posture bar ({@link PostureBar}); on unless turned off on the
- * Settings page (HUD). Kept in {@code config/jaymospowers-foe-health.properties}.
+ * Whether the locked foe's name and health show over their posture bar ({@link PostureBar}); off (Andy, 2026-12-24:
+ * "keep it off") unless turned on on the Settings page (HUD). Kept in {@code config/jaymospowers-foe-health.properties}.
  */
 public final class FoeHealth {
 	private static final String FILE = "jaymospowers-foe-health.properties", KEY = "shown";
-	private static boolean on = true, loaded;
+	private static boolean on, loaded;
 
 	private FoeHealth() {
 	}
@@ -28,9 +28,9 @@ public final class FoeHealth {
 				Properties props = new Properties();
 				try (InputStream in = Files.newInputStream(path)) {
 					props.load(in);
-					on = Boolean.parseBoolean(props.getProperty(KEY, "true").trim());
+					on = Boolean.parseBoolean(props.getProperty(KEY, "false").trim());
 				} catch (IOException | IllegalArgumentException e) {
-					JaymosPowers.LOGGER.warn("Couldn't read the foe health setting; showing it", e);
+					JaymosPowers.LOGGER.warn("Couldn't read the foe health setting; leaving it off", e);
 				}
 			}
 		}

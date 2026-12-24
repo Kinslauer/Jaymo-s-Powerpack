@@ -29,9 +29,10 @@ import org.jspecify.annotations.Nullable;
  * both ends toward the middle, and fades out a moment after it has drained back.
  * <p>
  * (2026-12-24) Andy, sharing the INFERNO devlogs: "improve my UI and combat using these videos". Their foes carry a name, a
- * health bar and a thin stagger bar as one piece, so over the posture bar there is now the foe's name and health, what a
+ * health bar and a thin stagger bar as one piece, so over the posture bar there can be the foe's name and health, what a
  * blow just took left pale for a moment ({@link #TRAIL_HOLD}) before it drains; a foe who dies empties it before it goes.
- * One with a boss bar of its own keeps to that. {@link FoeHealth} turns the name and health off.
+ * One with a boss bar of its own keeps to that. The name and health are off unless {@link FoeHealth} is
+ * turned on.
  */
 public final class PostureBar {
 	/** Its size (gui pixels). */
