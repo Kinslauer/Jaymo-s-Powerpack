@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.compat.immersivearmors",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["SteamThrustMixin", "SteamGaugesMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

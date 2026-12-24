@@ -107,6 +107,7 @@
 		"jaymospowers.artifacts.mixins.json",
 		"jaymospowers.buildblocks.mixins.json",
 		{ "config": "jaymospowers.artifacts.client.mixins.json", "environment": "client" },
+		{ "config": "jaymospowers.immersivearmors.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.wornpose.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.handicap.client.mixins.json", "environment": "client" }
 	],
