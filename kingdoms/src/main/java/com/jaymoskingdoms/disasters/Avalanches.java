@@ -103,7 +103,8 @@ public final class Avalanches {
 	private Avalanches() {
 	}
 
-	static void clear() {
+	/** Every slide stops where it is. */
+	public static void clear() {
 		SLIDES.clear();
 	}
 
