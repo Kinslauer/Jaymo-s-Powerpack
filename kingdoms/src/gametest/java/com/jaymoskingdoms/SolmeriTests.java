@@ -133,7 +133,7 @@ public final class SolmeriTests {
 	}
 
 	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 600)
 	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {
 		floor(helper);
 		for (int s = ORDINARY; s <= CHILD; s++) {
@@ -154,7 +154,10 @@ public final class SolmeriTests {
 		check(helper, Gravitas.left(gold) == 3, "a light blow cracked them");
 		gold.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 90.0F);
 		check(helper, Gravitas.left(gold) == 2 && Gravitas.reach(gold) == 3, "after a great blow %s of %s is left", Gravitas.left(gold), Gravitas.reach(gold));
-		helper.runAfterDelay(Gravitas.OVER + 20, () -> {
+		// (one with cracked arms holds them out to complain of it now and then, with a visitor near: SolmereArms. Waited out)
+		final long fought = helper.getTick();
+		helper.succeedWhen(() -> {
+			check(helper, helper.getTick() >= fought + Gravitas.OVER + 20, "the fight isn't over yet");
 			check(helper, Gravitas.left(gold) == 2 && (gold.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) == 0, "%s left once the fight is over, state %s",
 				Gravitas.left(gold), gold.getAttachedOrElse(Gravitas.STATE, 0));
 			gold.setAttached(Gravitas.BROKEN, new Gravitas.Broken(1, Gravitas.day(gold) - 1L));
@@ -162,7 +165,6 @@ public final class SolmeriTests {
 			check(helper, Gravitas.left(gold) == 3, "%s left the next day", Gravitas.left(gold));
 			gold.discard();
 			other.discard();
-			helper.succeed();
 		});
 	}
 
@@ -365,9 +367,11 @@ public final class SolmeriTests {
 				ended[0] = level.getGameTime();
 				if (fair) {
 					warrior.setHealth(warrior.getMaxHealth() * 0.1F);
-				} else {
-					warrior.hurtServer(level, level.damageSources().mobAttack(helping), 1.0F);
 				}
+			}
+			if (!fair && (boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior)) {
+				// (again till one gets through: a warrior slips some blows)
+				warrior.hurtServer(level, level.damageSources().mobAttack(helping), 1.0F);
 			}
 			check(helper, level.getGameTime() > ended[0] + 2L, "over yet?");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior), "it goes on");
