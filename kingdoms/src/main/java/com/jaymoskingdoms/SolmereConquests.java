@@ -217,6 +217,9 @@ public final class SolmereConquests {
 		int index;
 		@Nullable LivingEntity foe;
 		@Nullable Vec3 goal;
+		/** Which side of their ship they went down by (null until they set out), and whether they are clear of her. */
+		@Nullable Boolean port;
+		boolean clear;
 
 		Soldier(PathfinderMob mob, int realm, int index) {
 			this.mob = mob;
@@ -860,6 +863,11 @@ public final class SolmereConquests {
 			// (straight up from under her they'd only knock their heads on her keel)
 			Vec3 beside = SolmereRaidShip.beside(ship, place);
 			Vec3 by = beside == null ? at : beside;
+			Vec3 out = SolmereRaidShip.outFromUnder(ship, x.mob, place);
+			if (out != null) {
+				x.goal = out;
+				continue;
+			}
 			if (Math.min(at.distanceTo(x.mob.position()), by.distanceTo(x.mob.position())) > AT_POST || !ship.takeAboard(x.mob, place)) {
 				x.goal = by;
 			}
@@ -921,7 +929,12 @@ public final class SolmereConquests {
 			}
 			x.foe = striker != null ? striker : near;
 			double a = x.index * Math.PI * 2.0 / PARTY;
-			Vec3 off = scene.ship == null ? null : SolmereRaidShip.clearOf(scene.ship, x.mob);
+			if (x.port == null && scene.ship != null) {
+				x.port = SolmereRaidShip.toPort(scene.ship, x.mob);
+			}
+			// (clear of her once is clear of her: a roof under her would send them up to her and out again for ever)
+			Vec3 off = scene.ship == null || x.clear ? null : SolmereRaidShip.clearOf(scene.ship, x.mob, x.port);
+			x.clear |= scene.ship != null && off == null;
 			if (off != null && now - scene.downAt > CAUGHT && level.noCollision(x.mob, x.mob.getBoundingBox().move(off.subtract(x.mob.position())))) {
 				// (caught in under her side: out from her at once, too quick to follow)
 				x.mob.snapTo(off.x, off.y, off.z, x.mob.getYRot(), 0.0F);

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.disasters.Disasters;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -721,7 +722,9 @@ public final class SolmeriTests {
 			check(helper, city.camped(), "the camp isn't laid out");
 			for (final String key : List.of("street", "hooks", "long_table", "rack", "bracket", "horse", "tower", "camp", "box")) {
 				final BlockPos at = BurntCity.mark(city, key);
-				check(helper, level.getBlockState(at).getCollisionShape(level, at).isEmpty(), "%s is inside %s at %s", key, level.getBlockState(at), at);
+				// (ash may lie there, a few layers of it: it's a burnt street)
+				check(helper, level.getBlockState(at).is(Disasters.ASH_LAYER) || level.getBlockState(at).getCollisionShape(level, at).isEmpty(), "%s is inside %s at %s", key,
+					level.getBlockState(at), at);
 				check(helper, at.closerThan(BurntCity.mark(city, "street"), Tales.CLUE_RANGE) || key.equals("tower") || key.equals("camp") || key.equals("box"),
 					"%s is out of a clue's range", key);
 			}

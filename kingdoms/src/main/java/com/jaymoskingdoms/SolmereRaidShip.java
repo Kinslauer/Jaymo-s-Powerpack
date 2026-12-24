@@ -203,8 +203,14 @@ final class SolmereRaidShip {
 		return h == null ? null : ship.toWorld(seat.x < 0.0 ? h.minX - RAIL : h.maxX + 1.0 + RAIL, seat.y, seat.z);
 	}
 
-	/** Where {@code hand}, close by her side or over her, makes for first on the way down: out from her, and under her keel. Null once clear of her. */
-	static @Nullable Vec3 clearOf(Ship ship, LivingEntity hand) {
+	/** Whether {@code hand} is nearer her port side: the side they leave her by (kept from then on, or one amidships would turn back and forth). */
+	static boolean toPort(Ship ship, LivingEntity hand) {
+		Hull h = ship.hull();
+		return h != null && ship.toLocal(hand.position()).x < (h.minX + h.maxX + 1.0) / 2.0;
+	}
+
+	/** Where {@code hand}, close by her side or over her, makes for first on the way down: out from her on the side {@code port} says, and under her keel. Null once clear of her. */
+	static @Nullable Vec3 clearOf(Ship ship, LivingEntity hand, boolean port) {
 		Hull h = ship.hull();
 		if (h == null) {
 			return null;
@@ -214,7 +220,20 @@ final class SolmereRaidShip {
 		if (at.y < h.minY - 2.0 || at.x < h.minX - near || at.x > h.maxX + 1.0 + near || at.z < h.minZ - near || at.z > h.maxZ + 1.0 + near) {
 			return null;
 		}
-		return ship.toWorld(at.x < (h.minX + h.maxX + 1.0) / 2.0 ? h.minX - CLEAR : h.maxX + 1.0 + CLEAR, h.minY - UNDER, at.z);
+		return ship.toWorld(port ? h.minX - CLEAR : h.maxX + 1.0 + CLEAR, h.minY - UNDER, at.z);
+	}
+
+	/** Where {@code hand} makes for first on the way back up to {@code seat}, being under her: out from her on the side they come aboard by. Null once out from under her. */
+	static @Nullable Vec3 outFromUnder(Ship ship, LivingEntity hand, Vec3 seat) {
+		Hull h = ship.hull();
+		if (h == null) {
+			return null;
+		}
+		Vec3 at = ship.toLocal(hand.position());
+		if (at.y >= h.minY || at.x < h.minX - RAIL || at.x > h.maxX + 1.0 + RAIL || at.z < h.minZ - RAIL || at.z > h.maxZ + 1.0 + RAIL) {
+			return null;
+		}
+		return ship.toWorld(seat.x < 0.0 ? h.minX - CLEAR : h.maxX + 1.0 + CLEAR, h.minY - UNDER, at.z);
 	}
 
 	static boolean near(ServerLevel level, Vec3 at, double range) {

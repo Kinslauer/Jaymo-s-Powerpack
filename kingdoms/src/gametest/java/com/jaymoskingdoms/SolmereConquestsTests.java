@@ -154,7 +154,8 @@ public final class SolmereConquestsTests {
 			}
 			check(helper, lead != null && GroundSeats.sitting(lead), "nobody on the throne: %s, foe %s, goal %s, a seat %s, over it %s", lead == null ? "gone" : lead.position().subtract(seat),
 				lead == null ? null : SolmereConquests.foe(lead), lead == null ? null : SolmereConquests.goal(lead), Rooms.sitBefore(level, front), level.getBlockState(front.north().above()));
-			check(helper, ship[0].crewAboard().size() == 4, "%s mind the ship", ship[0].crewAboard().size());
+			check(helper, ship[0].crewAboard().size() == 4, "%s mind the ship, and of the rest: %s", ship[0].crewAboard().size(), level.getEntitiesOfClass(PathfinderMob.class, ship[0].getBoundingBox().inflate(60.0),
+				m -> SolmereConquests.goal(m) != null).stream().map(m -> ship[0].toLocal(m.position()) + " making for " + ship[0].toLocal(SolmereConquests.goal(m))).toList());
 			check(helper, theirs(level, seat).size() == SolmereConquests.GARRISON, "%s of them hold it", theirs(level, seat).size());
 		});
 		steps.add(() -> {

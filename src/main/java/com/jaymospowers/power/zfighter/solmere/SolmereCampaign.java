@@ -36,6 +36,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -304,7 +305,11 @@ public final class SolmereCampaign {
 		if (stuck) {
 			HEADWAY.put(mob, new Headway(goal, d, now));
 			Vec3 way = goal.subtract(mob.position());
-			WallBreak.burst(level, mob, way.horizontalDistance() * 2.0 < Math.abs(way.y) ? new Vec3(0.0, Math.signum(way.y), 0.0) : way.multiply(1.0, 0.0, 1.0).normalize(), THROUGH);
+			// (a roof or a floor between goes up or down, not the wall beside them)
+			HitResult between = level.clip(new ClipContext(mob.getBoundingBox().getCenter(), goal.add(0.0, 0.5, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+			boolean upright = way.horizontalDistance() * 2.0 < Math.abs(way.y) || between instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+				&& hit.getDirection().getAxis().isVertical();
+			WallBreak.burst(level, mob, upright ? new Vec3(0.0, Math.signum(way.y), 0.0) : way.multiply(1.0, 0.0, 1.0).normalize(), THROUGH);
 		}
 		if (d < WALKS && !mob.onGround() && comesDown(level, mob, goal)) {
 			// (over it with nothing between: they let themselves down, and walk the rest)
