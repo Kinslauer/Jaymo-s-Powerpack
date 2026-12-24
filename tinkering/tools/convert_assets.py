@@ -85,7 +85,7 @@ COMPONENTS = {"tconstruct:slot": "tconstruct:modifier_slot"}
 # folder of the block models that are retextured through their block state
 RETEXTURED_PREFIX = "tconstruct:block/table/"
 # colour a tinker's chest has before it is dyed
-CHEST_COLOR = 0x407686
+CHEST_COLOR = 0xFF407686 - (1 << 32)  # tint colours carry their alpha
 TOOL_PROPERTIES = {"tconstruct:broken", "tconstruct:ammo", "tconstruct:charging", "tconstruct:charge", "tconstruct:cast"}
 
 
@@ -462,6 +462,8 @@ class Converter:
                 self.report["item definitions with overrides"] += 1
             if name == "tinkers_chest":
                 model["tints"] = [{"type": "minecraft:dye", "default": CHEST_COLOR}]
+            if name == "modifier_crystal":
+                model["tints"] = [{"type": "tconstruct:modifier_crystal"}]
             self.write_json(f"items/{name}.json", {"model": model})
 
     # ---------- block states

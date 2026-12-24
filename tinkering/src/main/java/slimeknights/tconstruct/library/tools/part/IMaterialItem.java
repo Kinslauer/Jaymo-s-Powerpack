@@ -3,6 +3,7 @@ package slimeknights.tconstruct.library.tools.part;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
@@ -30,13 +31,26 @@ public interface IMaterialItem extends ItemLike, IMaterialUser {
     return stack.getOrDefault(TinkerData.MATERIAL, MaterialHolder.UNKNOWN);
   }
 
+  /**
+   * Puts the rarity back to the item's own. Removing the component instead would mark the stack as having no rarity,
+   * which a newly made stack of the same item does not say, so the two would no longer be the same stack.
+   */
+  static void resetRarity(ItemStack stack) {
+    Rarity base = stack.getPrototype().get(DataComponents.RARITY);
+    if (base != null) {
+      stack.set(DataComponents.RARITY, base);
+    } else {
+      stack.remove(DataComponents.RARITY);
+    }
+  }
+
   /** Sets the material on the existing stack. */
   default ItemStack setMaterial(ItemStack stack, MaterialVariant material) {
     if (canUseMaterial(material.holder())) {
       return setMaterialForced(stack, material);
     } else {
       stack.remove(TinkerData.MATERIAL);
-      stack.remove(DataComponents.RARITY);
+      resetRarity(stack);
     }
     return stack;
   }
@@ -51,7 +65,7 @@ public interface IMaterialItem extends ItemLike, IMaterialUser {
       }
     } else {
       stack.remove(TinkerData.MATERIAL);
-      stack.remove(DataComponents.RARITY);
+      resetRarity(stack);
     }
     return stack;
   }

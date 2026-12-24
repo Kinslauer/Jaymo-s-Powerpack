@@ -130,7 +130,7 @@ public class MaterialItem extends Item implements IItemExtension, IMaterialItem 
       if (material.isPresent()) {
         stack.set(DataComponents.RARITY, material.get().getRarity());
       } else {
-        stack.remove(DataComponents.RARITY);
+        IMaterialItem.resetRarity(stack);
       }
     }
   }

@@ -84,7 +84,7 @@ public class ModifierEntries implements Iterable<ModifierEntry>, CollectionCompo
     // using a linked map to preserve the order
     Map<ModifierId,ModifierEntry> entries = new LinkedHashMap<>();
     for (ModifierEntry entry : modifiers) {
-      entries.computeIfPresent(entry.id(), (id, existing) -> existing.merge(entry));
+      entries.merge(entry.id(), entry, ModifierEntry::merge);
     }
     return new ModifierEntries(List.copyOf(entries.values()), Map.copyOf(entries));
   }

@@ -42,6 +42,17 @@ public class ModifierSlots implements CollectionComponent {
     return new ModifierSlots(Object2IntMaps.unmodifiable(slots));
   }
 
+  /** Two slot lists holding the same counts are the same component, so equal tools compare equal */
+  @Override
+  public boolean equals(Object obj) {
+    return this == obj || (obj instanceof ModifierSlots other && this.slots.equals(other.slots));
+  }
+
+  @Override
+  public int hashCode() {
+    return slots.hashCode();
+  }
+
   /** Gets the number of slots of the given type. */
   public int get(SlotType slot) {
     return slots.getOrDefault(slot, 0);

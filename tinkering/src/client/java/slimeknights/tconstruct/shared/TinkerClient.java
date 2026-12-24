@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared;
 
+import net.minecraft.client.color.item.ItemTintSources;
+import slimeknights.tconstruct.tools.client.ModifierCrystalTint;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.client.renderer.item.ItemModels;
@@ -54,6 +56,7 @@ public class TinkerClient {
     });
 
     // item model types
+    ItemTintSources.ID_MAPPER.put(ModifierCrystalTint.ID, ModifierCrystalTint.MAP_CODEC);
     ItemModels.ID_MAPPER.put(MaterialModel.ID, MaterialModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolModel.ID, ToolModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolOverridesModel.ID, ToolOverridesModel.Unbaked.MAP_CODEC);

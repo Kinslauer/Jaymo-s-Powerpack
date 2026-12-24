@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -359,16 +360,16 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     // rebind gui texture since itemstack drawing sets it to something else
     //RenderSystem.enableAlphaTest();
     //RenderHelper.turnOff();
-    ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18);
+    ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18, 0, ARGB.white(0.82f));
 
     // slot backgrounds, are transparent
     if (!this.currentLayout.getToolSlot().isHidden()) {
       Slot slot = this.getMenu().getSlot(TINKER_SLOT);
-      SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1);
+      SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1, 0, ARGB.white(0.28f));
     }
     for (int i = 0; i < this.activeInputs; i++) {
       Slot slot = this.getMenu().getSlot(i + INPUT_SLOT);
-      SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1);
+      SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1, 0, ARGB.white(0.28f));
     }
 
     // slot borders, are opaque
