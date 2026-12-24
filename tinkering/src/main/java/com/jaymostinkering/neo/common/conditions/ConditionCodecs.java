@@ -2,6 +2,7 @@ package com.jaymostinkering.neo.common.conditions;
 
 import com.jaymostinkering.neo.registries.NeoForgeRegistries;
 import com.mojang.serialization.MapCodec;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
@@ -16,6 +17,8 @@ public final class ConditionCodecs {
     register("and", AndCondition.CODEC);
     register("or", OrCondition.CODEC);
     register("mod_loaded", ModLoadedCondition.CODEC);
+    register("item_exists", ItemExistsCondition.CODEC);
+    ResourceConditions.register(NeoForgeConditions.TYPE);
   }
 
   private static void register(String name, MapCodec<? extends ICondition> codec) {

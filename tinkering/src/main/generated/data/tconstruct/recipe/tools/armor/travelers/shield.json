@@ -1,0 +1,31 @@
+{
+  "type": "tconstruct:crafting_shaped_materials",
+  "category": "equipment",
+  "key": {
+    "c": {
+      "fabric:type": "tconstruct:material_value",
+      "material": {
+        "type": "tconstruct:stat_type",
+        "stat_type": "tconstruct:shield_core"
+      },
+      "value": 1
+    },
+    "l": {
+      "fabric:type": "tconstruct:material_value",
+      "material": {
+        "type": "tconstruct:stat_type",
+        "stat_type": "tconstruct:cuirass"
+      },
+      "value": 1
+    },
+    "s": "#c:rods/wooden"
+  },
+  "parts": "cl",
+  "pattern": [
+    "scs",
+    "lcl"
+  ],
+  "result": {
+    "id": "tconstruct:travelers_shield"
+  }
+}

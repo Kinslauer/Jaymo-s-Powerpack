@@ -2,8 +2,9 @@
 
 Andy, 2026-12-24: "can you make a quest revolving around the solmeri?" Answers from
 https://claude.ai/artifact/5Vuuys1TamBdKqkQdj5Q9f (all four stories ticked, no notes). Built: The Unanswered Letter
-(its words: https://claude.ai/artifact/X3jEoBpZsjsQPgQkSfFAKu) and The One Who Came Down
-(https://claude.ai/artifact/N3MBdvGmku9KuZ6T6PnxT1); the other two aren't. The people:
+(its words: https://claude.ai/artifact/X3jEoBpZsjsQPgQkSfFAKu), The One Who Came Down
+(https://claude.ai/artifact/N3MBdvGmku9KuZ6T6PnxT1) and The Child Who Fell (https://claude.ai/artifact/Jh197eMbZW5KCJbVDB8xAd);
+The Ones Who Carved the Sea isn't. The people:
 `docs/Hidden-World-Plan.md`. Their golden arms and heritage: `docs/Solmeri-Heritage-Plan.md`. The tale format:
 `docs/StoryQuests-Plan.md`, section 3.
 
@@ -42,6 +43,11 @@ On Solmere. Someone who helped carve the ring wants one last thing brought up fr
   `CameDown` (what the two mods ask each other) in Kingdoms; `SolmereCameDown` (the bodies of the two, the fight in the field, the four
   endings, Dob at home on the farm, his throw, who is met on Solmere) in Powers. He is an ordinary villager until the fight or the ending,
   then one of the Solmeri in his own clothes (`CameDown.PLAIN_TAG`). A farmer who is a woman tells it, to a player with a power.
+- The Child Who Fell: `the_child_who_fell.json`; `HayYard` (the haystack, barn, low wall, hay cart and calf, and where each day finds her) in
+  Kingdoms; `SolmereChild` in Powers. On the way home she is kept as a record on the player who takes her (`With`: name, look, how far
+  along) and her body is made again on their back (`Perch.BACK`) wherever they are, so no change of world, pod or relog loses her. While she
+  is with them `SolmereVisitors.crossed` is false and their day waits. Her house is the nearest home of ordinary people to where they came
+  down (`homes.json`), the gate the nearest warriors' post. If she stays she grows up on the farm in 20 days and never fights.
 - The Overworld parts are tales of the usual kind (`data/jaymoskingdoms/tales/`). Names already taken: `the_deserters_coat`,
   `the_deserters_toll`.
 - Steps on Solmere need new code: `Tales.place` finds only Overworld places. Powers answers places that start with `zf:`
@@ -52,7 +58,7 @@ On Solmere. Someone who helped carve the ring wants one last thing brought up fr
   Only "read aloud" means that the Solmeri know: some of them refuse to come, and one warns that player before a ship arrives.
 
 ## Order
-After Gravitas on the Solmeri: the letter's first four parts, then Solmere and the endings, then the farmhand and the child, then the ring.
+After Gravitas on the Solmeri: the letter's first four parts, then Solmere and the endings, then the farmhand, then the child (all built), then the ring.
 
 ## Settle before building
 - The words of each tale, which are Andy's to read before they go in.

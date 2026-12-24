@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:retextured_casting_basin",
+  "cast": "#tconstruct:foundry_bricks",
+  "cast_consumed": true,
+  "cooling_time": 221,
+  "fluid": {
+    "tag": "tconstruct:molten_obsidian"
+  },
+  "result": "tconstruct:foundry_controller"
+}

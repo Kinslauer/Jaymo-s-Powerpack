@@ -1,5 +1,6 @@
 package slimeknights.mantle.client.screen.book;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
@@ -494,7 +495,7 @@ public class BookScreen extends Screen {
 
   @Override
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     boolean right = false;
 
     double mouseX = this.getMouseX(false);
@@ -523,7 +524,7 @@ public class BookScreen extends Screen {
 
   @Override
   public boolean mouseReleased(MouseButtonEvent event) {
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     boolean right = false;
     double mouseX = this.getMouseX(false);
     double mouseY = this.getMouseY();
@@ -547,7 +548,7 @@ public class BookScreen extends Screen {
 
   @Override
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-    int button = event.button();
+    int button = MouseButtons.of(event);
     boolean right = false;
     double mouseX = this.getMouseX(false);
     double mouseY = this.getMouseY();

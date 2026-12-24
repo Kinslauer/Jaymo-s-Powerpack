@@ -12,7 +12,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import slimeknights.mantle.data.codec.MantleCodecs;
-import slimeknights.mantle.loot.MantleLoot;
 import slimeknights.mantle.recipe.helper.TagPreference;
 
 import java.util.Optional;

@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:molding_table",
+  "material": "#tconstruct:casts/sand",
+  "pattern": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "tconstruct:helmet_plating_dummy",
+      {
+        "fabric:type": "tconstruct:material",
+        "item": "tconstruct:helmet_plating"
+      }
+    ]
+  },
+  "result": "tconstruct:helmet_plating_sand_cast"
+}

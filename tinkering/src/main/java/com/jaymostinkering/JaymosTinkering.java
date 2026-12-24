@@ -1,10 +1,26 @@
 package com.jaymostinkering;
 
 import com.jaymostinkering.neo.NeoShim;
+import com.jaymostinkering.neo.fml.ModContainer;
+import com.jaymostinkering.neo.fml.common.Subscribers;
 import net.fabricmc.api.ModInitializer;
 import slimeknights.mantle.Mantle;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.Sounds;
+import slimeknights.tconstruct.fluids.FluidEvents;
+import slimeknights.tconstruct.library.TinkerEffects;
+import slimeknights.tconstruct.shared.CommonsEvents;
+import slimeknights.tconstruct.shared.effect.AntigravityEffect;
+import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
+import slimeknights.tconstruct.tools.logic.InteractionHandler;
+import slimeknights.tconstruct.tools.logic.ModifierEvents;
+import slimeknights.tconstruct.tools.logic.ToolEvents;
+import slimeknights.tconstruct.world.WorldEvents;
 
-/** Starts Jaymo's Tinkering: the NeoForge stand-ins first, then Mantle, then registration and the start-up events. */
+/**
+ * Starts Jaymo's Tinkering: the NeoForge stand-ins first, then Mantle, then Tinkers' Construct, then registration and
+ * the start-up events.
+ */
 public final class JaymosTinkering implements ModInitializer {
   public static final String MOD_ID = "jaymostinkering";
 
@@ -12,6 +28,15 @@ public final class JaymosTinkering implements ModInitializer {
   public void onInitialize() {
     NeoShim.init();
     new Mantle(NeoShim.modBus());
+    new TConstruct(NeoShim.modBus(), ModContainer.self());
+    // Tinkers' classes NeoForge found by their @EventBusSubscriber annotation
+    for (Class<?> subscriber : new Class<?>[] {
+      TConstruct.class, Sounds.class, TinkerEffects.class, CommonsEvents.class, AntigravityEffect.class,
+      DoubleJumpHandler.class, InteractionHandler.class, ModifierEvents.class, ToolEvents.class, WorldEvents.class
+    }) {
+      Subscribers.register(subscriber);
+    }
+    FluidEvents.register();
     NeoShim.finishInit();
   }
 }

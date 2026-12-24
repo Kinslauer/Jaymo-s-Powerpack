@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -148,6 +149,87 @@ public class ItemStackLoadable {
         COUNT.encode(buffer, stack, context);
       }
       COMPONENTS.encode(buffer, stack, context);
+    }
+  }
+
+  /* Templates */
+  // Recipes, modifiers and other data load before item components are bound, when no stack can be made.
+  // These read the same JSON as the stack loadables above but give a template to make the stack from on use.
+
+  /** Single item which may not be empty with a count of 1, as a template */
+  public static final Loadable<ItemStackTemplate> REQUIRED_ITEM_TEMPLATE = Loadables.NON_EMPTY_ITEM.map(ItemStackTemplate::new, template -> template.item().value());
+  /** Template for a stack that may not be empty with components and a count of 1 */
+  public static final RecordLoadable<ItemStackTemplate> REQUIRED_ITEM_TEMPLATE_DATA = DataComponentsTemplate.FIXED_COUNT;
+  /** Template for a stack that may not be empty with variable count and components */
+  public static final RecordLoadable<ItemStackTemplate> REQUIRED_STACK_TEMPLATE_DATA = DataComponentsTemplate.READ_COUNT;
+
+  /** Loadable for a stack template with components, same format as {@link DataComponentsStack} */
+  private enum DataComponentsTemplate implements RecordLoadable<ItemStackTemplate> {
+    /** Reads count from JSON */
+    READ_COUNT,
+    /** Count is always 1 */
+    FIXED_COUNT;
+
+    private static final LoadableField<Item,ItemStackTemplate> TEMPLATE_ITEM = Loadables.NON_EMPTY_ITEM.requiredField("item", template -> template.item().value());
+    private static final LoadableField<Integer,ItemStackTemplate> TEMPLATE_COUNT = IntLoadable.FROM_ONE.defaultField("count", 1, true, ItemStackTemplate::count);
+    private static final LoadableField<DataComponentPatch,ItemStackTemplate> TEMPLATE_COMPONENTS = Loadables.DATA_COMPONENTS.defaultField("components", DataComponentPatch.EMPTY, false, ItemStackTemplate::components);
+
+    @SuppressWarnings("deprecation")
+    private static ItemStackTemplate make(Item item, int count, DataComponentPatch components) {
+      return new ItemStackTemplate(item.builtInRegistryHolder(), count, components);
+    }
+
+    @Override
+    public ItemStackTemplate deserialize(JsonObject json, TypedMap context) {
+      int count = 1;
+      if (this == READ_COUNT) {
+        count = TEMPLATE_COUNT.get(json, context);
+      }
+      return make(TEMPLATE_ITEM.get(json, context), count, TEMPLATE_COMPONENTS.get(json, context));
+    }
+
+    @Override
+    public void serializeInto(ItemStackTemplate template, JsonObject json, TypedMap context) {
+      TEMPLATE_ITEM.serializeInto(template, json, context);
+      if (this == READ_COUNT) {
+        TEMPLATE_COUNT.serializeInto(template, json, context);
+      }
+      TEMPLATE_COMPONENTS.serializeInto(template, json, context);
+    }
+
+    @Override
+    public ItemStackTemplate convert(JsonElement element, String key, TypedMap context) {
+      if (element.isJsonPrimitive()) {
+        return REQUIRED_ITEM_TEMPLATE.convert(element, key, context);
+      }
+      return RecordLoadable.super.convert(element, key, context);
+    }
+
+    @Override
+    public JsonElement serialize(ItemStackTemplate template, TypedMap context) {
+      if ((this == FIXED_COUNT || template.count() == 1) && template.components().isEmpty()) {
+        return REQUIRED_ITEM_TEMPLATE.serialize(template, context);
+      }
+      return RecordLoadable.super.serialize(template, context);
+    }
+
+    @Override
+    public ItemStackTemplate decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
+      Item item = TEMPLATE_ITEM.decode(buffer, context);
+      int count = 1;
+      if (this == READ_COUNT) {
+        count = TEMPLATE_COUNT.decode(buffer, context);
+      }
+      return make(item, count, TEMPLATE_COMPONENTS.decode(buffer, context));
+    }
+
+    @Override
+    public void encode(RegistryFriendlyByteBuf buffer, ItemStackTemplate template, TypedMap context) throws EncoderException {
+      TEMPLATE_ITEM.encode(buffer, template, context);
+      if (this == READ_COUNT) {
+        TEMPLATE_COUNT.encode(buffer, template, context);
+      }
+      TEMPLATE_COMPONENTS.encode(buffer, template, context);
     }
   }
 }

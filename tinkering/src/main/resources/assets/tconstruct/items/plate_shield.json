@@ -1,0 +1,84 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/plate/shield_blocking",
+          "parts": [
+            {
+              "name": "core",
+              "index": 0
+            },
+            {
+              "name": "plating",
+              "index": 1
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -8,
+            0
+          ],
+          "modifier_maps": [
+            "tconstruct:plate/shield"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/plate/shield_broken",
+          "parts": [
+            {
+              "name": "core",
+              "index": 0
+            },
+            {
+              "name": "plating",
+              "index": 1
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -8,
+            0
+          ],
+          "modifier_maps": [
+            "tconstruct:plate/shield_broken",
+            "tconstruct:plate/shield"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/plate_shield",
+      "parts": [
+        {
+          "name": "core",
+          "index": 0
+        },
+        {
+          "name": "plating",
+          "index": 1
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -8,
+        0
+      ],
+      "modifier_maps": [
+        "tconstruct:plate/shield"
+      ]
+    }
+  }
+}

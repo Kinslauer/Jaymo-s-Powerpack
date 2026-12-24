@@ -1,0 +1,41 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "check_trait_level": true,
+  "inputs": [
+    {
+      "ingredient": {
+        "fabric:type": "tconstruct:material",
+        "item": "tconstruct:bow_limb"
+      }
+    },
+    {
+      "ingredient": "#c:ingots/cinderslime"
+    },
+    {
+      "ingredient": {
+        "fabric:type": "tconstruct:material",
+        "item": "tconstruct:bow_grip"
+      }
+    }
+  ],
+  "level": 1,
+  "result": "tconstruct:throwing",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      "#tconstruct:modifiable/durability",
+      "#tconstruct:modifiable/interactable/charge",
+      {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          "#tconstruct:modifiable/melee/weapon",
+          "#tconstruct:modifiable/harvest"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": "minecraft:dragon_head"
+    },
+    {
+      "ingredient": "#c:slime_balls"
+    }
+  ],
+  "level": 1,
+  "result": "tconstruct:draconic",
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      "#tconstruct:modifiable/bonus_slots",
+      "#tconstruct:modifiable/skulls"
+    ]
+  }
+}

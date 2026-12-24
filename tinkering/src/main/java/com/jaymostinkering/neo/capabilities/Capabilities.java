@@ -16,6 +16,12 @@ public final class Capabilities {
     public static final ItemCapability<IFluidHandlerItem, Void> ITEM = new ItemCapability<>("fluid_handler_item");
   }
 
+  public static final class EnergyStorage {
+    private EnergyStorage() {}
+
+    public static final ItemCapability<com.jaymostinkering.neo.energy.IEnergyStorage, Void> ITEM = new ItemCapability<>("energy_item");
+  }
+
   public static final class ItemHandler {
     private ItemHandler() {}
 

@@ -168,7 +168,7 @@ public final class Solmeri {
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (is(entity) && entity instanceof PathfinderMob mob) {
-				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob) || SolmereCameDown.astray(mob)) {
+				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob) || SolmereCameDown.astray(mob) || SolmereChild.astray(mob)) {
 					// (one who was called or came to challenge, left over from before the server stopped)
 					mob.discard();
 				} else {
@@ -448,11 +448,11 @@ public final class Solmeri {
 			return true;
 		}
 		Entity by = source.getEntity();
-		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim) && !SolmereCameDown.struck(victim)) {
+		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim) && !SolmereCameDown.struck(victim) && !SolmereChild.is(victim)) {
 			// (struck, or struck at: a child is out of anyone's reach, but they all saw it)
 			SolmereVisitors.struck(player, victim);
 		}
-		return !child(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim)
+		return !child(victim) && !SolmereChild.is(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim)
 			&& !SolmereCameDown.against(by, victim));
 	}
 
@@ -484,6 +484,9 @@ public final class Solmeri {
 			growUp(mob);
 		}
 		if (child(mob)) {
+			if (SolmereChild.leads(level, mob, now)) {
+				return;
+			}
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 			return;
@@ -514,6 +517,7 @@ public final class Solmeri {
 			return;
 		}
 		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob)
+			&& !SolmereChild.leads(level, mob, now)
 			&& !SolmereCameDown.leads(level, mob, now) && !SolmereHearing.leads(level, mob, now) && !SolmereCampaign.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
@@ -539,6 +543,10 @@ public final class Solmeri {
 		}
 		if (SolmereCampaign.is(mob) || SolmereCampaign.defector(mob)) {
 			return SolmereCampaign.foe(level, mob);
+		}
+		if (SolmereChild.is(mob)) {
+			// (none of hers fights anyone, nor does she)
+			return null;
 		}
 		if (SolmereCameDown.is(mob)) {
 			return SolmereCameDown.foe(level, mob);

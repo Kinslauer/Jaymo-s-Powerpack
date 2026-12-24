@@ -1,0 +1,14 @@
+{
+  "amount": 50,
+  "block_effects": [
+    {
+      "type": "tconstruct:interact"
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:interact"
+    }
+  ],
+  "fluid": "#c:ender"
+}

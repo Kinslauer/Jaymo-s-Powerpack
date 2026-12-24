@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymostinkering-datagen",
+	"version": "1.0.0",
+	"name": "Jaymo's Tinkering data generation",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-datagen": [
+			"com.jaymostinkering.datagen.TinkeringDataGenerator"
+		]
+	},
+	"depends": {
+		"jaymostinkering": "*"
+	}
+}

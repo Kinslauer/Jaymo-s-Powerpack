@@ -1,5 +1,11 @@
 package com.jaymostinkering.neo.common.loot;
 
+import com.google.gson.JsonParseException;
+import com.jaymostinkering.neo.common.conditions.LookupConditionContext;
+import com.jaymostinkering.neo.common.conditions.ICondition;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -41,14 +47,21 @@ public final class LootModifierManager implements PreparableReloadListener {
   private LootModifierManager() {}
 
   public static void init() {
+    Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "loot_table_id"), LootTableIdCondition.MAP_CODEC);
+    Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "can_item_perform_ability"), CanItemPerformAbility.MAP_CODEC);
     ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(Identifier.fromNamespaceAndPath("jaymostinkering", "loot_modifiers"), INSTANCE);
     LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
       if (INSTANCE.modifiers.isEmpty()) {
         return;
       }
       ObjectArrayList<ItemStack> loot = new ObjectArrayList<>(drops);
-      for (IGlobalLootModifier modifier : INSTANCE.modifiers.values()) {
-        loot = modifier.apply(loot, context);
+      LootTableIdCondition.setQueried(table.unwrapKey().map(ResourceKey::identifier).orElse(null));
+      try {
+        for (IGlobalLootModifier modifier : INSTANCE.modifiers.values()) {
+          loot = modifier.apply(loot, context);
+        }
+      } finally {
+        LootTableIdCondition.setQueried(null);
       }
       drops.clear();
       drops.addAll(loot);
@@ -93,6 +106,14 @@ public final class LootModifierManager implements PreparableReloadListener {
       manager.getResource(file).ifPresentOrElse(resource -> {
         try (Reader reader = resource.openAsReader()) {
           JsonElement json = JsonParser.parseReader(reader);
+          // load conditions, as on NeoForge: a modifier for another mod's ore names tags that only exist beside that mod
+          if (json.isJsonObject() && json.getAsJsonObject().has(ICondition.CONDITIONS_KEY)) {
+            JsonElement conditions = json.getAsJsonObject().remove(ICondition.CONDITIONS_KEY);
+            List<ICondition> parsed = ICondition.LIST_CODEC.parse(ops, conditions).getOrThrow(JsonParseException::new);
+            if (!ICondition.conditionsMatched(parsed, new LookupConditionContext(registries))) {
+              return;
+            }
+          }
           IGlobalLootModifier.DIRECT_CODEC.parse(ops, json)
             .ifSuccess(modifier -> loaded.put(id, modifier))
             .ifError(error -> LOGGER.error("Couldn't parse loot modifier {}: {}", id, error.message()));

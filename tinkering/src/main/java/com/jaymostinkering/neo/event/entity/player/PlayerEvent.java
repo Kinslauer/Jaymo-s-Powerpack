@@ -1,5 +1,10 @@
 package com.jaymostinkering.neo.event.entity.player;
 
+import com.jaymostinkering.neo.bus.ICancellableEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+import java.util.Optional;
 import com.jaymostinkering.neo.event.entity.living.LivingEvent;
 import net.minecraft.world.entity.player.Player;
 
@@ -34,6 +39,42 @@ public abstract class PlayerEvent extends LivingEvent {
 
     public boolean isWasDeath() {
       return wasDeath;
+    }
+  }
+
+  /** Posted when a player's speed at breaking a block is worked out, as NeoForge's PlayerEvent.BreakSpeed */
+  public static class BreakSpeed extends PlayerEvent implements ICancellableEvent {
+    private final BlockState state;
+    private final float originalSpeed;
+    private float newSpeed;
+    private final Optional<BlockPos> pos;
+
+    public BreakSpeed(Player player, BlockState state, float originalSpeed, @Nullable BlockPos pos) {
+      super(player);
+      this.state = state;
+      this.originalSpeed = originalSpeed;
+      this.newSpeed = originalSpeed;
+      this.pos = Optional.ofNullable(pos);
+    }
+
+    public BlockState getState() {
+      return state;
+    }
+
+    public float getOriginalSpeed() {
+      return originalSpeed;
+    }
+
+    public float getNewSpeed() {
+      return newSpeed;
+    }
+
+    public void setNewSpeed(float newSpeed) {
+      this.newSpeed = newSpeed;
+    }
+
+    public Optional<BlockPos> getPosition() {
+      return pos;
     }
   }
 }

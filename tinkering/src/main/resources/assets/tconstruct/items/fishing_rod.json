@@ -1,0 +1,136 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/fishing_rod/blocking",
+          "parts": [
+            {
+              "name": "rod",
+              "index": 0
+            },
+            {
+              "name": "string",
+              "index": 1
+            },
+            {
+              "name": "hook",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:fishing_rod"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:cast": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/fishing_rod/cast",
+          "parts": [
+            {
+              "name": "rod",
+              "index": 0
+            },
+            {
+              "name": "string",
+              "index": 1
+            },
+            {
+              "name": "hook",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:fishing_rod/cast",
+            "tconstruct:fishing_rod"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:cast": 1,
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/fishing_rod/blocking_cast",
+          "parts": [
+            {
+              "name": "rod",
+              "index": 0
+            },
+            {
+              "name": "string",
+              "index": 1
+            },
+            {
+              "name": "hook",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:fishing_rod/cast",
+            "tconstruct:fishing_rod"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/fishing_rod/broken",
+          "parts": [
+            {
+              "name": "rod",
+              "index": 0
+            },
+            {
+              "name": "string",
+              "index": 1
+            },
+            {
+              "name": "hook",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:fishing_rod/broken",
+            "tconstruct:fishing_rod"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/fishing_rod",
+      "parts": [
+        {
+          "name": "rod",
+          "index": 0
+        },
+        {
+          "name": "string",
+          "index": 1
+        },
+        {
+          "name": "hook",
+          "index": 2
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:fishing_rod"
+      ]
+    }
+  }
+}

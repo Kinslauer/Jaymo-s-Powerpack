@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mantle:item/rabbit_stew_bucket"
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": {
+      "name": "mantle:rabbit_stew",
+      "optional": true
+    },
+    "flip_gas": false
   }
 }

@@ -32,7 +32,7 @@ public final class ItemAbilities {
   public static final ItemAbility BRUSH_BRUSH = ItemAbility.get("brush_brush");
 
   /** What a vanilla (or other) item can do, by its tags and kind */
-  static boolean defaultCan(ItemStack stack, ItemAbility ability) {
+  public static boolean defaultCan(ItemStack stack, ItemAbility ability) {
     if (ability == AXE_DIG || ability == AXE_STRIP || ability == AXE_SCRAPE || ability == AXE_WAX_OFF) {
       return stack.is(ItemTags.AXES);
     }

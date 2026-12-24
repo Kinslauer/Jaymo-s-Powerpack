@@ -20,6 +20,11 @@ public class DeferredAttachment<T> implements Supplier<AttachmentType<T>> {
     return type;
   }
 
+  /** Same as {@link #get()} */
+  public AttachmentType<T> value() {
+    return type;
+  }
+
   public Identifier getId() {
     return id;
   }

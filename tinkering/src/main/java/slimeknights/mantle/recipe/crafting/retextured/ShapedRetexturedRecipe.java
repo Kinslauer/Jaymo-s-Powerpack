@@ -50,7 +50,7 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   private final boolean matchAll;
 
   /** Creates a new recipe using the passed parameters */
-  protected ShapedRetexturedRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, Pattern pattern, ItemStackTemplate result, boolean matchAll) {
+  public ShapedRetexturedRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, Pattern pattern, ItemStackTemplate result, boolean matchAll) {
     super(commonInfo, bookInfo, pattern.pattern, result);
     this.retexturedPattern = pattern;
     this.matchAll = matchAll;

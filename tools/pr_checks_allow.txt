@@ -1,4 +1,5 @@
 # Files tools/pr_checks.py may let share a model or copy one. One repo path per line; say why after a #.
+# A path ending in / lets a whole folder through.
 src/main/resources/assets/jaymospowers/items/sentry_flagstones.json  # shared a model before the check existed (2026-11-07)
 src/main/resources/assets/jaymospowers/items/sentry_trap.json  # shared a model before the check existed (2026-11-07)
 kitchen/src/main/resources/assets/jaymoskitchen/items/cooking_oil.json  # shared a model before the check existed (2026-11-07)
@@ -93,3 +94,5 @@ ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/tex
 ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/textures/item/steel_boiler.png  # Conczin's Immersive Aircraft art, unchanged in its 26.3 port (GPL-3.0-only, shipped as his own mod; Immersive mods picks, 2026-12-23)
 ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/textures/item/telescope.png  # Conczin's Immersive Aircraft art, unchanged in its 26.3 port (GPL-3.0-only, shipped as his own mod; Immersive mods picks, 2026-12-23)
 ports/immersive-machinery/common/src/main/resources/assets/immersive_machinery/textures/item/redstone_sheep.png  # Conczin's Immersive Machinery art, unchanged in its 26.3 port (GPL-3.0, shipped as his own mod; Immersive mods picks, 2026-12-23)
+tinkering/src/main/resources/assets/tconstruct/  # Tinkers' Construct's own art and models (MIT, mDiyo and SlimeKnights), shipped as they are: Andy, 2026-12-24
+tinkering/src/main/resources/assets/mantle/  # Mantle's own art and models (MIT, SlimeKnights), part of the same port: Andy, 2026-12-24

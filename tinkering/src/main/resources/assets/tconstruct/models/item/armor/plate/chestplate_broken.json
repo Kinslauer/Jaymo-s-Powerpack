@@ -1,0 +1,7 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "plating": "tconstruct:item/tool/armor/plate/chestplate/plating_broken",
+    "maille": "tconstruct:item/tool/armor/plate/chestplate/maille_broken"
+  }
+}

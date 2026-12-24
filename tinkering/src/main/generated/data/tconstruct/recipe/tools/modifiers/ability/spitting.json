@@ -1,0 +1,36 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "check_trait_level": true,
+  "inputs": [
+    {
+      "ingredient": {
+        "fabric:type": "tconstruct:material",
+        "item": "tconstruct:bow_limb"
+      }
+    },
+    {
+      "ingredient": "tconstruct:seared_fluid_cannon"
+    },
+    {
+      "ingredient": {
+        "fabric:type": "tconstruct:material",
+        "item": "tconstruct:bow_limb"
+      }
+    }
+  ],
+  "level": {
+    "max": 3
+  },
+  "result": "tconstruct:spitting",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      "#tconstruct:modifiable/durability",
+      "#tconstruct:modifiable/interactable/charge/modifier"
+    ]
+  }
+}

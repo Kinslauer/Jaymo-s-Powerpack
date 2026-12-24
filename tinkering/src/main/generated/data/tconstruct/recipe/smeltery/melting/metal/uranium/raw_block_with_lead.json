@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:storage_blocks/raw_uranium"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/lead"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 810,
+      "rate": "metal",
+      "tag": "c:molten_lead"
+    }
+  ],
+  "ingredient": "#c:storage_blocks/raw_uranium",
+  "rate": "metal",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_uranium"
+  },
+  "temperature": 830,
+  "time": 367
+}

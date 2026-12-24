@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "facing=north": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/scorched_anvil",
+      "y": 90,
+      "retextured": [
+        "particle",
+        "top"
+      ]
+    },
+    "facing=south": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/scorched_anvil",
+      "y": 270,
+      "retextured": [
+        "particle",
+        "top"
+      ]
+    },
+    "facing=west": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/scorched_anvil",
+      "retextured": [
+        "particle",
+        "top"
+      ]
+    },
+    "facing=east": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/scorched_anvil",
+      "y": 180,
+      "retextured": [
+        "particle",
+        "top"
+      ]
+    }
+  }
+}

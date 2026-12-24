@@ -1,0 +1,26 @@
+{
+  "amount": 50,
+  "block_effects": [
+    {
+      "type": "tconstruct:melt_block",
+      "min_amount": 90,
+      "temperature": 1500
+    }
+  ],
+  "conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "tconstruct:config",
+          "name": "force_integration_materials"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/fiery"
+        }
+      ]
+    }
+  ],
+  "fluid": "#tconstruct:fiery_liquid"
+}

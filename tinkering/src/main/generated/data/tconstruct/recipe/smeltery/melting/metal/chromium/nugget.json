@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:nuggets/chromium"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:nuggets/chromium",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_chromium"
+  },
+  "temperature": 900,
+  "time": 21
+}

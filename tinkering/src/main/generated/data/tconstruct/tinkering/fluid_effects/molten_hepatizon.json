@@ -1,0 +1,39 @@
+{
+  "amount": 10,
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "cures": [],
+          "effect": "minecraft:wither",
+          "level": 1,
+          "time": 160
+        }
+      ]
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "direct_target": "mantle:can_freeze",
+      "effect": {
+        "type": "tconstruct:damage",
+        "damage": 4.0,
+        "damage_type": {
+          "melee": "tconstruct:fluid_cold_melee",
+          "ranged": "tconstruct:fluid_cold_ranged"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:mob_effect",
+      "action": "set",
+      "cures": [],
+      "effect": "minecraft:wither",
+      "level": 1,
+      "time": 160
+    }
+  ],
+  "fluid": "#c:molten_hepatizon"
+}

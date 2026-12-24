@@ -5,8 +5,11 @@
 	"name": "Jaymo's Tinkering game tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": ["com.jaymostinkering.SmelteryTests"],
 		"fabric-gametest": [
-			"com.jaymostinkering.MantleHookTests"
+			"com.jaymostinkering.MantleHookTests",
+			"com.jaymostinkering.TinkerDataTests",
+			"com.jaymostinkering.SmelteryTests"
 		]
 	},
 	"depends": {

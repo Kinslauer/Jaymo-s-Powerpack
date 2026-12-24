@@ -15,7 +15,6 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import slimeknights.mantle.util.TranslationHelper;
 
-import java.util.Objects;
 import java.util.function.Consumer;
 
 /** Food item that includes food effects in the tooltip and easily overriding the food animation. */
@@ -25,7 +24,7 @@ public class EdibleItem extends Item {
   public EdibleItem(ItemUseAnimation useAnim, Item.Properties properties) {
     super(properties);
     this.useAnim = useAnim;
-    Objects.requireNonNull(components().get(DataComponents.FOOD), "Must set food to make an EdibleItem");
+    // the food component can't be checked here: an item's components are bound after all items are made
   }
 
   public EdibleItem(Item.Properties properties) {

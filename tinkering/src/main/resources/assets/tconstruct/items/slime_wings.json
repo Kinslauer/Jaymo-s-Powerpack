@@ -1,0 +1,39 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/slime/wings_broken",
+          "parts": [
+            {
+              "name": "slime",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:slime/wings_broken",
+            "tconstruct:slime/wings"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/slime_wings",
+      "parts": [
+        {
+          "name": "slime",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:slime/wings"
+      ]
+    }
+  }
+}

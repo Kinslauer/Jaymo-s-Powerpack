@@ -1,0 +1,60 @@
+{
+  "level_display": {
+    "type": "tconstruct:unique",
+    "first_unique": false,
+    "unique_until": 2
+  },
+  "modules": [
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:looting_boost",
+      "flat": 1.0,
+      "operation": "add_value",
+      "slots": [
+        "mainhand",
+        "offhand",
+        "feet",
+        "legs",
+        "chest",
+        "head",
+        "body",
+        "saddle"
+      ]
+    },
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:equipment_drop_chance_boost",
+      "flat": 1.0,
+      "operation": "add_value",
+      "slots": [
+        "mainhand",
+        "offhand",
+        "feet",
+        "legs",
+        "chest",
+        "head",
+        "body",
+        "saddle"
+      ]
+    },
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:experience_multiplier",
+      "flat": 0.25,
+      "modifier_level": {
+        "min": 2
+      },
+      "operation": "add_multiplied_base",
+      "slots": [
+        "mainhand",
+        "offhand",
+        "feet",
+        "legs",
+        "chest",
+        "head",
+        "body",
+        "saddle"
+      ]
+    }
+  ]
+}

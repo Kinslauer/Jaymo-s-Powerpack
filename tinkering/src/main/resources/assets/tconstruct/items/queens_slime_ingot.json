@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "mantle:item_layer",
+    "model": "tconstruct:item/queens_slime_ingot",
+    "layers": [
+      {
+        "luminosity": 9
+      }
+    ]
+  }
+}

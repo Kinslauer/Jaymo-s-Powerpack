@@ -10,7 +10,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import slimeknights.mantle.util.TranslationHelper;
 
-import java.util.List;
 
 /**
  * TODO: remove in a later build after we no longer use this

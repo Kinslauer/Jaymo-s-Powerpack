@@ -1,0 +1,620 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/pulling_1",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/1",
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.58
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/pulling_2",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/2",
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/pulling_3",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/3",
+            "tconstruct:crossbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": false,
+            "offset": [
+              -1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/blocking",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/blocking_1",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/1",
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.58
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/blocking_2",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/2",
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/blocking_3",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/3",
+            "tconstruct:crossbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": false,
+            "offset": [
+              -1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/pulling_3",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/3",
+            "tconstruct:crossbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": false,
+            "offset": [
+              -1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 1,
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/blocking_3",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/3",
+            "tconstruct:crossbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": false,
+            "offset": [
+              -1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/firework",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "ammo"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 2,
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/firework_blocking",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "ammo"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/crossbow/broken",
+          "parts": [
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:crossbow/broken",
+            "tconstruct:crossbow"
+          ],
+          "thrown": {
+            "rotation": [
+              90,
+              135,
+              225
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              1,
+              -1,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/crossbow",
+      "parts": [
+        {
+          "name": "limb",
+          "index": 0
+        },
+        {
+          "name": "body",
+          "index": 1
+        },
+        {
+          "name": "bowstring",
+          "index": 2
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:crossbow"
+      ],
+      "thrown": {
+        "rotation": [
+          90,
+          135,
+          225
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          1,
+          -1,
+          0
+        ]
+      }
+    }
+  }
+}

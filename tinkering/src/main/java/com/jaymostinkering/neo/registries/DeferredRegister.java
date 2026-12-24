@@ -141,7 +141,19 @@ public class DeferredRegister<T> {
         ingredientType.bind(key.identifier());
       }
     }
-    aliases.forEach(registry::addAlias);
+  }
+
+  /** Adds the aliases, once every register has made its entries: an alias may point at another mod id's entry */
+  @SuppressWarnings("unchecked")
+  private void makeAliases() {
+    if (aliases.isEmpty()) {
+      return;
+    }
+    Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(registryKey.identifier());
+    if (registry != null) {
+      aliases.forEach(registry::addAlias);
+      aliases.clear();
+    }
   }
 
   /** Registers every queued register; called once when the mod initialises */
@@ -150,6 +162,9 @@ public class DeferredRegister<T> {
     sorted.sort(Comparator.comparingInt(DeferredRegister::order));
     for (DeferredRegister<?> register : sorted) {
       register.makeEntries();
+    }
+    for (DeferredRegister<?> register : sorted) {
+      register.makeAliases();
     }
   }
 

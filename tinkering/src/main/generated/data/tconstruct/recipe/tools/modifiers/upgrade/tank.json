@@ -1,0 +1,23 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": {
+        "fabric:type": "tconstruct:no_container",
+        "match": "#tconstruct:tanks"
+      }
+    }
+  ],
+  "result": "tconstruct:tank",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/held",
+      "#tconstruct:modifiable/armor"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+package slimeknights.tconstruct.library.client.book.content.material.slimesuit;
+
+import net.minecraft.resources.Identifier;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.client.book.content.material.SingleMaterialStatContent;
+import slimeknights.tconstruct.library.materials.MaterialVariant;
+import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
+import slimeknights.tconstruct.tools.stats.RepairStats;
+
+/** Content page for slimesuit ribcages, showing stats and traits. */
+public class RibcageMaterialContent extends SingleMaterialStatContent {
+  public static final Identifier ID = TConstruct.getResource("ribcage_material");
+
+  public RibcageMaterialContent(MaterialVariant materialVariant, boolean detailed) {
+    super(materialVariant, detailed);
+  }
+
+  @Override
+  public Identifier getId() {
+    return ID;
+  }
+
+  @Override
+  protected MaterialStatsId getStatType() {
+    return RepairStats.RIBCAGE.getId();
+  }
+
+  @Override
+  protected boolean hasPart() {
+    return true;
+  }
+
+  @Override
+  protected String translationSuffix() {
+    return "ribcage";
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_combination_filled",
+          "ignore": "tconstruct:wood_variants/logs",
+          "match": [
+            "minecraft:logs"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material",
+  "ingredient": {
+    "fabric:type": "fabric:difference",
+    "base": "#minecraft:logs",
+    "subtracted": "#tconstruct:wood_variants/logs"
+  },
+  "leftover": {
+    "count": 2,
+    "item": "minecraft:stick"
+  },
+  "material": "tconstruct:wood",
+  "needed": 1,
+  "value": 4
+}

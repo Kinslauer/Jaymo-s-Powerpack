@@ -11,7 +11,6 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import slimeknights.mantle.data.codec.MantleCodecs;
-import slimeknights.mantle.loot.MantleLoot;
 
 import java.util.Optional;
 import java.util.Set;

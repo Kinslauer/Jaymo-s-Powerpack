@@ -1,0 +1,22 @@
+{
+  "type": "mantle:fill_item",
+  "fluid": {
+    "amount": 500,
+    "tag": "c:water"
+  },
+  "input": "#c:bottles/lingering",
+  "neoforge:conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "c:bottles/lingering"
+    }
+  ],
+  "result": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    },
+    "item": "minecraft:lingering_potion"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/modifier_worktable",
+    "retextured": [
+      "leg",
+      "legBottom"
+    ]
+  }
+}
