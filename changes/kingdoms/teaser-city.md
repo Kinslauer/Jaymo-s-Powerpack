@@ -106,5 +106,9 @@
   crashed in the film; gliding and Notus were not looked at again.
 - Seen while testing, not changed here: in the test game `/season set` turned the leaves but left the grass the same
   green in every season (measured on screen: 69, 106, 51 in summer against 72, 110, 54 in midwinter); not checked in
-  the full pack. The court wizard's ward, the blue ring the game draws 40 blocks over a kingdom's seat, shows in the
-  festival's night sky: it is the realm's own, so the film leaves it.
+  the full pack. In the last capture a yellow outline box, about a block across, showed on the ground under the
+  camera for a quarter of a second at the start of the festival; what draws it was not found. On today's master two
+  of Kingdoms' animation files fail to load in the log (`entity/sunlight_wave` and `item/plague_doctor_mask`,
+  "Error building animations from JSON"); this branch does not touch them.
+- The court wizard's ward, the blue ring the game draws 40 blocks over a kingdom's seat, is one of the magic effects
+  the world sends, so it is not drawn while a film plays either (it showed in the festival's night sky before).
