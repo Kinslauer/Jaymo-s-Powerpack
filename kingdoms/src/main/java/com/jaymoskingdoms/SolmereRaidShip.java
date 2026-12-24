@@ -52,6 +52,8 @@ final class SolmereRaidShip {
 	static final double CRUISE = 0.5, CREEP = 0.08, EASE = 40.0, THERE = 5.0, ADRIFT = 20.0;
 	/** This far clear of her side, one who goes over it. */
 	static final double RAIL = 1.5;
+	/** On the way down, how far out from her side and under her keel they keep, or her planks catch them. */
+	static final double CLEAR = 6.0, UNDER = 4.0;
 	/** Leaving, she climbs this much, and is gone with no player this near, or after this long (ticks) anyway. */
 	static final double CLIMB = 24.0, GONE = 128.0;
 	static final int LEAVES = 20 * 90;
@@ -199,6 +201,20 @@ final class SolmereRaidShip {
 	static @Nullable Vec3 beside(Ship ship, Vec3 seat) {
 		Hull h = ship.hull();
 		return h == null ? null : ship.toWorld(seat.x < 0.0 ? h.minX - RAIL : h.maxX + 1.0 + RAIL, seat.y, seat.z);
+	}
+
+	/** Where {@code hand}, close by her side or over her, makes for first on the way down: out from her, and under her keel. Null once clear of her. */
+	static @Nullable Vec3 clearOf(Ship ship, LivingEntity hand) {
+		Hull h = ship.hull();
+		if (h == null) {
+			return null;
+		}
+		Vec3 at = ship.toLocal(hand.position());
+		double near = CLEAR - 2.0;
+		if (at.y < h.minY - 2.0 || at.x < h.minX - near || at.x > h.maxX + 1.0 + near || at.z < h.minZ - near || at.z > h.maxZ + 1.0 + near) {
+			return null;
+		}
+		return ship.toWorld(at.x < (h.minX + h.maxX + 1.0) / 2.0 ? h.minX - CLEAR : h.maxX + 1.0 + CLEAR, h.minY - UNDER, at.z);
 	}
 
 	static boolean near(ServerLevel level, Vec3 at, double range) {

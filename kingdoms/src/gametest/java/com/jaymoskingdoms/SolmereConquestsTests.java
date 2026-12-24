@@ -137,7 +137,8 @@ public final class SolmereConquestsTests {
 			}
 			final PathfinderMob lead = lead(level, seat);
 			check(helper, SolmereConquests.held(server, of[0].id()), "it hasn't knelt: the ruler at %s (alive %s), their warrior %s", ruler.position().subtract(seat), ruler.isAlive(),
-				lead == null ? "nowhere" : lead.position().subtract(seat));
+				lead == null ? "nowhere" : lead.position().subtract(seat) + " riding " + lead.getVehicle() + ", making for "
+					+ SolmereConquests.goal(lead) + ", moving " + lead.getDeltaMovement());
 			check(helper, ruler.isAlive() && ruler.isShiftKeyDown(), "the ruler isn't kneeling (alive %s)", ruler.isAlive());
 			check(helper, "message.jaymoskingdoms.war.solmeri".equals(Wars.declare(server, of[0], realm(server, "Farmark", front.offset(900, 0, 0), ruler, 0L), true)), "a held realm went to war");
 			final ItemStack left = SolmereConquests.share(level, of[0], new ItemStack(Items.WHEAT, 30));
