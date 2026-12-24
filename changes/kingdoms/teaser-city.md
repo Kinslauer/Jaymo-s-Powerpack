@@ -1,0 +1,100 @@
+# The Reason teaser in the game, part 2 - Kingdoms, the city half: a dawn and a court, a festival, four seasons, a stolen crown, a dragon
+
+- Andy (2026-12-23), his picks for the teaser's Kingdoms part, every one as suggested: "In two halves, each merged so
+  I can watch it: the city first (the dawn and the court, the festival, the four seasons, the stolen crown, the
+  dragon), then the water (the shipyard and the whale hunt)"; the town's own people "are hidden on my screen until it
+  ends, so only the film's cast is seen. Nothing happens to them in the world"; "The film's own actor bodies in the
+  pack's clothes, as they were drawn and as you picked for the soldiers"; "The blue lion's, as drawn and as the men on
+  the frozen field wear. The film hangs its own banners and dresses its own guards, on my screen only"; the dawn "In
+  legs joined by hidden cuts: the farm and the gate, the market square, the hall. Each leg fits itself to the real
+  gate, square and hall, and the cuts hide in the gate's dark and at the castle door"; "The game's seasons only: fresh
+  green, high summer, gold and rust, then snow. The film runs the year over that one street on my screen"; "Always
+  Boreas, as drawn, in the snow the seasons shot leaves behind, with his tamer walking up to him". Earlier, for all
+  of the teaser: "In real places of a world prepared for filming: a real capital, a real sea, the real Aether. No two
+  recordings match exactly"; Boreas at "His true size, with the shot framed closer so he still fills it".
+- **`/kingdom film teaser_city [players]`** (op) plays the five city shots in the capital you stand in or near (a
+  kingdom's, or a fiefdom's where no kingdom is in reach, within 200 blocks). 44 seconds, no words, no voice. By
+  command only.
+- **`/kingdom film place teaser_city`** (op) takes you to the bell of a capital to film in: of the twelve nearest
+  within 12,000 blocks, the nearest that a city wall rings, kingdoms before fiefdoms. It plays nothing, and says so
+  when no wall rings the one it found (the first shot then comes in along the road instead of under a gate).
+- **Not in this part**: the one command that plays the whole teaser and carries you from place to place (Andy's pick:
+  "Both: one command plays the whole teaser and carries me from place to place, and each part can also be played alone
+  at its place for a retake"). Each part plays alone today; the whole-teaser command comes with the water half.
+  Until then the five city shots play back to back: in the finished teaser the shipyard stands between the festival
+  and the seasons, and the whale hunt between the seasons and the crown.
+- **The dawn and the court** (17.6 s), in legs joined by cuts that hide in dark: a farmer hoeing rows outside the
+  wall looks up (the rows are tilled on your screen only); in under the gate as its portcullis is wound up, guards
+  either side and on the wall; cut in the gate's dark to the square, about thirty people going about, children, pairs
+  talking by the bell, a led horse, the lion's standards; up to the keep's real doorway and in; cut at the door to the
+  throne room, measured from the real room: the king crowned on the real chair between two standards, his court
+  either side, a man answered and sent off, a woman kneeling, the fool capering and at the last leaping at the lens.
+  Where the castle stands more than 64 blocks from its bell (a castle outside its town's wall), one more cut hides in
+  the sky on the way to it. Where the throne stands at the head of a banquet table, as the game seats rulers in the
+  pack's castles whose largest room is a dining hall, the court sits down the table's sides, the petitioners stand
+  beside it and the fool vaults onto the board.
+- **The festival** (6.6 s): night on your screen. A bonfire in the most open ground by the bell (lit on your screen
+  only), a ring of thirteen dancers and six inside it turning the other way, up to 46 watching, children, a drummer,
+  a horn and the fool; eight rockets climb over the keep and burst in blue, gold and white (the game's own
+  fireworks).
+- **Four seasons** (6.5 s): one flight down the street by the bell while a year passes over it, by the game's own
+  seasons (Jaymo's Kitchen: fresh green, high summer, gold and rust, midwinter), each coming down the street from
+  ahead: the leaves turn, rust leaves fall, pumpkins sit on the doorsteps, then snow lies on ground, roofs and trees,
+  flakes fall, and the people in the street pull on fur hoods, hats and cloaks. 34 people, 3 children, 8 standards.
+  All of it on your screen only; summer's colours and the bare ground are back when the film ends or is skipped.
+  Without Jaymo's Kitchen the leaves stay as they are and the rest still plays.
+- **The stolen crown** (3.3 s and 5.0 s): the king alone on his throne at night; his face slips, a few squares at a
+  time, to the game's shapeshifter's under the crown. Then a vault the film builds on your screen 26 blocks under
+  the keep: the real king kneeling in chains from the walls, two shapeshifters keeping him, a lantern, cobwebs; the
+  camera backs out and up the ladder shaft into white.
+- **The dragon** (4.6 s): out of the white, Boreas on the keep's highest flat roof in the snow, the game's own
+  dragon at his true size, lying low; his tamer walks up and holds out a hand; he wakes, folds his wings, sits up and
+  turns his head to the hand.
+- **A fault in the game's dragons, found here and fixed**: the sitting, crashed and gliding poses of Notus and Boreas
+  were clips one frame (0.05 s) long. GeckoLib steps over a clip shorter than the time between two frames and never
+  settles into it, so on a screen drawing under 20 frames a second a sitting dragon stood in its modelling pose,
+  wings spread. The three clips are 2 s long now (`tools/gen_fire_dragon_geo.py`); the poses are unchanged.
+- **Only the film's cast is seen** in every lore film now: while one plays, the people and animals of the place are
+  not drawn on your screen (armour stands stay). Nothing happens to them in the world, and they are back when it
+  ends. The teaser's two parts also take the whole screen (no hotbar, map or hints); The Long Defence keeps its
+  screen as it was. No lore film shows rain.
+- **You are carried with the camera**, unseen, so the land it flies over is loaded for you, and put back where you
+  stood when the film ends or is skipped (hold sneak, or the Skip Film key).
+- **Different from the drawn film**, each because of how the game works or what the real place gave: the camera
+  never changes its field of view (a rule for every film here), so the court's last shot is wider than drawn; the
+  rockets burst at about half the drawn distance, where the game still draws them; the festival's strings of paper
+  lanterns are left out; the women's faces are the game's own default skins, as drawn; Boreas has no sleeping pose in
+  the game, so asleep is his own crashed pose (lying low, wings out on the snow) and awake his own sitting one, his
+  eyes open throughout; the dragon shot ends on the two of them, where the drawn camera flew on past his head (at
+  his true size his folded wings stand there); the year shows in leaves, pumpkins, falling leaves, snow and clothes,
+  but the grass keeps its green, because the game's own seasons did not turn the grass in the test game either (see
+  below).
+- **Cost**: when a shot begins it reads its place once (a square of ground, the hall, the street: a few thousand
+  columns at most, 0 to 110 ms each on the test machine) and makes its cast: at most about 75 figures at once (the
+  festival), about half in low-end mode. Each tick: every figure of the shot on screen takes a step (one reading of
+  the ground under it) and the shot's particles are made: festival fire 3 a tick, autumn leaves at most 3 a tick (60 a
+  second), snowflakes at most 9 a tick in the street and 7 on the roof (180 and 140 a second); low-end mode shows
+  every other one. Each frame: the camera from its keys. The dear part is the year: at each of its three turns the
+  chunks within 8 of the street (5 in low-end mode) are drawn again, a few columns a tick as the season's front
+  reaches them, and once more over the whole view when the film ends; snow is laid on your screen in at most 220
+  columns a tick. Nothing runs when no film is playing; the server sends the packet that starts it and moves you
+  with the camera.
+- Classes: client `films/TeaserCity` (new: the shots' engine, the site, the camera's flights, what is lent to the
+  screen), `CityDawn`, `CityHall`, `CityFest`, `CitySeasons`, `CityCrown`, `CityRoost`, `CityFolk` (all new),
+  `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixin `FilmOwnScreenMixin` (new),
+  `FilmHidesViewerMixin`; `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`;
+  `tools/teaser_moves.py` and the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the
+  fire dragon's animation files.
+- Played in a dev game in the cloud (Kingdoms, Powers, Kitchen and the pack's castle and town mods, software
+  drawing, no sound) in one capital: Bramreach, a walled farm town whose castle (a sandstone one from ATi
+  Structures) stands 114 blocks outside its wall, its throne at the head of a banquet table. To the end each time;
+  in low-end mode; skipped in the middle of winter, which put the viewer back at the bell with summer's colours, no
+  snow and the town's own people on screen again.
+- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack; a
+  capital no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle
+  and no table; a keep with no flat roof; without Jaymo's Kitchen. The dragons' clip fix was seen on Boreas sitting
+  and crashed in the film; gliding and Notus were not looked at again.
+- Seen while testing, not changed here: in the test game `/season set` turned the leaves but left the grass the same
+  green in every season (measured on screen: 69, 106, 51 in summer against 72, 110, 54 in midwinter); not checked in
+  the full pack. The court wizard's ward, the blue ring the game draws 40 blocks over a kingdom's seat, shows in the
+  festival's night sky: it is the realm's own, so the film leaves it.
