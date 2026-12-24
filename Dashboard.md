@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 10:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,10 +22,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
 - [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
 - [ ] #4072 The Child Who Fell - Tavi, her mother and the warriors who meet you (Powers, Kingdoms, 2026-12-24)
 - [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
+- [ ] #4065 throwing sticks lodge, fairies in candy caves (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4064 Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
 - [ ] #4062 The Unanswered Letter: the way to Solmere, and three endings (Powers, Kingdoms, 2026-12-24)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4004 NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (Kingdoms, 2026-12-23)
 - [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
-- [ ] #4001 Vanilla+: no butchering, an axe chops a carcass for its regular drops (Kitchen, 2026-12-23)
-- [ ] #4000 foes for every NPC - grudges, rivals, burials, habits, side coin and wars, truces (Kingdoms, 2026-12-23)
-- …and 1649 older ones.
+- …and 1651 older ones.
 
 ## Health
 
