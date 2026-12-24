@@ -92,6 +92,8 @@
 	"setting.jaymospowers.crosshair_hand.dot": "Dot",
 	"setting.jaymospowers.crosshair_hand.ring": "Ring",
 	"setting.jaymospowers.crosshair_hand.gap": "Open cross",
+	"setting.jaymospowers.foe_health": "Locked foe's health",
+	"setting.jaymospowers.foe_health.tip": "While locked on in combat mode, the foe's name and health show at the top of the screen, over their posture bar. Off (the default): only the posture bar.",
 	"setting.jaymospowers.crosshair_zoom": "Crosshair shrinks when zoomed",
 	"setting.jaymospowers.crosshair_zoom.tip": "Same as /crosshair zoom.",
 	"setting.jaymospowers.zfighter_numbers": "Numbers on the ki HUD",

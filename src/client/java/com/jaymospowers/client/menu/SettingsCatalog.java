@@ -189,6 +189,7 @@ final class SettingsCatalog {
 		// ---- the HUD and hints ----
 		toggle("hud", "hints", TipCard::enabled, TipCard::setEnabled);
 		cueSize("hud");
+		toggle("hud", "foe_health", com.jaymospowers.client.combat.FoeHealth::on, com.jaymospowers.client.combat.FoeHealth::set);
 		toggle("hud", "auto_hud", AutoHudToggle::on, AutoHudToggle::set, AutoHudToggle::available, false);
 		String[] styles = new String[AimCrosshair.Style.values().length];
 		for (AimCrosshair.Style s : AimCrosshair.Style.values()) {
