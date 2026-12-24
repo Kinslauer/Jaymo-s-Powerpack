@@ -10,9 +10,9 @@
     "near": 19000,
     "far": 21000,
     "biomes": "#minecraft:is_ocean",
-    "round": 330,
+    "round": 420,
     "salt": 1224180119,
-    "dx": 5,
-    "dz": -15
+    "dx": 0,
+    "dz": -20
   }
 }

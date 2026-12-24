@@ -78,8 +78,8 @@ public final class HonorCityTests {
 	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theCityAndItsRoadAreKnown(final GameTestHelper helper) {
 		final var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-		for (int i = 0; i < 16; i++) {
-			final String part = "honor_city_" + i / 4 + "_" + i % 4;
+		for (int i = 0; i < 25; i++) {
+			final String part = "honor_city_" + i / 5 + "_" + i % 5;
 			check(helper, sets.containsKey(JaymosKingdoms.id(part)), "no set %s", part);
 			check(helper, HighCitadels.KINDS.stream().anyMatch(k -> k.structure().equals(JaymosKingdoms.id(part)) && k.court()), "%s is nobody's", part);
 		}
