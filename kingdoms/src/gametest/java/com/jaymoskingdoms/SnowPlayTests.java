@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.jaymoskingdoms.disasters.Avalanches;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -14,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
@@ -309,5 +312,164 @@ public final class SnowPlayTests {
 		} catch (final ReflectiveOperationException e) {
 			throw helper.assertionException(e.toString());
 		}
+	}
+
+	/** Snow {@code layers} deep all over the floor. */
+	private static void snow(final GameTestHelper helper, final int layers) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers));
+			}
+		}
+	}
+
+	private static int layers(final GameTestHelper helper) {
+		int layers = 0;
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				final var state = helper.getBlockState(new BlockPos(x, 1, z));
+				layers += state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : 0;
+			}
+		}
+		return layers;
+	}
+
+	/** The living snowmen {@code by} woke. */
+	private static List<PathfinderMob> snowmen(final GameTestHelper helper, final ServerPlayer by) throws ReflectiveOperationException {
+		final Method theirs = kitchen("SnowHooks").getMethod("theirs", ServerPlayer.class, Entity.class);
+		final List<PathfinderMob> out = new ArrayList<>();
+		for (final PathfinderMob mob : helper.getLevel().getEntitiesOfClass(PathfinderMob.class, by.getBoundingBox().inflate(24.0), Entity::isAlive)) {
+			if ((boolean) theirs.invoke(null, by, mob)) {
+				out.add(mob);
+			}
+		}
+		return out;
+	}
+
+	/** No cooldown left on any of {@code player}'s Cryokinesis. */
+	private static void ready(final ServerPlayer player) throws ReflectiveOperationException {
+		final Class<?> power = Class.forName("com.jaymospowers.power.cryo.CryoPower");
+		power.getMethod("refresh", ServerPlayer.class).invoke(power.getField("INSTANCE").get(null), player);
+	}
+
+	/** Sneak + Z. */
+	private static void press(final ServerPlayer player) throws ReflectiveOperationException {
+		final Class<?> snowmen = Class.forName("com.jaymospowers.power.cryo.CryoSnowmen");
+		final Method press = snowmen.getDeclaredMethod("press", ServerPlayer.class);
+		press.setAccessible(true);
+		press.invoke(null, player);
+	}
+
+	/** Cryokinesis raises a snowman out of lying snow: it fights for whoever raised it, and a fresh awakening keeps one. */
+	@GameTest(maxTicks = 260)
+	public void aSnowmanRisesAndFights(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		snow(helper, 4);
+		final ServerPlayer maker = cryo(helper);
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
+		final float whole = husk.getHealth();
+		final PathfinderMob[] first = {null};
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, maker, 1.5, 1.5);
+			place(helper, husk, 6.5, 6.5);
+			maker.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(3.5, 1.5, 4.5)));
+			final int before = layers(helper);
+			press(maker);
+			final List<PathfinderMob> woken = snowmen(helper, maker);
+			check(helper, woken.size() == 1, "one snowman stands up (got %s)", woken.size());
+			check(helper, layers(helper) <= before - 10, "out of the snow (%s layers, now %s)", before, layers(helper));
+			first[0] = woken.getFirst();
+			maker.setLastHurtMob(husk);
+		}));
+		helper.runAfterDelay(ARRIVED + 120, step(helper, () -> {
+			check(helper, first[0].isAlive(), "it's still there");
+			check(helper, husk.getHealth() < whole, "its ice shards hurt who its maker fights (target %s, %s of %s)", first[0].getTarget(), husk.getHealth(), whole);
+			check(helper, maker.getHealth() == maker.getMaxHealth(), "and never its maker");
+			ready(maker);
+			// (looking up at the roof, it stands up in front of them, not on the floor above)
+			maker.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(3.5, 8.0, 3.5)));
+			press(maker);
+			final List<PathfinderMob> woken = snowmen(helper, maker);
+			check(helper, woken.size() == 1 && woken.getFirst() != first[0], "a second takes the place of the first (%s awake)", woken.size());
+			check(helper, Math.abs(woken.getFirst().getY() - maker.getY()) < 1.5, "on their own floor (%s off)", woken.getFirst().getY() - maker.getY());
+			woken.getFirst().discard();
+			maker.discard();
+			helper.succeed();
+		}));
+	}
+
+	/** A snowman someone built wakes with no pumpkin; ridden, it grows by a ball, and Sneak alone gets its rider down. */
+	@GameTest(maxTicks = 160)
+	public void aBuiltSnowmanWakesAndGrows(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer maker = cryo(helper);
+		final Class<?> kind = kitchen("entity.BigSnowballEntity");
+		final PathfinderMob[] it = {null};
+		final float[] tall = {0.0F};
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, maker, 1.5, 1.5);
+			final Vec3 at = helper.absoluteVec(new Vec3(5.0, 1.0, 1.5));
+			final Entity low = (Entity) kind.getConstructor(Level.class, double.class, double.class, double.class).newInstance(helper.getLevel(), at.x, at.y, at.z);
+			kind.getMethod("setSize", float.class).invoke(low, 1.9F);
+			final Entity high = (Entity) kind.getConstructor(Level.class, double.class, double.class, double.class).newInstance(helper.getLevel(), at.x, at.y + 1.9, at.z);
+			kind.getMethod("setSize", float.class).invoke(high, 1.3F);
+			kind.getMethod("stackOn", kind).invoke(high, low);
+			kind.getMethod("makeStackBase").invoke(low);
+			helper.getLevel().addFreshEntity(low);
+			helper.getLevel().addFreshEntity(high);
+			maker.lookAt(EntityAnchorArgument.Anchor.EYES, at.add(0.0, 1.0, 0.0));
+			press(maker);
+			final List<PathfinderMob> woken = snowmen(helper, maker);
+			check(helper, woken.size() == 1, "it wakes (%s awake)", woken.size());
+			it[0] = woken.getFirst();
+			tall[0] = it[0].getBbHeight();
+			check(helper, low.isRemoved() && high.isRemoved(), "its balls are it now");
+			check(helper, tall[0] > 3.1F, "as tall as it was built (%s)", tall[0]);
+			check(helper, maker.startRiding(it[0]), "a Cryo rides it");
+			maker.setShiftKeyDown(true);
+			final Class<?> snowmen = Class.forName("com.jaymospowers.power.cryo.CryoSnowmen");
+			final Method grow = snowmen.getDeclaredMethod("grow", ServerPlayer.class);
+			grow.setAccessible(true);
+			check(helper, (boolean) grow.invoke(null, maker), "the key is the snowman's");
+			check(helper, it[0].getBbHeight() > tall[0] + 1.0F, "it grows by a ball (%s to %s)", tall[0], it[0].getBbHeight());
+		}));
+		helper.runAfterDelay(ARRIVED + 20, step(helper, () -> {
+			check(helper, maker.getVehicle() == it[0], "Sneak with the key keeps them up");
+			maker.setShiftKeyDown(false);
+		}));
+		helper.runAfterDelay(ARRIVED + 24, step(helper, () -> maker.setShiftKeyDown(true)));
+		helper.runAfterDelay(ARRIVED + 42, step(helper, () -> {
+			check(helper, maker.getVehicle() == null, "Sneak alone gets them down");
+			it[0].discard();
+			maker.discard();
+			helper.succeed();
+		}));
+	}
+
+	/** The Blizzard raises snowmen of its own, and they go with it. */
+	@GameTest(maxTicks = 200)
+	public void theBlizzardRaisesSnowmen(final GameTestHelper helper) throws ReflectiveOperationException {
+		for (int x = -6; x < 14; x++) {
+			for (int z = -6; z < 14; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+		final ServerPlayer maker = cryo(helper);
+		final Class<?> blizzard = Class.forName("com.jaymospowers.power.cryo.CryoBlizzard");
+		final Method start = blizzard.getDeclaredMethod("start", ServerPlayer.class), end = blizzard.getDeclaredMethod("end", ServerPlayer.class, boolean.class);
+		start.setAccessible(true);
+		end.setAccessible(true);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, maker, 3.5, 3.5);
+			start.invoke(null, maker);
+		}));
+		helper.runAfterDelay(ARRIVED + 40, step(helper, () -> {
+			final int up = snowmen(helper, maker).size();
+			check(helper, up >= 1 && up <= 2, "a fresh Blizzard raises up to two (got %s)", up);
+			end.invoke(null, maker, false);
+			check(helper, snowmen(helper, maker).isEmpty(), "they go with it");
+			maker.discard();
+			helper.succeed();
+		}));
 	}
 }

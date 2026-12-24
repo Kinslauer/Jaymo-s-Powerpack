@@ -67,6 +67,19 @@ final class CryoReserve {
 		return got;
 	}
 
+	/** How many layers of snow lie near enough {@code player} to draw on. */
+	static int lying(ServerPlayer player) {
+		BlockPos feet = player.blockPosition();
+		int layers = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-REACH, -DOWN, -REACH), feet.offset(REACH, UP, REACH))) {
+			BlockState state = player.level().getBlockState(pos);
+			if (state.is(Blocks.SNOW) && pos.distSqr(feet) <= REACH * REACH + 1 && player.mayBuild() && player.level().mayInteract(player, pos)) {
+				layers += state.getValue(SnowLayerBlock.LAYERS);
+			}
+		}
+		return layers;
+	}
+
 	/** {@code ticks} of a wait, shorter by up to {@link #SOONER} for {@code share} (0 to 1) of the snow it could use. */
 	static int wait(int ticks, float share) {
 		return Math.round(ticks * (1.0F - SOONER * share));

@@ -1,7 +1,10 @@
 package com.jaymoskitchen.snow.entity;
 
 import com.jaymoskitchen.snow.SnowHooks;
+import java.util.EnumSet;
+import java.util.UUID;
 import java.util.function.Predicate;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,19 +13,24 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -51,8 +59,227 @@ extends SnowGolem {
     private long lastRiderShot;
     public static Predicate<Player> clientJumpHook;
     private int jumpCooldown;
-    public static final int RIDER_CHARGE_TICKS = 50;
+    /** Riding is a Cryokinesis user's alone (SnowHooks), and their cold fills its arms in half the time it once took. */
+    public static final int RIDER_CHARGE_TICKS = 25;
+    /** How near it keeps to whoever woke it, and past how far it sinks into the ground and rises beside them. */
+    private static final double KEEPS_WITHIN = 5.0, LEFT_BEHIND = 24.0;
+    /** How long a woken one lasts where snow doesn't lie (ticks): a third of it in a hot land, a ninth where water boils away. */
+    private static final int MELTS_IN = 20 * 180;
+    /** Its rider's Sneak held this long gets them down, if they asked nothing else of it meanwhile. */
+    private static final int GETS_DOWN = 12;
+    private static final int MOST_PARTS = 6;
+    private @Nullable UUID maker;
+    /** Raised out of the snow by cold, not built: it goes back to snow and leaves no balls. In a Blizzard: gone with it. */
+    private boolean raised;
+    private boolean storm;
+    private int sneaking;
+    private boolean asked;
     private long chargeStart = -1L;
+
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(1, new KeepNear(this));
+    }
+
+    /** Whoever's cold woke it, if they are here. */
+    public @Nullable ServerPlayer maker() {
+        return this.maker != null && this.level() instanceof ServerLevel world && world.getPlayerByUUID(this.maker) instanceof ServerPlayer p ? p : null;
+    }
+
+    public boolean madeBy(Player player) {
+        return player.getUUID().equals(this.maker);
+    }
+
+    public boolean ofStorm() {
+        return this.storm;
+    }
+
+    /** Woken by {@code by}'s cold: it goes with them and fights for them until it melts. */
+    public void wokenBy(Player by, boolean raised, boolean storm) {
+        this.maker = by.getUUID();
+        this.raised = raised;
+        this.storm = storm;
+        this.applySize();
+        this.setPersistenceRequired();
+    }
+
+    /** One the cold woke melts by the land it's in ({@link #tickWoken}), not a heart at a time in any warm place or a shower of rain. */
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        if (this.maker != null && source.is(DamageTypes.ON_FIRE) && !this.isOnFire()) {
+            return false;
+        }
+        return super.hurtServer(world, source, amount);
+    }
+
+    public boolean isSensitiveToWater() {
+        return this.maker == null && super.isSensitiveToWater();
+    }
+
+    /** Never whoever woke it, nor theirs. */
+    public boolean canAttack(LivingEntity target) {
+        ServerPlayer mine = this.maker();
+        if (this.maker != null && (this.maker.equals(target.getUUID()) || target instanceof SnowmanEntity s && this.maker.equals(s.maker)
+            || target instanceof OwnableEntity pet && mine != null && pet.getOwner() == mine || mine != null && SnowHooks.spares(mine, target))) {
+            return false;
+        }
+        return super.canAttack(target);
+    }
+
+    /** Beside whoever woke it: after what they fight, back to them when it falls far behind, and slowly melting where snow doesn't lie. */
+    private void tickWoken(ServerLevel world) {
+        if (this.tickCount % 10 != 0) {
+            return;
+        }
+        ServerPlayer mine = this.maker();
+        if (this.storm && mine == null) {
+            this.melt(world);
+            return;
+        }
+        if (mine != null && mine.isAlive()) {
+            LivingEntity foe = mine.getLastHurtMob();
+            if (foe == null || mine.tickCount - mine.getLastHurtMobTimestamp() > 100) {
+                foe = mine.getLastHurtByMob();
+            }
+            if (foe != null && foe != this.getTarget() && foe.isAlive() && foe.distanceToSqr(this) < 24.0 * 24.0 && this.canAttack(foe)) {
+                this.setTarget(foe);
+            }
+            if (!this.isVehicle() && this.distanceToSqr(mine) > LEFT_BEHIND * LEFT_BEHIND && mine.onGround()) {
+                this.riseBeside(world, mine);
+            }
+        }
+        if (!this.storm && !SnowHooks.snowLies(world, this.blockPosition())) {
+            float hot = world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, this.position()) ? 9.0f
+                : world.environmentAttributes().getValue(EnvironmentAttributes.SNOW_GOLEM_MELTS, this.position()) ? 3.0f : 1.0f;
+            float left = this.getHealth() - this.getMaxHealth() * 10.0f * hot / (float)MELTS_IN;
+            world.sendParticles((ParticleOptions)ParticleTypes.FALLING_WATER, this.getX(), this.getY() + (double)this.getBbHeight() * 0.6, this.getZ(), 2, (double)this.getBbWidth() * 0.4, (double)this.getBbHeight() * 0.3, (double)this.getBbWidth() * 0.4, 0.0);
+            if (left <= 0.0f) {
+                this.melt(world);
+            } else {
+                this.setHealth(left);
+            }
+        }
+    }
+
+    /** Sinks where it stands and comes up out of the ground near {@code to}. */
+    private void riseBeside(ServerLevel world, ServerPlayer to) {
+        for (int i = 0; i < 12; ++i) {
+            double a = world.getRandom().nextDouble() * Math.PI * 2.0;
+            double r = 2.5 + (double)this.getBbWidth() * 0.5 + world.getRandom().nextDouble() * 2.0;
+            Vec3 at = new Vec3(to.getX() + Math.cos(a) * r, to.getY(), to.getZ() + Math.sin(a) * r);
+            AABB there = this.getBoundingBox().move(at.subtract(this.position())).deflate(0.0, 0.05, 0.0);
+            if (!world.noCollision(this, there) || world.noCollision(this, there.move(0.0, -0.6, 0.0))) {
+                continue;
+            }
+            this.puff(world);
+            this.snapTo(at.x, at.y, at.z, this.getYRot(), 0.0f);
+            this.getNavigation().stop();
+            this.puff(world);
+            return;
+        }
+    }
+
+    private void puff(ServerLevel world) {
+        float h = this.model.height();
+        world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), this.getX(), this.getY() + (double)(h * 0.3f), this.getZ(), (int)(20.0f + h * 12.0f), (double)this.getBbWidth() * 0.4, (double)h * 0.3, (double)this.getBbWidth() * 0.4, 0.1);
+        world.playSound(null, this.getX(), this.getY(), this.getZ(), BlockSounds.SNOW_BREAK, SoundSource.NEUTRAL, 1.2f, 0.7f);
+    }
+
+    /** It goes back to snow where it stands, and leaves nothing. */
+    public void melt(ServerLevel world) {
+        this.ejectPassengers();
+        this.puff(world);
+        world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.POWDER_SNOW_BREAK, SoundSource.NEUTRAL, 1.0f, 0.6f);
+        this.discard();
+    }
+
+    /** One more ball under it, up to {@code most} across: it stands that much taller. False if it's as big as it gets, or there's no room over it. */
+    public boolean grow(ServerLevel world, float most) {
+        float size = Math.min(this.model.baseSize() * 1.2f, Math.max(most, this.model.baseSize()));
+        AABB box = this.getBoundingBox();
+        if (this.model.parts.size() >= MOST_PARTS || !world.noBlockCollision(this, new AABB(box.minX, box.maxY, box.minZ, box.maxX, box.maxY + (double)size, box.maxZ))) {
+            return false;
+        }
+        SnowmanModel taller = new SnowmanModel();
+        for (SnowmanModel.Part p : this.model.parts) {
+            taller.parts.add(new SnowmanModel.Part(p.x(), p.y() + size, p.z(), p.size(), p.seed(), p.packed()));
+        }
+        // (last, so what is stuck in the others still belongs to them)
+        taller.parts.add(new SnowmanModel.Part(0.0f, 0.0f, 0.0f, size, world.getRandom().nextInt(1000), false));
+        taller.decor.addAll(this.model.decor);
+        SnowmanModel.Head head = this.model.head;
+        if (head != null) {
+            taller.head = new SnowmanModel.Head(head.block(), head.x(), head.y() + size, head.z(), head.size());
+        }
+        float share = this.getHealth() / this.getMaxHealth();
+        this.setModel(taller);
+        this.applySize();
+        this.setHealth(this.getMaxHealth() * Math.min(1.0f, share + 0.25f));
+        this.puff(world);
+        return true;
+    }
+
+    /** Its rider's Sneak is for a key of their power, not to get down. */
+    public void asked() {
+        this.asked = true;
+    }
+
+    /** Its rider gets down with a tap of Sneak, or by holding it a moment; Sneak with a key of their power asks something of it instead. */
+    private void tickRider() {
+        if (!(this.getFirstPassenger() instanceof ServerPlayer rider)) {
+            this.sneaking = 0;
+            this.asked = false;
+            return;
+        }
+        boolean down = rider.isShiftKeyDown();
+        if (down) {
+            ++this.sneaking;
+        }
+        if (this.sneaking > 0 && !this.asked && (!down || this.sneaking >= GETS_DOWN)) {
+            this.sneaking = 0;
+            rider.stopRiding();
+            rider.setShiftKeyDown(false);
+        } else if (!down) {
+            this.sneaking = 0;
+            this.asked = false;
+        }
+    }
+
+    /** Goes to whoever woke it when it has nothing to fight. */
+    private static final class KeepNear
+    extends Goal {
+        private final SnowmanEntity snowman;
+        private @Nullable ServerPlayer to;
+
+        KeepNear(SnowmanEntity snowman) {
+            this.snowman = snowman;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            this.to = this.snowman.maker();
+            return this.to != null && !this.to.isSpectator() && this.snowman.getTarget() == null && !this.snowman.isVehicle()
+                && this.snowman.distanceToSqr(this.to) > this.near() * this.near();
+        }
+
+        public boolean canContinueToUse() {
+            return this.to != null && this.to.isAlive() && this.snowman.getTarget() == null && this.snowman.distanceToSqr(this.to) > this.near() * this.near() * 0.5;
+        }
+
+        private double near() {
+            return KEEPS_WITHIN + (double)this.snowman.getBbWidth() * 0.5;
+        }
+
+        public void tick() {
+            if (this.to != null && this.snowman.tickCount % 10 == 0) {
+                this.snowman.getNavigation().moveTo((Entity)this.to, 1.5);
+            }
+        }
+
+        public void stop() {
+            this.snowman.getNavigation().stop();
+            this.to = null;
+        }
+    }
 
     public SnowmanEntity(EntityType<? extends SnowGolem> type, Level world) {
         super(type, world);
@@ -97,7 +324,8 @@ extends SnowGolem {
         float scale = this.model.height() / 1.9f;
         AttributeInstance hp = this.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) {
-            hp.setBaseValue(Compat.clamp(4.0 * (double)scale * (double)scale, 4.0, 400.0));
+            // (cold holds one together far better than snow does alone)
+            hp.setBaseValue(this.maker != null ? Compat.clamp(16.0 * (double)scale * (double)scale, 12.0, 400.0) : Compat.clamp(4.0 * (double)scale * (double)scale, 4.0, 400.0));
         }
         this.setHealth(this.getMaxHealth());
     }
@@ -118,6 +346,10 @@ extends SnowGolem {
             return;
         }
         this.lastThrow = world.getGameTime();
+        ServerPlayer mine = this.maker();
+        if (mine != null && SnowHooks.throwsFor(mine, this, target)) {
+            return;
+        }
         BigSnowballEntity ball = BigSnowballEntity.spawnBotThrow(world, (LivingEntity)this, target.position().add(0.0, (double)target.getBbHeight() * 0.5, 0.0), size);
         ball.noAvalanche = true;
     }
@@ -127,7 +359,11 @@ extends SnowGolem {
         Level level = this.level();
         if (level instanceof ServerLevel) {
             ServerLevel world = (ServerLevel)level;
-            this.fallApart(world);
+            if (this.raised) {
+                this.melt(world);
+            } else {
+                this.fallApart(world);
+            }
         }
     }
 
@@ -359,7 +595,7 @@ extends SnowGolem {
         if (this.chargeStart < 0L) {
             return;
         }
-        float charge = Math.min(1.0f, (float)(world.getGameTime() - this.chargeStart) / 50.0f);
+        float charge = Math.min(1.0f, (float)(world.getGameTime() - this.chargeStart) / (float)RIDER_CHARGE_TICKS);
         this.chargeStart = -1L;
         this.entityData.set(CHARGE, Float.valueOf(0.0f));
         this.throwAtCrosshair(world, rider, this.chargeSize(charge));
@@ -380,6 +616,10 @@ extends SnowGolem {
                 }
                 if (!((level = this.level()) instanceof ServerLevel)) break block8;
                 world = (ServerLevel)level;
+                this.tickRider();
+                if (this.maker != null) {
+                    this.tickWoken(world);
+                }
                 if (this.chargeStart >= 0L) break block9;
             }
             return;
@@ -389,7 +629,7 @@ extends SnowGolem {
             this.entityData.set(CHARGE, Float.valueOf(0.0f));
             return;
         }
-        float charge = Math.min(1.0f, (float)(world.getGameTime() - this.chargeStart) / 50.0f);
+        float charge = Math.min(1.0f, (float)(world.getGameTime() - this.chargeStart) / (float)RIDER_CHARGE_TICKS);
         float size = this.chargeSize(charge);
         this.entityData.set(CHARGE, Float.valueOf(size));
         Vec3 c = this.chargeBallCenter(size);
@@ -415,11 +655,19 @@ extends SnowGolem {
     protected void addAdditionalSaveData(ValueOutput view) {
         super.addAdditionalSaveData(view);
         view.putString("SnowModel", this.model.encode());
+        view.storeNullable("SnowMaker", UUIDUtil.CODEC, this.maker);
+        view.putBoolean("SnowRaised", this.raised);
+        view.putBoolean("SnowStorm", this.storm);
     }
 
     protected void readAdditionalSaveData(ValueInput view) {
         super.readAdditionalSaveData(view);
+        float health = this.getHealth();
         this.setModel(SnowmanModel.decode(view.getStringOr("SnowModel", "")));
+        this.maker = view.read("SnowMaker", UUIDUtil.CODEC).orElse(null);
+        this.raised = view.getBooleanOr("SnowRaised", false);
+        this.storm = view.getBooleanOr("SnowStorm", false);
+        this.setHealth(health);
     }
 }
 

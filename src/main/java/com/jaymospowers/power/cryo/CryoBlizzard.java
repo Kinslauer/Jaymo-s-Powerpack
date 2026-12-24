@@ -1,5 +1,6 @@
 package com.jaymospowers.power.cryo;
 
+import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.smoke.SmokeField;
@@ -92,6 +93,7 @@ public final class CryoBlizzard {
 			return;
 		}
 		player.removeAttached(STORM);
+		KitchenSnow.endStorm(player);
 		CryoPower.set(player, CryoPower.state(player).withBlizzard(-1L));
 		if (cooldown) {
 			CryoPower.cooldown(player, CryoState.BLIZZARD, COOLDOWN);
@@ -123,6 +125,7 @@ public final class CryoBlizzard {
 			level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 6, 1.5, 1.0, 1.5, 0.15);
 			level.sendParticles(ParticleTypes.WHITE_ASH, x, y, z, 4, 2.0, 1.0, 2.0, 0.05);
 		}
+		CryoSnowmen.storm(player, age);
 		if (age % 30 == 0) {
 			level.playSound(null, center.x, center.y, center.z, SoundEvents.BREEZE_JUMP, SoundSource.WEATHER, 0.8F, 0.3F + random.nextFloat() * 0.2F);
 		}
@@ -146,7 +149,7 @@ public final class CryoBlizzard {
 		SmokeField.freeze(level, center, RADIUS);
 		AABB box = new AABB(center, center).inflate(RADIUS);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box,
-			e -> e != player && e.isAlive() && !e.isSpectator() && e.position().distanceToSqr(center) <= RADIUS * RADIUS)) {
+			e -> e != player && !KitchenSnow.theirs(player, e) && e.isAlive() && !e.isSpectator() && e.position().distanceToSqr(center) <= RADIUS * RADIUS)) {
 			if (living instanceof Player other && other.isCreative()) {
 				continue;
 			}

@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * (0.14.0) A Cryokinesis user's state for their own HUD, synced to them only: when each cooldown ends (game time) and
  * how long it was, and since when Frost Breath has been blowing and the Blizzard raging (or -1).
- * Slots: {@link #SLIDE} R, {@link #BREATH} G, {@link #SHARDS} V, {@link #FREEZE} B, {@link #WALL} X, {@link #BLIZZARD} C, {@link #GIANT} sneak + R.
+ * Slots: {@link #SLIDE} R, {@link #BREATH} G, {@link #SHARDS} V, {@link #FREEZE} B, {@link #WALL} X, {@link #BLIZZARD} C, {@link #GIANT} sneak + R, {@link #SNOWMAN} sneak + Z.
  */
 public record CryoState(long[] ready, int[] length, long breathFrom, long blizzardFrom) {
 	public static final int SLIDE = 0;
@@ -17,9 +17,10 @@ public record CryoState(long[] ready, int[] length, long breathFrom, long blizza
 	public static final int WALL = 4;
 	public static final int BLIZZARD = 5;
 	public static final int GIANT = 6;
-	public static final int SLOTS = 7;
+	public static final int SNOWMAN = 7;
+	public static final int SLOTS = 8;
 
-	public static final CryoState NONE = new CryoState(new long[SLOTS], new int[] {1, 1, 1, 1, 1, 1, 1}, -1L, -1L);
+	public static final CryoState NONE = new CryoState(new long[SLOTS], new int[] {1, 1, 1, 1, 1, 1, 1, 1}, -1L, -1L);
 
 	public static final StreamCodec<ByteBuf, CryoState> STREAM_CODEC = StreamCodec.of((buf, state) -> {
 		for (int i = 0; i < SLOTS; i++) {

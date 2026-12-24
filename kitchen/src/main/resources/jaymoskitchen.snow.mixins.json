@@ -6,6 +6,7 @@
     "SnowballEntityMixin",
     "PlayerInventoryMixin",
     "ServerPlayerEntityMixin",
+    "SnowmanRiderMixin",
     "DeathDropMixin"
   ],
   "injectors": {

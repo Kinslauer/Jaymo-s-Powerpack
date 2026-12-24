@@ -6,6 +6,7 @@ import com.jaymospowers.power.cryo.CryoFlashFreeze;
 import com.jaymospowers.power.cryo.CryoGiant;
 import com.jaymospowers.power.cryo.CryoLent;
 import com.jaymospowers.power.cryo.CryoPower;
+import com.jaymospowers.power.cryo.CryoSnowmen;
 import java.lang.reflect.Method;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
@@ -34,7 +35,8 @@ public final class KitchenSnow {
 	/** On a thrown snowball: we lay its snow ourselves, so Kitchen doesn't too (its {@code SnowHooks.OWN_SNOW}). */
 	public static final String OWN_SNOW = "jaymoskitchen.own_snow";
 
-	private static @Nullable Method hit, frozen, setIce, conjure, raise, lift, held, swell, hurl, setDown, skate, inside;
+	private static @Nullable Method hit, frozen, setIce, conjure, raise, lift, held, swell, hurl, setDown, skate, inside,
+		wake, raiseSnowman, endStorm, ask, growRidden, theirs;
 
 	/** The biggest ball anyone without Cryokinesis rolls up (Kitchen's own limit, blocks across). */
 	private static final double EVERYDAY = 2.0;
@@ -71,6 +73,16 @@ public final class KitchenSnow {
 			skate = hooks.getMethod("skate", ServerPlayer.class, Vec3.class);
 			inside = hooks.getMethod("inside", LivingEntity.class);
 			raise = hooks.getMethod("raise", ServerPlayer.class, float.class, boolean.class);
+			// snowmen
+			hooks.getMethod("setRidesSnowmen", Predicate.class).invoke(null, (Predicate<Player>)KitchenSnow::cryo);
+			hooks.getMethod("setThrows", Predicate.class).invoke(null,
+				(Predicate<Object[]>)shot -> CryoSnowmen.throwsFor((ServerPlayer)shot[0], (LivingEntity)shot[1], (LivingEntity)shot[2]));
+			raiseSnowman = hooks.getMethod("raiseSnowman", ServerPlayer.class, Vec3.class, float.class, int.class, boolean.class);
+			endStorm = hooks.getMethod("endStorm", ServerPlayer.class);
+			ask = hooks.getMethod("ask", ServerPlayer.class);
+			growRidden = hooks.getMethod("growRidden", ServerPlayer.class, float.class);
+			theirs = hooks.getMethod("theirs", ServerPlayer.class, Entity.class);
+			wake = hooks.getMethod("wake", ServerPlayer.class, double.class, int.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Jaymo's Kitchen is too old for Cryokinesis' snow: {}", e.toString());
 		}
@@ -149,6 +161,41 @@ public final class KitchenSnow {
 	/** Whether {@code target} is rolled up in a snowball. */
 	public static boolean inside(LivingEntity target) {
 		return Boolean.TRUE.equals(call(inside, target));
+	}
+
+	/** Whether Kitchen's snowmen are there to wake. */
+	public static boolean snowmen() {
+		return wake != null;
+	}
+
+	/** The built snowman {@code player} looks at within {@code reach} wakes, theirs; past {@code most}, the oldest goes back to snow. */
+	public static boolean wake(ServerPlayer player, double reach, int most) {
+		return Boolean.TRUE.equals(call(wake, player, reach, most));
+	}
+
+	/** One of two balls, {@code base} across at the foot, stands up out of the snow at {@code at}, awake; false if there's no room. */
+	public static boolean raiseSnowman(ServerPlayer player, Vec3 at, float base, int most, boolean storm) {
+		return Boolean.TRUE.equals(call(raiseSnowman, player, at, base, most, storm));
+	}
+
+	/** The snowmen {@code player}'s Blizzard raised go with it. */
+	public static void endStorm(ServerPlayer player) {
+		call(endStorm, player);
+	}
+
+	/** {@code player}, riding a living snowman, asks something of it with a key (so Sneak doesn't get them down). False if they ride none. */
+	public static boolean ask(ServerPlayer player) {
+		return Boolean.TRUE.equals(call(ask, player));
+	}
+
+	/** One more ball, up to {@code most} across, under the snowman {@code player} rides. */
+	public static boolean growRidden(ServerPlayer player, float most) {
+		return Boolean.TRUE.equals(call(growRidden, player, most));
+	}
+
+	/** Whether {@code entity} is a snowman {@code player} woke. */
+	public static boolean theirs(ServerPlayer player, Entity entity) {
+		return Boolean.TRUE.equals(call(theirs, player, entity));
 	}
 
 	private static @Nullable Object call(@Nullable Method method, @Nullable Object... args) {
