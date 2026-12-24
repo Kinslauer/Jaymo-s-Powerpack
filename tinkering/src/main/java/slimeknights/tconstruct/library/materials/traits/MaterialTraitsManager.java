@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.materials.traits;
 
+import slimeknights.mantle.data.gson.LoadableSerializer;
 import slimeknights.mantle.util.JsonHelper;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
@@ -47,7 +48,7 @@ import java.util.stream.Collectors;
 public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.Builder> {
   public static final String FOLDER = "tinkering/materials/traits";
   public static final Gson GSON = JsonHelper.DEFAULT_GSON.newBuilder()
-    .registerTypeAdapter(ModifierEntry.class, ModifierEntry.LOADABLE)
+    .registerTypeAdapter(ModifierEntry.class, new LoadableSerializer<>(ModifierEntry.LOADABLE))
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();
