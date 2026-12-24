@@ -62,7 +62,15 @@ final class StormParticle extends SingleQuadParticle {
 		this.oRoll = this.roll;
 		this.setColor(r, g, b);
 		this.setAlpha(0.0F);
+		this.screen = com.jaymoskingdoms.client.films.LoreFilmClient.screen();
 	}
+
+	/**
+	 * Whose screen this puff was made for: a lore film's, or null for the world's own. Smoke and smog ({@link #SMOKE},
+	 * {@link #PALL}) do not outlast it: the world's smoke is gone from a film's sky the tick the film begins, and a
+	 * film's own smoke is gone when it ends.
+	 */
+	private final @org.jspecify.annotations.Nullable Object screen;
 
 	/** A cloud puff sits at (offX, offZ) from its storm's middle. */
 	StormParticle cloud(double offX, double offZ) {
@@ -122,7 +130,7 @@ final class StormParticle extends SingleQuadParticle {
 		this.yo = this.y;
 		this.zo = this.z;
 		this.oRoll = this.roll;
-		if (this.age++ >= this.lifetime) {
+		if (this.age++ >= this.lifetime || (this.kind == SMOKE || this.kind == PALL) && this.screen != com.jaymoskingdoms.client.films.LoreFilmClient.screen()) {
 			this.remove();
 			return;
 		}

@@ -655,6 +655,20 @@ public final class LoreFilmClient {
 	}
 
 	/**
+	 * Whose screen this is just now: the lore film that plays, or null for the world's own. The big smoke of fires is
+	 * kept apart by it ({@code disasters.FireSmoke}): a film's sky holds only the smoke of its own fires.
+	 */
+	public static @Nullable Object screen() {
+		return film;
+	}
+
+	/** Whether the lore film now playing put the block at {@code pos} on this screen itself (a fire of its own set). */
+	public static boolean own(BlockPos pos) {
+		Film f = film;
+		return f != null && f.land.containsKey(pos);
+	}
+
+	/**
 	 * Whether smoke that rose from the campfire in the column at {@code x}, {@code z} has no place on this screen just now:
 	 * a film plays, and a shot of it has that fire out for its time ({@code TeaserCity.Scene#clearSmoke}).
 	 */
@@ -667,12 +681,16 @@ public final class LoreFilmClient {
 	 * place itself, so that only the film's own cast is seen (Andy's pick: "They are hidden on my screen until it ends...
 	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the
 	 * server's ever has. Armour stands are furniture, and stay. What the hidden loose or throw goes with them (a guard's
-	 * arrow at a hidden foe would cross the shot from nobody's bow). So does the world's own lightning: a film's sky is its
-	 * own (its own bolts carry numbers under zero).
+	 * arrow at a hidden foe would cross the shot from nobody's bow), and so does whatever else names a maker
+	 * ({@link net.minecraft.world.entity.TraceableEntity}): a spell's cloud (a town wizard's thunderstorm hung dark over
+	 * the market in a take, lightning and all), a lingering potion's, an evoker's fangs, lit powder. What merely lies
+	 * dropped names one too, and stays where it lies. So does the world's own lightning go: a film's sky is its own (its
+	 * own bolts carry numbers under zero).
 	 */
 	public static boolean hides(Entity entity) {
 		return film != null && entity.getId() >= 0 && (entity instanceof LivingEntity && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand)
-			|| entity instanceof net.minecraft.world.entity.projectile.Projectile || entity instanceof LightningBolt);
+			|| entity instanceof net.minecraft.world.entity.projectile.Projectile || entity instanceof LightningBolt
+			|| entity instanceof net.minecraft.world.entity.TraceableEntity && !(entity instanceof net.minecraft.world.entity.item.ItemEntity));
 	}
 
 	/** The hour a film is set at (ticks into the day: night, the moon well up), and a day's length. */

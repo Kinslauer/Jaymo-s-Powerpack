@@ -148,6 +148,8 @@ public final class FireSmoke {
 		BANK_OWED = new Long2FloatOpenHashMap();
 	private static boolean low;
 	private static int clock;
+	/** Whose screen the smoke was last made for: a lore film's, or null for the world's own ({@code LoreFilmClient#screen}). */
+	private static @org.jspecify.annotations.Nullable Object screen;
 
 	private FireSmoke() {
 	}
@@ -188,6 +190,18 @@ public final class FireSmoke {
 		if (clock++ % LOW_CHECK == 0) {
 			low = CloudDecks.lowEnd();
 		}
+		// A lore film's sky is its own, and so is the world's: when a film begins or ends, the fires counted for the other
+		// are forgotten here, and the smoke already hung for them goes out (StormParticle#tick). While a film plays only
+		// the fires of its own set are counted (look), and the large flames the world tells of hang nothing.
+		Object now = com.jaymoskingdoms.client.films.LoreFilmClient.screen();
+		if (now != screen) {
+			screen = now;
+			CELLS.clear();
+			PALL_OWED.clear();
+			FAR_OWED.clear();
+			BANK_OWED.clear();
+			haze = 0.0F;
+		}
 		look(minecraft, level, eye, random);
 		float near = cool(eye);
 		float open = CalamitiesClient.exposure(level, eye);
@@ -196,7 +210,7 @@ public final class FireSmoke {
 		if (!CELLS.isEmpty()) {
 			puff(minecraft, level, random);
 		}
-		if (!sources.isEmpty()) {
+		if (!sources.isEmpty() && screen == null) {
 			pall(minecraft, level, eye, random);
 		}
 	}
@@ -213,8 +227,9 @@ public final class FireSmoke {
 			int x = cx + random.nextInt(RANGE * 2 + 1) - RANGE, z = cz + random.nextInt(RANGE * 2 + 1) - RANGE;
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 			int floor = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-			boolean top = level.getBlockState(at.set(x, y, z)).is(BlockTags.FIRE);
-			boolean under = floor != y && level.getBlockState(at.set(x, floor, z)).is(BlockTags.FIRE);
+			boolean top = level.getBlockState(at.set(x, y, z)).is(BlockTags.FIRE) && (screen == null || com.jaymoskingdoms.client.films.LoreFilmClient.own(at));
+			boolean under = floor != y && level.getBlockState(at.set(x, floor, z)).is(BlockTags.FIRE)
+				&& (screen == null || com.jaymoskingdoms.client.films.LoreFilmClient.own(at));
 			if (!top && !under) {
 				continue;
 			}
