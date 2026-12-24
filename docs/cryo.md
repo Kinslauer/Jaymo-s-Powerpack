@@ -55,13 +55,25 @@ No mixins.
   and throw speed. Rime: Sneak + V, up to 2 blocks (8 in its Blizzard), always ice.
 - **Ice Slide and balls**: a loose ball ahead of a skater rolls on ahead of them and grows (`SnowHooks.skate`). A ball past
   2 blocks coming down a snowy slope lets that slope go downhill from there (Kingdoms' `Avalanches.loose`).
+- **Sneak + Z, snowmen** (`CryoSnowmen`; the snowman is Kitchen's `SnowmanEntity`): one you look at within 6 blocks comes
+  awake with no pumpkin; else one of two balls stands up out of the snow lying within 4 blocks (at least 6 layers, takes
+  12), 1 to 2.4 blocks across at the foot by your giant ball's size. Sneak + Z while riding does nothing. One at a fresh
+  awakening, three at the top Mastery rank; one more takes the oldest's place. It keeps near you, comes up out of the
+  ground beside you when left far behind, takes on whoever you last hit or were hit by, never you, yours or your friends,
+  and throws an ice shard at three quarters of your own's strength, or its snowball in Snow mode. It has 16 health times
+  its foot squared, and melts in 3 minutes where snow doesn't lie, 1 in a hot land, 20 s where water boils away. Hunger
+  3 (half with a full pull of snow), cooldown 10 s.
+- **Riding a snowman** (Kitchen lets a Cryokinesis user up): use charges a big ball from its arms in 25 ticks, half
+  anyone else's time. Sneak + R puts one more ball under it (six at most, room above needed): hunger 2, more in a hot land;
+  cooldown 3 s. A tap of Sneak alone gets you down.
 - **Lying snow** (`CryoReserve`): shards, ice ball and giant ball pull snow layers off the ground within 4 blocks (never
   snow blocks). All six layers: 7 shards for 5, an ice ball half as big again that roots half as long again, and a quarter
   off the wait. Standing in or on snow, every wait runs a quarter faster (Rime too).
 - **C, Blizzard** (`CryoBlizzard`): 20 s, 16 blocks round you, moving with you. Snow drives through it (particles) and
   lies (three tries a tick at a snow layer on the top block, only into air on a full top face); every 10 ticks
   everything in it but you (and creative players) gets Slowness I and +20 freezing, burning things go out, and smoke
-  in it freezes; mobs hunting you lose you unless within 5 blocks. Others inside see a whiteout
+  in it freezes; mobs hunting you lose you unless within 5 blocks. Two snowmen of its own (four at the top Mastery rank)
+  stand up in it over the first seconds, over and above yours, and go when it ends. Others inside see a whiteout
   (`CryoBlizzardClient`, from the synced `cryo_blizzard`), you a faint veil. Cooldown 2 min.
   **C answers once every ability is mastered**, not on ascension: no ascension exists yet (the plan's open question
   3 about fates is still open), so `Power` gained `ultimateAnswers(Player)` (default: ascended, or corrupted for

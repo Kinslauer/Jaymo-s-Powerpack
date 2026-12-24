@@ -238,7 +238,7 @@ public class SnowClient {
             return Math.min(1.0f, (float)formTicks / 24.0f);
         }
         if (riderChargeTicks >= 0) {
-            return Math.min(1.0f, (float)riderChargeTicks / 50.0f);
+            return Math.min(1.0f, (float)riderChargeTicks / (float)SnowmanEntity.RIDER_CHARGE_TICKS);
         }
         LocalPlayer player = client.player;
         if (player == null || !player.isUsingItem()) {

@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <li>C, Blizzard ({@link CryoBlizzard}): a whiteout round you; the capstone of mastery (no fate needed, see
  * {@link #ultimateAnswers}).</li>
  * <li>Sneak + R, the giant ball ({@link CryoGiant}): snow gathers over your head while it's held, and is thrown.</li>
+ * <li>Sneak + Z wakes a snowman ({@link CryoSnowmen}), or raises one from the snow; the Blizzard raises its own.</li>
  * <li>Lying snow is a store ({@link CryoReserve}): the shards and the balls draw on it, and waits run faster in it.</li>
  * <li>Frost-born (the Z Fighter lineage, which Kingdoms' heritage gives anyone): freezing never hurts them, the calling
  * comes sooner ({@code core/Callings}), and in the cold the power is a little stronger ({@link #strength}).</li>
@@ -212,6 +213,11 @@ public final class CryoPower implements Power {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.locked").withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (player.isShiftKeyDown()) {
+			// sneak + Z: a snowman wakes
+			CryoSnowmen.press(player);
+			return;
+		}
 		boolean on = !snow(player);
 		if (on) {
 			player.setAttached(SNOW, true);
@@ -247,6 +253,10 @@ public final class CryoPower implements Power {
 		switch (key) {
 			case ABILITY_1 -> {
 				// sneak + R: the giant ball, gathered while it's held; R throws one that's up; plain R: Ice Slide
+				if (down && CryoSnowmen.grow(player)) {
+					// (riding a snowman, with or without Sneak: a ball more under it)
+					return;
+				}
 				if (down && player.isShiftKeyDown()) {
 					CryoGiant.press(player);
 				} else if (!down) {

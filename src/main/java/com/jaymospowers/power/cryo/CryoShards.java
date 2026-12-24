@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.14.0) V, Ice Shards: a fan of {@link #COUNT} shards of ice thrown along your look. Each is a snowball wearing an ice
@@ -66,10 +67,22 @@ public final class CryoShards {
 		final ServerPlayer owner;
 		final boolean snow;
 		final float strength;
+		/** The snowman that threw it for them, or null. */
+		final @Nullable LivingEntity from;
 		Vec3 last;
 		int age;
 
 		Shard(Snowball ball, ServerPlayer owner, boolean snow, float strength) {
+			this(ball, owner, snow, strength, null);
+		}
+
+		/** Whether it may hit {@code e}: nobody's own, and none of theirs when a snowman throws. */
+		boolean mayHit(LivingEntity e) {
+			return e != this.owner && e != this.from && !KitchenSnow.theirs(this.owner, e) && (this.from == null || !CryoGiant.spares(this.owner, e));
+		}
+
+		Shard(Snowball ball, ServerPlayer owner, boolean snow, float strength, @Nullable LivingEntity from) {
+			this.from = from;
 			this.ball = ball;
 			this.owner = owner;
 			this.snow = snow;
@@ -117,6 +130,22 @@ public final class CryoShards {
 		}
 	}
 
+	/** A snowman {@code from}, awake for {@code owner}, throws one shard at {@code target} for {@code share} of its harm. */
+	static void throwFrom(ServerPlayer owner, LivingEntity from, LivingEntity target, float share) {
+		ServerLevel level = (ServerLevel)from.level();
+		Vec3 eye = from.getEyePosition();
+		Vec3 dir = target.getBoundingBox().getCenter().subtract(eye).normalize();
+		Vec3 start = eye.add(dir.scale(from.getBbWidth() * 0.5 + 0.3));
+		Snowball ball = new Snowball(level, owner, new ItemStack(ICE_SHARD));
+		ball.setPos(start.x, start.y, start.z);
+		ball.setDeltaMovement(dir.scale(SPEED));
+		ball.addTag(KitchenSnow.OWN_SNOW);
+		level.addFreshEntity(ball);
+		SHARDS.add(new Shard(ball, owner, false, CryoPower.strength(owner) * share, from));
+		com.jaymospowers.core.fx.MagicFx.shard(level, start, start.add(dir.scale(SPEED * 12.0)), 1.0F, CryoPower.COLOR, 12);
+		level.playSound(null, start.x, start.y, start.z, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 0.8F, 1.3F);
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (SHARDS.isEmpty()) {
 			return;
@@ -147,7 +176,7 @@ public final class CryoShards {
 			}
 			// the path ahead: a creature on it is hit before the snowball would only bump it
 			for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos, next).inflate(HIT_SLACK + 0.5),
-				e -> e != shard.owner && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
+				e -> shard.mayHit(e) && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
 				AABB body = living.getBoundingBox().inflate(HIT_SLACK);
 				if (body.contains(pos) || body.clip(pos, next).isPresent()) {
 					hit(level, shard, living);
@@ -164,7 +193,7 @@ public final class CryoShards {
 		LivingEntity best = null;
 		double bestDistance = Double.MAX_VALUE;
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box,
-			e -> e != shard.owner && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
+			e -> shard.mayHit(e) && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
 			double d = living.getBoundingBox().distanceToSqr(shard.last);
 			if (d < bestDistance) {
 				bestDistance = d;

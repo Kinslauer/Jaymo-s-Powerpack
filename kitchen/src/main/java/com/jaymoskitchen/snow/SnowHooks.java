@@ -1,6 +1,9 @@
 package com.jaymoskitchen.snow;
 
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
+import com.jaymoskitchen.snow.entity.SnowmanEntity;
+import com.jaymoskitchen.snow.registry.ModEntities;
+import com.jaymoskitchen.snow.util.SnowmanBuilder;
 import com.jaymoskitchen.snow.util.SnowEngulf;
 import com.jaymoskitchen.snow.util.SnowFrost;
 import com.jaymoskitchen.snow.util.TeamThrow;
@@ -101,7 +104,9 @@ public final class SnowHooks {
 
 	/** Whether snow from {@code by} can ice someone over and shut them in ice (null: snow from nobody, never). */
 	public static boolean freezesSolid(@Nullable Entity by) {
-		return by != null && freezesSolid.test(by);
+		// (a snowman throws for whoever woke it)
+		Entity whose = by instanceof SnowmanEntity snowman && snowman.maker() != null ? snowman.maker() : by;
+		return whose != null && freezesSolid.test(whose);
 	}
 
 	/** Whether {@code rider} can climb onto a living snowman. */
@@ -330,7 +335,115 @@ public final class SnowHooks {
 	}
 
 	public static boolean spares(@Nullable LivingEntity by, LivingEntity target) {
+		if (by instanceof SnowmanEntity snowman && snowman.maker() != null) {
+			return !snowman.canAttack(target);
+		}
 		return by != null && by != target && spared.test(by, target);
+	}
+
+	// ---- snowmen (Cryo wakes them with no pumpkin) ----
+
+	private static Predicate<Object[]> throwing = shot -> false;
+
+	/** For Powers (Cryo): given {whoever woke it, the snowman, its target}, throws something of its own; true if it did. */
+	public static void setThrows(Predicate<Object[]> shot) {
+		throwing = shot;
+	}
+
+	public static boolean throwsFor(ServerPlayer maker, LivingEntity snowman, LivingEntity target) {
+		return throwing.test(new Object[] {maker, snowman, target});
+	}
+
+	/** Whether snow lies at {@code pos} and stays: a snowman there keeps. */
+	public static boolean snowLies(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return level.getBiome(pos).value().coldEnoughToSnow(pos, level.getSeaLevel());
+	}
+
+	/** The snowmen {@code player}'s cold woke that are about, the oldest first; the Blizzard's own or the others. */
+	private static List<SnowmanEntity> woken(ServerPlayer player, boolean storm) {
+		return player.level().getEntities(ModEntities.SNOWMAN, s -> s.isAlive() && s.madeBy(player) && s.ofStorm() == storm).stream()
+			.sorted(java.util.Comparator.comparingInt((SnowmanEntity s) -> -s.tickCount)).map(s -> (SnowmanEntity)s).toList();
+	}
+
+	public static int snowmen(ServerPlayer player) {
+		return woken(player, false).size();
+	}
+
+	/** Room for one more of {@code most}: the oldest go back to snow. */
+	private static void room(ServerPlayer player, int most) {
+		List<SnowmanEntity> all = woken(player, false);
+		for (int i = 0; i <= all.size() - most; i++) {
+			all.get(i).melt(player.level());
+		}
+	}
+
+	/** The built snowman {@code player} looks at within {@code reach} wakes with no pumpkin, and is theirs (no more than {@code most} at once). */
+	public static boolean wake(ServerPlayer player, double reach, int most) {
+		Vec3 eye = player.getEyePosition(), to = eye.add(player.getLookAngle().scale(reach));
+		BigSnowballEntity best = null;
+		double near = Double.MAX_VALUE;
+		for (BigSnowballEntity ball : player.level().getEntitiesOfClass(BigSnowballEntity.class, player.getBoundingBox().inflate(reach + 1.0), BigSnowballEntity::isStacked)) {
+			Vec3 at = ball.getBoundingBox().inflate(0.15).clip(eye, to).orElse(null);
+			if (at != null && at.distanceToSqr(eye) < near) {
+				near = at.distanceToSqr(eye);
+				best = ball;
+			}
+		}
+		if (best == null) {
+			return false;
+		}
+		List<BigSnowballEntity> all = SnowmanBuilder.structure(player.level(), best);
+		if (all.size() < 2) {
+			return false;
+		}
+		room(player, most);
+		SnowmanEntity snowman = SnowmanBuilder.awaken(player.level(), all, player, null, null, 0.0F);
+		if (snowman == null) {
+			return false;
+		}
+		snowman.wokenBy(player, false, false);
+		return true;
+	}
+
+	/** A snowman of two balls, {@code base} across at the foot, stands up out of the snow at {@code at}, awake and {@code player}'s; a Blizzard's own aren't counted. */
+	public static boolean raiseSnowman(ServerPlayer player, Vec3 at, float base, int most, boolean storm) {
+		if (!player.level().noBlockCollision(null, SnowmanBuilder.ballBox(at, base * 1.72F).deflate(base * 0.4, 0.05, base * 0.4))) {
+			return false;
+		}
+		if (!storm) {
+			room(player, most);
+		}
+		Vec3 way = at.subtract(player.position());
+		SnowmanEntity snowman = SnowmanBuilder.raise(player.level(), at, (float)(Math.atan2(way.z, way.x) * 180.0 / Math.PI) - 90.0F, base);
+		if (snowman == null) {
+			return false;
+		}
+		snowman.wokenBy(player, true, storm);
+		return true;
+	}
+
+	/** The Blizzard is over: the snowmen it raised go with it. */
+	public static void endStorm(ServerPlayer player) {
+		woken(player, true).forEach(s -> s.melt(player.level()));
+	}
+
+	/** {@code player}, riding a snowman, asks something of it with a key: Sneak held for it doesn't get them down. False if they ride none. */
+	public static boolean ask(ServerPlayer player) {
+		if (player.getVehicle() instanceof SnowmanEntity snowman) {
+			snowman.asked();
+			return true;
+		}
+		return false;
+	}
+
+	/** The snowman {@code player} rides grows by a ball, up to {@code most} across. */
+	public static boolean growRidden(ServerPlayer player, float most) {
+		return player.getVehicle() instanceof SnowmanEntity snowman && snowman.grow(player.level(), most);
+	}
+
+	/** Whether {@code entity} is a snowman {@code player} woke. */
+	public static boolean theirs(ServerPlayer player, Entity entity) {
+		return entity instanceof SnowmanEntity snowman && snowman.madeBy(player);
 	}
 
 	/** How many companions stand by to help {@code player} lift (Jaymo's Kingdoms). */

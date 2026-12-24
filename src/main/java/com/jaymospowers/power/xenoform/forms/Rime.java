@@ -102,6 +102,10 @@ public final class Rime extends XenoForm {
 			}
 			case ABILITY_3 -> {
 				// sneak + V: the giant ball, gathered while it's held; V throws one that's up
+				if (down && CryoLent.grow(player)) {
+					// (riding a snowman: a ball more under it)
+					return;
+				}
 				if (down && player.isShiftKeyDown() || !down) {
 					CryoLent.giant(player, down);
 				} else if (!CryoLent.hurl(player) && ready(player, live, V)) {
@@ -121,6 +125,16 @@ public final class Rime extends XenoForm {
 			default -> {
 			}
 		}
+	}
+
+	/** Sneak + Z, tapped: a snowman wakes, as for Cryokinesis. */
+	@Override
+	public boolean onModeTap(ServerPlayer player, XenoformPower.Live live) {
+		if (!player.isShiftKeyDown()) {
+			return super.onModeTap(player, live);
+		}
+		CryoLent.snowman(player);
+		return true;
 	}
 
 	@Override

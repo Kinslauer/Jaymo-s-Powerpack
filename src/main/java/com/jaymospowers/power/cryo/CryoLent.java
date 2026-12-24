@@ -104,6 +104,16 @@ public final class CryoLent {
 		}
 	}
 
+	/** A snowman wakes, or stands up out of the snow (sneak + Z). */
+	public static void snowman(ServerPlayer player) {
+		CryoSnowmen.press(player);
+	}
+
+	/** Riding a snowman: a ball more under it. False if they ride none. */
+	public static boolean grow(ServerPlayer player) {
+		return CryoSnowmen.grow(player);
+	}
+
 	/** Throws the giant ball held up; false if there's none. */
 	public static boolean hurl(ServerPlayer player) {
 		return CryoGiant.hurl(player);
