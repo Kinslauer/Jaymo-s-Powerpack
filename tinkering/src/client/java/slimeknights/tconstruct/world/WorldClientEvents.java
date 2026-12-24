@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.object.skull.PiglinHeadModel;
 import net.minecraft.client.model.object.skull.SkullModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
@@ -17,7 +19,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.particle.SlimeParticle;
+import slimeknights.tconstruct.library.materials.MaterialId;
 import slimeknights.tconstruct.shared.block.SlimeType;
+import slimeknights.tconstruct.tools.client.SlimeskullArmorRenderer;
+import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.world.block.FoliageType;
 import slimeknights.tconstruct.world.client.SkullModelHelper;
 import slimeknights.tconstruct.world.client.SlimeColorReloadListener;
@@ -49,6 +54,7 @@ public class WorldClientEvents {
     ModelLayerRegistry.registerModelLayer(TerracubeRenderer.LAYER, TerracubeRenderer::createBodyLayer);
 
     registerHeads();
+    registerSlimeskulls();
     registerBlockColors();
   }
 
@@ -66,6 +72,43 @@ public class WorldClientEvents {
     // piglins
     registerHead(TinkerHeadType.PIGLIN_BRUTE, () -> LayerDefinition.create(PiglinHeadModel.createHeadModel(), 64, 64), Identifier.withDefaultNamespace("textures/entity/piglin/piglin_brute.png"));
     registerHead(TinkerHeadType.ZOMBIFIED_PIGLIN, () -> LayerDefinition.create(PiglinHeadModel.createHeadModel(), 64, 64), Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png"));
+  }
+
+  /** The head each material shows inside a slimeskull */
+  private static void registerSlimeskulls() {
+    registerSlimeskull(MaterialIds.blaze, TinkerHeadType.BLAZE);
+    registerSlimeskull(MaterialIds.enderPearl, TinkerHeadType.ENDERMAN);
+    SlimeskullArmorRenderer.registerDragonHeadModel(MaterialIds.dragonScale, ModelLayers.DRAGON_SKULL, Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png"));
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.gunpowder, ModelLayers.CREEPER_HEAD, Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png"));
+    // skeletons
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.bone, ModelLayers.SKELETON_SKULL, Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.necroticBone, ModelLayers.WITHER_SKELETON_SKULL, Identifier.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png"));
+    registerSlimeskull(MaterialIds.ice, TinkerHeadType.STRAY);
+    // zombies
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.leather, ModelLayers.ZOMBIE_HEAD, Identifier.withDefaultNamespace("textures/entity/zombie/zombie.png"));
+    registerSlimeskull(MaterialIds.iron, TinkerHeadType.HUSK);
+    registerSlimeskull(MaterialIds.copper, TinkerHeadType.DROWNED);
+    // spiders
+    registerSlimeskull(MaterialIds.string, TinkerHeadType.SPIDER);
+    registerSlimeskull(MaterialIds.darkthread, TinkerHeadType.CAVE_SPIDER);
+    // piglins
+    SlimeskullArmorRenderer.registerPiglinHeadModel(MaterialIds.gold, ModelLayers.PIGLIN_HEAD, Identifier.withDefaultNamespace("textures/entity/piglin/piglin.png"));
+    registerSlimeskull(MaterialIds.roseGold, TinkerHeadType.PIGLIN_BRUTE);
+    registerSlimeskull(MaterialIds.pigIron, TinkerHeadType.ZOMBIFIED_PIGLIN);
+    // crafted
+    ModelLayerRegistry.registerModelLayer(SkullModelHelper.FLUID_CANNON, SkullModelHelper::createSmallHatLayer);
+    SlimeskullArmorRenderer.registerHeadModel(MaterialIds.knightmetal, SkullModelHelper.FLUID_CANNON, TConstruct.getResource("textures/entity/skull/fluid_cannon.png"));
+  }
+
+  /** Shows one of our own heads inside slimeskulls of the material */
+  private static void registerSlimeskull(MaterialId material, TinkerHeadType head) {
+    ModelLayerLocation layer = SkullModelHelper.HEAD_LAYERS.get(head);
+    Identifier texture = SkullBlockRendererAccessor.jaymostinkering$skins().get(head);
+    if (head.isPiglin()) {
+      SlimeskullArmorRenderer.registerPiglinHeadModel(material, layer, texture);
+    } else {
+      SlimeskullArmorRenderer.registerHeadModel(material, layer, texture);
+    }
   }
 
   /** Registers the shape and skin of a head */

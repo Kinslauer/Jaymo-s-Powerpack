@@ -45,14 +45,8 @@ def laterClientStages = [
 	'slimeknights/tconstruct/shared/client/ClientGeneratePartTexturesCommand.java',
 	// stage 5: armour drawn on the body, the hand a tool is held in, the shield banner textures and the part
 	// texture generator's material settings
-	'slimeknights/tconstruct/library/client/armor/',
 	'slimeknights/tconstruct/library/client/item/',
 	'slimeknights/tconstruct/library/client/materials/MaterialGeneratorInfo.java',
-	'slimeknights/tconstruct/tools/client/SlimeskullArmorModel.java',
-	'slimeknights/tconstruct/world/client/BlockModelSkullRenderer.java',
-	'slimeknights/tconstruct/world/client/DragonSkullModel.java',
-	'slimeknights/tconstruct/world/client/PiglinSkullModel.java',
-	'slimeknights/tconstruct/tools/client/SlimeskullModifierModel.java',
 	'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java',
 ]
 

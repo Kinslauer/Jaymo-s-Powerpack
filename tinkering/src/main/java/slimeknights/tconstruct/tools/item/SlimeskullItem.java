@@ -28,5 +28,8 @@ public class SlimeskullItem extends ModifiableArmorItem {
     this(material, material.getId(), properties);
   }
 
-
+  /** Gets the name of the armor model this is drawn with on the body */
+  public Identifier getModelName() {
+    return name;
+  }
 }
