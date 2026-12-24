@@ -1,0 +1,29 @@
+{
+	"name": "Charge Overhead",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 36,
+		"stopTick": 37,
+		"degrees": true,
+		"isLoop": true,
+		"returnTick": 12,
+		"moves": [
+			{ "tick": 0, "easing": "linear",
+				"rightArm": { "pitch": -130, "roll": -8 },
+				"leftArm": { "pitch": -130, "roll": 8 },
+				"torso": { "pitch": 0 } },
+			{ "tick": 12, "easing": "inOutQuad",
+				"rightArm": { "pitch": -195, "roll": -8 },
+				"leftArm": { "pitch": -195, "roll": 8 },
+				"torso": { "pitch": -12 } },
+			{ "tick": 24, "easing": "inOutSine",
+				"rightArm": { "pitch": -200, "roll": -9 },
+				"leftArm": { "pitch": -200, "roll": 9 },
+				"torso": { "pitch": -14 } },
+			{ "tick": 36, "easing": "inOutSine",
+				"rightArm": { "pitch": -195, "roll": -8 },
+				"leftArm": { "pitch": -195, "roll": 8 },
+				"torso": { "pitch": -12 } }
+		]
+	}
+}

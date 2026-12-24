@@ -30,6 +30,11 @@
 		"jaymoskitchen.rest.mixins.json",
 		"jaymoskitchen.water.mixins.json",
 		"jaymoskitchen.fishing.mixins.json",
+		"jaymoskitchen.snow.mixins.json",
+		{
+			"config": "jaymoskitchen.snow.client.mixins.json",
+			"environment": "client"
+		},
 		{
 			"config": "jaymoskitchen.fishing.client.mixins.json",
 			"environment": "client"

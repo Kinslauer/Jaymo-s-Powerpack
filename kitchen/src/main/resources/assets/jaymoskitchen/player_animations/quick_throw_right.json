@@ -1,0 +1,32 @@
+{
+	"name": "Quick Throw Right",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 8,
+		"stopTick": 9,
+		"degrees": true,
+		"moves": [
+			{ "tick": 0, "easing": "linear",
+				"rightArm": { "pitch": 0, "roll": 0, "bend": 0 },
+				"torso": { "pitch": 0, "yaw": 0 } },
+			{ "tick": 1, "easing": "outQuad",
+				"rightArm": { "pitch": 55, "roll": -10, "bend": 25 },
+				"torso": { "pitch": -3, "yaw": 8 } },
+			{ "tick": 2, "easing": "inQuad",
+				"rightArm": { "pitch": 150, "roll": -16, "bend": 60 },
+				"torso": { "pitch": -5, "yaw": 12 } },
+			{ "tick": 3, "easing": "linear",
+				"rightArm": { "pitch": 220, "roll": -8, "bend": 25 },
+				"torso": { "pitch": 2, "yaw": 2 } },
+			{ "tick": 4, "easing": "outQuad",
+				"rightArm": { "pitch": 285, "roll": 6, "bend": 5 },
+				"torso": { "pitch": 7, "yaw": -9 } },
+			{ "tick": 5, "easing": "outCubic",
+				"rightArm": { "pitch": 330, "roll": 12, "bend": 12 },
+				"torso": { "pitch": 5, "yaw": -10 } },
+			{ "tick": 8, "easing": "inOutSine",
+				"rightArm": { "pitch": 360, "roll": 0, "bend": 0 },
+				"torso": { "pitch": 0, "yaw": 0 } }
+		]
+	}
+}
