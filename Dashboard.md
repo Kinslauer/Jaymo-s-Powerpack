@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 10:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 10:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
 - [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
 - [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4006 Hail wheel clicks no longer punch; skills only in combat mode (Kingdoms, 2026-12-23)
 - [ ] #4005 goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (Kingdoms, 2026-12-23)
 - [ ] #4004 NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (Kingdoms, 2026-12-23)
-- [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
-- …and 1652 older ones.
+- …and 1653 older ones.
 
 ## Health
 
