@@ -1,5 +1,13 @@
 package com.jaymostinkering;
 
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import slimeknights.tconstruct.library.recipe.FluidValues;
+import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity;
 import com.jaymostinkering.neo.capabilities.Capabilities;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import com.jaymostinkering.neo.fluids.capability.IFluidHandler;
@@ -169,5 +177,94 @@ public final class SmelteryTests implements ModInitializer {
             smeltery.getMeltingInventory().getCurrentTime(0), smeltery.getMeltingInventory().getRequiredTime(0));
       check(helper, smeltery.getMeltingInventory().getStackInSlot(0).isEmpty(), "the melted item is gone");
     }));
+  }
+
+  @GameTest(maxTicks = 300)
+  public void smelteryAlloysWhatItHolds(GameTestHelper helper) {
+    buildSmeltery(helper);
+    helper.runAfterDelay(30, () -> {
+      fluids(helper, TANK, "the fuel tank").fill(new FluidStack(Fluids.LAVA, 4000), FluidAction.EXECUTE);
+      HeatingStructureBlockEntity smeltery = helper.getBlockEntity(CONTROLLER, HeatingStructureBlockEntity.class);
+      smeltery.getTank().fill(new FluidStack(TinkerFluids.moltenCopper.get(), FluidValues.INGOT), FluidAction.EXECUTE);
+      smeltery.getTank().fill(new FluidStack(TinkerFluids.moltenGold.get(), FluidValues.INGOT), FluidAction.EXECUTE);
+      helper.succeedWhen(() -> {
+        int alloy = amount(smeltery, TinkerFluids.moltenRoseGold.get());
+        check(helper, alloy == FluidValues.INGOT * 2, "copper and gold make two ingots of rose gold, not %s", alloy);
+        check(helper, smeltery.getTank().getFluids().size() == 1, "nothing else is left");
+      });
+    });
+  }
+
+  @GameTest(maxTicks = 400)
+  public void faucetCastsAnIngot(GameTestHelper helper) {
+    BlockPos tank = new BlockPos(2, 3, 2);
+    BlockPos faucet = new BlockPos(2, 3, 1);
+    BlockPos table = new BlockPos(2, 2, 1);
+    helper.setBlock(tank, TinkerSmeltery.searedTank.get(TankType.FUEL_TANK));
+    helper.setBlock(faucet, TinkerSmeltery.searedFaucet.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.NORTH));
+    helper.setBlock(table, TinkerSmeltery.searedTable.get());
+    helper.runAfterDelay(2, () -> {
+      fluids(helper, tank, "the tank").fill(new FluidStack(TinkerFluids.moltenIron.get(), 1000), FluidAction.EXECUTE);
+      CastingBlockEntity casting = helper.getBlockEntity(table, CastingBlockEntity.class);
+      casting.setItem(CastingBlockEntity.INPUT, new ItemStack(TinkerSmeltery.ingotCast.get()));
+      helper.getBlockEntity(faucet, FaucetBlockEntity.class).activate();
+      helper.succeedWhen(() -> {
+        check(helper, casting.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_INGOT), "an iron ingot is cast, not %s", casting.getItem(CastingBlockEntity.OUTPUT));
+        check(helper, casting.getItem(CastingBlockEntity.INPUT).is(TinkerSmeltery.ingotCast.get()), "the gold cast is kept");
+        int left = fluids(helper, tank, "the tank").getFluidInTank(0).getAmount();
+        check(helper, left == 1000 - FluidValues.INGOT, "one ingot of iron was poured, %s is left", left);
+      });
+    });
+  }
+
+  @GameTest(maxTicks = 900)
+  public void foundryKeepsTheByproducts(GameTestHelper helper) {
+    // a foundry is a frame too, so its edges count
+    for (int x = 1; x <= 5; x++) {
+      for (int z = 1; z <= 5; z++) {
+        helper.setBlock(new BlockPos(x, 1, z), TinkerSmeltery.scorchedBricks.get());
+        if (x == 1 || x == 5 || z == 1 || z == 5) {
+          helper.setBlock(new BlockPos(x, 2, z), TinkerSmeltery.scorchedBricks.get());
+        }
+      }
+    }
+    helper.setBlock(TANK, TinkerSmeltery.scorchedTank.get(TankType.FUEL_TANK));
+    helper.setBlock(CONTROLLER, TinkerSmeltery.foundryController.get().defaultBlockState().setValue(ControllerBlock.FACING, Direction.NORTH));
+    helper.runAfterDelay(30, () -> {
+      HeatingStructureBlockEntity foundry = helper.getBlockEntity(CONTROLLER, HeatingStructureBlockEntity.class);
+      check(helper, foundry.getStructure() != null, "the foundry formed (error at %s)", foundry.getErrorPos());
+      fluids(helper, TANK, "the fuel tank").fill(new FluidStack(Fluids.LAVA, 4000), FluidAction.EXECUTE);
+      foundry.getMeltingInventory().insertItem(0, new ItemStack(Items.RAW_GOLD), false);
+      helper.succeedWhen(() -> {
+        check(helper, amount(foundry, TinkerFluids.moltenGold.get()) > 0, "the foundry melts gold");
+        check(helper, foundry.getTank().getFluids().size() == 2, "gold leaves a second metal behind, the foundry holds %s fluids", foundry.getTank().getFluids().size());
+      });
+    });
+  }
+
+  @GameTest(maxTicks = 200)
+  public void skeletonsMeltIntoMilk(GameTestHelper helper) {
+    IFluidHandler bucket = Capabilities.FluidHandler.ITEM.getCapability(new ItemStack(Items.MILK_BUCKET), null);
+    check(helper, bucket != null && bucket.getFluidInTank(0).getFluid() == TinkerFluids.milk.get(), "a milk bucket holds milk");
+    buildSmeltery(helper);
+    helper.runAfterDelay(30, () -> {
+      fluids(helper, TANK, "the fuel tank").fill(new FluidStack(Fluids.LAVA, 4000), FluidAction.EXECUTE);
+      helper.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(3, 2, 3));
+      HeatingStructureBlockEntity smeltery = helper.getBlockEntity(CONTROLLER, HeatingStructureBlockEntity.class);
+      helper.succeedWhen(() -> check(helper, amount(smeltery, TinkerFluids.milk.get()) >= 100, "the skeleton melts into milk"));
+    });
+  }
+
+  @GameTest(maxTicks = 60)
+  public void blazingBloodBurnsInAFurnace(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    helper.setBlock(pos, Blocks.FURNACE);
+    FurnaceBlockEntity furnace = helper.getBlockEntity(pos, FurnaceBlockEntity.class);
+    furnace.setItem(0, new ItemStack(Items.RAW_IRON));
+    furnace.setItem(1, new ItemStack(TinkerFluids.blazingBlood));
+    helper.succeedWhen(() -> {
+      check(helper, helper.getBlockState(pos).getValue(BlockStateProperties.LIT), "the furnace burns blazing blood");
+      check(helper, furnace.getItem(1).is(Items.BUCKET), "the bucket is left");
+    });
   }
 }

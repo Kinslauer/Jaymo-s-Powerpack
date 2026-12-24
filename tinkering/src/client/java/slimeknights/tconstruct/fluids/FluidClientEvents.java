@@ -53,6 +53,7 @@ public class FluidClientEvents {
 
   /** Gives every fluid its textures, tint, camera overlay and fog */
   private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+    textureExtension(event, TinkerFluids.milk);
     // slime
     textureExtension(event, TinkerFluids.earthSlime);
     textureExtension(event, TinkerFluids.skySlime);
