@@ -1,18 +1,16 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.fluids.FluidStack;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.Identifier;
-import com.jaymostinkering.neo.fluids.FluidStack;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
-import slimeknights.mantle.recipe.ingredient.FluidIngredient;
-
-import java.util.function.Consumer;
+import slimeknights.tconstruct.library.json.FluidStackSet;
 
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
@@ -21,7 +19,7 @@ import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getT
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder> {
-  private final FluidIngredient input;
+  private final FluidStackSet input;
   private final int duration;
   private final int temperature;
   @Setter
@@ -30,11 +28,11 @@ public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder
 
   /**
    * Creates a new builder instance with set temperature
-   * @param fluid     Fluid stack
+   * @param fluid     Fluids and the amount used
    * @param duration  Fluid duration
    * @return  Builder instance
    */
-  public static MeltingFuelBuilder fuel(FluidIngredient fluid, int duration, int temperature) {
+  public static MeltingFuelBuilder fuel(FluidStackSet fluid, int duration, int temperature) {
     return new MeltingFuelBuilder(fluid, duration, temperature, temperature / 100);
   }
 
@@ -45,26 +43,25 @@ public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder
    * @return  Builder instance
    */
   public static MeltingFuelBuilder fuel(FluidStack fluid, int duration) {
-    return fuel(FluidIngredient.of(fluid), duration, getTemperature(fluid));
+    return fuel(FluidStackSet.of(fluid.getFluid(), fluid.getAmount()), duration, getTemperature(fluid));
   }
 
   /** Setups the builder for solid fuel */
   @Internal
   public static MeltingFuelBuilder solid(int temperature) {
-    return fuel(FluidIngredient.EMPTY, 0, temperature);
+    return fuel(FluidStackSet.EMPTY, 0, temperature);
   }
 
   @Override
-  public void save(Consumer<FinishedRecipe> consumer) {
-    if (input.getFluids().isEmpty()) {
+  public void save(RecipeOutput output) {
+    if (input.display().isEmpty()) {
       throw new IllegalStateException("Must have at least one fluid for dynamic input");
     }
-    save(consumer, Loadables.FLUID.getKey(input.getFluids().get(0).getFluid()));
+    save(output, Loadables.FLUID.getKey(input.display().getFirst().getFluid()));
   }
 
   @Override
-  public void save(Consumer<FinishedRecipe> consumer, Identifier id) {
-    Identifier advancementId = this.buildOptionalAdvancement(id, "melting_fuel");
-    consumer.accept(new LoadableFinishedRecipe<>(new MeltingFuel(id, input, duration, temperature, rate), MeltingFuel.LOADER, advancementId));
+  public void save(RecipeOutput output, Identifier id) {
+    output.accept(id, new MeltingFuel(input, duration, temperature, rate), buildOptionalAdvancement(output, id, "melting_fuel"));
   }
 }

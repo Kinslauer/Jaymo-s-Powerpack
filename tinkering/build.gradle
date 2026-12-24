@@ -117,3 +117,42 @@ loom {
 		}
 	}
 }
+
+// Data generation: Tinkers' Construct writes its recipes, tags, loot tables, materials, modifiers and tool definitions
+// from code (src/datagen, its own providers on Fabric's data generator). gradlew runDatagen starts a bare server with
+// this mod, writes src/main/generated and stops; the output is committed and packed with the mod.
+sourceSets {
+	datagen {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+	main {
+		resources {
+			srcDir "src/main/generated"
+			exclude ".cache"
+		}
+	}
+}
+loom {
+	mods {
+		"jaymostinkering-datagen" {
+			sourceSet sourceSets.datagen
+		}
+	}
+	runs {
+		datagen {
+			server()
+			name "Data Generation"
+			source sourceSets.datagen
+			runDir "build/datagen"
+			vmArg "-Xmx2G"
+			property "fabric-api.datagen"
+			property "fabric-api.datagen.output-dir", file("src/main/generated").absolutePath
+			property "fabric-api.datagen.modid", "jaymostinkering-datagen"
+		}
+	}
+}
+dependencies {
+	datagenCompileOnly "org.projectlombok:lombok:1.18.42"
+	datagenAnnotationProcessor "org.projectlombok:lombok:1.18.42"
+}

@@ -1,8 +1,11 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -56,6 +59,6 @@ public class ShapedMaterialsRecipeBuilder extends ShapedExtensionBuilder<ShapedM
         throw new IllegalStateException("Parts references symbol '" + parts + "' but it's not defined in the key");
       }
     }
-    output.accept(id, new ShapedMaterialsRecipe(group, getBookCategory(), new ShapedMaterialsRecipe.Pattern(getPattern(), List.of(), parts), result, showNotification, extraMaterials), buildAdvancement(output, id, category.getFolderName()));
+    output.accept(id, new ShapedMaterialsRecipe(new Recipe.CommonInfo(showNotification), new CraftingRecipe.CraftingBookInfo(getBookCategory(), group), new ShapedMaterialsRecipe.Pattern(getPattern(), List.of(), parts), ItemStackTemplate.fromNonEmptyStack(result), extraMaterials), buildAdvancement(output, id, category.getFolderName()));
   }
 }

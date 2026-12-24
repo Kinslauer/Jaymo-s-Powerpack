@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -57,7 +58,7 @@ public class PartBuilderRecycleBuilder extends AbstractRecipeBuilder<PartBuilder
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, Loadables.ITEM.getKey(tool.getItems()[0].getItem()));
+    save(output, Loadables.ITEM.getKey(Ingredients.getItems(tool)[0].getItem()));
   }
 
   @Override

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +38,7 @@ public interface IncrementalModifierRecipesBuilder<T> {
    * @return  Builder instance
    */
   default T input(TagKey<Item> tag, int amountPerItem, int neededPerLevel) {
-    return input(Ingredient.of(tag), amountPerItem, neededPerLevel);
+    return input(Ingredients.of(tag), amountPerItem, neededPerLevel);
   }
   
   /** Valiates the arguments to {@link #input(Ingredient, int, int)} */

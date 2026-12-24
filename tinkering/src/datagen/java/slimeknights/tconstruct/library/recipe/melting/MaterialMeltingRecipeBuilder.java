@@ -2,7 +2,7 @@ package slimeknights.tconstruct.library.recipe.melting;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import com.jaymostinkering.neo.fluids.FluidStack;
@@ -76,7 +76,7 @@ public class MaterialMeltingRecipeBuilder extends AbstractRecipeBuilder<Material
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, inputId.material());
+    save(output, inputId.material().id());
   }
 
   @Override

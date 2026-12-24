@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import com.google.gson.JsonSyntaxException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -27,7 +28,7 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
   protected final ModifierId result;
   protected final List<LevelEntry> levels = new ArrayList<>();
   protected boolean allowCrystal = true;
-  protected Ingredient tools = Ingredient.EMPTY;
+  protected Ingredient tools = Ingredients.EMPTY;
   protected int maxToolSize = ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE;
   protected boolean checkTraitLevel = false;
 
@@ -61,7 +62,7 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
    * @return  Builder instance
    */
   public T setTools(TagKey<Item> tag) {
-    return this.setTools(Ingredient.of(tag));
+    return this.setTools(Ingredients.of(tag));
   }
 
 
@@ -159,6 +160,6 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, result);
+    save(output, result.id());
   }
 }

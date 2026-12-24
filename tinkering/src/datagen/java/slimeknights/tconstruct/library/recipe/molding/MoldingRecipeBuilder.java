@@ -1,7 +1,8 @@
 package slimeknights.tconstruct.library.recipe.molding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -21,8 +22,8 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
   private final RecipeType<? extends MoldingRecipe> type;
   private final RecipeSerializer<? extends MoldingRecipe> serializer;
   private final ItemOutput result;
-  private Ingredient material = Ingredient.EMPTY;
-  private Ingredient pattern = Ingredient.EMPTY;
+  private Ingredient material = Ingredients.EMPTY;
+  private Ingredient pattern = Ingredients.EMPTY;
   private boolean patternConsumed = false;
 
   /** Creates a casting table builder for an {@link ItemOutput} result */
@@ -61,7 +62,7 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
 
   /** Sets the material item, on the table */
   public MoldingRecipeBuilder material(TagKey<Item> tag) {
-    return material(Ingredient.of(tag));
+    return material(Ingredients.of(tag));
   }
 
   /** Sets the mold item, in the players hand */
@@ -78,7 +79,7 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
 
   /** Sets the mold item, in the players hand */
   public MoldingRecipeBuilder pattern(TagKey<Item> tag, boolean consumed) {
-    return pattern(Ingredient.of(tag), consumed);
+    return pattern(Ingredients.of(tag), consumed);
   }
 
 
@@ -91,7 +92,7 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
 
   @Override
   public void save(RecipeOutput output, Identifier id) {
-    if (material == Ingredient.EMPTY) {
+    if (material == Ingredients.EMPTY) {
       throw new IllegalStateException("Missing material for molding recipe");
     }
     output.accept(id, new MoldingRecipe(type, serializer, material, pattern, patternConsumed, result), buildOptionalAdvancement(output, id, "molding"));

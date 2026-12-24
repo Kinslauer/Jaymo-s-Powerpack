@@ -13,6 +13,7 @@ import com.jaymostinkering.neo.network.event.RegisterPayloadHandlersEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.tconstruct.common.TinkerModule;
+import slimeknights.tconstruct.common.TinkerCompostables;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
@@ -98,6 +99,7 @@ public class TConstruct {
     // other events
     modEventBus.addListener(RegisterPayloadHandlersEvent.class, TinkerNetwork::registerPackets);
     TinkerTags.init();
+    TinkerCompostables.init();
   }
 
   @SubscribeEvent

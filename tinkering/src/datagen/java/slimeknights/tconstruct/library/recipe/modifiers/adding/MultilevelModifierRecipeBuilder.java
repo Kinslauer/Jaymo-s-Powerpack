@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.common.crafting.SizedIngredient;
 import slimeknights.tconstruct.library.modifiers.ModifierId;

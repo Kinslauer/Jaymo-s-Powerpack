@@ -1,12 +1,13 @@
 package slimeknights.tconstruct.library.recipe.worktable;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -58,7 +59,7 @@ public class ModifierSetWorktableRecipeBuilder extends AbstractSizedIngredientRe
 
   /** Sets the tool requirement for this recipe */
   public ModifierSetWorktableRecipeBuilder setTools(TagKey<Item> tag) {
-    return this.setTools(Ingredient.of(tag));
+    return this.setTools(Ingredients.of(tag));
   }
 
   /** Sets the recipe to allow traits */
@@ -77,7 +78,7 @@ public class ModifierSetWorktableRecipeBuilder extends AbstractSizedIngredientRe
     if (inputs.isEmpty()) {
       throw new IllegalStateException("Must have at least one ingredient");
     }
-    if (tools == Ingredient.EMPTY) {
+    if (tools == Ingredients.EMPTY) {
       throw new IllegalStateException("Tools cannot be empty");
     }
     output.accept(id, new ModifierSetWorktableRecipe(component, inputs, tools, modifierPredicate, addToSet, allowTraits), buildOptionalAdvancement(output, id, "modifiers"));

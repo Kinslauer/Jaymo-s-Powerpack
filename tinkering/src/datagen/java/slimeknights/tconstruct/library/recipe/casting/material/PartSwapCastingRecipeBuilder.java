@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -41,7 +42,7 @@ public class PartSwapCastingRecipeBuilder extends AbstractRecipeBuilder<PartSwap
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, BuiltInRegistries.ITEM.getKey(tools.getItems()[0].getItem()));
+    save(output, BuiltInRegistries.ITEM.getKey(Ingredients.getItems(tools)[0].getItem()));
   }
 
   @Override

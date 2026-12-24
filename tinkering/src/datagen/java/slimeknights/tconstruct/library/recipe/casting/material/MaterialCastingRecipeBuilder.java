@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -40,7 +41,7 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
   private final IMaterialItem resultPart;
   @Nullable
   private final IModifiable resultTool;
-  private Ingredient cast = Ingredient.EMPTY;
+  private Ingredient cast = Ingredients.EMPTY;
   @Setter
   private int itemCost = 0;
   private CastPurpose castPurpose = CastPurpose.CATALYST;
@@ -135,7 +136,7 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
    * @return  Builder instance
    */
   public MaterialCastingRecipeBuilder setCast(TagKey<Item> tag, boolean consumed) {
-    return this.setCast(Ingredient.of(tag), consumed);
+    return this.setCast(Ingredients.of(tag), consumed);
   }
 
   /**

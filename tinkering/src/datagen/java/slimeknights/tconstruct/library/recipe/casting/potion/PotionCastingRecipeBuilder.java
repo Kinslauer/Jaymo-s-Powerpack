@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.casting.potion;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -34,7 +35,7 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
   private final Item result;
   @Nullable
   private final ModifierId modifier;
-  private Ingredient bottle = Ingredient.EMPTY;
+  private Ingredient bottle = Ingredients.EMPTY;
   private SizedFluidIngredient fluid = null;
   @Setter @Accessors(chain = true)
   private int coolingTime = 5;
@@ -127,7 +128,7 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
    * @return  Builder instance
    */
   public PotionCastingRecipeBuilder setBottle(TagKey<Item> tagIn) {
-    return this.setBottle(Ingredient.of(tagIn));
+    return this.setBottle(Ingredients.of(tagIn));
   }
 
   /**

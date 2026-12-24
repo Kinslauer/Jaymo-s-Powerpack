@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,7 +19,7 @@ import slimeknights.tconstruct.common.TinkerTags;
 @RequiredArgsConstructor(staticName = "modifier")
 public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<OverslimeModifierRecipeBuilder> {
   @Setter @Accessors(chain = true)
-  private Ingredient tools = Ingredient.of(TinkerTags.Items.DURABILITY);
+  private Ingredient tools = Ingredients.of(TinkerTags.Items.DURABILITY);
   private final Ingredient ingredient;
   private final int restoreAmount;
 
@@ -29,7 +30,7 @@ public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<Oversl
 
   @Override
   public void save(RecipeOutput output) {
-    ItemStack[] stacks = ingredient.getItems();
+    ItemStack[] stacks = Ingredients.getItems(ingredient);
     if (stacks.length == 0) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
@@ -38,7 +39,7 @@ public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<Oversl
 
   @Override
   public void save(RecipeOutput output, Identifier id) {
-    if (ingredient == Ingredient.EMPTY) {
+    if (ingredient == Ingredients.EMPTY) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
     output.accept(id, new OverslimeModifierRecipe(tools, ingredient, restoreAmount), buildOptionalAdvancement(output, id, "modifiers"));
@@ -46,7 +47,7 @@ public class OverslimeModifierRecipeBuilder extends AbstractRecipeBuilder<Oversl
 
   /** Creates a crafting table overslime repair recipe */
   public OverslimeModifierRecipeBuilder saveCrafting(RecipeOutput output, Identifier id) {
-    if (ingredient == Ingredient.EMPTY) {
+    if (ingredient == Ingredients.EMPTY) {
       throw new IllegalStateException("Empty ingredient not allowed");
     }
     output.accept(id, new OverslimeCraftingTableRecipe(tools, ingredient, restoreAmount), buildOptionalAdvancement(output, id, "modifiers"));

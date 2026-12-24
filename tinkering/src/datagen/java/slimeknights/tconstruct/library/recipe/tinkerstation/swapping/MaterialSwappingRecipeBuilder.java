@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -58,7 +59,7 @@ public class MaterialSwappingRecipeBuilder extends AbstractRecipeBuilder<Materia
 
   /** Creates a builder for the given tool */
   public static MaterialSwappingRecipeBuilder tools(TagKey<Item> tag) {
-    return tools(Ingredient.of(tag));
+    return tools(Ingredients.of(tag));
   }
 
   /** Adds the given index to the recipe */
@@ -104,7 +105,7 @@ public class MaterialSwappingRecipeBuilder extends AbstractRecipeBuilder<Materia
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, Loadables.ITEM.getKey(tools.getItems()[0].getItem()));
+    save(output, Loadables.ITEM.getKey(Ingredients.getItems(tools)[0].getItem()));
   }
 
   @Override

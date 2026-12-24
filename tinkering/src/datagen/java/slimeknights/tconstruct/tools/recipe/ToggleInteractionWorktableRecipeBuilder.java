@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -19,7 +20,7 @@ public class ToggleInteractionWorktableRecipeBuilder extends AbstractSizedIngred
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, Loadables.ITEM.getKey(tools.getItems()[0].getItem()));
+    save(output, Loadables.ITEM.getKey(Ingredients.getItems(tools)[0].getItem()));
   }
 
   @Override

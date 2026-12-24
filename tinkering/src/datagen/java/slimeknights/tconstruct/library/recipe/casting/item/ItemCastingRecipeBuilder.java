@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.casting.item;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -33,7 +34,7 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
   private final RecipeType<? extends ICastingRecipe> type;
   private final RecipeSerializer<? extends ItemCastingRecipe> serializer;
   private final ItemOutput result;
-  private Ingredient cast = Ingredient.EMPTY;
+  private Ingredient cast = Ingredients.EMPTY;
   private SizedFluidIngredient fluid = null;
   @Setter @Accessors(chain = true)
   private int coolingTime = -1;
@@ -183,7 +184,7 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
    * @return  Builder instance
    */
   public ItemCastingRecipeBuilder setCast(TagKey<Item> tagIn, boolean consumed) {
-    return this.setCast(Ingredient.of(tagIn), consumed);
+    return this.setCast(Ingredients.of(tagIn), consumed);
   }
 
   /**
@@ -241,7 +242,7 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
     } else {
       // yeah, retextured recipes have their own constructor, does not matter as long as we pass the right serializer in
       // you can use this for your custom recipe extensions too if you don't change the JSON :)
-      output.accept(id, new ItemCastingRecipe(type, serializer, group, cast, fluid, result, coolingTime, consumed && cast != Ingredient.EMPTY, switchSlots), advancement);
+      output.accept(id, new ItemCastingRecipe(type, serializer, group, cast, fluid, result, coolingTime, consumed && cast != Ingredients.EMPTY, switchSlots), advancement);
     }
   }
 }

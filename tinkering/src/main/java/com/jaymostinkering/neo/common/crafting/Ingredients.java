@@ -1,5 +1,6 @@
 package com.jaymostinkering.neo.common.crafting;
 
+import net.minecraft.world.level.ItemLike;
 import com.jaymostinkering.neo.registries.NeoForgeRegistries;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
@@ -25,6 +26,7 @@ public final class Ingredients {
   public static void init() {
     Registry.register(NeoForgeRegistries.INGREDIENT_TYPES, Identifier.fromNamespaceAndPath("jaymostinkering", "empty"), EMPTY_TYPE);
     EMPTY_TYPE.bind(Identifier.fromNamespaceAndPath("jaymostinkering", "empty"));
+    BlockTagIngredient.register();
   }
 
   /** Whether this is the empty ingredient */
@@ -35,6 +37,11 @@ public final class Ingredients {
   /** Ingredient for everything in the tag, which may be filled in later */
   public static Ingredient of(TagKey<Item> tag) {
     return Ingredient.of(IngredientHelper.itemSet(tag));
+  }
+
+  /** Ingredient for any of the items; here so one name covers items and tags */
+  public static Ingredient of(ItemLike... items) {
+    return Ingredient.of(items);
   }
 
   /** Stacks to show as matching the ingredient */

@@ -1,8 +1,11 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -51,6 +54,6 @@ public class ShapelessMaterialsRecipeBuilder extends ShapelessExtensionBuilder<S
     if (parts <= 0) {
       throw new IllegalArgumentException("Parts must be greater than 0");
     }
-    output.accept(id, new ShapelessMaterialsRecipe(group, getBookCategory(), result, ingredients, parts, extraMaterials), buildAdvancement(output, id, category.getFolderName()));
+    output.accept(id, new ShapelessMaterialsRecipe(new Recipe.CommonInfo(showNotification), new CraftingRecipe.CraftingBookInfo(getBookCategory(), group), ItemStackTemplate.fromNonEmptyStack(result), ingredients, parts, extraMaterials), buildAdvancement(output, id, category.getFolderName()));
   }
 }

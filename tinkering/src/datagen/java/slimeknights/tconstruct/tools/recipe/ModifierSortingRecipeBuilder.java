@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.common.crafting.SizedIngredient;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;

@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.recipe.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -20,7 +21,7 @@ import slimeknights.tconstruct.library.materials.MaterialVariantId;
 @Accessors(chain = true)
 public class MaterialRecipeBuilder extends AbstractRecipeBuilder<MaterialRecipeBuilder> {
   private final MaterialVariantId material;
-  private Ingredient ingredient = Ingredient.EMPTY;
+  private Ingredient ingredient = Ingredients.EMPTY;
   @Setter
   private int value = 1;
   @Setter
@@ -34,7 +35,7 @@ public class MaterialRecipeBuilder extends AbstractRecipeBuilder<MaterialRecipeB
    * @return  Builder instance
    */
   public MaterialRecipeBuilder setIngredient(TagKey<Item> tag) {
-    return this.setIngredient(Ingredient.of(tag));
+    return this.setIngredient(Ingredients.of(tag));
   }
 
   /**
@@ -58,7 +59,7 @@ public class MaterialRecipeBuilder extends AbstractRecipeBuilder<MaterialRecipeB
 
   @Override
   public void save(RecipeOutput output) {
-    this.save(output, material.material());
+    this.save(output, material.material().id());
   }
 
   @Override
@@ -66,7 +67,7 @@ public class MaterialRecipeBuilder extends AbstractRecipeBuilder<MaterialRecipeB
     if (this.material == null) {
       throw new IllegalStateException("recipe " + id + " has no material associated with it");
     }
-    if (this.ingredient == Ingredient.EMPTY) {
+    if (this.ingredient == Ingredients.EMPTY) {
       throw new IllegalStateException("recipe " + id + " must have ingredient set");
     }
     if (this.value <= 0) {

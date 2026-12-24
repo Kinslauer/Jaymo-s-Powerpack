@@ -1,8 +1,9 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.recipe.helper.ItemOutput;
@@ -18,7 +19,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
  */
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public class IncrementalModifierRecipeBuilder extends AbstractModifierRecipeBuilder<IncrementalModifierRecipeBuilder> implements IncrementalModifierRecipesBuilder<IncrementalModifierRecipeBuilder> {
-  private Ingredient input = Ingredient.EMPTY;
+  private Ingredient input = Ingredients.EMPTY;
   private int amountPerItem;
   private int neededPerLevel;
   @Accessors(fluent = true)
@@ -74,7 +75,7 @@ public class IncrementalModifierRecipeBuilder extends AbstractModifierRecipeBuil
 
   @Override
   public void save(RecipeOutput output, Identifier id) {
-    if (input == Ingredient.EMPTY) {
+    if (input == Ingredients.EMPTY) {
       throw new IllegalStateException("Must set input");
     }
     output.accept(id, new IncrementalModifierRecipe(input, amountPerItem, neededPerLevel, tools, maxToolSize, result, ModifierEntry.VALID_LEVEL.range(minLevel, maxLevel), slots, leftover, allowCrystal, checkTraitLevel), buildOptionalAdvancement(output, id, "modifiers"));

@@ -1,5 +1,8 @@
 package com.jaymostinkering.neo.common.loot;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -41,14 +44,21 @@ public final class LootModifierManager implements PreparableReloadListener {
   private LootModifierManager() {}
 
   public static void init() {
+    Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "loot_table_id"), LootTableIdCondition.MAP_CODEC);
+    Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "can_item_perform_ability"), CanItemPerformAbility.MAP_CODEC);
     ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(Identifier.fromNamespaceAndPath("jaymostinkering", "loot_modifiers"), INSTANCE);
     LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
       if (INSTANCE.modifiers.isEmpty()) {
         return;
       }
       ObjectArrayList<ItemStack> loot = new ObjectArrayList<>(drops);
-      for (IGlobalLootModifier modifier : INSTANCE.modifiers.values()) {
-        loot = modifier.apply(loot, context);
+      LootTableIdCondition.setQueried(table.unwrapKey().map(ResourceKey::identifier).orElse(null));
+      try {
+        for (IGlobalLootModifier modifier : INSTANCE.modifiers.values()) {
+          loot = modifier.apply(loot, context);
+        }
+      } finally {
+        LootTableIdCondition.setQueried(null);
       }
       drops.clear();
       drops.addAll(loot);

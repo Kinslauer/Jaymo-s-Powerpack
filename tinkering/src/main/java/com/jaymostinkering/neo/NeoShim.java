@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import com.jaymostinkering.neo.bus.IEventBus;
 import com.jaymostinkering.neo.capabilities.RegisterCapabilitiesEvent;
 import com.jaymostinkering.neo.common.NeoForge;
+import com.jaymostinkering.neo.common.NeoForgeMod;
 import com.jaymostinkering.neo.common.conditions.ConditionCodecs;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import com.jaymostinkering.neo.event.AddReloadListenerEvent;
@@ -33,6 +34,7 @@ public final class NeoShim {
   /** Makes the stand-in registries and their built-in entries; before any mod code */
   public static void init() {
     NeoForgeRegistries.init();
+    NeoForgeMod.init();
     ConditionCodecs.register();
     Ingredients.init();
     FluidIngredientTypes.register();

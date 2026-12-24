@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
 import lombok.RequiredArgsConstructor;
-import net.minecraft.data.recipes.RecipeOutput;
+import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.Loadables;
