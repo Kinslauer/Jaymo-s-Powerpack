@@ -96,7 +96,7 @@ public final class SolmeriTests {
 		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
 	}
 
-	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
+	static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
 		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
@@ -557,7 +557,7 @@ public final class SolmeriTests {
 	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
 
 	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
-	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
+	static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
 		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
 			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
 				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);
@@ -662,7 +662,7 @@ public final class SolmeriTests {
 		});
 	}
 
-	private static final String LETTER = SOLMERE + "SolmereLetter";
+	private static final String LETTER = SOLMERE + "SolmereHearing";
 
 	/** The letter as the tale hands it over. */
 	private static ItemStack letter() {
@@ -743,15 +743,25 @@ public final class SolmeriTests {
 			check(helper, "read".equals(powers(LETTER, "check", reads, "letter")), "still reading");
 			check(helper, reads.getInventory().contains(s -> s.is(Items.WRITTEN_BOOK)), "the open letter wasn't kept");
 			check(helper, (boolean)powers(LETTER, "known", overworld.getServer()), "it was read, and they don't know");
+			// (forgotten again: it decides how many of them come out conquering, which other tests count)
+			powers(SOLMERE + "SolmereLetter", "set", overworld.getServer(), null, notYet());
 			crowd.forEach(PathfinderMob::discard);
 			gives.discard();
 			reads.discard();
 		});
 	}
 
+	private static Object notYet() {
+		return constant(SOLMERE + "SolmereLetter$Fate", "NOT_YET");
+	}
+
 	private static Object ending(final String name) {
+		return constant(LETTER + "$Ending", name);
+	}
+
+	private static Object constant(final String type, final String name) {
 		try {
-			for (final Object e : Class.forName(LETTER + "$Ending").getEnumConstants()) {
+			for (final Object e : Class.forName(type).getEnumConstants()) {
 				if (((Enum<?>)e).name().equals(name)) {
 					return e;
 				}

@@ -230,6 +230,9 @@ public final class BorderClashes {
 
 	/** {@code from} sends a party against {@code target}'s seat (a haven's militia if {@code militia}). True if it set out. */
 	static boolean start(ServerLevel level, Faction from, Faction target, boolean militia) {
+		if (SolmereConquests.busy(level.getServer(), from.id()) || SolmereConquests.busy(level.getServer(), target.id())) {
+			return false;
+		}
 		if (FieldMusters.clash(level, from, target)) {
 			// (Andy's field-battle pick o5) they've struck at each other twice: this one's a field battle
 			return true;

@@ -25,7 +25,7 @@ public final class SolmereTalk {
 		if (!(npc instanceof PathfinderMob mob)) {
 			return false;
 		}
-		if (SolmereTesters.talk(player, mob)) {
+		if (SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
 			return true;
 		}
 		if (SolmereVisitors.crossed(player)) {
@@ -41,6 +41,10 @@ public final class SolmereTalk {
 			List<Option> options = new ArrayList<>();
 			seal(player, mob, options);
 			if (standing == Solmeri.RULER) {
+				if (SolmereCampaign.asksOf(player, mob)) {
+					return true;
+				}
+				SolmereCampaign.keptOptions(player, mob, options);
 				options.add(answer(player, mob, "horn"));
 				options.add(answer(player, mob, "rivals"));
 			}
@@ -80,7 +84,7 @@ public final class SolmereTalk {
 				}));
 			}
 		}
-		Component letter = SolmereLetter.after(player, mob);
+		Component letter = SolmereHearing.after(player, mob);
 		if (letter != null) {
 			ZFighterNpcs.ask(player, mob, letter, options);
 			return true;
@@ -93,7 +97,7 @@ public final class SolmereTalk {
 
 	/** The unanswered letter, held up by whoever carries it. */
 	private static void seal(ServerPlayer player, PathfinderMob npc, List<Option> options) {
-		Option seal = SolmereLetter.seal(player, npc);
+		Option seal = SolmereHearing.seal(player, npc);
 		if (seal != null) {
 			options.add(seal);
 		}

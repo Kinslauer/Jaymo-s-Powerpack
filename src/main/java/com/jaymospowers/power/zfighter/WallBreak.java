@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link Solmeri#walls}; a player's with their Gravitas, {@link SolmereArms#walls}) makes it, the blocks dropped. Out the other side they fly on, into the next wall. Nothing that holds
  * anything (a chest, a sign, a spawner) and nothing as hard as obsidian breaks, and nothing at all with {@code mobGriefing} off.
  */
-final class WallBreak {
+public final class WallBreak {
 	/** The hardest block that breaks (iron is 5, obsidian 50). */
 	static final float HARDEST = 10.0F;
 	/** How much wider than the body the hole is, on each side; how much deeper than the number of walls they go through one wall may be. */
@@ -43,6 +43,11 @@ final class WallBreak {
 	static boolean breaks(ServerLevel level, BlockPos pos, BlockState state) {
 		float hard = state.getDestroySpeed(level, pos);
 		return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity() && hard >= 0.0F && hard <= HARDEST;
+	}
+
+	/** One of the Solmeri goes {@code into} what stands in their way, and out the other side if it is no thicker than {@code deep}. */
+	public static void burst(ServerLevel level, LivingEntity body, Vec3 into, int deep) {
+		through(level, body, into, deep, body);
 	}
 
 	/**

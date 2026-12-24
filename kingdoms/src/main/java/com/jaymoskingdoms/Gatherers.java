@@ -124,7 +124,7 @@ public final class Gatherers {
 		void unload(ServerLevel level, Faction f, Worker folk) {
 			BlockPos depot = Builders.depot(f);
 			for (ItemStack stack : this.items) {
-				ItemStack left = Storage.put(level, f, stack);
+				ItemStack left = Storage.put(level, f, SolmereConquests.share(level, f, stack));
 				if (!left.isEmpty()) {
 					Block.popResource(level, depot, left);
 				}

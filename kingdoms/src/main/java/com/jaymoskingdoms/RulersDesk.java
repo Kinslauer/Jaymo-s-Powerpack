@@ -238,6 +238,9 @@ final class RulersDesk {
 
 	/** Sends an envoy to {@code t}; the status line it leaves. */
 	private static String sendEnvoy(ServerPlayer p, MinecraftServer server, Faction f, Faction t, Kind kind) {
+		if (SolmereConquests.held(server, f.id()) || SolmereConquests.held(server, t.id())) {
+			return "gui.jaymoskingdoms.desk.solmeri";
+		}
 		if (Envoys.odds(server, t, f, kind) == -1) {
 			return "gui.jaymoskingdoms.desk.envoy_closed";
 		}

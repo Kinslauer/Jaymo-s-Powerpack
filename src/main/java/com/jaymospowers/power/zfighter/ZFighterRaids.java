@@ -113,12 +113,18 @@ public final class ZFighterRaids {
 	static ZFighterKingdoms.@org.jspecify.annotations.Nullable Settlement pick(ServerLevel level) {
 		List<ZFighterKingdoms.Settlement> near = new ArrayList<>();
 		for (ZFighterKingdoms.Settlement s : ZFighterKingdoms.settlements(level.getServer())) {
-			if ("KINGDOM".equals(s.type()) && level.getNearestPlayer(s.seat().getX(), s.seat().getY(), s.seat().getZ(), NEAR,
+			if ("KINGDOM".equals(s.type()) && !solmeris(level, s.seat()) && level.getNearestPlayer(s.seat().getX(), s.seat().getY(), s.seat().getZ(), NEAR,
 				p -> !p.isSpectator() && ZFighterKingdoms.worldTier((net.minecraft.world.entity.player.Player)p) >= MIN_TIER) != null) {
 				near.add(s);
 			}
 		}
 		return near.isEmpty() ? null : near.get(level.getRandom().nextInt(near.size()));
+	}
+
+	/** Whether the Solmeri hold the kingdom at {@code seat}, or have come for it: no tyrant dares. */
+	static boolean solmeris(ServerLevel level, BlockPos seat) {
+		return com.jaymospowers.compat.KingdomsCompat.call("SolmereConquests", "theirs", new Class<?>[] {MinecraftServer.class, BlockPos.class}, false,
+			level.getServer(), seat) instanceof Boolean b && b;
 	}
 
 	/**

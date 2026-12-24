@@ -36,14 +36,14 @@ On Solmere. Someone who helped carve the ring wants one last thing brought up fr
 
 ## How they are built
 - The Unanswered Letter: `the_unanswered_letter.json`; `GoldenHand` (Tamsin's hand, where she is, what becomes of her), `BurntCity` (the
-  gate, tower, stone table and riders' camp, one a world) in Kingdoms; `SolmereLetter` (the way there, the hearing, the ruler, the endings) in Powers.
+  gate, tower, stone table and riders' camp, one a world) in Kingdoms; `SolmereHearing` (the way there, the hearing, the ruler, the endings) in Powers.
 - The Overworld parts are tales of the usual kind (`data/jaymoskingdoms/tales/`). Names already taken: `the_deserters_coat`,
   `the_deserters_toll`.
 - Steps on Solmere need new code: `Tales.place` finds only Overworld places. Powers answers places that start with `zf:`
   (`ZFighterTales.place`) and steps that say `"do": "zfighter"`, so the parts on Solmere go through those.
 - The arm turning gold needs Gravitas on an ordinary villager (`Gravitas`, Kingdoms), thin and at the hands, shown while they are afraid.
 - **How the letter ended** is kept in one place, `SolmereLetter` (Powers, `power/zfighter/solmere`): not yet, read aloud, given to the ruler
-  or burnt unread, and which player chose it (`SolmereLetter.ended(server)`, `SolmereLetter.known(server)`). The ships' coming to the Overworld (part 3 of `docs/Hidden-World-Plan.md`) reads it from there.
+  or burnt unread, and which player chose it (`SolmereLetter.fate`, `by`). The ships' coming to the Overworld (part 3 of `docs/Hidden-World-Plan.md`) reads it from there.
   Only "read aloud" means that the Solmeri know: some of them refuse to come, and one warns that player before a ship arrives.
 
 ## Order
