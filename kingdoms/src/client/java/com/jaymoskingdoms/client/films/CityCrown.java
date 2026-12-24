@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -265,7 +264,6 @@ final class CityCrown {
 			this.set(-HALF, HIGH - 1, -HALF, Blocks.COBWEB.defaultBlockState());
 			this.set(HALF, HIGH - 1, -HALF, Blocks.COBWEB.defaultBlockState());
 			this.set(HALF, 0, HALF, Blocks.COBWEB.defaultBlockState());
-			this.set(-HALF, 0, -HALF, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
 			this.set(HALF, 0, -HALF, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
 			this.set(1, 0, HALF, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 3));
 			// the true king, on his knees, hung by both wrists from the wall behind him; no crown
