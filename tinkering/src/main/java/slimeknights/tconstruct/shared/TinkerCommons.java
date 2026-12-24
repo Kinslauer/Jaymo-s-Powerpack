@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.shared;
 
 import com.jaymostinkering.neo.event.AddReloadListenerEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.world.level.block.Blocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
@@ -137,6 +138,7 @@ public final class TinkerCommons extends TinkerModule {
 
   public TinkerCommons() {
     NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, RecipeCacheInvalidator::onReloadListenerReload);
+    ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> RecipeCacheInvalidator.discardReload());
   }
 
   @SubscribeEvent

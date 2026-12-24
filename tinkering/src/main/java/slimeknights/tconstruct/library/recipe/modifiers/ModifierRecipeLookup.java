@@ -46,8 +46,7 @@ public class ModifierRecipeLookup {
    * @param salvage  Salvage recipe
    */
   public static void addSalvage(ModifierSalvage salvage) {
-    LISTENER.checkClear();
-    SALVAGE.put(salvage.getModifier(), salvage);
+    LISTENER.add(() -> SALVAGE.put(salvage.getModifier(), salvage));
   }
 
   /**
@@ -76,9 +75,10 @@ public class ModifierRecipeLookup {
    * @param modifier  Modifier in that slot
    */
   public static void addRecipeModifier(@Nullable SlotType slotType, ModifierHolder modifier) {
-    LISTENER.checkClear();
-    RECIPE_MODIFIERS.put(slotType, modifier);
-    MODIFIER_SLOTS.put(modifier.id(), slotType);
+    LISTENER.add(() -> {
+      RECIPE_MODIFIERS.put(slotType, modifier);
+      MODIFIER_SLOTS.put(modifier.id(), slotType);
+    });
   }
 
   /** Gets a stream of all modifiers obtainable via recipes */

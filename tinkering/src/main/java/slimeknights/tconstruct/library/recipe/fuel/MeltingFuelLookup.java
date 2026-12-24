@@ -49,14 +49,15 @@ public class MeltingFuelLookup {
     if (fuel.getRate() == 0) {
       return;
     }
-    LISTENER.checkClear();
-    if (!FluidStackSet.EMPTY.equals(fuel.getInput())) {
-      RECIPES.add(fuel);
-    } else if (SOLID == EMPTY) {
-      SOLID = fuel;
-    } else {
-      TConstruct.LOG.warn("Multiple fuel recipes for solid fuel. This usually indicates a datapack error and may cause desyncs. Original {}, latest {}", SOLID, fuel);
-    }
+    LISTENER.add(() -> {
+      if (!FluidStackSet.EMPTY.equals(fuel.getInput())) {
+        RECIPES.add(fuel);
+      } else if (SOLID == EMPTY) {
+        SOLID = fuel;
+      } else {
+        TConstruct.LOG.warn("Multiple fuel recipes for solid fuel. This usually indicates a datapack error and may cause desyncs. Original {}, latest {}", SOLID, fuel);
+      }
+    });
   }
 
   /** Checks if the given fluid is a fuel */

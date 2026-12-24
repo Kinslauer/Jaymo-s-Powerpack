@@ -87,16 +87,17 @@ public class MaterialRecipeCache {
   public static void registerRecipe(MaterialRecipe recipe) {
     if (recipe.getValue() > 0) {
       // ensure c ache does not need to be cleared
-      LISTENER.checkClear();
-      // add recipe for item lookup; too early to resolve ingredient
-      RECIPES.add(recipe);
-      SORTED_RECIPES = null;
-      // mark the variant as known
-      MaterialVariant variant = recipe.getMaterial();
-      addKnownVariant(variant);
-      // add lookup for the variant
-      RECIPES_BY_MATERIAL.put(variant.id(), recipe);
-      SORTED_RECIPES_BY_MATERIAL.remove(variant.id());
+      LISTENER.add(() -> {
+        // add recipe for item lookup; too early to resolve ingredient
+        RECIPES.add(recipe);
+        SORTED_RECIPES = null;
+        // mark the variant as known
+        MaterialVariant variant = recipe.getMaterial();
+        addKnownVariant(variant);
+        // add lookup for the variant
+        RECIPES_BY_MATERIAL.put(variant.id(), recipe);
+        SORTED_RECIPES_BY_MATERIAL.remove(variant.id());
+      });
     }
   }
 
@@ -179,11 +180,12 @@ public class MaterialRecipeCache {
 
   /** Registers a material variant for the lookups. */
   public static void addKnownVariant(MaterialVariant variant) {
-    LISTENER.checkClear();
-    KNOWN_VARIANTS.put(variant.material(), variant);
-    // null cache of sorted variants as its outdated now
-    SORTED_VARIANTS = null;
-    HIDDEN_VARIANTS = null;
+    LISTENER.add(() -> {
+      KNOWN_VARIANTS.put(variant.material(), variant);
+      // null cache of sorted variants as its outdated now
+      SORTED_VARIANTS = null;
+      HIDDEN_VARIANTS = null;
+    });
   }
 
   /** Gets a list of known material variants for the given material ID */

@@ -119,17 +119,18 @@ public class MaterialCastingLookup {
 
   /** Shared logic to register parts */
   public static void registerItemCost(IMaterialItem item, int cost) {
-    LISTENER.checkClear();
-    // if it already exists
-    if (ITEM_COST_LOOKUP.containsKey(item)) {
-      int original = ITEM_COST_LOOKUP.getInt(item);
-      if (cost != original) {
-        TConstruct.LOG.error("Inconsistent cost for item {}", Loadables.ITEM.getKey(item.asItem()));
-        ITEM_COST_LOOKUP.put(item, Math.min(cost, original));
+    LISTENER.add(() -> {
+      // if it already exists
+      if (ITEM_COST_LOOKUP.containsKey(item)) {
+        int original = ITEM_COST_LOOKUP.getInt(item);
+        if (cost != original) {
+          TConstruct.LOG.error("Inconsistent cost for item {}", Loadables.ITEM.getKey(item.asItem()));
+          ITEM_COST_LOOKUP.put(item, Math.min(cost, original));
+        }
+      } else {
+        ITEM_COST_LOOKUP.put(item, cost);
       }
-    } else {
-      ITEM_COST_LOOKUP.put(item, cost);
-    }
+    });
   }
 
   /**
@@ -137,14 +138,15 @@ public class MaterialCastingLookup {
    * @param recipe  Recipe to add
    */
   public static void registerFluid(MaterialFluidRecipe recipe) {
-    LISTENER.checkClear();
-    if (recipe.getInput() == null) {
-      CASTING_FLUIDS.add(recipe);
-      SORTED_CASTING = null;
-    } else {
-      COMPOSITE_FLUIDS.add(recipe);
-      SORTED_COMPOSITE = null;
-    }
+    LISTENER.add(() -> {
+      if (recipe.getInput() == null) {
+        CASTING_FLUIDS.add(recipe);
+        SORTED_CASTING = null;
+      } else {
+        COMPOSITE_FLUIDS.add(recipe);
+        SORTED_COMPOSITE = null;
+      }
+    });
     MaterialRecipeCache.addKnownVariant(recipe.getOutput());
   }
 

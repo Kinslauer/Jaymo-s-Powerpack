@@ -3,6 +3,7 @@ package slimeknights.tconstruct.shared;
 import net.minecraft.client.color.item.ItemTintSources;
 import slimeknights.tconstruct.tools.client.ModifierCrystalTint;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.client.renderer.item.ItemModels;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
@@ -47,6 +48,9 @@ public class TinkerClient {
     // needs to register listeners early enough for minecraft to load
     ModifierIconManager.init(listeners);
     MaterialRenderInfoLoader.init(listeners);
+
+    // a world whose data failed to load never applied its recipes; don't hold back the next server's
+    ClientPlayConnectionEvents.INIT.register((listener, client) -> RecipeCacheInvalidator.discardReload());
 
     // the client has no recipe reload of its own; its caches are told when the server's tags arrive
     CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
