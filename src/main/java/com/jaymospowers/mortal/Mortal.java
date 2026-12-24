@@ -35,6 +35,7 @@ public final class Mortal {
 				.networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC).build());
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(CHAIN_AXE));
 		MortalKit.init();
+		com.jaymospowers.mortal.gravitas.GravitasKit.init();
 		FallingAttacks.init();
 		AirCombo.init();
 		BattleRhythm.init();

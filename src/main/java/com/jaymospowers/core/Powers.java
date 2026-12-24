@@ -350,7 +350,12 @@ public final class Powers {
 				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a string gives way
 				com.jaymospowers.combat.Fighting.giveWay(player);
 			}
-			com.jaymospowers.mortal.MortalKit.key(player, key, down);
+			if (com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+				// (Andy's picks, 2026-12-24) the Solmeri blood: the Gravitas moves in their place
+				com.jaymospowers.mortal.gravitas.GravitasKit.key(player, key, down);
+			} else {
+				com.jaymospowers.mortal.MortalKit.key(player, key, down);
+			}
 		}
 		if (power != null && !Mastery.isUsable(player, key)) {
 			if (down) {

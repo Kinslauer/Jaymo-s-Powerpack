@@ -16,3 +16,8 @@ So: the ported code in Jaymo's Kingdoms (`SolmeriFlight`, `GravitasClient`, `Sol
 the flying poses in `kingdoms/src/main/resources/assets/jaymoskingdoms/solmeri_flight/poses.json` come from Viltrumite Flight 1.7.0 (Fabric 1.20.1),
 and baranhan is named in the credits screen (`src/main/resources/assets/jaymospowers/texts/credits.json`) and in
 `docs/PackPage-Credits.md`. Tell baranhan once the whole library is ported.
+
+The Gravitas moves in Jaymo's Powers (`src/main/java/com/jaymospowers/mortal/gravitas/`: `GravitasMove`, `GravitasKit`, `GravitasActs`)
+follow Viltrumite's abilities (Viltrumite Core 1.12.5, Fabric 1.20.1, `dev.baranhan.viltrumitecore`): their shapes, timings and numbers
+(halved, Andy's pick), rewritten on our own systems. No Viltrumite model, animation, texture or sound is used. baranhan is credited for
+them in `credits.json` and `docs/PackPage-Credits.md`.

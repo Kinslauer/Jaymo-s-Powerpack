@@ -354,8 +354,13 @@ public final class TestUnlocks {
 	static void powers(ServerPlayer player) {
 		Power power = Powers.of(player);
 		if (power == null) {
-			// none yet: a pick of any power (the powers screen), unlocked like the rest once taken
-			player.setAttached(PICK, true);
+			// none yet: a pick of any power (the powers screen), unlocked like the rest once taken; the Solmeri blood never takes
+			// one, and has every Gravitas move at full strength instead
+			if (HeavyBlood.is(player)) {
+				com.jaymospowers.mortal.gravitas.GravitasKit.unlockAll(player);
+			} else {
+				player.setAttached(PICK, true);
+			}
 		} else {
 			// every ability (as a power given by hand has them) and the last Mastery rank
 			Mastery.unlockAll(player);
