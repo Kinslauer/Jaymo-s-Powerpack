@@ -107,12 +107,6 @@ public final class FarPlacesTests {
 		return f;
 	}
 
-	private static void unrealm(final MinecraftServer server, final Faction f) {
-		final Map<String, CastleCourts.Court> next = new HashMap<>(server.overworld().getAttachedOrElse(CastleCourts.COURTS, Map.of()));
-		next.remove(Integer.toString(f.id()));
-		server.overworld().setAttached(CastleCourts.COURTS, Map.copyOf(next));
-	}
-
 	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theFarPlacesHaveTheirSets(final GameTestHelper helper) {
 		final var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
@@ -127,6 +121,7 @@ public final class FarPlacesTests {
 			items += table.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST), i + 1L).size();
 		}
 		check(helper, items >= 60, "the factory's chests gave %s things in twenty", items);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -155,6 +150,7 @@ public final class FarPlacesTests {
 			}
 			check(helper, roof, "no roof over %s %s", at[0], at[1]);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -195,6 +191,7 @@ public final class FarPlacesTests {
 		SwordSchool.ended(level, player, master, 2, "test", Duels.Outcome.WON);
 		check(helper, player.getInventory().countItem(blade) == 1, "a second blade");
 		level.getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -216,6 +213,7 @@ public final class FarPlacesTests {
 		check(helper, QuietPlaces.stay(level, player, who), "turned away with coin in hand");
 		check(helper, player.getMaxHealth() == before + (float)QuietPlaces.LIFT && player.getHealth() == player.getMaxHealth(), "health %s of %s, from %s", player.getHealth(), player.getMaxHealth(), before);
 		server.getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -238,6 +236,7 @@ public final class FarPlacesTests {
 		check(helper, FarTowns.shuts(towns) != FarTowns.open(level), "its doors keep the wrong hours");
 		unsite(level.getServer(), key);
 		level.getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -259,6 +258,7 @@ public final class FarPlacesTests {
 		}
 		unsite(helper.getLevel().getServer(), key);
 		helper.getLevel().getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -275,6 +275,7 @@ public final class FarPlacesTests {
 		WonHolds.arm(hand, false);
 		check(helper, gained(captain, before, WonHolds.CAPTAIN_HEALTH), "the captain has %s, from %s", captain.getMaxHealth(), before);
 		check(helper, hand.getMaxHealth() < captain.getMaxHealth() && !hand.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !hand.getMainHandItem().isEmpty(), "a hand without harness or blade");
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -304,6 +305,7 @@ public final class FarPlacesTests {
 		}
 		check(helper, Academy.study(player).mage() && Math.abs(Academy.power(player) - (1.0F + Academy.LESSON * Academy.LESSONS + Academy.MAGE)) < 1.0E-4F, "a full mage at %s", Academy.power(player));
 		server.getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -317,6 +319,7 @@ public final class FarPlacesTests {
 		Agnoia.harmed(level, player);
 		check(helper, Agnoia.shut(player) && player.getAttachedOrElse(Agnoia.SHUT, 0L) == Production.day(level.getServer()) + Agnoia.DAYS, "not shut out for ten days");
 		level.getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -339,7 +342,7 @@ public final class FarPlacesTests {
 		check(helper, gained(guard, health, 60.0) && guard.getItemBySlot(EquipmentSlot.CHEST).is(Items.NETHERITE_CHESTPLATE)
 			&& guard.getAttributeValue(Attributes.ARMOR_TOUGHNESS) >= 8.0, "a guard like any other");
 		server.getPlayerList().remove(player);
-		unrealm(server, holy);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -357,7 +360,7 @@ public final class FarPlacesTests {
 		HiddenCourt.burned(courtier, player);
 		check(helper, HiddenCourt.proven(CastleCourts.of(server, f), player.getUUID()) && Reputation.get(player, f.id()) <= Reputation.MIN, "not found out: %s", Reputation.get(player, f.id()));
 		server.getPlayerList().remove(player);
-		unrealm(server, f);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -373,6 +376,7 @@ public final class FarPlacesTests {
 		FarPlaces.learn(player, "agnoia");
 		check(helper, FarPlaces.known(player, "agnoia") && !FarPlaces.known(player, "ernmore") && player.getAttached(FarPlaces.KNOWN).size() == 1, "what they know is wrong");
 		helper.getLevel().getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -415,6 +419,7 @@ public final class FarPlacesTests {
 				check(helper, end != null && end == level.getBlockEntity(stone), "the shaft at %s, %s ends at %s, not %s", hub[0], hub[1], end, stone);
 			}
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -432,6 +437,7 @@ public final class FarPlacesTests {
 		final var foreman = machines.getFirst();
 		check(helper, foreman.getMaxHealth() == 440.0F && foreman.isPersistenceRequired() && foreman.hasCustomName(), "a foreman of %s", foreman.getMaxHealth());
 		foreman.discard();
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 }
