@@ -82,3 +82,40 @@ view beside the outfits above; the disc's exact pixels; the other sky cells unch
 - Sky: Solmere's `POD_CELLS` entry in `HighSkyClient` becomes `{1, 3}`.
 - The star map does not read `high_sky.png`: `ZFighterSpaceArt` draws worlds from two colours and a pattern. For the picture to
   show there too, it has to read this cell.
+
+## 3. Their gold plates (Andy, 2026-12-24)
+"they should all have a similar valor", "similar to the gold warrior plate". In a fight, gold plates grow up a Solmeri's arms from the
+hand. Every one of them has it, children too, each covering more or less of the arm, in one of three plate shapes and the same gold.
+Original design. Match the bronze on `solmeri/warrior_m_coat_0.png`: its ramp is #704424, #a8763c, #c99550, #e4b973. You may add
+one darker line shade (about #4a2c18) and one small highlight (about #f6dfa8), and nothing else.
+
+Drawn pixel by pixel by you, not by a noise script. `docs/Vanilla-Style.md` applies: hard pixels, light from above and the top left.
+All files go in `kingdoms/src/main/resources/assets/jaymoskingdoms/textures/entity/valor/`. Existing ones there (`iron_*`, `plate_iron*`,
+`scale_*`) show the layout; do not change or copy them.
+
+**The coat under the plates**, `solmeri_0.png` to `solmeri_4.png`: 64x64 RGBA, alpha 0 or 255. The player skin layout, base layer only.
+It is thin beaten gold over the arm, quieter and darker than the plates so they stand out. The four faces of an arm are side by side
+(right arm x 40-55, left arm x 32-47), 12 rows from shoulder to hand (right y 20-31, left y 52-63).
+How many rows it covers, counted up from the hand, by number: 0: 3, 1: 6, 2: 8, 3: 12, 4: 12.
+- Always also paint the hand's end (right x 47-51, y 16-19; left x 39-43, y 48-51).
+- 3 and 4 also paint the shoulder's top (right x 44-47, y 16-19; left x 36-39, y 48-51). Where that meets the hand's end (x 47 and 39), the hand's end is hidden, so
+  let the shoulder's top have that column.
+- 4 also creeps over the shoulders onto the body: top x 20-21 and 26-27, y 16-19; sides x 16-19 and 28-31, y 20-22; front x 20-21 and
+  26-27, y 20-23; back x 32-33 and 38-39, y 20-23.
+- The upper edge of 0, 1 and 2 may be uneven by one row. The pattern carries on across the four faces with no seam, and each number is the same
+  drawing as the one before it with more of it showing.
+
+**Its glowing lines**, `solmeri_veins_0.png` to `solmeri_veins_4.png`: the same size, only pure white (#ffffff) pixels, on the coat's own engraved lines
+and only where that number's coat is painted. Thin and few: the game lights them in a colour.
+
+**The plates**, `plate_solmeri_bands.png`, `plate_solmeri_scales.png`, `plate_solmeri_long.png`: 32x16 RGBA, alpha 0 or 255. A box 8x8 and 2 thick.
+Paint the same 8x8 plate at x 2-9, y 2-9 and at x 12-19, y 2-9, and its edges in the dark shades at x 2-17, y 0-1 and at x 0-1 and
+x 10-11, y 2-9. Nothing else. The game squeezes the 8x8 to the plate's real size, so keep to a few bold shapes:
+- `bands`: a full rectangle, seen about 4.4 wide and 1.3 high. Lit top edge, dark bottom edge.
+- `scales`: rounded at the bottom, corners cut away (transparent), seen about 1.6 by 1.6. A lit upper middle, a dark rim.
+- `long`: a tall narrow plate with a pointed lower end, corners cut away, seen about 2 wide and 4.4 high. One ridge down the middle.
+
+**Their rims**, `plate_solmeri_<shape>_glow.png`: the same size, only pure white, only on painted pixels of the two 8x8 faces: the plate's rim or ridge.
+
+Check and look: `python tools/valor_check.py --sheet out.png`. It lists faults and draws an arm for each shape at each of the five sizes.
+16 files in all. Draw them all, look at the sheet, fix what looks wrong, then stop. Andy approves them before they go in.

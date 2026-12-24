@@ -297,6 +297,7 @@ public final class ZFighterFolk {
 			}
 		}
 		e.addTag(SOLMERI_STANDING + standing);
+		Gravitas.give(e, standing);
 		if (McaCompat.LOADED) {
 			McaBridge.solmeriStanding(e, standing == 3);
 		}
@@ -355,6 +356,11 @@ public final class ZFighterFolk {
 		if (kind != null && !kind.equals(mob.getAttached(PART))) {
 			mob.setAttached(PART, kind);
 		}
+		if (SOLMERI_KIND.equals(kind) && Gravitas.of(mob) == null) {
+			// (one who came to their home before the power did)
+			Gravitas.give(mob, solmeriStanding(mob));
+		}
+		Gravitas.mend(mob);
 		if (DEMON_MASTER_KIND.equals(kind) && VillagerHeritage.of(mob) != Heritage.Kind.EMBERBORN) {
 			// (Andy 2026-12-13) a demon master is one of the Nether's own: Emberborn the fire took, a Flame Avatar ({@link #flameAvatar})
 			VillagerHeritage.born(mob, Heritage.Kind.EMBERBORN, null);

@@ -132,6 +132,40 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
+	@GameTest(maxTicks = 300)
+	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {
+		floor(helper);
+		for (int s = ORDINARY; s <= CHILD; s++) {
+			final PathfinderMob mob = make(helper, new Vec3(2.5, 1.0, 2.5), s);
+			final int reach = Gravitas.reach(mob);
+			check(helper, reach >= (s == RULER ? Gravitas.SHOULDER : s == WARRIOR ? 2 : 0), "standing %s has arms of %s", s, reach);
+			check(helper, (mob.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) == 0, "standing %s's arms show with nobody to fight", s);
+			mob.discard();
+		}
+		final PathfinderMob gold = make(helper, new Vec3(2.5, 1.0, 2.5), ORDINARY), other = make(helper, new Vec3(5.5, 1.0, 2.5), ORDINARY);
+		gold.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(Gravitas.Shape.BANDS.ordinal(), 3));
+		other.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(Gravitas.Shape.LONG.ordinal(), 4));
+		final var blow = helper.getLevel().damageSources().mobAttack(other);
+		final float less = Gravitas.dealt(gold, blow, 100.0F), want = 100.0F * (1.0F + Valor.ARMAMENT[4] + Gravitas.LONG) * (1.0F - Valor.REINFORCE[3] - Gravitas.BANDS);
+		check(helper, Math.abs(less - want) < 0.01F, "a blow of 100 came to %s, not %s", less, want);
+		check(helper, (gold.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) != 0 && (other.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) != 0, "their arms don't show in a fight");
+		gold.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 4.0F);
+		check(helper, Gravitas.left(gold) == 3, "a light blow cracked them");
+		gold.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 90.0F);
+		check(helper, Gravitas.left(gold) == 2 && Gravitas.reach(gold) == 3, "after a great blow %s of %s is left", Gravitas.left(gold), Gravitas.reach(gold));
+		helper.runAfterDelay(Gravitas.OVER + 20, () -> {
+			check(helper, Gravitas.left(gold) == 2 && (gold.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) == 0, "%s left once the fight is over, state %s",
+				Gravitas.left(gold), gold.getAttachedOrElse(Gravitas.STATE, 0));
+			gold.setAttached(Gravitas.BROKEN, new Gravitas.Broken(1, Gravitas.day(gold) - 1L));
+			Gravitas.mend(gold);
+			check(helper, Gravitas.left(gold) == 3, "%s left the next day", Gravitas.left(gold));
+			gold.discard();
+			other.discard();
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void aChildIsOutOfHarmsWayAndGrowsUp(final GameTestHelper helper) {
 		floor(helper);
