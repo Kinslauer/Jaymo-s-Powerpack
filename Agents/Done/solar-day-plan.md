@@ -45,3 +45,6 @@ Andy: "start". T4 (fishing, crab pots, flotsam, drowned, the tidal stream, Tideb
 
 ## Merged (2026-12-08)
 Andy: "merge". #2901 merged. Next in the build order: step 3 (one solar model, Cinder as the evening star), step 4 (the sky from each world), T6 behind a setting.
+
+## Finish (2026-12-24)
+Andy: "finish this", then "Leftovers, then orbits". Steps 1-8 were already merged (#3011, #3033, #3037). PR 1: the deep-space turn kept in step with far worlds' own clocks (`Solar.ownClock`) and the plan doc caught up. PR 2: step 9, the worlds on their orbits.
