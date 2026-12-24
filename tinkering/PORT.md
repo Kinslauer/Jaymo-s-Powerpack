@@ -427,6 +427,8 @@ lists what they add). What the pack does differently from this mod on its own, a
   and `TinkerShots` (what a bow and an arrow are made of, for Powers' archery).
 - Use on Tinkers' own fishing rod draws the cast back and throws on release, as the pack's other rods do; sneak + use turns the
   drag. Fishing from another tool, the attack key or armour casts at once, as Tinkers' does.
+  A metal limb makes it a sea rod (the remake asked for a metal hook, but Tinkers' hooks are arrow heads, mostly stones), and
+  a limb and hook that both take the heat fish lava.
 - Buckets of anything molten burn bare hands, like lava buckets.
 - Silver steel sits a little under steel, as it did in the remake, whose steel was much stronger than Tinkers' is.
 - What comes from falling stars and dragons is in `exclude_from_loot`, so ancient tools aren't made of it.

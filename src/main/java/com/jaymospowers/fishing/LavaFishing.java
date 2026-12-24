@@ -22,16 +22,19 @@ import slimeknights.tconstruct.tools.TinkerTools;
 
 /**
  * Fishing the fire (Andy picked it from the Tide list). A hook that lands in lava burns up unless the rod is heat-proof: a
- * Tinkering rod whose limb and hook are both forged of something that takes the heat ({@link #HEAT_PROOF}; the iron rule, so
- * no plain iron or wood will do). A heat-proof rod's hook floats on the lava as a bobber floats on water, and the Ash's
+ * Tinkering rod whose limb and hook both take the heat ({@link #HEAT_PROOF_LIMBS}, {@link #HEAT_PROOF_HOOKS}; no plain iron
+ * or wood will do). A heat-proof rod's hook floats on the lava as a bobber floats on water, and the Ash's
  * lava fish ({@link LavaFish}) come to it as they would to any baited hook ({@link FishBites}); water fish never come to a
  * hook in lava, nor lava fish to one in water.
  */
 public final class LavaFishing {
-	/** The materials that take a lava lake's heat: the seared and black stones, the hot-forged alloys, a blaze rod, a fire dragon's bone. */
-	static final Set<TinkerMaterial> HEAT_PROOF = Set.of(TinkerMaterial.SEARED_STONE, TinkerMaterial.ROCK_BLACKSTONE,
-		TinkerMaterial.CINDER_BRONZE, TinkerMaterial.BLAZE_ROD, TinkerMaterial.COBALT, TinkerMaterial.MANYULLYN,
-		TinkerMaterial.HEPATIZON, TinkerMaterial.STEEL, TinkerMaterial.QUEEN_SLIME, TinkerMaterial.EMBER_DRAGON_BONE);
+	/** The limbs that take a lava lake's heat: the hot-forged metals, queen's slime, a blaze's bone, a fire dragon's. */
+	public static final Set<TinkerMaterial> HEAT_PROOF_LIMBS = Set.of(TinkerMaterial.BLAZING_BONE,
+		TinkerMaterial.COBALT, TinkerMaterial.MANYULLYN, TinkerMaterial.HEPATIZON, TinkerMaterial.STEEL, TinkerMaterial.QUEEN_SLIME,
+		TinkerMaterial.EMBER_DRAGON_BONE);
+	/** The hooks that do (Tinkers' hooks are arrow heads, so mostly stones): quartz, a fire dragon's bone, and what fell burning. */
+	public static final Set<TinkerMaterial> HEAT_PROOF_HOOKS = Set.of(TinkerMaterial.QUARTZ, TinkerMaterial.EMBER_DRAGON_BONE,
+		TinkerMaterial.STAR_METAL, TinkerMaterial.GLIMMER, TinkerMaterial.VOID_SHARD);
 	/** Which of a tinkered rod's parts are held to the heat: the limb and the hook (the line stays above it). */
 	private static final int LIMB = 0, HOOK = 2;
 
@@ -44,16 +47,17 @@ public final class LavaFishing {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(rod);
-		return materials.size() > HOOK && HEAT_PROOF.contains(materials.get(LIMB)) && HEAT_PROOF.contains(materials.get(HOOK));
+		return materials.size() > HOOK && HEAT_PROOF_LIMBS.contains(materials.get(LIMB))
+			&& HEAT_PROOF_HOOKS.contains(materials.get(HOOK));
 	}
 
-	/** {@code rod} is a tinkered rod with a metal hook: the stronger line, and the big fish of the sea. */
+	/** {@code rod} is a tinkered rod with a metal limb: the stronger line, and the big fish of the sea. */
 	public static boolean seaRod(ItemStack rod) {
 		if (!rod.is(TinkerTools.fishingRod.get()) || ToolStats.isBroken(rod)) {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(rod);
-		return materials.size() > HOOK && materials.get(HOOK).metal();
+		return !materials.isEmpty() && materials.get(LIMB).metal();
 	}
 
 	/** The top of the lava at {@code pos}, or NaN if {@code pos} isn't in lava. */

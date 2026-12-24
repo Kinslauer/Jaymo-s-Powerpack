@@ -53,7 +53,7 @@ public final class TinkerMaterial {
 	public static final TinkerMaterial EMBER_DRAGON_BONE = get("ember_dragon_bone"), RIME_DRAGON_BONE = get("rime_dragon_bone"),
 		VENOM_DRAGON_BONE = get("venom_dragon_bone"), STORM_DRAGON_BONE = get("storm_dragon_bone"), DEEP_TOOTH = get("deep_tooth");
 	public static final TinkerMaterial LEATHER = get("leather"), STRING = get("string"), VINE = get("vine"), FEATHER = get("feather"),
-		LEAVES = get("leaves"), BLAZE_ROD = get("blaze_rod");
+		LEAVES = get("leaves"), BLAZE_ROD = get("blaze_rod"), BLAZING_BONE = get("blazing_bone"), QUARTZ = get("quartz");
 
 	/** The short name, or the port's full one ({@code tconstruct:ardite}) for a material our code has no name for. */
 	public final String id;

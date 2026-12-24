@@ -261,9 +261,15 @@ public final class TinkeringTests {
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		final TinkerMaterial flint = TinkerMaterial.byId("flint");
 		final ItemStack rod = tool(ToolType.FISHING_ROD, TinkerMaterial.WOOD, TinkerMaterial.byId("string"), flint);
-		check(helper, com.jaymospowers.fishing.Tackle.rodOf(rod) == com.jaymospowers.fishing.Tackle.Rod.VANILLA, "a flint hook fishes as a plain rod");
-		check(helper, com.jaymospowers.fishing.Tackle.rodOf(tool(ToolType.FISHING_ROD, TinkerMaterial.WOOD, TinkerMaterial.byId("string"),
-			TinkerMaterial.byId("iron"))) == com.jaymospowers.fishing.Tackle.Rod.SEA, "an iron hook makes a sea rod");
+		check(helper, com.jaymospowers.fishing.Tackle.rodOf(rod) == com.jaymospowers.fishing.Tackle.Rod.VANILLA, "a wooden limb fishes as a plain rod");
+		check(helper, com.jaymospowers.fishing.Tackle.rodOf(tool(ToolType.FISHING_ROD, TinkerMaterial.IRON, TinkerMaterial.STRING, flint))
+			== com.jaymospowers.fishing.Tackle.Rod.SEA, "an iron limb makes a sea rod");
+		for (final TinkerMaterial limb : com.jaymospowers.fishing.LavaFishing.HEAT_PROOF_LIMBS) {
+			for (final TinkerMaterial hook : com.jaymospowers.fishing.LavaFishing.HEAT_PROOF_HOOKS) {
+				final ItemStack made = tool(ToolType.FISHING_ROD, limb, TinkerMaterial.STRING, hook);
+				check(helper, com.jaymospowers.fishing.LavaFishing.heatProof(made), "a rod of %s and %s fishes lava, not %s", limb, hook, ToolStats.materials(made));
+			}
+		}
 		double[] thrown = new double[2];
 		for (int i = 0; i < 2; i++) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, rod.copy());

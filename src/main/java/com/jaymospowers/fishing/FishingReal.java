@@ -637,7 +637,7 @@ public final class FishingReal {
         return isMetalRodItem(player.getItemInHand(InteractionHand.MAIN_HAND));
     }
 
-    /** Whether {@code stack} is the metal fishing rod, or a tinkered rod with a metal hook. */
+    /** Whether {@code stack} is the metal fishing rod, or a tinkered rod with a metal limb. */
     public static boolean isMetalRodItem(ItemStack stack) {
         return METAL_ROD != null && stack.is(METAL_ROD) || LavaFishing.seaRod(stack);
     }
