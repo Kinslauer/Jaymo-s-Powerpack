@@ -609,6 +609,9 @@ public final class LoreFilmClient {
 
 	public static void register() {
 		ShadowFlameParticle.register();
+		// (Kitchen's interact key asks here: while a film has the screen it picks nothing, so nothing near you is outlined)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:film_has_screen",
+			(java.util.function.BooleanSupplier) LoreFilmClient::locked);
 		ClientPlayNetworking.registerGlobalReceiver(LoreFilms.Play.TYPE,
 			(payload, context) -> context.client().execute(() -> start(context.client(), payload.film(), Boolean.getBoolean(RECORD_PROPERTY), payload.ford(), payload.keep(),
 				payload.seat(), payload.site().stream().mapToInt(Integer::intValue).toArray())));

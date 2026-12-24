@@ -112,6 +112,11 @@ public final class InteractKey {
 	static final String[] COMBAT_MODE = {"jaymospowers:interact_combat_mode", InteractKey.KITCHEN_COMBAT_MODE};
 	/** Kitchen's own (Vanilla+, without Powers): its combat mode. */
 	public static final String KITCHEN_COMBAT_MODE = "jaymoskitchen:interact_combat_mode";
+	/**
+	 * Whether a film has the screen, a {@code BooleanSupplier} Kingdoms puts there. While one does the key has nothing: no
+	 * outline, no prompt and no press, since a film carries you past doors, chests and people you are not there to use.
+	 */
+	static final String FILM = "jaymoskingdoms:film_has_screen";
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(JaymosKitchen.id("interact"));
 	private static final double CONE_COS = Math.cos(Math.toRadians(CONE_DEGREES));
 
@@ -189,7 +194,7 @@ public final class InteractKey {
 			pressed = true;
 		}
 		if (player == null || minecraft.level == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
-			|| CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null) {
+			|| CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null || filmHasScreen()) {
 			target = near = shown = null;
 			heldOn = null;
 			steady = 0;
@@ -390,6 +395,18 @@ public final class InteractKey {
 				} catch (RuntimeException e) {
 					// (another mod's answer failed: go on without it)
 				}
+			}
+		}
+		return false;
+	}
+
+	/** Whether a film has the screen, so Kingdoms says ({@link #FILM}). */
+	static boolean filmHasScreen() {
+		if (FabricLoader.getInstance().getObjectShare().get(FILM) instanceof java.util.function.BooleanSupplier on) {
+			try {
+				return on.getAsBoolean();
+			} catch (RuntimeException e) {
+				// (Kingdoms' answer failed: go on without it)
 			}
 		}
 		return false;
