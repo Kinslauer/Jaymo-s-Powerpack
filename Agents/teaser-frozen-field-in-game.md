@@ -1,9 +1,9 @@
 ---
-status: working
+status: done
 task: The Reason teaser in the game, part 1 (the frozen field's opening and ending)
 branch: claude/project-thread-hgxy4z
 with: 
-pr: 
+pr: 4035
 mods: Kingdoms, Powers
 versions: 
 started: 2026-12-23

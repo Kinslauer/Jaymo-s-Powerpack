@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: claude/project-thread-6iyl29
 with: 
@@ -21,3 +21,4 @@ owns:
 
 ## Done
 See changes/kingdoms/castles-from-maps.md. Compiled and the worldgen files read by the game's codecs; not played.
+- 2026-12-24 02:10 PR #4033 is merged into master; moved to Agents/Done.
