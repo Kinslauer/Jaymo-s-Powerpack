@@ -124,6 +124,14 @@ public final class Polestar extends XenoForm {
 
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
+		act(player, live, key, down, player.isShiftKeyDown());
+	}
+
+	/**
+	 * {@code key} as Polestar's, {@code sneak} picking Pin (R) and Ride (V): the band's own keys, or a lodestone's slots (Powers'
+	 * {@code mortal.gravitas.Lodestones}), whose Sneak picks a slot and not a move.
+	 */
+	public void act(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down, boolean sneak) {
 		if (key == PowerKey.ABILITY_4) {
 			if (live.field != down) {
 				live.field = down;
@@ -139,7 +147,7 @@ public final class Polestar extends XenoForm {
 		}
 		switch (key) {
 			case ABILITY_1 -> {
-				if (player.isShiftKeyDown()) {
+				if (sneak) {
 					if (ready(player, live, R)) {
 						pin(player);
 						cooldown(player, live, R, PIN_COOLDOWN);
@@ -159,7 +167,7 @@ public final class Polestar extends XenoForm {
 				if (!ready(player, live, V)) {
 					return;
 				}
-				if (live.lifted != null && player.isShiftKeyDown()) {
+				if (live.lifted != null && sneak) {
 					// ride it, or step off it
 					if (RIDING.remove(player.getUUID())) {
 						drop(player, live, Vec3.ZERO);
@@ -236,8 +244,8 @@ public final class Polestar extends XenoForm {
 		}
 	}
 
-	/** Every tick, while any Polestar plays: the pinned stay flat till their time is up. */
-	private static void holdPinned(ServerLevel level) {
+	/** Every tick, while any Polestar plays (or a lodestone): the pinned stay flat till their time is up. */
+	public static void holdPinned(ServerLevel level) {
 		if (PINNED.isEmpty()) {
 			return;
 		}

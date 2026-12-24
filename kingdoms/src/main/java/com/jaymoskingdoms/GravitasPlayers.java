@@ -191,13 +191,27 @@ public final class GravitasPlayers {
 		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD;
 	}
 
-	/** {@code player} lives on as a child of theirs ({@link Lineage}): the plates stay with the elder, and the child's own ({@code own}) are theirs. */
-	static void handOver(ServerPlayer player, LivingEntity elder, Gravitas.@Nullable Data own) {
+	/**
+	 * {@code player} lives on as a child of theirs ({@link Lineage}): the plates stay with the elder, and the child's own ({@code own}) are
+	 * theirs; so is whether the child was born a lodestone ({@code ownLode}).
+	 */
+	static void handOver(ServerPlayer player, LivingEntity elder, Gravitas.@Nullable Data own, @Nullable Boolean ownLode) {
 		Gravitas.Data had = Gravitas.of(player);
 		if (had != null) {
 			elder.setAttached(Gravitas.GRAVITAS, had);
 		} else {
 			elder.removeAttached(Gravitas.GRAVITAS);
+		}
+		Boolean hadLode = player.getAttached(Gravitas.LODESTONE);
+		if (hadLode != null) {
+			elder.setAttached(Gravitas.LODESTONE, hadLode);
+		} else {
+			elder.removeAttached(Gravitas.LODESTONE);
+		}
+		if (ownLode != null) {
+			player.setAttached(Gravitas.LODESTONE, ownLode);
+		} else {
+			player.removeAttached(Gravitas.LODESTONE);
 		}
 		LIVE.remove(player.getUUID());
 		player.removeAttached(Gravitas.STATE);

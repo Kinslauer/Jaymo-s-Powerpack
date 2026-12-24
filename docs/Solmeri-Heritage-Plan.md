@@ -98,11 +98,17 @@ and https://claude.ai/artifact/TzQBGEMkXx8hs9jmXfGGzM)
   Lodestar's five (the pole on C) by the shoulder, in the same loadout. Dark red bands through their gold. NPCs use it fully. Respected,
   but it does not count for pride. One in four of a lodestone's children have it.
 - Lore "What the ground takes" approved; reworded after the "scoff" note, so it waits on Andy again.
-- Order: PR 1 the blood (merged, #4100), PR 2 the Viltrumite moves (built), PR 3 lodestones, PR 4 tendrils for every symbiote host.
+- Order: PR 1 the blood (merged, #4100), PR 2 the Viltrumite moves (merged, #4101), PR 3 lodestones (built), PR 4 tendrils for every
+  symbiote host.
 - PR 2 as built: `mortal.gravitas` in Powers. `GravitasMove` (the eight, their step of the arm and waits), `GravitasKit` (the slots,
   learning at Mastery's pace, strength from a tenth to full over 100 landings, the `SetSlot` packet), `GravitasActs` (the moves for
   players and for `Solmeri.fight`, Viltrumite's shapes at half its numbers). Grab sits at the hands (Andy ticked it without a step).
   The client sends the ability keys for the blood though they have no power (it sends them only for a power otherwise).
+- PR 3 as built: `Gravitas.LODESTONE` (Kingdoms) is settled once when the gold comes (born, or a born player's start; never at a
+  throne), a lodestone's child one in four; the bands are their own textures. In Powers, `LodeMove` (Pull, Pin, Repel, Lift, Ride,
+  Field) sit in the Gravitas slots; `Lodestones` drives the real `Polestar` and `Lodestar` with stand-ins of the band's state, so the
+  moves are the alien's exactly and no charge is spent. Pin and Ride stay Polestar's at the shoulder (Lodestar has none). The Solmeri's
+  own are written for mobs (pull, throw back, torn-out iron, arrows, the pole); they don't Pin or Ride.
 
 ## Where it fits in the code
 - The look: `ValorLook` and `ValorPlates` (Kingdoms client) draw a coat and plates from a look, a rank and a shape. Gravitas needs its own

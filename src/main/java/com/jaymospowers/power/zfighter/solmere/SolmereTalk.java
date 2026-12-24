@@ -78,6 +78,8 @@ public final class SolmereTalk {
 		options.add(answer(player, mob, "hidden"));
 		// (Andy, 2026-12-24: they scoff at anyone who would call what others have "power" at all)
 		options.add(answer(player, mob, "powers"));
+		// (Andy's picks, 2026-12-24) the lodestones: their due, but it does not count for pride; only the gold counts
+		options.add(answer(player, mob, "lodestones"));
 		options.add(arms(player, mob, "arms", null));
 		measure(player, mob, options);
 		if (!earned) {

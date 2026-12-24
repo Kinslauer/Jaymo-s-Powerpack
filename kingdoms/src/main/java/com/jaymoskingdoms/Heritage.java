@@ -730,9 +730,10 @@ public final class Heritage {
 		IllagerBlood.attributes(player, kind);
 		// a born orc's bigger body
 		RaisedPeoples.attributes(player, kind);
-		// a Solmeri's golden hands
+		// a Solmeri's golden hands, and (born to the blood, never won at a throne) whether they are a lodestone
 		if (kind == Kind.SOLMERI) {
 			GravitasPlayers.born(player, 0);
+			Gravitas.settleLodestone(player);
 		}
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);

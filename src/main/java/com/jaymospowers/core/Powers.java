@@ -444,6 +444,11 @@ public final class Powers {
 			return;
 		}
 		Power power = of(player);
+		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+			// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood: C is Lodestar's pole, once the gold is over the shoulder
+			com.jaymospowers.mortal.gravitas.Lodestones.ultimate(player, down);
+			return;
+		}
 		// (hold, wait, release) a single-press ultimate can be held charged and loosed on release
 		if (power != null && power.ultimateHeld(player) && power.ultimateAnswers(player) && player.isAlive() && !player.isSpectator()
 			&& !(down && silenced(player)) && UltimateHold.key(player, down, () -> {
