@@ -3,11 +3,15 @@ package com.jaymospowers.client.armory;
 import com.jaymospowers.armory.Cyclebow;
 import com.jaymospowers.armory.TaczGuns;
 import com.jaymospowers.armory.TaczRepeaters;
-import com.jaymospowers.tinkering.TinkerTool;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import java.util.ArrayList;
+import net.minecraft.client.Minecraft;
+import slimeknights.mantle.client.TooltipKey;
+import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
+import slimeknights.tconstruct.library.tools.stack.ToolStack;
 
 /**
  * The repeaters' tooltips on TaCZ ({@link TaczRepeaters}): the bolts in them, the next first (as the cyclebow's always
@@ -28,8 +32,8 @@ public final class TaczRepeatersClient {
 			List<ItemStackTemplate> bolts = stack.getOrDefault(TaczRepeaters.BOLTS, List.of());
 			Cyclebow.describe(bolts, lines::add);
 			ItemStack forged = TaczRepeaters.forged(stack);
-			if (forged.getItem() instanceof TinkerTool tool) {
-				TinkerTool.tooltip(forged, tool.type(), lines::add);
+			if (forged.getItem() instanceof IModifiableDisplay tool) {
+				lines.addAll(tool.getStatInformation(ToolStack.from(forged), Minecraft.getInstance().player, new ArrayList<>(), TooltipKey.NORMAL, flag));
 			}
 		});
 	}
