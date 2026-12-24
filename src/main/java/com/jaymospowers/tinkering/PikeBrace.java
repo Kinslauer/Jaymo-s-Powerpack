@@ -73,7 +73,7 @@ public final class PikeBrace {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
 	}
 
-	/** A Tool Station pike. */
+	/** A Tinker Station pike. */
 	public static boolean isPike(ItemStack stack) {
 		return stack.is(PIKE);
 	}

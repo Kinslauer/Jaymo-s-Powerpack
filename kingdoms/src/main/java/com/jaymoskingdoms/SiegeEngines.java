@@ -104,7 +104,7 @@ public final class SiegeEngines {
 	}
 
 	/**
-	 * An engine's iron: a forged iron plate from Powers' Tool Station (a Large Plate of iron, pig iron, steel...), as iron
+	 * An engine's iron: a forged iron plate from Powers' Tinker Station (a Large Plate of iron, pig iron, steel...), as iron
 	 * tools are forged and never crafted. Without Powers, an iron ingot.
 	 */
 	@SuppressWarnings("unchecked")

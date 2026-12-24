@@ -80,7 +80,7 @@ public final class Tinkering {
 	public static final Item[] BOG_IRON_ARMOUR = new Item[4];
 	/** Where silver ore is placed (veins of up to 9 between the bottom of the world and y 48, most around y -8). */
 	public static final ResourceKey<PlacedFeature> SILVER_ORE_FEATURE = ResourceKey.create(Registries.PLACED_FEATURE, JaymosPowers.id("ore_silver"));
-	/** (0.18.52) Told of every tool taken from a Tool Station that has iron (or better) in it: the player and the tool. Jaymo's Kingdoms adds one (by reflection) for its first-forged-tool deed. */
+	/** (0.18.52) Told of every tool taken from a Tinker Station that has iron (or better) in it: the player and the tool. Jaymo's Kingdoms adds one (by reflection) for its first-forged-tool deed. */
 	public static final List<java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, ItemStack>> TOOL_BUILT_LISTENERS = new ArrayList<>();
 	/** (0.18.52) The materials that make a tool a forged iron one. */
 	static final Set<TinkerMaterial> IRONWORK = Set.of(TinkerMaterial.IRON, TinkerMaterial.PIG_IRON, TinkerMaterial.STEEL);

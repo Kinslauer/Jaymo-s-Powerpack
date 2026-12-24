@@ -429,7 +429,7 @@ public final class Workshop {
 		}
 	}
 
-	/** Gunsmith: the mark on a barrel goes onto the gun the Tool Station builds on it. */
+	/** Gunsmith: the mark on a barrel goes onto the gun the Tinker Station builds on it. */
 	private static void assembled(ItemStack barrel, ItemStack made) {
 		CustomData data = barrel.get(DataComponents.CUSTOM_DATA);
 		float share = data == null ? 0.0F : data.copyTag().getFloatOr(SMITH_TAG, 0.0F);

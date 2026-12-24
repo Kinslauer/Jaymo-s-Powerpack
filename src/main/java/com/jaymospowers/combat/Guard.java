@@ -110,7 +110,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
  * monster, a mob that's swinging at you, the one you're locked onto) raises the guard ({@link #guardsAgainst},
  * {@code GuardOverTalkMixin}); sneak to talk to them anyway. Only the mob's own answer (MCA's chat, a trade) stands
  * aside: everyone's right-click-on-someone handlers (executions, reviving, paying off) still come first.</li>
- * <li>Weapons forged at the Tool Station never had the guard (their item has its own right click, for the dual-wield
+ * <li>Weapons forged at the Tinker Station never had the guard (their item has its own right click, for the dual-wield
  * dagger and thrown blades). Their melee kinds get it now ({@link #guardable}, {@code ToolStats}); a dual-wield dagger
  * in the off hand still swings on right click.</li>
  * </ul>

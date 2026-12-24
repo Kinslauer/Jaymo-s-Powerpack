@@ -11,7 +11,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
  * Wok & Bowl (docs/WokBowl-Plan.md; Andy: learned from a Mohknee cook, for a small fee, then made anywhere). "Ask About
  * the Wok" on the Interact page of a cook on Mohknee (or of a Blossom settlement): for {@link #FEE} emeralds' worth they
  * show how the wok is tossed and the steamer stacked. That sets Jaymo's Kitchen's player tag {@link #KNOWN}, which lets
- * the Tool Forge (Jaymo's Powers) make a wok and the grid a bamboo steamer. The Kitchen keeps it through death.
+ * the Tinker's Anvil (Jaymo's Powers) make a wok and the grid a bamboo steamer. The Kitchen keeps it through death.
  */
 final class WokLessons {
 	/** The Interact action. */

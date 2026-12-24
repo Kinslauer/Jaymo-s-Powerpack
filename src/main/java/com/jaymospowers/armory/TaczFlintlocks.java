@@ -257,7 +257,7 @@ public final class TaczFlintlocks {
 			net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, out, tag -> tag.putString(CHARGE_KEY, powder ? "powder" : "rod"));
 		}
 		if (HANDGONNE.equals(kind) || ARQUEBUS.equals(kind)) {
-			// (an early gun off the Tool Station keeps its barrel's forging grade, which its ball's blow goes by, and whatever
+			// (an early gun off the Tinker Station keeps its barrel's forging grade, which its ball's blow goes by, and whatever
 			// Kingdoms marked on it, a Gunsmith's barrel: EarlyGuns, Workshop)
 			if (stack.has(com.jaymospowers.tinkering.smithing.Smithing.GRADE)) {
 				out.set(com.jaymospowers.tinkering.smithing.Smithing.GRADE, stack.get(com.jaymospowers.tinkering.smithing.Smithing.GRADE));

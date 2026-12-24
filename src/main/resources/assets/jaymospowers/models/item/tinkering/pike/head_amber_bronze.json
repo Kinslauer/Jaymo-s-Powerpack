@@ -1,6 +1,0 @@
-{
-  "parent": "jaymospowers:item/tinkering/pike_tool",
-  "textures": {
-    "layer0": "jaymospowers:item/tinkering/pike/head_amber_bronze"
-  }
-}

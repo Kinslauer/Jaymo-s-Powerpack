@@ -413,9 +413,7 @@ public final class TinkerTools extends TinkerModule {
     acceptTool(output, warPick);
     acceptTool(output, battlesign);
     acceptTool(output, swasher);
-    {
-      acceptTool(output, minotaurAxe);
-    }
+    acceptTool(output, minotaurAxe);
 
     // armor
     acceptTools(output, travelersGear);

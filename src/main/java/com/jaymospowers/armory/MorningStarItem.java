@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Morning Star, from the Gritshell mod (MIT; art by Rofoo, code by Monkey_Biznec, sounds by Kerdo:
- * licenses/gritshell): a spiked ball of gritshell core on a chain, forged at the Tool Forge from the Morning Star Core
+ * licenses/gritshell): a spiked ball of gritshell core on a chain, forged at the Tinker's Anvil from the Morning Star Core
  * (Jaymo's Kingdoms), an iron chain and a tool handle ({@code ToolBuilds}).
  * <ul>
  * <li>It is a ball flail ({@link Lash}): its left click winds the ball up and swings it or jabs, the chain and ball

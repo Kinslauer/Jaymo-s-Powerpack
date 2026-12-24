@@ -20,12 +20,12 @@ import net.minecraft.world.level.block.Blocks;
  * Andy: "the dagger doesnt harvest the same way the other dagger does". The Tool Station dagger (a flint one is named
  * "Flint Dagger") cuts what a hoe does (leaves, hay, moss, sponge, sculk...) at its head's speed, on top of a sword's
  * cuts ({@code ToolStats}). Rogues &amp; Warriors' daggers (Flint Dagger and the rest) only had the sword's. Now they cut the
- * same, at their own material's speed scaled by the Tool Station dagger's {@link #SPEED_SHARE}.
+ * same, at their own material's speed scaled by the Tinker Station dagger's {@link #SPEED_SHARE}.
  */
 public final class DaggerHarvest {
-	/** The Tool Station dagger's mining multiplier: a dagger cuts at this share of its material's speed. */
+	/** The Tinker Station dagger's mining multiplier: a dagger cuts at this share of its material's speed. */
 	static final float SPEED_SHARE = 0.75F;
-	/** A material's own mining speed (vanilla's tool materials; flint as the Tool Station's), by the id's first word. */
+	/** A material's own mining speed (vanilla's tool materials; flint as the Tinker Station's), by the id's first word. */
 	static final Map<String, Float> MATERIAL_SPEED = Map.of("flint", 3.5F, "wooden", 2.0F, "stone", 4.0F, "iron", 6.0F,
 		"golden", 12.0F, "diamond", 8.0F, "netherite", 9.0F);
 	/** Any other dagger of theirs (from an add-on's metal): an iron one's speed. */

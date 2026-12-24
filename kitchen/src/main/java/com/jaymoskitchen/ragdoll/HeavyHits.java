@@ -43,7 +43,7 @@ public final class HeavyHits {
 	private static final String[] BIG_BLADE_WORDS = {"greatsword", "great_sword", "longsword", "long_sword", "claymore", "broadsword",
 		"zweihander", "flamberge", "bastard_sword", "nodachi", "odachi", "greataxe", "great_axe", "war_axe", "battleaxe", "battle_axe",
 		"glaive", "halberd", "scythe", "naginata", "bardiche", "poleaxe", "pole_axe"};
-	/** ...unless it's a part or a mould for one (a Longsword Blade at the Tool Station, a cast). */
+	/** ...unless it's a part or a mould for one (a Longsword Blade at the Tinker Station, a cast). */
 	private static final String[] NOT_A_WEAPON = {"_blade", "_head", "cast", "mold", "mould", "blueprint", "pattern", "template"};
 
 	private HeavyHits() {

@@ -88,7 +88,7 @@ public final class ArmourWear {
 	}
 
 	/**
-	 * An armour piece that breaks our way here (forged ones break by {@link Wear}'s rule instead, Tool Station armour by
+	 * An armour piece that breaks our way here (forged ones break by {@link Wear}'s rule instead, Tinker Station armour by
 	 * its tools' own).
 	 */
 	public static boolean applies(ItemStack stack) {

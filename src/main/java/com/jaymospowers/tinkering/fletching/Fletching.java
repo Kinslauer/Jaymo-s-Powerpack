@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <li>flint + stick + feather: four arrows, as ever;</li>
  * <li>an iron or steel nugget in place of the flint: four iron or steel arrows (harder-hitting, {@link TieredArrowItem});</li>
  * <li>a Tinkers arrow head, shaft or fletching (with flint, sticks and feathers standing in for the rest): a Tinkers arrow
- * ({@code tinkering/ranged/TinkerArrowItem}), four at a time as at the Tool Station;</li>
+ * ({@code tinkering/ranged/TinkerArrowItem}), four at a time as at the Tinker Station;</li>
  * <li>a lingering potion in the potion slot turns the flint arrows it makes into lingering arrows ({@link LingeringArrow}), or
  * dips up to {@link #ARROWS_PER_POTION} plain arrows put in the head slot.</li>
  * <li>a plank in place of the stick makes crossbow bolts ({@code armory/Bolts}, {@link #BOLTS_PER_SET} a set): an iron nugget a

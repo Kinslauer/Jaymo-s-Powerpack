@@ -121,7 +121,7 @@ public final class SteamTrades {
 		sell(list, 3, SteamGoods.item(k, "wool_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "leather_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "windsock"), 1);
-		// Immersive Aircraft's iron parts (forged at the Tool Station otherwise)
+		// Immersive Aircraft's iron parts (forged at the Tinker Station otherwise)
 		AircraftCompat.steamTinker(list);
 		MachineryCompat.steamTinker(list);
 		boolean noKitchen = list.isEmpty();

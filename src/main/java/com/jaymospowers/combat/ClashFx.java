@@ -249,7 +249,7 @@ public final class ClashFx {
 	/** A weapon of wood or bare stick (a wooden sword, a club, a staff): no sparks off it. */
 	public static boolean woodenWeapon(ItemStack stack) {
 		if (ToolStats.tool(stack)) {
-			// a Tool Station weapon is its head's material, which its id doesn't say
+			// a Tinker Station weapon is its head's material, which its id doesn't say
 			List<TinkerMaterial> made = ToolStats.materials(stack);
 			return !made.isEmpty() && made.getFirst().id.startsWith("wood");
 		}

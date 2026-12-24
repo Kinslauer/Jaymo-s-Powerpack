@@ -310,7 +310,7 @@ public final class WorldTiers {
 			luck(handler.player);
 			catchUp(handler.player);
 		});
-		// (0.7.383) the first deed: an iron part hammered at a Smithing Anvil, or an iron tool built at a Tool Station
+		// (0.7.383) the first deed: an iron part hammered at a Smithing Anvil, or an iron tool built at a Tinker Station
 		PowersCompat.onForged((smith, result) -> {
 			if (ironwork(result)) {
 				feat(smith, Progress.FORGED);

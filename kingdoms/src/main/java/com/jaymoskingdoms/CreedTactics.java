@@ -276,7 +276,7 @@ public final class CreedTactics {
 		if (now < s.nextPinCheck || !isPike(mob.getMainHandItem())) {
 			return;
 		}
-		// a forged pike (Powers' Tool Station pike) is watched closer, since it impales a charge as it comes on
+		// a forged pike (Powers' Tinker Station pike) is watched closer, since it impales a charge as it comes on
 		boolean forged = PowersCompat.isForgedPike(mob.getMainHandItem());
 		s.nextPinCheck = now + (forged ? 2 : 8);
 		double distSq = mob.distanceToSqr(foe);

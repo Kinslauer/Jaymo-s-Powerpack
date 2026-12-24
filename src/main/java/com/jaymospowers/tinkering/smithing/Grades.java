@@ -33,7 +33,7 @@ public final class Grades {
 	/** The modifier that takes a little off a Tinkers' tool's durability each time it is honed. */
 	private static final ModifierId HONED = ToolStats.modifier("honed");
 
-	/** Why the Tool Station won't take this head yet (a hot head), or null; the first answer wins. */
+	/** Why the Tinker Station won't take this head yet (a hot head), or null; the first answer wins. */
 	public static final List<Function<ItemStack, @Nullable Component>> STATION_REFUSALS = new ArrayList<>();
 	/** The best grade a tool assembled from this head can have (a rough head), or null for no cap. */
 	public static final List<Function<ItemStack, @Nullable Grade>> ASSEMBLY_CAPS = new ArrayList<>();
@@ -68,7 +68,7 @@ public final class Grades {
 		bake(stack);
 	}
 
-	/** Why the Tool Station won't take this head, or null. */
+	/** Why the Tinker Station won't take this head, or null. */
 	public static @Nullable Component refusal(ItemStack head) {
 		for (Function<ItemStack, @Nullable Component> refusal : STATION_REFUSALS) {
 			Component why = refusal.apply(head);
@@ -79,7 +79,7 @@ public final class Grades {
 		return null;
 	}
 
-	/** The head's grade passed on to what the Tool Station made from it (capped by the head's state). */
+	/** The head's grade passed on to what the Tinker Station made from it (capped by the head's state). */
 	public static void carry(ItemStack head, ItemStack made) {
 		if (!made.isEmpty()) {
 			for (java.util.function.BiConsumer<ItemStack, ItemStack> carrier : CARRIERS) {

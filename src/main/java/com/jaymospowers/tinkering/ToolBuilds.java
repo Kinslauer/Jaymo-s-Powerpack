@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tools and kit with no head of their own, put together at the Tool Station from Tinkering parts and a plain bit or two
+ * Tools and kit with no head of their own, put together at the Tinker Station from Tinkering parts and a plain bit or two
  * (Andy, 2026-11-12, on the tools #364 left on their grid recipes: "yes everything but the shears and flint need tinker
  * routes"). A plough is a metal share, a tough wooden handle, a wheel and planks of its wood; a frying pan a metal plate
  * on a wooden handle; MCA's comb a metal plate and iron bars; and so on ({@link #BUILDS}). Their grid recipes are dropped
@@ -109,7 +109,7 @@ public final class ToolBuilds {
 		return null;
 	}
 
-	/** Builds made only at the Tool Forge, however few parts they take (Andy's pick for the Morning Star). */
+	/** Builds made only at the Tinker's Anvil, however few parts they take (Andy's pick for the Morning Star). */
 	public static final java.util.Set<String> FORGED = java.util.Set.of("jaymospowers:morning_star");
 
 	/** Every build, most particular first (the first that fits is made). */
@@ -153,7 +153,7 @@ public final class ToolBuilds {
 		b.add(build("jaymoskingdoms:spike_drill", List.of(part(plate, Family.COPPER), part(tough, Family.COPPER)), "jaymoskingdoms:impaler_spike",
 			"jaymoskingdoms:impaler_spike", "jaymoskingdoms:impaler_spike", "minecraft:redstone"));
 		// ---- Jaymo's Armory: the bone knife (the flint one stays a first tool in the grid) ----
-		// the Morning Star (Gritshell's): the gritshell's Morning Star Core on an iron chain from a tool handle; at the Tool Forge only (FORGED)
+		// the Morning Star (Gritshell's): the gritshell's Morning Star Core on an iron chain from a tool handle; at the Tinker's Anvil only (FORGED)
 		b.add(build("jaymospowers:morning_star", List.of(part(handle, Family.ANY)), "jaymoskingdoms:morning_star_core", "minecraft:iron_chain"));
 		b.add(build("jaymospowers:bone_knife", List.of(part(PartType.SMALL_BLADE, Family.BONE), part(handle, Family.ANY)), "minecraft:string"));
 		// ---- MCA's kit ----
@@ -203,7 +203,7 @@ public final class ToolBuilds {
 	private ToolBuilds() {
 	}
 
-	/** Whether {@code stack} is a plain bit some build takes (so the Tool Station lets it in). */
+	/** Whether {@code stack} is a plain bit some build takes (so the Tinker Station lets it in). */
 	public static boolean isBit(ItemStack stack) {
 		for (Build b : BUILDS) {
 			for (Bit bit : b.bits()) {

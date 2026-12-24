@@ -1197,7 +1197,7 @@ public final class Banes {
 					return false;
 				}
 				ENDING.add(c.id());
-				// (its weapon is yours: (0.7.621) its head, element and all, for the Tool Station)
+				// (its weapon is yours: (0.7.621) its head, element and all, for the Tinker Station)
 				ItemStack arms = BaneArms.spoils(c, body.getMainHandItem());
 				if (!arms.isEmpty() && !p.getInventory().add(arms)) {
 					body.spawnAtLocation(level, arms);

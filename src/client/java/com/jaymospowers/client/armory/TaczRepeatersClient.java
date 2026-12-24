@@ -15,7 +15,7 @@ import slimeknights.tconstruct.library.tools.stack.ToolStack;
 
 /**
  * The repeaters' tooltips on TaCZ ({@link TaczRepeaters}): the bolts in them, the next first (as the cyclebow's always
- * showed), and a box crossbow's forged parts as the Tool Station shows them (materials, traits, durability, its numbers).
+ * showed), and a box crossbow's forged parts as the Tinker Station shows them (materials, traits, durability, its numbers).
  */
 public final class TaczRepeatersClient {
 	private TaczRepeatersClient() {

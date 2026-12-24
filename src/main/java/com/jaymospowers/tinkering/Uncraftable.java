@@ -135,7 +135,7 @@ public final class Uncraftable {
 		return recipe.value().getType() == RecipeType.CRAFTING && (path.endsWith("_planks") || path.contains("_planks_from_"));
 	}
 
-	/** What a grid recipe makes, or null for any other recipe (Tool Station builds drop the grid recipes of what they make). */
+	/** What a grid recipe makes, or null for any other recipe (Tinker Station builds drop the grid recipes of what they make). */
 	static @Nullable String result(Recipe<?> recipe) {
 		net.minecraft.world.item.ItemStackTemplate result = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped
 			? ((com.jaymospowers.tinkering.mixin.GridShapedResultAccessor)shaped).jaymospowers$result()
