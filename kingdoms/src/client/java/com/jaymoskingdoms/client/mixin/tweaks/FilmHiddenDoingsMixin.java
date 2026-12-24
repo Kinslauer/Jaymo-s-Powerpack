@@ -19,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <ul>
  * <li>the list of what is there to be drawn leaves the hidden out, so every look that walks that list (ours and Jaymo's
  * Powers' and Kitchen's) finds nobody to dress;</li>
- * <li>a particle made while one of the hidden is having its own tick is not made.</li>
+ * <li>a particle made while one of the hidden is having its own tick is not made, and the sky is not lit by a bolt of
+ * the world's lightning having its tick.</li>
  * </ul>
  * The film's own cast (numbers under zero), its own particles and the place's blocks are untouched, and nothing
  * changes in the world.
@@ -60,6 +61,13 @@ abstract class FilmHiddenDoingsMixin {
 	@Inject(method = "doAddParticle", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$hiddenMakeNoParticles(ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z,
 		double xd, double yd, double zd, CallbackInfo ci) {
+		if (this.jaymoskingdoms$hiddenTicks) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "setSkyFlashTime", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$hiddenLightNoSky(int skyFlashTime, CallbackInfo ci) {
 		if (this.jaymoskingdoms$hiddenTicks) {
 			ci.cancel();
 		}

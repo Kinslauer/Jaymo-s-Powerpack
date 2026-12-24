@@ -62,7 +62,12 @@
   ring when a lookout rings the alarm bell. Nothing happens to them in the world, and they are back when it ends. What
   they change still shows (a door opens, the bell swings) and they are still heard. With Jaymo's Kitchen the interact
   key has nothing while a film plays either: the film stands you under its camera, and the key's gold outline flashed
-  round whatever door, chest or person was nearest you there. The teaser's two parts also take
+  round whatever door, chest or person was nearest you there.
+- **A film's sky is its own** in every lore film now. The films already cleared the ordinary rain on your screen;
+  this game's own storms still rained on them and darkened them (one passed over the test town in the middle of a
+  take). While a film plays, the storms, tornadoes, sandstorms, blizzards, hail and ash of the place are not shown on
+  your screen, nor is the world's lightning or the flash it lights the sky with. They go on in the world and are back
+  the tick the film ends. A film's own lightning still strikes. The teaser's two parts also take
   the whole screen (no hotbar, map or hints, nor the game's "Saving world" note); The Long Defence keeps its screen as
   it was. No lore film shows rain.
 - **You are carried with the camera**, unseen, so the land it flies over is loaded for you, and put back where you
@@ -84,12 +89,14 @@
   every other one. Each frame: the camera from its keys. The dear part is the year: at each of its three turns the
   chunks within 8 of the street (5 in low-end mode) are drawn again, a few columns a tick as the season's front
   reaches them, and once more over the whole view when the film ends; snow is laid on your screen in at most 220
-  columns a tick. Nothing runs when no film is playing; the server sends the packet that starts it and moves you
-  with the camera.
+  columns a tick. With no film playing nothing of it runs but a yes-or-no where the hiding and the sky ask whether
+  one is (where the game lists what to draw, round a creature's tick, once a tick for the storms and once for the
+  calamities); the server sends the packet that starts it and moves you with the camera.
 - Classes: client `films/TeaserCity` (new: the shots' engine, the site, the camera's flights, what is lent to the
   screen), `CityDawn`, `CityHall`, `CityFest`, `CitySeasons`, `CityCrown`, `CityRoost`, `CityFolk` (all new),
   `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixins `FilmOwnScreenMixin` and
-  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmHidesViewerMixin`, `ThoughtBubblesClient`;
+  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmHidesViewerMixin`, `ThoughtBubblesClient`,
+  `disasters/StormsClient` and `disasters/CalamitiesClient` (what the world told of is kept by while a film plays);
   `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`; `tools/teaser_moves.py` and
   the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the fire dragon's animation files.
 - Played in a dev game in the cloud (Kingdoms, Powers, Kitchen and the pack's castle and town mods, software
@@ -102,9 +109,12 @@
   town's guards and wizards, whose shouts, sparks, spell flashes and fire all show with no film playing, and none of
   it showed during the film, over the square or at the festival, nor did the bell's ring. With no film a barrel put
   beside the player flashes the interact key's gold outline; four barrels put in front of the player during the film
-  showed none.
-- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack; a capital
-  no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle and no
+  showed none. With a thunderstorm called overhead (`/kingdom disaster thunder`) the sky was dark and raining before
+  and after the film and clear blue all through it; lightning struck at the bell showed its bolt and flash with no
+  film playing and neither during the film. The last capture was recorded under a rain storm called over the bell.
+- Not tested: a tornado, sandstorm, blizzard, ash fall or quake during a film (a hail shower was called and was not
+  seen even with no film playing, so its hiding is unproven); under a shader pack, on a real graphics card, by ear,
+  with a second player, in the full pack; a capital no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle and no
   table; a keep with no flat roof; without Jaymo's Kitchen; The Long Defence and the frozen field after the changes to
   what a film hides (they compile; neither was played again). The dragons' clip fix was seen on Boreas sitting and
   crashed in the film; gliding and Notus were not looked at again.

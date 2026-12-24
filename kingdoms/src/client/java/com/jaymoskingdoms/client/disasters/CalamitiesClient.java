@@ -7,6 +7,7 @@ import com.jaymoskingdoms.disasters.Magnitude;
 import com.jaymoskingdoms.disasters.Storms;
 import com.jaymoskingdoms.sailing.WindPush;
 import com.jaymoskingdoms.client.WorldLoop;
+import com.jaymoskingdoms.client.films.LoreFilmClient;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -49,6 +50,12 @@ public final class CalamitiesClient {
 	/** (q-world) The ground's slow roll under a quake, on top of the rattle: how far it rolls (times the rattle) and how fast. */
 	static final float ROLL = 1.3F, ROLL_SPEED = 0.09F;
 	private static int clock;
+	/**
+	 * What the world last told of. {@link Calamities#CLIENT} is this, or empty while a lore film has the screen: a film's
+	 * sky is its own, so no sandstorm, blizzard, hail, ash or quake of the place shows in it. They go on moving here
+	 * meanwhile, and are back the tick the film ends.
+	 */
+	private static List<Calamity> told = List.of();
 	/** The storm's howl where you stand (eased, sheltered or not), a gust swelling it now and then, and the next gust. */
 	private static float around, gust;
 	private static int nextGust, nextThump;
@@ -82,12 +89,14 @@ public final class CalamitiesClient {
 			return (options, level, x, y, z, xa, ya, za, random) -> null;
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Calamities.Sync.TYPE, (payload, context) -> {
-			Calamities.CLIENT = new ArrayList<>(payload.calamities());
+			told = new ArrayList<>(payload.calamities());
+			Calamities.CLIENT = LoreFilmClient.locked() ? List.of() : told;
 		});
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.Felling.Thump.TYPE, (payload, context) -> {
 			thump = Math.max(thump, payload.strength());
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			told = List.of();
 			Calamities.CLIENT = List.of();
 			sand = snow = hail = quake = ash = sign = thump = 0.0F;
 		});
@@ -98,6 +107,17 @@ public final class CalamitiesClient {
 		ClientLevel level = minecraft.level;
 		if (level == null || minecraft.isPaused()) {
 			return;
+		}
+		boolean film = LoreFilmClient.locked();
+		Calamities.CLIENT = film ? List.of() : told;
+		if (film) {
+			// (at once, not eased: the film's first frame is already under its own sky)
+			sand = snow = hail = ash = sign = 0.0F;
+			if (level.dimension() == Level.OVERWORLD) {
+				for (Calamity c : told) {
+					c.move();
+				}
+			}
 		}
 		// (a tale's faint hum is felt the same way, finer)
 		float felt = Math.max(thump, com.jaymoskingdoms.client.TaleBeatsClient.tremor());

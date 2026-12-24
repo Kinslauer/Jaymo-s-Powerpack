@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.disasters;
 
+import com.jaymoskingdoms.client.films.LoreFilmClient;
 import com.jaymoskingdoms.disasters.Disasters;
 import com.jaymoskingdoms.disasters.Storm;
 import com.jaymoskingdoms.disasters.StormNet;
@@ -54,6 +55,14 @@ public final class StormsClient {
 	static SpriteSet cloudSprites;
 	private static SpriteSet funnelSprites;
 	private static float cloudCarry;
+	/**
+	 * What the world last told of. The client's own lists ({@link Storms#CLIENT}) are these, or empty while a lore film
+	 * has the screen: a film's sky is its own (Andy's pick for the films: clear "on my screen, whatever the world's time
+	 * and weather"), so a storm passing over the place neither rains on it, darkens it, nor hangs its cloud or funnel in
+	 * it. The storms go on moving here meanwhile, and are back the tick the film ends.
+	 */
+	private static List<Storm> told = List.of();
+	private static List<Tornado> toldTornadoes = List.of();
 
 	private StormsClient() {
 	}
@@ -68,12 +77,15 @@ public final class StormsClient {
 			return (options, level, x, y, z, xa, ya, za, random) -> null;
 		});
 		ClientPlayNetworking.registerGlobalReceiver(StormNet.Sync.TYPE, (payload, context) -> {
-			Storms.CLIENT = new ArrayList<>(payload.storms());
-			Storms.CLIENT_TORNADOES = new ArrayList<>(payload.tornadoes());
+			told = new ArrayList<>(payload.storms());
+			toldTornadoes = new ArrayList<>(payload.tornadoes());
+			show();
 			Storms.clientWindAngle = payload.windAngle();
 			Storms.clientWindSpeed = payload.windSpeed();
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			told = List.of();
+			toldTornadoes = List.of();
 			Storms.CLIENT = List.of();
 			Storms.CLIENT_TORNADOES = List.of();
 			Storms.clientRain = 0.0F;
@@ -82,24 +94,37 @@ public final class StormsClient {
 		ClientTickEvents.END_CLIENT_TICK.register(StormsClient::tick);
 	}
 
+	/** The client's lists: what the world told of, or nothing while a lore film has the screen. */
+	private static void show() {
+		boolean film = LoreFilmClient.locked();
+		Storms.CLIENT = film ? List.of() : told;
+		Storms.CLIENT_TORNADOES = film ? List.of() : toldTornadoes;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		ClientLevel level = minecraft.level;
 		if (level == null || minecraft.isPaused()) {
 			return;
 		}
+		show();
 		if (level.dimension() != Level.OVERWORLD) {
 			Storms.clientRain = Math.max(0.0F, Storms.clientRain - EASE * 4.0F);
 			Storms.clientThunder = Math.max(0.0F, Storms.clientThunder - EASE * 4.0F);
 			return;
 		}
-		for (Storm s : Storms.CLIENT) {
+		for (Storm s : told) {
 			s.move();
 		}
-		for (Tornado t : Storms.CLIENT_TORNADOES) {
+		for (Tornado t : toldTornadoes) {
 			t.x += t.vx;
 			t.z += t.vz;
 			t.age++;
 			t.follow();
+		}
+		if (LoreFilmClient.locked()) {
+			// (at once, not eased: the film's first frame is already under its own sky)
+			Storms.clientRain = 0.0F;
+			Storms.clientThunder = 0.0F;
 		}
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
 		// (Disasterpiece picks, w-signs) the sudden hush before a tornado comes down: the rain stops short

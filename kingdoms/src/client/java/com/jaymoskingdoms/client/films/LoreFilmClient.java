@@ -659,11 +659,12 @@ public final class LoreFilmClient {
 	 * place itself, so that only the film's own cast is seen (Andy's pick: "They are hidden on my screen until it ends...
 	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the
 	 * server's ever has. Armour stands are furniture, and stay. What the hidden loose or throw goes with them (a guard's
-	 * arrow at a hidden foe would cross the shot from nobody's bow).
+	 * arrow at a hidden foe would cross the shot from nobody's bow). So does the world's own lightning: a film's sky is its
+	 * own (its own bolts carry numbers under zero).
 	 */
 	public static boolean hides(Entity entity) {
 		return film != null && entity.getId() >= 0 && (entity instanceof LivingEntity && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand)
-			|| entity instanceof net.minecraft.world.entity.projectile.Projectile);
+			|| entity instanceof net.minecraft.world.entity.projectile.Projectile || entity instanceof LightningBolt);
 	}
 
 	/** The hour a film is set at (ticks into the day: night, the moon well up), and a day's length. */
