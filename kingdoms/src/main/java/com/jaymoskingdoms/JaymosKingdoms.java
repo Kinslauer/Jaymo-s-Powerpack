@@ -1026,6 +1026,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerSites.register();
 		ReapedHolds.register();
 		RaiderGear.register();
+		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
+		ReinforcedChest.register();
 		// 0.5.1: a night slept through made up at once (building, fields), farmers, rulers' days out
 		LOGGER.debug("warden attachment: {}", Wardens.WARDENS);
 		// (0.7.225) players on the throne: usurpers, heirs by marriage, conquerors, founders (and their attachment)

@@ -37,7 +37,8 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/): the Jaki Versatile Structures ship files (GPL v3); the
   Mo' Creatures models, animations and textures (GPL v3); the Loot Goblins textures, model, loot and ported code
   (LGPL v3); the HYG star data (CC BY-SA 4.0) and constellation lines (CC BY 4.0); the code ported from Saint's
-  Dragons, Stormborn Tomb and the ideas from Runic Races and RPG Lore (MIT); polyjo's Dead Traveler (CC BY 4.0).
+  Dragons, Stormborn Tomb and the ideas from Runic Races and RPG Lore (MIT); polyjo's Dead Traveler (CC BY 4.0);
+  Conczin's Immersive Pillagers undead illagers, sounds, item art, reinforced chest and notes (GPL v3, licenses/immersive-pillagers).
 - Jaymo's Powers (src/main/resources/licenses/): the ported code and sprites of Iron's Simple Blood and Enchanting
   System Overhaul (MIT); the skull crush's cubes and craters, ported from Prosto_Chelovechic's Player: voxel damage
   (MIT, LICENSE_player_voxel_damage); the Darkened Chapel's building, from Tada_no_ahiru's Church of Sin (MIT); the claymore and
