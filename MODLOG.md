@@ -18560,3 +18560,8 @@ Not tested in game: only built by the PR checks.
   - sturdy pipes: a metal tool handle, a copper tool handle and two copper ingots.
 - Their grid recipes, the biplane's and the old bamboo hopper's (two biplanes) are gone; Jaymo's Kingdoms gives the
   hopper a recipe with two propellers.
+
+## 0.37.83 (2026-12-24): a gravity meteor carries its caster's mark (#4036)
+
+- The gravity meteor's falling rock now carries who called it down (`Oddities.by`), so Kingdoms' townsfolk can tie the
+  strike to the caster and name them in their talk. Built; not played.

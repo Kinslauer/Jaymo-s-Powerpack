@@ -41,6 +41,13 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# Strikes (Andy's destruction picks): a named meteor's gossip, nextInt(METEOR_BY_LINES = 4); a strike's memory, nextInt(LINES = 2),
+	# named or not; an emigrant's fear, nextInt(FAREWELL_LINES = 3) and nextInt(STORY_LINES = 2)
+	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
+	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
+	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),
+	('emigrant.jaymoskingdoms.story.fear.{0}', [['0', '1']]),
+	('message.jaymoskingdoms.theft.cry.wrecking.{0}', [['0', '1']]),
 	('temper.jaymoskingdoms.{0}.line{1}', [[t for t in enum_names(TEMPERS, 'Temper') if t not in ('purist', 'noble_tyrant')],
 		['0', '1', '2', '3']]),
 	('temper.jaymoskingdoms.purist.line{0}', [['0', '1', '2', '3']]),

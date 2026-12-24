@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** (0.5.34) Horses near a blast may shy ({@link Equestrian#blast}); (0.7.576) villagers who hear it run ({@link BlastFright}).
+/** (0.5.34) Horses near a blast may shy ({@link Equestrian#blast}); (0.7.576) villagers who hear it run and guards come ({@link BlastFright}).
  * (0.7.x) Court wizard creeper ward: rewinds creeper explosions inside warded plots (the fizzle is in {@link CreeperWardMixin}). */
 @Mixin(ServerExplosion.class)
 abstract class ServerExplosionMixin {
@@ -24,7 +24,7 @@ abstract class ServerExplosionMixin {
 	private void jaymoskingdoms$blast(CallbackInfoReturnable<Integer> cir) {
 		ServerExplosion self = (ServerExplosion)(Object)this;
 		Equestrian.blast(self.level(), self.center(), self.radius());
-		BlastFright.heard(self.level(), self.center());
+		BlastFright.heard(self.level(), self.center(), self.getIndirectSourceEntity());
 		// (Hoarfrost picks) a cloud of powder off snowy ground
 		com.jaymoskingdoms.disasters.SnowGround.blast(self.level(), self.center(), self.radius());
 	}
@@ -41,5 +41,7 @@ abstract class ServerExplosionMixin {
 			com.jaymoskingdoms.WardMend.explosion(level, targets);
 		}
 		BlastMend.noted(self.level(), self.center(), targets, self.getIndirectSourceEntity() instanceof Player);
+		// (Andy's destruction picks) a player's blast on a settlement: part of their strike on it
+		com.jaymoskingdoms.Strikes.blast(self.level(), self.center(), self.radius(), targets, self.getIndirectSourceEntity());
 	}
 }
