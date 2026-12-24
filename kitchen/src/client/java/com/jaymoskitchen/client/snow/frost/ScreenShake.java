@@ -1,82 +1,56 @@
 package com.jaymoskitchen.client.snow.frost;
 
-import net.minecraft.util.Mth;
+import com.jaymoskitchen.snow.Snow;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
+/**
+ * Snow's shakes, all sent to the pack's one shake system: Jaymo's Powers' when it's installed (by reflection), else
+ * Kitchen's own port of it. Both already follow the player's shake strength and Reduced motion.
+ */
 public final class ScreenShake {
-    private static float strength;
-    private static long startMs;
-    private static long durationMs;
-    private static float rumble;
-    private static float kick;
-    private static long kickStartMs;
-    private static long kickMs;
+	/** His shakes swung further than ours are tuned for. */
+	private static final float SHARE = 0.6F;
+	private static final @Nullable MethodHandle POWERS = powers();
 
-    private ScreenShake() {
-    }
+	private ScreenShake() {
+	}
 
-    public static void shake(float degrees, long durationMillis) {
-        if (degrees < ScreenShake.current()) {
-            return;
-        }
-        strength = degrees;
-        durationMs = Math.max(1L, durationMillis);
-        startMs = System.currentTimeMillis();
-    }
+	private static @Nullable MethodHandle powers() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return null;
+		}
+		try {
+			return MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.ScreenShake"), "add",
+				MethodType.methodType(void.class, float.class, int.class, Vec3.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			Snow.LOGGER.warn("Jaymo's Powers' screen shake not found: snow won't shake the view", e);
+			return null;
+		}
+	}
 
-    public static float lastStrength() {
-        return strength;
-    }
+	/** Shakes the view by up to {@code degrees} over {@code millis}. */
+	public static void shake(float degrees, long millis) {
+		int ticks = Math.max(1, Math.round(millis / 50.0F));
+		if (POWERS != null) {
+			try {
+				POWERS.invokeExact(degrees * SHARE, ticks, (Vec3) null);
+			} catch (Throwable e) {
+				Snow.LOGGER.debug("Snow shake failed", e);
+			}
+		} else if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			com.jaymoskitchen.pw.client.ScreenShake.add(degrees * SHARE, ticks, null);
+		}
+	}
 
-    private static float current() {
-        float t = (float)(System.currentTimeMillis() - startMs) / (float)durationMs;
-        return t >= 1.0f ? 0.0f : strength * (1.0f - t) * (1.0f - t);
-    }
-
-    public static void kick(float degrees, long durationMillis) {
-        kick = degrees;
-        kickMs = Math.max(1L, durationMillis);
-        kickStartMs = System.currentTimeMillis();
-    }
-
-    private static float kickNow() {
-        if (kick <= 0.0f) {
-            return 0.0f;
-        }
-        float t = (float)(System.currentTimeMillis() - kickStartMs) / (float)kickMs;
-        if (t >= 1.0f) {
-            return 0.0f;
-        }
-        return t < 0.15f ? kick * (t / 0.15f) : kick * (1.0f - (t - 0.15f) / 0.85f) * (1.0f - (t - 0.15f) / 0.85f);
-    }
-
-    public static void setRumble(float degrees) {
-        rumble = Math.max(0.0f, degrees);
-    }
-
-    public static float[] offsets() {
-        float amp = ScreenShake.current();
-        float k = ScreenShake.kickNow();
-        if (amp <= 0.0f && rumble <= 0.0f && k <= 0.0f) {
-            return null;
-        }
-        float time = (float)(System.currentTimeMillis() - startMs) * 0.06f;
-        float yaw = 0.0f;
-        float pitch = k;
-        if (amp > 0.0f) {
-            yaw += Mth.sin((double)(time * 1.7f)) * amp;
-            pitch += Mth.cos((double)(time * 2.3f)) * amp * 0.7f;
-        }
-        if (rumble > 0.0f) {
-            float t = (float)System.currentTimeMillis() * 0.001f;
-            yaw += (Mth.sin((double)(t * 47.0f)) * 0.6f + Mth.sin((double)(t * 89.0f)) * 0.4f) * rumble;
-            pitch += (Mth.cos((double)(t * 53.0f)) * 0.6f + Mth.sin((double)(t * 101.0f)) * 0.4f) * rumble * 0.7f;
-        }
-        return new float[]{yaw, pitch};
-    }
-
-    static {
-        durationMs = 1L;
-        kickMs = 1L;
-    }
+	/** A low rumble, asked for again each tick it lasts. */
+	public static void setRumble(float degrees) {
+		if (degrees > 0.0F) {
+			shake(degrees, 150L);
+		}
+	}
 }
-

@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Platform;
+import com.jaymoskitchen.snow.SnowCold;
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.network.SnowNetworking;
 import com.jaymoskitchen.snow.registry.BlockSounds;
@@ -126,6 +127,7 @@ public class SnowInteractHandler {
                 continue;
             }
             ++f.layers;
+            SnowCold.scooped(player);
             f.ball.setSize(SIZE_FOR_LAYERS[Math.min(f.layers, 4) - 1]);
             f.ball.setPos((double)f.pos.getX() + 0.5, SnowInteractHandler.snowTop(f.world, f.pos), (double)f.pos.getZ() + 0.5);
             f.world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), (double)f.pos.getX() + 0.5, f.ball.getY() + 0.1, (double)f.pos.getZ() + 0.5, 10, 0.3, 0.05, 0.3, 0.05);
@@ -146,6 +148,9 @@ public class SnowInteractHandler {
         }
         if (f.layers == 0 && SnowInteractHandler.takeLayer(f.world, f.pos)) {
             f.layers = 1;
+            if (player != null) {
+                SnowCold.scooped(player);
+            }
         }
         if (f.layers == 0) {
             f.ball.discard();

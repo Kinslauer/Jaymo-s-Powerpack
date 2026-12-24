@@ -20,6 +20,15 @@ public final class Splatted {
 	private Splatted() {
 	}
 
+	/** Whether {@code player}'s soft throw at {@code who} is only a splat (they grumble) and no blow should land: townsfolk who aren't set on them. */
+	public static boolean soft(ServerPlayer player, LivingEntity who) {
+		if (!(who instanceof PathfinderMob mob) || !Temperaments.humanoid(mob) || Hails.foe(mob, player)) {
+			return false;
+		}
+		by(player, who);
+		return true;
+	}
+
 	/** Called by Powers ({@code Splats}, through {@code KingdomsCompat}): {@code player}'s throw splatted on {@code who}. */
 	public static void by(ServerPlayer player, LivingEntity who) {
 		if (!(who instanceof PathfinderMob mob) || !(mob.level() instanceof ServerLevel level) || !mob.isAlive() || !Temperaments.humanoid(mob)

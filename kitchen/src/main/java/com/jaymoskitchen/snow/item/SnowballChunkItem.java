@@ -137,7 +137,7 @@ extends Item {
             stack.remove(DataComponents.USE_EFFECTS);
         }
         if (packed) {
-            stack.set(DataComponents.ITEM_NAME, Component.translatable((String)"item.snow.packed_snowball"));
+            stack.set(DataComponents.ITEM_NAME, Component.translatable((String)"item.jaymoskitchen.packed_snowball"));
         } else {
             stack.remove(DataComponents.ITEM_NAME);
         }

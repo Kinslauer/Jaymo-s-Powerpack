@@ -1,5 +1,6 @@
 package com.jaymoskitchen.snow.entity;
 
+import com.jaymoskitchen.snow.SnowHooks;
 import java.util.function.Predicate;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -155,7 +156,7 @@ extends SnowGolem {
     }
 
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown() && this.canBeRidden() && !this.isVehicle() && player.getVehicle() == null) {
+        if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown() && SnowHooks.ridesSnowmen(player) && this.canBeRidden() && !this.isVehicle() && player.getVehicle() == null) {
             if (!this.level().isClientSide()) {
                 player.startRiding((Entity)this);
             }

@@ -30,7 +30,7 @@ public class SnowballEntityMixin {
         if (hit.getType() == HitResult.Type.ENTITY && (entity = ((EntityHitResult)hit).getEntity()) instanceof LivingEntity) {
             LivingEntity living;
             target = living = (LivingEntity)entity;
-            SnowFrost.hit(world, living, 0.25f, Math.abs(hit.getLocation().y - living.getEyeY()) < 0.35);
+            SnowFrost.hit(world, living, 0.25f, Math.abs(hit.getLocation().y - living.getEyeY()) < 0.35, self.getOwner());
         }
         SnowFrost.impactAt(world, hit.getLocation(), 1, target);
     }

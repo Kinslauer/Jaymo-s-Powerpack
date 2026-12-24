@@ -32,7 +32,6 @@ import com.jaymoskitchen.client.snow.SnowAngelClient;
 import com.jaymoskitchen.client.snow.SnowSteps;
 import com.jaymoskitchen.client.snow.SnowmanPreview;
 import com.jaymoskitchen.client.snow.SnowmanRideClient;
-import com.jaymoskitchen.client.snow.StormClient;
 import com.jaymoskitchen.client.snow.anim.SnowAnimations;
 import com.jaymoskitchen.client.snow.clash.ClashClient;
 import com.jaymoskitchen.client.snow.frost.EngulfClient;
@@ -54,17 +53,10 @@ public class SnowClient {
     private static boolean formDone;
     private static int riderChargeTicks;
 
-    private static void shiver(Minecraft client) {
+    /** A dead body's snow is forgotten. (The trembling itself is Kitchen's own shivering: the snow on you chills Body Heat.) */
+    private static void forgetDead(Minecraft client) {
         if (client.player != null && !client.player.isAlive()) {
             FrostClient.forget(client.player.getId());
-        }
-        if (client.player == null || client.isPaused() || client.player.tickCount % 6 != 0) {
-            return;
-        }
-        FrostClient.Shown shown = FrostClient.shown(client.player.getId());
-        float cold = Math.max(shown == null ? 0.0f : Math.min(1.0f, shown.body() / 6.0f), client.player.getPercentFrozen());
-        if (cold >= 0.25f) {
-            ScreenShake.shake(0.3f + 0.9f * cold, 140L);
         }
     }
 
@@ -129,11 +121,10 @@ public class SnowClient {
         ClientPlatform.onEndTick(client -> {
             SnowClient.tickForming(client);
             ClashClient.tick(client);
-            StormClient.tick(client);
             SnowmanRideClient.tick(client);
             SnowClient.vanillaSnowballTrail(client);
             SnowSteps.tick(client);
-            SnowClient.shiver(client);
+            SnowClient.forgetDead(client);
         });
         ClientPlatform.receive(SnowNetworking.ClashS2C.ID, payload -> ClashClient.update(payload));
         ClientPlatform.receive(SnowNetworking.ClashAnimS2C.ID, payload -> SnowAnimations.setClashing(payload.entityId(), payload.on()));
@@ -177,7 +168,6 @@ public class SnowClient {
             ClashClient.reset();
             SnowAnimations.clearClashing();
             SnowHudOverlay.reset();
-            StormClient.reset();
             SnowSteps.clear();
         });
         ClientPlatform.receive(SnowNetworking.ArmThrowS2C.ID, payload -> {

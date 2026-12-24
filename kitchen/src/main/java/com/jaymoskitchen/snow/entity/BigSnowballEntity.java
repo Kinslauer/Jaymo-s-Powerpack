@@ -1,5 +1,6 @@
 package com.jaymoskitchen.snow.entity;
 
+import com.jaymoskitchen.snow.SnowHooks;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -71,13 +72,12 @@ import com.jaymoskitchen.snow.registry.ModEntities;
 import com.jaymoskitchen.snow.registry.ModItems;
 import com.jaymoskitchen.snow.registry.ModSounds;
 import com.jaymoskitchen.snow.util.BlockSmash;
-import com.jaymoskitchen.snow.util.SnowAvalanche;
 import com.jaymoskitchen.snow.util.SnowClash;
-import com.jaymoskitchen.snow.util.SnowConfig;
 import com.jaymoskitchen.snow.util.SnowEngulf;
+import com.jaymoskitchen.snow.util.SnowBlow;
 import com.jaymoskitchen.snow.util.SnowFrost;
 import com.jaymoskitchen.snow.util.SnowPlacer;
-import com.jaymoskitchen.snow.util.SnowStorm;
+import com.jaymoskitchen.snow.util.DeepSnow;
 import com.jaymoskitchen.snow.util.SnowmanBuilder;
 import com.jaymoskitchen.snow.util.TeamThrow;
 
@@ -126,6 +126,8 @@ extends Entity {
     private int idleTicks;
     private int thrownTicks;
     private float charge = 1.0f;
+    /** The biggest this ball may grow: everyone's {@link SnowHooks#EVERYDAY_MAX_SIZE}, more for a Cryo owner's (see {@link SnowHooks#maxSize}). */
+    private float sizeCap = SnowHooks.EVERYDAY_MAX_SIZE;
     public final Quaternionf rollRot = new Quaternionf();
     public final Quaternionf lastRollRot = new Quaternionf();
     public float renderSize = -1.0f;
@@ -145,7 +147,6 @@ extends Entity {
     public static Consumer<BigSnowballEntity> clientClashHook;
     private float lastSeenSize = -1.0f;
     private static final int SELF_HIT_TICKS = 10;
-    private int pierceBudget = -1;
     private static final float SHAKE_SIZE = 2.0f;
     private static final double STOMP_FALL = 0.4;
 
@@ -478,8 +479,14 @@ extends Entity {
         return ((Float)this.entityData.get(SIZE)).floatValue();
     }
 
+    /** Lets this ball grow to {@code cap} (Cryo's giant balls); never lowers it. */
+    public void raiseSizeCap(float cap) {
+        this.sizeCap = Math.max(this.sizeCap, Math.min(MAX_SIZE, cap));
+    }
+
     public void setSize(float size) {
-        this.entityData.set(SIZE, Float.valueOf(Compat.clamp(size, 0.25f, 10.0f)));
+        this.sizeCap = Math.max(this.sizeCap, SnowHooks.maxSize(this.getOwner()));
+        this.entityData.set(SIZE, Float.valueOf(Compat.clamp(size, 0.25f, Math.min(MAX_SIZE, this.sizeCap))));
     }
 
     public int getState() {
@@ -608,6 +615,12 @@ extends Entity {
 
     public boolean isFreezing() {
         return (Boolean)this.entityData.get(FREEZING);
+    }
+
+    /** Whoever threw or pushes this ball: a player, or a bot or snowman throwing for one. */
+    public @Nullable LivingEntity thrower() {
+        Player owner = this.getOwner();
+        return owner != null ? owner : this.getBotOwner();
     }
 
     public @Nullable Player getOwner() {
@@ -802,7 +815,7 @@ extends Entity {
         }
         if (this.onGround() && rolled > 0.001) {
             this.rollOverSnow(serverWorld);
-            if (!this.noAvalanche && this.tickCount % 10 == 0 && rolled > 0.3 && moved.y < -0.02 && this.getSize() >= 2.0f && SnowAvalanche.tryTrigger(serverWorld, this.position())) {
+            if (!this.noAvalanche && this.tickCount % 10 == 0 && rolled > 0.3 && moved.y < -0.02 && this.getSize() >= 2.0f && SnowHooks.avalanche(serverWorld, this.position())) {
                 this.noAvalanche = true;
             }
             if (this.tickCount % 2 == 0 && this.isOnSnow((Level)serverWorld)) {
@@ -1157,10 +1170,12 @@ extends Entity {
             return false;
         }
         boolean bl = bothBigThrown = this.getState() == 3 && other.getState() == 3 && this.getSize() >= 1.0f && other.getSize() >= 1.0f;
-        if (bothBigThrown && SnowClash.mode() == SnowClash.Mode.PHASE) {
+        // only Cryo's balls lock in the air (Andy's split); anyone else's burst into each other
+        boolean clash = bothBigThrown && (SnowHooks.clashes(this.thrower()) || SnowHooks.clashes(other.thrower()));
+        if (clash && SnowClash.mode() == SnowClash.Mode.PHASE) {
             return false;
         }
-        if (bothBigThrown && SnowClash.tryStart(world, this, other)) {
+        if (clash && SnowClash.tryStart(world, this, other)) {
             return true;
         }
         BigSnowballEntity.pop(world, at, Math.max(mine, theirs));
@@ -1178,7 +1193,7 @@ extends Entity {
             Vec3 center = carrier.position().add(0.0, 1.85 + (double)(s / 2.0f), 0.0).add(forward);
             AABB ballBox = new AABB(center, center).inflate((double)(s / 2.0f + this.getSize() / 2.0f));
             if (!ballBox.contains(from) && !ballBox.clip(from, to).isPresent()) continue;
-            SnowballChunkItem.setSize(held, Math.min(10.0f, s + BigSnowballEntity.fedGain(s, this.getSize())));
+            SnowballChunkItem.setSize(held, Math.min(SnowHooks.maxSize(carrier), s + BigSnowballEntity.fedGain(s, this.getSize())));
             world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), center.x, center.y, center.z, 20, (double)s * 0.5, (double)s * 0.5, (double)s * 0.5, 0.15);
             world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 10, (double)s * 0.5, (double)s * 0.5, (double)s * 0.5, 0.05);
             world.playSound(null, center.x, center.y, center.z, BlockSounds.SNOW_PLACE, SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -1188,58 +1203,30 @@ extends Entity {
         return false;
     }
 
-    private static float maxHardness(float size) {
-        if (size < 3.0f) {
-            return 0.8f;
-        }
-        if (size < 5.0f) {
-            return 2.0f;
-        }
-        return 3.5f;
-    }
-
+    /**
+     * A packed ball smashes glass, panes and thin ice in its way (Andy's pick: never tunnels or chips anything else).
+     */
     private void smashBlocksAhead(ServerLevel world) {
-        boolean big;
-        if (!this.isPacked() || !SnowConfig.blockBreaking()) {
+        if (!this.isPacked()) {
             return;
         }
-        Vec3 v = this.getDeltaMovement();
-        AABB next = this.getBoundingBox().expandTowards(v);
-        float size = this.getSize();
-        boolean bl = big = size >= 2.0f;
-        if (this.pierceBudget < 0) {
-            this.pierceBudget = (int)(size * size * 6.0f);
-        }
-        int x0 = Mth.floor((double)next.minX);
-        int x1 = Mth.floor((double)next.maxX);
-        int y0 = Mth.floor((double)next.minY);
-        int y1 = Mth.floor((double)next.maxY);
-        int z0 = Mth.floor((double)next.minZ);
-        int z1 = Mth.floor((double)next.maxZ);
+        AABB next = this.getBoundingBox().expandTowards(this.getDeltaMovement());
+        int x0 = Mth.floor(next.minX);
+        int x1 = Mth.floor(next.maxX);
+        int y0 = Mth.floor(next.minY);
+        int y1 = Mth.floor(next.maxY);
+        int z0 = Mth.floor(next.minZ);
+        int z1 = Mth.floor(next.maxZ);
         if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 4000) {
             return;
         }
         for (int x = x0; x <= x1; ++x) {
             for (int y = y0; y <= y1; ++y) {
                 for (int z = z0; z <= z1; ++z) {
-                    boolean floor;
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState state = world.getBlockState(pos);
-                    if (state.isAir() || state.getCollisionShape((BlockGetter)world, pos).isEmpty()) continue;
-                    boolean bl2 = floor = y < Mth.floor((double)(this.getY() + 0.01));
-                    if (floor && !BlockSmash.isGlass(state) && !state.is(Blocks.SNOW_BLOCK) && !state.is(Blocks.SNOW) || floor && size >= 1.0f && !BlockSmash.isGlass(state) || BlockSmash.smashGlass(world, pos, this)) continue;
-                    if (!floor && BlockSmash.smashSnow(world, pos, this)) {
-                        this.setDeltaMovement(this.getDeltaMovement().scale(0.95));
-                        continue;
-                    }
-                    if (big) {
-                        if (this.pierceBudget <= 0 || !BlockSmash.tunnel(world, pos, BigSnowballEntity.maxHardness(size), this)) continue;
-                        --this.pierceBudget;
-                        this.setDeltaMovement(this.getDeltaMovement().scale(0.97));
-                        continue;
-                    }
-                    BlockSmash.chip(world, pos, this);
-                    return;
+                    if (state.isAir() || state.getCollisionShape(world, pos).isEmpty()) continue;
+                    BlockSmash.smashGlass(world, pos, this);
                 }
             }
         }
@@ -1250,10 +1237,8 @@ extends Entity {
         Vec3 center = this.position().add(0.0, (double)(size / 2.0f), 0.0);
         double radius = 0.75 + (double)size;
         boolean big = size >= 1.0f;
-        float maxDamage = (big ? (4.0f + size * 8.0f) * (0.5f + 0.5f * this.charge) : 1.0f + size) * this.damageMultiplier;
-        if (this.isPacked()) {
-            maxDamage *= 1.5f;
-        }
+        float maxDamage = !big ? (this.isPacked() ? SnowBlow.PACKED_STING : SnowBlow.STING)
+            : (4.0f + size * 8.0f) * (0.5f + 0.5f * this.charge) * this.damageMultiplier * (this.isPacked() ? 1.5f : 1.0f);
         List<LivingEntity> inside = SnowEngulf.burst(world, this, this.damageSources().thrown((Entity)this, (Entity)thrower), maxDamage * 1.5f + 6.0f);
         LivingEntity directTarget = hitEntity;
         List<Entity> nearby = world.getEntities((Entity)this, this.getBoundingBox().inflate(radius), e -> e instanceof LivingEntity && e.isAlive() && (e != thrower || e == hitEntity) && !inside.contains(e));
@@ -1269,18 +1254,28 @@ extends Entity {
             }
             DamageSource source = this.damageSources().thrown((Entity)this, (Entity)thrower);
             float damage = (float)((double)maxDamage * falloff);
-            living.hurtServer(world, source, damage);
+            if (!big && SnowHooks.play(this.thrower(), living)) {
+                // townsfolk take a snowball as play, or grumble: no blow lands
+                if (direct) {
+                    SnowFrost.hit(world, living, size, false, this.thrower());
+                }
+                continue;
+            }
+            SnowBlow.hurt(world, living, source, damage);
+            if (direct && big) {
+                SnowBlow.floor(living, this.getDeltaMovement(), size);
+            }
             Vec3 away = living.position().subtract(center);
             if (away.horizontalDistanceSqr() > 1.0E-4) {
                 Compat.knockback(living, (0.4 + (double)size * 0.6) * falloff, -away.x, -away.z, source, damage);
             }
             boolean bl2 = face = Math.abs(center.y - living.getEyeY()) < 0.35 + (double)(size / 2.0f);
             if (direct) {
-                SnowFrost.hit(world, living, size, face);
+                SnowFrost.hit(world, living, size, face, this.thrower());
                 continue;
             }
             if (!big || !(dist <= (double)(size / 2.0f) + 1.0)) continue;
-            SnowFrost.hit(world, living, size, false);
+            SnowFrost.hit(world, living, size, false, this.thrower());
         }
         BlockParticleOption snow = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
         float burst = big ? 1.0f : 0.35f;
@@ -1301,13 +1296,13 @@ extends Entity {
             double buryRadius = Math.min(7.0, 1.5 + (double)size * 0.5);
             for (Entity e3 : world.getEntities((Entity)this, this.getBoundingBox().inflate(buryRadius), e -> e instanceof LivingEntity && e.isAlive() && e != thrower && !this.isBotSide((Entity)e) && !inside.contains(e))) {
                 if (!(e3.position().distanceTo(this.position().add(0.0, (double)(size / 2.0f), 0.0)) <= buryRadius + (double)(size / 2.0f))) continue;
-                SnowFrost.bury(world, (LivingEntity)e3, size);
+                SnowFrost.bury(world, (LivingEntity)e3, size, this.thrower());
             }
             world.playSound(null, center.x, center.y, center.z, BlockSounds.SNOW_BREAK, SoundSource.PLAYERS, 2.0f, 0.4f);
             world.sendParticles((ParticleOptions)ParticleTypes.CLOUD, center.x, this.getY() + 0.2, center.z, (int)(20.0f + size * 10.0f), buryRadius / 2.0, 0.2, buryRadius / 2.0, 0.08);
         }
         if (size >= 2.0f) {
-            SnowAvalanche.tryTrigger(world, this.position());
+            SnowHooks.avalanche(world, this.position());
         }
         SnowPlacer.impact(world, this.position(), size);
         SnowPlacer.crater(world, this.position(), size);
@@ -1455,8 +1450,9 @@ extends Entity {
             LivingEntity living = (LivingEntity)e2;
             if (SnowEngulf.tryEngulf(world, living, this)) continue;
             Compat.knockback(living, 0.4 + (double)size * 0.4, -dir.x, -dir.z, this.damageSources().thrown((Entity)this, (Entity)pusher), 1.0f + size * 2.0f);
-            if (!(size >= 1.2f)) continue;
-            living.hurtServer(world, this.damageSources().thrown((Entity)this, (Entity)pusher), 1.0f + size * 2.0f);
+            if (size < SnowBlow.FLOORS_FROM) continue;
+            SnowBlow.hurt(world, living, this.damageSources().thrown(this, pusher), 1.0f + size * 2.0f);
+            SnowBlow.floor(living, dir, size);
         }
     }
 
@@ -1489,7 +1485,7 @@ extends Entity {
         if (world.isDarkOutside()) {
             rate *= 0.35f;
         }
-        if (SnowStorm.isStormAt((Level)world, at)) {
+        if (DeepSnow.isStormAt((Level)world, at)) {
             rate *= 0.12f;
         } else if (world.isRaining() && ((Biome)world.getBiome(at).value()).getPrecipitationAt(at, world.getSeaLevel()) == Biome.Precipitation.SNOW) {
             rate *= 0.5f;
@@ -1695,6 +1691,7 @@ extends Entity {
     }
 
     protected void addAdditionalSaveData(ValueOutput view) {
+        view.putFloat("size_cap", this.sizeCap);
         view.putFloat("size", this.getSize());
         view.putInt("ammo", this.getAmmo());
         view.putInt("idle", this.idleTicks);
@@ -1707,6 +1704,7 @@ extends Entity {
     }
 
     protected void readAdditionalSaveData(ValueInput view) {
+        this.sizeCap = Math.max(SnowHooks.EVERYDAY_MAX_SIZE, view.getFloatOr("size_cap", SnowHooks.EVERYDAY_MAX_SIZE));
         this.setSize(view.getFloatOr("size", 0.25f));
         this.setAmmo(view.getIntOr("ammo", 1));
         this.idleTicks = view.getIntOr("idle", 0);

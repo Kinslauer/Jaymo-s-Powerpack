@@ -48,7 +48,7 @@ extends ClientInput {
             this.keyPresses = new Input(false, false, false, false, in.jump(), false, false);
             this.moveVector = Vec2.ZERO;
         } else {
-            this.keyPresses = stage >= 5 ? new Input(in.forward(), in.backward(), in.left(), in.right(), false, true, false) : new Input(in.forward(), in.backward(), in.left(), in.right(), false, in.shift(), in.sprint());
+            this.keyPresses = new Input(in.forward(), in.backward(), in.left(), in.right(), false, in.shift(), in.sprint());
         }
     }
 }

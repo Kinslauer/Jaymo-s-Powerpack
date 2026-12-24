@@ -10,7 +10,6 @@
     "HeldItemFeatureRendererMixin",
     "PlayerEntityRendererMixin",
     "LivingEntityRendererMixin",
-    "AtmosphericFogModifierMixin",
     "CameraMixin",
     "FrostInputMixin",
     "ClientPlayerEntityMixin",

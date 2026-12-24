@@ -450,6 +450,11 @@ public final class BodyHeat {
 		return player.getAttachedOrElse(HEAT, Heat.NEUTRAL);
 	}
 
+	/** How warm (positive) or cold the air is at {@code at}, in body heat: the wall gauge's reading ({@link AirGauge#air}), about no one in particular. */
+	public static float airAt(ServerLevel level, BlockPos at) {
+		return AirGauge.air(level, at);
+	}
+
 	public static float body(Player player) {
 		return heat(player).body();
 	}

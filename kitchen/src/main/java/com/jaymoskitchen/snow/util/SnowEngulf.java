@@ -38,6 +38,7 @@ import org.jspecify.annotations.Nullable;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Platform;
 import com.jaymoskitchen.snow.Snow;
+import com.jaymoskitchen.snow.SnowHooks;
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.item.SnowballChunkItem;
 import com.jaymoskitchen.snow.network.SnowNetworking;
@@ -46,6 +47,8 @@ import com.jaymoskitchen.snow.util.SnowFrost;
 
 public final class SnowEngulf {
     public static final float ENGULF_SIZE = 2.0f;
+    /** Jump held down digs this often (ticks). */
+    private static final long HOLD_EVERY = 6L;
     private static final Identifier NO_MOVE_ID = Snow.id("engulf_no_move");
     private static final Identifier NO_JUMP_ID = Snow.id("engulf_no_jump");
     private static final AttributeModifier NO_MOVE = new AttributeModifier(NO_MOVE_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -82,10 +85,21 @@ public final class SnowEngulf {
         return Compat.clamp(10 + Math.round((size - 2.0f) * 4.0f), 10, 40);
     }
 
+    /** {@code player} heaved against the snow they're rolled up in (Kingdoms' struggle keys): true if they were in some. */
+    public static boolean heave(ServerPlayer player) {
+        Engulf e = ENGULFED.get(player);
+        if (e == null || e.top == null) {
+            return false;
+        }
+        SnowEngulf.dig(player.level(), player, e, e.top, e.size);
+        return true;
+    }
+
     public static boolean tryEngulf(ServerLevel world, LivingEntity target, BigSnowballEntity ball) {
         Player p;
         float size = ball.getSize();
-        if (size < 2.0f || ENGULFED.containsKey(target) || SnowFrost.isFrozen(target)) {
+        // (only a ball past the everyday size, a Cryo's, swallows anyone)
+        if (size <= SnowHooks.EVERYDAY_MAX_SIZE || ENGULFED.containsKey(target) || SnowFrost.isFrozen(target)) {
             return false;
         }
         if (target.getBbHeight() > size * 0.95f || target.getBbWidth() > size * 0.95f) {
@@ -156,13 +170,11 @@ public final class SnowEngulf {
         for (LivingEntity target : inside) {
             SnowEngulf.release(world, target);
             if (!target.isAlive()) continue;
-            target.hurtServer(world, source, damage);
+            SnowBlow.hurt(world, target, source, damage);
             RandomSource random = world.getRandom();
             target.setDeltaMovement((random.nextDouble() - 0.5) * 0.8, 0.5, (random.nextDouble() - 0.5) * 0.8);
             target.needsSync = true;
             Compat.syncVelocity((Entity)target);
-            if (!(target instanceof Player)) continue;
-            Player p = (Player)target;
         }
         return inside;
     }
@@ -238,11 +250,17 @@ public final class SnowEngulf {
             Vec3 top = new Vec3(bx, by + (double)size, bz);
             if (target instanceof ServerPlayer) {
                 ServerPlayer player = (ServerPlayer)target;
-                boolean jump = player.getLastClientInput().jump();
-                if (jump && !e.lastJump) {
-                    SnowEngulf.dig(world, target, e, top, size);
+                e.top = top;
+                if (SnowHooks.hasStruggle()) {
+                    SnowHooks.showStruggle(player, SnowHooks.Held.SWALLOWED, e.progress, e.required);
+                } else {
+                    // no struggle bar to send heaves: a press of jump digs, and so does holding it, slower
+                    boolean jump = player.getLastClientInput().jump();
+                    if (jump && (!e.lastJump || now % HOLD_EVERY == 0L)) {
+                        SnowEngulf.dig(world, target, e, top, size);
+                    }
+                    e.lastJump = jump;
                 }
-                e.lastJump = jump;
             } else if (now % 15L == 0L) {
                 SnowEngulf.dig(world, target, e, top, size);
             }
@@ -261,10 +279,6 @@ public final class SnowEngulf {
                 --e.cooldown;
                 continue;
             }
-            if (!(target instanceof Player)) continue;
-            Player p3 = (Player)target;
-            if (now % 5L != 0L) continue;
-            int filled = Math.min(10, e.progress * 10 / Math.max(1, e.required));
         }
     }
 
@@ -318,6 +332,9 @@ public final class SnowEngulf {
         SnowEngulf.setModifier(target, (Holder<Attribute>)Attributes.MOVEMENT_SPEED, NO_MOVE, false);
         SnowEngulf.setModifier(target, (Holder<Attribute>)Attributes.JUMP_STRENGTH, NO_JUMP, false);
         IMMUNE_UNTIL.put(target, world.getGameTime() + 40L);
+        if (target instanceof ServerPlayer player) {
+            SnowHooks.showStruggle(player, SnowHooks.Held.SWALLOWED, 0, 0);
+        }
         SnowEngulf.sync(target, e, false);
     }
 
@@ -351,6 +368,8 @@ public final class SnowEngulf {
         int required;
         boolean lastJump = true;
         int cooldown;
+        /** The top of the ball round them, from the last tick. */
+        @Nullable Vec3 top;
         final Vector3f local = new Vector3f();
         final Quaternionf localRot = new Quaternionf();
 

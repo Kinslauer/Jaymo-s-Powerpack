@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.jaymoskitchen.client.snow.SnowAngelClient;
 import com.jaymoskitchen.client.snow.SnowmanRideClient;
-import com.jaymoskitchen.client.snow.frost.ScreenShake;
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 
 @Mixin(value={Camera.class})
@@ -30,25 +29,12 @@ public abstract class CameraMixin {
     @Shadow
     public abstract Vec3 position();
 
-    @Shadow
-    protected abstract void setRotation(float var1, float var2);
-
-    @Shadow
-    public abstract float yRot();
-
-    @Shadow
-    public abstract float xRot();
-
     @Inject(method={"alignWithEntity"}, at={@At(value="TAIL")})
-    private void snow$screenShake(float tickProgress, CallbackInfo ci) {
+    private void snow$angelView(float tickProgress, CallbackInfo ci) {
         Player player;
         SnowAngelClient.Pose pose;
         Entity focusedEntity = this.entity();
         boolean thirdPerson = this.isDetached();
-        float[] o = ScreenShake.offsets();
-        if (o != null) {
-            this.setRotation(this.yRot() + o[0], this.xRot() + o[1]);
-        }
         if (focusedEntity instanceof Player && (pose = SnowAngelClient.pose((player = (Player)focusedEntity).getId())) != null) {
             this.setPosition(SnowAngelClient.eye(player, pose, tickProgress, player.getEyePosition(tickProgress)));
             if (thirdPerson) {

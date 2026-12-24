@@ -11,13 +11,11 @@ import com.jaymoskitchen.snow.registry.ModEntities;
 import com.jaymoskitchen.snow.registry.ModItems;
 import com.jaymoskitchen.snow.registry.ModSounds;
 import com.jaymoskitchen.snow.util.SnowAngel;
-import com.jaymoskitchen.snow.util.SnowAvalanche;
 import com.jaymoskitchen.snow.util.SnowClash;
 import com.jaymoskitchen.snow.util.SnowClashBot;
-import com.jaymoskitchen.snow.util.SnowConfig;
 import com.jaymoskitchen.snow.util.SnowEngulf;
 import com.jaymoskitchen.snow.util.SnowFrost;
-import com.jaymoskitchen.snow.util.SnowStorm;
+import com.jaymoskitchen.snow.util.DeepSnow;
 import com.jaymoskitchen.snow.util.TeamThrow;
 
 public class Snow {
@@ -36,13 +34,12 @@ public class Snow {
         HeavyCarry.register();
         SnowNetworking.register();
         SnowFrost.register();
+        SnowCold.register();
         TeamThrow.register();
         SnowClash.register();
         SnowClashBot.register();
-        SnowConfig.register();
         SnowEngulf.register();
-        SnowStorm.register();
-        SnowAvalanche.register();
+        DeepSnow.register();
         SnowAngel.register();
         LOGGER.info("Snownanigans loaded. Time for snowball fights.");
     }
