@@ -242,7 +242,11 @@ public final class HeritageVariants {
 		ZOMBIE(Heritage.Kind.HOLLOW, 0x7A9A6E, 0.45F, Land.SWAMP, null, null),
 		SKELETON(Heritage.Kind.HOLLOW, 0xE4E0D0, 0.5F, Land.DEEP, null, null),
 		WRAITH(Heritage.Kind.HOLLOW, 0x9AB0C8, 0.45F, Land.DARK, null, Heritage.Kind.NIGHTBORN),
-		REAPER(Heritage.Kind.HOLLOW, 0x3A3A46, 0.55F, Land.SOUL, null, null);
+		REAPER(Heritage.Kind.HOLLOW, 0x3A3A46, 0.55F, Land.SOUL, null, null),
+		// ---- the Solmeri past the city-born: those from beyond the ring of sea, and those whose forebears never left. Told apart by
+		// their arms and not by a tint; what each is worth is GravitasPlayers', where each wakes is LifeStory's. Nobody is born to either by chance.
+		ISLANDBORN(Heritage.Kind.SOLMERI, 0, 0.0F, Land.NONE, null, null),
+		STAYEDBLOOD(Heritage.Kind.SOLMERI, 0, 0.0F, Land.NONE, null, null);
 
 		public final Heritage.Kind heritage;
 		/** Over the skin (RGB), by {@code tintAmount} (0: none). */
@@ -358,6 +362,10 @@ public final class HeritageVariants {
 		HeritageKits.attributes(entity);
 		// (Cogtail picks) a Cogtail is fitted with their tail and the parts they started with, once
 		Cogtails.fitOnce(entity, v);
+		if (v == Variant.ISLANDBORN && entity instanceof ServerPlayer player) {
+			// the heavy work of the islands: a step further up from the start
+			GravitasPlayers.islandBorn(player);
+		}
 	}
 
 	/** The look name of {@code kind}'s first. */
@@ -418,6 +426,10 @@ public final class HeritageVariants {
 		if (kind == Heritage.Kind.BEASTFOLK && level instanceof ServerLevel server && Havens.scaleboundAt(server, pos)) {
 			// the Beastfolk of a haven that keeps Scalebound are theirs (Havens#scalebound)
 			return Variant.SCALEBOUND;
+		}
+		if (kind == Heritage.Kind.SOLMERI) {
+			// (the homeland's people are the city's)
+			return null;
 		}
 		List<Variant> all = of(kind);
 		float[] weights = new float[all.size()];
