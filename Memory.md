@@ -1431,3 +1431,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-24 solar-day-plan: Andy finished the deep-space turn to match far worlds' own clocks.
 - 2026-12-24 solar-day-plan: Step 9 added the worlds moving on their orbits.
 - 2026-12-24 solar-day-plan: Steps 1 through 8 were already merged from previous PRs.
+- 2026-12-24 solar-day-plan: Step 9 built on branch claude/solar-orbits with the sun at the middle.
+- 2026-12-24 solar-day-plan: The model uses x10 Kepler scaling and calculates fuel by distance.
+- 2026-12-24 solar-day-plan: Issues remain regarding objects still positioned against the sun.
