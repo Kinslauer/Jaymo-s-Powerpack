@@ -30593,3 +30593,10 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   Where the builds stand hasn't changed. Same crash as the Strand's in Powers (#3875).
 - Compiled; method names and descriptors checked with javap against the FrozenLib in the pack. Not booted with the
   full pack.
+
+## 0.25.42 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of the Solmeri, NPCs and players born to the blood, is a lodestone, settled once when they get their gold; a lodestone's child is one in four. A throne winner never is (it comes at birth). Living on as your child keeps the child's own.
+- **Dark red bands** run through a lodestone's gold: their own coat, veins and plate textures (`tools/lodestone_bands.py` makes them from the gold ones).
+- What they can do is in Powers (Polestar's kit, Lodestar's over the shoulder). `Gravitas.LODESTONE`, `Gravitas.lodestone`, `GravitasPlayers.handOver`, `Lineage`, `VillagerHeritage`, `Heritage`, `ValorLook`, `ValorPlates`.
+- Built; not played.

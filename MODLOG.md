@@ -18915,3 +18915,14 @@ From the INFERNO devlogs Andy shared (melee, magic casting, dual wielding), idea
 - **The stamina bar** leaves a pale trail for what a dodge or a blow just took (`FeathersHud`).
 
 Not tested in game.
+
+## 0.38.21 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of those born to the Solmeri blood, players and Solmeri alike, is born with all of Polestar's kit beside the Gravitas moves. The moves go in the same eight slots on the Gravitas page, known from birth and as strong as the alien's (they don't start weak or need learning). Pull, Repel, Lift and Field start on Sneak with R, G, V and B; Pin and Ride can be put in from the page (click a slot: the Gravitas moves you know, then Polestar's, then nothing).
+- The moves are the Xeno-Band's own Polestar code: Pull drags iron-wearers to you, Pin presses them flat, Repel throws back everything iron and turns arrows, Lift tears an iron block out of the world and throws it, Ride carries you on an iron block (press once to tear it up, again to ride, again to step off), Field (held) turns arrows round. Nothing of the band's charge is spent.
+- **Over the shoulder** they grow into Lodestar's: Great Pull, Shock Repel, Triple Lift and Bastion Field, and **C** is the Pole (6 seconds of dragging every iron-wearer in and holding them, then throwing them all out; C again throws early; 30 s cooldown). Pin and Ride stay Polestar's, since Lodestar has none. Before the shoulder, C says the Pole waits.
+- Everything a lodestone holds is let go (blocks back into the world, riders dropped) when the Xeno-Band goes on, at death, on leaving, and when the gold reaches the shoulder.
+- **Solmeri lodestones fight with it** as a player would: armoured foes pulled in from afar and thrown back up close, iron blocks torn out of walls and thrown (only with mobGriefing on), arrows turned round while they fight; over the shoulder, Lodestar's numbers and the Pole. They don't Pin or Ride.
+- The Solmeri respect it, but it does not count for pride: a new question, "Some of you have red bands through the gold.", gets answers like "it is not Gravitas, and it is nothing to hold your arms out over."
+- `mortal.gravitas` (`LodeMove`, `Lodestones`; `GravitasKit` slots), `Polestar.act` (Polestar's keys with Sneak passed in), `Powers.ultimate` and the client's C for the blood, `PowerScreen` (Gravitas page), `SolmereArms.lodestone`, `SolmereTalk`, `Solmeri.fight`.
+- Built; not played.
