@@ -98,7 +98,7 @@ public final class ColdSweatSoul {
 		SOUL_STALK = Registry.register(BuiltInRegistries.BLOCK, stalkKey, new SoulStalkBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.BIG_DRIPLEAF).strength(0.0F, 0.5F).randomTicks()
 			.lightLevel(state -> state.getValue(SoulStalkBlock.SECTION).hasFruit() ? 4 : 0).noOcclusion().noCollision()
-			.pushReaction(PushReaction.DESTROY).setId(stalkKey)));
+			.pushReaction(PushReaction.POPPED).setId(stalkKey)));
 
 		ResourceKey<Item> sproutKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("soul_sprout"));
 		SOUL_SPROUT = Registry.register(BuiltInRegistries.ITEM, sproutKey, new SoulSproutItem(SOUL_STALK, new Item.Properties()

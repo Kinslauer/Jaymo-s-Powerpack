@@ -5,7 +5,7 @@
  * Changed: growth reads the air the way Kitchen's body heat does (AirGauge, through ColdSweatSoul#growChance) in place of
  * Cold Sweat's world temperature, with no Forge crop-growth hook; the plant-seed advancement isn't granted; the dispenser behaviours aren't ported; what it may
  * stand on and what makes it grow are Kitchen's tags (jaymoskitchen:soul_stalk_grows_on, grows_soul_stalk); Java
- * Random replaced by the level's random. Its sections, shapes, light, height and growth steps are Cold Sweat's.
+ * Random replaced by the level's random; the hand swing is the use result's. Its sections, shapes, light, height and growth steps are Cold Sweat's.
  */
 package com.jaymoskitchen.climate.coldsweat;
 
@@ -130,7 +130,6 @@ public class SoulStalkBlock extends Block {
 		if (!player.getAbilities().instabuild) {
 			holding.shrink(1);
 		}
-		player.swing(hand, true);
 		if (grew) {
 			server.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5, 0.75, 0.75, 0.75, 0.01);
 			level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
