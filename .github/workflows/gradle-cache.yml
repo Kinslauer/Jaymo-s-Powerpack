@@ -1,13 +1,12 @@
-# Keeps the Gradle download in the cache that every pull request can read.
-# GitHub lets a PR restore caches saved on master (or on its own branch) only, and pr-checks.yml runs on PRs alone, so
-# without this the shared cache stayed empty: every PR's first run fetched Gradle from services.gradle.org and failed
-# whenever that answered 504. This runs on each push to master (Release's own [skip ci] commits are skipped), once a
-# day, and by hand, and saves the wrapper's Gradle (and, while it's there, Kitchen's and Kingdoms').
+# Keeps a full copy of Gradle and the pack's mods in the cache that every pull request can read.
+# GitHub lets a PR restore caches saved on master (or on its own branch) only, and pr-checks.yml saves none itself, so
+# its builds live off master's copy. tester-pack.yml saves one after each release; this saves the same once a day (and by
+# hand), in case that copy was dropped or no release came for a while: GitHub drops a cache nobody used for 7 days.
+# It used to run after every push and save Gradle alone. A build that found that copy first fetched all 250 mods again,
+# and Modrinth refused it (429, too many requests).
 name: Gradle cache
 
 on:
-  push:
-    branches: [master]
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
@@ -28,14 +27,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
-      - name: Fetch Gradle (a few tries)
+      # services.gradle.org times out now and then: fetch Gradle on its own, a few tries, before the real build
+      - name: Fetch Gradle
         run: |
-          for dir in . kingdoms kitchen; do
-            ok=0
-            for try in 1 2 3 4 5; do
-              (cd "$dir" && sh ./gradlew --version --no-daemon) && { ok=1; break; }
-              echo "Gradle download failed in $dir (try $try), waiting before the next one"
-              sleep $((try * 20))
-            done
-            [ "$ok" = 1 ] || exit 1
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
           done
+          exit 1
+      # the tester pack's own build, so both copies hold the same files and GitHub stores the mods once
+      - name: Fetch the mods
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" packwizList --no-daemon --stacktrace -x test
