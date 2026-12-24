@@ -28,8 +28,22 @@ public final class JaymosTinkering implements ModInitializer {
   /** The mod's name as shown to players, the same as in fabric.mod.json */
   public static final String NAME = "Jaymo's Tinkering";
 
+  private static boolean started;
+
   @Override
   public void onInitialize() {
+    start();
+  }
+
+  /**
+   * Starts the mod, once. Fabric doesn't say in what order mods start, so a mod that builds on this one calls it first
+   * in its own start-up.
+   */
+  public static void start() {
+    if (started) {
+      return;
+    }
+    started = true;
     NeoShim.init();
     new Mantle(NeoShim.modBus());
     new TConstruct(NeoShim.modBus(), ModContainer.self());

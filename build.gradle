@@ -1168,6 +1168,18 @@ tasks.register("buildAncientRemnants", GradleBuild) {
 }
 def ancientRemnantsLibs = file(file("E:/").exists() ? "E:/ancient-remnants-port-build/libs" : "ports/ancient-remnants/build/libs")
 def ancientRemnantsJar = fileTree(ancientRemnantsLibs) { include "ancient-remnants-${ancientRemnantsProps.mod_version}.jar" }.builtBy("buildAncientRemnants")
+// Jaymo's Tinkering (MIT; tinkering/, its own Gradle project): Tinkers' Construct 3 and Mantle, by SlimeKnights (Tinkers'
+// Construct was started by mDiyo), ported to 26.3 Fabric (changes in tinkering/PORT.md). Powers needs it: its tables,
+// smeltery, tools and materials are what our forging, crude tools and weapon heads work on, so Powers is compiled against
+// it (built first) and it ships as an override like Kitchen.
+def tinkeringProps = new Properties()
+file("tinkering/gradle.properties").withInputStream { tinkeringProps.load(it) }
+tasks.register("buildTinkering", GradleBuild) {
+	dir = file("tinkering")
+	tasks = ["jar"]
+}
+def tinkeringLibs = file(file("E:/").exists() ? "E:/jaymos-tinkering-build/${rootDir.name.replace(' ', '-')}/libs" : "tinkering/build/libs")
+def tinkeringJar = fileTree(tinkeringLibs) { include "jaymos-tinkering-${tinkeringProps.version}.jar" }.builtBy("buildTinkering")
 // Immersive Aircraft (GPL-3.0-only, by Conczin/Luke100000; github.com/Luke100000/ImmersiveAircraft): steam and wind
 // aircraft built from parts. Its newest build is 26.2, so ports/immersive-aircraft is its 1.7.0 source ported to 26.3
 // Fabric under its own name and with Conczin credited (changes in ports/immersive-aircraft/PORT.md; Andy has Conczin's OK
@@ -1345,6 +1357,8 @@ dependencies {
 
 	// the rest of the modpack, loaded in the dev game only (fabric-api is already on the classpath)
 	localRuntime kitchenJar
+	// Tinkers' Construct, ported (tinkering/): required (fabric.mod.json); package tinkering is built on it
+	implementation tinkeringJar
 	localRuntime mcaJar
 	// compiled against (for its corpses); required at runtime since 0.8 (fabric.mod.json), touched only via power/web/KitchenCompat
 	compileOnly kitchenJar
@@ -1408,6 +1422,7 @@ tasks.register("modpackMods", Sync) {
 	from configurations.serverOnlyJars
 	from tasks.named("jar")
 	from kitchenShipJar
+	from tinkeringJar
 	from mcaJar
 	from kingdomsJar
 	from trmtJar
@@ -1566,6 +1581,7 @@ tasks.register("curseforgePack", Zip) {
 		from configurations.packOverrideJars
 		from tasks.named("jar")
 		from kitchenShipJar
+		from tinkeringJar
 		from mcaJar
 		from kingdomsJar
 		from trmtJar
@@ -1596,7 +1612,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildYungs", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1626,7 +1642,7 @@ tasks.register("packwizList") {
 		fetched(configurations.packJars, null)
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
-		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
+		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + tinkeringJar.files + mcaJar.files + kingdomsJar.files +
 			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + immersiveAircraftJar.files + immersiveMachineryJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
@@ -1666,6 +1682,7 @@ tasks.register("serverMods", Sync) {
 	from configurations.serverOnlyJars
 	from tasks.named("jar")
 	from kitchenShipJar
+	from tinkeringJar
 	from mcaJar
 	from kingdomsJar
 	from trmtJar
@@ -1692,11 +1709,12 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildYungs", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
 		kitchenShipJar.files.each { wanted << [jar: it, prefix: "jaymos-kitchen-"] }
+		tinkeringJar.files.each { wanted << [jar: it, prefix: "jaymos-tinkering-"] }
 		mcaJar.files.each { wanted << [jar: it, prefix: "mca-fabric-"] }
 		kingdomsJar.files.each { wanted << [jar: it, prefix: "jaymos-kingdoms-"] }
 		trmtJar.files.each { wanted << [jar: it, prefix: "trmt-"] }
