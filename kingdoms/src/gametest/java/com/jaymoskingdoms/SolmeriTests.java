@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.disasters.Disasters;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -16,15 +17,21 @@ import net.conczin.mca.entity.ai.relationship.Gender;
 import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -90,7 +97,7 @@ public final class SolmeriTests {
 		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
 	}
 
-	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
+	static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
 		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
@@ -133,7 +140,7 @@ public final class SolmeriTests {
 	}
 
 	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 600)
 	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {
 		floor(helper);
 		for (int s = ORDINARY; s <= CHILD; s++) {
@@ -154,7 +161,10 @@ public final class SolmeriTests {
 		check(helper, Gravitas.left(gold) == 3, "a light blow cracked them");
 		gold.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 90.0F);
 		check(helper, Gravitas.left(gold) == 2 && Gravitas.reach(gold) == 3, "after a great blow %s of %s is left", Gravitas.left(gold), Gravitas.reach(gold));
-		helper.runAfterDelay(Gravitas.OVER + 20, () -> {
+		// (one with cracked arms holds them out to complain of it now and then, with a visitor near: SolmereArms. Waited out)
+		final long fought = helper.getTick();
+		helper.succeedWhen(() -> {
+			check(helper, helper.getTick() >= fought + Gravitas.OVER + 20, "the fight isn't over yet");
 			check(helper, Gravitas.left(gold) == 2 && (gold.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) == 0, "%s left once the fight is over, state %s",
 				Gravitas.left(gold), gold.getAttachedOrElse(Gravitas.STATE, 0));
 			gold.setAttached(Gravitas.BROKEN, new Gravitas.Broken(1, Gravitas.day(gold) - 1L));
@@ -162,8 +172,179 @@ public final class SolmeriTests {
 			check(helper, Gravitas.left(gold) == 3, "%s left the next day", Gravitas.left(gold));
 			gold.discard();
 			other.discard();
+		});
+	}
+
+	/** A player's golden arms: they wake at the hands, grow by fair fights, slip a step after a fall, and All of It is all of it, then nothing. */
+	@GameTest(maxTicks = 300)
+	public void aPlayersArmsWakeGrowAndSlip(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final long now = helper.getLevel().getGameTime();
+		check(helper, Gravitas.reach(player) == -1 && Gravitas.left(player) == -1, "a stranger has arms of %s", Gravitas.reach(player));
+		GravitasPlayers.wake(player);
+		check(helper, Gravitas.reach(player) == 0, "woken at %s", Gravitas.reach(player));
+		final PathfinderMob warrior = make(helper, new Vec3(5.5, 1.0, 2.5), WARRIOR);
+		check(helper, GravitasPlayers.worth(warrior, player) == 5, "a warrior counts as %s", GravitasPlayers.worth(warrior, player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 0, "one win took them to %s", Gravitas.reach(player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 1, "ten fair fights' worth took them to %s", Gravitas.reach(player));
+		check(helper, GravitasPlayers.back(GravitasPlayers.Growth.NONE, now) == 0, "set back for nothing");
+		check(helper, GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now) == 3, "thirty days away and a fall are %s",
+			GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now));
+		Gravitas.back(player, 1);
+		check(helper, Gravitas.steady(player) == 0 && Gravitas.reach(player) == 1, "set back to %s of %s", Gravitas.steady(player), Gravitas.reach(player));
+		Gravitas.back(player, 3);
+		check(helper, Gravitas.left(player) == 0, "set back below the hands: %s", Gravitas.left(player));
+		GravitasPlayers.all(player);
+		check(helper, Gravitas.left(player) == Gravitas.SHOULDER, "all of it is %s", Gravitas.left(player));
+		helper.runAfterDelay(GravitasPlayers.ALL + 10, () -> {
+			check(helper, Gravitas.left(player) == -1 && GravitasPlayers.wait(player) > 0, "after all of it %s is left, %s to wait", Gravitas.left(player), GravitasPlayers.wait(player));
+			warrior.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
 			helper.succeed();
 		});
+	}
+
+	/** Their blood: whom you may court, whose children have golden hands, how far the gold climbs, and who minds seeing it. */
+	@GameTest
+	public void theirBloodIsCourtedAndPassedOn(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final PathfinderMob one = make(helper, new Vec3(3.5, 1.0, 2.5), ORDINARY), ruler = make(helper, new Vec3(5.5, 1.0, 2.5), RULER);
+		check(helper, VillagerHeritage.of(one) == Heritage.Kind.SOLMERI, "one of the Solmeri is %s", VillagerHeritage.of(one));
+		SolmeriKin.welcome(player, false);
+		check(helper, !SolmeriKin.courts(player, one) && SolmeriKin.refuses(player, one), "a stranger may court them");
+		check(helper, !ZFighterFolk.keeps(player, one, "flirt"), "a stranger may flirt");
+		SolmeriKin.welcome(player, true);
+		check(helper, SolmeriKin.courts(player, one) && !SolmeriKin.refuses(player, one) && ZFighterFolk.keeps(player, one, "flirt"), "one with leave to stay may not court them");
+		check(helper, !SolmeriKin.courts(player, ruler) && SolmeriKin.refuses(player, ruler), "their ruler may be courted");
+		check(helper, !SolmeriKin.canAsk(player, one), "asked where to live by someone they aren't married to");
+		// (one Solmeri parent is enough, whatever blood the child takes)
+		check(helper, SolmeriKin.golden(Heritage.Kind.SYLVAN, one, null) && SolmeriKin.golden(Heritage.Kind.SYLVAN, null, one) && !SolmeriKin.golden(Heritage.Kind.SYLVAN, player, null),
+			"golden hands went to the wrong child");
+		final VillagerEntityMCA other = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(6, 1, 6));
+		VillagerHeritage.born(other, Heritage.Kind.SYLVAN, null);
+		// (only the gold: some villagers hold any other blood against you, by their own temper)
+		check(helper, SolmeriKin.minds(other, player) == 0, "a player with bare arms is minded");
+		Gravitas.born(other);
+		check(helper, Gravitas.reach(other) == 0, "born with arms of %s", Gravitas.reach(other));
+		other.setAttached(SolmeriKin.RAISED, new SolmeriKin.Raised(100, 20));
+		SolmeriKin.raise(other);
+		check(helper, Gravitas.reach(other) == 0 && !other.hasAttached(SolmeriKin.RAISED), "raised on light ground, the gold climbed to %s", Gravitas.reach(other));
+		other.removeAttached(Gravitas.GRAVITAS);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		check(helper, Gravitas.reach(player) == 0, "born Solmeri with arms of %s", Gravitas.reach(player));
+		final Vec3 by = helper.absoluteVec(new Vec3(4.5, 1.0, 6.5));
+		player.snapTo(by.x, by.y, by.z, 0.0F, 0.0F);
+		// (walkers made under a test's lid are put out on top of it, out of sight: OffRoofs)
+		final Vec3 stands = helper.absoluteVec(new Vec3(6.5, 1.0, 6.5));
+		other.snapTo(stands.x, stands.y, stands.z, 0.0F, 0.0F);
+		SolmeriKin.seen(player);
+		check(helper, SolmeriKin.minds(other, player) > 0, "the gold wasn't seen: from %s, in sight %s, arms of their own %s", helper.relativeVec(other.position()), other.hasLineOfSight(player),
+			Gravitas.reach(other));
+		check(helper, Prejudice.minds(other, player) > 0, "nobody minds the gold they saw");
+		one.discard();
+		ruler.discard();
+		other.discard();
+		level.getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** The three kinds of them: where each one's gold starts and stops, and what the paths are worth. */
+	@GameTest
+	public void theThreeKindsAndTheirPaths(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final PathfinderMob warrior = make(helper, new Vec3(5.5, 1.0, 2.5), WARRIOR);
+		check(helper, HeritageVariants.of(warrior) == null, "one of the homeland is %s", HeritageVariants.of(warrior));
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		check(helper, Gravitas.reach(player) == 0 && !SolmeriKin.ringward(player), "city-born with arms of %s", Gravitas.reach(player));
+		HeritageVariants.set(player, HeritageVariants.Variant.ISLANDBORN);
+		check(helper, Gravitas.reach(player) == 1 && SolmeriKin.ringward(player), "island-born with arms of %s", Gravitas.reach(player));
+		HeritageVariants.set(player, HeritageVariants.Variant.ISLANDBORN);
+		check(helper, Gravitas.reach(player) == 1, "island-born twice over: %s", Gravitas.reach(player));
+
+		HeritageVariants.set(player, HeritageVariants.Variant.STAYEDBLOOD);
+		player.setAttached(GravitasPlayers.GROWTH, new GravitasPlayers.Growth(GravitasPlayers.STEPS[4], 0L, 0L));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == GravitasPlayers.FOREARM, "the blood that stayed reached %s", Gravitas.reach(player));
+
+		// (measuring arms: a little, once a day)
+		HeritageVariants.set(player, null);
+		player.setAttached(GravitasPlayers.GROWTH, new GravitasPlayers.Growth(0, 0L, 0L));
+		GravitasPlayers.measured(player);
+		GravitasPlayers.measured(player);
+		check(helper, player.getAttached(GravitasPlayers.GROWTH).points() == GravitasPlayers.MEASURE, "measuring arms twice in a day came to %s", player.getAttached(GravitasPlayers.GROWTH).points());
+
+		// (the ring's keeper takes less from a beast, and by water less again; the neighbouring tests may have water)
+		final var wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(6, 1, 6));
+		final var bite = helper.getLevel().damageSources().mobAttack(wolf);
+		check(helper, HeritagePaths.ringKeeps(player, bite) == 1.0F, "the ring keeps one who never kept it");
+		HeritagePaths.deed(player, HeritagePaths.Path.SM_RING, HeritagePaths.Path.SM_RING.open);
+		check(helper, HeritagePaths.walked(player) == HeritagePaths.Path.SM_RING && HeritagePaths.ringKeeps(player, bite) == 1.0F, "walking %s, and its first step woke with no great foe fallen",
+			HeritagePaths.walked(player));
+		// (as every path's: each step wants its great foe too)
+		Knowledge.set(player, 1);
+		check(helper, HeritagePaths.step(player, HeritagePaths.Path.SM_RING) == 1, "the Keeper of the Ring is at step %s", HeritagePaths.step(player, HeritagePaths.Path.SM_RING));
+		final float kept = HeritagePaths.ringKeeps(player, bite);
+		check(helper, kept <= 1.0F - HeritagePaths.RING_KEEPS + 0.001F && kept >= 1.0F - 2 * HeritagePaths.RING_KEEPS - 0.001F, "a wolf's bite comes to %s", kept);
+		wolf.discard();
+		warrior.discard();
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** One who comes to test a player's arms: turned away it is talked about, beaten it is worth a win, and losing costs a step for a day. */
+	@GameTest
+	public void oneComesToTestYourArms(final GameTestHelper helper) {
+		floor(helper);
+		final String testers = SOLMERE + "SolmereTesters", duels = SOLMERE + "SolmereDuel";
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		GravitasPlayers.wake(player);
+		check(helper, (boolean)powers(testers, "come", player), "nobody came");
+		check(helper, !(boolean)powers(testers, "come", player), "two came at once");
+		PathfinderMob one = (PathfinderMob)powers(testers, "here", player);
+		check(helper, one != null && one.getMaxHealth() == 400.0F, "the one who came is no warrior");
+		check(helper, !(boolean)powers(testers, "refused", player), "talked about before anyone was turned away");
+		powers(testers, "refuse", player, one);
+		check(helper, (boolean)powers(testers, "refused", player) && powers(testers, "here", player) == null, "turned away, and nothing came of it");
+		one.discard();
+
+		for (final boolean won : new boolean[] {true, false}) {
+			player.setAttached(GravitasPlayers.GROWTH, new GravitasPlayers.Growth(0, 0L, 0L));
+			check(helper, (boolean)powers(testers, "come", player), "nobody came again");
+			one = (PathfinderMob)powers(testers, "here", player);
+			powers(testers, "accept", player, one);
+			check(helper, (boolean)powers(duels, "dueling", one), "taken up on it, they don't fight");
+			final Object duel = ((Map<?, ?>)field(duels, "DUELS")).get(player.getUUID());
+			if (won) {
+				powers(duels, "won", player, duel);
+			} else {
+				powers(duels, "lost", player, duel, "duel.lost");
+			}
+			final GravitasPlayers.Growth after = player.getAttached(GravitasPlayers.GROWTH);
+			check(helper, won ? after.points() == 5 * GravitasPlayers.FAIR && after.setback() == 0L : after.points() == 0 && after.setback() > helper.getLevel().getGameTime(),
+				"won %s, and it came to %s", won, after);
+			check(helper, !(boolean)powers(duels, "dueling", one) && powers(testers, "here", player) == null, "it is over, and they stay");
+			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "welcome", player), "a test won leave to stay");
+			one.discard();
+		}
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** The island-born wake on dry ground past the ring of sea. */
+	@GameTest(maxTicks = 400)
+	public void theIslandBornWakeOnTheIslands(final GameTestHelper helper) {
+		final ServerLevel solmere = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
+		final BlockPos feet = (BlockPos)powers(SOLMERE + "Solmere", "isle", solmere);
+		check(helper, feet != null, "nowhere to stand on the wild islands");
+		check(helper, !(boolean)powers(SOLMERE + "Solmere", "inHomeland", feet.getX(), feet.getZ()), "%s is in the homeland", feet);
+		check(helper, solmere.getFluidState(feet).isEmpty() && solmere.getFluidState(feet.below()).isEmpty() && !solmere.getBlockState(feet.below()).isAir(), "%s is no place to stand", feet);
+		helper.succeed();
 	}
 
 	@GameTest
@@ -288,9 +469,11 @@ public final class SolmeriTests {
 				ended[0] = level.getGameTime();
 				if (fair) {
 					warrior.setHealth(warrior.getMaxHealth() * 0.1F);
-				} else {
-					warrior.hurtServer(level, level.damageSources().mobAttack(helping), 1.0F);
 				}
+			}
+			if (!fair && (boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior)) {
+				// (again till one gets through: a warrior slips some blows)
+				warrior.hurtServer(level, level.damageSources().mobAttack(helping), 1.0F);
 			}
 			check(helper, level.getGameTime() > ended[0] + 2L, "over yet?");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior), "it goes on");
@@ -377,14 +560,19 @@ public final class SolmeriTests {
 
 	/** How many of these tests need each chunk awake: they stand side by side, and the first one done mustn't put the others' ships to sleep. */
 	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
+	/** The chunks these tests woke. The rest were awake already, for the tests beside them, and stay so. */
+	private static final java.util.Set<GlobalPos> WOKEN = new java.util.HashSet<>();
 
 	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
-	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
+	static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
 		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
 			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
-				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);
-				if (need == (on ? 1 : 0)) {
-					level.setChunkForced(cx, cz, on);
+				final GlobalPos chunk = GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz));
+				final int need = AWAKE.merge(chunk, on ? 1 : -1, Integer::sum);
+				if (on && need == 1 && level.setChunkForced(cx, cz, true)) {
+					WOKEN.add(chunk);
+				} else if (!on && need == 0 && WOKEN.remove(chunk)) {
+					level.setChunkForced(cx, cz, false);
 				}
 			}
 		}
@@ -482,5 +670,117 @@ public final class SolmeriTests {
 			watching.discard();
 			awake(level, at, 3, false);
 		});
+	}
+
+	private static final String LETTER = SOLMERE + "SolmereHearing";
+
+	/** The letter as the tale hands it over. */
+	private static ItemStack letter() {
+		final ItemStack stack = new ItemStack(Items.PAPER);
+		final CompoundTag tag = new CompoundTag();
+		tag.putString(Tales.KEY_THING, GoldenHand.TALE);
+		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		return stack;
+	}
+
+	/** An axe breaks on her hand, and whoever saw it is in the tale. */
+	@GameTest
+	public void aHandTurnsGoldAndTheTaleBegins(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final VillagerEntityMCA her = helper.spawn(net.conczin.mca.registry.EntitiesMCA.FEMALE_VILLAGER, new BlockPos(4, 1, 4));
+		final Zombie by = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 1, 4));
+		by.setNoAi(true);
+		by.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		check(helper, Tales.mayFind(player, GoldenHand.TALE), "nobody could find the tale");
+		check(helper, GoldenHand.raise(helper.getLevel(), her, by, player), "the tale didn't start");
+		check(helper, by.getMainHandItem().isEmpty(), "the axe is whole");
+		check(helper, Gravitas.of(her) != null && her.entityTags().contains(GoldenHand.TAG), "her hand isn't gold");
+		check(helper, Tales.atStep(player, GoldenHand.TALE, "saw"), "the tale isn't at its first step");
+		check(helper, !Tales.mayFind(player, GoldenHand.TALE), "it could begin twice");
+		check(helper, !GoldenHand.carries(player), "the letter was handed over already");
+		Tales.handOver(player, GoldenHand.TALE, "city");
+		check(helper, GoldenHand.carries(player), "the letter isn't known for what it is");
+		check(helper, (boolean)powers(LETTER, "carries", player), "Powers doesn't know the letter Kingdoms wrote");
+		her.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
+		check(helper, her.isAlive(), "she died before her tale was told");
+		her.discard();
+		by.discard();
+		player.discard();
+		helper.succeed();
+	}
+
+	/** The burnt city is laid out, with everything the tale looks for in it. */
+	@GameTest(maxTicks = 2400)
+	public void theBurntCityStands(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		BurntCity.wanted(level, helper.absolutePos(BlockPos.ZERO));
+		helper.succeedWhen(() -> {
+			final BurntCity.City city = BurntCity.of(level);
+			check(helper, city != null, "no ground was found");
+			check(helper, city.built(), "the city isn't built");
+			check(helper, city.camped(), "the camp isn't laid out");
+			for (final String key : List.of("street", "hooks", "long_table", "rack", "bracket", "horse", "tower", "camp", "box")) {
+				final BlockPos at = BurntCity.mark(city, key);
+				// (ash may lie there, a few layers of it: it's a burnt street)
+				check(helper, level.getBlockState(at).is(Disasters.ASH_LAYER) || level.getBlockState(at).getCollisionShape(level, at).isEmpty(), "%s is inside %s at %s", key,
+					level.getBlockState(at), at);
+				check(helper, at.closerThan(BurntCity.mark(city, "street"), Tales.CLUE_RANGE) || key.equals("tower") || key.equals("camp") || key.equals("box"),
+					"%s is out of a clue's range", key);
+			}
+			check(helper, !level.getBlockState(BurntCity.rider(city)).isAir(), "no rider at the camp");
+			check(helper, !level.getBlockState(BurntCity.table(city)).isAir(), "no table in the tower");
+		});
+	}
+
+	/** Its bearer is heard, each way it can end leaves its own thing, and only a reading tells the Solmeri. */
+	@GameTest(maxTicks = 1600)
+	public void theLetterIsAnswered(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer gives = visitor(helper, new Vec3(1.5, 1.0, 1.5)), reads = visitor(helper, new Vec3(2.5, 1.0, 5.5));
+		gives.getInventory().add(letter());
+		final ServerLevel overworld = helper.getLevel().getServer().overworld();
+		powers(SOLMERE + "SolmereVisitors", "cross", gives, "castle");
+		check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "crossed", gives), "set upon with the letter in hand");
+		check(helper, powers(LETTER, "check", gives, "letter") == null, "it ended by itself");
+		powers(LETTER, "end", gives, ending("GIVEN"));
+		check(helper, "given".equals(powers(LETTER, "check", gives, "letter")), "given, it came out as %s", powers(LETTER, "check", gives, "letter"));
+		check(helper, !GoldenHand.carries(gives) && gives.getInventory().contains(s -> s.is(Items.HONEYCOMB)), "the seal wasn't kept");
+		check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", gives), "no leave to stay");
+		check(helper, !(boolean)powers(LETTER, "known", overworld.getServer()), "the Solmeri know of a letter nobody read");
+		reads.getInventory().add(letter());
+		final List<PathfinderMob> crowd = List.of(make(helper, new Vec3(5.5, 1.0, 2.5), ORDINARY), make(helper, new Vec3(5.5, 1.0, 4.5), WARRIOR), make(helper, new Vec3(5.5, 1.0, 6.5), ORDINARY));
+		powers(LETTER, "read", reads, crowd);
+		helper.succeedWhen(() -> {
+			check(helper, "read".equals(powers(LETTER, "check", reads, "letter")), "still reading");
+			check(helper, reads.getInventory().contains(s -> s.is(Items.WRITTEN_BOOK)), "the open letter wasn't kept");
+			check(helper, (boolean)powers(LETTER, "known", overworld.getServer()), "it was read, and they don't know");
+			// (forgotten again: it decides how many of them come out conquering, which other tests count)
+			powers(SOLMERE + "SolmereLetter", "set", overworld.getServer(), null, notYet());
+			crowd.forEach(PathfinderMob::discard);
+			gives.discard();
+			reads.discard();
+		});
+	}
+
+	private static Object notYet() {
+		return constant(SOLMERE + "SolmereLetter$Fate", "NOT_YET");
+	}
+
+	private static Object ending(final String name) {
+		return constant(LETTER + "$Ending", name);
+	}
+
+	private static Object constant(final String type, final String name) {
+		try {
+			for (final Object e : Class.forName(type).getEnumConstants()) {
+				if (((Enum<?>)e).name().equals(name)) {
+					return e;
+				}
+			}
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		throw new IllegalStateException(name);
 	}
 }

@@ -117,7 +117,8 @@ public final class Tales {
 	/** A clue that keeps going missing from where it lies is laid again this many times at most. */
 	static final int CLUE_LAYS = 3;
 	/** The custom-data keys on a tale's book, a tale's letter, and a clue. */
-	static final String KEY_BOOK = "jaymoskingdoms_tale_book", KEY_LETTER = "jaymoskingdoms_tale_letter", KEY_CLUE = "jaymoskingdoms_tale_clue";
+	static final String KEY_BOOK = "jaymoskingdoms_tale_book", KEY_LETTER = "jaymoskingdoms_tale_letter", KEY_CLUE = "jaymoskingdoms_tale_clue",
+		KEY_THING = "jaymoskingdoms_tale_thing";
 	/** A tale's quest in the log: this, then the run's instance. */
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
@@ -641,6 +642,12 @@ public final class Tales {
 			return home;
 		}
 		MinecraftServer server = level.getServer();
+		if (burnt(p)) {
+			// (read off the city's layout each time: its camp is settled only once its hill is made)
+			// (home, till its ground is found: a second or two)
+			BurntCity.City city = BurntCity.wanted(level, home);
+			return city == null ? home : BurntCity.mark(city, Tale.string(p, "mark", ""));
+		}
 		RandomSource random = level.getRandom();
 		String fromKey = Tale.string(p, "from", "home");
 		BlockPos from = fromKey.equals("home") ? home : place(level, run, tale, fromKey, depth + 1);
@@ -769,6 +776,10 @@ public final class Tales {
 			return null;
 		}
 		JsonObject p = tale.place(key);
+		if (burnt(p)) {
+			BurntCity.City city = BurntCity.of(level);
+			return city != null && BurntCity.stands(city, Tale.string(p, "mark", "")) ? at : null;
+		}
 		String kind = p == null ? "near" : Tale.string(p, "at", "near");
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
@@ -796,6 +807,11 @@ public final class Tales {
 		run.places.put(key, stand.asLong());
 		run.places.put("~" + key, 1L);
 		return stand;
+	}
+
+	/** Whether {@code p} is a place in the city the Solmeri left ({@link BurntCity}): {@code "at": "burnt"}, its {@code "mark"} which. */
+	private static boolean burnt(@Nullable JsonObject p) {
+		return p != null && Tale.string(p, "at", "").equals("burnt");
 	}
 
 	/** What the others sharing {@code run} have settled of its places (the exact ground, someone walked elsewhere) is {@code player}'s too. */
@@ -961,6 +977,33 @@ public final class Tales {
 	/** Whether {@code e} is one of a tale's people, set out by it ({@link TaleCast}). */
 	public static boolean inCast(Entity e) {
 		return TaleCast.cast(e) != null;
+	}
+
+	/** Whether {@link #found} would begin {@code taleId} for {@code player} now. */
+	static boolean mayFind(ServerPlayer player, String taleId) {
+		Tale tale = Tale.get(taleId);
+		return tale != null && tale.by().equals("found") && fits(player, tale);
+	}
+
+	/** ({@link GoldenHand}) What step {@code step} of {@code player}'s run of {@code taleId} handed over is handed over again. */
+	static void handOver(ServerPlayer player, String taleId, String step) {
+		State s = stateOrNull(player);
+		Tale tale = Tale.get(taleId);
+		JsonObject from = tale == null ? null : tale.step(step);
+		if (s == null || from == null) {
+			return;
+		}
+		s.runs.stream().filter(r -> r.tale.equals(taleId)).findFirst().ifPresent(run -> {
+			for (JsonObject give : Tale.objects(from.get("give"))) {
+				give(player, thing(player, run, give));
+			}
+		});
+	}
+
+	/** Whether {@code player}'s run of {@code taleId} is at step {@code step}. */
+	static boolean atStep(ServerPlayer player, String taleId, String step) {
+		State s = stateOrNull(player);
+		return s != null && s.runs.stream().anyMatch(r -> r.tale.equals(taleId) && r.step.equals(step));
 	}
 
 	/**
@@ -1806,6 +1849,20 @@ public final class Tales {
 		// (written in a tongue they can't read, it's gibberish until they can, or have it read to them)
 		CompoundTag tag = new CompoundTag();
 		lore = TaleWays.written(player, run, spec, lore, tag);
+		String kept = Tale.string(spec, "keep", "");
+		if (!kept.isEmpty()) {
+			// (something the code looks for: Powers knows the letter by it)
+			tag.putString(KEY_THING, kept);
+		}
+		List<String> pages = Tale.strings(spec.get("pages"));
+		if (!pages.isEmpty()) {
+			// (a book, to be opened and read)
+			List<Filterable<Component>> read = new ArrayList<>();
+			for (String page : pages) {
+				read.add(Filterable.passThrough(text(player, run, page)));
+			}
+			stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(name), "", 0, read, true));
+		}
 		if (!lore.isEmpty()) {
 			stack.set(DataComponents.LORE, new ItemLore(lore));
 		}
@@ -1846,7 +1903,7 @@ public final class Tales {
 	/** Arrival shots: how near counts as arriving, how big the place is taken to be (half-width), and which kinds of tale place get one. */
 	static final double ARRIVAL_RANGE = 22.0;
 	static final int ARRIVAL_BOX = 10;
-	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town");
+	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town", "burnt");
 
 	/** The place a step happens at: the place it names, or where the one it's about waits. */
 	private static @Nullable String placeKey(ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
@@ -3019,7 +3076,9 @@ public final class Tales {
 				stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
 				stack.set(DataComponents.MAX_STACK_SIZE, 1);
 				// (on a written start's mark, just where its maker put it)
-				BlockPos at = written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
+				// (a clue with a "spot" lies at that place of the tale's)
+				String spot = Tale.string(clue, "spot", "");
+				BlockPos at = !spot.isEmpty() ? place(level, run, tale, spot) : written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
 					level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD), 3);
 				lies = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, stack, 0.0, 0.0, 0.0);
 				lies.setUnlimitedLifetime();

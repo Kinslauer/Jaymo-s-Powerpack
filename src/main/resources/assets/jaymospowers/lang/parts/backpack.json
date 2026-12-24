@@ -4,5 +4,6 @@
 	"item.jaymospowers.backpack.hint": "Right-click the air to wear it, a block to set it down. Only a strong explosion can break it.",
 	"key.jaymospowers.backpack": "Backpack (Ctrl to take off, Shift + ~ toggles controls)",
 	"message.jaymospowers.backpack.none": "You aren't wearing a backpack",
-	"message.jaymospowers.backpack.already": "You already wear a backpack"
+	"message.jaymospowers.backpack.already": "You already wear a backpack",
+  "container.jaymospowers.strong_row": "On your back"
 }

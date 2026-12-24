@@ -5313,3 +5313,48 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 ## 0.10.3 (2026-12-24): harpy and Philippine eagles: birds and eggs (#4040)
 
 - Kingdoms' two new eagles leave a bird's carcass, and their eggs cook as eggs. Built; not played.
+
+## 0.10.4 (2026-12-24): Snow play: snowballs, snowmen, angels and snow coats (#4059)
+
+- **Snowballs**: sneak and use an empty hand on snow to scoop it up (bare hands get cold, gloves and gauntlets spare them), throw it, pack it harder, or hold
+  use for a harder throw. A ball in each hand throws a quick barrage. Vanilla snowballs coat people in snow too.
+- **Rolling**: set a ball down and push it through snow: it grows up to 2 blocks across and leaves a track. A big one hurts
+  and knocks people off their feet, but snow never kills. Packed balls smash glass, panes and thin ice.
+- **Snowmen and angels**: stack balls into a snowman, dress it, and wake it with a pumpkin. Sneak and look straight up with
+  empty hands on snow to lie down and sweep out an angel.
+- **Snow coats**: snow sticks to whoever it hits, slows and chills them, and wets them as it melts by a fire or in warm air. A
+  face full of snow shakes off with a few turns of the head. Snow in a warm pack melts.
+- **Deeper snow**: newly made snowy land has 1 to 7 layers.
+- Ported from Snownanigans (Anteryo Mods, MIT, `LICENSE_snownanigans`): `com.jaymoskitchen.snow` and `client.snow`. `SnowHooks`
+  leaves freezing solid, balls past 2 blocks, riding snowmen, clashes and avalanches for Cryo (docs/Snownanigans-Plan.md).
+- Built, with game tests for the 2 block limit, no freezing and no killing; not played.
+
+## 0.10.5 (2026-12-24): Snow play: what Cryokinesis switches on (#4064)
+
+- With Jaymo's Powers, Cryokinesis' snow ices people over and freezes them solid. Everyone else's snow still only coats.
+- Being frozen solid never hurts: the cold stays short of the point where the game's own freezing starts to bite. Someone
+  who breaks out is no longer frozen again twenty seconds later; the snow left on them falls away by itself.
+- Ice and snow are drawn separately on a body, so Frostbite can show as ice alone.
+- `SnowHooks`, `SnowFrost`, `ColdLook`, `BigSnowballEntity`, `SnowNetworking`. Not played.
+
+## 0.10.6 (2026-12-24): Snowballs a Cryokinesis user can hold up, throw and skate into (#4066)
+
+- Kitchen's big snowballs can be held over the head, thrown whole and driven along on ice by someone with Cryokinesis (Jaymo's Powers). A soft giant swallows whoever it meets and rolls on; a packed one knocks them flat.
+- Everyone's own balls still stop at 2 blocks across, and no longer count as big enough to start an avalanche.
+
+## 0.10.7 (2026-12-24): Snowmen woken by the cold (#4067)
+
+- With Jaymo's Powers, a Cryokinesis user can wake a snowman, raise one out of the snow, ride it and make it taller. Snowmen woken with a pumpkin are as they were.
+- Riding a snowman, tap Sneak to get down.
+
+## 0.10.8 (2026-12-24): Snow clashes with more than snow (#4068)
+
+- With Jaymo's Powers, a Cryokinesis user's big snowball can lock in the air with fireballs, cannonballs, siege stones and ki blasts.
+- Falling snow covers old snowball tracks again.
+
+## 0.10.9 (2026-12-24): Snowmen melt, and snow angels by lying down (#4069)
+
+- A built snowman melts slowly where snow wouldn't lie, or beside a strong light.
+- A woken snowman that the heat or rain kills sinks into the snow instead of falling apart.
+- Lying down on snow by day starts a snow angel. At night you sleep, as before.
+- With Jaymo's Kingdoms, a big snowball does no harm between people in the same snowball fight.

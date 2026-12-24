@@ -30165,3 +30165,126 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - `Gravitas` (new), `ValorLook`, `ValorPlates`, `ZFighterFolk`; pictures by Codex, approved by Andy, checked by `tools/valor_check.py`.
 - Cost: nothing each tick for anyone not showing their arms; those who are, looked over four times a second.
 - Built, with a game test; not seen in the game yet.
+
+## 0.25.9 (2026-12-24): Your own golden arms: Gravitas on whoever takes the throne of Solmere (#4054)
+
+- Beat the Solmeri's ruler and their power wakes in you, at the hands, in one of the three shapes. You keep it if you lose the throne; only
+  the glowing lines go out.
+- It grows by fights won alone: about 150 fair ones from the hands to the shoulder. Someone much tougher than you counts for up to five, a
+  Solmeri warrior for five, their ruler for ten. Someone who can't stand up to you counts for nothing, and with help a win counts for a fifth.
+- It slips a step for a day when you go down or run from a fight. After twenty game days away from heavy ground a step goes, then another
+  every ten; Solmere, or a gravity machine set high enough, puts that right. Never below the hands.
+- Flight: double-tap jump in the air. Eight seconds at the hands, twelve at the next step, then you must land; free once it covers the forearm.
+- On ordinary ground you jump two blocks and fall twice as far unhurt, and whoever you land on takes your fall for you.
+- You mend a heart every two seconds from ten seconds after the last blow. Fighting makes you half as hungry again.
+- One blow worth a quarter of your health cracks a step off until the next day (the Solmeri's twentieth would be a single point on you).
+- All of It, on the ] wheel's Heritage slice: ten seconds of plates over the whole arm, when nothing throws you back, then bare arms for a minute.
+- `GravitasPlayers`, `GravitasClient` (new), `Gravitas`, `HeritageWheel`.
+- Built, with a game test; not played.
+
+## 0.25.10 (2026-12-24): The Solmeri as a blood: born to it, courting one, and their children (#4055)
+
+- A new blood, Solmeri. Taking their throne wakes it: from your next life you can be born to it (the birthplace page, or "Of another
+  blood", which wakes you in the great city on Solmere, one of their own). Their points are Might and Grit; gifts and flaws are Gravitas's.
+- With leave to stay on Solmere you can talk, joke, flirt, bring gifts and marry any grown Solmeri but the ruler. A kind word about their
+  arms is worth more than a gift, once a day. A stranger's ring is turned down.
+- Ask a Solmeri husband or wife where to live: home with you, or back on Solmere. Either way counts as being at home together.
+- A Solmeri's child always has golden hands, whatever blood it takes; one such parent is enough. The gold climbs only in a child who spent
+  more than half of growing up on heavy ground.
+- Living on as your child leaves the plates with the elder; the child starts with their own.
+- Townsfolk who see the gold on a player's arms keep their distance for a day. Until then nobody can tell.
+- The Solmeri themselves are now of this blood; no village-born villager ever is.
+- `SolmeriKin` (new), `Heritage`, `VillagerHeritage`, `GravitasPlayers`, `ZFighterFolk`, `Prejudice`, `Lineage`, `LifeStory`.
+- Built, with a game test; not played.
+
+## 0.25.11 (2026-12-24): The Solmeri's three kinds, and their three paths (#4058)
+
+- Three kinds of Solmeri to be born as. City-born: as before. Island-born: the gold starts a step further up, the city calls you
+  ringward, and you wake on the wild islands past the ring of sea. The blood that stayed: the gold never climbs past the forearm, but
+  time away from heavy ground costs nothing, and you wake in an ordinary town.
+- Three paths. Keeper of the Ring: less harm near water and from beasts. The Sailing: longer, faster flight. The Wanted Throne: the gold
+  climbs faster from a duel won.
+- Measuring arms with one of the Solmeri is worth a little toward the next step, once a day.
+- `HeritageVariants`, `HeritagePaths`, `GravitasPlayers`, `Gravitas`, `SolmeriKin`, `LifeStory`, `GravitasClient`.
+- Built, with game tests; not played. The kinds wear the same plates until their own are drawn.
+
+## 0.25.12 (2026-12-24): dragons sit, lie crashed and glide on slow screens too (#4056)
+
+- Notus and Boreas hold three poses with a clip each: sitting, lying crashed, and gliding with the wings level. Each
+  clip was one frame (0.05 s) long. GeckoLib steps straight over a clip shorter than the time between two frames and
+  never settles into it, so on a screen drawing under 20 frames a second a sitting, crashed or gliding dragon stood
+  in its modelling pose instead, wings spread.
+- The three clips are 2 s long now. The poses themselves are unchanged: each is still one held pose.
+- Cost: none. The same three clips, longer.
+- Files: `tools/gen_fire_dragon_geo.py` (`HELD`), which writes `art/fire_dragon.bbmodel` and the game's
+  `fire_dragon.animation.json`. No code changed.
+- Seen in a dev game in the cloud, which draws 3 to 7 frames a second: before, Boreas sitting stood stiff with his
+  wings spread; after, he sat, and lay low when crashed. Not looked at: gliding, Notus, a screen drawing 20 frames a
+  second or more, the full pack.
+
+## 0.25.13 (2026-12-24): Solmere, part 3 - they come to conquer (#4063)
+
+- **When** (`SolmereConquests`): ten days after anyone reaches the Dread tier (in a world already there, ten days after this
+  update), then about every 40 days. They pick the strongest kingdom they don't hold. After you free one, they pick the kingdom you
+  rule or like best. One freed or defended is let be for 80 days.
+- **The ship** (`SolmereRaidShip`, drawn by `tools/airships/draw_prize.py`): a steam airship with a copper boiler, funnels and side
+  screws. She hangs over the castle for three days with all six aboard and her ladders down, so she can be boarded and they can be
+  fought there. The ruler writes to you for help; people look up and mutter.
+- **The fight**: they come down, guards fight, walls break. It ends when the ruler kneels, or when you beat their warrior. If you rule
+  the kingdom you are asked to kneel; killed or away, your council kneels for you. With no player there it always falls, and you hear
+  of it as news.
+- **A taken kingdom**: the warrior sits on the throne with two at the doors, four crew mind the ship, and a third of what it makes is
+  theirs (daily goods, taxes, and what farmers, miners, gatherers and woodcutters bring in). The tribute lies in the ship's hold for
+  whoever dares fetch it. It starts no wars, signs no treaties, and nobody attacks or raids it. They leave you be unless you strike
+  one, board the ship, or walk up to the throne with a weapon in hand. Beat the one on the throne and they all leave.
+- `/solmeri status | hurry | ship <kingdom> | free <kingdom>` for ops, to see it without waiting out the days.
+- Game tests: a whole raid from ship to freeing, and which kingdom they choose. Not played in the full pack.
+- **Sitting down** (`GroundSeats`): anyone who sat (rulers on thrones, folk round a fire or in a tavern) lost the seat under them
+  within a tick, because the new seat was taken for one left over from a restart. They stay seated now.
+
+## 0.25.14 (2026-12-24): Snow play: struggle bar and townsfolk (#4059)
+
+- A hand-sized snowball from Kitchen's snow play is only a splat to townsfolk: they grumble and stay wary, but it's no blow
+  and no crime (`Splatted.soft`).
+- Being swallowed by a snowball or frozen in ice uses the struggle bar: jump, sneak, walk or swing to fight out
+  (`KitchenCompat`). Neither can happen yet: they're left for Cryo.
+- New game tests `SnowPlayTests`. Built; not played.
+
+## 0.25.15 (2026-12-24): The Unanswered Letter: a long tale about the Solmeri (#4062)
+
+- It can begin at any time: a frightened townswoman throws up her hand, it turns to gold and an axe breaks on it. Keep her secret and her
+  family has a sealed letter for you.
+- The seal leads to a burnt city, one in each world, laid out between 420 and 900 blocks from her home: a gate between two towers, a cleared
+  street, and a stone table in the highest tower. On the hill behind it is the last camp of the riders who brought the letter.
+- Between the parts she comes to ask what you saw. What you tell her, and how the letter ends, decide what she does with her life.
+- `GoldenHand`, `BurntCity`; `Tales` places `"at": "burnt"`, clues with a `spot`, items with `keep` and `pages`.
+- Built, with game tests for its beginning and the city; not played.
+
+## 0.25.16 (2026-12-24): Creeper wards search less, and Solmeri raiders get clear of their ship (#4064)
+
+- A kingdom's creeper ward now looks for creepers round that kingdom only. With two warded kingdoms far apart it searched all the land between them, every tick, which slowed the whole server; and it had east and south mixed up, so away from the world's middle the ward often missed the creepers inside it.
+- Solmeri raiders coming down on a kingdom no longer catch under the side of their own ship and hang there: they go out past her side first, always by the side they set out for, and once clear they stay clear. Those going back up to her go round her side too.
+- Two new game tests check that Cryokinesis' snow freezes a body solid without hurting it, and that snow packs a Flash Freeze shell thicker.
+
+## 0.25.17 (2026-12-24): Giant snowballs bring snowy slopes down (#4066)
+
+- A Cryokinesis user's giant ball coming down on a snowy slope sets the slope sliding, downhill from where it struck. The world's disaster setting still rules whether slides happen.
+- Companions close by a Cryokinesis user lend their arms to the giant ball.
+
+## 0.25.18 (2026-12-24): Snowmen stay where they were made (#4067)
+
+- A snowman or snow golem made on a roof or a wall is no longer put down in the street.
+
+## 0.25.19 (2026-12-24): Avalanches at the foot of a slope (#4068)
+
+- An avalanche catches people all the way down the slope. Before, it passed over anyone more than 12 blocks below where it started.
+- A Cryokinesis user can bring one down on purpose.
+
+## 0.25.20 (2026-12-24): Townsfolk play in the snow (#4069)
+
+- Children have snowball fights in their play time. Throw a snowball at a child or a good-natured soul, outside combat mode, and they may throw back. Guards, the grumpy and anyone you've wronged still mind.
+- They can meet a big ball in the air with you, quicker or slower by their skill.
+- Children roll snowmen in the square, dress them, and lie down to make snow angels. Their snowmen stand until they melt.
+- At Midwinter and Christmas somebody calls a snowball fight in the square. Stand in the ring when it starts and you're in; the last one standing takes the purse.
+- There's a snowman contest too. Build one in the square, and the best is picked at dusk, with a purse if you're there. A townsperson gifted with cold may wake the winner.
+- Lift a big snowball and tell somebody "Give me a hand": they stand by and your throw goes farther. Friends come for nothing, others may want a coin.

@@ -88,8 +88,9 @@ public final class CassowaryTests {
 		Cassowary one = bird(helper, 1, 1), two = bird(helper, 6, 6);
 		helper.succeedWhen(() -> {
 			if (!one.isAlive() || !two.isAlive()) {
-				throw helper.assertionException("neither should die of it, but %s and %s are left, hurt last by %s and %s", one.getHealth(), two.getHealth(),
-					one.getLastDamageSource(), two.getLastDamageSource());
+				throw helper.assertionException("neither should die of it, but %s and %s are left, hurt last by %s and %s; gone %s at %s and %s at %s", one.getHealth(), two.getHealth(),
+					one.getLastDamageSource(), two.getLastDamageSource(), one.getRemovalReason(), helper.relativeVec(one.position()), two.getRemovalReason(),
+					helper.relativeVec(two.position()));
 			}
 			if (!one.running() && !two.running()) {
 				throw helper.assertionException("one should have run; they have %s and %s left, and are after %s and %s", one.getHealth(), two.getHealth(),

@@ -1,0 +1,34 @@
+{
+	"name": "Snow Roll",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 24,
+		"stopTick": 25,
+		"degrees": true,
+		"isLoop": true,
+		"returnTick": 4,
+		"easeBeforeKeyframe": true,
+		"moves": [
+			{ "tick": 4, "easing": "outQuad",
+				"rightArm": { "pitch": -42, "roll": -10, "bend": 18 },
+				"leftArm": { "pitch": -64, "roll": 10, "bend": 4 },
+				"torso": { "pitch": 16 } },
+			{ "tick": 9, "easing": "inOutSine",
+				"rightArm": { "pitch": -54, "roll": -9, "bend": 10 },
+				"leftArm": { "pitch": -54, "roll": 9, "bend": 10 },
+				"torso": { "pitch": 19 } },
+			{ "tick": 14, "easing": "inOutSine",
+				"rightArm": { "pitch": -64, "roll": -10, "bend": 4 },
+				"leftArm": { "pitch": -42, "roll": 10, "bend": 18 },
+				"torso": { "pitch": 16 } },
+			{ "tick": 19, "easing": "inOutSine",
+				"rightArm": { "pitch": -54, "roll": -9, "bend": 10 },
+				"leftArm": { "pitch": -54, "roll": 9, "bend": 10 },
+				"torso": { "pitch": 19 } },
+			{ "tick": 24, "easing": "inOutSine",
+				"rightArm": { "pitch": -42, "roll": -10, "bend": 18 },
+				"leftArm": { "pitch": -64, "roll": 10, "bend": 4 },
+				"torso": { "pitch": 16 } }
+		]
+	}
+}

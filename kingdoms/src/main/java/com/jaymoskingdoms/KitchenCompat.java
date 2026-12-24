@@ -501,6 +501,51 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for shade under a canopy or warm mounts: {}", e.toString());
 		}
+		// snow play: a player swallowed by a snowball or frozen in ice fights out by the struggle bar, and a hand-sized ball
+		// thrown at townsfolk is only a splat
+		try {
+			Class<?> snow = Class.forName("com.jaymoskitchen.snow.SnowHooks");
+			java.lang.reflect.Method heave = snow.getMethod("heave", net.minecraft.server.level.ServerPlayer.class);
+			snow.getMethod("setStruggle", java.util.function.BiConsumer.class)
+				.invoke(null, (java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, int[]>) (player, at) -> {
+					Struggles.Kind kind = at[0] == 0 ? Struggles.Kind.SWALLOWED : Struggles.Kind.HELD;
+					if (at[2] <= 0) {
+						Struggles.hide(player, kind);
+					} else {
+						Struggles.show(player, kind, at[1], at[2]);
+					}
+				});
+			Struggles.add((player, now) -> {
+				try {
+					return (boolean) heave.invoke(null, player);
+				} catch (ReflectiveOperationException e) {
+					return false;
+				}
+			});
+			snow.getMethod("setPlay", java.util.function.BiPredicate.class)
+				.invoke(null, (java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.LivingEntity>) Splatted::soft);
+			// a giant ball coming down a snowy slope brings the slope with it, and companions by its thrower help them lift
+			snow.getMethod("setAvalanche", java.util.function.BiPredicate.class)
+				.invoke(null, (java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3>) com.jaymoskingdoms.disasters.Avalanches::loose);
+			// and Cryokinesis brings one down by itself, past its own side
+			java.lang.reflect.Method spares = snow.getMethod("spares", net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.entity.LivingEntity.class);
+			snow.getMethod("setSlope", java.util.function.Predicate.class).invoke(null, (java.util.function.Predicate<Object[]>) asked -> {
+				var by = (net.minecraft.server.level.ServerPlayer) asked[0];
+				return com.jaymoskingdoms.disasters.Avalanches.loosen(by, (boolean) asked[1], (int) asked[2], body -> {
+					try {
+						return (boolean) spares.invoke(null, by, body);
+					} catch (ReflectiveOperationException e) {
+						return false;
+					}
+				});
+			});
+			snow.getMethod("setHelpers", java.util.function.ToIntFunction.class)
+				.invoke(null, (java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player>) Followers::lifters);
+			// townsfolk's snowball fights, their children's snowmen and angels, the Midwinter games
+			SnowBridge.init(snow);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for snow play: {}", e.toString());
+		}
 		// two sharing a bed keep each other warm (SharedBeds)
 		try {
 			Class.forName("com.jaymoskitchen.climate.BodyHeat").getMethod("addHuddled", java.util.function.Predicate.class)

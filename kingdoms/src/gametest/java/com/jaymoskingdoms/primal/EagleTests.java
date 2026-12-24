@@ -34,17 +34,43 @@ public final class EagleTests {
 		return helper.absolutePos(ON);
 	}
 
-	/** It stoops on a rabbit, lifts it well up and the fall (or the next blow) kills it. */
-	@GameTest(maxTicks = 1200, skyAccess = true)
+	/** Gets the chunks round {@code at} going: a bird flies further than its test's own, and would hang in the air over one that isn't. */
+	private static void wake(ServerLevel level, BlockPos at) {
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				level.setChunkForced((at.getX() >> 4) + x, (at.getZ() >> 4) + z, true);
+			}
+		}
+	}
+
+	/** Whether they all are, but for the outermost. */
+	private static void awake(GameTestHelper helper, BlockPos at) {
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -1; z <= 1; z++) {
+				if (!helper.getLevel().isPositionEntityTicking(new BlockPos(((at.getX() >> 4) + x) * 16, at.getY(), ((at.getZ() >> 4) + z) * 16))) {
+					throw helper.assertionException("the land round it isn't going yet (chunk %s, %s of it)", x, z);
+				}
+			}
+		}
+	}
+
+	/** It stoops on a rabbit, lifts it well up and the fall (or the next blow) kills it. (By itself, as {@link #comesHomeToItsNest}.) */
+	@GameTest(maxTicks = 1200, skyAccess = true, environment = "jaymoskingdoms-test:eagle")
 	public void snatchesAndDropsARabbit(GameTestHelper helper) {
 		helper.setBlock(FLOOR, Blocks.STONE);
+		BlockPos ground = helper.absolutePos(ON);
+		wake(helper.getLevel(), ground);
 		Rabbit rabbit = helper.spawnWithNoFreeWill(EntityTypes.RABBIT, ON);
-		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));
-		eagle.setTarget(rabbit);
 		double from = rabbit.getY();
 		double[] high = {from};
+		boolean[] out = {false};
 		helper.onEachTick(() -> high[0] = Math.max(high[0], rabbit.getY()));
 		helper.succeedWhen(() -> {
+			if (!out[0]) {
+				awake(helper, ground);
+				helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1)).setTarget(rabbit);
+				out[0] = true;
+			}
 			if (high[0] < from + 15.0) {
 				throw helper.assertionException("the rabbit has been up only %s blocks", high[0] - from);
 			}
@@ -63,24 +89,13 @@ public final class EagleTests {
 	public void comesHomeToItsNest(GameTestHelper helper) {
 		BlockPos nest = nest(helper, 1);
 		ServerLevel level = helper.getLevel();
-		int cx = nest.getX() >> 4, cz = nest.getZ() >> 4;
-		for (int x = -2; x <= 2; x++) {
-			for (int z = -2; z <= 2; z++) {
-				level.setChunkForced(cx + x, cz + z, true);
-			}
-		}
+		wake(level, nest);
 		WildEagle[] up = {null};
 		boolean[] flown = {false};
 		double[] near = {Double.MAX_VALUE};
 		helper.succeedWhen(() -> {
 			if (up[0] == null) {
-				for (int x = -1; x <= 1; x++) {
-					for (int z = -1; z <= 1; z++) {
-						if (!level.isPositionEntityTicking(new BlockPos((cx + x) * 16, nest.getY(), (cz + z) * 16))) {
-							throw helper.assertionException("the land round the nest isn't going yet (chunk %s, %s of it)", x, z);
-						}
-					}
-				}
+				awake(helper, nest);
 				up[0] = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));
 				up[0].mind.nest(nest);
 				// (fed, so it doesn't go after the animals of the tests beside this one)

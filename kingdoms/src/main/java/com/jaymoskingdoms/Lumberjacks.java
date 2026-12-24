@@ -329,7 +329,7 @@ final class Lumberjacks {
 				left.shrink(1);
 			}
 			if (!left.isEmpty() && Storage.loaded(level, s.faction())) {
-				left = Storage.put(level, s.faction(), left);
+				left = Storage.put(level, s.faction(), SolmereConquests.share(level, s.faction(), left));
 			}
 			if (!left.isEmpty()) {
 				NpcPockets.give(level, v, left);

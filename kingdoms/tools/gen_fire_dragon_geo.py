@@ -41,6 +41,9 @@ LIFT, FORWARD, SIT_DROP, CRASH_DROP = 19.0, 10.0, 7.0, 12.0
 STRIDE_SWING = 28.0
 # the wingbeat's moment with the wings held level (seconds), for gliding
 GLIDE_AT = 0.3
+# how long a held pose's clip is (seconds): GeckoLib steps straight over a clip shorter than the time between two frames
+# and never settles into it, which left a sitting dragon standing with its wings spread on a slow screen
+HELD = 2.0
 
 HIND = ["leftPata", "pata1", "pata2", "pata3", "dedos", "rightPata", "pata4", "pata5", "pata6", "dedos4"]
 FORE = ["mano_r", "mano1", "mano2", "dedos3", "dedoese", "mano_r2", "mano3", "mano4", "dedos2", "dedoese2"]
@@ -200,8 +203,8 @@ def build(data):
 	anims.append(walk)
 
 	# sit: settled back on its haunches; crash: lying low, neck down, wings spread on the ground
-	anims.append(Anim("sit", 0.05, "loop").key(0, ground(rest, sit=1.0), "linear"))
-	anims.append(Anim("crash", 0.05, "loop").key(0, ground(rest, crash=1.0), "linear"))
+	anims.append(Anim("sit", HELD, "loop").key(0, ground(rest, sit=1.0), "linear"))
+	anims.append(Anim("crash", HELD, "loop").key(0, ground(rest, crash=1.0), "linear"))
 
 	# land: wings flared as it touches down, then folding over its back
 	land = Anim("land", LAND_LEN, "once")
@@ -210,7 +213,7 @@ def build(data):
 	anims.append(land)
 
 	# glide: the wingbeat held at its level moment, the tail streaming out straighter
-	glide = Anim("glide", 0.05, "loop")
+	glide = Anim("glide", HELD, "loop")
 	g = Pose()
 	for an in fly["animators"].values():
 		bone = an["name"]

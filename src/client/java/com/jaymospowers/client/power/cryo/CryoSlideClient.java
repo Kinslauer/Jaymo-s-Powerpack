@@ -5,6 +5,7 @@ import com.jaymospowers.core.Mastery;
 import com.jaymospowers.power.cryo.CryoNet;
 import com.jaymospowers.power.cryo.CryoPower;
 import com.jaymospowers.power.cryo.CryoSlide;
+import com.jaymospowers.power.cryo.CryoTracks;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -65,10 +66,10 @@ public final class CryoSlideClient {
 		return skating ? Mth.clamp(velocity.horizontalDistance() / top(player, true), 0.0, 1.0) : 0.0;
 	}
 
-	/** The top speed; (power parity 3) a tenth faster for each Flourish tier. */
+	/** The top speed; (power parity 3) a tenth faster for each Flourish tier, and a quarter faster on packed snow and your own tracks. */
 	private static double top(LocalPlayer player, boolean sprint) {
 		boolean starter = Mastery.starterOnly(player);
-		return (sprint ? starter ? STARTER_SPRINT_TOP : SPRINT_TOP : starter ? STARTER_TOP : TOP) * CryoPower.flourishScale(player);
+		return (sprint ? starter ? STARTER_SPRINT_TOP : SPRINT_TOP : starter ? STARTER_TOP : TOP) * CryoPower.flourishScale(player) * CryoTracks.glide(player);
 	}
 
 	static void reset() {
@@ -114,7 +115,7 @@ public final class CryoSlideClient {
 				velocity = heading.yRot((float)-turn).scale(speed);
 			}
 			if (move.y > 0.0F) {
-				velocity = velocity.add(facing.scale((sprint ? SPRINT_PUSH : PUSH) * CryoPower.flourishScale(player) * move.y));
+				velocity = velocity.add(facing.scale((sprint ? SPRINT_PUSH : PUSH) * CryoPower.flourishScale(player) * CryoTracks.glide(player) * move.y));
 			} else if (move.y < 0.0F) {
 				double slowed = Math.max(0.0, velocity.horizontalDistance() - BRAKE);
 				velocity = velocity.horizontalDistance() > 1.0E-4 ? velocity.normalize().scale(slowed) : Vec3.ZERO;

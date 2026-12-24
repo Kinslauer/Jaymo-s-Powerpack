@@ -33,9 +33,13 @@ public final class SnowMeltPose {
 	/** In {@code setupRotations}, at its feet: squash it down and out. */
 	public static void squash(LivingEntityRenderState state, PoseStack poseStack) {
 		Float melt = state.getData(KEY);
-		if (melt == null) {
-			return;
+		if (melt != null) {
+			squash(melt, poseStack);
 		}
+	}
+
+	/** The same for a body with its own renderer (a built snowman): {@code melt} from 0 to 1. */
+	public static void squash(float melt, PoseStack poseStack) {
 		// eased, so it sags slowly at first and slumps fast at the end
 		float p = melt * melt * (3.0F - 2.0F * melt);
 		float height = Mth.lerp(p, 1.0F, END_HEIGHT);

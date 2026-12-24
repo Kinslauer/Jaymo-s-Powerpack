@@ -41,7 +41,9 @@ import org.jspecify.annotations.Nullable;
  * crosses them by striking one of them, by stealing (what is in their chests, or the gold and gems out of their walls) within
  * sight of one, or by setting foot in the great castle uninvited; elsewhere they are only warned off. Once crossed, the city is
  * after them until they leave Solmere or die. Whoever has beaten a warrior in a fair duel ({@link SolmereDuel}) may stay as long
- * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey.
+ * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey. Whoever
+ * carries the unanswered letter ({@link SolmereHearing}) gets a hearing: only a blow crosses them. One
+ * born Solmeri is one of their own, and may do all that from the start.
  */
 public final class SolmereVisitors {
 	/** The great castle (its walls and towers; the causeway up to it is outside). */
@@ -141,9 +143,17 @@ public final class SolmereVisitors {
 		return of(player).crossed() && !SolmereThrone.holds(player);
 	}
 
-	/** Whether {@code player} beat a warrior, or holds the throne: they may stay, and go into the castle. */
+	/** Kingdoms' tag on a player born Solmeri: one of their own, who needs nobody's leave. */
+	static final String BLOOD_TAG = "jaymoskingdoms_heritage_solmeri";
+
+	/** Whether {@code player} beat a warrior, or was born one of them. */
+	static boolean earned(ServerPlayer player) {
+		return of(player).earned() || player.entityTags().contains(BLOOD_TAG);
+	}
+
+	/** Whether {@code player} beat a warrior, was born here, or holds the throne: they may stay, and go into the castle. */
 	static boolean welcome(ServerPlayer player) {
-		return of(player).earned() || SolmereThrone.holds(player);
+		return earned(player) || SolmereThrone.holds(player);
 	}
 
 	static void earn(ServerPlayer player) {
@@ -162,6 +172,9 @@ public final class SolmereVisitors {
 	/** {@code player} has crossed them; {@code key}: what the nearest of them says to it. */
 	static void cross(ServerPlayer player, String key) {
 		Visit v = of(player);
+		if (SolmereHearing.carries(player) && !key.equals("struck") && !key.equals("child")) {
+			return;
+		}
 		if (v.crossed() || SolmereThrone.holds(player) || player.isCreative() || player.isSpectator()) {
 			return;
 		}
@@ -178,7 +191,7 @@ public final class SolmereVisitors {
 
 	/** {@code player} struck {@code victim}, one of them. */
 	static void struck(ServerPlayer player, LivingEntity victim) {
-		if (!SolmereDuel.allowed(player, victim) && !SolmereThrone.allowed(player, victim)) {
+		if (!SolmereDuel.allowed(player, victim) && !SolmereTesters.struck(player, victim) && !SolmereThrone.allowed(player, victim)) {
 			cross(player, Solmeri.child(victim) ? "child" : "struck");
 		}
 	}
@@ -258,9 +271,20 @@ public final class SolmereVisitors {
 			// (a new day of theirs)
 			v = new Visit(0, now, 0, false, v.earned());
 		}
+		if (SolmereHearing.carries(player) && !v.crossed()) {
+			// (whoever brings the letter is heard first: their day waits)
+			player.setAttached(VISIT, new Visit(v.here(), now, v.told(), false, v.earned()));
+			return;
+		}
 		v = new Visit(Math.min(v.here() + 20, DAY * 2), now, v.told(), v.crossed(), v.earned());
 		player.setAttached(VISIT, v);
-		if (player.isCreative() || v.crossed() || welcome(player)) {
+		if (player.isCreative() || v.crossed()) {
+			return;
+		}
+		if (welcome(player)) {
+			if (SolmereArms.ringward(player) && !SolmereThrone.holds(player)) {
+				sneer(level, player, now, "sneer.ringward", 4);
+			}
 			return;
 		}
 		if (inCastle(player.blockPosition())) {
@@ -281,11 +305,18 @@ public final class SolmereVisitors {
 			if (teller != null && !SolmereDuel.dueling(teller) && !teller.isPassenger()) {
 				SENT_TO.put(player.getUUID(), teller.getUUID());
 			}
-		} else if (now - SNEERED.getOrDefault(player.getUUID(), now - SNEER_GAP / 2) > SNEER_GAP) {
+		} else {
+			sneer(level, player, now, "sneer", 8);
+		}
+	}
+
+	/** Now and then whoever is near has something to say of {@code player}: one of {@code n} ways to say {@code key}. */
+	private static void sneer(ServerLevel level, ServerPlayer player, long now, String key, int n) {
+		if (now - SNEERED.getOrDefault(player.getUUID(), now - SNEER_GAP / 2) > SNEER_GAP) {
 			PathfinderMob near = Solmeri.nearest(level, player, 10.0);
 			if (near != null) {
 				SNEERED.put(player.getUUID(), now);
-				Solmeri.say(near, Solmeri.line(near, "sneer", 8));
+				Solmeri.say(near, Solmeri.line(near, key, n));
 			}
 		} else {
 			SNEERED.putIfAbsent(player.getUUID(), now);
@@ -306,7 +337,7 @@ public final class SolmereVisitors {
 			if (!e.getValue().equals(mob.getUUID())) {
 				continue;
 			}
-			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || mob.distanceTo(player) > SENT * 1.5) {
+			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || SolmereHearing.carries(player) || mob.distanceTo(player) > SENT * 1.5) {
 				SENT_TO.remove(e.getKey());
 				return false;
 			}

@@ -34,7 +34,7 @@ public final class BloodWakes {
 	 */
 	public static final List<Heritage.Kind> BLOODLINE = List.of(Heritage.Kind.STONEBORN, Heritage.Kind.TIDEBORN, Heritage.Kind.VERDANT,
 		Heritage.Kind.BEASTFOLK, Heritage.Kind.BIOBUILT, Heritage.Kind.SWARM, Heritage.Kind.STORMBORN, Heritage.Kind.ENDBORN,
-		Heritage.Kind.DRAGONBLOOD, Heritage.Kind.DEEPBORN, Heritage.Kind.HOLLOW);
+		Heritage.Kind.DRAGONBLOOD, Heritage.Kind.DEEPBORN, Heritage.Kind.HOLLOW, Heritage.Kind.SOLMERI);
 	/** The road deed that opens the card: any of {@link #BLOODLINE} woken ({@link RoadLocks#look}). */
 	static final String BLOOD_DEED = "blood.woken";
 

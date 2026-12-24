@@ -2053,7 +2053,7 @@ public final class ZFighterPower implements Power {
 		if (player.isCreative() || live.raging()) {
 			return true;
 		}
-		cost *= ZFighterAndroid.costFactor(player);
+		cost *= ZFighterAndroid.costFactor(player) * com.jaymospowers.power.zfighter.solmere.SolmereArms.ki(player);
 		// (0.17.56) a Frost-born's reserve or an Earthling's blood may make up what he lacks
 		if (live.ki < cost && !ZFighterRaces.cover(player, live, cost)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_no_ki").withStyle(ChatFormatting.GRAY));

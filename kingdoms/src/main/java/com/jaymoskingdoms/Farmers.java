@@ -406,7 +406,7 @@ public final class Farmers {
 			return;
 		}
 		for (ItemStack stack : job.bag) {
-			ItemStack left = Storage.put(level, f, stack);
+			ItemStack left = Storage.put(level, f, SolmereConquests.share(level, f, stack));
 			if (!left.isEmpty()) {
 				Block.popResource(level, depot, left);
 			}

@@ -94,6 +94,16 @@ public final class Production {
 
 	/** {@code days}' production for {@code faction}, into its storage (and treasury). Surveys its land first if it can. */
 	public static void produce(ServerLevel level, Faction faction, int days) {
+		// (the Solmeri sitting over it take their share of all of it)
+		SolmereConquests.taxing(level, faction.id());
+		try {
+			make(level, faction, days);
+		} finally {
+			SolmereConquests.taxing(level, -1);
+		}
+	}
+
+	private static void make(ServerLevel level, Faction faction, int days) {
 		MinecraftServer server = level.getServer();
 		Faction f = survey(level, faction);
 		RandomSource random = level.getRandom();
@@ -139,6 +149,7 @@ public final class Production {
 			// (0.7.221) less, where its ruler has cut them to keep his people (Reforms)
 			taxes = Reforms.taxes(level.getServer(), f, taxes);
 			taxes += Tempers.tithe(level, f, days);
+			taxes = SolmereConquests.taxes(server, f, taxes);
 			long tribute = f.type() == FactionType.FIEFDOM && f.overlord() >= 0 ? taxes * TRIBUTE_PERCENT / 100 : 0;
 			// (0.7.490) and some of what it keeps comes in as coin, in the settlement's own currency, to the storehouse its
 			// wages are paid from: that share is put there instead of in the treasury (only what fits, at what it is worth)

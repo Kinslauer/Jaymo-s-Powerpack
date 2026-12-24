@@ -1,6 +1,7 @@
 package com.jaymospowers.power.ember;
 
 import com.jaymospowers.core.AbilityPower;
+import com.jaymospowers.core.AirClash;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.Flames;
 import com.jaymospowers.core.Loaded;
@@ -56,14 +57,55 @@ public final class EmberFireball {
 		final ServerLevel level;
 		final ServerPlayer owner;
 		Vec3 pos;
-		final Vec3 velocity;
+		Vec3 velocity;
 		int age;
+		/** It can lock in the air with a Cryokinesis user's throw. */
+		final AirClash.Shot clash = new Locked(this);
 
 		Ball(ServerLevel level, ServerPlayer owner, Vec3 pos, Vec3 velocity) {
 			this.level = level;
 			this.owner = owner;
 			this.pos = pos;
 			this.velocity = velocity;
+		}
+	}
+
+	private static final class Locked extends AirClash.Shot {
+		private final Ball ball;
+
+		Locked(Ball ball) {
+			super(ball.owner, 1.0);
+			this.ball = ball;
+		}
+
+		@Override
+		protected Vec3 at() {
+			return this.ball.pos;
+		}
+
+		@Override
+		protected void moveTo(Vec3 at) {
+			this.ball.pos = at;
+		}
+
+		@Override
+		protected boolean gone() {
+			return !BALLS.contains(this.ball);
+		}
+
+		@Override
+		protected void breaks() {
+			// put out
+			BALLS.remove(this.ball);
+			Vec3 at = this.ball.pos;
+			this.ball.level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0.03);
+			this.ball.level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.2F, 0.8F);
+		}
+
+		@Override
+		protected void sent(Vec3 dir) {
+			this.ball.velocity = dir.scale(SPEED);
+			this.ball.age = 0;
 		}
 	}
 
@@ -109,9 +151,15 @@ public final class EmberFireball {
 	/** One tick of flight; true once it's gone. */
 	private static boolean step(Ball ball) {
 		ServerLevel level = ball.level;
-		ball.age++;
 		Vec3 from = ball.pos;
 		Vec3 to = from.add(ball.velocity);
+		if (ball.owner.level() == level && ball.clash.fly(level, from, to)) {
+			Vec3 at = ball.pos;
+			level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 5, 0.25, 0.25, 0.25, 0.03);
+			level.sendParticles(MagicFx.LIGHT, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0.0);
+			return false;
+		}
+		ball.age++;
 		if (!Loaded.made(level, BlockPos.containing(to)) || ball.owner.level() != level) {
 			return true;
 		}

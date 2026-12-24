@@ -3,8 +3,14 @@ package com.jaymospowers.power.zfighter.solmere;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.brawl.Brawl;
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -19,10 +25,13 @@ import org.jspecify.annotations.Nullable;
  * <li>Two who meet hold out their arms, and the lesser of them looks away or picks a quarrel ({@link #meet});</li>
  * <li>whoever has plates cracked off complains of it, all day ({@link #GRIPES});</li>
  * <li>children show theirs off to a visitor;</li>
+ * <li>any grown one will measure arms with a player who has the gold too ({@link #measure});</li>
  * <li>a kind word about them makes the plates catch the light ({@link SolmereTalk}), as winning does.</li>
  * </ul>
+ * A player who beat their ruler has it too (Kingdoms' {@code GravitasPlayers}): what it does to Powers' own things is asked here
+ * ({@link #strong}, {@link #walls}, {@link #ki}).
  */
-final class SolmereArms {
+public final class SolmereArms {
 	/** How near two have to pass to look at each other's arms, and how near a visitor must be for it to be worth doing. */
 	static final double PASS = 4.5, SEEN = 16.0, CHILD_SHOWS = 6.0;
 	/** Out of this many of their steps, one is a try at it; no two such meetings in the homeland within this many ticks. */
@@ -34,7 +43,7 @@ final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -44,6 +53,16 @@ final class SolmereArms {
 				show = gravitas.getMethod("show", LivingEntity.class, int.class);
 				glint = gravitas.getMethod("glint", LivingEntity.class);
 				cracked = gravitas.getMethod("cracked", Entity.class);
+				steady = gravitas.getMethod("steady", LivingEntity.class);
+				Class<?> players = Class.forName("com.jaymoskingdoms.GravitasPlayers");
+				wake = players.getMethod("wake", ServerPlayer.class);
+				won = players.getMethod("won", ServerPlayer.class, LivingEntity.class);
+				setBack = players.getMethod("setBack", ServerPlayer.class);
+				measured = players.getMethod("measured", ServerPlayer.class);
+				Class<?> kin = Class.forName("com.jaymoskingdoms.SolmeriKin");
+				welcome = kin.getMethod("welcome", ServerPlayer.class, boolean.class);
+				kindWord = kin.getMethod("kindWord", ServerPlayer.class, LivingEntity.class);
+				ringward = kin.getMethod("ringward", Entity.class);
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
@@ -66,11 +85,117 @@ final class SolmereArms {
 		reply = null;
 		next = 0L;
 		nextGripe = 0L;
+		LOCKS.clear();
 	}
 
 	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. */
 	static int reach(LivingEntity e) {
 		return call(reach, e) instanceof Integer i ? i : -1;
+	}
+
+	/** How many walls whoever a player with Gravitas throws goes through, by how far it reaches. */
+	private static final int[] WALLS = {1, 2, 2, 3, 4};
+	/** What ki costs a player with Gravitas, times. */
+	static final float KI = 2.0F;
+
+	/** Whether {@code e} has Gravitas: heavy ground doesn't slow them, and nobody they carry weighs anything. */
+	public static boolean strong(@Nullable Entity e) {
+		return e instanceof LivingEntity body && reach(body) >= 0;
+	}
+
+	/** How many walls somebody {@code by}, a player, throws goes through. */
+	public static int walls(@Nullable Entity by) {
+		int step = by instanceof Player player && call(steady, player) instanceof Integer i ? i : -1;
+		return step < 0 ? 0 : WALLS[Math.min(step, WALLS.length - 1)];
+	}
+
+	/** What ki costs {@code player}, times. */
+	public static float ki(Player player) {
+		return strong(player) ? KI : 1.0F;
+	}
+
+	/** Every second: the plates wake in whoever holds the throne, and the lines glow on them and nobody else. */
+	static void throne(ServerPlayer player) {
+		boolean holds = SolmereThrone.holds(player);
+		if (holds) {
+			call(wake, player);
+		}
+		call(rules, player, holds);
+		call(welcome, player, SolmereVisitors.welcome(player));
+	}
+
+	/** {@code player} beat {@code foe} in a fight they agreed on. */
+	static void won(ServerPlayer player, LivingEntity foe) {
+		call(won, player, foe);
+	}
+
+	/** {@code player} had a kind word for {@code npc}'s arms: nothing goes to a Solmeri's heart faster. */
+	static void kindWord(ServerPlayer player, LivingEntity npc) {
+		call(kindWord, player, npc);
+	}
+
+	/** {@code player} lost to one who came to test them: a step back for a day. */
+	static void setBack(ServerPlayer player) {
+		call(setBack, player);
+	}
+
+	/** Whether {@code player} was born past the ring of sea, which the city thinks little of. */
+	static boolean ringward(ServerPlayer player) {
+		return Boolean.TRUE.equals(call(ringward, player));
+	}
+
+	// ---- measuring arms ---------------------------------------------------------------------------------------------------
+
+	/** How long the two of them strain at it (ticks), and how far apart they may be. */
+	static final int LOCK = 60;
+	static final double LOCK_NEAR = 6.0;
+
+	/** Two with their arms locked: who, and when one gives (game time). */
+	private record Lock(UUID player, long until) {
+	}
+
+	private static final Map<PathfinderMob, Lock> LOCKS = new WeakHashMap<>();
+
+	/** Whether {@code player} can measure arms with {@code npc}, a grown one, now. */
+	static boolean mayMeasure(ServerPlayer player, PathfinderMob npc) {
+		return strong(player) && reach(npc) >= 0 && !Solmeri.child(npc) && !LOCKS.containsKey(npc) && !SolmereDuel.dueling(npc);
+	}
+
+	/** Arms locked and no blood: {@code player} against {@code npc}. */
+	static void measure(ServerPlayer player, PathfinderMob npc) {
+		if (mayMeasure(player, npc)) {
+			LOCKS.put(npc, new Lock(player.getUUID(), npc.level().getGameTime() + LOCK));
+			show(player, LOCK + OUT);
+			show(npc, LOCK + OUT);
+			Solmeri.say(npc, Solmeri.line(npc, "measure.begin", 3));
+			npc.level().playSound(null, npc.blockPosition(), SoundEvents.ARMOR_EQUIP_GOLD.value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
+		}
+	}
+
+	/** Whether {@code mob} has its arms locked with a player's; the further the gold goes, the likelier it holds. */
+	static boolean locked(ServerLevel level, PathfinderMob mob, long now) {
+		Lock lock = LOCKS.get(mob);
+		if (lock == null) {
+			return false;
+		}
+		mob.getNavigation().stop();
+		if (!(level.getPlayerByUUID(lock.player()) instanceof ServerPlayer player) || !player.isAlive() || player.distanceTo(mob) > LOCK_NEAR) {
+			LOCKS.remove(mob);
+			Solmeri.say(mob, Solmeri.line(mob, "measure.left", 2));
+			return true;
+		}
+		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (now < lock.until()) {
+			return true;
+		}
+		LOCKS.remove(mob);
+		int mine = call(steady, player) instanceof Integer i ? i : 0, theirs = reach(mob);
+		boolean won = mine > theirs || mine == theirs && mob.getRandom().nextBoolean();
+		glint(won ? player : mob);
+		Solmeri.say(mob, Solmeri.line(mob, won ? "measure.won" : "measure.lost", 4));
+		// (win or lose: it is the straining that does it)
+		call(measured, player);
+		return true;
 	}
 
 	/** Whether {@code e} has plates cracked off today. */

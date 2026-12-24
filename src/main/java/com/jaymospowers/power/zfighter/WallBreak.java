@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.Debris;
 import com.jaymospowers.core.Shakes;
+import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.jaymospowers.power.zfighter.solmere.Solmeri;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,10 +19,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Someone thrown by one of the {@link Solmeri} goes through the wall they meet instead of stopping at it (Andy, 2026-12-23), in
  * any world, a town's walls too: a hole a little bigger than their body, as deep as the thrower's strength
- * ({@link Solmeri#walls}) makes it, the blocks dropped. Out the other side they fly on, into the next wall. Nothing that holds
+ * ({@link Solmeri#walls}; a player's with their Gravitas, {@link SolmereArms#walls}) makes it, the blocks dropped. Out the other side they fly on, into the next wall. Nothing that holds
  * anything (a chest, a sign, a spawner) and nothing as hard as obsidian breaks, and nothing at all with {@code mobGriefing} off.
  */
-final class WallBreak {
+public final class WallBreak {
 	/** The hardest block that breaks (iron is 5, obsidian 50). */
 	static final float HARDEST = 10.0F;
 	/** How much wider than the body the hole is, on each side; how much deeper than the number of walls they go through one wall may be. */
@@ -36,12 +37,17 @@ final class WallBreak {
 
 	/** How many walls whoever {@code by} throws goes through. */
 	static int walls(@Nullable Entity by) {
-		return Solmeri.walls(by);
+		return Math.max(Solmeri.walls(by), SolmereArms.walls(by));
 	}
 
 	static boolean breaks(ServerLevel level, BlockPos pos, BlockState state) {
 		float hard = state.getDestroySpeed(level, pos);
 		return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity() && hard >= 0.0F && hard <= HARDEST;
+	}
+
+	/** One of the Solmeri goes {@code into} what stands in their way, and out the other side if it is no thicker than {@code deep}. */
+	public static void burst(ServerLevel level, LivingEntity body, Vec3 into, int deep) {
+		through(level, body, into, deep, body);
 	}
 
 	/**

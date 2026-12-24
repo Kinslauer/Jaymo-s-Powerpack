@@ -18624,3 +18624,125 @@ Not tested in game: only built by the PR checks.
   gold goes. A warrior who beats you in a duel is pleased with theirs too.
 - `SolmereArms` (new), `SolmereTalk`, `Solmeri`, `SolmereDuel`. The power itself is in Kingdoms (`Gravitas`).
 - Built; not played.
+
+## 0.37.91 (2026-12-24): Your own golden arms: throws, carrying, ki and a longer pack (#4054)
+
+- With Gravitas (from the throne of Solmere) whoever you throw goes through walls, one at the hands and up to four at the shoulder, and
+  you throw people almost twice as hard.
+- Nobody and nothing you carry or drag slows you. You have one more row of slots of your own: under the backpack's when you wear one, or by
+  itself on the backpack key. What is in it drops where you die.
+- Heavy ground (Rustfall, a gravity machine) no longer slows you.
+- Ki costs you twice as much, and blasts do half the harm.
+- A duel won against a Solmeri warrior counts towards your arms.
+- `StrongRow` (new), `SolmereArms`, `Carry`, `Backpack`, `WallBreak`, `ZFighterImpact`.
+- Built; not played.
+
+## 0.37.92 (2026-12-24): Solmeri-born: at home on Solmere (#4055)
+
+- A player born Solmeri may stay on Solmere and enter the castle from the start; the throne still has to be won.
+- The Solmeri start wakes you in the great city, with a compass to where pods come down.
+- A kind word about a Solmeri's arms goes to their heart.
+- `ZFighterStarts`, `SolmereVisitors`, `SolmereArms`, `Solmeri`.
+
+## 0.37.93 (2026-12-24): Far worlds turn in step with their own day (#4057)
+
+- **Fixed: Rustfall, Glacia and Solmere drifting** (`Solar.ownClock`). In deep space these worlds were turned by home's clock, but their ground runs on its own clock, which moves on when someone sleeps there. After a night's sleep there, the side facing the sun in deep space no longer matched the time of day on the ground. Deep space now turns them by their own clock, both the painted pictures and the real land.
+- Compile-checked. Not played.
+
+## 0.37.94 (2026-12-24): The Solmeri come to test you, and measure arms with you (#4058)
+
+- About every twenty days a Solmeri warrior comes out of the sky to a player with golden arms. Fight them: a win counts as one over any
+  Solmeri warrior, a loss sets your arms back a step for a day. Turn them away, or leave them waiting, and Solmere talks about it.
+- Ask any grown Solmeri to measure arms, once you have the gold too. Whoever's climbs further wins it, and the other has an excuse.
+- Island-born Solmeri wake on a wild island past the ring of sea. The city lets them in and is rude about it.
+- `/solmere tester` brings one now.
+- `SolmereTesters` (new), `SolmereDuel`, `SolmereArms`, `SolmereTalk`, `SolmereVisitors`, `SolmereThrone`, `Solmere`, `ZFighterStarts`.
+- Built, with game tests; not played.
+
+## 0.37.95 (2026-12-24): The worlds go round the sun (#4061)
+
+- **Deep space is laid out round the sun** (`Solar.mapPlace`, `SpaceFlight.planet`, Andy: "Sun at the middle"). It's the star map, 30 blocks to a pixel. Home, Cinder, Rustfall, Glacia and the blue giant go round the sun at Kepler's speeds, ten times faster than real (Andy: "Faster, to see it"). Home takes 8.4 days, Cinder 3.6, Rustfall 13.8, Glacia 19.3 and the giant 24.5. Home moves about one block a second, and the way up out of home goes with it. The Pale Moon goes round home and the Verdant World round its giant, as before. The Maw, the Hollow, the Black Reef and Solmere hold still against the sun (Andy: "Still against the sun").
+- **The sun is a place.** It stands in the middle of deep space, bigger the nearer you fly. Every world is lit from where it is. Within 360 blocks it burns anyone without ki or a sealed suit to shell them, and within 160 blocks its light throws you back. Pods steer round it and bounce off it.
+- **The lights in home's sky wander** (`Solar.skyRa`). Each world's light, the telescope's aim and the stargazer's hint follow where it is on its orbit. Cinder swaps between evening star and morning star every 6.2 days. A world can now sit "under the world this season" for real.
+- **Fuel follows the distance** (`ZFighterSpace.cost`, Andy: "Real distance and fuel"). A trip's fuel is its old cost, scaled by how far apart the two ends are now against their average. For example Rustfall costs 1 to 4 and the Black Reef 4 to 10, never under 1 or over a full tank. The Pale Moon trip and the giant's hop keep their cost.
+- **Pods aim ahead**: a crossing flies to where the world will be when a cruise gets there, not where it was at lift-off.
+- Built, and the orbit maths checked by a script: every light starts at its old place, Cinder stays within 34 degrees of the sun, and the distances and costs match the ranges above. Not played. A player who logged out in deep space comes back where they were, but home has moved on and the old way up sits near the sun.
+
+## 0.37.96 (2026-12-24): Solmere, part 3 - they come to conquer (their people) (#4063)
+
+- **Their soldiers** (`SolmereCampaign`): a warrior of 400 health and five ordinary Solmeri, flown, fought with and talked to like
+  any of their people. They go through a wall when there is no other way. Most of those they strike down are knocked cold, not
+  killed. The warrior yields at a fifth of their health. Kingdoms' `SolmereConquests` decides when and where they come.
+- **Ruling them**: with the throne on Solmere, the ruler there asks you about each kingdom held before you. Keep it and what it
+  pays is yours to fetch, or free it.
+- **The letter** (`SolmereLetter`): what became of it (read aloud, kept quiet, burnt) changes how they come. The quest that sets it
+  is on its way in another change; until then `/solmere letter <fate>` sets it. Read aloud: three come instead of six, half as
+  often, and one who won't go along finds you two days before a ship, names the kingdom, and stays to fight if you ask.
+- **A star chart for Solmere**: from the one who sat on a kingdom you freed. It uses the Pale Moon chart's picture for now.
+- The other raiders from space leave a kingdom alone while the Solmeri are over it.
+- Game tests cover the raid with a player there. Not played in the full pack; the one who warns you has not been seen in a world.
+
+## 0.37.97 (2026-12-24): The Unanswered Letter: the way to Solmere, and three endings (#4062)
+
+- Once you know where the old table points, motes drift toward Solmere in deep space, not quite straight, until it is on your map.
+- Carry the letter and the Solmeri hear you out: no day is counted, the castle is open, and only striking one of them turns them on you.
+- Show the ruler the seal, then read it aloud outside to whoever gathers, give it to them, or burn it unread. Any of the three gives leave
+  to stay, and leaves you something to keep. Only a reading tells the Solmeri the truth, and they speak of it afterwards.
+- `SolmereHearing`, which sets `SolmereLetter`, with hooks in `SolmereTalk`, `SolmereVisitors`, `Solmeri` and `ZFighterTales`.
+- Built, with a game test of the endings and a reading; not played.
+
+## 0.37.98 (2026-12-24): Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (#4064)
+
+- **Frostbite shows on the body**: every stack crusts whoever has it in ice (players and mobs), thicker the more there
+  are, falling away as they thaw. Drawn by Kitchen, so it needs Kitchen loaded.
+- **Snow mode piles up**: Frost Breath, Ice Shards and the frozen gaze lay snow on whoever they hit. Slower hands, then
+  slower feet, then no jumping, then iced over, then frozen solid in a block of ice. It never hurts and never kills.
+  Bosses are coated and slowed, never frozen solid. The frozen break out by the struggle keys; mobs work free by themselves.
+- **Snow in the eyes** covers a player's screen until they shake their head, instead of Blindness. Mobs hit in the eyes
+  are still blinded.
+- **Hold V in Snow mode** and snowballs keep flying from alternate hands after the fan of five, costing hunger.
+- **Flash Freeze packs thicker**: snow and shards that hit the shell hold them longer, up to twice as long. Anyone else
+  punching it breaks it sooner, and so does fire. Ice shards also pack someone frozen solid by snow.
+- Rime (Xenoform) gets the ice on the body and the thicker shells. It has no Snow mode, so no barrage.
+- `KitchenSnow`, `CryoBarrage`, `CryoFrostbite`, `CryoBreath`, `CryoShards`, `CryoPicks`, `CryoFlashFreeze`. Game tests in
+  Kingdoms' `SnowPlayTests`. Not played: how the ice looks on bodies, the barrage's pace and the head shake need a look.
+
+## 0.37.99 (2026-12-24): Solmeri raiders break in through a roof (#4064)
+
+- A Solmeri raider stopped by a roof or a floor on the way to someone's throne now breaks down through it. Before, they broke at the wall beside them and could stand on the roof for good.
+
+## 0.38.0 (2026-12-24): Cryokinesis' giant ball, and snow to draw on (#4066)
+
+- Hold Sneak + R: snow gathers into a ball over your head and grows while you hold, 1 block across at a fresh awakening up to 5 at Paragon, 8 in your Blizzard. Let go to throw it. A quick Sneak + R keeps it up instead: then R throws it and Sneak + R sets it down.
+- Ice mode packs it hard: it hurts by its size, smashes glass, lays Frostbite and, from 3 blocks across, freezes solid whoever it hits. In Snow mode it never hurts: it swallows people and rolls on with them. Sneak + R at a loose ball picks it up, with whoever is in it. On the light road a foe downed inside is taken alive.
+- Skate into a ball on the Ice Slide and it rolls on ahead of you, growing.
+- Friends who sneak and right-click you empty-handed, and companions close by, make the ball bigger and the throw harder.
+- Snow lying within a few blocks is pulled up into the shards, the ice ball and the giant ball, which come out bigger and sooner for it. Standing in snow, every Cryokinesis wait runs a quarter faster. With no snow about, the giant ball costs more hunger in a hot land and much more in the Nether.
+- Rime has the giant ball on Sneak + V, and draws on snow too.
+
+## 0.38.1 (2026-12-24): Cryokinesis wakes snowmen (#4067)
+
+- Sneak + Z wakes the snowman you're looking at, no pumpkin needed. With none there, one stands up out of the snow lying round you.
+- It follows you and fights what you fight, throwing ice shards, or snowballs in Snow mode. It never turns on you, your friends or your pets. One at a fresh awakening, three at Paragon.
+- It lasts where snow lies. Anywhere else it slowly melts: three minutes, one in a hot land, twenty seconds in the Nether.
+- Riding one, you gather its big snowball twice as fast, and Sneak + R puts another ball under it.
+- Your Blizzard raises two to four of its own. They go when it does.
+- Rime has the snowmen too: Sneak + tap Z, and Sneak + V when riding.
+
+## 0.38.2 (2026-12-24): Cryokinesis: clashes, avalanches and tracks (#4068)
+
+- A giant snowball or an Ice Throw can lock in the air with something big coming at you: another ball, a ki blast, a fireball, a cannonball or a siege stone. Push with W, A, S and D; the winner's flies on at the other.
+- The Ice Throw really flies now, and hits when it gets there.
+- Frost Breath joins beam clashes against Wind Whistle, Smoke Jet, ki waves and spell beams. Mash its key. Win and they're frozen through, or only buried in snow in Snow mode.
+- Sprint + X on a snowy slope brings the snow above you down as an avalanche, once every ability is learned. It parts round you and passes your friends. It shares the Ice Wall's wait.
+- Your Blizzard's snow drifts, deepest behind walls, and near a snowy slope it sets off an avalanche away from you.
+- Ice Slide packs a track in snow. You're faster on packed snow and on your own track, and anyone else hurrying over it slips. Sneak to cross safely.
+- Lying in a snow angel while freezing counts toward Cryokinesis' calling.
+- Rime has all of it too. Its avalanche is Sprint + B.
+
+## 0.38.3 (2026-12-24): Cryokinesis among townsfolk (#4069)
+
+- Snow mode's snow is play to children and good-natured townsfolk: they aren't slowed, and may throw back. The rest grumble.
+- Townsfolk gifted with Cryokinesis make a little snow for children out of season, and freeze people solid in a snowball fight as you do in Snow mode.
+- A snowball to the head never puts anyone down, however big. Before, a big one could.
+- Snow golems and snowmen melt or fall apart when they die. Before, they could lie wounded first.

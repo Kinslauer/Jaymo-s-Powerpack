@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Shakes;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.chrono.future.Future;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -413,6 +414,12 @@ public final class ZFighterSpace {
 		return far(level);
 	}
 
+	/**
+	 * The fuel a trip to {@code index} (or Home) from {@code from} burns, before a pod's discounts: the way's own cost ({@link
+	 * #COSTS}), stretched or shrunk by how far apart the two ends are now in deep space against how far the world is from home
+	 * on average (Andy: "Real distance and fuel"), as the worlds go round the sun ({@code Solar.mapPlace}). Never under one, nor
+	 * over a full tank. The Pale Moon goes with home and the giant's hop stays short, so those keep their cost.
+	 */
 	public static int cost(int index, ResourceKey<Level> from) {
 		if (index == GIANT && from == DESTS[VERDANT].level()) {
 			return GIANT_HOP_COST;
@@ -420,15 +427,30 @@ public final class ZFighterSpace {
 		if (index == VERDANT && from == DESTS[GIANT].level()) {
 			return GIANT_HOP_COST;
 		}
+		int at = indexOf(from);
+		int base;
 		if (index != HOME_INDEX) {
-			return index >= 0 && index < COSTS.length ? COSTS[index] : HOME_COST;
+			base = index >= 0 && index < COSTS.length ? COSTS[index] : HOME_COST;
+		} else {
+			base = at == HOME_INDEX ? HOME_COST : Math.max(HOME_COST, COSTS[at]);
 		}
-		for (int i = 0; i < DESTS.length; i++) {
-			if (DESTS[i].level() == from) {
-				return Math.max(HOME_COST, COSTS[i]);
-			}
+		if (base <= 0) {
+			return base;
 		}
-		return HOME_COST;
+		return Mth.clamp(Math.round((float) (base * stretch(index == HOME_INDEX ? at : index, at, index))), 1, MAX_FUEL);
+	}
+
+	/** How much longer than its average a way between {@code from} and {@code to} is now, for world {@code world}'s cost (1 when there's no telling). */
+	private static double stretch(int world, int from, int to) {
+		double mean = Solar.meanFromHome(world);
+		if (world == HOME_INDEX || mean <= 0.0) {
+			return 1.0;
+		}
+		Vec3 a = SpaceFlight.centre(from), b = SpaceFlight.centre(to);
+		if (a == null || b == null) {
+			return 1.0;
+		}
+		return a.distanceTo(b) / (mean * Solar.SCALE);
 	}
 
 	// ---------------------------------------------------------------- what the places are
@@ -627,12 +649,14 @@ public final class ZFighterSpace {
 		boolean giant = where == DESTS[GIANT].level();
 		boolean solmere = where == Solmere.LEVEL;
 		boolean deep = where == SpaceFlight.DEEP_SPACE;
+		// (someone with the Solmeri's Gravitas is at home on heavy ground)
+		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
 			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : 0.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0, AttributeModifier.Operation.ADD_VALUE);
-		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, rustfall ? RUSTFALL_SPEED : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, rustfall ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, slowed ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
 	private static void set(ServerPlayer player, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {

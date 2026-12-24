@@ -20,6 +20,9 @@ abstract class McaHeritageMixin {
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void jaymoskingdoms$saveBlood(ValueOutput output, CallbackInfo ci) {
 		VillagerEntityMCA self = (VillagerEntityMCA)(Object)this;
+		if (com.jaymoskingdoms.Gravitas.of(self) != null) {
+			output.putBoolean(com.jaymoskingdoms.SolmeriKin.SAVE_GOLD, true);
+		}
 		Heritage.Kind kind = VillagerHeritage.of(self);
 		if (kind != null) {
 			output.putString(VillagerHeritage.SAVE_KEY, kind.key());
@@ -34,6 +37,9 @@ abstract class McaHeritageMixin {
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jaymoskingdoms$loadBlood(ValueInput input, CallbackInfo ci) {
+		if (input.getBooleanOr(com.jaymoskingdoms.SolmeriKin.SAVE_GOLD, false)) {
+			com.jaymoskingdoms.Gravitas.born((VillagerEntityMCA)(Object)this);
+		}
 		Heritage.Kind kind = Heritage.Kind.byKey(input.getStringOr(VillagerHeritage.SAVE_KEY, ""));
 		if (kind != null) {
 			String tail = input.getStringOr(VillagerHeritage.SAVE_TAIL, "");

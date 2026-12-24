@@ -205,6 +205,7 @@ public final class Storage {
 
 	/** Puts {@code count} of {@code item}; returns how many didn't fit. */
 	public static int put(ServerLevel level, Faction faction, Item item, int count) {
+		count = SolmereConquests.taxed(level, faction, item, count);
 		int left = 0;
 		while (count > 0) {
 			// (a stone or wooden tool goes in as its Tinkers tool, Crude)

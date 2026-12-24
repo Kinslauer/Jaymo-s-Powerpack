@@ -1,0 +1,11 @@
+{
+	"values": [
+		"minecraft:fireball",
+		"minecraft:dragon_fireball",
+		{ "id": "jaymospowers:arsenal_cannonball", "required": false },
+		{ "id": "jaymoskingdoms:cannonball", "required": false },
+		{ "id": "jaymoskingdoms:siege_stone", "required": false },
+		{ "id": "jaymoskingdoms:sun_fireball", "required": false },
+		{ "id": "jaymoskingdoms:gatekeeper_fireball", "required": false }
+	]
+}

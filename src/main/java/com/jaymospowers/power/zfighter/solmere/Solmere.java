@@ -5,7 +5,10 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -16,8 +19,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,8 +33,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -39,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * great cities, a sea its own people carved round it to keep it safe and unseen, and big wild islands beyond, on ground that
  * pulls half as hard again as home's.
  * <ul>
- * <li><b>Its place.</b> Out past the Hollow and farther than anything else ({@link #RA}, {@link #DISTANCE}). It is on nobody's
+ * <li><b>Its place.</b> Out past the Hollow, holding still against the sun ({@link #RA}, {@link Solar#SOLMERE_ORBIT}). It is on nobody's
  * star map and never marked in deep space; it only comes up out of the dark, faint and then clear, for someone who flies
  * out that way ({@link #seen}). Nearing it charts it ({@link #CHARTED}): from then on it is marked, and pods will fly there.</li>
  * <li><b>Its ground.</b> The homeland is Silveran666's Fantasy Universe City, fetched when first needed ({@link SolmereMap});
@@ -53,7 +60,7 @@ public final class Solmere {
 
 	// ---- tuning ----
 	/** Its place in deep space: right ascension and declination (degrees; the first is the star map's too), how far out, how big. */
-	public static final double RA = Solar.SOLMERE_RA, DEC = 30.0, DISTANCE = 3500.0, RADIUS = 80.0;
+	public static final double RA = Solar.SOLMERE_RA, DEC = 30.0, RADIUS = 80.0;
 	/** A flyer needs this vanilla experience level to come down through its air. */
 	public static final int FLYER_LEVEL = 40;
 	/** Its pull (share of home's), and the jump that still climbs a whole block under it. */
@@ -83,6 +90,9 @@ public final class Solmere {
 		SolmereVisitors.init();
 		SolmereDuel.init();
 		SolmereThrone.init();
+		SolmereTesters.init();
+		SolmereHearing.init();
+		SolmereCampaign.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 
@@ -107,9 +117,10 @@ public final class Solmere {
 
 	// ---- its place ----------------------------------------------------------------------------------------------------
 
+	/** Its middle in deep space: it holds still against the sun, so its place on the star map never moves. */
 	public static Vec3 centre() {
-		double ra = Math.toRadians(RA);
-		return new Vec3(Math.sin(ra) * DISTANCE, SpaceFlight.BASE_Y + DEC * SpaceFlight.RISE_PER_DEGREE, Math.cos(ra) * DISTANCE);
+		double[] p = Solar.mapPlace(ZFighterSpace.SOLMERE, 0L);
+		return new Vec3(p[0] * Solar.SCALE, SpaceFlight.BASE_Y + DEC * SpaceFlight.RISE_PER_DEGREE, p[1] * Solar.SCALE);
 	}
 
 	public static boolean charted(Player player) {
@@ -152,6 +163,33 @@ public final class Solmere {
 		return new BlockPos(at[0], level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[0], at[1]), at[1]);
 	}
 
+	/** How far out past the ring of sea the wild islands are looked over for a place to stand, and how high above the sea it may be (blocks). */
+	private static final int ISLES_FROM = 1300, ISLES_TO = 2600, ISLE_LOW = 2, ISLE_HIGH = 40, ISLE_TRIES = 200;
+
+	/** Dry ground on one of the wild islands, or null if none was found. */
+	public static @Nullable BlockPos isle(ServerLevel level) {
+		RandomSource random = level.getRandom();
+		ChunkGenerator generator = level.getChunkSource().getGenerator();
+		int sea = generator.getSeaLevel() - 1, made = 0;
+		for (int tries = 0; tries < ISLE_TRIES && made < 8; tries++) {
+			double turn = random.nextDouble() * Math.PI * 2.0, off = ISLES_FROM + random.nextDouble() * (ISLES_TO - ISLES_FROM);
+			int x = (MIN_X + MAX_X) / 2 + (int)(Math.cos(turn) * off), z = (MIN_Z + MAX_Z) / 2 + (int)(Math.sin(turn) * off);
+			// (asked of the generator first, which makes no land)
+			int bed = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+			if (inHomeland(x, z) || bed < sea + ISLE_LOW || bed > sea + ISLE_HIGH) {
+				continue;
+			}
+			made++;
+			level.getChunk(x >> 4, z >> 4);
+			BlockPos feet = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (level.getFluidState(feet.below()).isEmpty() && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)
+				&& level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+				return feet;
+			}
+		}
+		return null;
+	}
+
 	/** Why nobody can come down just now, or null if they can. Asking sets the fetch going. */
 	public static @Nullable Component closed(MinecraftServer server) {
 		if (SolmereMap.ready()) {
@@ -183,7 +221,20 @@ public final class Solmere {
 				SolmereThrone.crown(c.getSource().getPlayerOrException());
 				return 1;
 			}))
+			.then(Commands.literal("letter").then(Commands.argument("fate", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(SolmereLetter.Fate.values()).map(f -> f.name().toLowerCase(Locale.ROOT)), b))
+				.executes(c -> {
+					String fate = StringArgumentType.getString(c, "fate").toUpperCase(Locale.ROOT);
+					for (SolmereLetter.Fate f : SolmereLetter.Fate.values()) {
+						if (f.name().equals(fate)) {
+							SolmereLetter.set(c.getSource().getServer(), c.getSource().getPlayer(), f);
+							return 1;
+						}
+					}
+					return 0;
+				})))
 			.then(Commands.literal("challenger").executes(c -> SolmereThrone.hasten(c.getSource().getServer()) ? 1 : 0))
+			.then(Commands.literal("tester").executes(c -> SolmereTesters.come(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("go").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				ServerLevel level = c.getSource().getServer().getLevel(LEVEL);

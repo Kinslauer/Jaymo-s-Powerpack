@@ -38,9 +38,13 @@ import org.jspecify.annotations.Nullable;
  * <li>V, Ice Shards ({@link CryoShards}): a fan of five shards that hit and slow.</li>
  * <li>B, Flash Freeze ({@link CryoFlashFreeze}): what you look at is shut in ice for 3 s.</li>
  * <li>X, Ice Wall ({@link CryoWall}): a wall of packed ice where you look; it melts.</li>
- * <li>Z, Snow mode ({@link #SNOW}): Frost Breath and Ice Shards turn to snow; they slow and blind but never hurt.</li>
+ * <li>Z, Snow mode ({@link #SNOW}): Frost Breath and Ice Shards turn to snow that piles up on whoever it hits: slower hands,
+ * slower feet, no jumping, iced over, then frozen solid. It never hurts. V held keeps throwing ({@link CryoBarrage}).</li>
  * <li>C, Blizzard ({@link CryoBlizzard}): a whiteout round you; the capstone of mastery (no fate needed, see
  * {@link #ultimateAnswers}).</li>
+ * <li>Sneak + R, the giant ball ({@link CryoGiant}): snow gathers over your head while it's held, and is thrown.</li>
+ * <li>Sneak + Z wakes a snowman ({@link CryoSnowmen}), or raises one from the snow; the Blizzard raises its own.</li>
+ * <li>Lying snow is a store ({@link CryoReserve}): the shards and the balls draw on it, and waits run faster in it.</li>
  * <li>Frost-born (the Z Fighter lineage, which Kingdoms' heritage gives anyone): freezing never hurts them, the calling
  * comes sooner ({@code core/Callings}), and in the cold the power is a little stronger ({@link #strength}).</li>
  * <li>Freezing fog: the breath, the shards, Flash Freeze and the Blizzard freeze any smoke they touch
@@ -80,6 +84,8 @@ public final class CryoPower implements Power {
 		CryoIce.init();
 		CryoShards.init();
 		CryoSpikes.init();
+		CryoBreath.init();
+		CryoTracks.init();
 		CryoFlashFreeze.init();
 		CryoPicks.init();
 		// (Awakening picks) Frostbite, the Glacier Rampart, the Ice Javelin
@@ -93,6 +99,9 @@ public final class CryoPower implements Power {
 		CryoGift.init();
 		// its corruption (the cold that kills), and its part in Elemental Corruption
 		CryoCorruption.init();
+		// Kitchen's snow: Frostbite seen on the body, Snow mode's build-up, the barrage
+		com.jaymospowers.compat.KitchenSnow.init();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CryoGiant::watch);
 		com.jaymospowers.elemental.ElementalCorruption.register(INSTANCE, new CryoWrath());
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 			// a Frost-born Cryokinesis user: freezing never hurts them
@@ -101,18 +110,22 @@ public final class CryoPower implements Power {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			CryoSlide.clear();
 			CryoBreath.clear();
+			CryoBarrage.clear();
 			CryoShards.clear();
 			CryoSpikes.clear();
 			CryoBlizzard.clear();
 			CryoSlideKick.clear();
+			CryoGiant.clear();
 		});
 	}
 
 	private static void forget(ServerPlayer player) {
 		CryoSlide.stop(player, false);
 		CryoBreath.stop(player, false);
+		CryoBarrage.release(player);
 		CryoBlizzard.end(player, false);
 		CryoMoves.forget(player);
+		CryoGiant.end(player);
 		CryoPicks.end(player);
 		CryoSlideKick.forget(player);
 		CryoBlade.edge(player, 0.0);
@@ -184,8 +197,11 @@ public final class CryoPower implements Power {
 	public void tick(ServerPlayer player) {
 		CryoSlide.tick(player);
 		CryoBreath.tick(player);
+		CryoBarrage.tick(player);
 		CryoBlizzard.tick(player);
 		CryoMoves.tick(player);
+		CryoGiant.tick(player);
+		CryoReserve.tick(player);
 		CryoSlideKick.tick(player);
 		CryoBlade.tick(player);
 	}
@@ -197,6 +213,11 @@ public final class CryoPower implements Power {
 		}
 		if (!slotUnlocked(player, "mode") && !player.isCreative()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.locked").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (player.isShiftKeyDown()) {
+			// sneak + Z: a snowman wakes
+			CryoSnowmen.press(player);
 			return;
 		}
 		boolean on = !snow(player);
@@ -227,14 +248,31 @@ public final class CryoPower implements Power {
 
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
+		if (down && key != PowerKey.ABILITY_1 && CryoGiant.holding(player)) {
+			// both arms are up under the giant ball
+			return;
+		}
 		switch (key) {
 			case ABILITY_1 -> {
-				if (down) {
+				// sneak + R: the giant ball, gathered while it's held; R throws one that's up; plain R: Ice Slide
+				if (down && CryoSnowmen.grow(player)) {
+					// (riding a snowman, with or without Sneak: a ball more under it)
+					return;
+				}
+				if (down && player.isShiftKeyDown()) {
+					CryoGiant.press(player);
+				} else if (!down) {
+					CryoGiant.release(player);
+				} else if (!CryoGiant.hurl(player)) {
 					CryoSlide.toggle(player);
 				}
 			}
 			case ABILITY_2 -> {
 				// sneak + G: the cold gaze; sprint + G: Ice Throw; plain G: Frost Breath
+				if (com.jaymospowers.core.BeamClash.input(player, down)) {
+					// (locked in a beam battle: taps and let-gos are the battle's)
+					return;
+				}
 				if (down && player.isShiftKeyDown()) {
 					CryoPicks.eyes(player, true);
 				} else if (down && player.isSprinting() && ready(player, CryoState.SHARDS)) {
@@ -253,9 +291,17 @@ public final class CryoPower implements Power {
 				} else if (down && player.isSprinting()) {
 					// sprint + V: the ice javelin, dead straight
 					CryoJavelin.throwFrom(player);
-				} else if (down && ready(player, CryoState.SHARDS) && !CryoSlideKick.start(player)) {
+				} else if (down) {
 					// locked onto a foe, V is the slide kick (power parity 3); otherwise the shards
-					CryoShards.fire(player);
+					if (ready(player, CryoState.SHARDS) && !CryoSlideKick.start(player)) {
+						CryoShards.fire(player);
+					}
+					// Snow mode: kept down, snowballs from alternate hands
+					if (snow(player)) {
+						CryoBarrage.hold(player);
+					}
+				} else {
+					CryoBarrage.release(player);
 				}
 			}
 			case ABILITY_4 -> {
