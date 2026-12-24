@@ -16,8 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,11 +69,7 @@ final class SwordSchool implements FarSites.Keeper {
 
 	/** {@code v} is the {@code rank}th master. */
 	static void arm(Villager v, int rank) {
-		AttributeInstance health = v.getAttribute(Attributes.MAX_HEALTH);
-		if (health != null) {
-			health.setBaseValue(HEALTH[rank]);
-			v.setHealth(v.getMaxHealth());
-		}
+		FarRealms.hardy(v, HEALTH[rank]);
 		hold(v, new ItemStack(katana(rank == MASTERS - 1 ? "netherite" : rank == 1 ? "diamond" : "iron")));
 	}
 
