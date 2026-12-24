@@ -187,6 +187,68 @@ generator: `gradlew runDatagen` (entry point `com.jaymostinkering.datagen.Tinker
   (their ingredients are worked out from materials, which the recipe book cannot place); "No key layers in MapLike"
   is vanilla reading the default `generator-settings`.
 
+## Client and assets
+
+Assets: converted, not hand-kept
+- `python3 tools/convert_assets.py <Tinkers' Construct source> <vanilla assets>` writes `assets/tconstruct` from
+  Tinkers' own resources and `src/generated` assets (about 16,900 files). It rewrites models, item definitions and
+  block states each run; rerun it after pulling new upstream assets. Hand-kept beside it: Mantle's flat item parents
+  (`mantle:item/default`, `default_tool`, `bucket_drip`), the block atlas additions (`fluid/`, `gui/modifiers/`,
+  `gui/tinker_pattern/`) and the key category name.
+- Every item has a 26.3 item definition. NeoForge model loaders became item model types: `tconstruct:tool`,
+  `tconstruct:material`, `tconstruct:overrides` (model overrides, each with its own tool settings),
+  `mantle:item_layer`, `mantle:fluid_container`, `mantle:retextured`; keyed models became `minecraft:select` on a
+  component; composite blocks became `minecraft:composite` items and multipart block states.
+- Flat item models without a `layer0` use Mantle's parents, as vanilla's `item/generated` names `layer0` as its
+  particle. Model `colors` became `light_emission` elements (glow) and recoloured textures under
+  `textures/block/tinted` (tint); a root `transform` is applied to the elements.
+- Tinkers' display contexts no longer exist as their own contexts: melter, table and casting basin read as `none`,
+  casting table, fluid cannon and thrown as `fixed`. A tool model keeps its thrown transform in a `thrown` setting
+  and applies it when the model is drawn for a projectile.
+- Left for later stages, and logged or blank until then: connected textures (clear glass draws unconnected), tank,
+  fluid texture, gui and material block models, smeltery block templates and the small-tool display on melter and
+  casting blocks (smeltery stage); spawn egg textures (four eggs dropped), slimy mud items and foliage tints (slime
+  island stage); armour on the body, the slimeskull model (one "Unknown Modifier Model loader tconstruct:slimeskull"
+  error at start), mob heads (blank), fancy item frames, books, trims and the part texture generator (stage 5).
+- Not carried over: the per-pixel layer mask (`ItemLayerPixels`), texture validation at load, fluid container
+  component overrides and the ray tracer helper. The fluid container and retextured models were written for 26.3
+  rather than converted; NeoForge's bucket mask is not used.
+
+Client code
+- Server packets reach the client through Fabric's client play networking (`PayloadRegistrar.hookUpClient`), the
+  client's block entity lookup (`SafeClientAccess.client`) and packet sender are installed at client start. Without
+  these, tools drew as "Missing tool data" and table screens crashed on open; stage 1 shipped without them.
+- Minecraft numbers the left mouse button 1 and the right 3. Screens read mouse events through
+  `MouseButtons` (0 left, 1 right, 2 middle), never the event's own number.
+- The tinker station's cover and slot backs are drawn see-through through a tinted draw, as shader colour is gone.
+- Recipe caches are told to reload when the server's tags reach the client.
+- Tint sources need an alpha: the chest's default dye colour is opaque; modifier crystals take their modifier's
+  colour through the `tconstruct:modifier_crystal` tint source.
+
+Found in play and fixed (wrong in the 1.21 branch too unless noted)
+- `ModifierEntries.createUnchecked` never kept an entry, so every modifier list read back empty from the network and
+  from a save: tools lost their added modifiers on the client and on reload.
+- `ModifierSlots` did not compare by value, so no two modified tools were ever the same stack.
+- A part or anvil without a material had its rarity component removed, which marks the stack as changed; it now
+  takes the item's own rarity back.
+- Tag conditions on recipes, advancements and loot tables that Minecraft loads itself saw no tags on the first
+  load (ours: they load before any reload listener is handed the registries), so every tag-guarded recipe was
+  dropped, the plain planks and logs material recipes among them. `NeoForgeConditions` now reads the tags the tag
+  loader just read.
+- Equipment slot arrays are sized by the number of slots (26.3 has eight; six crashed the server on join).
+- The melting fuel lookups compared an empty fluid set by identity, which failed for a set read from the network and
+  dropped players on join.
+- Creative tabs threw on a stack added twice (pattern, signs, arrow cast, repeated material variants); tabs now add
+  each stack once.
+- Smaller fixes made while porting the models: the tool model's ammo setting reads `component`, the compound
+  modifier model's cache key, and the trident's display.
+
+Checked in a cloud client (software rendering, no sound): the part builder makes a part and shows material stats;
+the tinker station builds a tool from parts and its layout buttons work; the anvil adds haste; the tool mines, wears
+and drops the block; the modifier worktable removes a modifier and returns the sponge; the tinkers chest stores a
+tool; the crafting station crafts and shows its items on the table; all seven creative tabs open. Not checked: sound,
+thrown tools, bows, armour, and anything on a real graphics card.
+
 ## Still to do
 
 - Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
@@ -208,5 +270,5 @@ generator: `gradlew runDatagen` (entry point `com.jaymostinkering.datagen.Tinker
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
   left-click and block drop stand-ins wired; the casting block entity should save its recipe id.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
-  and everything that needs a player (events, capabilities, tool behaviour) are unchecked until the client runs. The
+  apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.
