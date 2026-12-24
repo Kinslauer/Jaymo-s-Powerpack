@@ -5429,3 +5429,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   Click soul sprouts onto it in your inventory for fuel (4 each, 64 at most), or hit a living thing with it to draw its
   soul (up to 8 fuel, once a creature, not the undead). Its look shows how full it is.
 - Not built or played in the cloud; the PR's checks are the compile and start-up test.
+
+## 0.10.14 (2026-12-24): Cold Sweat picks, wave 3 - adaptive clothes (#4088)
+
+- **Adaptive clothes** (`BodyHeat`, item tag `jaymoskitchen:adaptive_clothing`): a piece counts as warm clothing in the
+  cold and as cool clothing in the heat, and never feels stuffy. Kingdoms' chameleon molt armour is the first.
