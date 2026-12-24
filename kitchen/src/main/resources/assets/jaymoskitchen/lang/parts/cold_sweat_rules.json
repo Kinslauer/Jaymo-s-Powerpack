@@ -1,0 +1,14 @@
+{
+	"effect.jaymoskitchen.warmth": "Warmth",
+	"effect.jaymoskitchen.ice_resistance": "Ice Resistance",
+	"item.minecraft.potion.effect.warmth": "Potion of Warmth",
+	"item.minecraft.splash_potion.effect.warmth": "Splash Potion of Warmth",
+	"item.minecraft.lingering_potion.effect.warmth": "Lingering Potion of Warmth",
+	"item.minecraft.tipped_arrow.effect.warmth": "Arrow of Warmth",
+	"item.minecraft.potion.effect.ice_resistance": "Potion of Ice Resistance",
+	"item.minecraft.splash_potion.effect.ice_resistance": "Splash Potion of Ice Resistance",
+	"item.minecraft.lingering_potion.effect.ice_resistance": "Lingering Potion of Ice Resistance",
+	"item.minecraft.tipped_arrow.effect.ice_resistance": "Arrow of Ice Resistance",
+	"message.jaymoskitchen.body_heat.used_to_cold": "I'm getting used to the cold.",
+	"message.jaymoskitchen.body_heat.used_to_heat": "I'm getting used to the heat."
+}
