@@ -45,6 +45,9 @@ final class CityFolk {
 		return (lady ? WOMEN[(i / 2 * 2 + 2) % WOMEN.length] : MEN[(i / 2 * 5 + 3) % MEN.length]) + (lady ? "+lady/" : "+lord/") + DYES[i % DYES.length] + "_" + (i * 3 % 4);
 	}
 
+	/** How far over or under where they set out a wanderer will go (blocks): up a kerb or a doorstep, not up a stair onto a scaffold or a wall. */
+	static final double STRAY = 1.6;
+
 	/** One of the city's people: the actor, where they are, the way they face, and their walk. */
 	static final class Folk {
 		final Actor a;
@@ -55,6 +58,8 @@ final class CityFolk {
 		@Nullable List<Vec3> way;
 		double speed, hx, hz;
 		boolean wanders;
+		/** The height a wanderer set out at: they keep to within {@link #STRAY} of it. */
+		double level;
 		/** Left where the scene puts them every tick (a dancer on the ring, a fool in the air). */
 		boolean led;
 
@@ -81,6 +86,7 @@ final class CityFolk {
 			this.hz = hz / far;
 			this.speed = speed;
 			this.wanders = true;
+			this.level = this.y;
 			this.way = null;
 		}
 	}
@@ -164,7 +170,7 @@ final class CityFolk {
 
 	private static void move(TeaserCity city, Folk p, boolean turns) {
 		double nx = p.x + p.hx * p.speed, nz = p.z + p.hz * p.speed, feet = city.footing(nx + p.hx * 0.3, nz + p.hz * 0.3, p.y, 1);
-		if (Double.isNaN(feet) || Math.abs(feet - p.y) > 1.05) {
+		if (Double.isNaN(feet) || Math.abs(feet - p.y) > 1.05 || turns && Math.abs(feet - p.level) > STRAY) {
 			if (!turns) {
 				// (a way laid for them goes on: over whatever it is, at the height they have)
 				feet = p.y;
@@ -174,7 +180,7 @@ final class CityFolk {
 					double turn = Math.toRadians(35.0 * ((i + 1) / 2) * (i % 2 == 0 ? -1 : 1));
 					double hx = p.hx * Math.cos(turn) - p.hz * Math.sin(turn), hz = p.hx * Math.sin(turn) + p.hz * Math.cos(turn);
 					double there = city.footing(p.x + hx * (p.speed + 0.3), p.z + hz * (p.speed + 0.3), p.y, 1);
-					if (!Double.isNaN(there) && Math.abs(there - p.y) <= 1.05) {
+					if (!Double.isNaN(there) && Math.abs(there - p.y) <= 1.05 && Math.abs(there - p.level) <= STRAY) {
 						p.hx = hx;
 						p.hz = hz;
 						break;

@@ -760,8 +760,8 @@ final class CityDawn {
 				// his answer given, he goes: away from the king's side and down the hall by its wall
 				this.rest(this.asked);
 				double mine = -(this.asked.x - hall.court.x) * hall.court.fz + (this.asked.z - hall.court.z) * hall.court.fx, wall = -Math.signum(mine) * (hall.room(room, mine < 0.0 ? 1 : -1) - 0.9);
-				// (at a board: down his own side of it, by the wall behind those still waiting)
-				double out = hall.table() ? Math.signum(mine) * (hall.room(Math.min(room, 3.2), mine > 0.0 ? 1 : -1) - 0.7) : wall;
+				// (at a board: down his own side of it, hard by the wall behind those still waiting)
+				double out = hall.table() ? -Math.signum(mine) * (hall.room(Math.min(room, 3.2), mine < 0.0 ? 1 : -1) - 0.6) : wall;
 				Vec3 off = hall.at(Math.min(room, 3.2), out, 0.0), gone = hall.at(room, out, 0.0);
 				this.asked.go(CityFolk.WALK * 1.05, new Vec3(off.x, this.asked.y, off.z), new Vec3(gone.x, this.asked.y, gone.z));
 			}

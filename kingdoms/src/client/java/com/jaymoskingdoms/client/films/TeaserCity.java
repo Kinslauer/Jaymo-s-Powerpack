@@ -5,12 +5,15 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.client.films.LoreFilmClient.Actor;
 import com.jaymoskingdoms.client.films.LoreFilmClient.Film;
 import com.jaymoskingdoms.films.LoreFilms;
+import com.mojang.math.Transformation;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import com.mojang.math.Transformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -29,11 +32,11 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -158,7 +161,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 		final List<CityFolk.Folk> folk = new ArrayList<>();
 		final List<Entity> props = new ArrayList<>();
 		/** The blocks it put on this screen for its own time only (a fire), and what stood there. */
-		private final java.util.Map<BlockPos, BlockState> lent = new java.util.LinkedHashMap<>();
+		private final Map<BlockPos, BlockState> lent = new LinkedHashMap<>();
 		boolean fitted, entered, left;
 
 		Scene(TeaserCity city, int from, int to) {
@@ -195,7 +198,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 			this.cast.clear();
 			this.folk.clear();
 			this.props.clear();
-			for (java.util.Map.Entry<BlockPos, BlockState> was : this.lent.entrySet()) {
+			for (Map.Entry<BlockPos, BlockState> was : this.lent.entrySet()) {
 				LoreFilmClient.put(this.f, was.getKey(), was.getValue());
 			}
 			this.lent.clear();
@@ -930,7 +933,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 
 	/** Whether this film has the year's colours in its own hands just now ({@link #year}). */
 	boolean yearShown;
-	private static java.lang.reflect.@Nullable Method showYear;
+	private static @Nullable Method showYear;
 	private static boolean yearSought;
 
 	/**

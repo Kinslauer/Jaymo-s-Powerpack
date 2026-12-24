@@ -22,22 +22,27 @@ import org.jspecify.annotations.Nullable;
  */
 final class CityRoost extends Scene {
 	/** How far round the hall's middle a roof for him is looked for, how big a flat he wants (half its width), and how much its top may rise or fall. */
-	static final int LOOK = 22, FLAT = 3;
+	static final int LOOK = 22, FLAT = 3, RUN = 14;
+	/** How far back from the middle of his roof he lies, leaving the run before him to whoever comes. */
+	static final double BACK = 1.5;
 	static final double ROUGH = 1.0;
 	/** Snow laid round him this far (blocks; less in low-end mode), the colours of winter turned this far (chunks), and flakes a tick at most. */
 	static final int SNOW = 20, SNOW_LOW = 12, TURNED = 4, FLAKES = 7;
-	/** Where his head lies from the middle of him, sat: ahead and up (blocks). */
-	static final double HEAD_AHEAD = 2.7, HEAD_UP = 1.0;
-	/** The tamer: comes from this far off, stops this far short of the head; when he stops and holds out his hand, and when the dragon turns its head to him and for how long (ticks into the shot). */
-	static final double COMES_FROM = 6.5, STOPS = 1.5;
+	/** Where his head is from the middle of him: lying asleep, and sat up awake: ahead and up (blocks). */
+	static final double LOW_AHEAD = 1.25, LOW_UP = 0.45, HEAD_AHEAD = 1.1, HEAD_UP = 1.1;
+	/** The tamer: where he comes from and where he stops, from the sleeping head: ahead of it and to its right (blocks). He stands at the dragon's cheek, not in front of its teeth. */
+	static final double[] COMES_FROM = {5.5, -1.3}, STOPS = {0.35, -1.0};
+	/** When he stops and holds out his hand, and when the dragon wakes, sits up and turns its head to him, and for how long (ticks into the shot). */
 	static final int REACHES = 53, WAKES = 60, WAKES_FOR = 14;
-	static final float WAKES_TURN = 28.0F;
+	static final float WAKES_TURN = 55.0F;
 
 	/** The middle of where he lies, the way he faces, and his right. */
 	private Vec3 lies = Vec3.ZERO, faces = new Vec3(0.0, 0.0, 1.0), right = new Vec3(1.0, 0.0, 0.0);
 	private @Nullable BoreasDragon dragon;
 	private CityFolk.@Nullable Folk tamer;
 	private float yaw;
+	/** Which way his head turns to the hand: +1 to his right, -1 to his left. */
+	private float tamerSide = -1.0F;
 	private final RandomSource random = RandomSource.create(61L);
 
 	CityRoost(TeaserCity city) {
@@ -62,13 +67,14 @@ final class CityRoost extends Scene {
 		return this.f.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 	}
 
-	private Vec3 head() {
-		return this.lies.add(this.faces.scale(HEAD_AHEAD)).add(0.0, HEAD_UP, 0.0);
+	/** His head: lying asleep ({@code woken} false) or sat up. */
+	private Vec3 head(boolean woken) {
+		return this.lies.add(this.faces.scale(woken ? HEAD_AHEAD : LOW_AHEAD)).add(0.0, woken ? HEAD_UP : LOW_UP, 0.0);
 	}
 
 	/** A point by his head: {@code ahead} of it the way he faces, {@code aside} to his right, {@code up}. */
-	private Vec3 by(double ahead, double aside, double up) {
-		return this.head().add(this.faces.scale(ahead)).add(this.right.scale(aside)).add(0.0, up, 0.0);
+	private Vec3 by(boolean woken, double ahead, double aside, double up) {
+		return this.head(woken).add(this.faces.scale(ahead)).add(this.right.scale(aside)).add(0.0, up, 0.0);
 	}
 
 	@Override
@@ -95,22 +101,35 @@ final class CityRoost extends Scene {
 				}
 			}
 		}
-		this.lies = new Vec3(bx + 0.5, by, bz + 0.5);
-		// he faces out over the city
+		// he lies along the longest flat run of that roof (a wall's walk as likely as not), looking out toward the city where it is all one
 		Vec3 bell = TeaserCity.middle(c.bell);
-		double fx = bell.x - this.lies.x, fz = bell.z - this.lies.z, far = Math.max(1.0E-3, Math.hypot(fx, fz));
-		this.faces = new Vec3(fx / far, 0.0, fz / far);
+		double longest = -1.0;
+		for (int turn = 0; turn < 8; turn++) {
+			double ax = Math.cos(turn * Math.PI / 4.0), az = Math.sin(turn * Math.PI / 4.0), run = 0.0;
+			for (int d = 1; d <= RUN; d++) {
+				if (Math.abs(this.top(Mth.floor(bx + 0.5 + ax * d), Mth.floor(bz + 0.5 + az * d)) - by) > ROUGH) {
+					break;
+				}
+				run = d;
+			}
+			double toward = (ax * (bell.x - bx) + az * (bell.z - bz)) / Math.max(1.0, Math.hypot(bell.x - bx, bell.z - bz));
+			if (run + toward * 0.5 > longest) {
+				longest = run + toward * 0.5;
+				this.faces = new Vec3(ax, 0.0, az);
+			}
+		}
 		this.right = new Vec3(-this.faces.z, 0.0, this.faces.x);
 		this.yaw = CityFolk.yawTo(this.faces.x, this.faces.z);
+		this.lies = new Vec3(bx + 0.5, by, bz + 0.5).subtract(this.faces.scale(BACK));
 		Flight last = this.flight(this.from, this.to);
-		// up out of the white: the sky, down onto him asleep, in to his head as the hand comes, and past it out over the land
-		last.key(this.from, this.lies.add(this.faces.scale(6.4)).add(this.right.scale(1.2)).add(0.0, 4.4, 0.0), this.lies.add(0.0, 9.0, 0.0), 60);
-		last.key(this.from + 14, this.lies.add(this.faces.scale(6.6)).add(this.right.scale(1.0)).add(0.0, 4.0, 0.0), this.lies.add(0.0, 3.4, 0.0), 60);
-		last.key(this.from + 30, this.lies.add(this.faces.scale(6.9)).add(this.right.scale(-0.4)).add(0.0, 2.5, 0.0), this.lies.add(0.0, 0.9, 0.0), 60);
-		last.key(this.from + 52, this.by(3.3, 1.3, 0.9), this.by(-0.1, 0.0, 0.15), 60);
-		last.key(this.from + 66, this.by(2.7, 1.5, 0.6), this.by(-0.4, 0.0, 0.1), 60);
-		last.key(this.from + 75, this.by(2.5, 1.2, 0.6), this.by(-0.5, 0.0, 0.2), 60);
-		last.key(this.to, this.by(0.9, -1.5, 1.0), this.by(-2.4, 1.6, 1.3), 60);
+		// up out of the white: the sky, down onto him asleep, in to his head as the hand comes and he wakes, and back to hold the two of them on the wall (his folded wings stand where the drawn camera flew on past his head)
+		last.key(this.from, this.lies.add(this.faces.scale(3.4)).add(0.0, 2.7, 0.0), this.lies.add(0.0, 7.5, 0.0), 60);
+		last.key(this.from + 14, this.lies.add(this.faces.scale(3.5)).add(this.right.scale(0.5)).add(0.0, 2.3, 0.0), this.lies.add(0.0, 1.0, 0.0), 60);
+		last.key(this.from + 30, this.lies.add(this.faces.scale(3.4)).add(this.right.scale(0.9)).add(0.0, 1.5, 0.0), this.lies.add(this.faces.scale(0.3)).add(0.0, 0.5, 0.0), 60);
+		last.key(this.from + 52, this.by(false, 1.75, 0.9, 0.75), this.by(false, 0.0, -0.3, 0.3), 60);
+		last.key(this.from + 66, this.by(true, 1.8, 0.85, 0.3), this.by(true, 0.0, -0.3, 0.0), 60);
+		last.key(this.from + 76, this.by(true, 1.6, 0.8, 0.35), this.by(true, -0.1, -0.35, 0.05), 60);
+		last.key(this.to, this.by(true, 2.9, 0.5, 1.2), this.by(true, -0.2, -0.5, 0.45), 60);
 		last.flyOver(this.to + 1);
 	}
 
@@ -140,14 +159,14 @@ final class CityRoost extends Scene {
 			double y = this.top(Mth.floor(this.lies.x), Mth.floor(this.lies.z));
 			d.snapTo(this.lies.x, y, this.lies.z, this.yaw, 0.0F);
 			d.yBodyRot = d.yBodyRotO = d.yHeadRot = d.yHeadRotO = this.yaw;
-			d.sitAnim = d.sitAnimO = 1.0F;
+			d.sitAnim = d.sitAnimO = d.crashAnim = d.crashAnimO = 1.0F;
 			this.f.level.addEntity(d);
 			this.f.props.add(d);
 			this.props.add(d);
 			this.dragon = d;
 		}
 		// his tamer, coming across the roof to his head
-		Vec3 stops = c.standing(this.by(STOPS, 0.9, -HEAD_UP), this.lies.y, 3, 3), from = c.standing(this.by(COMES_FROM, 3.0, -HEAD_UP), this.lies.y, 4, 4);
+		Vec3 stops = c.standing(this.by(false, STOPS[0], STOPS[1], -LOW_UP), this.lies.y, 2, 2), from = c.standing(this.by(false, COMES_FROM[0], COMES_FROM[1], -LOW_UP), this.lies.y, 3, 3);
 		if (stops != null) {
 			from = from != null ? from : stops.add(this.faces.scale(2.0));
 			this.tamer = this.add(CityFolk.put(this, CityFolk.MEN[5] + "+wayfarer/silas", from, CityFolk.yawTo(stops.x - from.x, stops.z - from.z), 1.0F));
@@ -166,18 +185,23 @@ final class CityRoost extends Scene {
 		int in = t - this.from;
 		BoreasDragon d = this.dragon;
 		if (d != null) {
-			// held asleep where he lies; his head comes round to the hand
+			// held where he lies: asleep the game's own way (lying low, its neck down) until the hand is there, then sat up, his head coming round to it
+			boolean woken = in >= WAKES;
 			float turn = WAKES_TURN * Mth.clamp((in - WAKES) / (float)WAKES_FOR, 0.0F, 1.0F);
 			d.setPos(d.xo, d.yo, d.zo);
 			d.setYRot(this.yaw);
 			d.yBodyRotO = d.yBodyRot = this.yaw;
 			d.yHeadRotO = d.yHeadRot;
-			d.yHeadRot = this.yaw + turn;
+			d.yHeadRot = this.yaw + turn * this.tamerSide;
+			// (the game eases these itself from what a real dragon is doing; this one is doing nothing, so they are held)
+			d.setOnGround(true);
 			d.sitAnim = d.sitAnimO = 1.0F;
+			d.crashAnim = d.crashAnimO = woken ? 0.0F : 1.0F;
+			d.flyAnim = d.flyAnimO = d.glideAnim = d.glideAnimO = d.landAnim = d.landAnimO = 0.0F;
 		}
 		CityFolk.Folk man = this.tamer;
 		if (man != null && in == REACHES) {
-			Vec3 head = this.head();
+			Vec3 head = this.head(false);
 			man.way = null;
 			man.yaw = CityFolk.yawTo(head.x - man.x, head.z - man.z);
 			this.act(man, "town_tame");

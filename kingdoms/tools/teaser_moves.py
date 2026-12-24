@@ -182,7 +182,9 @@ def town():
 	# on his knees, hung from the wall by both wrists, the head down
 	chained = {"right_leg": 50, "right_shin": -140, "left_leg": 50, "left_shin": -140, "root@": (0, -6, 0), "right_arm": (8, 0, 128), "right_forearm": 10,
 			   "left_arm": (8, 0, -128), "left_forearm": 10, "waist": -12, "body": -6, "head": -30}
-	out.append(clip("town_chained", "hold", [(0, chained), (1.6, dict(chained, head=-26, waist=-10)), (3.2, chained)]))
+	# (he hangs, then lifts his head to whoever has come, and looks them over)
+	out.append(clip("town_chained", "hold", [(0, chained), (0.35, chained), (0.9, dict(chained, head=(4, 0, 0), waist=-9)),
+		(1.2, dict(chained, head=(4, 0, 0), waist=-9)), (1.8, dict(chained, head=(4, 10, 0), waist=-9)), (5.2, dict(chained, head=(2, 10, 0), waist=-10))]))
 	# the fool's leap at whoever watches: flung up and out, the arms wide, the knees tucked
 	out.append(clip("town_leap", "hold", [
 		(0, {"right_leg": 30, "right_shin": -70, "left_leg": 30, "left_shin": -70, "right_arm": (-30, 0, 16), "left_arm": (-30, 0, -16), "waist": -16, "head": 10}),

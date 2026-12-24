@@ -82,6 +82,23 @@ final class CitySeasons extends Scene {
 		return false;
 	}
 
+	/**
+	 * The street's own level {@code d} blocks down it: followed out from where it starts a step at a time, so that a roof,
+	 * a stair head or a scaffold standing over it further on is not taken for the street.
+	 */
+	private double level(double d) {
+		Place s = this.street;
+		double y = s.y;
+		for (int i = 1, n = (int)Math.abs(d), way = d < 0.0 ? -1 : 1; i <= n; i++) {
+			Vec3 p = s.at(i * way, 0.0, 0.0);
+			double there = this.city.footing(p.x, p.z, y, 1);
+			if (!Double.isNaN(there) && Math.abs(there - y) <= 1.05) {
+				y = there;
+			}
+		}
+		return y;
+	}
+
 	@Override
 	void fit() {
 		TeaserCity c = this.city;
@@ -176,7 +193,8 @@ final class CitySeasons extends Scene {
 		for (int i = 0; i < n; i++) {
 			int side = i % 2 == 1 ? 1 : -1, way = r.nextBoolean() ? 1 : -1;
 			double d = (-2.5 + (i / 2) * 4.4 * WALKERS / n + (r.nextDouble() - 0.5) * 2.8) * k, aside = side * (1.2 + r.nextDouble() * 2.3);
-			Vec3 about = c.along(s, d, aside, 0.0), feet = c.standing(about, about.y, 2, 2);
+			// (on the street's own level: a stair head or a stall's roof is standing room too, and nobody should be up there)
+			Vec3 about = s.at(d, aside, 0.0), feet = c.standing(about, this.level(d), 2, 2);
 			if (feet == null) {
 				continue;
 			}
@@ -206,7 +224,7 @@ final class CitySeasons extends Scene {
 		// the lion's standards down both sides, and where the autumn's pumpkins will sit
 		for (int i = 0; i < STATIONS; i++) {
 			for (int side = -1; side <= 1; side += 2) {
-				Vec3 about = c.along(s, (6.5 + i * 11.0) * k, side * 4.6, 0.0), feet = c.standing(about, about.y, 2, 2);
+				Vec3 about = s.at((6.5 + i * 11.0) * k, side * 4.6, 0.0), feet = c.standing(about, this.level((6.5 + i * 11.0) * k), 2, 2);
 				if (feet != null) {
 					this.standard(feet, s.yaw(-1.0, 0.0), 3.4F);
 				}
@@ -214,7 +232,7 @@ final class CitySeasons extends Scene {
 		}
 		double[][] stoops = {{10.5, -3.9}, {16.5, 3.8}, {22.5, -3.8}, {28.5, 3.9}, {33.5, -3.9}, {10.9, 3.4}};
 		for (int i = 0; i < Math.min(PUMPKINS, stoops.length); i++) {
-			Vec3 about = c.along(s, stoops[i][0] * k, stoops[i][1], 0.0), feet = c.standing(about, about.y, 1, 2);
+			Vec3 about = s.at(stoops[i][0] * k, stoops[i][1], 0.0), feet = c.standing(about, this.level(stoops[i][0] * k), 1, 2);
 			if (feet != null) {
 				this.pumpkins.add(BlockPos.containing(feet.x, feet.y + 0.01, feet.z));
 				this.out.add(false);

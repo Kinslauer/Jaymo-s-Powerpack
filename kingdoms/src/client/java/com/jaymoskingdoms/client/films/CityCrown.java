@@ -157,7 +157,7 @@ final class CityCrown {
 		/** How far under the lowest of the keep's floors the vault's own floor is, its inside half-width, its height inside, and how high the way up out of it runs. */
 		static final int DEEP = 26, HALF = 2, HIGH = 3, SHAFT = 14;
 		/** Where the king kneels (from the middle of the vault's floor), how high his face is, and where his wrists are: aside of him and up. */
-		static final double KNEELS = -1.25, FACE = 1.22, WRIST_ASIDE = 0.93, WRIST_UP = 1.42, CHAIN_HIGH = 2.55, CHAIN_BACK = -1.9, CHAIN_SAG = 0.06;
+		static final double KNEELS = -1.25, FACE = 1.0, WRIST_ASIDE = 0.98, WRIST_UP = 1.15, CHAIN_HIGH = 2.55, CHAIN_BACK = -1.9, CHAIN_SAG = 0.06;
 		/** When the nearer of the things turns to look at whoever is there, and for how long (ticks into the shot). */
 		static final int LOOKS = 44, LOOKS_FOR = 10;
 		/** The vault floor's middle block. */
@@ -197,8 +197,8 @@ final class CityCrown {
 			// (the drawn film's way through it: his face, back from him to the things that keep him, round to the ladder, and up it into the day)
 			vault.key(this.from, this.at(0.14, FACE, KNEELS + 0.8), this.at(0.02, FACE, KNEELS), 60);
 			vault.key(this.from + 12, this.at(0.2, FACE + 0.03, KNEELS + 1.05), this.at(0.02, FACE - 0.03, KNEELS), 60);
-			vault.key(this.from + 38, this.at(0.85, 1.75, 1.75), this.at(-0.15, 0.95, -1.4), 60);
-			vault.key(this.from + 52, this.at(0.22, 1.5, 2.5), this.at(-0.08, 1.1, -1.2), 60);
+			vault.key(this.from + 38, this.at(0.7, 1.7, 2.1), this.at(-0.1, 0.95, -1.4), 60);
+			vault.key(this.from + 52, this.at(0.2, 1.5, 2.45), this.at(-0.06, 1.05, -1.2), 60);
 			vault.key(this.from + 66, this.at(0.0, 1.3, shaft - 0.07), this.at(0.0, 1.4, 1.2), 60);
 			vault.key(this.from + 75, this.at(0.0, 1.5, shaft), this.at(0.0, 5.2, shaft - 0.9), 60);
 			vault.key(this.from + 83, this.at(0.0, 3.6, shaft), this.at(0.0, 9.5, shaft + 0.1), 60);
@@ -265,7 +265,7 @@ final class CityCrown {
 			this.set(-HALF, HIGH - 1, -HALF, Blocks.COBWEB.defaultBlockState());
 			this.set(HALF, HIGH - 1, -HALF, Blocks.COBWEB.defaultBlockState());
 			this.set(HALF, 0, HALF, Blocks.COBWEB.defaultBlockState());
-			this.set(-HALF, 0, 1, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+			this.set(-HALF, 0, -HALF, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
 			this.set(HALF, 0, -HALF, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
 			this.set(1, 0, HALF, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 3));
 			// the true king, on his knees, hung by both wrists from the wall behind him; no crown
@@ -282,7 +282,7 @@ final class CityCrown {
 				}
 			}
 			// the things that keep him: the game's own, as they are under the faces they take
-			double[][] stand = {{-1.85, 1.1}, {1.8, 0.35}};
+			double[][] stand = {{-1.55, -0.2}, {1.65, -0.75}};
 			for (double[] where : stand) {
 				Shapeshifter thing = Creatures.SHAPESHIFTER.create(this.f.level, EntitySpawnReason.LOAD);
 				if (thing == null) {
