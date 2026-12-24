@@ -1,0 +1,16 @@
+{
+  "item.jaymoskingdoms.scroll_of_beast_swarm": "Scroll of the Beast Swarm",
+  "class.jaymoskingdoms.option.beast_swarm": "Beast Swarm",
+  "class.jaymoskingdoms.option.beast_swarm.desc": "Calls five small beasts of the wild, rabbits and foxes, out of the brush for three minutes. Say it again to give the next order: defend you, forage, gnaw away the wood or leaves you look at, or stay. Say it sneaking to send them back. A Druid's rite.",
+  "message.jaymoskingdoms.beast_swarm.druids": "Only a Druid can call the wild.",
+  "message.jaymoskingdoms.beast_swarm.come": "The brush stirs, and the beasts come to you. They'll guard you.",
+  "message.jaymoskingdoms.beast_swarm.defend": "Your swarm keeps close and guards you.",
+  "message.jaymoskingdoms.beast_swarm.forage": "Your swarm spreads out to forage.",
+  "message.jaymoskingdoms.beast_swarm.gnaw": "Your swarm goes to gnaw at what you're looking at.",
+  "message.jaymoskingdoms.beast_swarm.stay": "Your swarm stays where it is.",
+  "message.jaymoskingdoms.beast_swarm.gone": "Your swarm melts back into the wild.",
+  "message.jaymoskingdoms.beast_swarm.resting": "The wild won't answer again so soon.",
+  "message.jaymoskingdoms.beast_swarm.found": "One of your swarm brings you %s.",
+  "message.jaymoskingdoms.beast_swarm.chewed": "There's nothing left there to gnaw, so your swarm sits and waits.",
+  "message.jaymoskingdoms.beast_swarm.not_here": "Your swarm won't gnaw here, so it sits and waits."
+}
