@@ -1,0 +1,6 @@
+{
+	"parent": "jaymoskitchen:item/soulspring_lamp",
+	"textures": {
+		"body": "jaymoskitchen:item/cold_sweat/soulspring_lamp/soulspring_lamp_body_0"
+	}
+}

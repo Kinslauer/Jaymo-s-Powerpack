@@ -96,3 +96,4 @@ ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/tex
 ports/immersive-machinery/common/src/main/resources/assets/immersive_machinery/textures/item/redstone_sheep.png  # Conczin's Immersive Machinery art, unchanged in its 26.3 port (GPL-3.0, shipped as his own mod; Immersive mods picks, 2026-12-23)
 tinkering/src/main/resources/assets/tconstruct/  # Tinkers' Construct's own art and models (MIT, mDiyo and SlimeKnights), shipped as they are: Andy, 2026-12-24
 tinkering/src/main/resources/assets/mantle/  # Mantle's own art and models (MIT, SlimeKnights), part of the same port: Andy, 2026-12-24
+kitchen/src/main/resources/assets/jaymoskitchen/textures/item/cold_sweat/soulspring_lamp/  # Mikul's Cold Sweat lamp art, unchanged: its glass is see-through on purpose, the soul flame shows through it (Cold Sweat picks, 2026-12-24)

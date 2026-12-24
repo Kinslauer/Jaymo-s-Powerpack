@@ -210,6 +210,8 @@ public final class BodyHeat {
 
 	/** Tag for worn clothing that keeps the sun off (robes, turbans; empty until a mod fills it). */
 	public static final TagKey<Item> COOL_CLOTHING = TagKey.create(Registries.ITEM, JaymosKitchen.id("cool_clothing"));
+	/** (Cold Sweat picks) Clothes that warm you in the cold and cool you in the heat, a piece each way, and never stifle (chameleon molt). */
+	public static final TagKey<Item> ADAPTIVE_CLOTHING = TagKey.create(Registries.ITEM, JaymosKitchen.id("adaptive_clothing"));
 	/** Blocks that give off heat while lit, by how much ({@link #MOLTEN} and the rest), and what chills the air near it. */
 	static final TagKey<Block> HEAT_MOLTEN = blockTag("heat_sources/molten"), HEAT_FLAME = blockTag("heat_sources/flame"),
 		HEAT_SOUL = blockTag("heat_sources/soul"), HEAT_STOVE = blockTag("heat_sources/stove"), HEAT_WARM = blockTag("heat_sources/warm"),
@@ -777,6 +779,8 @@ public final class BodyHeat {
 		air += CreatureHeat.creatures(player);
 		// (Hardrock picks) a lit hearth's or icebox's room
 		air = Warmth.room(player, air);
+		// (Cold Sweat picks) a burning soulspring lamp near you pulls the Nether's heat down to just under warm
+		air = ColdSweatSoul.lamp(player, air);
 
 		BARE.put(player.getUUID(), Mth.clamp(air, MIN - 10.0F, MAX + 10.0F));
 		float bare = air;
@@ -789,6 +793,8 @@ public final class BodyHeat {
 		ArmourKinds.Dress dress = ArmourKinds.dress(player);
 		ArmourKinds.remember(player, dress);
 		float warm = warmPieces(player, dress);
+		// (Cold Sweat picks) chameleon molt keeps the cold off in the cold and the heat off in the heat, and never stifles
+		float adaptive = pieces(player, ADAPTIVE_CLOTHING);
 		float cool = pieces(player, COOL_CLOTHING) + Warmth.lined(player, false) + com.jaymoskitchen.tanning.HideTraits.coolPieces(player)
 			+ trims(player, TrimMaterials.QUARTZ) + worn(COOL_WORN, player);
 		// held in a hand: a lit torch or lantern against the cold, ice or a snowball against the heat; riding a warm beast
@@ -796,7 +802,7 @@ public final class BodyHeat {
 		boolean heldCool = player.getMainHandItem().is(COOLS_IN_HAND) || player.getOffhandItem().is(COOLS_IN_HAND);
 		if (air < 0.0F) {
 			// (Cold Sweat picks) a lava bucket or magma block carried in your pack counts too
-			air = Math.min(0.0F, air + warm * WARM_PIECE + (heldWarm ? HELD_WARM : 0.0F) + (warmMount(player) ? MOUNT_WARMTH : 0.0F)
+			air = Math.min(0.0F, air + (warm + adaptive) * WARM_PIECE + (heldWarm ? HELD_WARM : 0.0F) + (warmMount(player) ? MOUNT_WARMTH : 0.0F)
 				+ CreatureHeat.carried(player, true));
 			// plate and mail drink warmth, harder the colder it is (the weather's chill too) and wet through; padding under them stops it
 			float bite = dress.bite() * ArmourKinds.BITE_PER_POINT * ArmourKinds.biteScale(bare + weather)
@@ -808,7 +814,7 @@ public final class BodyHeat {
 			}
 		} else {
 			// wool, fur and padding are stuffy; leather and plain cloth breathe
-			air += Math.max(0.0F, warm - dress.breathable() - (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F)) * STUFFY_PIECE - cool * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F)
+			air += Math.max(0.0F, warm - dress.breathable() - (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F)) * STUFFY_PIECE - (cool + adaptive) * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F)
 				- CreatureHeat.carried(player, false);
 			if (!spring) air -= chill(player);
 			if (bare > 0.0F) {
