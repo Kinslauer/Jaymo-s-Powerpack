@@ -19,8 +19,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -89,11 +87,7 @@ final class Academy {
 		for (int i = 0; i < TEACHERS; i++) {
 			Villager v = FarFolk.person(level, hall.offset(i % 2 * 4 - 2, 0, i / 2 * 4 - 2), 8, i == 0 ? HEAD : TEACHER, VillagerProfession.LIBRARIAN, i % 2 == 1);
 			if (v != null && i == 0) {
-				AttributeInstance health = v.getAttribute(Attributes.MAX_HEALTH);
-				if (health != null) {
-					health.setBaseValue(HEAD_HEALTH);
-					v.setHealth(v.getMaxHealth());
-				}
+				FarRealms.hardy(v, HEAD_HEALTH);
 			}
 		}
 	}

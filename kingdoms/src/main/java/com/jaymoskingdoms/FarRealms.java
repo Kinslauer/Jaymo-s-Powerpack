@@ -292,6 +292,19 @@ final class FarRealms {
 		}
 	}
 
+	/** {@code v}'s health is {@code health} and full, never less, whatever their blood or make would take off it. */
+	static void hardy(Villager v, double health) {
+		AttributeInstance a = v.getAttribute(Attributes.MAX_HEALTH);
+		if (a == null) {
+			return;
+		}
+		a.setBaseValue(health);
+		if (a.getValue() > 0.0 && a.getValue() < health) {
+			a.setBaseValue(Math.ceil(health * health / a.getValue()));
+		}
+		v.setHealth(v.getMaxHealth());
+	}
+
 	/** {@code by} more of {@code a} for good, once under {@code name}. */
 	static boolean better(@Nullable AttributeInstance a, String name, double by) {
 		if (a == null || a.hasModifier(JaymosKingdoms.id(name))) {

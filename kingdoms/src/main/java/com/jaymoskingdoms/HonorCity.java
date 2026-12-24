@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
@@ -233,11 +232,7 @@ final class HonorCity {
 			Castle.Keep keep = Factions.keep(server, city.id());
 			Villager v = FarFolk.person(level, keep == null ? city.seat() : keep.hall(), 10, MASTER, VillagerProfession.WEAPONSMITH, null);
 			if (v != null) {
-				AttributeInstance health = v.getAttribute(Attributes.MAX_HEALTH);
-				if (health != null) {
-					health.setBaseValue(MASTER_HEALTH);
-					v.setHealth(v.getMaxHealth());
-				}
+				FarRealms.hardy(v, MASTER_HEALTH);
 				master = v.getStringUUID();
 			}
 		}

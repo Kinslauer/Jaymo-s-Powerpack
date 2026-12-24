@@ -107,7 +107,7 @@ public final class HonorCityTests {
 		HonorCity.raise(guard);
 		HonorCity.raise(guard);
 		check(helper, FarRealms.issued(level, city, guard, 1).is(Items.NETHERITE_CHESTPLATE) && FarRealms.issued(level, city, guard, GuardKit.MAINHAND).is(Items.NETHERITE_SWORD)
-			&& guard.getMaxHealth() == health + 40.0F, "a knight like any other");
+			&& FarPlacesTests.gained(guard, health, 40.0), "a knight like any other");
 		int harness = 0;
 		for (final Harness.Slot slot : Harness.Slot.values()) {
 			final ItemStack part = FarRealms.issued(level, city, guard, GuardKit.HARNESS + slot.ordinal());
