@@ -177,8 +177,9 @@ public final class GivingUp {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.release.has").withStyle(ChatFormatting.GRAY));
 				return stack;
 			}
-			// (one holder per power: the phial of a power someone holds is left unopened)
-			if (com.jaymospowers.core.OneHolder.refuses(player, power)) {
+			// (one holder per power: the phial of a power someone holds is left unopened; nor does a blood that takes no
+			// power open it, HeavyBlood)
+			if (com.jaymospowers.core.OneHolder.refuses(player, power) || com.jaymospowers.core.HeavyBlood.refusesTold(player, power)) {
 				return stack;
 			}
 			ItemStack left = super.finishUsingItem(stack, level, entity);

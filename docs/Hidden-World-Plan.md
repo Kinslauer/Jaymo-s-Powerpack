@@ -38,7 +38,8 @@ Three more paragraphs, approved 2026-12-24 (Gravitas, the island-born, the blood
 ## 2. The people
 Andy's answers (2026-12-23), as built:
 - **Blows.** Ordinary ones, warriors and the ruler hit twice, three times and four and a half times as hard as a tyrant. "they are
-  actually z fighters, but they dont train ki, so only a few throw blasts": only warriors and the ruler do.
+  actually z fighters, but they dont train ki, so only a few throw blasts": only warriors and the ruler do. (Andy, 2026-12-24: now none of
+  them do, theirs being a blood that never takes a power; see `docs/Solmeri-Heritage-Plan.md`, "Never a power".)
 - **The killed are not replaced**; a child may be born to an empty home ("they can still reproduce"). Claude's numbers: one birth about
   every 10 days in the whole homeland, grown after 20.
 - **Anger** lasts until the visitor leaves Solmere or dies. They are told to go on arrival and again near the end of their day, and

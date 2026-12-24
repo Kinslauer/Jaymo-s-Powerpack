@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
-import com.jaymospowers.power.zfighter.ZFighterNpcKi;
 import com.jaymospowers.power.zfighter.ZFighterStrings;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -56,14 +55,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Solmeri, the people of {@link Solmere} (Andy's picks, 2026-12-23): Z Fighters who train their bodies and hardly ever their
- * ki. Every one of them flies, hits far harder than a night-raid tyrant and shrugs off blows; only the warriors and the ruler
- * throw blasts. MCA villagers (Kingdoms' {@code ZFighterFolk}) whom this class walks, flies and fights; without Kingdoms and MCA
+ * ki. Every one of them flies, hits far harder than a night-raid tyrant and shrugs off blows; none of them throws a blast (Andy,
+ * 2026-12-24: theirs is a blood that never takes a power, Powers' {@code HeavyBlood}). MCA villagers (Kingdoms' {@code ZFighterFolk}) whom this class walks, flies and fights; without Kingdoms and MCA
  * the homeland stands empty.
  * <ul>
  * <li><b>Homes.</b> Everyone lives at a place in the homeland ({@code solmere/homes.json}, read off the beds, doors and people of
  * the map), and comes to it the first time a player is near ({@link #fill}). One who is killed is not replaced: the home stands
  * empty until a child is born to it ({@link #BIRTH_EVERY}), who grows up there.</li>
  * <li><b>Golden arms.</b> Every one of them has Gravitas, some more of it than others ({@link SolmereArms}, Kingdoms' {@code Gravitas}).</li>
+ * <li><b>The Gravitas moves</b> (Andy's picks, 2026-12-24): in a fight, now and then one of the moves their gold has reached
+ * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them. A
+ * lodestone among them (one in twenty, dark red bands through the gold) fights with Polestar's kit too ({@code mortal.gravitas.Lodestones}).</li>
  * <li><b>Children</b> fly, and nothing hurts them.</li>
  * <li><b>Whom they fight</b> ({@link #foe}): a visitor who crossed them ({@link SolmereVisitors}), whoever struck them, the one
  * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}); those out conquering, whom {@link SolmereCampaign} says. Never one of
@@ -613,9 +615,10 @@ public final class Solmeri {
 		double fists = FISTS[standing];
 		ZFighterStrings.engage(level, mob, foe, new ZFighterStrings.Cfg(fists, BLOW, FINISHER, SLAM, BLOW_TICKS[standing], REST[standing], null, COLOR,
 			RUSH[standing], false));
-		if (standing != ORDINARY) {
-			ZFighterNpcKi.decide(level, mob, foe, fists, COLOR);
-		}
+		// (Andy's picks, 2026-12-24) the Gravitas moves their gold has reached, in place of the blasts they never throw
+		com.jaymospowers.mortal.gravitas.GravitasActs.npc(level, mob, foe, standing);
+		// (Andy's picks, 2026-12-24) a lodestone among them pulls, throws back, tears iron out of walls and turns arrows
+		com.jaymospowers.mortal.gravitas.Lodestones.npc(level, mob, foe);
 	}
 
 	// ---- idle -----------------------------------------------------------------------------------------------------------

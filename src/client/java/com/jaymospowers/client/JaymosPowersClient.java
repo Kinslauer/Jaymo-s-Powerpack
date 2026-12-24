@@ -653,7 +653,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 			// the Octo Core's arms out (and no symbiote tendrils): R and G are the upper arms, as the tendrils' keys
 			boolean arms = !avatar && !sensing && !tendrils
 				&& com.jaymospowers.client.rig.RigOctoClient.routeKey(player, key, physical, wasDown[key.ordinal()]);
-			boolean down = power != null && physical && !avatar && !sensing && !tendrils && !arms
+			// (Andy's picks, 2026-12-24) one born to the Solmeri blood has no power, and the Gravitas moves on these keys
+			boolean down = (power != null || com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) && physical && !avatar && !sensing && !tendrils && !arms
 				&& !(key == PowerKey.ABILITY_1 && com.jaymospowers.client.armory.BombGliderClient.riding(player) != null)
 				// (0.15.53) steering a Kingdoms dragon, ability 1's key (R) is its breath
 				&& !(key == PowerKey.ABILITY_1 && steeringDragon(player));
@@ -685,8 +686,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		boolean ultimateHeld = com.jaymospowers.client.power.zfighter.ZFighterFormMenu.filter(minecraft, player, ultimateKey.isDown(),
 			seized || minecraft.gui.screen() != null);
 		// (Andy's nanite mob pick u2) Back + C as the scout swarm, and C as The Unbound, are the nanites'
-		boolean ultimate = power != null && power.ultimateAnswers(player) && !com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player)
-			&& !seized && minecraft.gui.screen() == null && (ultimateHeld || tapped[TAP_ULTIMATE] > 0);
+		// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood, with no power: C is Lodestar's pole
+		boolean ultimate = (power != null && power.ultimateAnswers(player) || power == null && com.jaymospowers.mortal.gravitas.Lodestones.has(player))
+			&& !com.jaymospowers.client.power.nanite.unbound.UnboundClient.takes(player) && !seized && minecraft.gui.screen() == null && (ultimateHeld || tapped[TAP_ULTIMATE] > 0);
 		if (ultimate != ultimateWasDown) {
 			ultimateWasDown = ultimate;
 			ClientPlayNetworking.send(new PowerPayloads.UltimateKey(ultimate));

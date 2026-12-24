@@ -294,6 +294,44 @@ public final class Dodge {
 	/** Start tick of the dodge that already earned an opening, even if several attacks arrive together. */
 	private static final Map<UUID, Long> PERFECT = new HashMap<>();
 	private static final int PERFECT_TICKS = 2;
+	/**
+	 * (2026-12-24, the INFERNO devlogs Andy shared: "dodge right as the hit lands to avoid damage and regain stamina") What
+	 * each player's dodge under way really took from the bar; a perfect one gives it back, once.
+	 */
+	private static final Map<UUID, Integer> PAID = new HashMap<>();
+
+	/** Server → the dodger: a perfect dodge gave {@code regained} stamina back (the bar shows it in gold). */
+	public record Perfect(int regained) implements CustomPacketPayload {
+		public static final Type<Perfect> TYPE = new Type<>(JaymosPowers.id("dodge_perfect"));
+		public static final StreamCodec<ByteBuf, Perfect> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Perfect::regained, Perfect::new);
+
+		@Override
+		public Type<Perfect> type() {
+			return TYPE;
+		}
+	}
+
+	/** Spends {@code cost} for a dodge and notes what it took ({@link #PAID}), on top of {@code before} already paid for it. */
+	private static boolean pay(ServerPlayer player, int cost, int before) {
+		int had = Feathers.view(player).spendable();
+		if (!Feathers.spend(player, cost)) {
+			return false;
+		}
+		PAID.put(player.getUUID(), before + Math.max(0, had - Feathers.view(player).spendable()));
+		return true;
+	}
+
+	/** A perfect dodge: what it cost comes back. */
+	private static void payBack(ServerPlayer player) {
+		Integer paid = PAID.remove(player.getUUID());
+		if (paid == null || paid <= 0) {
+			return;
+		}
+		Feathers.refund(player, paid);
+		if (ServerPlayNetworking.canSend(player, Perfect.TYPE)) {
+			ServerPlayNetworking.send(player, new Perfect(paid));
+		}
+	}
 	/** The wait owed after each player's last dodge (the usual {@link #COOLDOWN}, or quick feet's gap), and their quick run. */
 	private static final Map<UUID, Integer> GAP = new HashMap<>();
 	private static final Map<UUID, java.util.ArrayDeque<Long>> RUNS = new HashMap<>();
@@ -308,6 +346,7 @@ public final class Dodge {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Perfect.TYPE, Perfect.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Start.TYPE, Start.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Start.TYPE, (payload, ctx) -> start(ctx.player(), payload));
 		PayloadTypeRegistry.serverboundPlay().register(Flip.TYPE, Flip.CODEC);
@@ -320,6 +359,7 @@ public final class Dodge {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
 			PERFECT.remove(handler.player.getUUID());
+			PAID.remove(handler.player.getUUID());
 			GAP.remove(handler.player.getUUID());
 			RUNS.remove(handler.player.getUUID());
 			EVADES_UNTIL.remove(handler.player.getUUID());
@@ -348,6 +388,7 @@ public final class Dodge {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LAST.clear();
 			PERFECT.clear();
+			PAID.clear();
 			GAP.clear();
 			RUNS.clear();
 			EVADES_UNTIL.clear();
@@ -419,7 +460,7 @@ public final class Dodge {
 			|| Armed.kind(player.getMainHandItem()) == null || !KingdomsCompat.knowsForms(player)) {
 			return;
 		}
-		if (!Feathers.spend(player, cost(player, FLIP_COST))) {
+		if (!pay(player, cost(player, FLIP_COST), 0)) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
@@ -485,7 +526,7 @@ public final class Dodge {
 		// (Andy's KingdomCome pick d6) locked on, straight ahead: the short forward step, cheaper and with nothing missing you
 		boolean step = forwardStep(player, start.dash(), start.clash(), dir.dot(facing));
 		// (a landing roll is the landing's: it goes whatever came before it)
-		if (!Feathers.spend(player, cost(player, step ? STEP_COST : start.dash() ? DASH_COST : COST))) {
+		if (!pay(player, cost(player, step ? STEP_COST : start.dash() ? DASH_COST : COST), 0)) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
@@ -551,7 +592,7 @@ public final class Dodge {
 		Rolling rolling = player.getAttached(ROLLING);
 		long now = player.level().getGameTime();
 		if (rolling == null || rolling.kind() != DASH || now - rolling.start() >= DASH_TICKS || ROLLED.contains(player.getUUID())
-			|| !Feathers.spend(player, cost(player, COST - DASH_COST))) {
+			|| !pay(player, cost(player, COST - DASH_COST), PAID.getOrDefault(player.getUUID(), 0))) {
 			return;
 		}
 		ROLLED.add(player.getUUID());
@@ -602,6 +643,8 @@ public final class Dodge {
 			return false;
 		}
 		LAST.put(player.getUUID(), now);
+		// (its cost is the caller's own: nothing of an earlier dodge's to give back)
+		PAID.remove(player.getUUID());
 		GAP.put(player.getUUID(), COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		player.causeFoodExhaustion(EXHAUSTION);
@@ -668,6 +711,7 @@ public final class Dodge {
 			&& source.getEntity() instanceof LivingEntity foe && foe != player && foe.isAlive()) {
 			PERFECT.put(player.getUUID(), start);
 			com.jaymospowers.combat.Guard.dodgeCounter(player, foe);
+			payBack(player);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.65F, 1.65F);
 			// (Andy's Spirit of Fight pick m5) the near miss: a grey afterimage and a chime, for the agile (combat.NearMiss)
 			com.jaymospowers.combat.NearMiss.slipped(player, now - start);

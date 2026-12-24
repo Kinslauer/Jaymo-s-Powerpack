@@ -30577,3 +30577,26 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **The count is honest**: the daily `[board]` line's "fires shared" (and the noted meetings) only counts a fire that a
   band stopped for.
 - `Bands.wouldStop`, `Bands.shareFire`, `Meetings.gather`.
+
+## 0.25.40 (2026-12-24): Solmeri blood never takes Valor (#4100)
+
+- The Solmeri blood can't hold Valor (`Valor.unbound`): Gravitas is theirs instead (Andy's picks, 2026-12-24).
+- The blood's flaw line on the heritage and life story pages now says nothing other folk call a power will ever come to them, and that only the Xeno-Band still closes on them. It no longer mentions ki costing double, since one of the blood can't have ki.
+- Built; not played.
+
+## 0.25.41 (2026-12-24): The server starts again with the new castles in (FrozenLib crash on load) (#4103)
+
+- **Fix**: the dedicated server stopped while loading datapacks (`AssertionError` in FrozenLib's
+  `StructureSetAndPlacementInterface.frozenLib$addGenerationConditions`). FrozenLib (in the pack for Luna Slimes) calls
+  that on every structure set's placement, and a placement class that implements `StructurePlacement` directly has to
+  bring its own. Kingdoms' five now do: `Lone`, `CaveHollow.Middle`, and `MapBuilds`' `Quarter`, `KeptTo` and `Fixed`.
+  Where the builds stand hasn't changed. Same crash as the Strand's in Powers (#3875).
+- Compiled; method names and descriptors checked with javap against the FrozenLib in the pack. Not booted with the
+  full pack.
+
+## 0.25.42 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of the Solmeri, NPCs and players born to the blood, is a lodestone, settled once when they get their gold; a lodestone's child is one in four. A throne winner never is (it comes at birth). Living on as your child keeps the child's own.
+- **Dark red bands** run through a lodestone's gold: their own coat, veins and plate textures (`tools/lodestone_bands.py` makes them from the gold ones).
+- What they can do is in Powers (Polestar's kit, Lodestar's over the shoulder). `Gravitas.LODESTONE`, `Gravitas.lodestone`, `GravitasPlayers.handOver`, `Lineage`, `VillagerHeritage`, `Heritage`, `ValorLook`, `ValorPlates`.
+- Built; not played.

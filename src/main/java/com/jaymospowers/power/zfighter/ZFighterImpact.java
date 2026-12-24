@@ -89,6 +89,14 @@ public final class ZFighterImpact {
 		FLYING.put(target, new Flight(by, damage, target.level().getGameTime(), target.position()));
 	}
 
+	/**
+	 * {@code target} sent flying by one of the Gravitas moves ({@code mortal.gravitas.GravitasActs}): it slams into what it meets
+	 * for {@code damage} more, and through walls if {@code by} is strong enough for it.
+	 */
+	public static void flung(LivingEntity target, @Nullable Entity by, float damage) {
+		launched(target, by, damage);
+	}
+
 	/** Somebody carried is thrown by {@code by}'s own strength (Gravitas): through walls, if they're strong enough for it. */
 	public static void thrown(Entity thrown, Entity by) {
 		if (thrown instanceof LivingEntity target && SolmereArms.walls(by) > 0) {

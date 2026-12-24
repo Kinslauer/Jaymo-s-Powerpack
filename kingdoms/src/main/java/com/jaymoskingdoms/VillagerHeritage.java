@@ -425,6 +425,8 @@ public final class VillagerHeritage {
 		if (SolmeriKin.golden(kind, mother, father)) {
 			Gravitas.born(child);
 		}
+		// (Andy's picks, 2026-12-24) a lodestone's child is one too, one time in four
+		Gravitas.inheritLodestone(child, mother, father);
 		// (0.7.509) and holds its mother's faith, else its father's
 		Faiths.inherit(child, mother, father);
 	}

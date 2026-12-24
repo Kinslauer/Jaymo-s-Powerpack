@@ -76,6 +76,9 @@ Sources: github.com/ElenaiDev/Feathers, github.com/ElenaiDev/ElenaiDodge2.0, git
 - Powers (Andy: the powers that had extra dodges get extra feathers): Darktide +12 golden (`DarktideDodges`; dashes cost a dodge's feathers, a landed flurry refunds them; the
   evasion Flow now fires on our dodge), Web +20 golden (`WebRolls`; each counter spends a dodge's worth), Corrupted
   mode +12 golden and every dodge is the blink (`ZFighterCorruption`), Chrono +12 golden (`ChronoFlow.DODGE_BONUS`; its own Time Flow roll charges stay as they were).
+- A perfect dodge (started in the last `Dodge.PERFECT_TICKS` before the blow lands) gives back the stamina that dodge took
+  (`Dodge.payBack`), on top of its counter; `FeathersHud` shows what came back in gold, and what any spend took as a
+  pale trail. Kitchen's own dodge has no perfect dodge, so nothing changes there.
 - Combat Roll left the pack (its HUD and its enchantments with it).
 - (0.15.74) The roll animation is ours now: `client/stamina/DodgeRollPose`, synced by `Dodge.ROLLING`.
 

@@ -119,6 +119,10 @@
   "talk.jaymospowers.solmeri.answer.rivals.1": "You will be found, wherever you are. They will give you a day's notice. We are not animals.",
   "talk.jaymospowers.solmeri.answer.rivals.2": "If one of them beats you, the seat is theirs, and we go with it. Then you come back here and win it again.",
   "talk.jaymospowers.solmeri.ask.who": "Who are you people?",
+  "talk.jaymospowers.solmeri.ask.powers": "Do any of you have powers?",
+  "talk.jaymospowers.solmeri.answer.powers.0": "Power. You mean tricks. Fire out of a hand, a ring that makes you fly. We have never needed anything to do it for us.",
+  "talk.jaymospowers.solmeri.answer.powers.1": "Your people call it power when something does the work for them. We have a better word for it. Crutch.",
+  "talk.jaymospowers.solmeri.answer.powers.2": "None of us has ever had one, and none of us has ever wanted one. Look at my arms and ask me again.",
   "talk.jaymospowers.solmeri.ask.hidden": "Why is this place hidden?",
   "talk.jaymospowers.solmeri.ask.stay": "How could I stay here?",
   "talk.jaymospowers.solmeri.ask.duel": "Fight me. Just the two of us.",
@@ -433,5 +437,9 @@
   "talk.jaymospowers.solmeri.bell.before": "There's an old man on the north shore with his boots off. We walk round him. You might not have to.",
   "item.jaymospowers.solmere_bell": "Bell from the Sea Floor",
   "item.jaymospowers.harrods_pick": "Harrod's Pick",
-  "item.jaymospowers.harrods_pick.lore": "The handle is worn to the shape of a smaller hand than his."
+  "item.jaymospowers.harrods_pick.lore": "The handle is worn to the shape of a smaller hand than his.",
+  "talk.jaymospowers.solmeri.ask.lodestones": "Some of you have red bands through the gold.",
+  "talk.jaymospowers.solmeri.answer.lodestones.0": "Lodestones. The iron comes when they call it, and we give them their due for that. But it is not Gravitas, and it is nothing to hold your arms out over.",
+  "talk.jaymospowers.solmeri.answer.lodestones.1": "One in twenty of us is born with the bands. Respect them, yes. Envy them, no. Only the gold counts.",
+  "talk.jaymospowers.solmeri.answer.lodestones.2": "My cousin can tear a gate off its hinges without touching it. Fine. Can she hold her arm out beside mine? That is what counts here."
 }

@@ -66,13 +66,15 @@ public class PowerScreen extends Screen {
 	public static final int COLOR_TEXT = 0xFFE0E0E8;
 	public static final int COLOR_DIM = 0xFF8A8A98;
 	public static final int COLOR_GOLD = 0xFFFFD54A;
+	/** A lodestone's moves on the Gravitas page: the dark red of their bands. */
+	private static final int LODE_COLOR = 0xFFD8504A;
 	public static final int COLOR_BAR_BACK = 0xFF141418;
 	/** The inner canvas: inset from the window's edges, below the title. */
 	private static final int CANVAS_X = 7, CANVAS_Y = 18;
 	private static final int ROW = 18;
 
 	enum Tab {
-		OVERVIEW, ABILITIES, CHRONO, MASTERY, POWERS;
+		OVERVIEW, ABILITIES, CHRONO, MASTERY, POWERS, GRAVITAS;
 
 		String id() {
 			return name().toLowerCase(Locale.ROOT);
@@ -108,6 +110,8 @@ public class PowerScreen extends Screen {
 		this.selected = own != null && this.powers.contains(own) ? own : this.powers.isEmpty() ? null : this.powers.getFirst();
 		if (own == null && player != null && (player.isCreative() || picking(player))) {
 			this.tab = Tab.POWERS;
+		} else if (own == null && player != null && gravitas(player)) {
+			this.tab = Tab.GRAVITAS;
 		}
 	}
 
@@ -154,9 +158,17 @@ public class PowerScreen extends Screen {
 		return this.minecraft.player != null && power == current() ? this.minecraft.player : null;
 	}
 
+	/** Whether {@code player} has the Gravitas moves (one born to the Solmeri blood, with no power on them). */
+	private static boolean gravitas(Player player) {
+		return com.jaymospowers.mortal.gravitas.GravitasKit.has(player);
+	}
+
 	/** The tabs there are for the power shown. */
 	private List<Tab> tabs() {
 		List<Tab> tabs = new ArrayList<>();
+		if (this.minecraft != null && this.minecraft.player != null && current() == null && gravitas(this.minecraft.player)) {
+			tabs.add(Tab.GRAVITAS);
+		}
 		if (this.selected != null) {
 			tabs.add(Tab.OVERVIEW);
 			tabs.add(Tab.ABILITIES);
@@ -329,6 +341,14 @@ public class PowerScreen extends Screen {
 					}
 				}
 			}
+			case GRAVITAS -> {
+				for (int slot = 0; slot < com.jaymospowers.mortal.gravitas.GravitasKit.SLOTS; slot++) {
+					if (over(mx, my, gravitasX(slot), gravitasY(slot), gravitasW(), SLOT)) {
+						cycle(slot, event.button() == 1);
+						return true;
+					}
+				}
+			}
 			case POWERS -> {
 				for (int i = 0; i < listRows(); i++) {
 					int n = i + this.scroll;
@@ -383,8 +403,10 @@ public class PowerScreen extends Screen {
 		}
 		graphics.text(this.font, Component.translatable("screen.jaymospowers.tab." + this.tab.id()), x + 8, y + 6, COLOR_TEXT, false);
 		Power power = this.selected;
-		if (power == null && this.tab != Tab.POWERS) {
-			wrapped(graphics, Component.translatable("screen.jaymospowers.dormant"), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
+		if (this.tab == Tab.GRAVITAS) {
+			gravitas(graphics, mouseX, mouseY);
+		} else if (power == null && this.tab != Tab.POWERS) {
+			wrapped(graphics, dormant(), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
 		} else {
 			switch (this.tab) {
 				case OVERVIEW -> overview(graphics, power, mouseX, mouseY);
@@ -392,9 +414,24 @@ public class PowerScreen extends Screen {
 				case CHRONO -> chrono(graphics, mouseX, mouseY);
 				case MASTERY -> mastery(graphics, power, mouseX, mouseY);
 				case POWERS -> list(graphics, mouseX, mouseY);
+				case GRAVITAS -> {
+				}
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/**
+	 * What the screen says with no power: it is still dormant, or (one born to the Solmeri blood, {@code core.HeavyBlood}) none
+	 * will ever come, and Gravitas, as far up the arms as it goes, is theirs in its place.
+	 */
+	private Component dormant() {
+		if (this.minecraft == null || this.minecraft.player == null || !com.jaymospowers.core.HeavyBlood.is(this.minecraft.player)) {
+			return Component.translatable("screen.jaymospowers.dormant");
+		}
+		int reach = com.jaymospowers.power.zfighter.solmere.SolmereArms.reach(this.minecraft.player);
+		return Component.translatable("screen.jaymospowers.heavy_blood",
+			Component.translatable("screen.jaymospowers.heavy_blood.reach." + net.minecraft.util.Mth.clamp(reach, 0, 4)));
 	}
 
 	/** Vanilla's raised window: a dark edge, a light bevel on top and left, a shadow on bottom and right. */
@@ -888,6 +925,172 @@ public class PowerScreen extends Screen {
 				: Component.translatable("screen.jaymospowers.mastery.at", Mastery.UNLOCK_AT[Math.min(i + 1, Mastery.UNLOCK_AT.length - 1)]);
 			line(graphics, state, x + 22, y + 10, w - 22, done ? COLOR_GOLD : COLOR_DIM);
 			y += SLOT + 4;
+		}
+		if (hoverTitle != null) {
+			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
+		}
+	}
+
+	// ---------------------------------------------------------------- Gravitas (the Solmeri blood)
+
+	/** Where the Gravitas page's rows start: under the words, the learning bar and the column heads. */
+	private int gravitasTop() {
+		return cy() + 4 + 22 + 22 + 11;
+	}
+
+	private int gravitasW() {
+		return (canvasW() - 12) / 2;
+	}
+
+	/** Slot {@code slot}'s row: R, G, V, B down the left, Sneak with each down the right. */
+	private int gravitasX(int slot) {
+		return cx() + 4 + (slot < 4 ? 0 : gravitasW() + 4);
+	}
+
+	private int gravitasY(int slot) {
+		return gravitasTop() + slot % 4 * (SLOT + 4);
+	}
+
+	/**
+	 * A slot clicked: the next move learned goes in it, then (a lodestone's) Polestar's, then nothing (one sitting elsewhere changes
+	 * places); right click empties it.
+	 */
+	private void cycle(int slot, boolean clear) {
+		if (this.minecraft.player == null) {
+			return;
+		}
+		var kit = com.jaymospowers.mortal.gravitas.GravitasKit.of(this.minecraft.player);
+		List<String> order = new ArrayList<>();
+		for (var move : com.jaymospowers.mortal.gravitas.GravitasMove.all()) {
+			if (kit.knows(move)) {
+				order.add(move.id());
+			}
+		}
+		if (com.jaymospowers.mortal.gravitas.Lodestones.is(this.minecraft.player)) {
+			for (var move : com.jaymospowers.mortal.gravitas.LodeMove.all()) {
+				order.add(move.id());
+			}
+		}
+		String next = "";
+		if (!clear) {
+			String now = slot < kit.slots().size() ? kit.slots().get(slot) : "";
+			int from = order.indexOf(now);
+			if (from + 1 < order.size()) {
+				next = order.get(from + 1);
+			}
+		}
+		ClientPlayNetworking.send(new com.jaymospowers.mortal.gravitas.GravitasKit.SetSlot(slot, next));
+	}
+
+	/**
+	 * The Gravitas page (Andy's picks, 2026-12-24): what sits on each of the eight keys (R, G, V, B, and Sneak with each), how strong
+	 * each move has grown, and what comes next. A click puts the next move learned in a slot, a right click empties it.
+	 */
+	private void gravitas(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		Player player = this.minecraft.player;
+		if (player == null) {
+			return;
+		}
+		var kit = com.jaymospowers.mortal.gravitas.GravitasKit.of(player);
+		int x = cx() + 4, y = cy() + 4, w = canvasW() - 8;
+		int reach = com.jaymospowers.mortal.gravitas.GravitasKit.reach(player);
+		wrapped(graphics, Component.translatable("screen.jaymospowers.gravitas.intro",
+			Component.translatable("screen.jaymospowers.heavy_blood.reach." + Mth.clamp(reach, 0, 4))), x, y, w, 2, COLOR_DIM);
+		y += 22;
+		Component hoverTitle = null;
+		List<Component> hover = new ArrayList<>();
+		// what comes next, and how near it is
+		var next = com.jaymospowers.mortal.gravitas.GravitasKit.next(player);
+		var waiting = com.jaymospowers.mortal.gravitas.GravitasKit.nextAny(player);
+		int learned = kit.learned();
+		int[] at = com.jaymospowers.mortal.gravitas.GravitasKit.LEARN_AT;
+		if (waiting == null) {
+			line(graphics, Component.translatable("screen.jaymospowers.gravitas.all"), x, y, w, COLOR_GOLD);
+			bar(graphics, x, y + 10, w, 1.0F, COLOR_GOLD);
+		} else if (learned < at.length) {
+			float from = learned == 0 ? 0 : at[learned - 1], to = at[learned];
+			float progress = Mth.clamp((kit.points() - from) / Math.max(1.0F, to - from), 0.0F, 1.0F);
+			Component text = next != null
+				? Component.translatable("screen.jaymospowers.gravitas.next", com.jaymospowers.mortal.gravitas.GravitasKit.name(next), Math.round(progress * 100.0F))
+				: Component.translatable("screen.jaymospowers.gravitas.wait", com.jaymospowers.mortal.gravitas.GravitasKit.name(waiting),
+					Component.translatable("screen.jaymospowers.heavy_blood.reach." + waiting.reach));
+			line(graphics, text, x, y, w, next != null ? COLOR_TEXT : COLOR_DIM);
+			bar(graphics, x, y + 10, w, progress, COLOR_GOLD);
+			if (over(mouseX, mouseY, x, y - 1, w, 16)) {
+				hoverTitle = Component.translatable("screen.jaymospowers.tab.gravitas");
+				hover.add(Component.translatable("screen.jaymospowers.gravitas.learn_tip"));
+			}
+		}
+		y += 22;
+		line(graphics, Component.translatable("screen.jaymospowers.gravitas.keys"), gravitasX(0), y, gravitasW(), COLOR_DIM);
+		line(graphics, Component.translatable("screen.jaymospowers.gravitas.sneak_keys"), gravitasX(4), y, gravitasW(), COLOR_DIM);
+		boolean lodestone = com.jaymospowers.mortal.gravitas.Lodestones.is(player);
+		boolean grown = com.jaymospowers.mortal.gravitas.Lodestones.grown(player);
+		for (int slot = 0; slot < com.jaymospowers.mortal.gravitas.GravitasKit.SLOTS; slot++) {
+			int sx = gravitasX(slot), sy = gravitasY(slot);
+			var lode = lodestone ? kit.lode(slot) : null;
+			if (lode != null) {
+				// a lodestone's: Polestar's kit, as strong as the alien's (Lodestar's over the shoulder)
+				if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+					graphics.fill(sx, sy, sx + gravitasW(), sy + SLOT, 0x20FFFFFF);
+				}
+				well(graphics, sx, sy);
+				graphics.centeredText(this.font, JaymosPowersClient.keyMapping(PowerKey.byIndex(slot % 4)).getTranslatedKeyMessage(), sx + SLOT / 2, sy + 5,
+					LODE_COLOR);
+				int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 3;
+				boolean star = grown && !lode.staysPolestar();
+				line(graphics, com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode), tx, sy + 1, tw, COLOR_TEXT);
+				line(graphics, Component.translatable(star ? "screen.jaymospowers.gravitas.lodestar" : "screen.jaymospowers.gravitas.polestar"), tx, sy + 10, tw,
+					LODE_COLOR);
+				if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+					hover.clear();
+					hoverTitle = com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode);
+					hover.add(Component.translatable("gravitas.jaymospowers." + lode.id() + (star ? ".grown" : "") + ".desc"));
+					if (!star && !lode.staysPolestar()) {
+						hover.add(Component.translatable("screen.jaymospowers.gravitas.grows", Component.translatable("gravitas.jaymospowers." + lode.id() + ".grown")));
+					}
+					hover.add(Component.translatable("screen.jaymospowers.gravitas.click"));
+				}
+				continue;
+			}
+			var move = kit.slot(slot);
+			boolean open = move != null && move.reach <= reach;
+			if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+				graphics.fill(sx, sy, sx + gravitasW(), sy + SLOT, 0x20FFFFFF);
+			}
+			well(graphics, sx, sy);
+			PowerKey key = PowerKey.byIndex(slot % 4);
+			graphics.centeredText(this.font, JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage(), sx + SLOT / 2, sy + 5,
+				move == null ? COLOR_DIM : open ? COLOR_GOLD : COLOR_DIM);
+			int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 3;
+			if (move == null) {
+				line(graphics, Component.translatable("screen.jaymospowers.gravitas.empty"), tx, sy + 5, tw, COLOR_DIM);
+			} else {
+				int strength = Math.round(kit.strength(move) * 100.0F);
+				line(graphics, com.jaymospowers.mortal.gravitas.GravitasKit.name(move), tx, sy + 1, tw, open ? COLOR_TEXT : COLOR_DIM);
+				line(graphics, Component.translatable("screen.jaymospowers.gravitas.strength", strength), tx, sy + 10, tw, open ? COLOR_GOLD : COLOR_DIM);
+			}
+			if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+				hover.clear();
+				if (move == null) {
+					hoverTitle = Component.translatable("screen.jaymospowers.gravitas.empty");
+				} else {
+					hoverTitle = com.jaymospowers.mortal.gravitas.GravitasKit.name(move);
+					hover.add(Component.translatable("gravitas.jaymospowers." + move.id() + ".desc"));
+					if (!open) {
+						hover.add(Component.translatable("screen.jaymospowers.gravitas.needs", Component.translatable("screen.jaymospowers.heavy_blood.reach." + move.reach)));
+					}
+				}
+				hover.add(Component.translatable("screen.jaymospowers.gravitas.click"));
+			}
+		}
+		if (lodestone) {
+			// C: Lodestar's pole, once the gold is over the shoulder
+			int py = gravitasY(3) + SLOT + 6;
+			if (py + 9 <= cy() + canvasH()) {
+				line(graphics, Component.translatable(grown ? "screen.jaymospowers.gravitas.pole" : "screen.jaymospowers.gravitas.pole_waits",
+					JaymosPowersClient.ultimateKey().getTranslatedKeyMessage()), x, py, w, grown ? LODE_COLOR : COLOR_DIM);
+			}
 		}
 		if (hoverTitle != null) {
 			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);

@@ -18876,3 +18876,53 @@ Not tested in game: only built by the PR checks.
     climbing or diving with your look. Sneak + V again, or landing and stopping, drops it. No fall damage while riding.
 - Plain R and V work as before. The Lodestar ultimate is unchanged.
 - Code: `Polestar`; lang in `xenoform.json` and `power_controls.json`. Built by CI; not played.
+
+## 0.38.18 (2026-12-24): Solmeri blood never takes a power (#4100)
+
+- **Never a power** (Andy's picks, 2026-12-24): a player born with the Solmeri blood never gets a power. No awakening counts down, no affinity is offered, and no calling, deed or dream reaches them. A sealed phial, a tuning fork, a power trade or a wish is turned away with a line ("It reaches for you and finds nothing to hold. The Solmeri blood has never needed such things."), and the phial or earring is not used up. A wish for a power gives levels instead. `core.HeavyBlood`, checked in `Powers.set` and `Powers.awakenAs`.
+- **But the band**: the Xeno-Band still closes on them and makes them a Xenoform, the one power they can have, and only from the band. Symbiotes still bond with them as with anyone without the Web power; the Web itself never comes.
+- No dream comes either: a spirit bloom is left uneaten. Villagers of the blood (children of a Solmeri) are never gifted a power (`Gifted.give`).
+- A gamemaster's `/power set`, `/power awaken` and the test unlock still give anything.
+- The powers screen, with no power, tells one of the blood that none will come and that the Solmeri laugh at the word, and shows how far their gold reaches.
+- **The Solmeri throw no more ki blasts**: none of them, warriors and ruler included (`Solmeri.fight`).
+- **Ask them about powers**: a new question for the Solmeri, "Do any of you have powers?", which they scoff at (`SolmereTalk`).
+- A player who wins the throne without the blood keeps the power they have; the blood is only theirs from their next life.
+- Built; not played.
+
+## 0.38.19 (2026-12-24): Solmeri blood: the Gravitas moves (#4101)
+
+- **Eight moves in place of a power** (Andy's picks, 2026-12-24): one born to the Solmeri blood has the Gravitas moves on the ability keys, after baranhan's Viltrumite (ported with their leave): Sonic Punch, Dash, Grab and Carry, Barrage, Lethal Chop, Super Speed, Thunderclap and Sky Breaker. Block and Target Lock are left out, as we have our own.
+- **Eight slots**: R, G, V and B, and Sneak with each. The new **Gravitas** page of the powers screen (H) shows them: click a slot for the next move you know, right-click to empty it. A move just learned goes into the first empty slot.
+- **Learned as you go**, the way a power's abilities come: Sonic Punch from the start, then one more each time enough is earned (a point a minute with the blood, more while you use your moves, at Mastery's pace). A move only comes once the gold reaches far enough up the arm: hands Sonic Punch, Dash and Grab; half the forearm Barrage and Lethal Chop; the forearm Super Speed; the whole arm Thunderclap; over the shoulder Sky Breaker. Andy didn't place Grab, so it is at the hands.
+- **A tenth as strong at first**: each move grows each time it lands (at most once every 10 seconds), to full after 100 landings. Full is half of Viltrumite's numbers (a base blow of 9.5: Sonic Punch 19, up to 47.5 at full flight speed; Sky Breaker up to 76 fully built). Reach and throw start at 40% and grow too; the hardest block a move breaks is 10 times its strength (obsidian never, nothing that holds anything, only where you could dig by hand).
+- Sonic Punch throws everyone in a cone and breaks the nearest blocks; Dash goes through people and the blocks it can; Grab picks up anyone short of a giant into your arms (our carry), and the key again throws them; Barrage is held, up to 4 seconds; Lethal Chop cuts everyone in front and opens a bleeding wound where no armour covers it; Super Speed toggles very fast ground running (not in flight); Thunderclap sends a wave along the ground that tears it up, throws people high and leaves them slowed and weak; Sky Breaker is held to draw people up in front of you, then an uppercut throws them high through any guard. Anyone thrown hard slams into the next wall, and through it if your gold is strong enough.
+- **The Solmeri use them** in fights in place of blasts: the moves their gold has reached, an ordinary one up to three, a warrior five, the ruler all. Not Grab or Super Speed. Their blocks only break with mobGriefing on.
+- Only the blood: a throne winner keeps their own power, and a Solmeri with the Xeno-Band on has the band's power instead.
+- `/unlockall` on one of the blood learns every move at full strength; the gold still has to reach each.
+- `mortal.gravitas` (`GravitasMove`, `GravitasKit`, `GravitasActs`), `PowerScreen` (Gravitas tab), `Solmeri.fight`. Credit: baranhan.
+- Built; not played.
+
+## 0.38.20 (2026-12-24): Perfect dodges pay back stamina, and an optional health bar for the locked foe (#4102)
+
+From the INFERNO devlogs Andy shared (melee, magic casting, dual wielding), ideas only.
+- **The foe you're locked on to** can show their name and health (off by default; Settings page, HUD, "Locked foe's
+  health") at the top of the screen, over their posture bar
+  (`PostureBar`). What a blow just took stays pale for a moment, then drains; a killing blow empties the bar before it
+  goes. A foe with a boss bar keeps to that one. The posture bar is now
+  in the HUD's top zone, so it no longer lies over boss bars or the awareness eye, and `/hudmove` can move it.
+- **A perfect dodge gives back the stamina it cost** (`Dodge.payBack`), as well as readying the dodge counter. What came
+  back glows gold on the stamina bar.
+- **The stamina bar** leaves a pale trail for what a dodge or a blow just took (`FeathersHud`).
+
+Not tested in game.
+
+## 0.38.21 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of those born to the Solmeri blood, players and Solmeri alike, is born with all of Polestar's kit beside the Gravitas moves. The moves go in the same eight slots on the Gravitas page, known from birth and as strong as the alien's (they don't start weak or need learning). Pull, Repel, Lift and Field start on Sneak with R, G, V and B; Pin and Ride can be put in from the page (click a slot: the Gravitas moves you know, then Polestar's, then nothing).
+- The moves are the Xeno-Band's own Polestar code: Pull drags iron-wearers to you, Pin presses them flat, Repel throws back everything iron and turns arrows, Lift tears an iron block out of the world and throws it, Ride carries you on an iron block (press once to tear it up, again to ride, again to step off), Field (held) turns arrows round. Nothing of the band's charge is spent.
+- **Over the shoulder** they grow into Lodestar's: Great Pull, Shock Repel, Triple Lift and Bastion Field, and **C** is the Pole (6 seconds of dragging every iron-wearer in and holding them, then throwing them all out; C again throws early; 30 s cooldown). Pin and Ride stay Polestar's, since Lodestar has none. Before the shoulder, C says the Pole waits.
+- Everything a lodestone holds is let go (blocks back into the world, riders dropped) when the Xeno-Band goes on, at death, on leaving, and when the gold reaches the shoulder.
+- **Solmeri lodestones fight with it** as a player would: armoured foes pulled in from afar and thrown back up close, iron blocks torn out of walls and thrown (only with mobGriefing on), arrows turned round while they fight; over the shoulder, Lodestar's numbers and the Pole. They don't Pin or Ride.
+- The Solmeri respect it, but it does not count for pride: a new question, "Some of you have red bands through the gold.", gets answers like "it is not Gravitas, and it is nothing to hold your arms out over."
+- `mortal.gravitas` (`LodeMove`, `Lodestones`; `GravitasKit` slots), `Polestar.act` (Polestar's keys with Sneak passed in), `Powers.ultimate` and the client's C for the blood, `PowerScreen` (Gravitas page), `SolmereArms.lodestone`, `SolmereTalk`, `Solmeri.fight`.
+- Built; not played.

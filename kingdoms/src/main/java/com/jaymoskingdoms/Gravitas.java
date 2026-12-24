@@ -88,6 +88,15 @@ public final class Gravitas {
 	/** On whoever has it: saved, kept through death, synced to all. */
 	public static final AttachmentType<Data> GRAVITAS = AttachmentRegistry.create(JaymosKingdoms.id("gravitas"),
 		builder -> builder.persistent(Data.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Data.CODEC), AttachmentSyncPredicate.all()));
+	/**
+	 * (Andy's picks, 2026-12-24) A lodestone: one of the blood born with all of Polestar's kit (Powers' {@code mortal.gravitas.Lodestones}),
+	 * dark red bands through their gold. Saved, kept through death, synced to all; true or false once it has been settled, absent before.
+	 */
+	public static final AttachmentType<Boolean> LODESTONE = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_lodestone"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** One in this many of the Solmeri is a lodestone; one in this many of a lodestone's children. */
+	static final int LODESTONE_ONE_IN = 20, LODESTONE_CHILD_ONE_IN = 4;
+
 	/** Plates cracked off: how many steps of them, and the day it last happened on. */
 	record Broken(int steps, long day) {
 		static final Codec<Broken> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -135,6 +144,27 @@ public final class Gravitas {
 	}
 
 	// ---- who has it --------------------------------------------------------------------------------------------------------
+
+	/** Called by Powers (reflection): whether {@code e} is a lodestone. Works on both sides. */
+	public static boolean lodestone(Entity e) {
+		return Boolean.TRUE.equals(e.getAttached(LODESTONE));
+	}
+
+	/** Settles whether {@code e} is a lodestone, once: one in {@link #LODESTONE_ONE_IN}. */
+	static void settleLodestone(LivingEntity e) {
+		if (!e.hasAttached(LODESTONE)) {
+			e.setAttached(LODESTONE, e.getRandom().nextInt(LODESTONE_ONE_IN) == 0);
+		}
+	}
+
+	/** A child of the blood just born: one in {@link #LODESTONE_CHILD_ONE_IN} if a parent is a lodestone, else as anyone. */
+	static void inheritLodestone(LivingEntity child, @Nullable Entity mother, @Nullable Entity father) {
+		if (of(child) == null) {
+			return;
+		}
+		boolean parent = mother != null && lodestone(mother) || father != null && lodestone(father);
+		child.setAttached(LODESTONE, child.getRandom().nextInt(parent ? LODESTONE_CHILD_ONE_IN : LODESTONE_ONE_IN) == 0);
+	}
 
 	public static @Nullable Data of(Entity e) {
 		return e.getAttached(GRAVITAS);
@@ -201,6 +231,7 @@ public final class Gravitas {
 		if (!now.equals(had)) {
 			e.setAttached(GRAVITAS, now);
 		}
+		settleLodestone(e);
 	}
 
 	/** Called by Powers (reflection): {@code e}'s plates reach over both shoulders. */
@@ -214,6 +245,7 @@ public final class Gravitas {
 		if (of(e) == null) {
 			e.setAttached(GRAVITAS, new Data(e.getRandom().nextInt(Shape.values().length), 0));
 		}
+		settleLodestone(e);
 	}
 
 	static int roll(RandomSource random, int standing) {
