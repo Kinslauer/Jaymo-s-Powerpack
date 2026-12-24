@@ -26,7 +26,8 @@
 			"com.jaymospowers.test.TailHoldTests",
 			"com.jaymospowers.test.EarlyGunTests",
 			"com.jaymospowers.test.MoveDataTests",
-			"com.jaymospowers.test.SalvageTests"
+			"com.jaymospowers.test.SalvageTests",
+			"com.jaymospowers.test.TinkeringTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.WildNaniteShots",
