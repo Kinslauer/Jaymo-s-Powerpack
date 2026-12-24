@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.world.worldgen.trees;
 
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -15,12 +17,11 @@ public class SlimeTree {
   public static final TreeGrower SKYROOT = tree("skyroot", TinkerStructures.skySlimeTree);
   public static final TreeGrower BLOODSHROOM = tree("bloodshroom", TinkerStructures.bloodSlimeFungus);
   public static final TreeGrower ICHOR = tree("ichor", TinkerStructures.ichorSlimeFungus);
+  /** The tall tree grows 85% of the time, as the secondary tree chance did */
   public static final TreeGrower ENDERBARK = new TreeGrower(
-    TConstruct.resourceString("enderbark"), 0.85f,
-    Optional.empty(), Optional.empty(),
-    Optional.of(TinkerStructures.enderSlimeTree),
-    Optional.of(TinkerStructures.enderSlimeTreeTall),
-    Optional.empty(), Optional.empty()
+    TConstruct.resourceString("enderbark"),
+    WeightedList.of(new Weighted<>(TinkerStructures.enderSlimeTree, 3), new Weighted<>(TinkerStructures.enderSlimeTreeTall, 17)),
+    WeightedList.of(), WeightedList.of(), TinkerStructures.enderSlimeTree
   );
 
   private SlimeTree() {}
@@ -39,6 +40,6 @@ public class SlimeTree {
 
   /** Creates a standard tinkers tree, with no flowers or mega tree */
   private static TreeGrower tree(String name, ResourceKey<Feature> tree) {
-    return new TreeGrower(TConstruct.resourceString(name), Optional.empty(), Optional.of(tree), Optional.empty());
+    return new TreeGrower(TConstruct.resourceString(name), WeightedList.of(tree), WeightedList.of(), WeightedList.of(), tree);
   }
 }

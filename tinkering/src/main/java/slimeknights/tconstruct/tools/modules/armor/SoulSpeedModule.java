@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -78,7 +79,8 @@ public record SoulSpeedModule(LevelingInt level, ModifierCondition<ToolStackView
     if (level.isEmptyBlock(pos)) {
       BlockPos below = pos.below();
       BlockState blockstate = level.getBlockState(below);
-      if (blockstate.collisionExtendsVertically(level, below, living)) {
+      // fences, walls and gates reach up into the block above
+      if (blockstate.is(BlockTags.FENCES) || blockstate.is(BlockTags.WALLS) || blockstate.getBlock() instanceof FenceGateBlock) {
         return below;
       }
     }

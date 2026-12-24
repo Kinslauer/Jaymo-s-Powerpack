@@ -18,6 +18,6 @@ public class SelfTooltipItem extends Item {
 
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-    tooltip.accept(FixedTooltipItem.makeComponent(stack.getDescriptionId() + ".tooltip"));
+    tooltip.accept(FixedTooltipItem.makeComponent(stack.getItem().getDescriptionId() + ".tooltip"));
   }
 }

@@ -16,9 +16,17 @@ import javax.annotation.Nullable;
 public class IndestructibleItemEntity extends ItemEntity {
   public IndestructibleItemEntity(EntityType<? extends IndestructibleItemEntity> entityType, Level world) {
     super(entityType, world);
-    // using setUnlimitedLifetime() makes the item no longer spin, dumb design
-    // since age is a short, this value should never be reachable so the item will never despawn
-    this.lifespan = Integer.MAX_VALUE;
+    // prevent any damage besides out of world
+    this.setPermanentlyInvulnerable(true);
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    // using setUnlimitedLifetime() makes the item no longer spin, so wind the age back on the server long before it can despawn
+    if (!level().isClientSide() && this.age >= 3000) {
+      this.age = 0;
+    }
   }
 
   public IndestructibleItemEntity(Level worldIn, double x, double y, double z, ItemStack stack) {
@@ -40,12 +48,6 @@ public class IndestructibleItemEntity extends ItemEntity {
   @Override
   public boolean fireImmune() {
     return true;
-  }
-
-  @Override
-  public boolean isInvulnerableTo(DamageSource pSource) {
-    // prevent any damage besides out of world
-    return !pSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
   }
 
   /** Checks if the given stack has a custom entity */

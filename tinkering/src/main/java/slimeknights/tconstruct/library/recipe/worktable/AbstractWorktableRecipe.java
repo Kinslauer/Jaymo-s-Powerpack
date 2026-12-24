@@ -78,7 +78,7 @@ public abstract class AbstractWorktableRecipe implements IModifierWorktableRecip
     if (slot < 0 || slot >= inputs.size()) {
       return List.of();
     }
-    return Arrays.asList(Ingredients.getItems(inputs.get(slot)));
+    return Arrays.asList(inputs.get(slot).getItems());
   }
 
   @Override

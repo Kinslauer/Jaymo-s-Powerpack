@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.library.json;
 
+import net.minecraft.core.component.DataComponentExactPredicate;
+import java.util.stream.Stream;
+import com.jaymostinkering.neo.common.TierSortingRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -112,8 +114,8 @@ public class TinkerLoadables {
   public static final Loadable<DataComponentPatch> ALLOWED_COMPONENTS = validatedComponents(component -> !ToolStack.isDisallowed(component), "cannot be modified directly on tools.");
   /** {@link Loadables#DATA_COMPONENTS} for a tool stack volatile data. Validates everything is {@link ToolStack#isUnrestrictedVolatile(DataComponentType)}. */
   public static final Loadable<DataComponentPatch> VOLATILE_COMPONENTS = validatedComponents(ToolStack::isUnrestrictedVolatile, "cannot be set as part of volatile data.");
-  /** Loadable for {@link DataComponentPredicate} */
-  public static final Loadable<DataComponentPredicate> DATA_COMPONENT_PREDICATE = new CodecLoadable.Registry<>(DataComponentPredicate.CODEC, DataComponentPredicate.STREAM_CODEC);
+  /** Loadable for {@link DataComponentExactPredicate} */
+  public static final Loadable<DataComponentExactPredicate> DATA_COMPONENT_PREDICATE = new CodecLoadable.Registry<>(DataComponentExactPredicate.CODEC, DataComponentExactPredicate.STREAM_CODEC);
 
   /** Loadble requiring the argument to be an instance of the passed class */
   @SuppressWarnings("unchecked")  // The type works when deserializing, so it works when serializing
@@ -140,8 +142,8 @@ public class TinkerLoadables {
   /** Creates a filtered {@link Loadables#DATA_COMPONENTS} */
   private static Loadable<DataComponentPatch> validatedComponents(Predicate<DataComponentType<?>> predicate, String errorMessage) {
     return Loadables.DATA_COMPONENTS.validate((components, error) -> {
-      for (Map.Entry<DataComponentType<?>, Optional<?>> entry : components.entrySet()) {
-        DataComponentType<?> type = entry.getKey();
+      DataComponentPatch.SplitResult split = components.split();
+      for (DataComponentType<?> type : Stream.concat(split.added().keySet().stream(), split.removed().stream()).toList()) {
         if (!predicate.test(type)) {
           throw error.create("Component " + Loadables.DATA_COMPONENT_TYPE.getString(type) + ' ' + errorMessage);
         }

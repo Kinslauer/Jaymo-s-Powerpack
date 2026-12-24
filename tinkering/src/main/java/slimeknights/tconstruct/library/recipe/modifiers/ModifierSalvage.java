@@ -78,7 +78,7 @@ public class ModifierSalvage implements ICustomOutputRecipe<NoItemInput> {
 
   @Override
   public RecipeType<? extends Recipe<NoItemInput>> getType() {
-    return TinkerRecipes.dataType.get();
+    return (RecipeType<? extends Recipe<NoItemInput>>)(RecipeType<?>)TinkerRecipes.dataType.get();
   }
 
   /** @deprecated Use {@link #matches(ItemStack, ToolStackView, int)} */

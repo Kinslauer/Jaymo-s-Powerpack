@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.variable;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonPrimitive;
 import it.unimi.dsi.fastutil.floats.FloatStack;
 import net.minecraft.network.FriendlyByteBuf;
@@ -123,7 +124,7 @@ public interface VariableFormula<T extends IHaveLoader> {
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf buffer) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer) {
           throw new UnsupportedOperationException();
         }
       }

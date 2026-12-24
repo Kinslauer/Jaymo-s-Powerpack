@@ -48,7 +48,7 @@ import java.util.function.BiConsumer;
 
 public class ToolAttackUtil {
   private static final float DEGREE_TO_RADIANS = (float)Math.PI / 180F;
-  private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(TConstruct.MOD_ID + ".anti_knockback", 1f, Operation.ADD_VALUE);
+  private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(TConstruct.getResource("anti_knockback"), 1f, Operation.ADD_VALUE);
 
   /**
    * Gets the attack damage for the given tool, acting as though it was used in the main hand. Used for offhand attack and chestplate attack notably.
@@ -77,7 +77,7 @@ public class ToolAttackUtil {
     // remove mainhand attributes
     ItemStack mainStack = CombatHelper.getMainhandAttributeStack(holder);
     if (!mainStack.isEmpty()) {
-      for (AttributeModifier modifier : mainStack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute)) {
+      for (AttributeModifier modifier : CombatHelper.getModifiers(mainStack, EquipmentSlot.MAINHAND, attribute)) {
         modifiers.get(modifier.operation()).remove(modifier);
       }
     }
@@ -220,7 +220,8 @@ public class ToolAttackUtil {
 
     // removed: sword special attack check and logic, replaced by this
     Entity targetEntity = context.getTarget();
-    boolean didHit = CommonHooks.hurt(targetEntity, context.makeDamageSource(), damage);
+    DamageSource attackSource = context.makeDamageSource();
+    boolean didHit = CommonHooks.hurt(targetEntity, attackSource, damage);
 
     // reset hand to make sure we don't mess with vanilla tools
     ModifierUtil.setLootingSlot(attackerLiving, EquipmentSlot.MAINHAND);
@@ -293,8 +294,9 @@ public class ToolAttackUtil {
 
     // deal attacker thorns damage
     attackerLiving.setLastHurtMob(targetEntity);
-    if (targetLiving != null) {
-      EnchantmentHelper.doPostHurtEffects(targetLiving, attackerLiving);
+    if (targetLiving != null && level instanceof ServerLevel server) {
+      // victim side only, such as thorns: no weapon is passed as tools run their own modifier hooks
+      EnchantmentHelper.doPostAttackEffectsWithItemSource(server, targetLiving, attackSource, null);
     }
 
     // apply modifier effects
@@ -306,8 +308,8 @@ public class ToolAttackUtil {
     // hurt resistance adjustment for high speed weapons
     float speed = tool.getStats().get(ToolStats.ATTACK_SPEED);
     int time = Math.round(20f / speed);
-    if (time < targetEntity.invulnerableTime) {
-      targetEntity.invulnerableTime = (targetEntity.invulnerableTime + time) / 2;
+    if (targetEntity instanceof LivingEntity cooling && time < cooling.damageCooldownTime) {
+      cooling.damageCooldownTime = (cooling.damageCooldownTime + time) / 2;
     }
 
     // final attack hooks
@@ -374,7 +376,7 @@ public class ToolAttackUtil {
   public static AttributeInstance disableKnockback(@Nullable LivingEntity living) {
     if (living != null) {
       AttributeInstance instance = living.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-      if (instance != null && !instance.hasModifier(ANTI_KNOCKBACK_MODIFIER)) {
+      if (instance != null && !instance.hasModifier(ANTI_KNOCKBACK_MODIFIER.id())) {
         instance.addTransientModifier(ANTI_KNOCKBACK_MODIFIER);
         return instance;
       }
@@ -403,11 +405,16 @@ public class ToolAttackUtil {
     float oldLastDamage = living == null ? 0 : living.lastHurt;
 
     // set hurt resistance time to 0 because we always want to deal damage in traits
-    int lastInvulnerableTime = target.invulnerableTime;
-    target.invulnerableTime = 0;
+    // only living things keep a damage cooldown
+    int lastInvulnerableTime = living == null ? 0 : living.damageCooldownTime;
+    if (living != null) {
+      living.damageCooldownTime = 0;
+    }
     boolean hit = CommonHooks.hurt(target, source, damage);
     // reset to the old time so bows work right
-    target.invulnerableTime = lastInvulnerableTime;
+    if (living != null) {
+      living.damageCooldownTime = lastInvulnerableTime;
+    }
     // set total received damage, important for AI and stuff
     if (living != null) {
       living.lastHurt += oldLastDamage;

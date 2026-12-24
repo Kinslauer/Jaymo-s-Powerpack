@@ -53,7 +53,7 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         Vec3 hit = context.getLocation().subtract(target.position());
 
         // check if any listener wants to override
-        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, target));
+        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, target, hit));
         InteractionResult result;
         // skipped: never spectator mode if we made it this far
         if (event.isCanceled()) {

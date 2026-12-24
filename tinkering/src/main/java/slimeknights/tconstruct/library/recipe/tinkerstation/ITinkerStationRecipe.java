@@ -77,10 +77,4 @@ public interface ITinkerStationRecipe extends ICommonRecipe<TinkerStationRecipeI
     return getResultItem(registries).copy();
   }
 
-  /** @deprecated use {@link #updateInputs(LazyToolStack, TinkerStationRecipeInput.Mutable, boolean)} */
-  @Override
-  @Deprecated
-  default NonNullList<ItemStack> getRemainingItems(TinkerStationRecipeInput inv) {
-    return NonNullList.of(ItemStack.EMPTY);
-  }
 }

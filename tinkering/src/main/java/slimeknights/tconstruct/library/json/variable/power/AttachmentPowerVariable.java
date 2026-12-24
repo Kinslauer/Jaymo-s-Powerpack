@@ -37,7 +37,7 @@ public record AttachmentPowerVariable(Optional<AttachmentType<?>> attachment, fl
   @Override
   public float getValue(ModifierEntries modifiers, ModifierEntry modifier, @Nullable Projectile projectile, @Nullable EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
     if (projectile != null && attachment.isPresent()) {
-      Object value = projectile.getData(attachment.get());
+      Object value = attachment.get().getData(projectile);
       if (value instanceof Number number) {
         return number.floatValue();
       }

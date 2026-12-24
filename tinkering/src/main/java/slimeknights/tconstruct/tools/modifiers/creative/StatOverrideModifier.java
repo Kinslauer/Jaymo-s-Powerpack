@@ -60,13 +60,13 @@ public class StatOverrideModifier extends NoLevelsModifier implements ToolStatsM
 
   @Override
   public void addToolStats(ToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
-    StatValues stats = context.get(TinkerData.CREATIVE_STATS);
+    StatValues stats = context.get(TinkerData.CREATIVE_STATS.get());
     if (stats != null) {
       for (IToolStat<?> stat : stats.getContainedStats()) {
         update(builder, stat, stats);
       }
     }
-    StatMultipliers multipliers = context.get(TinkerData.CREATIVE_MULTIPLIERS);
+    StatMultipliers multipliers = context.get(TinkerData.CREATIVE_MULTIPLIERS.get());
     if (multipliers != null) {
       for (INumericToolStat<?> stat : multipliers.getContainedStats()) {
         stat.multiply(builder, multipliers.get(stat));

@@ -110,7 +110,7 @@ public class SlimePropaguleBlock extends SlimeSaplingBlock {
   public boolean isBonemealSuccess(Level pLevel, RandomSource pRandom, BlockPos pPos, BlockState pState, BonemealSource source) {
     return pState.getValue(HANGING)
            ? pState.getValue(AGE) != 4
-           : super.isBonemealSuccess(pLevel, pRandom, pPos, pState);
+           : super.isBonemealSuccess(pLevel, pRandom, pPos, pState, source);
   }
 
   @Override
@@ -118,7 +118,7 @@ public class SlimePropaguleBlock extends SlimeSaplingBlock {
     if (pState.getValue(HANGING) && pState.getValue(AGE) != 4) {
       pLevel.setBlock(pPos, pState.cycle(AGE), 2);
     } else {
-      super.performBonemeal(pLevel, pRandom, pPos, pState);
+      super.performBonemeal(pLevel, pRandom, pPos, pState, source);
     }
   }
 }

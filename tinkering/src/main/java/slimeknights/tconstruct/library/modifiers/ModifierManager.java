@@ -230,7 +230,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener<JsonElemen
     time = timeStep;
 
     // load modifier tags
-    TagLoader<Modifier> tagLoader = new TagLoader<>(id -> {
+    TagLoader<Modifier> tagLoader = new TagLoader<>((id, required) -> {
       Modifier modifier = ModifierManager.getValue(ModifierId.create(id));
       // only allow the default modifier if it's explicitly set to empty
       if (modifier == defaultValue && !id.equals(ModifierId.EMPTY.id())) {
@@ -238,7 +238,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener<JsonElemen
       }
       return Optional.of(modifier);
     }, TAG_FOLDER);
-    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.loadAndBuild(pResourceManager));
+    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.build(tagLoader.load(pResourceManager)));
     this.reverseTags = GenericTagUtil.reverseTags(Modifier::id, tags);
     timeStep = System.nanoTime();
     log.info("Loaded {} modifier tags for {} modifiers in {} ms", tags.size(), this.reverseTags.size(), (timeStep - time) / 1000000f);

@@ -151,7 +151,7 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
   public List<NamedRecipe<IDisplayToolTinkering>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (multiRecipes == null) {
       ItemStack[] tools = Ingredients.getItems(this.tools);
-      List<ItemStack> inputs = Arrays.asList(Ingredients.getItems(ingredient));
+      List<ItemStack> inputs = Arrays.asList(ingredient.getItems());
       Component variantText = MaterialTooltipCache.getDisplayName(this.material.id());
       // need 1 recipe per index we can swap into
       List<Identifier> parent = List.of(id);

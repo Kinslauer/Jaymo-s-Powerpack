@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.ranged.ammo;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -97,7 +98,9 @@ public enum TippedModule implements ModifierModule, ProjectileShootModifierHook,
           Holder<MobEffect> holder = instance.getEffect();
           MobEffect effect = holder.value();
           if (effect.isInstantaneous()) {
-            effect.applyInstantenousEffect(projectile, projectile.getOwner(), target, instance.getAmplifier(), 1f / (divisor * 0.75f));
+            if (target.level() instanceof ServerLevel serverLevel) {
+              effect.applyInstantaneousEffect(serverLevel, projectile, projectile.getOwner(), target, instance.getAmplifier(), 1f / (divisor * 0.75f));
+            }
           } else {
             target.addEffect(new MobEffectInstance(holder, Math.max(instance.mapDuration(i -> i / divisor), 1), instance.getAmplifier(), instance.isAmbient(), instance.isVisible()), source);
           }
@@ -127,7 +130,7 @@ public enum TippedModule implements ModifierModule, ProjectileShootModifierHook,
       // formats as Tipped <level> (<potion>)
       return Component.translatable(FORMAT,
         RomanNumeralHelper.getNumeral(entry.getLevel()),
-        Component.translatable(Potion.getName(contents.potion(), "item.minecraft.potion.effect."))
+        contents.getName("item.minecraft.potion.effect.")
       ).withStyle(style -> style.withColor(contents.getColor()));
     }
     return name;

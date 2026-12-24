@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.item.armor;
 
+import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Set;
@@ -113,13 +114,13 @@ public class ModifiableArmorItem extends Item implements IItemExtension, IModifi
 
   @Override
   public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
-    if (type != Type.BOOTS) return false;
+    if (type != ArmorType.BOOTS) return false;
     return VolatileFlags.hasFlag(stack, VolatileFlags.SNOW_BOOTS);
   }
 
   @Override
   public boolean isEnderMask(ItemStack stack, Player player) {
-    if (type != Type.HELMET) return false;
+    if (type != ArmorType.HELMET) return false;
     return VolatileFlags.hasFlag(stack, VolatileFlags.ENDERMASK);
   }
 
@@ -282,18 +283,19 @@ public class ModifiableArmorItem extends Item implements IItemExtension, IModifi
     if (!tool.isBroken()) {
       // base stats
       StatValues statValues = tool.getStats();
-      UUID uuid = ARMOR_MODIFIER_UUID_PER_TYPE.get(type);
+      // same id as vanilla armour of this piece
+      Identifier id = Identifier.withDefaultNamespace("armor." + type.getName());
       float armor = statValues.get(ToolStats.ARMOR);
       if (armor > 0) {
-        builder.put(Attributes.ARMOR, new AttributeModifier(uuid, "tconstruct.armor.armor", armor, AttributeModifier.Operation.ADD_VALUE));
+        builder.put(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE));
       }
       float toughness = statValues.get(ToolStats.ARMOR_TOUGHNESS);
       if (toughness > 0) {
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "tconstruct.armor.toughness", toughness, AttributeModifier.Operation.ADD_VALUE));
+        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, toughness, AttributeModifier.Operation.ADD_VALUE));
       }
       double knockbackResistance = statValues.get(ToolStats.KNOCKBACK_RESISTANCE);
       if (knockbackResistance > 0) {
-        builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "tconstruct.armor.knockback_resistance", knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
+        builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
       }
       // grab attributes from modifiers
       BiConsumer<Holder<Attribute>,AttributeModifier> attributeConsumer = builder::put;
@@ -318,13 +320,13 @@ public class ModifiableArmorItem extends Item implements IItemExtension, IModifi
 
   @Override
   public boolean canElytraFly(ItemStack stack) {
-    if (type != Type.CHESTPLATE || ToolDamageUtil.isBroken(stack)) return false;
+    if (type != ArmorType.CHESTPLATE || ToolDamageUtil.isBroken(stack)) return false;
     return VolatileFlags.hasFlag(stack, VolatileFlags.ELYTRA);
   }
 
   @Override
   public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-    if (type == Type.CHESTPLATE) {
+    if (type == ArmorType.CHESTPLATE) {
       ToolStack tool = ToolStack.from(stack);
       if (!tool.isBroken() && VolatileFlags.hasFlag(tool, VolatileFlags.ELYTRA)) {
         // if any modifier says stop flying, stop flying

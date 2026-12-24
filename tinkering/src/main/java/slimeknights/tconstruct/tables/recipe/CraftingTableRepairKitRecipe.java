@@ -33,7 +33,7 @@ public class CraftingTableRepairKitRecipe extends CustomRecipe {
   public static final CraftingTableRepairKitRecipe INSTANCE = new CraftingTableRepairKitRecipe();
 
   private CraftingTableRepairKitRecipe() {
-    super(CraftingBookCategory.EQUIPMENT);
+    super();
   }
 
   /**

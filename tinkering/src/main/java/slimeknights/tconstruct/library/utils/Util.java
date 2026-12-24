@@ -83,7 +83,7 @@ public class Util {
    * @return  Translation key
    */
   public static String makeTranslationKey(String base, @Nullable Identifier name) {
-    return net.minecraft.Util.makeDescriptionId(base, name);
+    return net.minecraft.util.Util.makeDescriptionId(base, name);
   }
 
   /**
@@ -175,8 +175,7 @@ public class Util {
 
   /** Calculates the given color */
   private static int calcColor(DyeColor color) {
-    float[] diffuse = color.getTextureDiffuseColor();
-    return FastColor.ARGB32.color(255, Math.round(255 * diffuse[0]), Math.round(255 * diffuse[1]), Math.round(255 * diffuse[2]));
+    return ARGB.opaque(color.getTextureDiffuseColor());
   }
 
   /** Array of tints for each dye color */

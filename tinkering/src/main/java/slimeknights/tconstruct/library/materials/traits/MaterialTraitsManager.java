@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.materials.traits;
 
+import slimeknights.mantle.util.JsonHelper;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
@@ -45,8 +46,7 @@ import java.util.stream.Collectors;
 @Log4j2
 public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.Builder> {
   public static final String FOLDER = "tinkering/materials/traits";
-  public static final Gson GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, new Identifier.Serializer())
+  public static final Gson GSON = JsonHelper.DEFAULT_GSON.newBuilder()
     .registerTypeAdapter(ModifierEntry.class, ModifierEntry.LOADABLE)
     .setPrettyPrinting()
     .disableHtmlEscaping()
@@ -78,7 +78,7 @@ public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.
    */
   public <T extends IMaterialStats> void registerStatTypeFallback(MaterialStatsId statType, MaterialStatsId fallback) {
     if (statTypeFallbacks.containsKey(statType)) {
-      throw TinkerAPIMaterialException.materialStatsTypeRegisteredTwice(statType);
+      throw TinkerAPIMaterialException.materialStatsTypeRegisteredTwice(statType.id());
     }
     statTypeFallbacks.put(statType, fallback);
   }

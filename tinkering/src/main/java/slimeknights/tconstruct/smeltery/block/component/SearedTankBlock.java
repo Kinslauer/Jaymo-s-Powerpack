@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import com.jaymostinkering.neo.fluids.FluidType;
 import net.minecraft.core.Direction;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -79,7 +80,7 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
     ItemStack stack = context.getItemInHand();
     SimpleFluidContent content = SimpleFluidContent.get(stack);
     if (!content.isEmpty()) {
-      state = state.setValue(LIGHT, content.getFluidType().getLightLevel(content.copy()));
+      state = state.setValue(LIGHT, FluidType.of(content.getFluid()).getLightLevel(content.copy()));
     }
     return state;
   }

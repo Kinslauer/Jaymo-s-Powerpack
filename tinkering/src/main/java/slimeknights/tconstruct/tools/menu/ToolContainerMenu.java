@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.menu;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -273,9 +274,9 @@ public class ToolContainerMenu extends AbstractContainerMenu {
   @Override
   public void slotsChanged(Container pContainer) {
     super.slotsChanged(pContainer);
-    if (craftingContainer != null && resultContainer != null) {
+    if (craftingContainer != null && resultContainer != null && player.level() instanceof ServerLevel serverLevel) {
       // TODO: last recipe cache
-      CraftingMenu.slotChangedCraftingGrid(this, player.level(), player, craftingContainer, resultContainer, null);
+      CraftingMenu.slotChangedCraftingGrid(this, serverLevel, player, craftingContainer, resultContainer, null);
     }
   }
 

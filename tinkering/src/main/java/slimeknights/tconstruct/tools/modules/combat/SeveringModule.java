@@ -1,5 +1,12 @@
 package slimeknights.tconstruct.tools.modules.combat;
 
+import com.jaymostinkering.neo.event.EventHooks;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +62,10 @@ public enum SeveringModule implements ModifierModule, ProcessLootModifierHook {
         if (!recipes.isEmpty()) {
           float level = modifier.getEffectiveLevel();
           // TODO: fire event?
-          float looting = context.getLootingModifier();
+          // looting from whoever made the kill, after modifiers have had their say
+          Holder<Enchantment> lootingEnchantment = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
+          int killerLooting = context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity killer ? EnchantmentHelper.getEnchantmentLevel(lootingEnchantment, killer) : 0;
+          float looting = EventHooks.getEntityLootEnchantmentLevel(lootingEnchantment, killerLooting, context);
           // deprecated method of doubling chances
           for (SeveringRecipe recipe : recipes) {
             if (world.getRandom().nextFloat() < recipe.getChance(level, looting)) {

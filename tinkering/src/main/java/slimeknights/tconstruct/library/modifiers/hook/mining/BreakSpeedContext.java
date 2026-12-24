@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.hook.mining;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -63,8 +65,10 @@ public sealed interface BreakSpeedContext {
       }
     }
     // water
-    if (entity.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(entity)) {
-      modifier /= 5.0F;
+    if (entity.isEyeInFluid(FluidTags.WATER)) {
+      // aqua affinity raises this attribute, entities without it mine at the base fifth
+      AttributeInstance submerged = entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED);
+      modifier *= submerged != null ? (float) submerged.getValue() : 0.2F;
     }
     if (!entity.onGround()) {
       modifier /= 5.0F;

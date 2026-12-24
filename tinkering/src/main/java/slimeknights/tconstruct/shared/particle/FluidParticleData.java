@@ -22,10 +22,7 @@ public record FluidParticleData(ParticleType<FluidParticleData> getType, FluidSt
       super(false);
       Function<FluidStack,FluidParticleData> constructor = fluid -> new FluidParticleData(this, fluid);
       // recreation of the fluid stack codec but without amount
-      codec = RecordCodecBuilder.<FluidStack>mapCodec(instance -> instance.group(
-        FluidStack.FLUID_NON_EMPTY_CODEC.fieldOf("id").forGetter(FluidStack::getFluidHolder),
-        DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(FluidStack::getComponentsPatch)
-      ).apply(instance, (fluid, components) -> new FluidStack(fluid, FluidType.BUCKET_VOLUME, components))).xmap(constructor, FluidParticleData::fluid);
+      codec = FluidStack.fixedAmountCodec(FluidType.BUCKET_VOLUME).xmap(constructor, FluidParticleData::fluid);
       streamCodec = FluidStack.STREAM_CODEC.map(constructor, FluidParticleData::fluid);
     }
 

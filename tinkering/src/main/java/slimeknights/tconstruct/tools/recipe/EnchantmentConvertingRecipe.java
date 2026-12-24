@@ -115,9 +115,9 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       if (!tool.is(Items.ENCHANTED_BOOK)) {
         return false;
       }
-      // call the method directly on item as the method on itemstack conisiders if its current enchanted
+      // check the component as the method on itemstack considers if its currently enchanted
       // we want to match even unenchanted items, better error
-    } else if (!tool.getItem().isEnchantable(tool)) {
+    } else if (!tool.has(DataComponents.ENCHANTABLE)) {
       return false;
     }
     return ModifierRecipe.checkMatch(inv, inputs);

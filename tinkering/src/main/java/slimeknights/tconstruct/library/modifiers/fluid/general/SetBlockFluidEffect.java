@@ -47,7 +47,7 @@ public record SetBlockFluidEffect(BlockState block) implements FluidEffect<Fluid
     if (original != this.block && !context.breakRestricted()) {
       if (action.execute() && !world.isClientSide()) {
         if (world.setBlockAndUpdate(target, this.block) && !original.isAir()) {
-          world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, target, Block.getId(original));
+          world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, target, Block.getId(original));
         }
       }
       return 1;

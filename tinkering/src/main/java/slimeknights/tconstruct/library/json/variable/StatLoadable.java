@@ -60,7 +60,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     Registry<T> registry = statType.getRegistry();
     Identifier name = Loadables.RESOURCE_LOCATION.convert(element, key, context);
     if (registry.containsKey(name)) {
-      T value = registry.get(name);
+      T value = registry.getValue(name);
       if (value != null) {
         return statType.get(value);
       }
@@ -163,7 +163,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     if (registry == BuiltInRegistries.BLOCK) {
       name = ((Block) value).getName();
     } else if (registry == BuiltInRegistries.ITEM) {
-      name = ((Item) value).getDescription();
+      name = Component.translatable(((Item) value).getDescriptionId());
     } else if (registry == BuiltInRegistries.ENTITY_TYPE) {
       name = ((EntityType<?>) value).getDescription();
     // other useful registries - some mod might be using them
@@ -171,8 +171,6 @@ public enum StatLoadable implements Loadable<Stat<?>> {
       name = FluidType.of(((Fluid) value)).getDescription();
     } else if (registry == BuiltInRegistries.MOB_EFFECT) {
       name = ((MobEffect) value).getDisplayName();
-    } else if (registry == BuiltInRegistries.ENCHANTMENT) {
-      name = Component.translatable(((Enchantment) value).getDescriptionId());
     } else {
       // if it's not one of the above types we do not know how to translate it, so use the raw key
       name = Component.literal(getKey(stat));

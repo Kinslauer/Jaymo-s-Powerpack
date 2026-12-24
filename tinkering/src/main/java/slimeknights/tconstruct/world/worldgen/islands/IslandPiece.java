@@ -40,14 +40,14 @@ public class IslandPiece extends TemplateStructurePiece {
   private ChunkGenerator chunkGenerator;
 
   public IslandPiece(StructureTemplateManager manager, IslandStructure structure, Identifier templateName, BlockPos templatePos, @Nullable Feature tree, Rotation rotation, Mirror mirror) {
-    super(TinkerStructures.islandPiece.value(), 0, manager, templateName, templateName.toString(), makeSettings(rotation, mirror), templatePos);
+    super(WorldgenTypes.islandPiece.value(), 0, manager, templateName, templateName.toString(), makeSettings(rotation, mirror), templatePos);
     this.structure = structure;
     this.numberOfTreesPlaced = 0;
     this.tree = tree;
   }
 
   public IslandPiece(StructurePieceSerializationContext context, CompoundTag nbt) {
-    super(TinkerStructures.islandPiece.value(), nbt, context.structureTemplateManager(), id -> makeSettings(Rotation.valueOf(nbt.getStringOr("Rot", "")), Mirror.valueOf(nbt.getStringOr("Mi", ""))));
+    super(WorldgenTypes.islandPiece.value(), nbt, context.structureTemplateManager(), id -> makeSettings(Rotation.valueOf(nbt.getStringOr("Rot", "")), Mirror.valueOf(nbt.getStringOr("Mi", ""))));
     RegistryAccess access = context.registryAccess();
     if (find(access.lookupOrThrow(Registries.STRUCTURE), nbt.getStringOr("Structure", "")) instanceof IslandStructure island) {
       this.structure = island;

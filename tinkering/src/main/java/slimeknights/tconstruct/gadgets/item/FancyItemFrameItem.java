@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.world.item.component.TypedEntityData;
 import com.mojang.datafixers.util.Function3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,8 +38,8 @@ public class FancyItemFrameItem extends SelfTooltipItem {
 
     Level world = context.getLevel();
     HangingEntity frame = this.entityProvider.apply(world, placeLocation, facing);
-    CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
-    if (!customData.isEmpty()) {
+    TypedEntityData<EntityType<?>> customData = stack.get(DataComponents.ENTITY_DATA);
+    if (customData != null) {
       EntityType.updateCustomEntityTag(world, player, frame, customData);
     }
 

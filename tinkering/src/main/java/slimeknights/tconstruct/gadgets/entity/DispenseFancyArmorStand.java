@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import net.minecraft.world.entity.PostSpawnProcessor;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +26,7 @@ public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
     Direction direction = source.state().getValue(DispenserBlock.FACING);
     BlockPos blockpos = source.pos().relative(direction);
     ServerLevel server = source.level();
-    Consumer<FancyArmorStandEntity> consumer = EntityType.appendDefaultStackConfig(stand -> stand.setYRot(direction.toYRot()), server, stack, null);
+    PostSpawnProcessor<FancyArmorStandEntity> consumer = EntityType.appendDefaultStackConfig(stand -> stand.setYRot(direction.toYRot()), server, stack, null);
     FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().spawn(server, consumer, blockpos, EntitySpawnReason.DISPENSER, false, false);
     if (stand != null) {
       stack.shrink(1);

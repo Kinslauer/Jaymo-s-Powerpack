@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.capability.inventory;
 
+import com.jaymostinkering.neo.common.MenuOpener;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.level.ServerPlayer;
@@ -511,7 +512,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
     // open if we have any slots or we have a crafting table
     if ((handler != null && handler.getSlots() > 0 && handler instanceof IItemHandlerModifiable) || VolatileFlags.hasFlag(stack, VolatileFlags.CRAFTING_TABLE) || VolatileFlags.hasFlag(stack, VolatileFlags.INVENTORY_CRAFTING)) {
       if (player instanceof ServerPlayer serverPlayer) {
-        serverPlayer.openMenu(new SimpleMenuProvider(
+        MenuOpener.open(serverPlayer, new SimpleMenuProvider(
           (id, inventory, p) -> new ToolContainerMenu(id, inventory, stack, Objects.requireNonNullElse(handler, EmptyItemHandler.INSTANCE), slotIndex),
           ToolNameHook.getName(definition, stack, tool)
         ), buf -> {
@@ -527,7 +528,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
           }
         });
       }
-      return InteractionResult.sidedSuccess(player.level().isClientSide());
+      return InteractionResult.SUCCESS;
     }
     return InteractionResult.PASS;
   }
@@ -539,7 +540,7 @@ public class ToolInventoryCapability extends InventoryModifierHookIterator<Modif
       if (handler != null) {
         int slots = handler.getSlots();
         if (slots > 0) {
-          ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getSlots()).mapToObj(handler::getStackInSlot).filter(stack -> !stack.isEmpty()).toList());
+          ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getSlots()).mapToObj(handler::getStackInSlot).filter(stack -> !stack.isEmpty()));
         }
       }
     }

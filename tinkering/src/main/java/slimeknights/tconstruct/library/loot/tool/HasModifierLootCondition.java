@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.loot.tool;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -20,7 +21,7 @@ public record HasModifierLootCondition(ModifierId modifier) implements LootItemC
 
   @Override
   public boolean test(LootContext context) {
-    ItemStack tool = context.getOptional(LootContextParams.TOOL);
+    ItemStack tool = CommonHooks.lootTool(context);
     return tool != null && tool.is(TinkerTags.Items.MODIFIABLE) && ModifierEntries.getLevel(tool, modifier) > 0;
   }
 }

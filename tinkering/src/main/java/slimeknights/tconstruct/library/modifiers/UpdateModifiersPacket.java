@@ -174,7 +174,7 @@ public class UpdateModifiersPacket implements ISimplePacket {
       // enchantment mapping
       buffer.writeVarInt(packet.enchantmentMap.size());
       for (Entry<Holder.Reference<Enchantment>,Modifier> entry : packet.enchantmentMap.entrySet()) {
-        buffer.writeResourceLocation(entry.getKey().key().identifier());
+        buffer.writeIdentifier(entry.getKey().key().identifier());
         buffer.writeIdentifier(entry.getValue().id().id());
       }
       buffer.writeVarInt(packet.enchantmentTags.size());

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.world.entity.PostSpawnProcessor;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,8 +55,8 @@ public class FancyArmorStandItem extends SelfTooltipItem {
     ItemStack stack = context.getItemInHand();
     if (level instanceof ServerLevel server) {
       Player player = context.getPlayer();
-      Consumer<FancyArmorStandEntity> consumer = EntityType.createDefaultStackConfig(server, stack, player);
-      FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, consumer, pos, EntitySpawnReason.SPAWN_EGG, true, true);
+      PostSpawnProcessor<FancyArmorStandEntity> consumer = EntityType.createDefaultStackConfig(server, stack, player);
+      FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, consumer, pos, EntitySpawnReason.SPAWN_ITEM_USE, true, true);
       if (stand == null) {
         return InteractionResult.FAIL;
       }

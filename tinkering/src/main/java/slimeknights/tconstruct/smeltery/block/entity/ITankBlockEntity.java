@@ -128,7 +128,7 @@ public interface ITankBlockEntity extends IFluidTankUpdater, FluidUpdatePacket.I
    * Implementation of {@link BlockEntity#applyImplicitComponents(DataComponentGetter)} using {@link #getTank()}.
    */
   static void applyImplicitComponents(FluidTank tank, DataComponentGetter input) {
-    SimpleFluidContent content = input.getOrDefault(TinkerData.TANK, SimpleFluidContent.EMPTY);
+    SimpleFluidContent content = input.getOrDefault(TinkerData.TANK.get(), SimpleFluidContent.EMPTY);
     if (!content.isEmpty()) {
       tank.setFluid(content.copy());
     }
@@ -137,7 +137,7 @@ public interface ITankBlockEntity extends IFluidTankUpdater, FluidUpdatePacket.I
   /** Implementation of {@link BlockEntity#collectImplicitComponents(DataComponentMap.Builder)} using {@link #getTank()}. */
   static void collectImplicitComponents(FluidTank tank, DataComponentMap.Builder builder) {
     if (!tank.isEmpty()) {
-      builder.set(TinkerData.TANK, SimpleFluidContent.copyOf(tank.getFluid()));
+      builder.set(TinkerData.TANK.get(), SimpleFluidContent.copyOf(tank.getFluid()));
     }
   }
 

@@ -31,7 +31,7 @@ public interface VanillaFilteredRecipe<T extends Recipe<?> & FilteredRecipe> {
   @SuppressWarnings("unchecked")
   static <T extends R, C extends RecipeInput, R extends Recipe<C>> List<RecipeHolder<T>> getRecipes(HolderLookup.Provider registries, RecipeAccess manager, RecipeType<R> type, Class<T> recipeClass) {
     return RecipeLookup.allOfType(manager, type).stream()
-      .flatMap(recipe -> recipe.value() instanceof VanillaFilteredRecipe<?> filtered ? filtered.getFilteredRecipes(recipe.id(), registries).stream() : Stream.empty())
+      .flatMap(recipe -> recipe.value() instanceof VanillaFilteredRecipe<?> filtered ? filtered.getFilteredRecipes(recipe.id().identifier(), registries).stream() : Stream.empty())
       .filter(recipe -> recipe.value().isFiltered() && recipeClass.isInstance(recipe.value()))
       .map(recipe -> (RecipeHolder<T>)recipe)
       .collect(Collectors.toList()); // intentionally a mutable list

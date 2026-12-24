@@ -146,7 +146,7 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     // for harvestable blocks though, ignore that flag if the block was not effective (so we don't delete
     boolean forceMelt = VolatileFlags.hasFlag(tool, VolatileFlags.FORCE_MELTING);
     if (forceMelt && context.hasParameter(LootContextParams.BLOCK_STATE)) {
-      BlockState state = context.getParameter(LootContextParams.BLOCK_STATE);
+      BlockState state = context.getOptional(LootContextParams.BLOCK_STATE);
       forceMelt = tool.getHook(ToolHooks.IS_EFFECTIVE).isToolEffective(tool, state);
     }
 

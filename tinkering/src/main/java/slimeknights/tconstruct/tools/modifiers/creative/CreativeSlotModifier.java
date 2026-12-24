@@ -38,7 +38,7 @@ public class CreativeSlotModifier extends NoLevelsModifier implements VolatileDa
 
   @Override
   public void addVolatileData(ToolContext context, ModifierEntry modifier, VolatileBuilder builder, MutableDataComponentHolder volatileData) {
-    builder.get(BuilderKeys.SLOTS).add(context.getOrDefault(TinkerData.CREATIVE_SLOTS, ModifierSlots.EMPTY));
+    builder.get(BuilderKeys.SLOTS).add(context.getOrDefault(TinkerData.CREATIVE_SLOTS.get(), ModifierSlots.EMPTY));
   }
 
   /** Formats the given slot type as a count */

@@ -85,7 +85,7 @@ public record MoveBlocksFluidEffect(boolean push, SoundEvent sound) implements F
         if (action.execute()) {
           destroyBlock(world, pos, originalState);
           // add breaking particles and sound
-          world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(originalState));
+          world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(originalState));
           // update neighbors that the block was destroyed
           BlockState airState = Blocks.AIR.defaultBlockState();
           originalState.updateIndirectNeighbourShapes(world, pos, Block.UPDATE_CLIENTS);

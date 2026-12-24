@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction.sling;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -102,7 +103,7 @@ public record SlingLeapModule(LevelingValue forceMultiplier, boolean leaveGround
           }
           // if supported, perform drill attack if the modifier is available
           if (ModifierManager.isInTag(modifier.id(), TinkerTags.Modifiers.DRILL_ATTACKS) && ModifierUtil.canPerformAction(tool, TinkerItemAbilities.DRILL_ATTACK)) {
-            player.startAutoSpinAttack(20);
+            player.startAutoSpinAttack(20, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE), player.getItemInHand(player.getUsedItemHand()));
           }
         }
         return;

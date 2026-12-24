@@ -55,7 +55,7 @@ public class ModifierCrystalItem extends Item {
       } else {
         modifierName = Component.translatable(Util.makeTranslationKey("modifier", modifier.id().id()));
       }
-      return Component.translatable(getDescriptionId(stack) + ".format", modifierName).setStyle(modifierName.getStyle());
+      return Component.translatable(getDescriptionId() + ".format", modifierName).setStyle(modifierName.getStyle());
     }
     return super.getName(stack);
   }
@@ -65,7 +65,7 @@ public class ModifierCrystalItem extends Item {
     ModifierHolder modifier = getModifier(stack);
     if (modifier.isPresent()) {
       if (modifier.isBound()) {
-        tooltip.addAll(modifier.get().getDescriptionList());
+        modifier.get().getDescriptionList().forEach(tooltip);
       }
       tooltip.accept(TOOLTIP_APPLY);
       if (advanced.isAdvanced()) {
@@ -128,7 +128,7 @@ public class ModifierCrystalItem extends Item {
     // see also - modifier removal command
 
     // must be op or in creative, right-clicking onto a modifiable slot with a tool
-    if (action == ClickAction.SECONDARY && slot.allowModification(player) && !toolItem.isEmpty() && toolItem.is(TinkerTags.Items.MODIFIABLE) && (player.isCreative() || player.hasPermissions(MantleCommand.PERMISSION_GAME_COMMANDS))) {
+    if (action == ClickAction.SECONDARY && slot.allowModification(player) && !toolItem.isEmpty() && toolItem.is(TinkerTags.Items.MODIFIABLE) && (player.isCreative() || MantleCommand.PERMISSION_GAME_COMMANDS.check(player.permissions()))) {
       // NBT must be valid
       ModifierHolder modifier = getModifier(stack);
       if (modifier.isBound()) {

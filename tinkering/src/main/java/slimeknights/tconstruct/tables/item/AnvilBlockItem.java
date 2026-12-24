@@ -67,13 +67,12 @@ public class AnvilBlockItem extends MaterialBlockItem implements IItemExtension 
   @Override
   public Component getName(ItemStack stack) {
     // don't put tool material in name
-    return Component.translatable(this.getDescriptionId(stack));
+    return Component.translatable(this.getDescriptionId());
   }
 
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-    // ditch the super call advanced tooltip material ID, we will handle it ourselves later
-    this.getBlock().appendHoverText(stack, context, tooltip, flag);
+    // no super call: it would add the material ID on advanced tooltips, handled below instead
     MaterialVariant material = getMaterial(stack);
     if (material.isPresent()) {
       // put tool material in tooltip. Its technically below texture but the two should never coexist.

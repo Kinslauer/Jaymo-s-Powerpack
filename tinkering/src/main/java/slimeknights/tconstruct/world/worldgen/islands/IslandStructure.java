@@ -58,7 +58,7 @@ public class IslandStructure extends Structure {
 
   @Override
   public StructureType<?> type() {
-    return TinkerStructures.island.get();
+    return WorldgenTypes.island.get();
   }
 
   /** Gets the vines for this island */

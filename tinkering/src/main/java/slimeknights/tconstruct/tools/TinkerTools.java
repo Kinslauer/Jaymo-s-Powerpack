@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tools;
 
+import net.minecraft.world.item.crafting.SmithingTrimRecipe;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.core.component.DataComponents;
@@ -148,6 +152,8 @@ public final class TinkerTools extends TinkerModule {
     SlotType.init();
     BlockSideHitListener.init();
     RandomMaterial.init();
+    // clients match armour trims at the tinker station, which reads the smithing trim recipes
+    RecipeLookup.synchronize(SmithingTrimRecipe.SERIALIZER);
   }
 
   /*
@@ -274,8 +280,13 @@ public final class TinkerTools extends TinkerModule {
       DispenserBlock.registerBehavior(TinkerTools.shuriken.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
       DispenserBlock.registerBehavior(TinkerTools.throwingAxe.get(), ModifiableShurikenDispenserBehavior.INSTANCE);
       ModifierUtil.registerShieldDisabler(entity -> {
-        if (entity instanceof Player player && player.isBlocking()) {
-          player.disableShield();
+        // same length of time an axe knocks a shield away for
+        if (entity instanceof Player player && player.level() instanceof ServerLevel serverLevel) {
+          ItemStack blocking = player.getItemBlockingWith();
+          BlocksAttacks blocksAttacks = blocking == null ? null : blocking.get(DataComponents.BLOCKS_ATTACKS);
+          if (blocksAttacks != null) {
+            blocksAttacks.disable(serverLevel, player, 5.0f, blocking);
+          }
         }
       }, EntityTypes.PLAYER);
 

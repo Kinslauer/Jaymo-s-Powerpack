@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.PositionMoveRotation;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +22,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public class TeleportHelper {
-  private static final Set<Relative> PACKET_FLAGS = EnumSet.of(Relative.X, Relative.Y, Relative.Z, Relative.X_ROT, Relative.Y_ROT);
+  private static final Set<Relative> PACKET_FLAGS = Relative.union(Relative.ROTATION, Relative.DELTA);
 
   /** Randomly teleports an entity, mostly copied from chorus fruit */
   @CanIgnoreReturnValue
@@ -53,7 +55,7 @@ public class TeleportHelper {
       level.gameEvent(GameEvent.TELEPORT, living.position(), GameEvent.Context.of(living));
       EntityTeleportEvent event = factory.create(living, x, y, z);
       NeoForge.EVENT_BUS.post(event);
-      if (!event.isCanceled() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
+      if (!event.isCanceled() && living.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true, state -> false)) {
         SoundEvent soundevent = Sounds.SLIME_TELEPORT.getSound();
         // sound where we left
         level.playSound(null, posX, posY, posZ, soundevent, living.getSoundSource(), 1.0F, 1.0F);
@@ -85,7 +87,7 @@ public class TeleportHelper {
 
       // this logic only runs serverside, so need to use the server controller logic to move the player
       if (entity instanceof ServerPlayer playerMP) {
-        playerMP.connection.teleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), playerMP.getYRot(), playerMP.getXRot(), PACKET_FLAGS);
+        playerMP.connection.teleport(new PositionMoveRotation(new Vec3(event.getTargetX(), event.getTargetY(), event.getTargetZ()), Vec3.ZERO, 0, 0), PACKET_FLAGS);
       } else {
         entity.setPos(event.getTargetX(), event.getTargetY(), event.getTargetZ());
       }

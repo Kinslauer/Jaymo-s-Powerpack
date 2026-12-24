@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import java.util.Optional;
+import net.minecraft.world.item.ItemStackTemplate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -43,25 +45,25 @@ import java.util.List;
 public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraftingTableRecipe {
   /** Codec for JSON */
   public static final MapCodec<ShapedMaterialsRecipe> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
-    Codec.STRING.optionalFieldOf("group", "").forGetter(Recipe::getGroup),
-    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CraftingRecipe::category),
+    Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+    CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
     Pattern.MAP_CODEC.forGetter(r -> r.pattern),
-    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
-    Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(Recipe::showNotification),
+    ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
     MaterialVariantId.CODEC.listOf().optionalFieldOf("extra_materials", List.of()).forGetter(r -> r.extraMaterials)
   ).apply(builder, ShapedMaterialsRecipe::new));
   /** Codec for network */
   public static final StreamCodec<RegistryFriendlyByteBuf,ShapedMaterialsRecipe> STREAM_CODEC = StreamCodec.composite(
-    ByteBufCodecs.STRING_UTF8, Recipe::getGroup,
-    CraftingBookCategory.STREAM_CODEC, CraftingRecipe::category,
+    Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+    CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
     Pattern.STREAM_CODEC, r -> r.pattern,
-    ItemStack.STREAM_CODEC, r -> r.result,
-    ByteBufCodecs.BOOL, Recipe::showNotification,
+    ItemStackTemplate.STREAM_CODEC, r -> r.result,
     MaterialVariantId.STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.extraMaterials,
     ShapedMaterialsRecipe::new);
 
   /** Object containing information on the pattern including the part list */
   private final Pattern pattern;
+  /** Result before materials are set, the copy in the shaped recipe is private */
+  private final ItemStackTemplate result;
   /**
    * If true, a part may show up multiple times in the inputs, and all copies should match.
    * If false, only the first instance of a part is checked for each input, allowing a tool with the same part multiple times.
@@ -70,9 +72,10 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   /** List of additional materials to add beyond the parts */
   @Getter
   private final List<MaterialVariantId> extraMaterials;
-  public ShapedMaterialsRecipe(String group, CraftingBookCategory category, Pattern pattern, ItemStack result, boolean showNotification, List<MaterialVariantId> extraMaterials) {
-    super(group, category, pattern.pattern, result, showNotification);
+  public ShapedMaterialsRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, Pattern pattern, ItemStackTemplate result, List<MaterialVariantId> extraMaterials) {
+    super(commonInfo, bookInfo, pattern.pattern, result);
     this.pattern = pattern;
+    this.result = result;
     this.checkRepeats = pattern.parts.stream().unordered().distinct().count() == pattern.parts.size();
     this.extraMaterials = extraMaterials;
   }
@@ -183,8 +186,10 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   }
 
   @Override
-  public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
-    return TinkerRecipes.shapedMaterials.get();
+  @SuppressWarnings("unchecked")
+  public RecipeSerializer<ShapedRecipe> getSerializer() {
+    // the shaped recipe fixes the return type to its own serializer, the registry only ever reads it as a serializer of this recipe
+    return (RecipeSerializer<ShapedRecipe>)(RecipeSerializer<?>)TinkerRecipes.shapedMaterials.get();
   }
 
 
@@ -204,7 +209,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Pattern::partIndices,
       (pattern, parts) -> {
         // select the ingredient from the list by index, using modulo if invalid
-        List<Ingredient> ingredients = pattern.ingredients();
+        List<Ingredient> ingredients = pattern.ingredients().stream().flatMap(Optional::stream).toList();
         return new Pattern(pattern, ingredients.isEmpty() ? List.of() : parts.stream().map(i -> ingredients.get(i % ingredients.size())).toList(), "");
       }
     );
@@ -212,7 +217,7 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
 
     /** Gets the indices of all part ingredients for network serialization */
     private IntList partIndices() {
-      List<Ingredient> ingredients = pattern.ingredients();
+      List<Ingredient> ingredients = pattern.ingredients().stream().flatMap(Optional::stream).toList();
       IntList indices = new IntArrayList(parts.size());
       for (Ingredient part : parts) {
         int index = ingredients.indexOf(part);

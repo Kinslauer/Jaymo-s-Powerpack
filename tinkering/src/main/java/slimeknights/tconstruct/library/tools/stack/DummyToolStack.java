@@ -90,7 +90,7 @@ public class DummyToolStack implements ToolStackView {
 
   @Nullable
   @Override
-  public <T> T set(DataComponentType<? super T> componentType, @Nullable T value) {
+  public <T> T set(DataComponentType<T> componentType, @Nullable T value) {
     return components.set(componentType, value);
   }
 

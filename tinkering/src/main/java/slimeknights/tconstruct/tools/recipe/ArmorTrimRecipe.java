@@ -1,5 +1,17 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import net.minecraft.core.component.DataComponents;
+import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingTrimRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeAccess;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.Holder.Reference;
@@ -14,9 +26,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
-import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.recipe.MultiNamedRecipe;
@@ -58,19 +68,44 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
     ModifierRecipeLookup.addRecipeModifier(null, TinkerModifiers.trim);
   }
 
+  /** Smithing templates by the pattern their trim recipe gives; patterns no longer name their template item */
+  @Nullable
+  private static Map<Item,Holder<TrimPattern>> templatePatterns = null;
+  static {
+    RecipeCacheInvalidator.addReloadListener(client -> templatePatterns = null);
+  }
+
+  /**
+   * Gets the pattern each smithing template gives, read from the smithing trim recipes.
+   * On the client that is the recipes the server sent, so anything showing these recipes there should call this first.
+   */
+  public static Map<Item,Holder<TrimPattern>> getTemplatePatterns(RecipeAccess recipes) {
+    Map<Item,Holder<TrimPattern>> patterns = templatePatterns;
+    if (patterns == null) {
+      Map<Item,Holder<TrimPattern>> map = new LinkedHashMap<>();
+      for (RecipeHolder<SmithingRecipe> holder : RecipeLookup.allOfType(recipes, RecipeType.SMITHING)) {
+        if (holder.value() instanceof SmithingTrimRecipe trim) {
+          trim.templateIngredient().ifPresent(template -> template.items().forEach(item -> map.putIfAbsent(item.value(), trim.pattern)));
+        }
+      }
+      templatePatterns = patterns = map;
+    }
+    return patterns;
+  }
+
   /** Match for the trim item finding method */
   private record TrimItems(ItemStack template, ItemStack material) {}
 
   /** Finds the trim template and material */
   @Nullable
-  private static TrimItems findInputs(TinkerStationRecipeInput inv) {
+  private static TrimItems findInputs(TinkerStationRecipeInput inv, Map<Item,Holder<TrimPattern>> templates) {
     ItemStack template = ItemStack.EMPTY;
     ItemStack material = ItemStack.EMPTY;
     for (int i = 0; i < inv.getInputCount(); i++) {
       ItemStack stack = inv.getInput(i);
       if (!stack.isEmpty()) {
         // find the two matching tags, but ensure no duplicates
-        if (stack.is(ItemTags.TRIM_TEMPLATES)) {
+        if (templates.containsKey(stack.getItem())) {
           if (!template.isEmpty()) {
             return null;
           }
@@ -98,7 +133,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
       return false;
     }
     // need to locate two things: the trim material, and the trim template
-    return findInputs(inv) != null;
+    return findInputs(inv, getTemplatePatterns(world.recipeAccess())) != null;
   }
 
   /** Gets the component set in the trim module. */
@@ -109,24 +144,25 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
   @Override
   public RecipeResult<LazyToolStack> getValidatedResult(TinkerStationRecipeInput inv, HolderLookup.Provider registries) {
     // first need to find our trim and material instances
-    TrimItems trimItems = findInputs(inv);
-    // should never happen
+    // matching filled the template lookup; should never be missing here
+    Map<Item,Holder<TrimPattern>> templates = templatePatterns;
+    TrimItems trimItems = templates == null ? null : findInputs(inv, templates);
     if (trimItems == null) {
       return RecipeResult.pass();
     }
     // validate the material nad pattern items
-    Reference<TrimMaterial> material = TrimMaterials.getFromIngredient(registries, trimItems.material).orElse(null);
+    Holder<TrimMaterial> material = trimItems.material.get(DataComponents.PROVIDES_TRIM_MATERIAL);
     if (material == null) {
       return RecipeResult.failure(KEY_INVALID_MATERIAL, trimItems.material.getDisplayName());
     }
-    Reference<TrimPattern> pattern = TrimPatterns.getFromTemplate(registries, trimItems.template).orElse(null);
+    Holder<TrimPattern> pattern = templates.get(trimItems.template.getItem());
     if (pattern == null) {
       return RecipeResult.failure(KEY_INVALID_PATTERN, trimItems.template.getDisplayName());
     }
 
     // store into tool NBT
     ToolStack tool = inv.getTinkerable().copyMaxCount(shrinkToolSlotBy());
-    tool.set(getComponentType(), new ArmorTrim(material, pattern, false));
+    tool.set(getComponentType(), new ArmorTrim(material, pattern));
 
     // add the modifier if missing
     ModifierId modifier = TinkerModifiers.trim.id();
@@ -149,8 +185,12 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
   @Override
   public List<NamedRecipe<IDisplayModifierRecipe>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (displayRecipes == null) {
-      List<ItemStack> trims = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, ItemTags.TRIM_TEMPLATES)
-                                            .map(ItemStack::new).toList();
+      // the templates are only known once the lookup has been filled from the recipes, see getTemplatePatterns
+      Map<Item,Holder<TrimPattern>> templates = templatePatterns;
+      if (templates == null) {
+        return List.of();
+      }
+      List<ItemStack> trims = templates.keySet().stream().map(ItemStack::new).toList();
       List<ItemStack> toolInputs = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.TRIM)
                                                  .map(IModifiableDisplay::getDisplayStack).toList();
       displayRecipes = List.of();
@@ -190,8 +230,12 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
       this.trim = trim;
       toolWithoutModifier = tools;
       this.trimItems = trimItems;
-      TrimMaterial material = trim.material().value();
-      this.materialItem = List.of(new ItemStack(material.ingredient().value()));
+      Holder<TrimMaterial> materialHolder = trim.material();
+      TrimMaterial material = materialHolder.value();
+      // materials no longer name their item either, the items say which material they give
+      this.materialItem = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, ItemTags.TRIM_MATERIALS)
+        .filter(item -> materialHolder.equals(item.components().get(DataComponents.PROVIDES_TRIM_MATERIAL)))
+        .map(ItemStack::new).toList();
       this.variant = material.description().plainCopy();
 
       ModifierEntries results = ModifierEntries.create(RESULT);

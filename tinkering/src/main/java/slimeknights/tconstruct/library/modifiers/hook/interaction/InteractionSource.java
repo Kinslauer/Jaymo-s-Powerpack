@@ -47,7 +47,7 @@ public enum InteractionSource {
    */
   public static InteractionSource fromEquipmentSlot(EquipmentSlot slot) {
     return switch (slot.getType()) {
-      case HUMANOID_ARMOR, ANIMAL_ARMOR -> ARMOR;
+      case HUMANOID_ARMOR, ANIMAL_ARMOR, SADDLE -> ARMOR;
       case HAND -> RIGHT_CLICK;
     };
   }

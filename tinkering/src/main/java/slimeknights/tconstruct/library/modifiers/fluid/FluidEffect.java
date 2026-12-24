@@ -68,7 +68,7 @@ public interface FluidEffect<C extends FluidEffectContext> extends IHaveLoader, 
     BlockState state = context.getBlockState();
     if (level.isFull() && state.getBlock() instanceof WeatheringCopper copper) {
       if (action.execute() && context.getLevel() instanceof ServerLevel world) {
-        copper.applyChangeOverTime(state, world, context.getBlockPos(), world.getRandom());
+        copper.changeOverTime(state, world, context.getBlockPos(), world.getRandom());
       }
       return 1;
     }
@@ -85,7 +85,7 @@ public interface FluidEffect<C extends FluidEffectContext> extends IHaveLoader, 
       if (original != replacement) {
         if (action.execute() && !world.isClientSide()) {
           if (world.setBlockAndUpdate(pos, replacement)) {
-            world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(original));
+            world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(original));
           }
         }
         return 1;
@@ -140,7 +140,7 @@ public interface FluidEffect<C extends FluidEffectContext> extends IHaveLoader, 
       return loaderId;
     }
     Mantle.logger.error("Failed to get default description for unregistered fluid effect loader {}", loader);
-    return new Identifier("missingno");
+    return Identifier.withDefaultNamespace("missingno");
   }
 
   /** Gets the string key for the given loader */

@@ -80,9 +80,9 @@ public final class TinkerGadgets extends TinkerModule {
     EntityType.Builder.<FancyItemFrameEntity>of(
       FancyItemFrameEntity::new, MobCategory.MISC)
       .sized(0.5F, 0.5F)
-      .setTrackingRange(10)
-      .setUpdateInterval(Integer.MAX_VALUE)
-      .setShouldReceiveVelocityUpdates(false)
+      .clientTrackingRange(10)
+      .updateInterval(Integer.MAX_VALUE)
+      .dontTrackDeltas()
   );
   public static final DeferredEntity<FancyArmorStandEntity> armorStandEntity = ENTITIES.registerNoEgg("armor_stand", () ->
     EntityType.Builder.of(FancyArmorStandEntity::new, MobCategory.MISC).sized(0.5F, 1.975F).clientTrackingRange(10));

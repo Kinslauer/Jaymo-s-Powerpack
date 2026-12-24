@@ -66,7 +66,7 @@ public class FluidTankBase<T extends MantleBlockEntity> extends FluidTank {
     parent.setChanged();
     Level level = parent.getLevel();
     if (level != null && !level.isClientSide() && level instanceof ServerLevel sLevel) {
-      PacketDistributor.sendToPlayersTrackingChunk(sLevel, new ChunkPos(parent.getBlockPos()), new FluidUpdatePacket(parent.getBlockPos(), this.getFluid()));
+      PacketDistributor.sendToPlayersTrackingChunk(sLevel, ChunkPos.containing(parent.getBlockPos()), new FluidUpdatePacket(parent.getBlockPos(), this.getFluid()));
     }
   }
 }

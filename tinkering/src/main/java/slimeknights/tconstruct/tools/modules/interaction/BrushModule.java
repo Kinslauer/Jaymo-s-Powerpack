@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -115,8 +116,8 @@ public enum BrushModule implements ModifierModule, GeneralInteractionModifierHoo
     }
 
     // brush the block
-    if (!level.isClientSide()) {
-      return level.getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity brushable && brushable.brush(level.getGameTime(), player, blockHit.getDirection());
+    if (level instanceof ServerLevel serverLevel) {
+      return level.getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity brushable && brushable.brush(level.getGameTime(), serverLevel, player, blockHit.getDirection(), player.getUseItem());
     }
     return false;
   }

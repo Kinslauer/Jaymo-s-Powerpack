@@ -32,7 +32,6 @@ public class GlowBlock extends Block {
   public GlowBlock(Properties properties) {
     super(properties);
     this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.DOWN));
-    this.drops = BuiltInLootTables.EMPTY;
   }
 
   private static final Map<Direction, VoxelShape> BOUNDS = new EnumMap<>(Direction.class);
@@ -109,7 +108,7 @@ public class GlowBlock extends Block {
     Direction facing = state.getValue(FACING);
     BlockPos placedOn = pos.relative(facing);
 
-    boolean isSolidSide = Block.isFaceFull(level.getBlockState(placedOn).getOcclusionShape(level, pos), facing.getOpposite());
+    boolean isSolidSide = Block.isFaceFull(level.getBlockState(placedOn).getOcclusionShape(), facing.getOpposite());
     boolean isLiquid = level.getBlockState(pos).getBlock() instanceof LiquidBlock;
 
     return !isLiquid && isSolidSide;

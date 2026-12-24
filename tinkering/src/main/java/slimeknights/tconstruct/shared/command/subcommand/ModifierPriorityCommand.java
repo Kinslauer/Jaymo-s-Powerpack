@@ -62,7 +62,7 @@ public class ModifierPriorityCommand {
     }
     builder.append(":").append(System.lineSeparator());
     List<Modifier> list = modifiers.sorted(Comparator.comparingInt(Modifier::getPriority).reversed().thenComparing(Modifier::id)).toList();
-    table.add(list);
+    list.forEach(table::add);
 
     table.build(builder);
     TConstruct.LOG.info(builder.toString());

@@ -290,7 +290,7 @@ public class ToolStack implements ToolStackView {
 
   @Nullable
   @Override
-  public <T> T set(DataComponentType<? super T> componentType, @Nullable T value) {
+  public <T> T set(DataComponentType<T> componentType, @Nullable T value) {
     return disallowedComponent(componentType) ? null : stack.set(componentType, value);
   }
 

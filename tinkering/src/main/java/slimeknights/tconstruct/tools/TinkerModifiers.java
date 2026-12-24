@@ -295,7 +295,7 @@ public final class TinkerModifiers extends TinkerModule {
    * Items
    */
   public static final DeferredItem<Item> silkyCloth = ITEMS.register("silky_cloth", ITEM_PROPS);
-  public static final DeferredItem<Item> dragonScale = ITEMS.register("dragon_scale", id -> new DragonScaleItem(id, new Item.Properties().rarity(Rarity.RARE)));
+  public static final DeferredItem<Item> dragonScale = ITEMS.register("dragon_scale", () -> new DragonScaleItem(new Item.Properties().rarity(Rarity.RARE)));
   // durability reinforcements
   public static final DeferredItem<Item> emeraldReinforcement = ITEMS.register("emerald_reinforcement", ITEM_PROPS);
   public static final DeferredItem<Item> slimesteelReinforcement = ITEMS.register("slimesteel_reinforcement", ITEM_PROPS);

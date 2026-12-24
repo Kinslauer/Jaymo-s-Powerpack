@@ -51,7 +51,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
 
   @Override
   protected RootPlacerType<?> type() {
-    return TinkerStructures.extraRootVariantPlacer.get();
+    return WorldgenTypes.extraRootVariantPlacer.get();
   }
 
   @Override

@@ -1,5 +1,6 @@
 package com.jaymostinkering.neo;
 
+import net.minecraft.world.phys.Vec3;
 import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import com.jaymostinkering.neo.event.entity.living.FinalizeSpawnEvent;
@@ -73,7 +74,7 @@ public final class NeoEventHooks {
       if (player.isSpectator() || !NeoForge.EVENT_BUS.hasListeners(PlayerInteractEvent.EntityInteract.class)) {
         return InteractionResult.PASS;
       }
-      PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, target));
+      PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, target, hit == null ? Vec3.ZERO : hit.getLocation().subtract(target.position())));
       // a cancelled interaction that passes still stops here, as on NeoForge
       return !event.isCanceled() ? InteractionResult.PASS : event.getCancellationResult() == InteractionResult.PASS ? InteractionResult.FAIL : event.getCancellationResult();
     });

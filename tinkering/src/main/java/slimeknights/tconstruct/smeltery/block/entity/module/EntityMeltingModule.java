@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import net.minecraft.server.level.ServerLevel;
 import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.damagesource.DamageSource;
@@ -110,7 +111,7 @@ public class EntityMeltingModule {
    */
   private boolean canMeltEntity(LivingEntity entity) {
     // fire based mobs are absorbed instead of damaged
-    return !entity.isInvulnerableTo(entity.fireImmune() ? smelteryMagic() : smelteryHeat())
+    return !(getLevel() instanceof ServerLevel server && entity.isInvulnerableTo(server, entity.fireImmune() ? smelteryMagic() : smelteryHeat()))
            // have to special case players because for some dumb reason creative players do not return true to invulnerable to
            && !(entity instanceof Player player && player.getAbilities().invulnerable)
            // also have to special case fire resistance, so a blaze with fire resistance is immune to the smeltery

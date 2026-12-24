@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.modifiers.loot;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -34,7 +36,7 @@ public class ChrysophiliteBonusFunction extends LootItemConditionalFunction {
   private final Formula formula;
   /** If true, the includes the helmet in the level, if false level is just gold pieces */
   private final boolean includeBase;
-  protected ChrysophiliteBonusFunction(List<LootItemCondition> conditions, Formula formula, boolean includeBase) {
+  protected ChrysophiliteBonusFunction(Optional<Holder<LootItemCondition>> conditions, Formula formula, boolean includeBase) {
     super(conditions);
     this.formula = formula;
     this.includeBase = includeBase;

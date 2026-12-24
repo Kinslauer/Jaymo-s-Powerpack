@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -173,7 +174,7 @@ public record GoldenAttributeModule(Identifier unique, Holder<Attribute> attribu
       return VolatileFlags.hasFlag(tool, VolatileFlags.PIGLIN_NEUTRAL);
     } else {
       LivingEntity living = context.getEntity();
-      return living.getItemBySlot(slotType).makesPiglinsNeutral(living);
+      return CommonHooks.makesPiglinsNeutral(living.getItemBySlot(slotType), living);
     }
   }
 

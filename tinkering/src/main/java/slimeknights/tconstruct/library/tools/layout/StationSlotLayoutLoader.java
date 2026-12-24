@@ -174,12 +174,13 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<Js
   private static class IngredientSerializer implements JsonSerializer<Ingredient>, JsonDeserializer<Ingredient> {
     @Override
     public Ingredient deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-      return Ingredient.fromJson(json);
+      // tags in ingredients resolve through the registries of the reload in progress
+      return Ingredient.CODEC.parse(INSTANCE.getRegistryLookup().createSerializationContext(JsonOps.INSTANCE), json).getOrThrow(JsonParseException::new);
     }
 
     @Override
     public JsonElement serialize(Ingredient ingredient, Type typeOfSrc, JsonSerializationContext context) {
-      return ingredient.toJson();
+      return Ingredient.CODEC.encodeStart(INSTANCE.getRegistryLookup().createSerializationContext(JsonOps.INSTANCE), ingredient).getOrThrow();
     }
   }
 }

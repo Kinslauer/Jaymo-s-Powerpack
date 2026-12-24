@@ -305,11 +305,11 @@ public final class MaterialRegistry {
     boolean isMemory = false;
     ServerPlayer targetedPlayer = event.getPlayer();
     if (targetedPlayer != null) {
-      isMemory = targetedPlayer.connection.getConnection().isMemoryConnection();
+      isMemory = targetedPlayer.connection.connection.isMemoryConnection();
     } else {
       // send to all players
       for (ServerPlayer player : event.getPlayerList().getPlayers()) {
-        if (player.connection.getConnection().isMemoryConnection()) {
+        if (player.connection.connection.isMemoryConnection()) {
           isMemory = true;
           break;
         }

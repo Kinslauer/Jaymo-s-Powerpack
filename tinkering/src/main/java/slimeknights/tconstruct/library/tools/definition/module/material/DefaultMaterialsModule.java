@@ -47,7 +47,7 @@ public record DefaultMaterialsModule(List<RandomMaterial> materials) implements 
     // next, add missing materials, but don't add more materials than the stats size
     int defaultSize = materials.size();
     if (stats.size() < defaultSize) {
-      TConstruct.LOG.error("Tool definition {} has fewer tool parts than default materials. This is a bug with the mod/datapack and should be fixed by the author.", definition.getId());
+      TConstruct.LOG.error("Tool definition {} has fewer tool parts than default materials. This is a bug with the mod/datapack and should be fixed by the author.", definition.id());
       defaultSize = stats.size();
     }
     for (int i = existing.size(); i < defaultSize; i++) {

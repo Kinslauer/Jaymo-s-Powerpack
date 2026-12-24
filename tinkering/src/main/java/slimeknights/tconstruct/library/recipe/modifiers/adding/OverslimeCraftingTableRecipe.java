@@ -42,7 +42,7 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
   private final int restoreAmount;
 
   public OverslimeCraftingTableRecipe(Ingredient tools, Ingredient ingredient, int restoreAmount) {
-    super(CraftingBookCategory.EQUIPMENT);
+    super();
     this.tools = tools;
     this.ingredient = ingredient;
     this.restoreAmount = restoreAmount;
@@ -86,6 +86,11 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
       return null;
     }
     return new ToolFound(foundTool, itemsFound);
+  }
+
+  @Override
+  public CraftingBookCategory category() {
+    return CraftingBookCategory.EQUIPMENT;
   }
 
   @Override

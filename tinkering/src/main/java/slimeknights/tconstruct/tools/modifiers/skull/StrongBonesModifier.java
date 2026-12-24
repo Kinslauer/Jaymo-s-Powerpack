@@ -21,7 +21,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 
 // TODO: make JSON?
 public class StrongBonesModifier extends SingleLevelModifier {
-  private static final EffectCure REMOVE_HELMET = EffectCure.get("remove_helmet");
+  private static final EffectCure REMOVE_HELMET = CureOnRemovalModule.HELMET.cure();
   public StrongBonesModifier() {
     // TODO: move this out of constructor to generalized logic
     NeoForge.EVENT_BUS.addListener(LivingEntityUseItemEvent.Finish.class, StrongBonesModifier::onItemFinishUse);
@@ -44,7 +44,7 @@ public class StrongBonesModifier extends SingleLevelModifier {
       effect.getCures().clear();
       effect.getCures().add(REMOVE_HELMET);
       // on simulate, don't apply the effect, just ask if we can apply
-      didSomething = action.execute() ? living.addEffect(effect) : CommonHooks.canMobEffectBeApplied(living, effect, null);
+      didSomething = action.execute() ? living.addEffect(effect) : living.canBeAffected(effect);
       // quick exit on simulate: no more information needed
       if (didSomething && action.simulate()) {
         return true;

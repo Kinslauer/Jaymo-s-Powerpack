@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared;
 
+import com.jaymostinkering.neo.common.MenuOpener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,7 +58,7 @@ public class CommonsEvents {
         event.setCanceled(true);
         if (provider != null) {
           if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(provider, pos);
+            MenuOpener.open(serverPlayer, provider, pos);
             if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
               menu.syncOnOpen(serverPlayer);
             }

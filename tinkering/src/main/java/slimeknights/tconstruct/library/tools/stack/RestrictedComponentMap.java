@@ -22,7 +22,7 @@ public class RestrictedComponentMap implements MutableDataComponentHolder {
 
   @Nullable
   @Override
-  public <T> T set(DataComponentType<? super T> componentType, @Nullable T value) {
+  public <T> T set(DataComponentType<T> componentType, @Nullable T value) {
     return allowed.test(componentType) ? base.set(componentType, value) : null;
   }
 

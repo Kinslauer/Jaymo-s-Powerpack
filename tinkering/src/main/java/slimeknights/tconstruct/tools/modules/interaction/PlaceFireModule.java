@@ -99,9 +99,11 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
     }
 
     // ignite the TNT
-    if (state.getBlock() instanceof TntBlock tnt) {
-      tnt.onCaughtFire(state, world, pos, sideHit, player);
-      world.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
+    if (state.getBlock() instanceof TntBlock) {
+      // priming can be refused (TNT turned off, or an adventure mode player), the block stays then
+      if (TntBlock.prime(world, pos, player, ItemStack.EMPTY)) {
+        world.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
+      }
       return true;
     }
 

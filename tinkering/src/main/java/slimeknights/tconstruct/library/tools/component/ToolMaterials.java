@@ -158,7 +158,7 @@ public class ToolMaterials implements Iterable<MaterialVariant>, CollectionCompo
       return EMPTY;
     }
     ListTag listNBT = (ListTag) tag;
-    if (listNBT.getElementType() != Tag.TAG_STRING || listNBT.isEmpty()) {
+    if (listNBT.isEmpty() || listNBT.get(0).getId() != Tag.TAG_STRING) {
       return EMPTY;
     }
     return TagUtil.decode(CODEC, "material nbt", tag).orElse(EMPTY);

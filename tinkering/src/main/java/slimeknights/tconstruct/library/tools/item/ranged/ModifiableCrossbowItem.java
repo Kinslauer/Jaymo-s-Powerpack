@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.item.ranged;
 
+import net.minecraft.world.item.component.TooltipDisplay;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
@@ -287,14 +288,14 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     ToolStack tool = ToolStack.from(bow);
 
     // call the stop using modifier hook
-    int duration = getUseDuration(bow);
+    int duration = getUseDuration(bow, living);
     for (ModifierEntry entry : tool.getModifiers()) {
       entry.getHook(ModifierHooks.TOOL_USING).beforeReleaseUsing(tool, entry, living, duration, chargeRemaining, ModifierEntry.EMPTY);
     }
 
     // any reason we shouldn't load?
     // specifically: broken, not fully charged, already have ammo
-    if (tool.isBroken() || getUseDuration(bow) - chargeRemaining < tool.getOrDefault(TinkerData.DRAWTIME, 20) || tool.has(TinkerData.CROSSBOW_AMMO)) {
+    if (tool.isBroken() || duration - chargeRemaining < tool.getOrDefault(TinkerData.DRAWTIME, 20) || tool.has(TinkerData.CROSSBOW_AMMO)) {
       return false;
     }
 
@@ -336,7 +337,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
       if (tooltipFlag.isAdvanced() && player != null) {
         List<Component> nestedTooltip = new ArrayList<>();
         // making a copy is sadly unavoidable here
-        heldAmmo.getItem().appendHoverText(heldAmmo.copy(), TooltipContext.of(player.level()), nestedTooltip, tooltipFlag);
+        heldAmmo.getItem().appendHoverText(heldAmmo.copy(), TooltipContext.of(player.level()), TooltipDisplay.DEFAULT, nestedTooltip::add, tooltipFlag);
         for (Component nested : nestedTooltip) {
           tooltips.add(Component.literal("  ").append(nested).withStyle(ChatFormatting.GRAY));
         }

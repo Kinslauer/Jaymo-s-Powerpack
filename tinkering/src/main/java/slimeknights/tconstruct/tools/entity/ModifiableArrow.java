@@ -50,11 +50,11 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   }
 
   public ModifiableArrow(Level level, double pX, double pY, double pZ) {
-    super(TinkerTools.materialArrow.get(), pX, pY, pZ, level);
+    super(TinkerTools.materialArrow.get(), pX, pY, pZ, level, new ItemStack(TinkerTools.arrow.get()), null);
   }
 
   public ModifiableArrow(Level level, LivingEntity shooter) {
-    super(TinkerTools.materialArrow.get(), shooter, level);
+    super(TinkerTools.materialArrow.get(), shooter, level, new ItemStack(TinkerTools.arrow.get()), null);
   }
 
 
@@ -65,9 +65,17 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
     return stack.copy();
   }
 
+  /** Stands in until {@link #onCreate(ItemStack, LivingEntity)} or loading gives the real arrow */
+  @Override
+  protected ItemStack getDefaultPickupItem() {
+    return new ItemStack(TinkerTools.arrow.get());
+  }
+
   /** Updates the stack on the arrow */
   private void setStack(ItemStack stack) {
     this.stack = stack;
+    // vanilla saves and hands out its own copy of the pickup stack, keep it the same as ours
+    setPickupItemStack(stack);
     this.entityData.set(STACK, stack);
     this.reclaim = VolatileFlags.hasFlag(stack, VolatileFlags.INDESTRUCTIBLE_ENTITY);
   }
@@ -137,11 +145,6 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   }
 
   // need to replace some setters with adders so vanilla bows work with our logic
-
-  @Override
-  public void setKnockback(int knockback) {
-    super.setKnockback(getKnockback() + knockback);
-  }
 
   @Override
   public void setPierceLevel(byte pierceLevel) {

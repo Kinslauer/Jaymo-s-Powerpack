@@ -134,7 +134,7 @@ public record FluidMobEffect(Holder<MobEffect> effect, int time, int level, bool
       MobEffectInstance newInstance = effectWithTime(time);
       // if simulating, just ask if it's applicable. Won't handle event canceling, but thats acceptable.
       if (action.simulate()) {
-        return CommonHooks.canMobEffectBeApplied(target, newInstance) ? used : 0;
+        return target.canBeAffected(newInstance) ? used : 0;
       }
       return target.addEffect(newInstance, source) ? used : 0;
     }

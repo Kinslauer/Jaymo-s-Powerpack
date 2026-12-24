@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.modules.display;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -70,6 +72,8 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
     if (this.attacker.matches(attacker)) {
       // find the instrument to play
       Instrument instrument = null;
+      // instruments are a data registry, so look them up on the attacker's level
+      Registry<Instrument> instruments = attacker.level().registryAccess().lookupOrThrow(Registries.INSTRUMENT);
       if (this.material != null) {
         for (MaterialVariant material : tool.getMaterials()) {
           if (this.material.equals(material.material())) {
@@ -83,7 +87,7 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
             }
             Identifier key = Identifier.tryParse(variant);
             if (key != null) {
-              instrument = BuiltInRegistries.INSTRUMENT.get(key);
+              instrument = instruments.getValue(key);
             }
             break;
           }
@@ -91,7 +95,7 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
       }
       // if we lacked a matching material, fetch a random instrument from the tag
       if (instrument == null) {
-        instrument = BuiltInRegistries.INSTRUMENT.getTag(tag).flatMap(tag -> tag.getRandomElement(attacker.getRandom())).map(Holder::value).orElse(null);
+        instrument = instruments.getRandomElementOf(tag, attacker.getRandom()).map(Holder::value).orElse(null);
       }
       // may still have no instrument if the tag was empty
       if (instrument != null) {

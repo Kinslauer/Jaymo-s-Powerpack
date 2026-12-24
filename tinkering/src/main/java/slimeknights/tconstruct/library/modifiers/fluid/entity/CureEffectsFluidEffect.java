@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
+import com.jaymostinkering.neo.common.EffectCures;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -30,9 +31,9 @@ public record CureEffectsFluidEffect(ItemStack stack) implements FluidEffect<Flu
       // when simulating, search the effects list directly for curative effects
       // may still be wrong if the event cancels things though, no way to safely simulate it
       if (action.simulate()) {
-        return target.getActiveEffects().stream().anyMatch(effect -> effect.isCurativeItem(stack)) ? 1 : 0;
+        return EffectCures.canCure(target, EffectCures.forItem(stack)) ? 1 : 0;
       }
-      return target.curePotionEffects(stack) ? 1 : 0;
+      return EffectCures.cure(target, EffectCures.forItem(stack)) ? 1 : 0;
     }
     return 0;
   }

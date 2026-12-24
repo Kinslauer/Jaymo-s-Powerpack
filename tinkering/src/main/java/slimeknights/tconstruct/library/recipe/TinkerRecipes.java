@@ -112,7 +112,7 @@ public class TinkerRecipes {
   public static final DeferredRecipeSerializer<OverslimeCraftingTableRecipe> craftingOverslime = SERIALIZERS.registerLoadable("crafting_overslime_modifier", OverslimeCraftingTableRecipe.LOADER);
   // tool building
   public static final DeferredRecipeSerializer<ShapedMaterialsRecipe> shapedMaterials = SERIALIZERS.registerSimple("crafting_shaped_materials", ShapedMaterialsRecipe.CODEC, ShapedMaterialsRecipe.STREAM_CODEC);
-  public static final DeferredRecipeSerializer<ShapelessMaterialsRecipe> shapelessMaterials = SERIALIZERS.registerLoadable("crafting_shapeless_materials", ShapelessMaterialsRecipe.LOADER);
+  public static final DeferredRecipeSerializer<ShapelessMaterialsRecipe> shapelessMaterials = SERIALIZERS.registerSimple("crafting_shapeless_materials", ShapelessMaterialsRecipe.CODEC, ShapelessMaterialsRecipe.STREAM_CODEC);
 
   /*
    * materials

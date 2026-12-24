@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.materials.traits;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import com.jaymostinkering.neo.network.handling.IPayloadContext;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -16,9 +16,9 @@ import java.util.Map;
 @Internal
 public record UpdateMaterialTraitsPacket(Map<MaterialId,MaterialTraits> materialToTraits) implements ISimplePacket {
   public static final Type<UpdateMaterialTraitsPacket> TYPE = new Type<>(TConstruct.getResource("update_material_traits"));
-  public static final StreamCodec<FriendlyByteBuf,UpdateMaterialTraitsPacket> CODEC = new StreamCodec<>() {
+  public static final StreamCodec<RegistryFriendlyByteBuf,UpdateMaterialTraitsPacket> CODEC = new StreamCodec<>() {
     @Override
-    public UpdateMaterialTraitsPacket decode(FriendlyByteBuf buffer) {
+    public UpdateMaterialTraitsPacket decode(RegistryFriendlyByteBuf buffer) {
       int materialCount = buffer.readInt();
       Map<MaterialId,MaterialTraits> materialToTraits = new HashMap<>(materialCount);
       for (int i = 0; i < materialCount; i++) {
@@ -30,10 +30,10 @@ public record UpdateMaterialTraitsPacket(Map<MaterialId,MaterialTraits> material
     }
 
     @Override
-    public void encode(FriendlyByteBuf buffer, UpdateMaterialTraitsPacket packet) {
+    public void encode(RegistryFriendlyByteBuf buffer, UpdateMaterialTraitsPacket packet) {
       buffer.writeInt(packet.materialToTraits.size());
       for (Map.Entry<MaterialId,MaterialTraits> entry : packet.materialToTraits.entrySet()) {
-        buffer.writeIdentifier(entry.getKey());
+        buffer.writeIdentifier(entry.getKey().id());
         entry.getValue().write(buffer);
       }
     }

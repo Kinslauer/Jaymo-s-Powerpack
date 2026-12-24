@@ -73,14 +73,14 @@ public class MaterialBlockEntity extends MantleBlockEntity {
   protected void collectImplicitComponents(DataComponentMap.Builder components) {
     super.collectImplicitComponents(components);
     if (material.isPresent()) {
-      components.set(TinkerData.MATERIAL, material);
+      components.set(TinkerData.MATERIAL.get(), material);
     }
   }
 
   @Override
   protected void applyImplicitComponents(DataComponentGetter components) {
     super.applyImplicitComponents(components);
-    setMaterial(components.getOrDefault(TinkerData.MATERIAL, MaterialHolder.UNKNOWN));
+    setMaterial(components.getOrDefault(TinkerData.MATERIAL.get(), MaterialHolder.UNKNOWN));
   }
 
   @Override

@@ -1,5 +1,13 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import slimeknights.tconstruct.library.materials.MaterialVariant;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
@@ -31,24 +39,29 @@ import java.util.List;
  * @see ShapelessMaterialsRecipeBuilder
  */
 public class ShapelessMaterialsRecipe extends ShapelessRecipe implements MaterialsCraftingTableRecipe {
-  public static final RecordLoadable<ShapelessMaterialsRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.RECIPE_GROUP,
-    TinkerLoadables.CRAFTING_BOOK_CATEGORY.defaultField("category", CraftingBookCategory.MISC, true, CraftingRecipe::category),
-    ItemStackLoadable.REQUIRED_STACK_DATA.requiredField("result", r -> r.result),
-    Loadables.ITEM_INGREDIENT_NONEMPTY.list(1).mapChecked(
-      (list, error) -> {
-        int max = ShapedRecipePattern.getMaxHeight() * ShapedRecipePattern.getMaxWidth();
-        if (list.size() > max) {
-          throw error.create("Too many ingredients for shapeless forge recipe. The maximum is: " + max);
-        }
-        return new NonNullList<>(list, Ingredients.EMPTY);
-      },
-      (list, error) -> list
-    ).requiredField("ingredients", r -> r.ingredients),
-    IntLoadable.FROM_ONE.requiredField("parts", r -> r.partCount),
-    MaterialVariantId.LOADABLE.list(0).defaultField("extra_materials", List.of(), r -> r.extraMaterials),
+  /** Codec for JSON */
+  public static final MapCodec<ShapelessMaterialsRecipe> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
+    Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+    CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
+    ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
+    Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(r -> r.ingredients),
+    ExtraCodecs.POSITIVE_INT.fieldOf("parts").forGetter(r -> r.partCount),
+    MaterialVariantId.CODEC.listOf().optionalFieldOf("extra_materials", List.of()).forGetter(r -> r.extraMaterials)
+  ).apply(builder, ShapelessMaterialsRecipe::new));
+  /** Codec for network */
+  public static final StreamCodec<RegistryFriendlyByteBuf,ShapelessMaterialsRecipe> STREAM_CODEC = StreamCodec.composite(
+    Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+    CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
+    ItemStackTemplate.STREAM_CODEC, r -> r.result,
+    Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.ingredients,
+    ByteBufCodecs.VAR_INT, r -> r.partCount,
+    MaterialVariantId.STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.extraMaterials,
     ShapelessMaterialsRecipe::new);
 
+  /** Result before materials are set, the copy in the shapeless recipe is private */
+  private final ItemStackTemplate result;
+  /** Inputs, the first {@link #partCount} of them set the materials */
+  private final List<Ingredient> ingredients;
   /** Number of parts to match */
   @Getter
   private final int partCount;
@@ -56,30 +69,34 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   @Getter
   private final List<MaterialVariantId> extraMaterials;
 
-  public ShapelessMaterialsRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
-    super(group, category, result, ingredients);
+  public ShapelessMaterialsRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, ItemStackTemplate result, List<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
+    super(commonInfo, bookInfo, result, ingredients);
+    this.result = result;
+    this.ingredients = ingredients;
     this.partCount = partCount;
     this.extraMaterials = extraMaterials;
   }
 
   @Override
   public List<Ingredient> getParts() {
-    return getIngredients();
+    return ingredients;
   }
 
   /** Sets the material for the given stack */
   @Override
-  public void setMaterial(ItemStack stack, MaterialVariantId material) {
+  public void setMaterial(ItemStack stack, MaterialVariant material) {
     ShapedMaterialsRecipe.setMaterial(stack, material, extraMaterials);
   }
 
   @Override
   public ItemStack assemble(CraftingInput inventory) {
-    return ShapedMaterialsRecipe.assemble(super.assemble(inventory), inventory, getIngredients(), partCount, false, extraMaterials);
+    return ShapedMaterialsRecipe.assemble(super.assemble(inventory), inventory, ingredients, partCount, false, extraMaterials);
   }
 
   @Override
-  public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
-    return TinkerRecipes.shapelessMaterials.get();
+  @SuppressWarnings("unchecked")
+  public RecipeSerializer<ShapelessRecipe> getSerializer() {
+    // the shapeless recipe fixes the return type to its own serializer, the registry only ever reads it as a serializer of this recipe
+    return (RecipeSerializer<ShapelessRecipe>)(RecipeSerializer<?>)TinkerRecipes.shapelessMaterials.get();
   }
 }

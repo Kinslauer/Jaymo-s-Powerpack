@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.network;
 
+import com.jaymostinkering.neo.common.MenuOpener;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
@@ -44,13 +45,13 @@ public record StationTabPacket(BlockPos pos) implements ISimplePacket {
     } else {
       MenuProvider provider = state.getMenuProvider(level, pos);
       if (provider != null) {
-        player.openMenu(provider, pos);
+        MenuOpener.open(player, provider, pos);
       }
     }
     // place the stack in the new container
     if (!heldStack.isEmpty()) {
       player.containerMenu.setCarried(heldStack);
-      PacketHelper.sendVanillaPacket(new ClientboundContainerSetSlotPacket(-1, -1, -1, heldStack), player);
+      PacketHelper.sendVanillaPacket(player, new ClientboundContainerSetSlotPacket(-1, -1, -1, heldStack));
     }
   }
 }

@@ -1,12 +1,11 @@
 package slimeknights.tconstruct.library.json;
 
+import com.google.gson.JsonSyntaxException;
 import io.netty.handler.codec.EncoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.attachment.AttachmentType;
-import com.jaymostinkering.neo.registries.NeoForgeRegistries;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
-import slimeknights.mantle.data.loadable.registry.LazyRegistryLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
 import java.util.Optional;
@@ -16,7 +15,6 @@ public enum AttachmentTypeLoadable implements StringLoadable<Optional<Attachment
   /** Instance for optional attachments, which resolves to an empty option if not present client side. */
   OPTIONAL;
 
-  private static final LazyRegistryLoadable<AttachmentType<?>> ATTACHMENT_TYPES = new LazyRegistryLoadable<>(NeoForgeRegistries.Keys.ATTACHMENT_TYPES);
   /** Loadable requiring the type to exist on both sides. Note this will fail in the encoder, so only use if you can verify the attachment exists both sides. */
   public static final StringLoadable<AttachmentType<?>> REQUIRED = OPTIONAL.mapChecked((optional, error) -> {
     if (optional.isEmpty()) {
@@ -29,17 +27,22 @@ public enum AttachmentTypeLoadable implements StringLoadable<Optional<Attachment
 
   @Override
   public Optional<AttachmentType<?>> parseString(String value, String key, TypedMap context) {
-    return Optional.of(ATTACHMENT_TYPES.parseString(value, key, context));
+    Identifier id = Identifier.tryParse(value);
+    AttachmentType<?> type = id == null ? null : AttachmentType.byId(id);
+    if (type == null) {
+      throw new JsonSyntaxException("Unknown attachment type '" + value + "' at '" + key + "'");
+    }
+    return Optional.of(type);
   }
 
   @Override
   public String getString(Optional<AttachmentType<?>> optional, TypedMap context) {
-    return ATTACHMENT_TYPES.getString(optional.orElseThrow(), context);
+    return java.util.Objects.requireNonNull(optional.orElseThrow().getId(), "Unregistered attachment type").toString();
   }
 
   @Override
   public Optional<AttachmentType<?>> decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
-    return NeoForgeRegistries.ATTACHMENT_TYPES.getOptional(buffer.readResourceLocation());
+    return Optional.ofNullable(AttachmentType.byId(buffer.readIdentifier()));
   }
 
   @Override
@@ -47,7 +50,7 @@ public enum AttachmentTypeLoadable implements StringLoadable<Optional<Attachment
     if (value.isEmpty()) {
       throw new EncoderException("Cannot encode empty attachment type");
     }
-    Identifier key = NeoForgeRegistries.ATTACHMENT_TYPES.getKey(value.get());
+    Identifier key = value.get().getId();
     if (key == null) {
       throw new EncoderException("Cannot encode unregistered attachment type: " + value.get());
     }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.common.config;
 
+import slimeknights.tconstruct.TConstruct;
 import com.jaymostinkering.neo.fml.ModContainer;
 import com.jaymostinkering.neo.fml.config.ModConfig;
 import com.jaymostinkering.neo.common.ModConfigSpec;
@@ -401,8 +402,8 @@ public class Config {
 
   /** Registers any relevant listeners for config */
   public static void init(ModContainer container) {
-    container.registerConfig(ModConfig.Type.COMMON, Config.commonSpec);
-    container.registerConfig(ModConfig.Type.CLIENT, Config.clientSpec);
+    ModConfig.register(TConstruct.MOD_ID, ModConfig.Type.COMMON, Config.commonSpec);
+    ModConfig.register(TConstruct.MOD_ID, ModConfig.Type.CLIENT, Config.clientSpec);
   }
 
   /** Method of syncing the tool inventory on open to prevent desyncs down the line. */

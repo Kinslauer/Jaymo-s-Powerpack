@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.block;
 
+import net.minecraft.world.item.component.Consumables;
 import com.jaymostinkering.neo.common.extensions.IBlockTooltip;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -37,7 +38,7 @@ public class FoodCakeBlock extends CakeBlock implements IBlockTooltip {
 
   @Override
   public void appendHoverText(ItemStack pStack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag pFlag) {
-    EdibleItem.addEffectTooltip(food, context, tooltip);
+    EdibleItem.addEffectTooltip(food.consumable(Consumables.defaultFood()), context, tooltip);
   }
 
   @Override

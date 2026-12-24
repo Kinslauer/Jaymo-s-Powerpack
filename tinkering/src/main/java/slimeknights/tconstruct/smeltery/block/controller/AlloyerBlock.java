@@ -38,9 +38,13 @@ public class AlloyerBlock extends TinyMultiblockControllerBlock {
 
   @Override
   protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
-    Direction direction = Util.directionFromOffset(pos, fromPos);
-    if (direction != Direction.DOWN && world.getBlockEntity(pos) instanceof AlloyerBlockEntity te) {
-      te.neighborChanged(direction);
+    // the game no longer says which neighbour changed, so every side but the bottom is checked again
+    if (world.getBlockEntity(pos) instanceof AlloyerBlockEntity te) {
+      for (Direction direction : Direction.values()) {
+        if (direction != Direction.DOWN) {
+          te.neighborChanged(direction);
+        }
+      }
     }
   }
 

@@ -138,7 +138,7 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
 
   @Override
-  public ItemStack getPickedResult(HitResult target) {
+  public ItemStack getPickResult() {
     return new ItemStack(getStandItem());
   }
 

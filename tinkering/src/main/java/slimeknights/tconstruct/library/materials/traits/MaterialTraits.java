@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 
@@ -48,12 +48,12 @@ public class MaterialTraits {
    * Writes this object to the packet buffer
    * @param buffer  Buffer instance
    */
-  public void write(FriendlyByteBuf buffer) {
+  public void write(RegistryFriendlyByteBuf buffer) {
     writeTraitList(buffer, defaultTraits);
     // write map of traits
     buffer.writeVarInt(traitsPerStats.size());
     for (Entry<MaterialStatsId,List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
-      buffer.writeIdentifier(entry.getKey());
+      buffer.writeIdentifier(entry.getKey().id());
       writeTraitList(buffer, entry.getValue());
     }
   }
@@ -63,7 +63,7 @@ public class MaterialTraits {
    * @param buffer  Buffer
    * @return Read MaterialTraits
    */
-  public static MaterialTraits read(FriendlyByteBuf buffer) {
+  public static MaterialTraits read(RegistryFriendlyByteBuf buffer) {
     List<ModifierEntry> defaultTraits = readTraitList(buffer);
     int statTypeCount = buffer.readVarInt();
     Map<MaterialStatsId,List<ModifierEntry>> statsTraits = new HashMap<>(statTypeCount);
@@ -80,7 +80,7 @@ public class MaterialTraits {
    * @param buffer  Buffer
    * @return  List of traits
    */
-  private static List<ModifierEntry> readTraitList(FriendlyByteBuf buffer) {
+  private static List<ModifierEntry> readTraitList(RegistryFriendlyByteBuf buffer) {
     ImmutableList.Builder<ModifierEntry> builder = ImmutableList.builder();
     int count = buffer.readVarInt();
     for (int i = 0; i < count; i++) {
@@ -94,7 +94,7 @@ public class MaterialTraits {
    * @param buffer  Buffer
    * @param traits  List of traits
    */
-  private static void writeTraitList(FriendlyByteBuf buffer, List<ModifierEntry> traits) {
+  private static void writeTraitList(RegistryFriendlyByteBuf buffer, List<ModifierEntry> traits) {
     buffer.writeVarInt(traits.size());
     for (ModifierEntry entry : traits) {
       ModifierEntry.LOADABLE.encode(buffer, entry);

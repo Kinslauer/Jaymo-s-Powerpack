@@ -59,7 +59,7 @@ public class MaterialItem extends Item implements IItemExtension, IMaterialItem 
   public static Component getName(IMaterialItem self, ItemStack stack) {
     // if no material, return part name directly
     MaterialVariant material = self.getMaterial(stack);
-    String key = self.asItem().getDescriptionId(stack);
+    String key = self.asItem().getDescriptionId();
     if (!material.isPresent()) {
       return Component.translatable(key);
     }

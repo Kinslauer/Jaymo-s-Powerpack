@@ -491,6 +491,12 @@ public final class ModConfigSpec {
       return defineList(name, defaultValue, elementValidator);
     }
 
+    /** Builds an object from this builder, then the spec, as NeoForge's configure */
+    public <T> org.apache.commons.lang3.tuple.Pair<T, ModConfigSpec> configure(java.util.function.Function<Builder, T> consumer) {
+      T made = consumer.apply(this);
+      return org.apache.commons.lang3.tuple.Pair.of(made, build());
+    }
+
     public ModConfigSpec build() {
       return new ModConfigSpec(values, sectionComments);
     }

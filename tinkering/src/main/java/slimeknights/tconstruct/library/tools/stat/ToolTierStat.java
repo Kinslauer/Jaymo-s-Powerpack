@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.tools.stat;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Codec;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
@@ -29,6 +33,19 @@ import java.util.Objects;
 @SuppressWarnings("ClassCanBeRecord")
 @Getter @RequiredArgsConstructor
 public class ToolTierStat implements IToolStat<Tier> {
+  /** Tiers are saved by their name in the tier order */
+  private static final Codec<Tier> CODEC = Identifier.CODEC.comapFlatMap(id -> {
+    Tier tier = TierSortingRegistry.byName(id);
+    return tier != null ? DataResult.success(tier) : DataResult.error(() -> "Unknown tool tier " + id);
+  }, tier -> Objects.requireNonNull(TierSortingRegistry.getName(tier)));
+  private static final StreamCodec<ByteBuf, Tier> STREAM_CODEC = Identifier.STREAM_CODEC.map(id -> {
+    Tier tier = TierSortingRegistry.byName(id);
+    if (tier != null) {
+      return tier;
+    }
+    throw new DecoderException("Unknown tool tier " + id);
+  }, tier -> Objects.requireNonNull(TierSortingRegistry.getName(tier)));
+
   /** Name of this tool stat */
   private final ResourceId<IToolStat<?>> id;
 
@@ -62,60 +79,19 @@ public class ToolTierStat implements IToolStat<Tier> {
     builder.<TierBuilder>updateStat(this, b -> b.value = HarvestTiers.max(b.value, value));
   }
 
-  @Nullable
   @Override
-  public Tier read(Tag tag) {
-    if (tag.getId() == Tag.TAG_STRING) {
-      Identifier tierId = Identifier.tryParse(tag.getAsString());
-      if (tierId != null) {
-        return TierSortingRegistry.byName(tierId);
-      }
-    }
-    return null;
+  public Codec<Tier> codec() {
+    return CODEC;
   }
 
   @Override
-  public Tag write(Tier value) {
-    Identifier id = TierSortingRegistry.getName(value);
-    if (id != null) {
-      return StringTag.valueOf(id.toString());
-    }
-    return null;
-  }
-
-  @Override
-  public Tier deserialize(JsonElement json) {
-    Identifier id = JsonHelper.convertToResourceLocation(json, getId().toString());
-    Tier tier = TierSortingRegistry.byName(id);
-    if (tier != null) {
-      return tier;
-    }
-    throw new JsonSyntaxException("Unknown tool tier " + id);
-  }
-
-  @Override
-  public JsonElement serialize(Tier value) {
-    return new JsonPrimitive(Objects.requireNonNull(TierSortingRegistry.getName(value)).toString());
-  }
-
-  @Override
-  public Tier fromNetwork(FriendlyByteBuf buffer) {
-    Identifier id = buffer.readIdentifier();
-    Tier tier = TierSortingRegistry.byName(id);
-    if (tier != null) {
-      return tier;
-    }
-    throw new DecoderException("Unknown tool tier " + id);
-  }
-
-  @Override
-  public void toNetwork(FriendlyByteBuf buffer, Tier value) {
-    buffer.writeIdentifier(Objects.requireNonNull(TierSortingRegistry.getName(value)));
+  public StreamCodec<ByteBuf, Tier> streamCodec() {
+    return STREAM_CODEC;
   }
 
   @Override
   public Component formatValue(Tier value) {
-    return Component.translatable(Util.makeTranslationKey("tool_stat", getId())).append(HarvestTiers.getName(value));
+    return Component.translatable(Util.makeTranslationKey("tool_stat", getId().id())).append(HarvestTiers.getName(value));
   }
 
   @Override

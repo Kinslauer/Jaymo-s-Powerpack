@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.library.tools.layout;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import com.jaymostinkering.neo.network.handling.IPayloadContext;
@@ -17,9 +17,9 @@ import java.util.Collection;
 @Internal
 public record UpdateTinkerSlotLayoutsPacket(Collection<StationSlotLayout> layouts) implements ISimplePacket {
   public static final Type<UpdateTinkerSlotLayoutsPacket> TYPE = new Type<>(TConstruct.getResource("update_tinker_slot_layouts"));
-  private static final StreamCodec<FriendlyByteBuf,StationSlotLayout> LAYOUT_CODEC = StreamCodec.of((buffer, layout) -> layout.write(buffer), StationSlotLayout::read);
-  private static final StreamCodec<FriendlyByteBuf,Collection<StationSlotLayout>> LAYOUT_LIST_CODEC = ByteBufCodecs.collection(ArrayList::new, LAYOUT_CODEC);
-  public static final StreamCodec<FriendlyByteBuf,UpdateTinkerSlotLayoutsPacket> CODEC = LAYOUT_LIST_CODEC.map(UpdateTinkerSlotLayoutsPacket::new, UpdateTinkerSlotLayoutsPacket::layouts);
+  private static final StreamCodec<RegistryFriendlyByteBuf,StationSlotLayout> LAYOUT_CODEC = StreamCodec.of((buffer, layout) -> layout.write(buffer), StationSlotLayout::read);
+  private static final StreamCodec<RegistryFriendlyByteBuf,Collection<StationSlotLayout>> LAYOUT_LIST_CODEC = ByteBufCodecs.collection(ArrayList::new, LAYOUT_CODEC);
+  public static final StreamCodec<RegistryFriendlyByteBuf,UpdateTinkerSlotLayoutsPacket> CODEC = LAYOUT_LIST_CODEC.map(UpdateTinkerSlotLayoutsPacket::new, UpdateTinkerSlotLayoutsPacket::layouts);
 
   @Override
   public Type<UpdateTinkerSlotLayoutsPacket> type() {

@@ -18,6 +18,11 @@ public record SmelteryFluidClickedPacket(int index) implements ISimplePacket {
   public static final StreamCodec<ByteBuf,SmelteryFluidClickedPacket> CODEC = ByteBufCodecs.VAR_INT.map(SmelteryFluidClickedPacket::new, SmelteryFluidClickedPacket::index);
 
   @Override
+  public Type<SmelteryFluidClickedPacket> type() {
+    return TYPE;
+  }
+
+  @Override
   public void handle(IPayloadContext context) {
     Player player = context.player();
     if (!player.isSpectator() &&player.containerMenu instanceof BaseContainerMenu<?> base && base.getTile() instanceof ISmelteryTankHandler tank) {

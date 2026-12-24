@@ -222,7 +222,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
           // add the recipe to the end of the stream
           List<ItemStack> bannersWithPattern = banners.stream().map(stack -> {
             stack = stack.copy();
-            BannerPatternLayers applyPatterns = stack.getItem() == Items.BLACK_BANNER ? patternsBlack : patterns;
+            BannerPatternLayers applyPatterns = stack.getItem() == Items.BANNER.pick(DyeColor.BLACK) ? patternsBlack : patterns;
             if (applyPatterns != null) {
               stack.set(DataComponents.BANNER_PATTERNS, applyPatterns);
             }

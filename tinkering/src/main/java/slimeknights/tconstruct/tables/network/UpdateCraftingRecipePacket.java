@@ -28,7 +28,7 @@ public record UpdateCraftingRecipePacket(BlockPos pos, Identifier recipe) implem
     UpdateCraftingRecipePacket::new);
 
   public UpdateCraftingRecipePacket(BlockPos pos, RecipeHolder<CraftingRecipe> recipe) {
-    this(pos, recipe.id());
+    this(pos, recipe.id().identifier());
   }
 
   @Override

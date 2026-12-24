@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.loot.tool;
 
+import com.jaymostinkering.neo.common.CommonHooks;
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -36,7 +39,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
   /** If true, considers level 1 as bonus, if false considers level 1 as no bonus */
   private final boolean includeBase;
 
-  protected ModifierBonusLootFunction(List<LootItemCondition> conditions, ModifierId modifier, Formula formula, boolean includeBase) {
+  protected ModifierBonusLootFunction(Optional<Holder<LootItemCondition>> conditions, ModifierId modifier, Formula formula, boolean includeBase) {
     super(conditions);
     this.modifier = modifier;
     this.formula = formula;
@@ -75,7 +78,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
-    int level = ModifierEntries.getLevel(context.getParameter(LootContextParams.TOOL), modifier);
+    int level = ModifierEntries.getLevel(java.util.Objects.requireNonNullElse(CommonHooks.lootTool(context), ItemStack.EMPTY), modifier);
     if (!includeBase) {
       level--;
     }

@@ -70,6 +70,8 @@ public enum SleevesModule implements ModifierModule, GeneralInteractionModifierH
             player.setItemInHand(hand, ammo);
             // use the item
             InteractionResult result = ammo.use(player.level(), player, hand);
+            // what the use left behind: a stack it swapped in, or whatever is in the hand now
+            ItemStack remaining = result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null ? success.heldItemTransformedTo() : player.getItemInHand(hand);
             // restore original hand item
             player.setItemInHand(hand, held);
             // ensure the use action did not start us using items
@@ -77,8 +79,8 @@ public enum SleevesModule implements ModifierModule, GeneralInteractionModifierH
               player.stopUsingItem();
             }
             // handle result
-            inventory.setStack(tool, modifier, selected, result.getObject());
-            return result.getResult();
+            inventory.setStack(tool, modifier, selected, remaining);
+            return result;
           } else {
             // toggle if we just were unable to use the item
             return InteractionResult.PASS;

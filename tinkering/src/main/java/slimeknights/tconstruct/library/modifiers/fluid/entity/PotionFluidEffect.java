@@ -1,7 +1,8 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,10 +19,10 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 
 /** Spilling effect that pulls the potion from a NBT potion fluid and applies it */
-public record PotionFluidEffect(float scale, DataComponentPredicate predicate) implements FluidEffect<FluidEffectContext.Entity> {
+public record PotionFluidEffect(float scale, DataComponentExactPredicate predicate) implements FluidEffect<FluidEffectContext.Entity> {
   public static final RecordLoadable<PotionFluidEffect> LOADER = RecordLoadable.create(
     FloatLoadable.FROM_ZERO.requiredField("scale", PotionFluidEffect::scale),
-    TinkerLoadables.DATA_COMPONENT_PREDICATE.defaultField("components", DataComponentPredicate.EMPTY, PotionFluidEffect::predicate),
+    TinkerLoadables.DATA_COMPONENT_PREDICATE.defaultField("components", DataComponentExactPredicate.EMPTY, PotionFluidEffect::predicate),
     PotionFluidEffect::new);
 
   @Override
@@ -51,7 +52,9 @@ public record PotionFluidEffect(float scale, DataComponentPredicate predicate) i
             used = level.value();
             if (action.execute()) {
               target.damageCooldownTime = 0;
-              effect.applyInstantenousEffect(directSource, attacker, target, instance.getAmplifier(), used * scale);
+              if (target.level() instanceof ServerLevel server) {
+                effect.applyInstantaneousEffect(server, directSource, attacker, target, instance.getAmplifier(), used * scale);
+              }
             }
           } else {
             // if the potion already exists, we scale up the existing time

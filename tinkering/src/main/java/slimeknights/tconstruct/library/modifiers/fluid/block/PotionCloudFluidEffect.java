@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.fluid.block;
 
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,10 +17,10 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 
 /** Effect to create a lingering cloud at the hit block */
-public record PotionCloudFluidEffect(float scale, DataComponentPredicate predicate) implements FluidEffect<FluidEffectContext.Block> {
+public record PotionCloudFluidEffect(float scale, DataComponentExactPredicate predicate) implements FluidEffect<FluidEffectContext.Block> {
   public static final RecordLoadable<PotionCloudFluidEffect> LOADER = RecordLoadable.create(
     FloatLoadable.FROM_ZERO.requiredField("scale", PotionCloudFluidEffect::scale),
-    TinkerLoadables.DATA_COMPONENT_PREDICATE.defaultField("components", DataComponentPredicate.EMPTY, PotionCloudFluidEffect::predicate),
+    TinkerLoadables.DATA_COMPONENT_PREDICATE.defaultField("components", DataComponentExactPredicate.EMPTY, PotionCloudFluidEffect::predicate),
     PotionCloudFluidEffect::new);
 
   @Override

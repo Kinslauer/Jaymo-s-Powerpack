@@ -102,7 +102,7 @@ public abstract class TinkerModule {
     return builder(color, SoundType.GLASS)
       .instrument(NoteBlockInstrument.HAT)
       .strength(0.3F).noOcclusion().isValidSpawn(NEVER_VALID_SPAWN)
-      .isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(Blocks::never);
+      .isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking((state, level, pos, box) -> false);
   }
 
   /** Builder that pre-supplies glass properties */

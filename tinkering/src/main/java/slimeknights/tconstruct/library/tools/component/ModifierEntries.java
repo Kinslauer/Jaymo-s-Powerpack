@@ -283,7 +283,7 @@ public class ModifierEntries implements Iterable<ModifierEntry>, CollectionCompo
       return EMPTY;
     }
     ListTag listNBT = (ListTag)tag;
-    if (listNBT.getElementType() != Tag.TAG_COMPOUND) {
+    if (!listNBT.isEmpty() && listNBT.get(0).getId() != Tag.TAG_COMPOUND) {
       return EMPTY;
     }
     return TagUtil.decode(CODEC, "modifier nbt", tag).orElse(EMPTY);

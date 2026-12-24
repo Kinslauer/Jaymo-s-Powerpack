@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.loot.tool;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +34,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
   /** Fixed materials on the tool, any nulls in the list will randomize */
   private final List<RandomMaterial> materials;
 
-  protected AddToolDataFunction(List<LootItemCondition> conditions, float damage, List<RandomMaterial> materials) {
+  protected AddToolDataFunction(Optional<Holder<LootItemCondition>> conditions, float damage, List<RandomMaterial> materials) {
     super(conditions);
     this.damage = damage;
     this.materials = materials;
@@ -101,7 +103,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunction build() {
-      return new AddToolDataFunction(getConditions(), damage, materials.build());
+      return new AddToolDataFunction(getCondition(), damage, materials.build());
     }
   }
 }

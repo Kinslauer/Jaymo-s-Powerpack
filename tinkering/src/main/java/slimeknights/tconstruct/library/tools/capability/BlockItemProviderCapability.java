@@ -16,7 +16,7 @@ import slimeknights.tconstruct.TConstruct;
  */
 public interface BlockItemProviderCapability {
   /** Item capability instance */
-  ItemCapability<BlockItemProviderCapability, @Nullable Void> CAPABILITY = ItemCapability.createVoid(TConstruct.getResource("block_provider"), BlockItemProviderCapability.class);
+  ItemCapability<BlockItemProviderCapability, @Nullable Void> CAPABILITY = new ItemCapability<>(TConstruct.getResource("block_provider").toString());
 
   /**
    * Utility to verify that a given stack does indeed contain a BlockItem

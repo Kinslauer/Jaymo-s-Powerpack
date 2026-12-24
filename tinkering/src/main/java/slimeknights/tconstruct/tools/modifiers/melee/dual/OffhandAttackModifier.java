@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.melee.dual;
 
+import slimeknights.tconstruct.library.tools.stack.BuilderKeys;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,7 +39,7 @@ public class OffhandAttackModifier extends NoLevelsModifier implements EntityInt
 
   @Override
   public void addVolatileData(ToolContext context, ModifierEntry modifier, VolatileBuilder builder, MutableDataComponentHolder volatileData) {
-    volatileData.putBoolean(DUEL_WIELDING, true);
+    builder.get(BuilderKeys.FLAGS).add(DUEL_WIELDING);
   }
 
   /** If true, we can use the attack */

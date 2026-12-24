@@ -1,5 +1,6 @@
 package com.jaymostinkering.neo.event.entity.player;
 
+import net.minecraft.world.phys.Vec3;
 import com.jaymostinkering.neo.common.util.TriState;
 import net.minecraft.world.entity.Entity;
 import com.jaymostinkering.neo.bus.ICancellableEvent;
@@ -101,10 +102,17 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
   /** Right clicking an entity, before the entity's own use; cancelling stops it with the cancellation result */
   public static class EntityInteract extends PlayerInteractEvent implements ICancellableEvent {
     private final Entity target;
+    private final Vec3 localPos;
 
-    public EntityInteract(Player player, InteractionHand hand, Entity target) {
+    public EntityInteract(Player player, InteractionHand hand, Entity target, Vec3 localPos) {
       super(player, hand, target.blockPosition(), null);
       this.target = target;
+      this.localPos = localPos;
+    }
+
+    /** Where on the target the player clicked, measured from the target's position */
+    public Vec3 getLocalPos() {
+      return localPos;
     }
 
     public Entity getTarget() {

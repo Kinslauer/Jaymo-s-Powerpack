@@ -17,6 +17,11 @@ public class DummyArmorMaterial implements IdAwareObject {
   private final Identifier id;
   private final SoundEvent equipSound;
 
+  @Override
+  public Identifier id() {
+    return id;
+  }
+
   public String getName() {
     return id.toString();
   }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -68,19 +69,19 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // assume empty unless we learn otherwise
     ItemStack result = ItemStack.EMPTY;
     if (!this.level.isClientSide() && this.level.getServer() != null) {
-      RecipeManager manager = this.level.getServer().recipeAccess();
+      RecipeManager manager = this.level.getServer().getRecipeManager();
 
       // first, try the cached recipe
       RecipeHolder<CraftingRecipe> holder = lastRecipe;
       // if it does not match, find a new recipe
       // note we intentionally have no player access during matches, that could lead to an unstable recipe
-      if (holder == null || !holder.value().matches(this.craftingInventory, this.level)) {
-        holder = manager.getRecipeFor(RecipeType.CRAFTING, this.craftingInventory, this.level).orElse(null);
+      if (holder == null || !holder.value().matches(this.craftingInventory.asCraftInput(), this.level)) {
+        holder = manager.getRecipeFor(RecipeType.CRAFTING, this.craftingInventory.asCraftInput(), this.level).orElse(null);
       }
 
       // if we have a recipe, fetch its result
       if (holder != null) {
-        result = holder.value().assemble(this.craftingInventory);
+        result = holder.value().assemble(this.craftingInventory.asCraftInput());
 
         // sync if the recipe is different
         if (holder != lastRecipe) {
@@ -89,8 +90,8 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
         }
       }
     }
-    else if (this.lastRecipe != null && this.lastRecipe.value().matches(this.craftingInventory, this.level)) {
-      result = this.lastRecipe.value().assemble(this.craftingInventory);
+    else if (this.lastRecipe != null && this.lastRecipe.value().matches(this.craftingInventory.asCraftInput(), this.level)) {
+      result = this.lastRecipe.value().assemble(this.craftingInventory.asCraftInput());
     }
     return result;
   }
@@ -105,7 +106,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     RecipeHolder<CraftingRecipe> holder = this.lastRecipe; // local variable just to prevent race conditions if the field changes, though that is unlikely
 
     // try matches again now that we have player access
-    if (holder == null || this.level == null || !holder.value().matches(craftingInventory, level)) {
+    if (holder == null || this.level == null || !holder.value().matches(craftingInventory.asCraftInput(), level)) {
       return ItemStack.EMPTY;
     }
 
@@ -128,7 +129,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 //      }
 //    }
 
-    ItemStack result = holder.value().assemble(craftingInventory);
+    ItemStack result = holder.value().assemble(craftingInventory.asCraftInput());
     return result;
   }
 
@@ -155,11 +156,14 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
     // update all slots in the inventory
     // remove remaining items
-    NonNullList<ItemStack> remaining = recipe.getRemainingItems(craftingInventory);
-    //noinspection DataFlowIssue  badly annotated
-    for (int i = 0; i < remaining.size(); ++i) {
+    // the recipe sees the grid with its empty edges trimmed off, so slots are found from the trimmed position
+    CraftingInput.Positioned positioned = craftingInventory.asPositionedCraftInput();
+    CraftingInput input = positioned.input();
+    NonNullList<ItemStack> remaining = recipe.getRemainingItems(input);
+    for (int index = 0; index < remaining.size(); ++index) {
+      int i = (index % input.width()) + positioned.left() + ((index / input.width()) + positioned.top()) * craftingInventory.getWidth();
       ItemStack original = this.getItem(i);
-      ItemStack newStack = remaining.get(i);
+      ItemStack newStack = remaining.get(index);
 
       // if empty or size 1, set directly (decreases by 1)
       if (original.isEmpty() || original.getCount() == 1) {

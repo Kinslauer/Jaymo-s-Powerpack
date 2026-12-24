@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import com.jaymostinkering.neo.fluids.FluidType;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -58,7 +59,7 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<MeltingRecipeInput> 
 
   /** Gets the temperature for a fluid */
   static int getTemperature(Fluid fluid) {
-    return fluid.getFluidType().getTemperature() - 300;
+    return FluidType.of(fluid).getTemperature() - 300;
   }
 
   /** Gets the temperature for a fluid */

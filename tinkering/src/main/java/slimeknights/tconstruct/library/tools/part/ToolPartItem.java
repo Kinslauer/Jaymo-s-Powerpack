@@ -83,7 +83,7 @@ public class ToolPartItem extends MaterialItem implements IToolPart {
             if (!text.isEmpty()) {
               tooltip.accept(Component.empty());
               tooltip.accept(stats.getLocalizedName().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE));
-              tooltip.addAll(text);
+              text.forEach(tooltip);
             }
           }
         } else if (key != TooltipKey.CONTROL) {

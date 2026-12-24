@@ -54,7 +54,7 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     if (masterChanged) {
       // anything holding on to the old master's handler through this block lets go of it
       LazyOptional.invalidateAll(this);
-      level.blockUpdated(worldPosition, getBlockState().getBlock());
+      level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
     }
   }
 

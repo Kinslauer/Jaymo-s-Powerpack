@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -91,7 +92,15 @@ public class ToolHarvestLogic {
     ServerLevel world = context.getWorld();
     BlockPos pos = context.getPos();
     if (removed == null) {
-      removed = state.onDestroyedByPlayer(world, pos, context.getPlayer(), context.canHarvest(), world.getFluidState(pos));
+      ServerPlayer player = context.getPlayer();
+      if (player != null) {
+        state.getBlock().playerWillDestroy(world, pos, state, player);
+      } else {
+        // no player to blame, so just the break effects, as the player hook would crash on blocks piglins guard
+        world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
+        world.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(context.getLiving(), state));
+      }
+      removed = world.setBlock(pos, world.getFluidState(pos).createLegacyBlock(), Block.UPDATE_ALL);
     }
     // if removed by anything, finally destroy it
     if (removed) {
@@ -190,7 +199,7 @@ public class ToolHarvestLogic {
       // normally this is sent within one of the block breaking hooks that is called on both sides, suppressing the packet being sent to the breaking player
       // we only break the center block client side, so need to send the event directly
       // TODO: in theory, we can use this to reduce the number of sounds playing on breaking a lot of blocks, would require sending a custom packet if we want the particles still
-      world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(context.getState()));
+      world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(context.getState()));
       Objects.requireNonNull(context.getPlayer()).connection.send(new ClientboundBlockUpdatePacket(world, pos));
       return true;
     }
@@ -237,7 +246,7 @@ public class ToolHarvestLogic {
       // no harvest context
       player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
       ToolHarvestContext context = new ToolHarvestContext(world, serverPlayer, state, pos, sideHit,
-        !player.isCreative() && state.canHarvestBlock(world, pos, player), false);
+        !player.isCreative() && player.hasCorrectToolForDrops(state), false);
       breakBlock(tool, ItemStack.EMPTY, context, true);
       player.setItemInHand(InteractionHand.MAIN_HAND, stack);
     } else {
@@ -263,7 +272,7 @@ public class ToolHarvestLogic {
     // add in harvest info
     // must not be broken, and the tool definition must be effective
     ToolHarvestContext context = new ToolHarvestContext(world, player, projectile, state, pos, sideHit,
-                                                        !player.isCreative() && state.canHarvestBlock(world, pos, player),
+                                                        !player.isCreative() && player.hasCorrectToolForDrops(state),
                                                         IsEffectiveToolHook.isEffective(tool, state));
     // tell modifiers we are about to harvest, lets them add for instance modifiers conditioned on harvesting
     for (ModifierEntry entry : tool.getModifierList()) {

@@ -501,6 +501,11 @@ public class ModifiableItem extends Item implements IItemExtension, IModifiableD
 
   /* Misc */
 
+  /** Gets the attributes the stack gives in the main hand, as its item reports them */
+  private static Multimap<Holder<Attribute>,AttributeModifier> getHeldAttributes(ItemStack stack) {
+    return stack.getItem() instanceof IItemExtension extension ? extension.getAttributeModifiers(EquipmentSlot.MAINHAND, stack) : ImmutableMultimap.of();
+  }
+
   /**
    * Logic to prevent reanimation on tools when properties such as autorepair change.
    * @param oldStack      Old stack instance
@@ -530,8 +535,8 @@ public class ModifiableItem extends Item implements IItemExtension, IModifiableD
     }
 
     // if the attributes changed, reequip
-    Multimap<Holder<Attribute>,AttributeModifier> attributesNew = newStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-    Multimap<Holder<Attribute>, AttributeModifier> attributesOld = oldStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+    Multimap<Holder<Attribute>,AttributeModifier> attributesNew = getHeldAttributes(newStack);
+    Multimap<Holder<Attribute>, AttributeModifier> attributesOld = getHeldAttributes(oldStack);
     if (attributesNew.size() != attributesOld.size()) {
       return true;
     }

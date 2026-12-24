@@ -200,7 +200,7 @@ public class ToolEvents {
     }
     // I cannot think of a reason to run when invulnerable
     DamageSource source = event.getSource();
-    if (entity.isInvulnerableTo(source)) {
+    if (!(entity.level() instanceof ServerLevel hurtLevel) || entity.isInvulnerableTo(hurtLevel, source)) {
       return;
     }
 
@@ -269,7 +269,7 @@ public class ToolEvents {
     // determine if there is any modifiable armor, if not nothing to do
     DamageSource source = event.getSource();
     EquipmentContext context = new EquipmentContext(entity);
-    int vanillaModifier = 0;
+    float vanillaModifier = 0;
     float modifierValue = 0;
     float originalDamage = event.getAmount();
 
@@ -467,7 +467,7 @@ public class ToolEvents {
     if (amount >= 2 && Config.COMMON.dropDragonScales.get() && entity.getType() == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON
         && source.is(DamageTypeTags.IS_EXPLOSION) && source.getEntity() != null && source.getEntity().getType() == EntityTypes.PLAYER) {
       // drops up to 1 scale per heart lost, capping at 5 scales
-      ModifierUtil.dropItem(entity, new ItemStack(TinkerModifiers.dragonScale, 1 + entity.level().getRandom().nextInt(Math.min(5, (int)(amount / 2)))));
+      ModifierUtil.dropItem(entity, new ItemStack(TinkerModifiers.dragonScale.get(), 1 + entity.level().getRandom().nextInt(Math.min(5, (int)(amount / 2)))));
     }
   }
 
@@ -615,7 +615,7 @@ public class ToolEvents {
         slotType = ModifierUtil.getLootingSlot(holder);
         ItemStack held = holder.getItemBySlot(slotType);
         if (held.is(TinkerTags.Items.MODIFIABLE) && slotType != EquipmentSlot.MAINHAND) {
-          level = held.getEnchantmentLevel(enchantment);
+          level = EnchantmentHelper.getItemEnchantmentLevel(enchantment, held);
         }
       }
 

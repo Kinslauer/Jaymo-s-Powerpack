@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.util.Prediction;
@@ -67,7 +68,7 @@ public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
   @Override
   public int getMaxStackSize(ItemStack stack) {
     if (!limitStackSize) {
-      return super.getMaxStackSize(stack);
+      return IItemExtension.super.getMaxStackSize(stack);
     }
     return isFilled(stack) ? 16: 64;
   }
@@ -81,7 +82,9 @@ public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
       if (flag.isAdvanced()) {
         tooltip.accept(Component.translatable(FLUID_ID, Loadables.FLUID.getKey(fluid)).withStyle(ChatFormatting.DARK_GRAY));
       }
-      FluidTooltipHandler.appendMaterial(fluid, contents.getAmount(), tooltip);
+      List<Component> material = new ArrayList<>();
+      FluidTooltipHandler.appendMaterial(fluid, contents.getAmount(), material);
+      material.forEach(tooltip);
     }
     else {
       super.appendHoverText(stack, context, display, tooltip, flag);

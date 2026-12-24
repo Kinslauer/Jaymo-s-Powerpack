@@ -96,7 +96,7 @@ public record FluidComponents(Fluid fluid, DataComponentPatch components) implem
 
   /** Gets the fluid from the given stack */
   public static FluidComponents get(DataComponentHolder stack) {
-    return stack.getOrDefault(TinkerData.FLUID, EMPTY);
+    return stack.getOrDefault(TinkerData.FLUID.get(), EMPTY);
   }
 
   /** Updates a stack with the given fluid components */

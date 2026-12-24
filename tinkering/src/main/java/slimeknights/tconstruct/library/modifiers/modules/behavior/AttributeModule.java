@@ -119,7 +119,7 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
     if (condition.matches(tool, modifier)) {
       AttributeModifier attributeModifier = createModifier(tool, modifier, slot);
       if (attributeModifier != null) {
-        consumer.accept(attribute.value(), attributeModifier);
+        consumer.accept(attribute, attributeModifier);
       }
     }
   }

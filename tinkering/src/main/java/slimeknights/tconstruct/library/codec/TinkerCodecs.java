@@ -17,22 +17,8 @@ import java.util.stream.Stream;
 
 /** This class contains codecs for various vanilla things that we need to use in codecs. */
 public class TinkerCodecs {
-  /** Codec for serializing a vanilla ingredient directly into a modded ingredient. Will serialize as "item" or "tag" if simple, or as "match" if complex */
-  public static final MapCodec<Ingredient> NESTED = Codec.mapEither(
-    Ingredient.CODEC.fieldOf("match"),
-    Ingredient.Value.MAP_CODEC
-  ).xmap(
-    either -> either.map(Function.identity(), value -> Ingredient.fromValues(Stream.of(value))),
-    ingredient -> {
-      // cannot serialize custom - conflicting types
-      if (ingredient.isCustom()) {
-        return Either.left(ingredient);
-      }
-      // list means we need to nest it anyway
-      Ingredient.Value[] values = ingredient.getValues();
-      return values.length != 1 ? Either.left(ingredient) : Either.right(values[0]);
-    }
-  );
+  /** Codec for a vanilla ingredient inside a modded ingredient, under "match". Ingredients no longer have an object form to merge into the parent. */
+  public static final MapCodec<Ingredient> NESTED = Ingredient.CODEC.fieldOf("match");
 
   /** Codec for a holder set of instruments. Used in {@link slimeknights.tconstruct.library.recipe.ingredient.InstrumentIngredient} */
   /** Instruments are a data registry, so this needs registry access when parsing */

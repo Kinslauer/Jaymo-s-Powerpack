@@ -155,23 +155,9 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     super.tick();
 
     HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-    boolean teleported = false;
-    if (hit.getType() == HitResult.Type.BLOCK) {
-      BlockPos pos = ((BlockHitResult)hit).getBlockPos();
-      BlockState state = this.level().getBlockState(pos);
-      if (state.is(Blocks.NETHER_PORTAL)) {
-        this.handleInsidePortal(pos);
-        teleported = true;
-      } else if (state.is(Blocks.END_GATEWAY)) {
-        if (this.level().getBlockEntity(pos) instanceof TheEndGatewayBlockEntity gateway && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
-          TheEndGatewayBlockEntity.teleportEntity(this.level(), pos, state, this, gateway);
-        }
-        teleported = true;
-      }
-    }
-
+    // portals and gateways take the shuriken through the blocks it passes, handled after the move below
     HitResult.Type type = hit.getType();
-    if (type != HitResult.Type.MISS && !teleported) {
+    if (type != HitResult.Type.MISS) {
       if (!stack.isEmpty() && type == HitResult.Type.ENTITY && ModifierUtil.canPerformAction(getTool(), TinkerItemAbilities.SHIELD_DISABLE)) {
         ModifierUtil.disableShield(((EntityHitResult)hit).getEntity());
       }
@@ -180,7 +166,6 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     }
 
     // update position
-    this.checkInsideBlocks();
     Vec3 movement = this.getDeltaMovement();
     double x = this.getX() + movement.x;
     double y = this.getY() + movement.y;
@@ -206,6 +191,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     }
 
     this.setPos(x, y, z);
+    this.applyEffectsFromBlocks();
 
     // check if any tasks are ready
     if (!tasks.isEmpty() && !stack.isEmpty()) {

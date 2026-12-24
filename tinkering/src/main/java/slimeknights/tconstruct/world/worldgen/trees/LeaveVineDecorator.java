@@ -32,7 +32,7 @@ public class LeaveVineDecorator extends TreeDecorator {
 
   @Override
   protected TreeDecoratorType<?> type() {
-    return TinkerStructures.leaveVineDecorator.get();
+    return WorldgenTypes.leaveVineDecorator.get();
   }
 
   @Override

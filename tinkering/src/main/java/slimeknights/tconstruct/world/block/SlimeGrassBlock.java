@@ -109,7 +109,7 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
   public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
     // based on vanilla logic, reimplemented to remove dirt hardcode
     // prevent loading unloaded chunks
-    if (!world.isAreaLoaded(pos, 3)) return;
+    if (!world.hasChunksAt(pos.offset(-3, -3, -3), pos.offset(3, 3, 3))) return;
 
     // if this is no longer valid grass, destroy
     if (!isValidPos(state, world, pos)) {
@@ -139,7 +139,7 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
       return false;
     }
     // fallback to light level check
-    return LightEngine.getLightBlockInto(world, targetState, pos, aboveState, above, Direction.UP, aboveState.getLightBlock(world, above)) < world.getMaxLightLevel();
+    return LightEngine.getLightDampeningInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < LightEngine.MAX_LEVEL;
   }
 
   /** Checks if the grass at the given position can spread */

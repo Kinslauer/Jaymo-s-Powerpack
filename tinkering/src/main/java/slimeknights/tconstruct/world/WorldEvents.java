@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world;
 
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,12 +42,15 @@ public class WorldEvents {
   static void creeperKill(LivingDropsEvent event) {
     Entity entity = event.getSource().getEntity();
     if (entity instanceof Creeper creeper) {
-      if (creeper.canDropMobsSkull()) {
+      // same rule the game uses for a charged creeper's one head
+      if (creeper.isPowered() && !creeper.droppedSkulls) {
         LivingEntity dying = event.getEntity();
         TinkerHeadType headType = TinkerHeadType.fromEntityType(dying.getType());
         if (headType != null && Config.COMMON.headDrops.get(headType).get()) {
-          creeper.increaseDroppedSkulls();
-          event.getDrops().add(dying.spawnAtLocation(TinkerWorld.heads.get(headType)));
+          creeper.droppedSkulls = true;
+          ItemEntity head = new ItemEntity(dying.level(), dying.getX(), dying.getY(), dying.getZ(), new ItemStack(TinkerWorld.heads.get(headType)));
+          head.setDefaultPickUpDelay();
+          event.getDrops().add(head);
         }
       }
     }

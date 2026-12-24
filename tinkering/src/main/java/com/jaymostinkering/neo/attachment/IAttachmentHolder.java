@@ -37,4 +37,29 @@ public interface IAttachmentHolder {
   default <T> T removeData(Supplier<AttachmentType<T>> type) {
     return type.get().removeData((AttachmentTarget) this);
   }
+
+  /* The same by the type itself, for types read from data */
+
+  default <T> T getData(AttachmentType<T> type) {
+    return type.getData((AttachmentTarget) this);
+  }
+
+  @Nullable
+  default <T> T getExistingDataOrNull(AttachmentType<T> type) {
+    return type.getExistingData((AttachmentTarget) this);
+  }
+
+  default <T> boolean hasData(AttachmentType<T> type) {
+    return type.hasData((AttachmentTarget) this);
+  }
+
+  @Nullable
+  default <T> T setData(AttachmentType<T> type, T value) {
+    return type.setData((AttachmentTarget) this, value);
+  }
+
+  @Nullable
+  default <T> T removeData(AttachmentType<T> type) {
+    return type.removeData((AttachmentTarget) this);
+  }
 }

@@ -154,7 +154,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     this.currentError = null;
 
     if (!this.level.isClientSide() && this.level.getServer() != null) {
-      RecipeManager manager = this.level.getServer().recipeAccess();
+      RecipeManager manager = this.level.getServer().getRecipeManager();
 
       // first, try the cached recipe
       RecipeHolder<ITinkerStationRecipe> holder = lastRecipe;
@@ -348,7 +348,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   protected void collectImplicitComponents(DataComponentMap.Builder components) {
     super.collectImplicitComponents(components);
     if (material.isPresent()) {
-      components.set(TinkerData.MATERIAL, material);
+      components.set(TinkerData.MATERIAL.get(), material);
     }
   }
 
@@ -357,7 +357,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     super.applyImplicitComponents(components);
     // skip if the texture is already set
     if (texture == Blocks.AIR) {
-      setMaterial(components.getOrDefault(TinkerData.MATERIAL, MaterialHolder.UNKNOWN));
+      setMaterial(components.getOrDefault(TinkerData.MATERIAL.get(), MaterialHolder.UNKNOWN));
     }
   }
 

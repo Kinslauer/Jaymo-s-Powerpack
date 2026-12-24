@@ -178,7 +178,7 @@ public class CastingFluidHandler implements IFluidHandler {
       setFluid(FluidStack.parseOptional(registries, nbt.getCompoundOrEmpty(TAG_FLUID)));
     }
     if (nbt.contains(TAG_FILTER)) {
-      filter = BuiltInRegistries.FLUID.get(Identifier.tryParse(nbt.getStringOr(TAG_FILTER, "")));
+      filter = BuiltInRegistries.FLUID.getValue(Identifier.tryParse(nbt.getStringOr(TAG_FILTER, "")));
     }
   }
 

@@ -113,7 +113,7 @@ public class InteractionHandler {
         InteractionHand hand = event.getHand();
 
         // initial entity interaction
-        InteractionResult result = target.interact(player, hand);
+        InteractionResult result = target.interact(player, hand, event.getLocalPos());
         if (result.consumesAction()) {
           event.setCancellationResult(result);
           return;
@@ -194,7 +194,7 @@ public class InteractionHandler {
         TriState useBlock = event.getUseBlock();
         Level level = player.level();
         if (useBlock == TriState.TRUE || (useBlock != TriState.FALSE
-                                         && (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).doesSneakBypassUse(level, pos, player)))) {
+                                         && (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).isEmpty()))) {
           BlockState state = level.getBlockState(pos);
           // interact using the empty item
           InteractionResult itemResult = state.useItemOn(ItemStack.EMPTY, level, player, hand, trace);
@@ -203,7 +203,7 @@ public class InteractionHandler {
               CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
             }
             event.setCanceled(true);
-            event.setCancellationResult(itemResult.result());
+            event.setCancellationResult(itemResult);
             return;
           }
           // interact directly

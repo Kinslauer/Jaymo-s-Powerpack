@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.logic;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import slimeknights.mantle.network.PacketHelper;
 import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.entity.EntityTypes;
@@ -135,7 +137,7 @@ public class ModifierEvents {
           RandomSource random = target.getRandom();
           // if the stack is gold, and it drops, we get it
           // don't have to worry about checking if it already dropped, the stacks are removed on drop
-          if (!stack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(stack) && stack.makesPiglinsNeutral(target) && random.nextFloat() < extraChance) {
+          if (!stack.isEmpty() && !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP) && CommonHooks.makesPiglinsNeutral(stack, target) && random.nextFloat() < extraChance) {
             // mobs damage items on drop, its kinda weird
             if (stack.isDamageableItem()) {
               stack.setDamageValue(stack.getMaxDamage() - random.nextInt(1 + random.nextInt(Math.max(stack.getMaxDamage() - 3, 1))));
@@ -164,7 +166,7 @@ public class ModifierEvents {
     }
     // this is the latest we can add slot markers to the items so we can return them to slots
     LivingEntity entity = event.getEntity();
-    if (!entity.level().getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && entity instanceof Player player && !(player instanceof FakePlayer)) {
+    if (entity.level() instanceof ServerLevel deathLevel && !deathLevel.getGameRules().get(GameRules.KEEP_INVENTORY) && entity instanceof Player player && !(player instanceof FakePlayer)) {
       // start with the hotbar, must be soulbound or soul belt
       boolean soulBelt = player.getData(TinkerData.SOUL_BELT) > 0;
       Inventory inventory = player.getInventory();
@@ -220,8 +222,8 @@ public class ModifierEvents {
 
     // critical boost is defined where the base value is 150%, setting smaller amounts can reduce the critical damage
     // this event however is defined in terms of adding or subtracting critical, so just treat it as additive
-    Holder<Attribute> attribute = TinkerAttributes.CRITICAL_DAMAGE.get();
-    double criticalBoost = living.getAttributeValue(attribute) - attribute.getDefaultValue();
+    Holder<Attribute> attribute = TinkerAttributes.CRITICAL_DAMAGE;
+    double criticalBoost = living.getAttributeValue(attribute) - attribute.value().getDefaultValue();
     if (criticalBoost > 0) {
       // make it critical if we meet our simpler conditions, note this does not boost attack damage
       if (!event.isCriticalHit() && TinkerPredicate.AIRBORNE.matches(living)) {
@@ -239,9 +241,9 @@ public class ModifierEvents {
   @SubscribeEvent
   static void onPotionStart(MobEffectEvent.Added event) {
     MobEffectInstance newEffect = event.getEffectInstance();
-    if (!newEffect.isInfiniteDuration() && !newEffect.getCurativeItems().isEmpty()) {
+    if (!newEffect.isInfiniteDuration() && !newEffect.getCures().isEmpty()) {
       // use two different stats based on whether the effect is beneficial
-      boolean beneficial = newEffect.getEffect().isBeneficial();
+      boolean beneficial = newEffect.getEffect().value().isBeneficial();
       LivingEntity entity = event.getEntity();
       double multiplier = entity.getAttributeValue(beneficial ? TinkerAttributes.GOOD_EFFECT_DURATION : TinkerAttributes.BAD_EFFECT_DURATION);
       if (multiplier != 1) {
@@ -375,11 +377,7 @@ public class ModifierEvents {
                 // use the shield accuracy and velocity stats when reflecting
                 float velocity = ConditionalStatModifierHook.getModifiedStat(tool, target, ToolStats.VELOCITY) * 1.1f;
                 projectile.shoot(reboundAngle.x, reboundAngle.y, reboundAngle.z, velocity, ModifierUtil.getInaccuracy(tool, target));
-                if (projectile instanceof AbstractHurtingProjectile hurting) {
-                  hurting.xPower = reboundAngle.x * 0.1;
-                  hurting.yPower = reboundAngle.y * 0.1;
-                  hurting.zPower = reboundAngle.z * 0.1;
-                }
+                // fireballs and the like speed up along whichever way they are moving, so the new heading is all they need
                 if (target.getType() == EntityTypes.PLAYER) {
                   PacketHelper.sendVanillaPacket(target, new ClientboundSetEntityMotionPacket(projectile));
                 }
@@ -401,7 +399,7 @@ public class ModifierEvents {
       // endermen are hardcoded to not take arrow damage, so disagree by reimplementing arrow damage right here
       // blacklist lets us not run on tridents or thrown tools. Former does not work with enderference, latter does so internally
       EntityType<?> projectileType = projectile.getType();
-      if (TinkerEffects.needsEnderferenceOverride(target) && !projectileType.is(TinkerTags.EntityTypes.ENDERFERENCE_ARROW_BLACKLIST) && projectile instanceof AbstractArrow arrow) {
+      if (TinkerEffects.needsEnderferenceOverride(target) && !projectile.is(TinkerTags.EntityTypes.ENDERFERENCE_ARROW_BLACKLIST) && projectile instanceof AbstractArrow arrow) {
         // first, give up if we reached pierce capacity, and ensure list are created
         int pierce = arrow.getPierceLevel();
         if (pierce > 0) {
@@ -445,18 +443,11 @@ public class ModifierEvents {
             target.setArrowCount(target.getArrowCount() + 1);
           }
 
-          // knockback from punch
-          int knockback = arrow.getKnockback();
-          if (knockback > 0) {
-            Vec3 knockbackVec = arrow.getDeltaMovement().multiply(1.0D, 0.0D, 1.0D).normalize().scale(knockback * 0.6D);
-            if (knockbackVec.lengthSqr() > 0.0D) {
-              target.push(knockbackVec.x, 0.1D, knockbackVec.z);
-            }
-          }
+          // knockback from punch and the bow's enchantments
+          arrow.doKnockback(target, damageSource);
 
-          if (!level.isClientSide() && livingOwner != null) {
-            EnchantmentHelper.doPostHurtEffects(target, livingOwner);
-            EnchantmentHelper.doPostDamageEffects(livingOwner, target);
+          if (level instanceof ServerLevel serverLevel) {
+            EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, target, damageSource, arrow.getWeaponItem());
           }
 
           arrow.doPostHurtEffects(target);
@@ -465,11 +456,11 @@ public class ModifierEvents {
             arrow.piercedAndKilledEntities.add(target);
           }
 
-          if (!level.isClientSide() && arrow.shotFromCrossbow() && owner instanceof ServerPlayer player) {
+          if (!level.isClientSide() && owner instanceof ServerPlayer player) {
             if (arrow.piercedAndKilledEntities != null) {
-              CriteriaTriggers.KILLED_BY_CROSSBOW.trigger(player, arrow.piercedAndKilledEntities);
+              CriteriaTriggers.KILLED_BY_ARROW.trigger(player, arrow.piercedAndKilledEntities, arrow.firedFromWeapon);
             } else if (!target.isAlive()) {
-              CriteriaTriggers.KILLED_BY_CROSSBOW.trigger(player, List.of(target));
+              CriteriaTriggers.KILLED_BY_ARROW.trigger(player, List.of(target), arrow.firedFromWeapon);
             }
           }
 
@@ -483,9 +474,9 @@ public class ModifierEvents {
           arrow.setDeltaMovement(arrow.getDeltaMovement().scale(-0.1D));
           arrow.setYRot(arrow.getYRot() + 180.0F);
           arrow.yRotO += 180.0F;
-          if (!level.isClientSide() && arrow.getDeltaMovement().lengthSqr() < 1.0E-7D) {
+          if (level instanceof ServerLevel serverLevel && arrow.getDeltaMovement().lengthSqr() < 1.0E-7D) {
             if (arrow.pickup == AbstractArrow.Pickup.ALLOWED) {
-              arrow.spawnAtLocation(arrow.getPickupItem(), 0.1F);
+              arrow.spawnAtLocation(serverLevel, arrow.getPickupItem(), 0.1F);
             }
 
             ReusableProjectile.discard(projectile);

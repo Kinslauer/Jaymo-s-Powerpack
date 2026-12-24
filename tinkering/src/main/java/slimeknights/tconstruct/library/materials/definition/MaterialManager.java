@@ -1,5 +1,12 @@
 package slimeknights.tconstruct.library.materials.definition;
 
+import com.mojang.serialization.JsonOps;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonSerializer;
+import slimeknights.mantle.util.JsonHelper;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.util.ExtraCodecs;
 import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
@@ -65,12 +72,22 @@ public class MaterialManager extends SimpleJsonResourceReloadListener<JsonElemen
   public static final ResourceKey<? extends Registry<IMaterial>> REGISTRY_KEY = ResourceKey.createRegistryKey(TConstruct.getResource("materials"));
 
   /** GSON for loading materials */
-  public static final Gson GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, new Identifier.Serializer())
-    .registerTypeHierarchyAdapter(ICondition.class, ConditionSerializer.INSTANCE)
-    .setPrettyPrinting()
-    .disableHtmlEscaping()
+  public static final Gson GSON = JsonHelper.DEFAULT_GSON.newBuilder()
+    .registerTypeHierarchyAdapter(ICondition.class, new ConditionAdapter())
     .create();
+
+  /** Reads and writes load conditions through their codec */
+  private static class ConditionAdapter implements JsonSerializer<ICondition>, JsonDeserializer<ICondition> {
+    @Override
+    public ICondition deserialize(JsonElement json, java.lang.reflect.Type type, JsonDeserializationContext context) throws JsonParseException {
+      return ICondition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+    }
+
+    @Override
+    public JsonElement serialize(ICondition condition, java.lang.reflect.Type type, JsonSerializationContext context) {
+      return ICondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow();
+    }
+  }
 
   /** Runnable to run after loading material stats */
   private final Runnable onLoaded;
@@ -234,8 +251,8 @@ public class MaterialManager extends SimpleJsonResourceReloadListener<JsonElemen
 
 
     // load modifier tags
-    TagLoader<IMaterial> tagLoader = new TagLoader<>(id -> getMaterial(MaterialId.create(id)), TAG_FOLDER);
-    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.loadAndBuild(resourceManagerIn));
+    TagLoader<IMaterial> tagLoader = new TagLoader<>((id, required) -> getMaterial(MaterialId.create(id)), TAG_FOLDER);
+    this.tags = GenericTagUtil.mapLoaderResults(REGISTRY_KEY, tagLoader.build(tagLoader.load(resourceManagerIn)));
     this.reverseTags = GenericTagUtil.reverseTags(IMaterial::getId, tags);
     log.info("Loaded {} material tags for {} materials in {} ms", tags.size(), reverseTags.size(), (System.nanoTime() - timeStep) / 1000000f);
   }

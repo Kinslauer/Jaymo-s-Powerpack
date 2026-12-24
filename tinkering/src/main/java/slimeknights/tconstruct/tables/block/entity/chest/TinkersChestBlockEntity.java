@@ -62,7 +62,7 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   protected void collectImplicitComponents(DataComponentMap.Builder components) {
     super.collectImplicitComponents(components);
     if (hasColor) {
-      components.set(DataComponents.DYED_COLOR, new DyedItemColor(color, true));
+      components.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
     }
   }
 

@@ -211,7 +211,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
             time = NO_RECIPE;
             recipe = findRecipe(recipeType, stack, level, modifier.id());
             if (recipe != null) {
-              time = recipe.getCookingTime();
+              time = recipe.cookingTime();
             }
           }
           // negative time means can't cook (no recipe)
@@ -281,7 +281,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
                   // shrink stack
                   mutableInput.set(i, stack);
                   // update time to cook again
-                  time = recipe.getCookingTime();
+                  time = recipe.cookingTime();
                 }
 
                 // play sound
@@ -289,7 +289,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
                   level.playSound(null, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE, holder.getSoundSource(), 1, 1);
 
                   // grant XP
-                  float experience = recipe.getExperience();
+                  float experience = recipe.experience();
                   if (experience > 0 && level instanceof ServerLevel serverLevel) {
                     int floored = Mth.floor(experience);
                     float fraction = Mth.frac(experience);

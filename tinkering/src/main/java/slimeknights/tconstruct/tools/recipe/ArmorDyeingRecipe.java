@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -96,7 +97,7 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, MultiNamedRecipe
     for (int i = 0; i < inv.getInputCount(); i++) {
       ItemStack stack = inv.getInput(i);
       if (!stack.isEmpty()) {
-        DyeColor dye = DyeColor.getColor(stack);
+        DyeColor dye = stack.get(DataComponents.DYE);
         if (dye != null) {
           int rgb = dye.getTextureDiffuseColor();
           int r = ARGB.red(rgb);
@@ -183,7 +184,8 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, MultiNamedRecipe
     private final int brightness;
     public DisplayRecipe(List<ItemStack> tools, DyeColor color) {
       this.toolWithoutModifier = tools;
-      this.dyes = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, color.getTag()).map(ItemStack::new).toList();
+      // every item that counts as this dye, vanilla or not
+      this.dyes = BuiltInRegistries.ITEM.stream().filter(item -> item.components().get(DataComponents.DYE) == color).map(ItemStack::new).toList();
       this.variant = Component.translatable("color.minecraft." + color.getSerializedName());
 
       int diffuseColor = color.getTextureDiffuseColor();

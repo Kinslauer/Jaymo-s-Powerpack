@@ -17,6 +17,6 @@ public class CreativeTabDeferredRegister extends DeferredRegister<CreativeModeTa
 
   /** Registers a creative tab after running the given builder */
   public DeferredHolder<CreativeModeTab,CreativeModeTab> registerTab(String name, UnaryOperator<CreativeModeTab.Builder> builder) {
-    return register(name, id -> builder.apply(CreativeModeTab.builder().title(Component.translatable(Util.makeDescriptionId("itemGroup", id)))).build());
+    return register(name, id -> builder.apply(net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(Component.translatable(Util.makeDescriptionId("itemGroup", id)))).build());
   }
 }

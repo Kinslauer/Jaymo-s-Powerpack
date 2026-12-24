@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation;
 
+import net.minecraft.world.item.crafting.PlacementInfo;
 import slimeknights.mantle.util.RegistryHelper;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
@@ -56,18 +57,27 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
   }
 
   @Override
-  default ItemStack getResultItem(HolderLookup.Provider registries) {
-    return ItemStack.EMPTY;
-  }
-
-  @Override
   default ItemStack assemble(CraftingInput input) {
-    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     return ItemStack.EMPTY;
   }
 
   @Override
-  default RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+  default boolean showNotification() {
+    return false;
+  }
+
+  @Override
+  default String group() {
+    return "";
+  }
+
+  @Override
+  default PlacementInfo placementInfo() {
+    return PlacementInfo.NOT_PLACEABLE;
+  }
+
+  @Override
+  default RecipeSerializer<? extends CraftingRecipe> getSerializer() {
     throw new UnsupportedOperationException();
   }
 }

@@ -33,7 +33,7 @@ public class PlayerBeheadingRecipe extends SeveringRecipe {
   public ItemStack getOutput(Entity entity) {
     ItemStack stack = new ItemStack(Items.PLAYER_HEAD);
     if (entity instanceof Player player) {
-      stack.set(DataComponents.PROFILE, new ResolvableProfile(player.getGameProfile()));
+      stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
     }
     return stack;
   }

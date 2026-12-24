@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.block;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import lombok.Getter;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
@@ -100,7 +102,8 @@ public class WeatheringPlatformBlock extends PlatformBlock implements IToolModif
         stack.shrink(1);
       }
       level.setBlock(pos, TinkerCommons.waxedCopperPlatform.get(age).withPropertiesOf(state), 11);
-      level.levelEvent(player, LevelEvent.PARTICLES_AND_SOUND_WAX_ON, pos, 0);
+      level.levelEvent(player, LevelEvent.PARTICLES_WAX_ON, pos, 0);
+      level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F);
       return InteractionResult.SUCCESS;
     }
     return InteractionResult.TRY_WITH_EMPTY_HAND;

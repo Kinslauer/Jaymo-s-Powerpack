@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.jaymostinkering.neo.common.util.TagBridge;
@@ -58,8 +59,9 @@ public class FancyItemFrameEntity extends ItemFrame {
   }
 
   @Override
-  public InteractionResult interact(Player player, InteractionHand hand) {
+  public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
     if (!player.isShiftKeyDown() && getFrameId() == FrameType.CLEAR.getId() && !getItem().isEmpty() && hand == InteractionHand.MAIN_HAND) {
+      Direction direction = getDirection();
       BlockPos behind = blockPosition().relative(direction.getOpposite());
       Level level = level();
       BlockState state = level.getBlockState(behind);
@@ -70,7 +72,7 @@ public class FancyItemFrameEntity extends ItemFrame {
         }
       }
     }
-    return super.interact(player, hand);
+    return super.interact(player, hand, location);
   }
 
   @Override
@@ -183,7 +185,7 @@ public class FancyItemFrameEntity extends ItemFrame {
   }
 
   @Override
-  public ItemStack getPickedResult(HitResult target) {
+  public ItemStack getPickResult() {
     ItemStack held = this.getItem();
     if (held.isEmpty()) {
       return new ItemStack(getFrameItem());

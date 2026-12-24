@@ -34,7 +34,7 @@ public record NoContainerIngredient(Ingredient nested) implements ICustomIngredi
 
   /** Creates an instance from the given stacks */
   public static Ingredient of(ItemStack... stacks) {
-    return of(Ingredient.of(stacks));
+    return of(Ingredient.of(Arrays.stream(stacks).map(ItemStack::getItem)));
   }
 
   /** Creates an instance from the given tag */

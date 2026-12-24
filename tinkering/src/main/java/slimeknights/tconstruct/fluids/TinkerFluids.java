@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.fluids;
 
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
@@ -102,7 +103,7 @@ public final class TinkerFluids extends TinkerModule {
       .sized(0.25F, 0.25F)
       .clientTrackingRange(4)
       .updateInterval(10)
-      .setShouldReceiveVelocityUpdates(false));
+      .dontTrackDeltas());
 
   // basic
   public static final FlowingFluidObject<BaseFlowingFluid> venom = FLUIDS.register("venom").type(slime("venom").temperature(310)).bucket().block(createEffect(MapColor.QUARTZ, 0, () -> new MobEffectInstance(MobEffects.POISON, 5*20))).flowing();
@@ -271,12 +272,12 @@ public final class TinkerFluids extends TinkerModule {
   @SubscribeEvent
   void commonSetup(final FMLCommonSetupEvent event) {
     event.enqueueWork(() -> {
-      Map<Item,CauldronInteraction> water = CauldronInteraction.WATER.map();
+      Map<Item,CauldronInteraction> water = CauldronInteractions.WATER.items;
       water.put(splashBottle.get(), new FillBottle(Items.SPLASH_POTION));
       water.put(lingeringBottle.get(), new FillBottle(Items.LINGERING_POTION));
       water.put(Items.SPLASH_POTION,    new EmptyBottleIntoWater(splashBottle,    water.get(Items.SPLASH_POTION)));
       water.put(Items.LINGERING_POTION, new EmptyBottleIntoWater(lingeringBottle, water.get(Items.LINGERING_POTION)));
-      Map<Item,CauldronInteraction> empty = CauldronInteraction.EMPTY.map();
+      Map<Item,CauldronInteraction> empty = CauldronInteractions.EMPTY.items;
       empty.put(Items.SPLASH_POTION,    new EmptyBottleIntoEmpty(splashBottle,    empty.get(Items.SPLASH_POTION)));
       empty.put(Items.LINGERING_POTION, new EmptyBottleIntoEmpty(lingeringBottle, empty.get(Items.LINGERING_POTION)));
     });

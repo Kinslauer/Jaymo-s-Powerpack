@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.loot.tool;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -41,7 +42,7 @@ public class ModifierLootModifier extends LootModifier {
   @Override
   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     // tool is for harvest
-    ItemStack stack = context.getOptional(LootContextParams.TOOL);
+    ItemStack stack = CommonHooks.lootTool(context);
 
     // if null, try killer entity
     if (stack == null) {

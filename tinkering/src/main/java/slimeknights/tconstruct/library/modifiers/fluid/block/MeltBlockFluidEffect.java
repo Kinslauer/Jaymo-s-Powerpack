@@ -80,7 +80,7 @@ public record MeltBlockFluidEffect(IJsonPredicate<BlockState> validBlocks, int m
       }
       // update block and send particles
       if (world.setBlockAndUpdate(pos, toPlace)) {
-        world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+        world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
       }
     }
 

@@ -24,7 +24,7 @@ public final class TinkerFood {
   public static final Food CHEESE = Food.builder().nutrition(3).saturationModifier(0.4F).build();
 
   /** For the modifier */
-  public static final Food JEWELED_APPLE = Food.builder().nutrition(4).saturationModifier(1.2F).effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 1200, 0), 1.0F).effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2400, 0), 1.0F).alwaysEdible().build();
+  public static final Food JEWELED_APPLE = Food.builder().nutrition(4).saturationModifier(1.2F).effect(() -> new MobEffectInstance(MobEffects.HASTE, 1200, 0), 1.0F).effect(() -> new MobEffectInstance(MobEffects.RESISTANCE, 2400, 0), 1.0F).alwaysEdible().build();
 
   /* Cake block is set up to take food as a parameter */
   public static final Food EARTH_CAKE = Food.builder().nutrition(1).saturationModifier(0.3f).alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.bouncy,       30 * 20, 0), 1.0f).build();
@@ -35,12 +35,12 @@ public final class TinkerFood {
   // regen is 50 ticks per half heart, so this heals 3 per slice
   public static final Food BLOOD_CAKE = Food.builder().nutrition(2).saturationModifier(0.2f).alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 3 * 50, 0), 1.0f).build();
 
-  public static final Food EARTH_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.experienced,  120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120 * 20, 1), 1.0f).build();
-  public static final Food SKY_BOTTLE   = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.ricochet,     120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120 * 20, 1), 1.0f).build();
-  public static final Food ICHOR_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.LEVITATION,       10 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  10 * 20, 1), 1.0f).build();
-  public static final Food ENDER_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.enderference,  60 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  60 * 20, 1), 1.0f).build();
+  public static final Food EARTH_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.experienced,  120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.SLOWNESS, 120 * 20, 1), 1.0f).build();
+  public static final Food SKY_BOTTLE   = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.ricochet,     120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.SLOWNESS, 120 * 20, 1), 1.0f).build();
+  public static final Food ICHOR_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.LEVITATION,       10 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.SLOWNESS,  10 * 20, 1), 1.0f).build();
+  public static final Food ENDER_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.enderference,  60 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.SLOWNESS,  60 * 20, 1), 1.0f).build();
   // 250 is 10 poison damage
-  public static final Food VENOM_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 30 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.POISON, 250), 1.0f).build();
+  public static final Food VENOM_BOTTLE = Food.builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.STRENGTH, 30 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.POISON, 250), 1.0f).build();
 
   public static final Food MEAT_SOUP = Food.builder().nutrition(8).saturationModifier(0.6f).build();
 

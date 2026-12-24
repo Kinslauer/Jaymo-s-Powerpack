@@ -242,7 +242,7 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, MultiNamedRec
       // if we have a parts override, might as well only compute this map once
       Object2IntMap<IMaterialItem> partsOverride = parts.isEmpty() ? Object2IntMaps.emptyMap() : getDisplayParts(parts);
       List<ItemStack> patternItems = List.of(Ingredients.getItems(this.pattern));
-      displayRecipes = Arrays.stream(Ingredients.getItems(toolRequirement))
+      displayRecipes = Arrays.stream(toolRequirement.getItems())
         .flatMap(stack -> {
           // if we have a parts override, use that instead of the tool parts
           Object2IntMap<IMaterialItem> parts = !partsOverride.isEmpty() ? partsOverride : getDisplayParts(ToolPartsHook.parts(IModifiable.getToolDefinition(stack.getItem())));

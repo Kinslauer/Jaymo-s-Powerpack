@@ -53,7 +53,7 @@ public class CastingRecipeLookup {
 
   /** Marks the given item output as castable */
   public static void registerCastable(ItemOutput output) {
-    TagKey<Item> tag = output.getTag();
+    TagKey<Item> tag = output.getValueOrTag().right().orElse(null);
     if (tag != null) {
       registerCastable(tag);
     } else if (!output.isEmpty()) {

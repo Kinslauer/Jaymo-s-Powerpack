@@ -25,6 +25,22 @@ public final class AttachmentType<T> {
   private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
   @Nullable
   private net.fabricmc.fabric.api.attachment.v1.AttachmentType<T> fabric;
+  @Nullable
+  private Identifier id;
+  /** Every registered type by id, standing in for NeoForge's attachment type registry */
+  private static final java.util.Map<Identifier, AttachmentType<?>> BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** The registered type with the id, or null if there is none */
+  @Nullable
+  public static AttachmentType<?> byId(Identifier id) {
+    return BY_ID.get(id);
+  }
+
+  /** The id this was registered under, or null before it is registered */
+  @Nullable
+  public Identifier getId() {
+    return id;
+  }
 
   private AttachmentType(Builder<T> builder) {
     this.defaultValue = builder.defaultValue;
@@ -44,6 +60,8 @@ public final class AttachmentType<T> {
   /** Creates the Fabric attachment under the given id; called once by the register */
   public AttachmentType<T> bind(Identifier id) {
     if (fabric == null) {
+      this.id = id;
+      BY_ID.put(id, this);
       fabric = AttachmentRegistry.create(id, builder -> {
         if (codec != null) {
           builder.persistent(codec);

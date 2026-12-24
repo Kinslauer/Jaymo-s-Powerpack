@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -47,10 +49,15 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   @Getter
   private final int repairAmount;
   public ModifierRepairCraftingRecipe(ModifierId modifier, Ingredient ingredient, int repairAmount) {
-    super(CraftingBookCategory.EQUIPMENT);
+    super();
     this.modifier = modifier;
     this.ingredient = ingredient;
     this.repairAmount = repairAmount;
+  }
+
+  @Override
+  public CraftingBookCategory category() {
+    return CraftingBookCategory.EQUIPMENT;
   }
 
   @Override
@@ -127,7 +134,7 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   @Override
   public List<RecipeHolder<IDisplayCraftingTinkering>> getFilteredRecipes(Identifier id, HolderLookup.Provider registries) {
     if (displayRecipes == null) {
-      displayRecipes = List.of(new RecipeHolder<>(id, new ModifierRepairTinkerStationRecipe.DisplayRecipe(this, true)));
+      displayRecipes = List.of(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), new ModifierRepairTinkerStationRecipe.DisplayRecipe(this, true)));
     }
     return displayRecipes;
   }

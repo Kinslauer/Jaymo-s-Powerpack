@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.jaymostinkering.neo.common.util.TagBridge;
@@ -244,7 +246,8 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
         if (CommonHooks.hurt(target, source, damage)) {
           if (!this.level().isClientSide() && owner instanceof LivingEntity ownerLiving) {
             if (targetLiving != null) {
-              EnchantmentHelper.doPostHurtEffects(targetLiving, owner);
+              // victim-side effects such as thorns; the hook has no weapon stack of its own
+              EnchantmentHelper.doPostAttackEffectsWithItemSource((ServerLevel)this.level(), targetLiving, source, null);
             }
 
             // run modifier hook
@@ -302,7 +305,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     knockback = knockback.scale(GRAPPLE_STRENGTH * Math.pow(knockback.lengthSqr(), -0.25f));
     owner.push(knockback.x, knockback.y, knockback.z);
     if (isDrill() && owner instanceof Player player) {
-      player.startAutoSpinAttack(20);
+      player.startAutoSpinAttack(20, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE), player.getMainHandItem());
     }
     if (owner instanceof ServerPlayer player) {
       player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), player.getDeltaMovement()));

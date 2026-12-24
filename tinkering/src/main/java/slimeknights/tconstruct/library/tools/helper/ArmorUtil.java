@@ -3,8 +3,6 @@ package slimeknights.tconstruct.library.tools.helper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 
-import static net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb;
-
 /**
  * Utinet.minecraft.world.damagesource.CombatRulesation logic
  */
@@ -116,6 +114,13 @@ public class ArmorUtil {
 
     // final damage: A-1(V-1(M(A(x))))
     return damage;
+  }
+
+  /** Armour reduction as {@link net.minecraft.world.damagesource.CombatRules} applies it, without the weapon's enchantment effects as none are known here */
+  private static float getDamageAfterAbsorb(float damage, float totalArmor, float armorToughness) {
+    float toughness = 2.0F + armorToughness / 4.0F;
+    float realArmor = Mth.clamp(totalArmor - damage / toughness, totalArmor * 0.2F, 20.0F);
+    return damage * (1.0F - realArmor / 25.0F);
   }
 
   private static final String DIAMOND_ARMOR = "textures/models/armor/diamond_layer_1.png";

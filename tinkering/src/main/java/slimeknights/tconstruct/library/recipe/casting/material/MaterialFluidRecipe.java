@@ -64,6 +64,11 @@ public class MaterialFluidRecipe implements ICustomOutputRecipe<CastingRecipeInp
   }
 
   /** Checks if this recipe is valid for the given fluid and material */
+  public boolean matches(Fluid fluid, MaterialVariantId material) {
+    return matches(fluid) && (input == null || input.matchesVariant(material)) && !output.sameVariant(material);
+  }
+
+  /** Checks if this recipe is valid for the given fluid and material */
   public boolean matches(Fluid fluid, MaterialVariant material) {
     // disallow casting if the input material matches the output (including variant) to prevent wasted resources
     return matches(fluid) && (input == null || input.matchesVariant(material)) && !output.sameVariant(material);
@@ -94,7 +99,7 @@ public class MaterialFluidRecipe implements ICustomOutputRecipe<CastingRecipeInp
 
   @Override
   public RecipeType<? extends Recipe<CastingRecipeInput>> getType() {
-    return TinkerRecipes.dataType.get();
+    return (RecipeType<? extends Recipe<CastingRecipeInput>>)(RecipeType<?>)TinkerRecipes.dataType.get();
   }
 
   @Override

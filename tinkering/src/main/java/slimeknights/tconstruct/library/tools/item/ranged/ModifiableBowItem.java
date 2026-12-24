@@ -108,12 +108,6 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
     // if we have ballista capabilities, use the broader predicate
     boolean isBallista = isBallista(tool);
     ItemStack ammo = BowAmmoModifierHook.getAmmo(tool, bow, player, isBallista ? getSupportedBallistaAmmo() : getSupportedHeldProjectiles());
-    // ask forge if it has any different opinions
-    InteractionResult override = EventHooks.onArrowNock(bow, level, player, hand, !ammo.isEmpty());
-    //noinspection ConstantValue  its badly annotated
-    if (override != null) {
-      return override;
-    }
     // if no ammo, cannot fire
     // however, we can use a modifier if enabled
     if (!player.getAbilities().instabuild && ammo.isEmpty() && !tool.getModifiers().has(TinkerTags.Modifiers.CHARGE_EMPTY_BOW_WITH_DRAWTIME)) {
@@ -155,7 +149,7 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
   public boolean releaseUsing(ItemStack bow, Level level, LivingEntity living, int timeLeft) {
     // call the stop using hook
     ToolStack tool = ToolStack.from(bow);
-    int duration = getUseDuration(bow);
+    int duration = getUseDuration(bow, living);
     for (ModifierEntry entry : tool.getModifiers()) {
       entry.getHook(ModifierHooks.TOOL_USING).beforeReleaseUsing(tool, entry, living, duration, timeLeft, ModifierEntry.EMPTY);
     }
@@ -179,11 +173,7 @@ public class ModifiableBowItem extends ModifiableLauncherItem {
     ItemStack foundAmmo = BowAmmoModifierHook.getAmmo(tool, bow, living, ammoPredicate);
     boolean hasAmmo = !foundAmmo.isEmpty() || creative && !VolatileFlags.hasFlag(tool, VolatileFlags.SKIP_INVENTORY_AMMO);
 
-    // ask forge its thoughts on shooting
     int chargeTime = duration - timeLeft;
-    if (player != null) {
-      chargeTime = EventHooks.onArrowLoose(bow, level, player, chargeTime, hasAmmo);
-    }
 
     // no ammo? no charge? nothing to do
     if (!hasAmmo || chargeTime < 0) {

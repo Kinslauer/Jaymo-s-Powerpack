@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.modifiers.hook.behavior;
 
+import slimeknights.tconstruct.TConstruct;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Holder;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
@@ -26,8 +28,8 @@ import java.util.function.BiConsumer;
  * Modifier hook for adding attributes to a tool when in the correct slot.
  */
 public interface AttributesModifierHook {
-  /** UUIDs for armor attributes on held tools */
-  UUID[] HELD_ARMOR_UUID = new UUID[]{UUID.fromString("00a1a5fe-43b5-4849-8660-de9aa497736a"), UUID.fromString("6776fd7e-4b22-4cdf-a0bc-bb8d2ad1f0bf")};
+  /** IDs for armor attributes on held tools, by hand */
+  Identifier[] HELD_ARMOR_ID = new Identifier[]{TConstruct.getResource("held_armor.mainhand"), TConstruct.getResource("held_armor.offhand")};
 
   /**
    * Adds attributes from this modifier's effect. Called whenever the item stack refreshes attributes, typically on equipping and unequipping.
@@ -56,26 +58,26 @@ public interface AttributesModifierHook {
       // base melee stats - skip if not melee
       StatValues stats = tool.getStats();
       if (slot == EquipmentSlot.MAINHAND && EntityInteractionModifierHook.isMeleeWeapon(tool)) {
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, "tconstruct.tool.attack_damage", stats.get(ToolStats.ATTACK_DAMAGE), AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, stats.get(ToolStats.ATTACK_DAMAGE), AttributeModifier.Operation.ADD_VALUE));
         // base attack speed is 4, but our numbers start from 4
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, "tconstruct.tool.attack_speed", stats.get(ToolStats.ATTACK_SPEED) - 4d, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, stats.get(ToolStats.ATTACK_SPEED) - 4d, AttributeModifier.Operation.ADD_VALUE));
       }
 
       if (slot.getType() == Type.HAND) {
         // shields and slimestaffs can get armor
         if (tool.hasTag(TinkerTags.Items.ARMOR)) {
-          UUID uuid = HELD_ARMOR_UUID[slot.getIndex()];
+          Identifier id = HELD_ARMOR_ID[slot.getIndex()];
           double value = stats.get(ToolStats.ARMOR);
           if (value != 0) {
-            builder.put(Attributes.ARMOR, new AttributeModifier(uuid, "tconstruct.held.armor", value, AttributeModifier.Operation.ADD_VALUE));
+            builder.put(Attributes.ARMOR, new AttributeModifier(id, value, AttributeModifier.Operation.ADD_VALUE));
           }
           value = stats.get(ToolStats.ARMOR_TOUGHNESS);
           if (value != 0) {
-            builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "tconstruct.held.toughness", value, AttributeModifier.Operation.ADD_VALUE));
+            builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, value, AttributeModifier.Operation.ADD_VALUE));
           }
           value = stats.get(ToolStats.KNOCKBACK_RESISTANCE);
           if (value != 0) {
-            builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "tconstruct.held.knockback_resistance", value, AttributeModifier.Operation.ADD_VALUE));
+            builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, value, AttributeModifier.Operation.ADD_VALUE));
           }
         }
 

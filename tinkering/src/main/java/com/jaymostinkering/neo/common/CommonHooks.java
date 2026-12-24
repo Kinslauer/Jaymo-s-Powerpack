@@ -1,5 +1,8 @@
 package com.jaymostinkering.neo.common;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.tags.ItemTags;
+import com.jaymostinkering.neo.event.entity.living.LivingGetProjectileEvent;
 import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import com.jaymostinkering.neo.common.util.TagBridge;
 import com.jaymostinkering.neo.event.entity.player.CriticalHitEvent;
@@ -85,6 +88,11 @@ public final class CommonHooks {
   }
 
   /** Hurts the entity, on the server only, and says whether it took the damage */
+  /** Asks listeners which ammunition the entity uses for the weapon, starting from the given ammo */
+  public static ItemStack getProjectile(LivingEntity entity, ItemStack weapon, ItemStack ammo) {
+    return NeoForge.EVENT_BUS.post(new LivingGetProjectileEvent(entity, weapon, ammo)).getProjectileItemStack();
+  }
+
   public static boolean hurt(Entity entity, DamageSource source, float amount) {
     return entity.level() instanceof ServerLevel level && entity.hurtServer(level, source, amount);
   }
@@ -133,7 +141,7 @@ public final class CommonHooks {
     if (ability == ItemAbilities.SHOVEL_DOUSE) {
       if (state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)) {
         if (!simulate) {
-          CampfireBlock.dowse(context.getPlayer(), level, pos, state);
+          CampfireBlock.douse(context.getPlayer(), level, pos, state);
         }
         return state.setValue(CampfireBlock.LIT, false);
       }
@@ -166,5 +174,23 @@ public final class CommonHooks {
       }
     }
     return null;
+  }
+
+  /** The tool a loot table is rolling for as a stack, or null if it has none. The game also allows a stack template here. */
+  @Nullable
+  public static ItemStack lootTool(net.minecraft.world.level.storage.loot.LootContext context) {
+    net.minecraft.world.item.ItemInstance tool = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL);
+    if (tool instanceof ItemStack stack) {
+      return stack;
+    }
+    if (tool instanceof net.minecraft.world.item.ItemStackTemplate template) {
+      return template.create();
+    }
+    return null;
+  }
+
+  /** Whether piglins leave the wearer of this stack alone: vanilla's tag, or the item's own say */
+  public static boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
+    return stack.is(ItemTags.PIGLIN_SAFE_ARMOR) || stack.getItem() instanceof IItemExtension extension && extension.makesPiglinsNeutral(stack, wearer);
   }
 }

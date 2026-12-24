@@ -31,7 +31,7 @@ public record UpdateTinkerStationRecipePacket(BlockPos pos, Identifier recipe) i
     UpdateTinkerStationRecipePacket::new);
 
   public UpdateTinkerStationRecipePacket(BlockPos pos, RecipeHolder<ITinkerStationRecipe> recipe) {
-    this(pos, recipe.id());
+    this(pos, recipe.id().identifier());
   }
 
   @Override

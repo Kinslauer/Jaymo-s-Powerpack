@@ -58,12 +58,12 @@ public class GenerateHiddenFluidsCommand {
         if (fluid instanceof FlowingFluidObject<?> flowing) {
           add.add(TagEntry.tag(flowing.getLocalTag().location()));
         } else {
-          add.add(TagEntry.element(compat.getFluid().getId()));
+          add.add(TagEntry.element(compat.getFluid().id()));
         }
       }
     }
     // save the new tag
-    saveTag(tagPath, tag, new TagFile(add, false, List.of()));
+    saveTag(tagPath, tag, new TagFile(add, false));
 
     // success
     source.sendSuccess(() -> Component.translatable(

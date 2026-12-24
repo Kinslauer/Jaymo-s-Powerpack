@@ -104,7 +104,8 @@ public record BreakBlockFluidEffect(float hardness, ItemEnchantments enchantment
         Player player = context.getPlayer();
         boolean removed;
         if (player != null) {
-          removed = state.onDestroyedByPlayer(world, pos, player, true, world.getFluidState(pos));
+          block.playerWillDestroy(world, pos, state, player);
+          removed = world.setBlock(pos, world.getFluidState(pos).createLegacyBlock(), 3);
           if (removed) {
             player.awardStat(Stats.BLOCK_MINED.get(block));
           }
@@ -128,7 +129,7 @@ public record BreakBlockFluidEffect(float hardness, ItemEnchantments enchantment
             .withOptionalParameter(LootContextParams.THIS_ENTITY, source);
           state.getDrops(lootParams).forEach(stack -> Block.popResource(world, pos, stack));
           state.spawnAfterBreak(server, pos, fakeTool, player != null);
-          world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+          world.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
         }
       }
       return requirement;

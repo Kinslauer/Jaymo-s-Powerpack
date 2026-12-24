@@ -24,6 +24,11 @@ public class ModuleHook<T> implements IdAwareObject {
   @Getter
   private final T defaultInstance;
 
+  @Override
+  public Identifier id() {
+    return id;
+  }
+
   public ModuleHook(Identifier name, Class<T> filter, T defaultInstance) {
     this(name, filter, null, defaultInstance);
   }
