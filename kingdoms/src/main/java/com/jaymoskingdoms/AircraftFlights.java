@@ -311,7 +311,7 @@ public final class AircraftFlights {
 		if (!level.isPositionEntityTicking(column)) {
 			return null;
 		}
-		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+		int ground = Stacked.top(level, Heightmap.Types.MOTION_BLOCKING, x, z, Mth.floor(centre.y));
 		Vec3 at = new Vec3(x + 0.5, Math.max(ground + CLEAR, centre.y + up), z + 0.5);
 		return Raids.playerNear(level, BlockPos.containing(at), LAUNCH_HIDE) ? null : at;
 	}
@@ -766,14 +766,14 @@ public final class AircraftFlights {
 		}
 	}
 
-	/** The highest ground under it and ahead (8, 16 and 24 blocks), in loaded chunks only. */
+	/** The highest ground under it and ahead (8, 16 and 24 blocks), in loaded chunks only; over the Cloud Sea, the clouds and decks under it, not an Aether island overhead ({@link Stacked#top}). */
 	private static double ground(ServerLevel level, Entity craft) {
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, craft.getYRot());
 		double top = Double.NEGATIVE_INFINITY;
 		for (int k = 0; k <= 24; k += 8) {
 			int x = Mth.floor(craft.getX() + ahead.x * k), z = Mth.floor(craft.getZ() + ahead.z * k);
 			if (level.hasChunk(x >> 4, z >> 4)) {
-				top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
+				top = Math.max(top, Stacked.top(level, Heightmap.Types.MOTION_BLOCKING, x, z, craft.getBlockY()));
 			}
 		}
 		return top;
