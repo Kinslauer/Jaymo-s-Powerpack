@@ -87,6 +87,8 @@ public final class ZFighterNpcKi {
 		final int color;
 		final boolean ball;
 		final int id;
+		/** A ball can lock in the air with a Cryokinesis user's throw. */
+		final com.jaymospowers.core.AirClash.@Nullable Shot clash;
 
 		Bolt(ServerLevel level, Mob owner, @Nullable LivingEntity foe, Vec3 at, Vec3 velocity, int life, float damage, int color, boolean ball, int id) {
 			this.level = level;
@@ -99,6 +101,7 @@ public final class ZFighterNpcKi {
 			this.color = color;
 			this.ball = ball;
 			this.id = id;
+			this.clash = ball ? new Locked(this) : null;
 		}
 	}
 
@@ -382,6 +385,42 @@ public final class ZFighterNpcKi {
 					}
 				}
 
+	private static final class Locked extends com.jaymospowers.core.AirClash.Shot {
+		private final Bolt ball;
+
+		Locked(Bolt ball) {
+			super(ball.owner, BALL_ORB);
+			this.ball = ball;
+		}
+
+		@Override
+		protected Vec3 at() {
+			return this.ball.at;
+		}
+
+		@Override
+		protected void moveTo(Vec3 at) {
+			this.ball.at = at;
+		}
+
+		@Override
+		protected boolean gone() {
+			return !BOLTS.contains(this.ball);
+		}
+
+		@Override
+		protected void breaks() {
+			BOLTS.remove(this.ball);
+			MagicFx.burst(this.ball.level, this.ball.at.x, this.ball.at.y, this.ball.at.z, this.ball.color, 1.2F, 16, 0.4, 0.4, 0.4);
+		}
+
+		@Override
+		protected void sent(Vec3 dir) {
+			this.ball.velocity = dir.scale(BALL_SPEED);
+			this.ball.life = BALL_LIFE;
+		}
+	}
+
 				// ================================================================ bolts and balls
 
 	private static void tick(MinecraftServer server) {
@@ -405,6 +444,11 @@ public final class ZFighterNpcKi {
 				}
 			}
 			Vec3 next = b.at.add(b.velocity);
+			if (b.clash != null && b.clash.fly(b.level, b.at, next)) {
+				b.life++;
+				ZFighterKi.orb(b.level, b.id, b.at, BALL_ORB, b.color);
+				continue;
+			}
 			boolean blocked = !b.level.noCollision(new AABB(next, next).inflate(0.15));
 			b.at = next;
 			if (b.ball) {

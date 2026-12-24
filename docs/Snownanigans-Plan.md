@@ -28,8 +28,8 @@ https://claude.ai/artifact/58qtyzLR8xf2dU7FfvGLyK (db `picks/andy`, `picks/andy-
 3. **Snow reserve and giant ball** (#4066; `docs/cryo.md` has the numbers): cooldowns 25% faster standing in snow, hunger away from it; Sneak+R rolls a giant ball,
    1 block up to 5 at Paragon, 8 in the Blizzard (ice mode hard, snow mode soft, Ice Slide rolls it), swallowing with
    capture on the light road; allies help lift.
-4. **Snowmen** (built): Sneak+Z wakes 1 up to 3, raises them from snow, riding, Blizzard snowmen.
-5. **Clashes and the Blizzard**: ball clashes on W/A/S/D, Frost Breath in the beam clash, deeper Blizzard drifts, Sprint+X
+4. **Snowmen** (#4067): Sneak+Z wakes 1 up to 3, raises them from snow, riding, Blizzard snowmen.
+5. **Clashes and the Blizzard** (built): ball clashes on W/A/S/D, Frost Breath in the beam clash, deeper Blizzard drifts, Sprint+X
    avalanche (every ability learned, shares Ice Wall's cooldown), slide tracks, angels count for the calling.
 6. **The rest**: snowmen melt as snow does, Kitchen's lie-down starts an angel, townsfolk snowball fights, children's
    snowmen, the Midwinter snowball fight and snowman contest, townsfolk help lift, gifted Cryo villagers, Snow mode hits

@@ -2,6 +2,7 @@ package com.jaymospowers.power.cryo;
 
 import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.core.AbilityPower;
+import com.jaymospowers.core.BeamClash;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.smoke.SmokeField;
 import java.util.HashMap;
@@ -65,13 +66,37 @@ public final class CryoBreath {
 	private CryoBreath() {
 	}
 
+	/** Meeting another's held stream head-on, the breath locks into a beam battle ({@link BeamClash}). */
+	static void init() {
+		BeamClash.register(new BeamClash.Beam(p -> CryoPower.snow(p) ? BeamClash.KIND_SNOW : BeamClash.KIND_FROST, CryoBreath::breathing, RANGE,
+			p -> stop(p, true)));
+	}
+
+	/** The breath has beaten {@code loser}'s stream: they're frozen through and bitten, or (Snow mode) buried in snow and unhurt. */
+	public static void overwhelm(ServerLevel level, LivingEntity winner, LivingEntity loser, boolean snow) {
+		loser.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS * 3, 2), winner);
+		if (snow) {
+			for (int i = 0; i < BeamClash.SNOW_BURIES; i++) {
+				KitchenSnow.hit(level, loser, BeamClash.SNOW_BALL, i == 0, winner);
+			}
+			return;
+		}
+		if (loser.canFreeze()) {
+			loser.setTicksFrozen(Math.min(loser.getTicksRequiredToFreeze() + FREEZE_OVER, loser.getTicksFrozen() + BeamClash.FROST_FREEZE));
+		}
+		if (winner instanceof ServerPlayer player) {
+			CryoFrostbite.bite(loser, player, BeamClash.FROST_BITES);
+		}
+	}
+
 	/** Blowing now. */
 	public static boolean breathing(ServerPlayer player) {
 		return HOLDS.containsKey(player.getUUID());
 	}
 
 	static void start(ServerPlayer player) {
-		if (HOLDS.containsKey(player.getUUID()) || !CryoPower.ready(player, CryoState.BREATH) || CryoPower.spent(player, MIN_FOOD)) {
+		if (HOLDS.containsKey(player.getUUID()) || !CryoPower.ready(player, CryoState.BREATH) || CryoPower.spent(player, MIN_FOOD)
+			|| BeamClash.resting(player)) {
 			return;
 		}
 		long now = player.level().getGameTime();
@@ -103,6 +128,15 @@ public final class CryoBreath {
 			return;
 		}
 		ServerLevel level = player.level();
+		if (BeamClash.isClashing(player)) {
+			// locked in a beam battle: no breath runs out there, and the stream is drawn into the knot (BeamClashClient)
+			HOLDS.put(player.getUUID(), from + 1);
+			CryoPower.set(player, CryoPower.state(player).withBreath(from + 1));
+			if (!player.isAlive() || player.isSpectator()) {
+				stop(player, true);
+			}
+			return;
+		}
 		long held = level.getGameTime() - from;
 		if (!player.isAlive() || player.isSpectator() || held >= MAX_TICKS || CryoPower.spent(player, MIN_FOOD)) {
 			stop(player, true);
