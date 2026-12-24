@@ -2,8 +2,10 @@ package com.jaymoskingdoms;
 
 import java.lang.reflect.Method;
 
+import com.jaymoskingdoms.disasters.Avalanches;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -17,12 +19,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Kitchen's snow play (Andy's split, 2026-12-24): anyone's ball stops at 2 blocks across, anyone's snow coats but never
  * freezes solid, and a big ball hurts and floors but never kills. Cryokinesis' snow freezes solid and packs a Flash Freeze
- * shell thicker, never hurting. Kitchen is reached by reflection, as Kingdoms does.
+ * shell thicker, never hurting; their giant ball draws on lying snow, hurts packed, and swallows soft. Kitchen is reached by reflection, as Kingdoms does.
  */
 public final class SnowPlayTests {
 	private static final String SNOW = "com.jaymoskitchen.snow.";
@@ -93,10 +96,7 @@ public final class SnowPlayTests {
 
 	/** Someone with Cryokinesis, whose snow freezes people solid. */
 	private static ServerPlayer cryo(final GameTestHelper helper) throws ReflectiveOperationException {
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
-		final Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
-		player.teleportTo(at.x, at.y, at.z);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
 		@SuppressWarnings("unchecked")
 		final AttachmentType<Identifier> power = (AttachmentType<Identifier>) Class.forName("com.jaymospowers.core.Powers").getField("POWER").get(null);
 		player.setAttached(power, Identifier.fromNamespaceAndPath("jaymospowers", "cryo"));
@@ -155,6 +155,152 @@ public final class SnowPlayTests {
 			caster.discard();
 			helper.succeed();
 		});
+	}
+
+	/** How long (ticks) a new body is given to settle, before {@link #place} puts it where the test wants it. */
+	private static final int ARRIVED = 5;
+
+	private static void place(final GameTestHelper helper, final Entity body, final double x, final double z) {
+		final Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
+		body.snapTo(at.x, at.y, at.z, body.getYRot(), body.getXRot());
+		body.setDeltaMovement(Vec3.ZERO);
+	}
+
+	private static Method giant(final String name, final Class<?>... of) throws ReflectiveOperationException {
+		final Method m = Class.forName("com.jaymospowers.power.cryo.CryoGiant").getDeclaredMethod(name, of);
+		m.setAccessible(true);
+		return m;
+	}
+
+	/** Lets a check that reaches the other mods by reflection run in a delayed step. */
+	private interface Step {
+		void run() throws ReflectiveOperationException;
+	}
+
+	private static Runnable step(final GameTestHelper helper, final Step step) {
+		return () -> {
+			try {
+				step.run();
+			} catch (final ReflectiveOperationException e) {
+				throw helper.assertionException(e + " " + e.getCause());
+			}
+		};
+	}
+
+	@GameTest(maxTicks = 160)
+	public void cryosGiantBallDrawsOnSnowAndHurts(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		for (int x = 0; x < 4; x++) {
+			for (int z = 0; z < 4; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 3));
+			}
+		}
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
+		final float whole = husk.getHealth();
+		final ServerPlayer thrower = cryo(helper);
+		final Method held = kitchen("SnowHooks").getMethod("held", Player.class);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, thrower, 1.5, 1.5);
+			place(helper, husk, 6.5, 6.5);
+			giant("press", ServerPlayer.class).invoke(null, thrower);
+			check(helper, (float) held.invoke(null, thrower) > 0.0F, "a ball rises over their head");
+		}));
+		helper.runAfterDelay(ARRIVED + 50, step(helper, () -> {
+			final float most = (float) giant("most", Player.class).invoke(null, thrower);
+			final float size = (float) held.invoke(null, thrower);
+			check(helper, size > 0.9F && size <= most + 0.01F, "it grew to %s of %s", size, most);
+			int layers = 0;
+			for (int x = 0; x < 4; x++) {
+				for (int z = 0; z < 4; z++) {
+					final var state = helper.getBlockState(new BlockPos(x, 1, z));
+					layers += state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : 0;
+				}
+			}
+			check(helper, layers < 48, "the snow went into it (%s layers left of 48)", layers);
+			place(helper, thrower, 1.5, 1.5);
+			thrower.lookAt(EntityAnchorArgument.Anchor.EYES, husk.position().add(0.0, 0.5, 0.0));
+			giant("release", ServerPlayer.class).invoke(null, thrower);
+			check(helper, (float) held.invoke(null, thrower) == 0.0F, "let go, it's thrown");
+		}));
+		helper.runAfterDelay(ARRIVED + 110, step(helper, () -> {
+			@SuppressWarnings("unchecked")
+			final AttachmentType<Integer> ice = (AttachmentType<Integer>) kitchen("SnowHooks").getField("ICE").get(null);
+			check(helper, husk.getHealth() < whole, "an ice ball hurts (%s of %s)", husk.getHealth(), whole);
+			check(helper, husk.getAttachedOrElse(ice, 0) > 0, "and lays Frostbite");
+			thrower.discard();
+			helper.succeed();
+		}));
+	}
+
+	@GameTest(maxTicks = 160)
+	public void aSoftGiantSwallowsAndNeverHurts(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
+		final float whole = husk.getHealth();
+		final ServerPlayer thrower = cryo(helper);
+		final Class<?> hooks = kitchen("SnowHooks");
+		final Method inside = hooks.getMethod("inside", LivingEntity.class);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, thrower, 1.5, 1.5);
+			place(helper, husk, 6.5, 6.5);
+			hooks.getMethod("raise", ServerPlayer.class, float.class, boolean.class).invoke(null, thrower, 3.0F, false);
+			thrower.lookAt(EntityAnchorArgument.Anchor.EYES, husk.position().add(0.0, 0.5, 0.0));
+			hooks.getMethod("hurl", ServerPlayer.class, boolean.class, float.class, double.class).invoke(null, thrower, false, 0.0F, 1.0);
+		}));
+		final boolean[] in = new boolean[1];
+		helper.onEachTick(step(helper, () -> in[0] |= (boolean) inside.invoke(null, husk)));
+		helper.runAfterDelay(ARRIVED + 80, () -> {
+			check(helper, in[0], "it took them in");
+			check(helper, husk.getHealth() == whole, "and never hurt (%s of %s)", husk.getHealth(), whole);
+			thrower.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aSkaterDrivesABallAhead(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer skater = cryo(helper);
+		final Class<?> ball = kitchen("entity.BigSnowballEntity"), hooks = kitchen("SnowHooks");
+		final Vec3 from = helper.absoluteVec(new Vec3(3.0, 1.0, 1.5));
+		final Entity it = (Entity) ball.getConstructor(Level.class, double.class, double.class, double.class)
+			.newInstance(helper.getLevel(), from.x, from.y, from.z);
+		ball.getMethod("setSize", float.class).invoke(it, 1.0F);
+		ball.getMethod("setState", int.class).invoke(it, 0);
+		helper.getLevel().addFreshEntity(it);
+		final Method skate = hooks.getMethod("skate", ServerPlayer.class, Vec3.class);
+		final Vec3 way = new Vec3(0.25, 0.0, 0.0);
+		for (int i = 1; i <= 12; i++) {
+			final double x = 1.0 + way.x * i;
+			helper.runAfterDelay(ARRIVED + i, step(helper, () -> {
+				place(helper, skater, x, 1.5);
+				skate.invoke(null, skater, way);
+			}));
+		}
+		helper.runAfterDelay(ARRIVED + 16, () -> {
+			check(helper, it.getX() - from.x > 1.5, "it rolled ahead of them (%s blocks)", it.getX() - from.x);
+			it.discard();
+			skater.discard();
+			helper.succeed();
+		});
+	}
+
+	/** (By itself: a slide runs on well past its own plot.) */
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:avalanche")
+	public void aGiantBringsASnowySlopeDown(final GameTestHelper helper) {
+		// a hillside under snow, falling a block for each block out, and a flat top behind it
+		for (int x = -8; x <= 20; x++) {
+			final int top = 26 - Math.max(0, x);
+			for (int z = -9; z <= 9; z++) {
+				helper.setBlock(new BlockPos(x, top - 1, z), Blocks.STONE);
+				helper.setBlock(new BlockPos(x, top, z), Blocks.SNOW_BLOCK);
+			}
+		}
+		final ServerLevel level = helper.getLevel();
+		check(helper, !Avalanches.loose(level, helper.absoluteVec(new Vec3(0.5, 12.0, 0.5))), "nothing slides from under the hill");
+		final BlockPos high = new BlockPos(3, 23, 0);
+		check(helper, Avalanches.loose(level, helper.absoluteVec(new Vec3(3.5, 24.0, 0.5))), "the slope lets go");
+		helper.succeedWhen(() -> check(helper, !helper.getBlockState(high).is(Blocks.SNOW_BLOCK), "the snow up there went down"));
 	}
 
 	private static boolean jail(final GameTestHelper helper, final Method jailed, final LivingEntity who) {

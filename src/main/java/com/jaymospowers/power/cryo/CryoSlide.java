@@ -124,6 +124,8 @@ public final class CryoSlide {
 		Vec3 moved = last == null ? Vec3.ZERO : now.subtract(last);
 		double distance = Math.min(3.0, moved.horizontalDistance());
 		player.causeFoodExhaustion(EXHAUSTION + (float)distance * EXHAUSTION_PER_BLOCK);
+		// a snowball in the way rolls on ahead, growing on snow
+		com.jaymospowers.compat.KitchenSnow.skate(player, moved);
 		// water under and ahead of you freezes into a bridge (only the surface; it melts back behind you)
 		Vec3 heading = moved.horizontalDistanceSqr() > 1.0E-4 ? new Vec3(moved.x, 0.0, moved.z).normalize() : player.getLookAngle().multiply(1.0, 0.0, 1.0);
 		BlockState ice = Blocks.FROSTED_ICE.defaultBlockState();

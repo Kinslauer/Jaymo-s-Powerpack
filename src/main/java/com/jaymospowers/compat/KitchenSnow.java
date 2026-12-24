@@ -3,11 +3,15 @@ package com.jaymospowers.compat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.cryo.CryoFlashFreeze;
+import com.jaymospowers.power.cryo.CryoGiant;
 import com.jaymospowers.power.cryo.CryoLent;
 import com.jaymospowers.power.cryo.CryoPower;
 import java.lang.reflect.Method;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Jaymo's Kitchen's snow play (optional), reached only by reflection through its {@code SnowHooks}. Everyone scoops, throws
  * and rolls snow there; this turns on what Andy kept for Cryokinesis (and Rime, which borrows its moves): their snow goes on
- * to ice a body over and freeze it solid. It also draws Frostbite as ice on the body, lays Snow mode's snow on people, and
+ * to ice a body over and freeze it solid, and their balls grow past two blocks ({@link CryoGiant}). It also draws Frostbite as ice on the body, lays Snow mode's snow on people, and
  * throws its barrage. Without Kitchen, or with one too old for it, every call does nothing.
  */
 public final class KitchenSnow {
@@ -30,7 +34,10 @@ public final class KitchenSnow {
 	/** On a thrown snowball: we lay its snow ourselves, so Kitchen doesn't too (its {@code SnowHooks.OWN_SNOW}). */
 	public static final String OWN_SNOW = "jaymoskitchen.own_snow";
 
-	private static @Nullable Method hit, frozen, setIce, conjure;
+	private static @Nullable Method hit, frozen, setIce, conjure, raise, lift, held, swell, hurl, setDown, skate, inside;
+
+	/** The biggest ball anyone without Cryokinesis rolls up (Kitchen's own limit, blocks across). */
+	private static final double EVERYDAY = 2.0;
 
 	private KitchenSnow() {
 	}
@@ -47,13 +54,30 @@ public final class KitchenSnow {
 			frozen = hooks.getMethod("frozen", LivingEntity.class);
 			setIce = hooks.getMethod("setIce", LivingEntity.class, int.class);
 			conjure = hooks.getMethod("conjureThrow", ServerPlayer.class, boolean.class, float.class);
+			// the giant ball
+			hooks.getMethod("setMaxSize", ToDoubleFunction.class).invoke(null, (ToDoubleFunction<Entity>)by -> cryo(by) ? CryoGiant.most((Player)by) : EVERYDAY);
+			hooks.getMethod("setSpares", BiPredicate.class).invoke(null, (BiPredicate<LivingEntity, LivingEntity>)CryoGiant::spares);
+			hooks.getMethod("onSwallowed", BiConsumer.class).invoke(null, (BiConsumer<LivingEntity, LivingEntity>)CryoGiant::swallowed);
+			hooks.getMethod("onStruck", Consumer.class).invoke(null, (Consumer<Object[]>)blow -> {
+				if (cryo((Entity)blow[1])) {
+					CryoGiant.struck((LivingEntity)blow[0], (LivingEntity)blow[1], (float)blow[2], (boolean)blow[3]);
+				}
+			});
+			lift = hooks.getMethod("lift", ServerPlayer.class, double.class);
+			held = hooks.getMethod("held", Player.class);
+			swell = hooks.getMethod("swell", ServerPlayer.class, float.class, float.class);
+			hurl = hooks.getMethod("hurl", ServerPlayer.class, boolean.class, float.class, double.class);
+			setDown = hooks.getMethod("setDown", ServerPlayer.class);
+			skate = hooks.getMethod("skate", ServerPlayer.class, Vec3.class);
+			inside = hooks.getMethod("inside", LivingEntity.class);
+			raise = hooks.getMethod("raise", ServerPlayer.class, float.class, boolean.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Jaymo's Kitchen is too old for Cryokinesis' snow: {}", e.toString());
 		}
 	}
 
 	/** Whether {@code entity} has Cryokinesis, or its moves lent (Rime). */
-	private static boolean cryo(@Nullable Entity entity) {
+	public static boolean cryo(@Nullable Entity entity) {
 		return entity instanceof Player player && (Powers.has(player, CryoPower.INSTANCE) || CryoLent.lent(player));
 	}
 
@@ -80,6 +104,51 @@ public final class KitchenSnow {
 	/** {@code player} throws a harmless hand-sized snowball made from the cold, from that arm. */
 	public static void barrage(ServerPlayer player, boolean left) {
 		call(conjure, player, left, HAND_BALL);
+	}
+
+	/** Whether Kitchen's giant ball is there to use. */
+	public static boolean giant() {
+		return raise != null;
+	}
+
+	/** A ball {@code size} blocks across, made of cold, rises over {@code player}'s head. */
+	public static boolean raise(ServerPlayer player, float size, boolean packed) {
+		return Boolean.TRUE.equals(call(raise, player, size, packed));
+	}
+
+	/** The loose ball {@code player} looks at within {@code reach} goes up over their head, with whoever is in it. */
+	public static boolean lift(ServerPlayer player, double reach) {
+		return Boolean.TRUE.equals(call(lift, player, reach));
+	}
+
+	/** How big the ball over {@code player}'s head is, 0 for none (either side). */
+	public static float held(Player player) {
+		return call(held, player) instanceof Float size ? size : 0.0F;
+	}
+
+	/** The ball over {@code player}'s head grows by {@code by}, to {@code most} across (friends who help add to both). */
+	public static boolean swell(ServerPlayer player, float by, float most) {
+		return Boolean.TRUE.equals(call(swell, player, by, most));
+	}
+
+	/** {@code player} throws the ball over their head: {@code hard}, for up to {@code damage}, or soft and harmless. */
+	public static boolean hurl(ServerPlayer player, boolean hard, float damage, double speed) {
+		return Boolean.TRUE.equals(call(hurl, player, hard, damage, speed));
+	}
+
+	/** {@code player} sets the ball over their head down. */
+	public static boolean setDown(ServerPlayer player) {
+		return Boolean.TRUE.equals(call(setDown, player));
+	}
+
+	/** {@code skater}, moving {@code way} this tick, drives on a loose ball just ahead of them. */
+	public static boolean skate(ServerPlayer skater, Vec3 way) {
+		return Boolean.TRUE.equals(call(skate, skater, way));
+	}
+
+	/** Whether {@code target} is rolled up in a snowball. */
+	public static boolean inside(LivingEntity target) {
+		return Boolean.TRUE.equals(call(inside, target));
 	}
 
 	private static @Nullable Object call(@Nullable Method method, @Nullable Object... args) {

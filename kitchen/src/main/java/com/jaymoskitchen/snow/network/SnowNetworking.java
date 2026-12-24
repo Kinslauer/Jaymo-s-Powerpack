@@ -64,6 +64,12 @@ public final class SnowNetworking {
         SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), left));
     }
 
+    /** Both of {@code player}'s arms swing over, for everyone who sees them. */
+    public static void throwBothArms(ServerPlayer player) {
+        SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), true));
+        SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), false));
+    }
+
     /** That arm swings and a ball of {@code size} made of nothing leaves it a moment after ({@link SnowHooks#conjureThrow}). */
     public static void queueConjured(ServerPlayer player, boolean left, float size) {
         PENDING_THROWS.add(new PendingThrow(player.getUUID(), left, player.level().getGameTime() + BARRAGE_WINDUP_TICKS, size));

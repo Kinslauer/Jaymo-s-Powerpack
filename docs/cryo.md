@@ -43,6 +43,21 @@ No mixins.
   screen till they shake their head; anything else is blinded. Without Kitchen: Slowness and Blindness only. Unlocks
   with Frost Breath.
 - **Frostbite** (`CryoFrostbite`) shows as ice on the body, a tenth of the way to fully crusted a stack.
+- **Sneak + R, the giant ball** (`CryoGiant`, the ball itself is Kitchen's `BigSnowballEntity`, state `STATE_HELD`): it
+  gathers over your head while held, 0.035 blocks a tick from the air and twice that with snow pulled in. Biggest: 1 block
+  at a fresh awakening, 2 with every ability, 5 at the top Mastery rank, 8 in your Blizzard. Let go after 6 ticks and it's
+  thrown; sooner, it stays up (R throws, Sneak + R sets it down). Sneak + R at a loose ball takes that up, with whoever is
+  in it. Ice mode: packed, `4 + 3.2 x size` damage at most, Frostbite by size, glass smashed, frozen solid from 3 blocks.
+  Snow mode: no damage; past 2 blocks it swallows whoever it meets and rolls on; on the light road a foe downed inside is
+  bound alive. One made of cold melts 12 times as fast as a rolled one. Hunger 0.03 a tick while it grows (half with snow
+  pulled in, twice in a hot land, four times where water boils away), 0.004 just held; cooldown 8 s. Friends (Kitchen's
+  `TeamThrow`) and companions within 4 blocks (Kingdoms' `Followers.lifters`), three at most, each add half a block, growth
+  and throw speed. Rime: Sneak + V, up to 2 blocks (8 in its Blizzard), always ice.
+- **Ice Slide and balls**: a loose ball ahead of a skater rolls on ahead of them and grows (`SnowHooks.skate`). A ball past
+  2 blocks coming down a snowy slope lets that slope go downhill from there (Kingdoms' `Avalanches.loose`).
+- **Lying snow** (`CryoReserve`): shards, ice ball and giant ball pull snow layers off the ground within 4 blocks (never
+  snow blocks). All six layers: 7 shards for 5, an ice ball half as big again that roots half as long again, and a quarter
+  off the wait. Standing in or on snow, every wait runs a quarter faster (Rime too).
 - **C, Blizzard** (`CryoBlizzard`): 20 s, 16 blocks round you, moving with you. Snow drives through it (particles) and
   lies (three tries a tick at a snow layer on the top block, only into air on a full top face); every 10 ticks
   everything in it but you (and creative players) gets Slowness I and +20 freezing, burning things go out, and smoke

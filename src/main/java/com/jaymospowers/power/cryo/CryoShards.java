@@ -39,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
 public final class CryoShards {
 	/** How many, the angle between two (degrees), how fast (blocks a tick) and how long one flies at most (ticks). */
 	static final int COUNT = 5;
+	/** Lying snow drawn into a volley (layers) at the most, and how many shards more all of it makes. */
+	static final int DRAW = 6, SNOW_MORE = 2;
 	static final float FAN = 8.0F;
 	static final double SPEED = 1.7;
 	static final int LIFE = 40;
@@ -92,8 +94,10 @@ public final class CryoShards {
 		boolean snow = CryoPower.snow(player);
 		float strength = CryoPower.strength(player);
 		Vec3 look = player.getViewVector(1.0F);
-		for (int i = 0; i < COUNT; i++) {
-			float turn = (i - (COUNT - 1) / 2.0F) * FAN * net.minecraft.util.Mth.DEG_TO_RAD;
+		float drawn = CryoReserve.draw(player, DRAW) / (float)DRAW;
+		int count = COUNT + Math.round(SNOW_MORE * drawn);
+		for (int i = 0; i < count; i++) {
+			float turn = (i - (count - 1) / 2.0F) * FAN * net.minecraft.util.Mth.DEG_TO_RAD;
 			Vec3 dir = look.yRot(turn).normalize();
 			Snowball ball = new Snowball(level, player, new ItemStack(snow ? Items.SNOWBALL : ICE_SHARD));
 			ball.setDeltaMovement(dir.scale(SPEED));
@@ -105,7 +109,7 @@ public final class CryoShards {
 				com.jaymospowers.core.fx.MagicFx.shard(level, from, from.add(dir.scale(SPEED * 12.0)), 1.0F, CryoPower.COLOR, 12);
 			}
 		}
-		CryoPower.cooldown(player, CryoState.SHARDS, CryoPower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN);
+		CryoPower.cooldown(player, CryoState.SHARDS, CryoReserve.wait(CryoPower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN, drawn));
 		CryoMoves.begin(player, CryoMoves.SHARDS);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.6F);
 		if (!snow) {

@@ -1,7 +1,9 @@
 package com.jaymoskitchen.snow;
 
+import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.util.SnowEngulf;
 import com.jaymoskitchen.snow.util.SnowFrost;
+import com.jaymoskitchen.snow.util.TeamThrow;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.snow.network.SnowNetworking;
 import java.util.List;
@@ -203,5 +205,140 @@ public final class SnowHooks {
 	/** {@code player} throws a hand-sized ball made of nothing, from that arm, that coats and never hurts (Cryo's barrage). */
 	public static void conjureThrow(ServerPlayer player, boolean left, float size) {
 		SnowNetworking.queueConjured(player, left, size);
+	}
+
+	// ---- the giant ball (Cryo: Jaymo's Powers holds, grows and throws it) ----
+
+	private static BiConsumer<LivingEntity, @Nullable LivingEntity> swallow = (target, by) -> {
+	};
+	private static java.util.function.Consumer<Object[]> struck = hit -> {
+	};
+	private static BiPredicate<LivingEntity, LivingEntity> spared = (by, target) -> false;
+	private static java.util.function.ToIntFunction<Player> helping = player -> 0;
+
+	/** A ball made of cold rises over {@code player}'s head. False if they hold one already. */
+	public static boolean raise(ServerPlayer player, float size, boolean packed) {
+		if (BigSnowballEntity.heldBy(player) != null) {
+			return false;
+		}
+		BigSnowballEntity.raise(player.level(), player, size, packed);
+		return true;
+	}
+
+	/** The loose ball {@code player} looks at within {@code reach} goes up over their head, with whoever is in it. */
+	public static boolean lift(ServerPlayer player, double reach) {
+		if (BigSnowballEntity.heldBy(player) != null) {
+			return false;
+		}
+		Vec3 eye = player.getEyePosition(), to = eye.add(player.getLookAngle().scale(reach));
+		BigSnowballEntity best = null;
+		double near = Double.MAX_VALUE;
+		for (BigSnowballEntity ball : player.level().getEntitiesOfClass(BigSnowballEntity.class, player.getBoundingBox().inflate(reach + 1.0),
+			b -> b.getSize() >= BigSnowballEntity.FORMED_SIZE && b.getSize() <= maxSize(player))) {
+			Vec3 at = ball.getBoundingBox().contains(eye) ? eye : ball.getBoundingBox().clip(eye, to).orElse(null);
+			if (at != null && at.distanceToSqr(eye) < near) {
+				near = at.distanceToSqr(eye);
+				best = ball;
+			}
+		}
+		return best != null && best.lift(player);
+	}
+
+	/** How big the ball over {@code player}'s head is, 0 for none (either side). */
+	public static float held(Player player) {
+		BigSnowballEntity ball = BigSnowballEntity.heldBy(player);
+		return ball == null ? 0.0F : ball.getSize();
+	}
+
+	/** The ball over {@code player}'s head grows by {@code by} to {@code most}, half a block more for each who helps. */
+	public static boolean swell(ServerPlayer player, float by, float most) {
+		BigSnowballEntity ball = BigSnowballEntity.heldBy(player);
+		int help = Math.min(3, TeamThrow.helping(player) + helpers(player));
+		if (ball == null) {
+			return false;
+		}
+		ball.raiseSizeCap(most + help * 0.5F);
+		return ball.swell(by * (1.0F + 0.25F * help), most + help * 0.5F);
+	}
+
+	/** {@code player} throws the ball over their head: {@code hard}, hurting up to {@code damage}, or soft and harmless. */
+	public static boolean hurl(ServerPlayer player, boolean hard, float damage, double speed) {
+		BigSnowballEntity ball = BigSnowballEntity.heldBy(player);
+		if (ball == null) {
+			return false;
+		}
+		ball.hurl(player.level(), player, hard, damage, speed);
+		SnowNetworking.throwBothArms(player);
+		return true;
+	}
+
+	/** {@code player} sets the ball over their head down in front of them. */
+	public static boolean setDown(ServerPlayer player) {
+		BigSnowballEntity ball = BigSnowballEntity.heldBy(player);
+		if (ball == null) {
+			return false;
+		}
+		ball.letGo();
+		return true;
+	}
+
+	/** {@code skater}, moving {@code way} this tick, drives on a loose ball just ahead of them. True if there is one. */
+	public static boolean skate(ServerPlayer skater, Vec3 way) {
+		double speed = way.horizontalDistance();
+		if (speed < 0.05) {
+			return false;
+		}
+		Vec3 dir = new Vec3(way.x / speed, 0.0, way.z / speed), at = skater.position();
+		for (BigSnowballEntity ball : skater.level().getEntitiesOfClass(BigSnowballEntity.class, skater.getBoundingBox().inflate(6.0, 1.5, 6.0),
+			b -> b.getState() == BigSnowballEntity.STATE_FREE && !b.isStacked() && !b.isPile() && b.getSize() >= BigSnowballEntity.FORMED_SIZE)) {
+			Vec3 to = new Vec3(ball.getX() - at.x, 0.0, ball.getZ() - at.z);
+			double far = to.length();
+			if (far <= 2.5 + ball.getSize() * 0.6 && (far < 0.3 || to.dot(dir) / far > 0.6)) {
+				ball.skate(skater, way);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code target} is rolled up in a snowball. */
+	public static boolean inside(LivingEntity target) {
+		return SnowEngulf.isEngulfed(target);
+	}
+
+	/** Told who a giant ball rolls up, and whose ball it was. */
+	public static void onSwallowed(BiConsumer<LivingEntity, @Nullable LivingEntity> listener) {
+		swallow = listener;
+	}
+
+	public static void swallowed(LivingEntity target, @Nullable LivingEntity by) {
+		swallow.accept(target, by);
+	}
+
+	/** Told who a big packed ball strikes: the struck, the thrower (or null), its size and whether it hit them squarely. */
+	public static void onStruck(java.util.function.Consumer<Object[]> listener) {
+		struck = listener;
+	}
+
+	public static void struck(LivingEntity target, @Nullable LivingEntity by, float size, boolean direct) {
+		struck.accept(new Object[] {target, by, size, direct});
+	}
+
+	/** Whom a thrower's giant ball passes over: their own side. */
+	public static void setSpares(BiPredicate<LivingEntity, LivingEntity> who) {
+		spared = who;
+	}
+
+	public static boolean spares(@Nullable LivingEntity by, LivingEntity target) {
+		return by != null && by != target && spared.test(by, target);
+	}
+
+	/** How many companions stand by to help {@code player} lift (Jaymo's Kingdoms). */
+	public static void setHelpers(java.util.function.ToIntFunction<Player> count) {
+		helping = count;
+	}
+
+	public static int helpers(Player player) {
+		return helping.applyAsInt(player);
 	}
 }
