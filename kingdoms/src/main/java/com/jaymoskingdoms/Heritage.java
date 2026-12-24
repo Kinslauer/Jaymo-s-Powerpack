@@ -305,8 +305,9 @@ public final class Heritage {
 		HORNKIN(true, 0, Items.GOAT_HORN, Stats.Stat.MIGHT, Stats.Stat.ENDURANCE),
 		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE),
 		// (Andy, 2026-12-24) the Solmeri, who left for a heavier world: golden arms from birth ({@link Gravitas}, whose gifts and
-		// flaws are the blood's). Earned: it wakes in whoever takes their throne ({@link GravitasPlayers#wake}). Appended last:
-		// ordinals are in packets and life stories.
+		// flaws are the blood's). Earned: it wakes in whoever takes their throne ({@link GravitasPlayers#wake}), who may then pass it to
+		// their children; but anyone may be born to it from their first life (Andy, 2026-12-24: "make it accessible from the start",
+		// {@link #FROM_THE_START}). Appended last: ordinals are in packets and life stories.
 		SOLMERI(true, 0, Items.GOLD_INGOT, Stats.Stat.MIGHT, Stats.Stat.GRIT);
 
 		/** Attribute points to spend as you like. */
@@ -1234,8 +1235,22 @@ public final class Heritage {
 
 	// ---- (0.7.106) earned heritages ------------------------------------------------------------------------------
 
-	/** Whether {@code player} has woken earned heritage {@code kind} (any heritage that isn't earned is always open). */
+	/** (Andy, 2026-12-24) The earned bloods anyone may be born to from their first life, woken or not. */
+	static final java.util.Set<Kind> FROM_THE_START = java.util.Set.of(Kind.SOLMERI);
+
+	/**
+	 * Whether {@code player} may be born to {@code kind}: any heritage that isn't earned, one open {@link #FROM_THE_START}, or an
+	 * earned one they have woken ({@link #woken}).
+	 */
 	public static boolean unlocked(Player player, Kind kind) {
+		return FROM_THE_START.contains(kind) || woken(player, kind);
+	}
+
+	/**
+	 * Whether {@code player} has woken earned heritage {@code kind} (one that isn't earned always counts). A blood open
+	 * {@link #FROM_THE_START} counts only once its deed is done, not for having been born to it.
+	 */
+	public static boolean woken(Player player, Kind kind) {
 		if (kind.brood) {
 			// (0.7.292) a goblin's or an orc's blood is never a player's
 			return false;
@@ -1244,7 +1259,7 @@ public final class Heritage {
 			return true;
 		}
 		// (0.7.501) a blood a player already has is theirs (a Bio-built from before it was earned keeps it)
-		if (kind == of(player)) {
+		if (kind == of(player) && !FROM_THE_START.contains(kind)) {
 			return true;
 		}
 		List<String> keys = player.getAttached(UNLOCKED);
@@ -1285,7 +1300,7 @@ public final class Heritage {
 	 * a toast the next time they respawn after a death ({@link #showWoken}).
 	 */
 	static void unlock(ServerPlayer player, Kind kind) {
-		if (!kind.earned || kind.brood || unlocked(player, kind)) {
+		if (!kind.earned || kind.brood || woken(player, kind)) {
 			return;
 		}
 		List<String> keys = new ArrayList<>(player.getAttachedOrElse(UNLOCKED, List.of()));

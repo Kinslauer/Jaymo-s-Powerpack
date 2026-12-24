@@ -253,6 +253,29 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** Anyone may be born to them from their first life; only the throne wakes the blood for one's children. */
+	@GameTest
+	public void theirBloodIsOpenFromTheStart(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final Heritage.Kind solmeri = Heritage.Kind.SOLMERI;
+		check(helper, Heritage.unlocked(player, solmeri) && RaisedPeoples.bornOpen(helper.getLevel().getServer(), player, solmeri), "a newcomer can't be born to them");
+		check(helper, RoadLocks.OPEN.contains(LifeStory.Start.BLOODLINE) && BloodWakes.bloodlinePick(player, solmeri.ordinal()) == solmeri, "a newcomer can't wake among them");
+		check(helper, BloodWakes.bloodlinePick(player, Heritage.Kind.ENDBORN.ordinal()) == null, "a newcomer may be Endborn");
+		Heritage.unlockQuietly(player, solmeri);
+		check(helper, !Heritage.woken(player, solmeri) && !BloodWakes.anyBloodline(player), "a newcomer has woken the blood");
+		Heritage.set(player, Heritage.Kind.HEARTLANDER);
+		for (int i = 0; i < 50; i++) {
+			check(helper, VillagerHeritage.passed(player, helper.getLevel().getRandom()) == Heritage.Kind.HEARTLANDER, "one who never won the throne passes their blood on");
+		}
+		Heritage.set(player, solmeri);
+		check(helper, !Heritage.woken(player, solmeri), "born to it is woken");
+		GravitasPlayers.wake(player);
+		check(helper, Heritage.woken(player, solmeri) && BloodWakes.anyBloodline(player), "the throne woke nothing");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** The three kinds of them: where each one's gold starts and stops, and what the paths are worth. */
 	@GameTest
 	public void theThreeKindsAndTheirPaths(final GameTestHelper helper) {
