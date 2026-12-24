@@ -40,7 +40,8 @@ import static slimeknights.mantle.client.screen.book.Textures.TEX_SMELTING;
 public class ContentSmelting extends PageContent {
   public static final Identifier ID = Mantle.getResource("smelting");
 
-  private static final NonNullList<ItemStack> FUELS;
+  /** Fuels shown when a page names none, made when first shown: item stacks can't be made before items are bound */
+  private static NonNullList<ItemStack> fuels;
 
   public static final int TEX_SIZE = 128;
   public static final ImageData IMG_SMELTING = new ImageData(TEX_SMELTING, 0, 0, 110, 114, TEX_SIZE, TEX_SIZE);
@@ -99,7 +100,10 @@ public class ContentSmelting extends PageContent {
       return this.fuel.getItems();
     }
 
-    return FUELS;
+    if (fuels == null) {
+      fuels = makeFuels();
+    }
+    return fuels;
   }
 
   @Override
@@ -132,8 +136,8 @@ public class ContentSmelting extends PageContent {
     );
   }
 
-  static {
-    FUELS = NonNullList.of(ItemStack.EMPTY,
+  private static NonNullList<ItemStack> makeFuels() {
+    return NonNullList.of(ItemStack.EMPTY,
       new ItemStack(Blocks.OAK_SLAB),
       new ItemStack(Blocks.SPRUCE_SLAB),
       new ItemStack(Blocks.BIRCH_SLAB),

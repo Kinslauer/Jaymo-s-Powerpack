@@ -1,13 +1,16 @@
 package slimeknights.mantle.client.book.data.content;
 
 import lombok.Getter;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import slimeknights.mantle.Mantle;
@@ -58,6 +61,8 @@ public class ContentStructure extends PageContent {
 
     try {
       CompoundTag compoundnbt = NbtIo.readCompressed(resource.open(), NbtAccounter.unlimitedHeap());
+      // upgrade older structures as the game's own structure loading does: 26.3 reads its block states by new names
+      compoundnbt = DataFixTypes.STRUCTURE.updateToCurrentVersion(Minecraft.getInstance().getFixerUpper(), compoundnbt, NbtUtils.getDataVersion(compoundnbt, 500));
       this.template.load(BuiltInRegistries.BLOCK, compoundnbt);
     } catch (IOException e) {
       Mantle.logger.error("Failed to load structure from {}", location, e);

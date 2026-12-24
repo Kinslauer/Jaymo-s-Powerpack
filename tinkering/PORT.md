@@ -82,3 +82,8 @@ names and shapes so Mantle's code changes as little as possible.
   (`CraftingRemainder`). Fluid blocks of a mob effect no longer clear the effect's cures: 26.3 has no cures.
 - `TranslationHelper.getDescriptionId` reads the key back out of the item's name: 26.3 dropped
   `ItemStack.getDescriptionId()`.
+- Item stacks can't be made before items are bound, so `ContentSmelting` makes its default fuel list when a page
+  first shows it, not when the class loads (which crashed the client at start-up).
+- Book structures are upgraded with the game's structure data fixer before they load, as 26.3's own structure loading
+  does; older files name their blocks in a form 26.3 no longer reads and showed nothing.
+- Mantle's test book (`assets/mantle/books/test`, opened with `/mantle book open mantle:test`) ships as Mantle's does.
