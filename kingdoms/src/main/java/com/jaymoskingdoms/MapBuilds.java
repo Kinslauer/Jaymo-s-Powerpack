@@ -818,6 +818,18 @@ public final class MapBuilds {
 		public MapCodec<? extends StructurePlacement> codec() {
 			return CODEC;
 		}
+
+		// FrozenLib calls these on every structure set's placement while the datapacks load (see Lone's for why).
+
+		public void frozenLib$addGenerationConditions(List<?> conditions) {
+		}
+
+		public List<?> frozenLib$getGenerationConditions() {
+			return List.of();
+		}
+
+		public void frozenLib$addExclusions(List<?> exclusions) {
+		}
 	}
 
 	// ---- one land's own builds ------------------------------------------------------------------------------------------
@@ -844,6 +856,18 @@ public final class MapBuilds {
 		public MapCodec<? extends StructurePlacement> codec() {
 			return CODEC;
 		}
+
+		// FrozenLib calls these on every structure set's placement while the datapacks load (see Lone's for why).
+
+		public void frozenLib$addGenerationConditions(List<?> conditions) {
+		}
+
+		public List<?> frozenLib$getGenerationConditions() {
+			return List.of();
+		}
+
+		public void frozenLib$addExclusions(List<?> exclusions) {
+		}
 	}
 
 	// ---- one build in one spot ----------------------------------------------------------------------------------------
@@ -862,6 +886,18 @@ public final class MapBuilds {
 		@Override
 		public MapCodec<? extends StructurePlacement> codec() {
 			return CODEC;
+		}
+
+		// FrozenLib calls these on every structure set's placement while the datapacks load (see Lone's for why).
+
+		public void frozenLib$addGenerationConditions(List<?> conditions) {
+		}
+
+		public List<?> frozenLib$getGenerationConditions() {
+			return List.of();
+		}
+
+		public void frozenLib$addExclusions(List<?> exclusions) {
 		}
 	}
 }

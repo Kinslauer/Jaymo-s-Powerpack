@@ -122,6 +122,20 @@ public record Lone(int x, int z, int near, int far, HolderSet<Biome> biomes, int
 		return CODEC;
 	}
 
+	// FrozenLib (in the pack, for Luna Slimes) calls these three on every structure set's placement while the datapacks
+	// load, and a placement class without its own throws an AssertionError there and the server won't start. Matched by
+	// name (FrozenLib isn't on our compile path). No mod in the pack adds generation conditions, so they hold nothing.
+
+	public void frozenLib$addGenerationConditions(List<?> conditions) {
+	}
+
+	public List<?> frozenLib$getGenerationConditions() {
+		return List.of();
+	}
+
+	public void frozenLib$addExclusions(List<?> exclusions) {
+	}
+
 	// ---- asking for it ------------------------------------------------------------------------------------------------
 
 	/** Where the build of structure set {@code set} stands in the Overworld {@code level} (its middle column, at the sea's height), or null. */

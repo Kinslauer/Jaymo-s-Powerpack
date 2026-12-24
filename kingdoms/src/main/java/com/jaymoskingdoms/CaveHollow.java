@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
@@ -148,6 +149,18 @@ final class CaveHollow extends StructurePiece {
 		@Override
 		public MapCodec<? extends StructurePlacement> codec() {
 			return CODEC;
+		}
+
+		// FrozenLib calls these on every structure set's placement while the datapacks load (see Lone's for why).
+
+		public void frozenLib$addGenerationConditions(List<?> conditions) {
+		}
+
+		public List<?> frozenLib$getGenerationConditions() {
+			return List.of();
+		}
+
+		public void frozenLib$addExclusions(List<?> exclusions) {
 		}
 	}
 
