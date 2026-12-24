@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
+import java.util.function.BiConsumer;
 
 /** Utilizes for rendering, used by Mantle mods. */
 public class RenderingHelper {
@@ -72,7 +73,7 @@ public class RenderingHelper {
     if (renderItem.isHidden() || item.isEmpty()) {
       output.clear();
     } else {
-      resolver.updateForTopItem(output, item, renderItem.getTransform(), level, null, seed);
+      RenderItem.readSmall(renderItem.isSmallTools(), () -> resolver.updateForTopItem(output, item, renderItem.getTransform(), level, null, seed));
     }
   }
 
@@ -85,6 +86,18 @@ public class RenderingHelper {
    * @param light       Model light
    */
   public static void renderItem(PoseStack matrices, SubmitNodeCollector collector, ItemStackRenderState item, RenderItem renderItem, int light) {
+    renderItem(matrices, item, renderItem, (stack, state) -> state.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0));
+  }
+
+  /**
+   * Places a single item in a block entity renderer and hands it to the given drawer, for items drawn another way
+   * than {@link ItemStackRenderState#submit}
+   * @param matrices    Matrix stack instance
+   * @param item        Item to render, read with {@link #extractItem}
+   * @param renderItem  Render item for render information
+   * @param drawer      Draws the item at the placed matrix
+   */
+  public static void renderItem(PoseStack matrices, ItemStackRenderState item, RenderItem renderItem, BiConsumer<PoseStack, ItemStackRenderState> drawer) {
     // if the item says skip, skip
     if (renderItem.isHidden()) return;
     // if no stack, skip
@@ -110,7 +123,7 @@ public class RenderingHelper {
     }
 
     // render the actual item
-    item.submit(matrices, collector, light, OverlayTexture.NO_OVERLAY, 0);
+    drawer.accept(matrices, item);
     matrices.popPose();
   }
 

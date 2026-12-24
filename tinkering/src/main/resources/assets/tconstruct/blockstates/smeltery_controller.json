@@ -1,49 +1,157 @@
 {
   "variants": {
     "in_structure=false,facing=north": {
-      "model": "tconstruct:block/smeltery/controller/smeltery_unformed"
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/smeltery/controller/smeltery_unformed",
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=false,facing=south": {
+      "fabric:type": "mantle:retextured",
       "model": "tconstruct:block/smeltery/controller/smeltery_unformed",
-      "y": 180
+      "y": 180,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=false,facing=west": {
+      "fabric:type": "mantle:retextured",
       "model": "tconstruct:block/smeltery/controller/smeltery_unformed",
-      "y": 270
+      "y": 270,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=false,facing=east": {
+      "fabric:type": "mantle:retextured",
       "model": "tconstruct:block/smeltery/controller/smeltery_unformed",
-      "y": 90
+      "y": 90,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=false,facing=north": {
-      "model": "tconstruct:block/smeltery/controller/smeltery_inactive"
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/controller/smeltery_inactive",
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=false,facing=south": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_inactive",
-      "y": 180
+      "y": 180,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=false,facing=west": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_inactive",
-      "y": 270
+      "y": 270,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=false,facing=east": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_inactive",
-      "y": 90
+      "y": 90,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=true,facing=north": {
-      "model": "tconstruct:block/smeltery/controller/smeltery_active"
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/controller/smeltery_active",
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=true,facing=south": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_active",
-      "y": 180
+      "y": 180,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=true,facing=west": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_active",
-      "y": 270
+      "y": 270,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     },
     "in_structure=true,active=true,facing=east": {
+      "fabric:type": "tconstruct:fluid_texture",
       "model": "tconstruct:block/smeltery/controller/smeltery_active",
-      "y": 90
+      "y": 90,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
     }
   }
 }

@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/foundry_controller"
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/foundry_controller",
+    "retextured": [
+      "bricks"
+    ]
   }
 }

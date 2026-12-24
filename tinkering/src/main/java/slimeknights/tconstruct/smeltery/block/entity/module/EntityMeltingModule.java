@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import com.jaymostinkering.dangers.SmelteryDangers;
 import net.minecraft.server.level.ServerLevel;
 import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.RequiredArgsConstructor;
@@ -168,6 +169,8 @@ public class EntityMeltingModule {
             damage = 2;
           }
 
+          // endermen can't teleport out of the heat
+          SmelteryDangers.cook(entity);
           // if the entity is successfully damaged, fill the tank with fluid
           if (CommonHooks.hurt(entity, entity.fireImmune() ? smelteryMagic() : smelteryHeat(), damage)) {
             // its fine if we don't fill it all, leftover fluid is just lost

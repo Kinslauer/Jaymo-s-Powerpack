@@ -39,3 +39,12 @@ names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.
 
 Why: the maps are All Rights Reserved. TryzzMC allowed Andy to use them (2026-12-23) on condition of credit to TryzzMC and
 FALLStudios with a link, never to be sold or uploaded again as a world. Every map's own page is in `MAP-BUILDS-CREDITS.md`.
+
+## baranhan
+
+> **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from
+> [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
+> Thank you, baranhan!
+
+Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
+their name in the credits (`licenses/viltrumite/PERMISSION.md`).

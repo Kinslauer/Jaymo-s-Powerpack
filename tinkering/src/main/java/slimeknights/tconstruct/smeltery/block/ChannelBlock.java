@@ -136,6 +136,8 @@ public class ChannelBlock extends Block implements EntityBlock {
 
     this.registerDefaultState(this.defaultBlockState()
       .setValue(DOWN, false)
+      // powered by default would close the spout on the first neighbour change of a channel set by command or structure
+      .setValue(POWERED, false)
       .setValue(NORTH, ChannelConnection.NONE)
       .setValue(SOUTH, ChannelConnection.NONE)
       .setValue(WEST, ChannelConnection.NONE)

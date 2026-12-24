@@ -1,5 +1,4 @@
 {
-  "loader": "tconstruct:fluid_texture",
   "parent": "block/block",
   "textures": {
     "front": "tconstruct:block/smeltery/controller/smeltery_inactive",
@@ -8,17 +7,6 @@
     "fluid": "tconstruct:block/black",
     "particle": "#front"
   },
-  "colors": [
-    {
-      "uvlock": true
-    }
-  ],
-  "fluids": [
-    "fluid"
-  ],
-  "retextured": [
-    "bricks"
-  ],
   "elements": [
     {
       "name": "brick",

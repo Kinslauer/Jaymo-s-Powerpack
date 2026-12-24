@@ -24,8 +24,13 @@ import org.jspecify.annotations.Nullable;
  * (0.6.12) Storm fronts. Now and then a storm cell forms a long way off, upwind of someone, and drifts across the land
  * with the wind: rain and thunder fall only under it (a mixin on {@link Level}'s weather asks {@link #cover}), and its
  * lightning strikes only there. Every few days ({@link Disasters#DISASTER_DAYS}) the cell is a supercell, and as it
- * nears people it can put down a {@link Tornado}. In a dry land it's a dust devil instead. Vanilla's own weather is
- * left as it is; these come on top of it.
+ * nears people it can put down a {@link Tornado}. In a dry land it's a dust devil instead.
+ *
+ * <p>With {@link Disasters#WEATHER_FRONTS} on (the default) these cells are all the weather there is: vanilla's world-wide
+ * rain, snow and thunder fall only under a cell ({@code LevelWeatherMixin}, {@code ServerLevelFrontsMixin}). Vanilla's weather clock
+ * still runs, and the seasons still stretch it (Kitchen's {@code SeasonalWeather}), but a spell of its rain now means a
+ * wet spell ({@link #WET_SPELL}): cells form far more often while it lasts, and mostly thunderstorms while it thunders. Rain
+ * comes in from upwind, so a clear sky overhead is really clear, and a storm can be watched coming.
  *
  * <p>The cells live only in memory: after a restart the sky is clear of them.
  */
@@ -71,6 +76,10 @@ public final class Storms {
 	static final int DOWNPOUR_RAIN_CELLS = 3;
 	/** How many cells can be about at once. */
 	static final int MOST = 4;
+	/** With fronts only: during vanilla's rain, cells form this many times as often (an ordinary cell every few
+	 * minutes, near someone, until the sky holds {@link #MOST}), and while it thunders this share of them are thunderstorms. */
+	static final double WET_SPELL = 16.0;
+	static final float WET_THUNDER = 0.85F;
 
 	static final List<Storm> SERVER = new ArrayList<>();
 	/** The client's copy (set by the client from {@link StormNet.Sync}, moved on each tick). */
@@ -79,6 +88,8 @@ public final class Storms {
 	public static volatile float clientWindAngle, clientWindSpeed;
 	/** The client's rain and thunder where its camera is (eased), which the client's sky and rain use. */
 	public static volatile float clientRain, clientThunder;
+	/** The client's copy of {@link Disasters#WEATHER_FRONTS} ({@link StormNet.Sync}). */
+	public static volatile boolean clientFronts = true;
 	/** Rain falls on ground this much under a cell's cover. */
 	public static final float RAINS = 0.3F;
 
@@ -113,6 +124,20 @@ public final class Storms {
 	}
 
 	// ---- both sides -----------------------------------------------------------------------------------------------
+
+	/**
+	 * Whether the cells are all the weather in {@code level}: the Overworld, with {@link Disasters#WEATHER_FRONTS} on (on the
+	 * client, as the server last said). Then vanilla's own rain, snow and thunder don't fall there.
+	 */
+	public static boolean frontsOnly(Level level) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return false;
+		}
+		if (level instanceof ServerLevel server) {
+			return Disasters.WEATHER_FRONTS != null && server.getGameRules().get(Disasters.WEATHER_FRONTS);
+		}
+		return clientFronts;
+	}
 
 	/** How much of a storm cell lies over (x, z), 0..1 (on the client, its copy). The Overworld only. */
 	public static float cover(Level level, double x, double z) {
@@ -181,7 +206,7 @@ public final class Storms {
 		SERVER.removeIf(s -> s.age >= s.life);
 		Tornadoes.tick(level);
 		if (now % 10 == 0) {
-			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, List.copyOf(SERVER), List.copyOf(Tornadoes.SERVER));
+			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, frontsOnly(level), List.copyOf(SERVER), List.copyOf(Tornadoes.SERVER));
 			for (ServerPlayer player : level.players()) {
 				ServerPlayNetworking.send(player, sync);
 			}
@@ -211,10 +236,15 @@ public final class Storms {
 			}
 			return;
 		}
-		if (random.nextDouble() < ROLL_TICKS / (RAIN_CELL_DAYS * 24000.0)) {
+		// with fronts only, vanilla's rain is a wet spell: cells come far more often while it lasts
+		boolean fronts = frontsOnly(level), wet = fronts && level.isRaining();
+		double often = wet ? WET_SPELL : 1.0;
+		if (random.nextDouble() < often * ROLL_TICKS / (RAIN_CELL_DAYS * 24000.0)) {
 			ServerPlayer target = someone(level, random);
 			if (target != null && !dry(level, target.blockPosition())) {
-				form(level, target.position(), random.nextFloat() < 0.6F ? Storm.THUNDER : Storm.RAIN, random, false);
+				float thunder = wet ? (level.isThundering() ? WET_THUNDER : 0.25F) : 0.6F;
+				// (with fronts only every cell comes in from upwind, so the rain is seen coming, never out of a clear sky)
+				form(level, target.position(), random.nextFloat() < thunder ? Storm.THUNDER : Storm.RAIN, random, fronts);
 			}
 		}
 		// (0.7.513) the Deep Mother's omens: a thunderstorm finds one who turned from her

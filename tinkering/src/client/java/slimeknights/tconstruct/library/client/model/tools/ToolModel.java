@@ -31,6 +31,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import slimeknights.mantle.client.render.RenderItem;
 import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import slimeknights.mantle.client.model.util.ItemModelBase;
 import slimeknights.mantle.client.model.util.JsonMapCodec;
@@ -196,8 +197,9 @@ public class ToolModel implements ItemModel {
       return;
     }
 
-    // large quads are for hands and the world, menus and small tool contexts take the small quads
-    boolean small = displayContext == ItemDisplayContext.GUI || (!displayContext.leftHand() && SMALL_TOOL_TYPES.get(displayContext.ordinal()));
+    // large quads are for hands and the world; menus, small tool contexts and blocks that show tools small (melter,
+    // casting table and basin, the smeltery) take the small quads
+    boolean small = displayContext == ItemDisplayContext.GUI || RenderItem.isReadingSmall() || (!displayContext.leftHand() && SMALL_TOOL_TYPES.get(displayContext.ordinal()));
     output.appendModelIdentityElement(baked);
     ItemStackRenderState.LayerRenderState layer = base.addLayer(output, stack, displayContext, small ? baked.small : baked.large);
     // NeoForge let Tinkers give thrown tools a display context of their own; here it is the item frame context on a projectile

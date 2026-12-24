@@ -29,6 +29,7 @@
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
 			"com.jaymoskingdoms.StrikeTests",
+			"com.jaymoskingdoms.WeatherFrontsTests",
 			"com.jaymoskingdoms.SolmereTests",
 			"com.jaymoskingdoms.SolmeriTests",
 			"com.jaymoskingdoms.SolmereConquestsTests",

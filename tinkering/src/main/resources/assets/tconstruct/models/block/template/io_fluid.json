@@ -1,21 +1,9 @@
 {
-  "loader": "tconstruct:fluid_texture",
   "parent": "block/block",
   "textures": {
     "fluid": "tconstruct:block/black",
     "particle": "#drain"
   },
-  "colors": [
-    {
-      "uvlock": true
-    }
-  ],
-  "fluids": [
-    "fluid"
-  ],
-  "retextured": [
-    "bricks"
-  ],
   "elements": [
     {
       "name": "brick",

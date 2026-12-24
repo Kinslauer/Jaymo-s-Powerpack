@@ -52,6 +52,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
@@ -89,7 +90,7 @@ public class RetexturedModel implements BlockStateModel {
 
   /** Gets the block named in the render data at the position, or null if none is */
   @Nullable
-  private static Block getTexture(BlockAndTintGetter level, BlockPos pos) {
+  public static Block getTexture(BlockAndTintGetter level, BlockPos pos) {
     if (level.getBlockEntityRenderData(pos) instanceof ModelData data) {
       Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
       if (block != null && block != Blocks.AIR) {
@@ -141,11 +142,13 @@ public class RetexturedModel implements BlockStateModel {
    * Model before baking
    * @param variant     Model file and its rotation, as a plain block state variant has
    * @param retextured  Names of the textures that follow the chosen block
+   * @param uvLocked    Indexes of the elements whose texture stays put as the block is turned
    */
-  public record Unbaked(Variant variant, List<String> retextured) implements CustomUnbakedBlockStateModel {
+  public record Unbaked(Variant variant, List<String> retextured, List<Integer> uvLocked) implements CustomUnbakedBlockStateModel {
     public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Variant.MAP_CODEC.forGetter(Unbaked::variant),
-      Codec.STRING.listOf().fieldOf("retextured").forGetter(Unbaked::retextured)
+      Codec.STRING.listOf().fieldOf("retextured").forGetter(Unbaked::retextured),
+      Codec.INT.listOf().optionalFieldOf("uvlock_elements", List.of()).forGetter(Unbaked::uvLocked)
     ).apply(inst, Unbaked::new));
 
     @Override
@@ -162,7 +165,7 @@ public class RetexturedModel implements BlockStateModel {
     public BlockStateModel bake(ModelBaker baker) {
       ResolvedModel model = baker.getModel(variant.modelLocation());
       TextureSlots textures = model.getTopTextureSlots();
-      RetexturedQuads quads = RetexturedQuads.bake(baker, model, textures, variant.modelState().asModelState(), retextured);
+      RetexturedQuads quads = RetexturedQuads.bake(baker, model, textures, variant.modelState().asModelState(), Set.copyOf(uvLocked), retextured);
       return new RetexturedModel(quads, model.getTopAmbientOcclusion(), model.resolveParticleMaterial(textures, baker));
     }
   }

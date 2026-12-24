@@ -1,53 +1,49 @@
 package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.level.block.state.BlockState;
-import com.jaymostinkering.neo.fluids.FluidStack;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.phys.Vec3;
 import slimeknights.mantle.client.render.FluidModel;
-import slimeknights.mantle.client.render.FluidRenderer;
-import slimeknights.mantle.client.render.RenderItem;
-import slimeknights.mantle.client.render.RenderingHelper;
 import slimeknights.tconstruct.common.config.Config;
-import slimeknights.tconstruct.smeltery.block.entity.ProxyTankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ProxyItemTank;
+import slimeknights.tconstruct.smeltery.block.entity.ProxyTankBlockEntity;
 
-import java.util.List;
+import javax.annotation.Nullable;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** Renderer for {@link ProxyTankBlockEntity}. Unlike {@link TankInventoryBlockEntityRenderer}, does not use a {@link slimeknights.tconstruct.library.fluid.FluidTankAnimated} */
-public class ProxyTankBlockEntityRenderer implements BlockEntityRenderer<ProxyTankBlockEntity> {
-  @SuppressWarnings("unused")  // nicer lambda
-  public ProxyTankBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
+public class ProxyTankBlockEntityRenderer implements BlockEntityRenderer<ProxyTankBlockEntity, TankRenderState> {
+  private final ItemModelResolver itemModelResolver;
+
+  public ProxyTankBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    this.itemModelResolver = context.itemModelResolver();
+  }
 
   @Override
-  public void render(ProxyTankBlockEntity proxyTank, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light, int combinedOverlayIn) {
-    BlockState state = proxyTank.getBlockState();
-    FluidModel fluids = Config.CLIENT.tankFluidModel.get() ? FluidModel.EMPTY : FluidModel.getModel(state);
-    List<RenderItem> renderItems = RenderItem.REGISTRY.get(state, List.of());
-    if (!fluids.isEmpty() || !renderItems.isEmpty()) {
-      // rotate the matrix
-      boolean isRotated = RenderingHelper.applyRotation(matrices, state.getValue(HORIZONTAL_FACING));
+  public TankRenderState createRenderState() {
+    return new TankRenderState();
+  }
 
-      // render fluids
-      ProxyItemTank<?> itemTank = proxyTank.getItemTank();
-      FluidStack fluid = itemTank.getFluidInTank(0);
-      if (!fluids.isEmpty()) {
-        FluidRenderer.renderScaledModel(matrices, buffer, true, fluids, fluid, 0, itemTank.getTankCapacity(0), light, true);
-      }
+  @Override
+  public void extractRenderState(ProxyTankBlockEntity proxyTank, TankRenderState state, float partialTicks, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+    BlockEntityRenderer.super.extractRenderState(proxyTank, state, partialTicks, cameraPosition, breakProgress);
+    state.state = proxyTank.getBlockState();
+    state.fluids = Config.CLIENT.tankFluidModel.get() ? FluidModel.EMPTY : FluidModel.getModel(state.state);
+    ProxyItemTank<?> itemTank = proxyTank.getItemTank();
+    state.fluid = itemTank.getFluidInTank(0).copy();
+    state.capacity = itemTank.getTankCapacity(0);
+    state.offset = 0;
+    TankInventoryBlockEntityRenderer.extractItems(itemModelResolver, state, proxyTank.getLevel(), (int) proxyTank.getBlockPos().asLong(), itemTank::getStackInSlot);
+  }
 
-      // render items
-      for (int i = 0; i < renderItems.size(); i++) {
-        RenderingHelper.renderItem(matrices, buffer, itemTank.getStackInSlot(i), renderItems.get(i), light);
-      }
-
-      // pop back rotation
-      if (isRotated) {
-        matrices.popPose();
-      }
-    }
+  @Override
+  public void submit(TankRenderState state, PoseStack matrices, SubmitNodeCollector collector, CameraRenderState camera) {
+    TankInventoryBlockEntityRenderer.submit(state, matrices, collector, state.state.getValue(HORIZONTAL_FACING));
   }
 }
