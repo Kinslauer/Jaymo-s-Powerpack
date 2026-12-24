@@ -31,6 +31,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.ItemStack;
@@ -136,6 +137,36 @@ public final class Artworks {
 		).apply(i, Hang::new));
 	}
 
+	/**
+	 * (Andy's Immersive Paintings picks i1, i2, i5) A canvas off our easel while Immersive Paintings is loaded
+	 * ({@link ImmersiveArt}): the size it was stretched to and, once its painter has put a picture of their own on it, that
+	 * picture (set for good from then on), its name, and the frame, material and depth it was last hung with. A blank
+	 * {@code motive}: not painted yet.
+	 */
+	public record Canvas(int width, int height, String motive, String name, String frame, String material, int depth) {
+		public static final Codec<Canvas> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("width").forGetter(Canvas::width),
+			Codec.INT.fieldOf("height").forGetter(Canvas::height),
+			Codec.STRING.optionalFieldOf("motive", "").forGetter(Canvas::motive),
+			Codec.STRING.optionalFieldOf("name", "").forGetter(Canvas::name),
+			Codec.STRING.optionalFieldOf("frame", "").forGetter(Canvas::frame),
+			Codec.STRING.optionalFieldOf("material", "").forGetter(Canvas::material),
+			Codec.INT.optionalFieldOf("depth", 0).forGetter(Canvas::depth)
+		).apply(i, Canvas::new));
+		public static final StreamCodec<io.netty.buffer.ByteBuf, Canvas> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Canvas::width, ByteBufCodecs.VAR_INT, Canvas::height, ByteBufCodecs.STRING_UTF8, Canvas::motive,
+			ByteBufCodecs.STRING_UTF8, Canvas::name, ByteBufCodecs.STRING_UTF8, Canvas::frame, ByteBufCodecs.STRING_UTF8, Canvas::material,
+			ByteBufCodecs.VAR_INT, Canvas::depth, Canvas::new);
+
+		static Canvas blank(int width, int height) {
+			return new Canvas(width, height, "", "", "", "", 0);
+		}
+
+		public boolean painted() {
+			return !motive.isEmpty();
+		}
+	}
+
 	/** A painter's fame: works sold, and whether they have died. */
 	record Fame(int sales, boolean dead) {
 		static final Codec<Fame> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -145,6 +176,10 @@ public final class Artworks {
 	}
 
 	public static DataComponentType<Work> WORK;
+	/** A canvas off our easel, on the item ({@link Canvas}). */
+	public static DataComponentType<Canvas> CANVAS;
+	/** The same, on a hung Immersive Paintings picture. */
+	static final AttachmentType<Canvas> HUNG_CANVAS = AttachmentRegistry.create(JaymosKingdoms.id("hung_canvas"), b -> b.persistent(Canvas.CODEC));
 	static final AttachmentType<Hang> HANG = AttachmentRegistry.create(JaymosKingdoms.id("hung_work"), b -> b.persistent(Hang.CODEC));
 	/** Painter UUID → fame. On the overworld. */
 	static final AttachmentType<Map<String, Fame>> FAME = AttachmentRegistry.create(JaymosKingdoms.id("painter_fame"),
@@ -156,6 +191,39 @@ public final class Artworks {
 	static void register() {
 		WORK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosKingdoms.id("work"),
 			DataComponentType.<Work>builder().persistent(Work.CODEC).networkSynchronized(Work.STREAM_CODEC).build());
+		CANVAS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosKingdoms.id("canvas"),
+			DataComponentType.<Canvas>builder().persistent(Canvas.CODEC).networkSynchronized(Canvas.STREAM_CODEC).build());
+		if (ImmersiveArt.LOADED) {
+			ImmersiveArt.register();
+		}
+	}
+
+	/** A picture on a wall that the art trade, theft and the swap know: a vanilla painting, or an Immersive Paintings one. */
+	static boolean isPicture(@Nullable Entity entity) {
+		return entity instanceof Painting || ImmersiveArt.LOADED && ImmersiveArt.isPicture(entity);
+	}
+
+	/** How many blocks {@code picture} covers (a lift and a swap go by it). */
+	static int blocks(HangingEntity picture) {
+		if (picture instanceof Painting p) {
+			return Math.max(1, p.getVariant().value().width()) * Math.max(1, p.getVariant().value().height());
+		}
+		return ImmersiveArt.LOADED ? ImmersiveArt.blocks(picture) : 1;
+	}
+
+	/** The item {@code picture} comes down as: the work it is, its picture, its name, and (for an Immersive one) frame and depth. */
+	static ItemStack takenDown(HangingEntity picture) {
+		ItemStack stack;
+		if (picture instanceof Painting p) {
+			Work work = work(picture);
+			stack = work != null ? stack(p.getVariant(), work) : new ItemStack(Items.PAINTING);
+		} else {
+			stack = ImmersiveArt.LOADED ? ImmersiveArt.takenDown(picture) : ItemStack.EMPTY;
+		}
+		if (picture.getCustomName() != null && !stack.isEmpty()) {
+			stack.set(DataComponents.CUSTOM_NAME, picture.getCustomName());
+		}
+		return stack;
 	}
 
 	// ---- the pictures -----------------------------------------------------------------------------------------------
@@ -208,12 +276,15 @@ public final class Artworks {
 		return stack;
 	}
 
-	/** The work a painting or a statue ({@link Statues}) carries, or null for a plain one or anything else. */
+	/**
+	 * The work a painting, a statue ({@link Statues}) or a canvas off our easel ({@link ImmersiveArt}) carries, or null for
+	 * a plain one or anything else.
+	 */
 	static @Nullable Work work(ItemStack stack) {
-		return WORK == null || !stack.is(Items.PAINTING) && !Statues.isStatue(stack) ? null : stack.get(WORK);
+		return WORK == null || !stack.is(Items.PAINTING) && !Statues.isStatue(stack) && !ImmersiveArt.isItem(stack) ? null : stack.get(WORK);
 	}
 
-	static @Nullable Work work(Painting painting) {
+	static @Nullable Work work(HangingEntity painting) {
 		Hang h = painting.getAttached(HANG);
 		return h == null ? null : h.work().orElse(null);
 	}
@@ -262,7 +333,7 @@ public final class Artworks {
 
 	/** A player hung {@code painting} from {@code stack}: it is theirs, and keeps the work the item carried. */
 	public static void placed(Entity entity, ItemStack stack, net.minecraft.world.entity.player.@Nullable Player player) {
-		if (!(entity instanceof Painting painting) || entity.level().isClientSide()) {
+		if (!(entity instanceof HangingEntity painting) || !isPicture(entity) || entity.level().isClientSide()) {
 			return;
 		}
 		Work work = work(stack);
@@ -281,7 +352,7 @@ public final class Artworks {
 	 * {@code painting} was broken ({@code breaker}: who or what broke it): drops the item ourselves when it is a work, or
 	 * when a player tore it off a realm's wall (a theft, {@link PaintingTheft}). True if done here.
 	 */
-	public static boolean dropped(Painting painting, ServerLevel level, @Nullable Entity breaker) {
+	public static boolean dropped(HangingEntity painting, ServerLevel level, @Nullable Entity breaker) {
 		Hang h = painting.getAttached(HANG);
 		boolean torn = breaker instanceof ServerPlayer sp && PaintingTheft.owner(level, painting, sp) != null;
 		if (h == null && !torn) {
@@ -291,10 +362,7 @@ public final class Artworks {
 		if (work == null && !torn && (h == null || h.stolen().isEmpty())) {
 			return false;
 		}
-		ItemStack stack = work != null ? stack(painting.getVariant(), work) : new ItemStack(Items.PAINTING);
-		if (painting.getCustomName() != null) {
-			stack.set(DataComponents.CUSTOM_NAME, painting.getCustomName());
-		}
+		ItemStack stack = takenDown(painting);
 		if (h != null && h.stolen().isPresent() && StolenGoods.STOLEN != null) {
 			stack.set(StolenGoods.STOLEN, h.stolen().get());
 		}
@@ -376,11 +444,19 @@ public final class Artworks {
 
 	/** The title of a painting item's picture, for speech. */
 	static Component title(ItemStack stack) {
+		Canvas c = CANVAS == null ? null : stack.get(CANVAS);
+		if (c != null && !c.name().isBlank()) {
+			return Component.literal(c.name());
+		}
 		Holder<PaintingVariant> v = stack.get(DataComponents.PAINTING_VARIANT);
 		return v == null ? stack.getHoverName() : v.value().title().orElse(stack.getHoverName());
 	}
 
-	static Component title(Painting painting) {
-		return painting.getVariant().value().title().orElse(Component.translatable("entity.minecraft.painting"));
+	static Component title(HangingEntity picture) {
+		if (picture instanceof Painting painting) {
+			return painting.getVariant().value().title().orElse(Component.translatable("entity.minecraft.painting"));
+		}
+		Canvas c = picture.getAttached(HUNG_CANVAS);
+		return c != null && !c.name().isBlank() ? Component.literal(c.name()) : Component.translatable("entity.minecraft.painting");
 	}
 }

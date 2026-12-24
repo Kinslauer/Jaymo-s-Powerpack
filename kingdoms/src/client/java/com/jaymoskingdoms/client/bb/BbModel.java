@@ -274,6 +274,11 @@ public final class BbModel {
 		return this.parts.get(name);
 	}
 
+	/** Every bone by its name, in the file's order. */
+	public Map<String, ModelPart> bones() {
+		return java.util.Collections.unmodifiableMap(this.parts);
+	}
+
 	/** Bone {@code name}'s own quads, as read ({x, y, z, u, v} four times, then the normal; copies), empty for none. */
 	public List<float[]> quads(String name) {
 		List<float[]> out = new ArrayList<>();

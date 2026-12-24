@@ -18528,3 +18528,35 @@ Not tested in game: only built by the PR checks.
 - Classes: client `power/chrono/ChronoTimeStopClient`, `ChronoGlyphs`.
 - Seen in a dev game in the cloud with Kingdoms' film: the drained-gold tint and the glyphs come on with the stop and
   go with the start. Not tested: by ear (the cloud has no sound), under a shader pack, in the full pack.
+
+## 0.37.80 (2026-12-23): Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (#4037)
+
+- Andy's pick (2026-12-23): Immersive Paintings 0.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000) ships unchanged. It
+  needs Fabric API and fzzy-config, both already in the pack. Jaymo's Kingdoms ties it into the art trade (its bundled
+  pictures off, canvases from the easel, graffiti as vandalism).
+- Built; not played.
+
+## 0.37.81 (2026-12-23): Solmere, a hidden world to find (#4038)
+
+- **Solmere** is a new far world: a homeland of tall cities ringed by a wide sea, with big wild islands past it. The ground pulls half again as hard as home's, and its day lasts a day and a half of ours.
+- **It is on no chart at first.** Fly deep space and look hard enough: a faint light far past the others grows as you near it, and coming close puts it on your chart for good. A pod can go there once it is charted (the farthest trip there is). For now that is the only way to a chart; the rest come with its people. `/solmere chart <player>` (operators) gives one.
+- **Its homeland is Silveran666's Fantasy Universe map**, used with their permission. The pack doesn't carry it: the server fetches it once (104 MB, from their own CurseForge page) when somebody first flies in deep space, and Solmere's air stays closed until it's ready. `/solmere status` tells how far along it is, `/solmere fetch` tries again, `/solmere go` takes an operator there. Chests and valuable blocks are as built. Its villagers and monsters were left behind, so the cities stand empty until the next patch. Command blocks, spawners and open portals are taken out.
+- **Credits screen**: the makers of the maps in the pack are named first, each with a link.
+- For us: `power/zfighter/solmere`, `core/MapDownload` (the downloader Los Perrito had, now shared), `tools/gen_solmere.py`, `MapMakersCreditsMixin`, `texts/credits.json`, `docs/Hidden-World-Plan.md`.
+- Checked in a test world: the fetch from start to finish (22 seconds), all 12,381 finished chunks kept, the coast sloping into the new sea, the sea and islands. Not played: the look from space, the star map and the credits screen haven't been seen in the game. It wears home's picture in the sky until an artist draws its own.
+
+## 0.37.82 (2026-12-24): Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (#4041)
+
+- Andy's Immersive Aircraft picks (2026-12-23): iron parts "are forged through Tinkers or bought from steam town
+  tinkers, never made on the grid", and the biplane is cut. Each part is put together at the Tool Station (any metal
+  unless named):
+  - hull: a metal large plate, a wooden large plate and two logs;
+  - propeller: two metal large plates, a metal binding and a plank;
+  - bomb bay: two metal large plates, TNT and a wooden trapdoor;
+  - hull plating: three metal large plates and a hull;
+  - improved landing gear: a metal tough handle, a metal binding and two coal or charcoal;
+  - industrial gears: two metal bindings, a copper binding and a lever;
+  - steel boiler: two metal large plates, a boiler and a blast furnace;
+  - sturdy pipes: a metal tool handle, a copper tool handle and two copper ingots.
+- Their grid recipes, the biplane's and the old bamboo hopper's (two biplanes) are gone; Jaymo's Kingdoms gives the
+  hopper a recipe with two propellers.

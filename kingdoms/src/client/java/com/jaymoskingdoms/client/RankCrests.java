@@ -91,7 +91,7 @@ public final class RankCrests<S extends HumanoidRenderState> extends RenderLayer
 	}
 
 	/** Low-end mode, looked up at most once a second. */
-	private static boolean lowEnd() {
+	static boolean lowEnd() {
 		long now = System.nanoTime();
 		if (!lowEndRead || now - lowEndAt > LOW_END_EVERY) {
 			lowEndOn = CloudDecks.lowEnd();

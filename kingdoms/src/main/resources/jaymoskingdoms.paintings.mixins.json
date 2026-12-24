@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.paintings",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["ImmersivePaintingEntityMixin", "ImmersivePaintingItemMixin", "PaintingEditPayloadMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

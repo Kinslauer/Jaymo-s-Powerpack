@@ -21,5 +21,6 @@
   "message.jaymoskingdoms.followers.none": "Nobody near takes orders from you.",
   "message.jaymoskingdoms.followers.taken_one": "%s: %s",
   "message.jaymoskingdoms.followers.taken": "%s of yours: %s",
+  "message.jaymoskingdoms.golem_orders.not_yours": "It answers only to whoever built it.",
   "message.jaymoskingdoms.followers.cleared": "%s: the ground is clear."
 }

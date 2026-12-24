@@ -19,6 +19,7 @@
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
 			"com.jaymoskingdoms.TemptRangeTests",
+			"com.jaymoskingdoms.GolemGearTests",
 			"com.jaymoskingdoms.ShoreSpawnTests",
 			"com.jaymoskingdoms.MaxWorldTests",
 			"com.jaymoskingdoms.ShipHelmTests",
@@ -26,9 +27,13 @@
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
-			"com.jaymoskingdoms.StrikeTests"
+			"com.jaymoskingdoms.StrikeTests",
+			"com.jaymoskingdoms.SolmereTests"
 		]
 	},
+	"mixins": [
+		"jaymoskingdoms-test.mixins.json"
+	],
 	"depends": {
 		"jaymoskingdoms": "*"
 	}

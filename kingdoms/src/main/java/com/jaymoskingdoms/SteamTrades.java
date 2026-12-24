@@ -121,6 +121,8 @@ public final class SteamTrades {
 		sell(list, 3, SteamGoods.item(k, "wool_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "leather_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "windsock"), 1);
+		// Immersive Aircraft's iron parts (forged at the Tool Station otherwise)
+		AircraftCompat.steamTinker(list);
 		boolean noKitchen = list.isEmpty();
 		// (Dege's implant picks, 2026-12-13: "steam town tinkers sell them") Jaymo's Powers' brass implants, in brass; a
 		// smith or the Mad Tinkerer fits them
@@ -168,12 +170,13 @@ public final class SteamTrades {
 		return offers(list);
 	}
 
-	/** The aeronaut's stall: what a captain keeps about him. His passage is sold from his deck, not here. */
+	/** The aeronaut's stall: what a captain keeps about him, and Immersive Aircraft's aircraft. His passage is sold from his deck, not here. */
 	static MerchantOffers aeronautWares() {
 		List<MerchantOffer> list = new ArrayList<>();
 		sell(list, 6, Items.SPYGLASS, 1);
 		sell(list, 3, Items.COMPASS, 1);
 		sell(list, 2, Items.LEAD, 2);
+		AircraftCompat.steamAeronaut(list);
 		buy(list, Items.STRING, 16, 1);
 		return offers(list);
 	}

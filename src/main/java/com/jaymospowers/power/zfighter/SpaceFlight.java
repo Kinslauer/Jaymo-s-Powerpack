@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -99,7 +100,7 @@ public final class SpaceFlight {
 	public static final double[] DISTANCE = {900.0, 1500.0, 1700.0, 2300.0, 2700.0, 2000.0};
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
 	/** How high a world hangs: this, plus its declination times {@link #RISE_PER_DEGREE}. */
-	static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
+	public static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
 	/**
 	 * The two places only a pod goes: the blue giant, hanging out past the Verdant World that circles it (this far beyond it, this
 	 * much higher, this big), and the Black Reef, alone out past the Hollow (right ascension, declination, how far out, how big).
@@ -110,6 +111,9 @@ public final class SpaceFlight {
 	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Vanilla experience levels each far world asks, by destination index. */
 	public static final int[] LEVELS = {15, 25, 25, 35, 40, 30};
+	/** Every world a flyer can come down on: the six far worlds, and Solmere. */
+	private static final int[] OPEN_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW,
+		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
 	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
 	static final float KI_AIR = 1.0F, VACUUM_DAMAGE = 2.0F;
 	/** Reentry: how long it burns (ticks), the burn a second, how long the flames hang on (ticks), and the ki a second that shells you from it. */
@@ -264,7 +268,7 @@ public final class SpaceFlight {
 		return RADIUS[world];
 	}
 
-	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space: any of the far worlds, the giant or the Black Reef; null for none (the future). */
+	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space: any of the far worlds, the giant, the Black Reef or Solmere; null for none (the future). */
 	public static @Nullable Vec3 centre(int index) {
 		if (index == HOME) {
 			return HOME_CENTRE;
@@ -281,6 +285,9 @@ public final class SpaceFlight {
 			double ra = Math.toRadians(Solar.REEF_RA);
 			return new Vec3(Math.sin(ra) * REEF_DISTANCE, BASE_Y + REEF_DEC * RISE_PER_DEGREE, Math.cos(ra) * REEF_DISTANCE);
 		}
+		if (index == ZFighterSpace.SOLMERE) {
+			return Solmere.centre();
+		}
 		return null;
 	}
 
@@ -292,7 +299,12 @@ public final class SpaceFlight {
 		if (index >= 0 && index < RADIUS.length) {
 			return RADIUS[index];
 		}
-		return index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : 0.0;
+		return index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
+	}
+
+	/** The vanilla experience level a flyer needs to come down on destination {@code index}. */
+	public static int level(int index) {
+		return index == ZFighterSpace.SOLMERE ? Solmere.FLYER_LEVEL : LEVELS[index];
 	}
 
 	/**
@@ -418,8 +430,9 @@ public final class SpaceFlight {
 				continue;
 			}
 			FarWorld here = FarWorld.of(level);
-			if (here != null && player.getY() >= exitY(level) && airborne(player)) {
-				fromFarWorld(player, here.dest, now);
+			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : NONE;
+			if (world != NONE && player.getY() >= exitY(level) && airborne(player)) {
+				fromFarWorld(player, world, now);
 			}
 		}
 	}
@@ -461,10 +474,10 @@ public final class SpaceFlight {
 		if (space == null) {
 			return;
 		}
-		Vec3 centre = planet(world);
+		Vec3 centre = centre(world);
 		Vec3 out = HOME_CENTRE.subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
-		Vec3 at = centre.add(out.scale(radius(world) + EXIT_OFF));
+		Vec3 at = centre.add(out.scale(size(world) + EXIT_OFF));
 		keep(space, at);
 		move(player, space, at, out.scale(EXIT_SPEED), world, SPACE, now);
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
@@ -511,16 +524,25 @@ public final class SpaceFlight {
 				return;
 			}
 		}
-		for (FarWorld far : FarWorld.values()) {
-			int world = far.dest;
-			Vec3 centre = planet(world);
+		for (int world : OPEN_WORLDS) {
+			Vec3 centre = centre(world);
 			double distance = at.distanceTo(centre);
-			if (distance > radius(world) + READY_OFF) {
+			if (distance > size(world) + READY_OFF) {
 				continue;
 			}
 			ServerLevel level = server.getLevel(ZFighterSpace.DESTS[world].level());
 			if (level == null) {
 				continue;
+			}
+			if (world == ZFighterSpace.SOLMERE) {
+				Component closed = Solmere.closed(server);
+				if (closed != null) {
+					if (distance <= size(world)) {
+						throwBack(player, centre, closed, now);
+						return;
+					}
+					continue;
+				}
 			}
 			Approach approach = APPROACH.get(id);
 			if (approach == null || approach.world() != world) {
@@ -531,10 +553,10 @@ public final class SpaceFlight {
 			if (now % 20 == 0) {
 				keep(level, landing);
 			}
-			if (distance > radius(world)) {
+			if (distance > size(world)) {
 				continue;
 			}
-			if (!player.isCreative() && player.experienceLevel < LEVELS[world]) {
+			if (!player.isCreative() && player.experienceLevel < level(world)) {
 				throwBack(player, centre, world, now);
 				return;
 			}
@@ -578,7 +600,7 @@ public final class SpaceFlight {
 
 	/** Too green for this world: its air throws you back out, and you're told what it asks. */
 	private static void throwBack(ServerPlayer player, Vec3 centre, int world, int now) {
-		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", LEVELS[world],
+		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", level(world),
 			Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())), now);
 	}
 

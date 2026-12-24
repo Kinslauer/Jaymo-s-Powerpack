@@ -35,6 +35,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
 			// the Black Reef: black living stone veined with bone
 			case ZFighterSpace.REEF -> new Look(0xFF16131A, 0xFFD8D0C0, 14, 0xFF040306);
+			// Solmere: one pale land in a carved blue sea
+			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}

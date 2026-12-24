@@ -111,9 +111,9 @@ public final class PodSpace {
 	public static final int[] POST_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA};
 	/** How far out things are sent to be drawn (blocks): further ones are left out. */
 	static final double VIEW = 900.0;
-	/** Every place in deep space a pod might bounce off: home, the six far worlds, the giant and the Black Reef. */
+	/** Every place in deep space a pod might bounce off: home, the six far worlds, the giant, the Black Reef and Solmere. */
 	static final int[] WORLDS = {ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
-		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF};
+		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE};
 
 	/** What a tick of the crossing came to. */
 	public enum Result {

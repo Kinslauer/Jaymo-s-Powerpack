@@ -199,7 +199,9 @@ public final class Theft {
 		 * A player's blasts wrecking a realm's buildings (Andy's destruction pick b1, {@link Strikes}): weighed by how much
 		 * broke, so the weight given beside it counts, not this one.
 		 */
-		WRECKING(Weight.MEDIUM, "wrecking");
+		WRECKING(Weight.MEDIUM, "wrecking"),
+		/** A picture sprayed on as graffiti where a realm's law holds (Andy's Immersive Paintings pick i3, {@link ImmersiveArt}). */
+		GRAFFITI(Weight.LIGHT, "vandal");
 
 		final Weight weight;
 		final String cry;

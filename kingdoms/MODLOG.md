@@ -29750,3 +29750,117 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   behind.
 - Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack, on a field
   with a hill at its far end (none was within the search on the test world) and among trees.
+
+## 0.24.89 (2026-12-23): Immersive Paintings in the art trade - easel canvases for your own pictures, sold, stolen and fenced like any work; graffiti is vandalism (#4037)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods, and picked on the picks page: Immersive
+  Paintings (GPL-3.0-only, by Conczin / Luke100000) ships unchanged, tied into the art trade. Its picks: "Only at our
+  easel: using it with a blank canvas and dyes opens his upload screen, and painting it takes the time and dyes it takes
+  now" (i1); "A player's upload is a signed work like a painter's, so it sells, can be stolen and can be fenced" (i2);
+  "Keep. Graffiti on a realm's walls is vandalism: a crime, and guards scrub it off" (i3); his 25 bundled pictures
+  "Switch them off. They aren't Conczin's to give" (i4); frames and depth "Keep" (i5); his server settings as they are:
+  anyone can upload, everyone sees everyone's pictures, unsafe pictures blurred (i6).
+- **The easel** (i1): his painting and glowing painting are no longer crafted. With his mod loaded, our easel stretches
+  a canvas instead of painting a random picture: the same hold-use, 5 seconds and one dye a block, and the same grade
+  by Painter rank, now in sizes up to 4x4 (sneak and use the easel to pick). A glow ink sac in the pack makes it a
+  glowing canvas. Hung, the canvas opens his screen as usual; only its painter can put a picture on it, only their own
+  upload, and only one that fits the canvas. Then the picture is set for good (frame, material and depth can still be
+  changed). His screen opens once the canvas is hung rather than at the easel itself, because his screen works on a
+  hung picture.
+- **Works of art** (i2): the canvas carries the painter's signed work, so the tooltip shows its grade and painter, it
+  sells to nobles (who hang it on the walls round their seat), and on a realm's wall it can't be knocked off or
+  changed: sneak and hold use to lift it, the same theft, stolen mark, masterwork cry, swap and fence as a vanilla work.
+  Sneaking at one of his pictures no longer opens his screen.
+- **Taken down** (i5): any of his pictures comes down as itself, with its work, picture, frame, material and depth,
+  and goes back up the same.
+- **Graffiti** (i3): spraying a picture on where a realm's law holds is vandalism (`Theft.Crime.GRAFFITI`, light, cried
+  as vandalism). Seen or not, the nearest free guard of that realm walks over and scrubs it off: four seconds of
+  brushing and splashes, and it is gone. Creative players and those who may take the realm's things aren't charged.
+- **Bundled pictures off** (i4): set in his config at start and before every data pack load (by reflection).
+- Cost: nothing per tick unless graffiti is waiting on a realm's wall; then every half second, for each one loaded, a
+  look for guards within 24 blocks and a path. The waiting list only holds loaded graffiti.
+- Classes: `ImmersiveArt` (new), `ImmersiveLink` (new: the only class that uses his), `Artworks` (canvas component, works
+  on any hung picture), `EaselPainting`, `PaintingTheft`, `ArtDealing`, `Painters`, `Theft`, `Commandments`, `Echoes`,
+  client `ProvenanceTooltips`; mixins `paintings/ImmersivePaintingItemMixin`, `PaintingEditPayloadMixin`,
+  `ImmersivePaintingEntityMixin` (optional, only with his mod); recipe overrides for his painting and glowing painting.
+- Built; not played. Not checked in a running game: the mixins applying, his screen refusing a picture with our
+  message, nobles hanging a canvas, guards scrubbing graffiti, his bundled pictures being gone.
+
+## 0.24.90 (2026-12-23): the tower of light, and Solmere's beasts (#4038)
+
+- **The tower of light** (Silveran666's, with their permission) stands on its own small island in Solmere's sea, with its floating platforms and the great seal over it.
+- **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
+- For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
+- Game tests pass; not played.
+
+## 0.24.91 (2026-12-24): town golems in 3D armour and arms (#4039)
+
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
+
+## 0.24.92 (2026-12-24): Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane (#4041)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods. Immersive Aircraft (GPL-3.0-only, by
+  Conczin / Luke100000) has no 26.3 build yet, so the pack ships its 1.7.0 source ported to 26.3 under its own name and
+  with Conczin credited (ports/immersive-aircraft, PORT.md lists every change). Everything the pack changes sits in
+  Jaymo's Kingdoms (AircraftCompat) and Jaymo's Powers, so his own jar can take over once he releases for 26.3.
+- **No biplane** ("Cut: too modern for the pack"): it has no recipe, isn't in the creative tab (whose icon is now the
+  gyrodyne), and nobody sells it. The bamboo hopper, which took two biplanes, takes two propellers instead.
+- **Gyrodyne at steam town tier**, with the rest: steam town aeronauts sell the gyrodyne (18 emeralds' worth), the
+  quadrocopter, a builder's hover (24), the bamboo hopper (28) and the airship (32), one of each a day. The cargo
+  airship and the warship are built.
+- **The bamboo hopper by the water**: fishermen in towns by the sea or a river, and on island and raft havens, sell it too
+  (32), since it lands on water.
+- **Iron parts from Tinkers or the steam towns**: the hull, propeller, bomb bay, hull plating, landing gear, industrial
+  gears, steel boiler and sturdy pipes are forged at the Tool Station (see Jaymo's Powers) or bought from a steam town's
+  tinkers (5 to 16). The wood, copper and cloth parts (boiler, engine, sail, gyroscopes, engines' upgrades) stay on the
+  grid.
+- **Coke is the best fuel**: coal coke runs an engine for 3,200 ticks (twice coal), a block of it 32,000. Steam town
+  engineers already sell both.
+- **Bombs break blocks**, as the ships' bomb hatches do.
+- **Where they fly**: the Overworld, the Nether, the Cloud Sea and the Aether. Every other dimension (deep space, the
+  Moon, the End...) refuses them: "there's no air to fly on".
+- **HUD**: the electronic gyroscope's HUD is drawn only while flying, not while standing on the ground or floating.
+- **Keys**: his defaults that clashed with the pack's are moved: leave the aircraft on U (was R, a power's first ability),
+  boost on N (was B, a power's fourth ability), mouse steering on P (was `, combat mode and the backpack) and look
+  around on J (was Left Alt, the dodge). His keys only count for the key clash window while you're aboard one of his
+  aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
+- Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
+  haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
