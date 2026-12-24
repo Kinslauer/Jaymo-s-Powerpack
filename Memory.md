@@ -1426,3 +1426,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-24 primal-animals: Patch 1 through Patch 5 added deer, eagles, bears, and other primal animals with specific behaviors.
 - 2026-12-24 primal-animals: OffRoofs moves walkers spawned on trees or roofs while letting nestlings stay put.
 - 2026-12-24 primal-animals: Five patches merged with green game tests and three approved lore paragraphs pending play.
+- 2026-12-24 primal-animals: PR #4040 was merged into the master branch.
+- 2026-12-24 primal-animals: The task was moved to the Agents/Done folder.
