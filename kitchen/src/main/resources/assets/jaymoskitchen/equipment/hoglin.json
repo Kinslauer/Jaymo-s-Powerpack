@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymoskitchen:hoglin"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymoskitchen:hoglin"
+      }
+    ]
+  }
+}
