@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -67,7 +68,7 @@ public class PartBuilderInputWrapper implements PartBuilderInput {
         }
       } else {
         Level world = getWorld();
-        this.material = world.getRecipeManager().getRecipeFor(TinkerRecipes.materialType.get(), this, world).map(RecipeHolder::value).orElse(null);
+        this.material = RecipeLookup.getRecipeFor(TinkerRecipes.materialType.get(), this, world).map(RecipeHolder::value).orElse(null);
       }
     }
     return this.material;

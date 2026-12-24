@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.logic;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multiset;
@@ -139,7 +140,7 @@ public class ModifierEvents {
               stack.setDamageValue(stack.getMaxDamage() - random.nextInt(1 + random.nextInt(Math.max(stack.getMaxDamage() - 3, 1))));
             }
             // remove stack to prevent further drops
-            event.getDrops().add(target.spawnAtLocation(stack));
+            event.getDrops().add(CommonHooks.spawnAtLocation(target, stack));
             target.setItemSlot(slot, ItemStack.EMPTY);
           }
         }
@@ -381,12 +382,12 @@ public class ModifierEvents {
                 if (target.getType() == EntityTypes.PLAYER) {
                   TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
                 }
-                level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.5F + level.getRandom().nextFloat() * 0.4F);
+                level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.5F + level.getRandom().nextFloat() * 0.4F);
                 event.setCanceled(true);
                 // damage the shield, and stop using it if needed
                 if (ToolDamageUtil.damageAnimated(tool, 3, target, target.getUsedItemHand())) {
                   target.stopUsingItem();
-                  entity.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
+                  entity.playSound(SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
                 }
               }
             }
@@ -438,7 +439,7 @@ public class ModifierEvents {
         }
 
         // hurt the enderman
-        if (target.hurt(damageSource, (float) damage)) {
+        if (CommonHooks.hurt(target, damageSource, (float) damage)) {
           if (!level.isClientSide() && pierce <= 0) {
             target.setArrowCount(target.getArrowCount() + 1);
           }

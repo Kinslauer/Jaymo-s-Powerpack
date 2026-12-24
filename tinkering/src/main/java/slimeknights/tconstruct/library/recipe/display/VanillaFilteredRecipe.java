@@ -1,11 +1,12 @@
 package slimeknights.tconstruct.library.recipe.display;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public interface VanillaFilteredRecipe<T extends Recipe<?> & FilteredRecipe> {
 
   /** Gets a  modifiable list of filtered recipes matching the given recipe type. */
   @SuppressWarnings("unchecked")
-  static <T extends R, C extends RecipeInput, R extends Recipe<C>> List<RecipeHolder<T>> getRecipes(HolderLookup.Provider registries, RecipeManager manager, RecipeType<R> type, Class<T> recipeClass) {
-    return manager.byType(type).stream()
+  static <T extends R, C extends RecipeInput, R extends Recipe<C>> List<RecipeHolder<T>> getRecipes(HolderLookup.Provider registries, RecipeAccess manager, RecipeType<R> type, Class<T> recipeClass) {
+    return RecipeLookup.allOfType(manager, type).stream()
       .flatMap(recipe -> recipe.value() instanceof VanillaFilteredRecipe<?> filtered ? filtered.getFilteredRecipes(recipe.id(), registries).stream() : Stream.empty())
       .filter(recipe -> recipe.value().isFiltered() && recipeClass.isInstance(recipe.value()))
       .map(recipe -> (RecipeHolder<T>)recipe)

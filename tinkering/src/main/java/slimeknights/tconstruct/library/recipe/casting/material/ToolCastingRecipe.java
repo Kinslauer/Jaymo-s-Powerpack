@@ -141,11 +141,11 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements MultiNam
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     // if the cast is the result, we are part swapping, replace the last material
     ItemStack cast = inv.getItem();
     if (fluidSwapping && cast.getItem() == result) {
-      return super.assemble(inv, registries);
+      return super.assemble(inv);
     } else {
       return assemble(cast, getFluidRecipe(inv).getOutput());
     }

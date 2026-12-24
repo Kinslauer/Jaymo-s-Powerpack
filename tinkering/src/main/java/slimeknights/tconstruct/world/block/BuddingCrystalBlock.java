@@ -19,13 +19,8 @@ public class BuddingCrystalBlock extends CrystalBlock {
 
   private final GeodeItemObject geode;
   public BuddingCrystalBlock(GeodeItemObject geode, SoundEvent chimeSound, Properties props) {
-    super(chimeSound, props);
+    super(chimeSound, props.pushReaction(PushReaction.POPPED));
     this.geode = geode;
-  }
-
-  @Override
-  public PushReaction getPistonPushReaction(BlockState pState) {
-    return PushReaction.POPPED;
   }
 
   @Override

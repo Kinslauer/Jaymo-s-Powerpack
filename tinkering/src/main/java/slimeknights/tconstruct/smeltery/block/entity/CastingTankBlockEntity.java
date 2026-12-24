@@ -109,11 +109,11 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       // if there is an item in the output slot, take it
       if (!output.isEmpty()) {
         setItem(OUTPUT, ItemStack.EMPTY);
-        ItemHandlerHelper.giveItemToPlayer(player, output, player.getInventory().selected);
+        ItemHandlerHelper.giveItemToPlayer(player, output, player.getInventory().getSelectedSlot());
         // next try to take the item from the input slot
       } else if (!input.isEmpty()) {
         setItem(INPUT, ItemStack.EMPTY);
-        ItemHandlerHelper.giveItemToPlayer(player, input, player.getInventory().selected);
+        ItemHandlerHelper.giveItemToPlayer(player, input, player.getInventory().getSelectedSlot());
         // if no item in the tank, try to place a held item in the input
       } else if (!held.isEmpty() && canPlaceItem(INPUT, held)) {
         setItem(INPUT, held.split(1));
@@ -218,12 +218,16 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
    */
 
   @Nonnull
-  @Override
   public ModelData getModelData() {
     return ModelData.builder()
       .with(ModelProperties.FLUID_STACK, tank.getFluid())
       .with(ModelProperties.TANK_CAPACITY, tank.getCapacity())
       .build();
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
   @Override
@@ -261,14 +265,14 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
     tank.setCapacity(ITankBlock.getCapacity(getBlockState().getBlock()));
-    CompoundTag tankNBT = tags.getCompound(NBTTags.TANK);
+    CompoundTag tankNBT = tags.getCompoundOrEmpty(NBTTags.TANK);
     if (tankNBT.isEmpty()) {
       tank.setFluid(FluidStack.EMPTY);
     } else {
       tank.readFromNBT(registries, tankNBT);
       TankBlockEntity.updateLight(this, tank);
     }
-    lastRedstone = tags.getBoolean(TAG_REDSTONE);
+    lastRedstone = tags.getBooleanOr(TAG_REDSTONE, false);
   }
 
   @Override

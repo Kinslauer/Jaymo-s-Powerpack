@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import net.minecraft.world.item.crafting.Recipe;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
@@ -88,7 +89,7 @@ public class MaterialMeltingRecipe implements IMeltingRecipe, MultiNamedRecipe<I
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<MeltingRecipeInput>> getSerializer() {
     return TinkerRecipes.materialMeltingSerializer.get();
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.controller;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import com.jaymostinkering.neo.common.extensions.IBlockTooltip;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -29,7 +30,7 @@ import java.util.List;
 /**
  * Multiblock that displays the error from the tile entity on right click
  */
-public abstract class HeatingControllerBlock extends ControllerBlock implements IBlockTooltip {
+public abstract class HeatingControllerBlock extends ControllerBlock implements IBlockExtension, IBlockTooltip {
   protected HeatingControllerBlock(Properties builder) {
     super(builder);
   }
@@ -53,7 +54,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock implements 
     if (!world.isClientSide() && world.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
       MultiblockResult result = te.getStructureResult();
       if (!result.isSuccess()) {
-        player.displayClientMessage(result.getMessage(), true);
+        player.sendOverlayMessage(result.getMessage());
         PacketHelper.sendToPlayer(player, new StructureErrorPositionPacket(pos, result.getPos()));
       }
     }
@@ -79,7 +80,6 @@ public abstract class HeatingControllerBlock extends ControllerBlock implements 
     if (!newState.is(this) && worldIn.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
       te.invalidateStructure();
     }
-    super.onRemove(state, worldIn, pos, newState, isMoving);
   }
 
   @Override

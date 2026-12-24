@@ -442,9 +442,13 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   @Nonnull
-  @Override
   public ModelData getModelData() {
     return RetexturedHelper.getModelDataBuilder(getTexture()).with(ModelProperties.FLUID_STACK, displayFluid).build();
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
   /**
@@ -585,26 +589,26 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     super.loadAdditional(input);
     CompoundTag nbt = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    if (nbt.contains(TAG_TANK, Tag.TAG_COMPOUND)) {
-      tank.read(nbt.getCompound(TAG_TANK), registries);
+    if (nbt.contains(TAG_TANK)) {
+      tank.read(nbt.getCompoundOrEmpty(TAG_TANK), registries);
       FluidStack first = tank.getFluidInTank(0);
       if (!first.isEmpty()) {
         updateDisplayFluid(first);
       }
     }
-    if (nbt.contains(TAG_INVENTORY, Tag.TAG_COMPOUND)) {
-      meltingInventory.readFromTag(nbt.getCompound(TAG_INVENTORY), registries);
+    if (nbt.contains(TAG_INVENTORY)) {
+      meltingInventory.readFromTag(nbt.getCompoundOrEmpty(TAG_INVENTORY), registries);
     }
-    if (nbt.contains(TAG_STRUCTURE, Tag.TAG_COMPOUND)) {
-      setStructure(multiblock.readFromTag(nbt.getCompound(TAG_STRUCTURE), this.worldPosition));
+    if (nbt.contains(TAG_STRUCTURE)) {
+      setStructure(multiblock.readFromTag(nbt.getCompoundOrEmpty(TAG_STRUCTURE), this.worldPosition));
     }
     // only exists to be sent server to client in update packets
-    if (nbt.contains(TAG_ERROR_POS, Tag.TAG_COMPOUND)) {
-      this.errorPos = NbtUtils.readBlockPos(nbt.getCompound(TAG_ERROR_POS)).offset(this.worldPosition);
+    if (nbt.contains(TAG_ERROR_POS)) {
+      this.errorPos = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(TAG_ERROR_POS)).offset(this.worldPosition);
     }
     fuelModule.readFromTag(nbt);
-    if (nbt.contains(TAG_TEXTURE, Tag.TAG_STRING)) {
-      texture = RetexturedHelper.getBlock(nbt.getString(TAG_TEXTURE));
+    if (nbt.contains(TAG_TEXTURE)) {
+      texture = RetexturedHelper.getBlock(nbt.getStringOr(TAG_TEXTURE, ""));
       RetexturedHelper.onTextureUpdated(this);
     }
   }

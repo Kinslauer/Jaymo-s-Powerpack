@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.SlimeBlock;
 
@@ -7,7 +8,7 @@ import java.util.function.BiPredicate;
 
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
-public class StickySlimeBlock extends SlimeBlock {
+public class StickySlimeBlock extends SlimeBlock implements IBlockExtension {
 
   private final BiPredicate<BlockState, BlockState> stickyPredicate;
   public StickySlimeBlock(Properties properties, BiPredicate<BlockState, BlockState> stickyPredicate) {

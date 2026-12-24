@@ -1,5 +1,6 @@
 package slimeknights.mantle.block.entity;
 
+import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
@@ -17,7 +18,7 @@ import javax.annotation.Nullable;
 
 /** Block entity with additional utilities to make NBT syncing easier. */
 @Slf4j
-public class MantleBlockEntity extends BlockEntity {
+public class MantleBlockEntity extends BlockEntity implements IBlockEntityExtension {
 
   public MantleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
     super(type, pos, state);

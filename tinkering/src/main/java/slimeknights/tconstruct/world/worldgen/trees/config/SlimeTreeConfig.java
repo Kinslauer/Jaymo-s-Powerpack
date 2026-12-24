@@ -47,7 +47,7 @@ public class SlimeTreeConfig {
   @NoArgsConstructor
   @Accessors(fluent = true)
   public static class Builder {
-    private static final BlockStateProvider AIR_PROVIDER = BlockStateProvider.simple(Blocks.AIR);
+    private static final BlockStateProvider AIR_PROVIDER = BlockStateProvider.of(Blocks.AIR);
 
     @Setter
     private BlockStateProvider trunkProvider = AIR_PROVIDER;
@@ -70,12 +70,12 @@ public class SlimeTreeConfig {
 
     /** Sets the trunk */
     public Builder trunk(Block block) {
-      return trunkProvider(BlockStateProvider.simple(block));
+      return trunkProvider(BlockStateProvider.of(block));
     }
 
     /** Sets the leaves */
     public Builder leaves(Block block) {
-      return leavesProvider(BlockStateProvider.simple(block));
+      return leavesProvider(BlockStateProvider.of(block));
     }
 
     /** Sets the vines */
@@ -87,7 +87,7 @@ public class SlimeTreeConfig {
 
     /** Sets the vines */
     public Builder vines(BlockState block) {
-      return vinesProvider(BlockStateProvider.simple(block));
+      return vinesProvider(BlockStateProvider.of(block));
     }
 
     /** Sets the tree as a planted tree */

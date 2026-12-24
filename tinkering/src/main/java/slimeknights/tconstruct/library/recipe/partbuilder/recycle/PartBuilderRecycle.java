@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -132,7 +133,7 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, MultiNamedRecipe<
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<PartBuilderInput>> getSerializer() {
     return TinkerRecipes.partBuilderRecycle.get();
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluid;
@@ -46,14 +47,10 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<MeltingRecipeInput> 
   /* Recipe data */
 
   @Override
-  default RecipeType<?> getType() {
+  default RecipeType<? extends Recipe<MeltingRecipeInput>> getType() {
     return TinkerRecipes.meltingType.get();
   }
 
-  @Override
-  default ItemStack getToastSymbol() {
-    return new ItemStack(TinkerSmeltery.searedMelter);
-  }
 
   /* Utils */
 
@@ -66,7 +63,7 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<MeltingRecipeInput> 
 
   /** Gets the temperature for a fluid */
   static int getTemperature(FluidStack fluid) {
-    return fluid.getFluid().getFluidType().getTemperature(fluid) - 300;
+    return fluid.getFluidType().getTemperature(fluid) - 300;
   }
 
   /** Gets the temperature for a fluid */

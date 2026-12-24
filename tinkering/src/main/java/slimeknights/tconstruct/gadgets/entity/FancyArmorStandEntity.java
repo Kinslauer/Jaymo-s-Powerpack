@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import lombok.Getter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -43,18 +46,21 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
 
   @Override
-  public void addAdditionalSaveData(CompoundTag compound) {
-    super.addAdditionalSaveData(compound);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag compound = new CompoundTag();
     int frameId = this.getStandId();
     compound.putInt(TAG_VARIANT, frameId);
     compound.putBoolean(TAG_LEFT, isLeft());
+    TagBridge.write(output, compound);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag compound) {
-    super.readAdditionalSaveData(compound);
-    this.entityData.set(VARIANT, compound.getInt(TAG_VARIANT));
-    this.entityData.set(LEFT_HANDED, compound.getBoolean(TAG_LEFT));
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag compound = TagBridge.read(input);
+    this.entityData.set(VARIANT, compound.getIntOr(TAG_VARIANT, 0));
+    this.entityData.set(LEFT_HANDED, compound.getBooleanOr(TAG_LEFT, false));
   }
 
 

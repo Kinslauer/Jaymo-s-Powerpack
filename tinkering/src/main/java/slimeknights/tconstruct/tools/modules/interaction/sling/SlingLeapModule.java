@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction.sling;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -97,7 +98,7 @@ public record SlingLeapModule(LevelingValue forceMultiplier, boolean leaveGround
         if (entity instanceof Player player) {
           if (!level.isClientSide()) {
             player.causeFoodExhaustion(0.2F);
-            player.getCooldowns().addCooldown(tool.getItem(), 3);
+            CommonHooks.addCooldown(player, tool.getItem(), 3);
           }
           // if supported, perform drill attack if the modifier is available
           if (ModifierManager.isInTag(modifier.id(), TinkerTags.Modifiers.DRILL_ATTACKS) && ModifierUtil.canPerformAction(tool, TinkerItemAbilities.DRILL_ATTACK)) {

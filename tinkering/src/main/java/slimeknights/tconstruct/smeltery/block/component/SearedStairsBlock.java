@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +13,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryComponent
 
 import javax.annotation.Nullable;
 
-public class SearedStairsBlock extends StairBlock implements EntityBlock {
+public class SearedStairsBlock extends StairBlock implements IBlockExtension, EntityBlock {
   public SearedStairsBlock(BlockState baseState, Properties properties) {
     super(baseState, properties);
   }
@@ -24,11 +25,10 @@ public class SearedStairsBlock extends StairBlock implements EntityBlock {
   }
 
   @Override
-  protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+  public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!newState.is(this) && world.getBlockEntity(pos) instanceof SmelteryComponentBlockEntity te) {
       te.notifyMasterOfChange(pos, newState);
     }
-    super.onRemove(state, world, pos, newState, isMoving);
   }
 
   @Override

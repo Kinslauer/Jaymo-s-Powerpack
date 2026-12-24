@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.modifiers.fluid;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
@@ -32,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /** Manager for spilling fluids for spilling, slurping, and wetting */
-public class FluidEffectManager extends SimpleJsonResourceReloadListener {
+public class FluidEffectManager extends SimpleJsonResourceReloadListener<JsonElement> implements ContextAwareReloadListener {
   /** Recipe folder */
   public static final String FOLDER = "tinkering/fluid_effects";
 
@@ -49,7 +52,7 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
   private static final FluidEffects EMPTY = new FluidEffects(FluidStackSet.of(HolderSet.empty(), 0), List.of(), List.of(), true);
 
   private FluidEffectManager() {
-    super(JsonHelper.DEFAULT_GSON, FOLDER);
+    super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
   }
 
   /** For internal use only */

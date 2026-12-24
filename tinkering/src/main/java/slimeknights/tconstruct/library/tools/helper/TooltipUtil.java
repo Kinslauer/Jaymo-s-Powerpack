@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import net.minecraft.core.Holder;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
@@ -119,7 +120,7 @@ public class TooltipUtil {
   public static String getDisplayName(ItemStack tool) {
     CompoundTag tag = tool.getTag();
     if (tag != null) {
-      return tag.getString(KEY_NAME);
+      return tag.getStringOr(KEY_NAME, "");
     }
     return "";
   }
@@ -190,12 +191,12 @@ public class TooltipUtil {
     }
     if (!stack.isEmpty()) {
       CompoundTag tag = stack.getTag();
-      if (tag != null && tag.contains("Enchantments", Tag.TAG_LIST)) {
-        ListTag enchantments = tag.getList("Enchantments", Tag.TAG_COMPOUND);
+      if (tag != null && tag.contains("Enchantments")) {
+        ListTag enchantments = tag.getListOrEmpty("Enchantments");
         for (int i = 0; i < enchantments.size(); ++i) {
-          CompoundTag enchantmentTag = enchantments.getCompound(i);
+          CompoundTag enchantmentTag = enchantments.getCompoundOrEmpty(i);
           // TODO: is this the best place for this, or should we let vanilla run?
-          BuiltInRegistries.ENCHANTMENT.getOptional(Identifier.tryParse(enchantmentTag.getString("id")))
+          BuiltInRegistries.ENCHANTMENT.getOptional(Identifier.tryParse(enchantmentTag.getStringOr("id", "")))
                                        .ifPresent(enchantment -> tooltips.add(enchantment.getFullname(enchantmentTag.getInt("lvl"))));
         }
       }
@@ -211,7 +212,7 @@ public class TooltipUtil {
    */
   public static void getDefaultInfo(ItemStack stack, ToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipFlag flag) {
     // shows as broken when broken, hold shift for proper durability
-    if (tool.getItem().canBeDepleted() && !tool.isUnbreakable() && tool.hasTag(TinkerTags.Items.DURABILITY)) {
+    if (IItemExtension.canBeDepleted(tool.getItem()) && !tool.isUnbreakable() && tool.hasTag(TinkerTags.Items.DURABILITY)) {
       tooltips.add(TooltipBuilder.formatDurability(tool.getCurrentDurability(), tool.getStats().getInt(ToolStats.DURABILITY), true));
     }
     // modifier tooltip

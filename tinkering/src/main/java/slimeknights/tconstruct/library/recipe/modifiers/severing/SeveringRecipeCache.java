@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.modifiers.severing;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.library.recipe.TinkerRecipes;
 
@@ -31,14 +32,14 @@ public class SeveringRecipeCache {
    * @param type     Entity type
    * @return  Recipe, or null if no recipe for this type
    */
-  public static List<SeveringRecipe> findRecipe(RecipeManager manager, EntityType<?> type) {
+  public static List<SeveringRecipe> findRecipe(RecipeAccess manager, EntityType<?> type) {
     if (CACHE.containsKey(type)) {
       return CACHE.get(type);
     }
 
     // find all severing recipes for the entity
     List<SeveringRecipe> list = new ArrayList<>();
-    for (RecipeHolder<SeveringRecipe> holder : manager.getAllRecipesFor(TinkerRecipes.severingType.get())) {
+    for (RecipeHolder<SeveringRecipe> holder : RecipeLookup.allOfType(manager, TinkerRecipes.severingType.get())) {
       SeveringRecipe recipe = holder.value();
       if (recipe.matches(type)) {
         list.add(recipe);

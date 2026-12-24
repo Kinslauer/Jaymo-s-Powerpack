@@ -52,8 +52,8 @@ public class HeaterBlockEntity extends NameableBlockEntity {
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    if (tags.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
-      itemHandler.readFromNBT(registries, tags.getCompound(TAG_ITEM));
+    if (tags.contains(TAG_ITEM)) {
+      itemHandler.readFromNBT(registries, tags.getCompoundOrEmpty(TAG_ITEM));
     }
   }
 

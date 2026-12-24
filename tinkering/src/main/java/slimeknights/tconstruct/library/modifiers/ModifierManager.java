@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.modifiers;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -65,7 +68,7 @@ import java.util.stream.Stream;
 
 /** Modifier registry and JSON loader */
 @Log4j2
-public class ModifierManager extends SimpleJsonResourceReloadListener {
+public class ModifierManager extends SimpleJsonResourceReloadListener<JsonElement> implements ContextAwareReloadListener {
   /** Location of dynamic modifiers */
   public static final String FOLDER = "tinkering/modifiers";
   /** Location of modifier tags */
@@ -118,7 +121,7 @@ public class ModifierManager extends SimpleJsonResourceReloadListener {
   boolean dynamicModifiersLoaded = false;
 
   private ModifierManager() {
-    super(GSON, FOLDER);
+    super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
     // create the empty modifier
     defaultValue = new EmptyModifier();
     defaultValue.setId(ModifierId.EMPTY);

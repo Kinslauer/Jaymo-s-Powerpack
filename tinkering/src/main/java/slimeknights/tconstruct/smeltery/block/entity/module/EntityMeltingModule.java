@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -86,7 +87,7 @@ public class EntityMeltingModule {
       return lastRecipe;
     }
     // find a new recipe if the last recipe does not match
-    EntityMeltingRecipe recipe = EntityMeltingRecipeCache.findRecipe(getLevel().getRecipeManager(), type);
+    EntityMeltingRecipe recipe = EntityMeltingRecipeCache.findRecipe(getLevel().recipeAccess(), type);
     if (recipe != null) {
       lastRecipe = recipe;
     }
@@ -148,7 +149,7 @@ public class EntityMeltingModule {
       // only can melt living, ensure its not immune to our damage
       // if canMelt is already found as false, skip instance checks, we only care about items now
       // if its blacklisted, skip as well
-      else if (canMelt != Boolean.FALSE && !type.is(EntityTypes.MELTING_BLACKLIST) && entity instanceof LivingEntity living && canMeltEntity(living)) {
+      else if (canMelt != Boolean.FALSE && !type.builtInRegistryHolder().is(EntityTypes.MELTING_BLACKLIST) && entity instanceof LivingEntity living && canMeltEntity(living)) {
         // only fetch boolean once, its not the fastest as it tries to consume fuel
         if (canMelt == null) canMelt = canMeltEntities.getAsBoolean();
 
@@ -167,7 +168,7 @@ public class EntityMeltingModule {
           }
 
           // if the entity is successfully damaged, fill the tank with fluid
-          if (entity.hurt(entity.fireImmune() ? smelteryMagic() : smelteryHeat(), damage)) {
+          if (CommonHooks.hurt(entity, entity.fireImmune() ? smelteryMagic() : smelteryHeat(), damage)) {
             // its fine if we don't fill it all, leftover fluid is just lost
             tank.fill(fluid, FluidAction.EXECUTE);
             melted = true;

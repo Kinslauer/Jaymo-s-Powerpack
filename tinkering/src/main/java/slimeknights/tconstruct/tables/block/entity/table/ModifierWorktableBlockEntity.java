@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -139,7 +140,7 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
         return updateRecipe(lastRecipe);
       }
       // look for a new recipe, if it matches cache it
-      Optional<RecipeHolder<IModifierWorktableRecipe>> recipe = level.getRecipeManager().getRecipeFor(TinkerRecipes.modifierWorktableType.get(), inventoryWrapper, level);
+      Optional<RecipeHolder<IModifierWorktableRecipe>> recipe = RecipeLookup.getRecipeFor(TinkerRecipes.modifierWorktableType.get(), inventoryWrapper, level);
       if (recipe.isPresent()) {
         return updateRecipe(recipe.get());
       }
@@ -209,7 +210,7 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
 
     // we are definitely crafting at this point
-    resultItem.onCraftedBy(this.level, player, amount);
+    resultItem.onCraftedBy(player, amount);
     // TODO: is this event relevant to us?
     EventHooks.firePlayerCraftingEvent(player, resultItem, this);
     this.playCraftSound(player);

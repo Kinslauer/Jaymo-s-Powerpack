@@ -42,9 +42,13 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
   /* Textures */
 
   @Nonnull
-  @Override
   public ModelData getModelData() {
     return RetexturedHelper.getModelData(texture);
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
   @Override
@@ -101,8 +105,8 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
   public void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
-    if (tags.contains(TAG_TEXTURE, Tag.TAG_STRING)) {
-      texture = RetexturedHelper.getBlock(tags.getString(TAG_TEXTURE));
+    if (tags.contains(TAG_TEXTURE)) {
+      texture = RetexturedHelper.getBlock(tags.getStringOr(TAG_TEXTURE, ""));
       textureUpdated();
     }
   }

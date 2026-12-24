@@ -144,7 +144,7 @@ public class PartSwapCastingRecipe extends AbstractMaterialCastingRecipe impleme
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     MaterialFluidRecipe fluidRecipe = getFluidRecipe(inv);
     MaterialVariant material = fluidRecipe.getOutput();
     ItemStack cast = inv.getItem();

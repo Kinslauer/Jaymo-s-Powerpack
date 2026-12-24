@@ -12,6 +12,6 @@ public class SlimeFluidType extends FluidType {
 
   @Override
   public boolean canDrownIn(LivingEntity entity) {
-    return !entity.getType().is(TinkerTags.EntityTypes.SLIMES);
+    return !entity.is(TinkerTags.EntityTypes.SLIMES);
   }
 }

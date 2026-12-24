@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.worktable;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,7 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public abstract class AbstractWorktableRecipe implements IModifierWorktableRecipe {
   // TODO: remove since cache was removed
-  public static final Ingredient DEFAULT_TOOLS = Ingredient.of(TinkerTags.Items.MODIFIABLE);
+  public static final Ingredient DEFAULT_TOOLS = Ingredients.of(TinkerTags.Items.MODIFIABLE);
   protected static final LoadableField<Ingredient,AbstractWorktableRecipe> TOOL_FIELD = Loadables.ITEM_INGREDIENT_NONEMPTY.defaultField("tools", DEFAULT_TOOLS, true, r -> r.toolRequirement);
   protected static final LoadableField<List<SizedIngredient>,AbstractWorktableRecipe> INPUTS_FIELD = Loadables.SIZED_ITEM_INGREDIENT.list(1).requiredField("inputs", r -> r.inputs);
 
@@ -37,7 +38,7 @@ public abstract class AbstractWorktableRecipe implements IModifierWorktableRecip
   protected List<ItemStack> tools;
 
   public AbstractWorktableRecipe(List<SizedIngredient> inputs) {
-    this(Ingredient.of(TinkerTags.Items.MODIFIABLE), inputs);
+    this(Ingredients.of(TinkerTags.Items.MODIFIABLE), inputs);
   }
 
   @Override

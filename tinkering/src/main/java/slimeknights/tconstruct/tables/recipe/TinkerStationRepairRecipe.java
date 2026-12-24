@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.recipe;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -247,7 +248,7 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe, MultiNam
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.tinkerStationRepair.get();
   }
 

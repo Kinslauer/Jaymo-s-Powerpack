@@ -39,7 +39,6 @@ public abstract class AbstractCastingRecipe implements ICastingRecipe {
     this.switchSlots = switchSlots;
   }
 
-  @Override
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(Ingredients.EMPTY, this.cast);
   }

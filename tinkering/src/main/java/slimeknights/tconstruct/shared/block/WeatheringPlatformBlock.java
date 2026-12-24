@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.block;
 
+import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import lombok.Getter;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import slimeknights.tconstruct.shared.TinkerCommons;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-public class WeatheringPlatformBlock extends PlatformBlock implements WeatheringCopper {
+public class WeatheringPlatformBlock extends PlatformBlock implements IToolModifiableBlock, WeatheringCopper {
   @Getter
   private final WeatherState age;
   public WeatheringPlatformBlock(WeatherState age, Properties props) {

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.google.common.collect.ImmutableList;
 import com.google.common.math.IntMath;
 import net.minecraft.core.HolderLookup;
@@ -157,7 +158,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.incrementalModifier.get();
   }
 

@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -219,7 +223,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     } else {
       source = damageSources().thrown(this, this.getOwner());
     }
-    boolean hit = target.hurt(source, power);
+    boolean hit = CommonHooks.hurt(target, source, power);
 
     if (hit && knockback > 0 && target instanceof LivingEntity living) {
       // knockback logic based on arrows
@@ -233,7 +237,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     Level level = level();
     if (!level.isClientSide()) {
       if ((!hit || reclaim) && !this.isRemoved()) {
-        this.spawnAtLocation(stack.copy());
+        CommonHooks.spawnAtLocation(this, stack.copy());
       } else {
         level.broadcastEntityEvent(this, (byte) 3); // TODO: find the proper constant for this event ID
       }
@@ -247,7 +251,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
 
     // TODO: can we stick in the block like an arrow instead?
     if (!this.isRemoved()) {
-      this.spawnAtLocation(stack.copy());
+      CommonHooks.spawnAtLocation(this, stack.copy());
       this.discard();
     }
   }
@@ -269,9 +273,9 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   /* Client */
 
   @Override
-  protected void defineSynchedData() {
-    this.entityData.define(STACK, ItemStack.EMPTY);
-    this.entityData.define(WATER_INERTIA, 0.8f);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    builder.define(STACK, ItemStack.EMPTY);
+    builder.define(WATER_INERTIA, 0.8f);
   }
 
   @Override
@@ -302,24 +306,27 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   private static final String KEY_TASKS = "tasks";
 
   @Override
-  public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
     tag.put(KEY_STACK, this.stack.save(new CompoundTag()));
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());
     }
+    TagBridge.write(output, tag);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
-    if (tag.contains(KEY_STACK, CompoundTag.TAG_COMPOUND)) {
-      setStack(ItemStack.of(tag.getCompound(KEY_STACK)));
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag tag = TagBridge.read(input);
+    if (tag.contains(KEY_STACK)) {
+      setStack(ItemStack.of(tag.getCompoundOrEmpty(KEY_STACK)));
     }
-    this.entityData.set(WATER_INERTIA, tag.getFloat(KEY_WATER_INERTIA));
-    if (tag.contains(KEY_TASKS, CompoundTag.TAG_LIST)) {
-      this.tasks = Schedule.deserialize(tag.getList(KEY_TASKS, CompoundTag.TAG_COMPOUND));
+    this.entityData.set(WATER_INERTIA, tag.getFloatOr(KEY_WATER_INERTIA, 0f));
+    if (tag.contains(KEY_TASKS)) {
+      this.tasks = Schedule.deserialize(tag.getListOrEmpty(KEY_TASKS));
     }
   }
 }

@@ -41,7 +41,7 @@ public class TipClearingCastingRecipe extends ModifierPotionCastingRecipe {
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     ItemStack result = inv.getItem().copy();
     result.remove(DataComponents.POTION_CONTENTS);
     return result;

@@ -38,9 +38,7 @@ public class TinkerCreativeTabs {
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> tabTools = CREATIVE_TABS.registerTab(
     "tools", builder -> builder
       .icon(() -> TinkerTools.pickaxe.get().getRenderTool())
-      .displayItems(TinkerTools::addTabItems)
-      .withTabsBefore(general.getId())
-      .withSearchBar());
+      .displayItems(TinkerTools::addTabItems));
 
   /** Tab for all tool parts or tool components with many variants */
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> toolParts = CREATIVE_TABS.registerTab(
@@ -54,37 +52,29 @@ public class TinkerCreativeTabs {
         }
         return TinkerToolParts.pickHead.get().withMaterialForDisplay(material);
       })
-      .displayItems(TinkerToolParts::addTabItems)
-      .withTabsBefore(tabTools.getId())
-      .withSearchBar());
+      .displayItems(TinkerToolParts::addTabItems));
 
   /** Creative tab for smeltery, all contents related to the multiblocks */
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> smeltery = CREATIVE_TABS.registerTab(
     "smeltery", builder -> builder
       .icon(() -> new ItemStack(TinkerSmeltery.smelteryController))
-      .displayItems(TinkerSmeltery::addTabItems)
-      .withTabsBefore(toolParts.getId()));
+      .displayItems(TinkerSmeltery::addTabItems));
 
   /** Creative tab for anything that is naturally found in the world */
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> world = CREATIVE_TABS.registerTab(
     "world", builder -> builder
       .icon(TinkerWorld.cobaltOre::toStack)
-      .displayItems(TinkerWorld::addTabItems)
-      .withTabsBefore(smeltery.getId()));
+      .displayItems(TinkerWorld::addTabItems));
 
   /** Creative tab for general items, or those that lack another tab */
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> tables = CREATIVE_TABS.registerTab(
     "tables", builder -> builder
       .icon(TinkerTables.tinkersAnvil::toStack)
-      .displayItems(TinkerTables::addTableVariants)
-      .withTabsBefore(world.getId())
-      .withSearchBar());
+      .displayItems(TinkerTables::addTableVariants));
 
   /** Creative tab for general items, or those that lack another tab */
   public static final DeferredHolder<CreativeModeTab,CreativeModeTab> fluids = CREATIVE_TABS.registerTab(
     "fluids",builder -> builder
       .icon(() -> TankItem.fillTank(TinkerSmeltery.searedTank, SearedTankBlock.TankType.FUEL_GAUGE, TinkerFluids.moltenCobalt.get()))
-      .displayItems(TinkerFluids::addFilledContainers)
-      .withTabsBefore(tables.getId())
-      .withSearchBar());
+      .displayItems(TinkerFluids::addFilledContainers));
 }

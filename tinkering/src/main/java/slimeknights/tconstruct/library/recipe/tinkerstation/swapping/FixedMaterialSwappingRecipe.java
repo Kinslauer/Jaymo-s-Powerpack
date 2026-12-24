@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -136,7 +137,7 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.fixedMaterialSwapping.get();
   }
 

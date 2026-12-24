@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -61,7 +62,7 @@ public class ModifiableShurikenItem extends Item implements IItemExtension, IMod
   public InteractionResult use(Level level, Player player, InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
     level.playSound(null, player.getX(), player.getY(), player.getZ(), Sounds.SHURIKEN_THROW.getSound(), SoundSource.NEUTRAL, 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-    player.getCooldowns().addCooldown(stack.getItem(), 10);
+    CommonHooks.addCooldown(player, stack.getItem(), 10);
     if (!level.isClientSide()) {
       ThrownShuriken shuriken = new ThrownShuriken(level, player);
       ToolStackView tool = shuriken.onCreate(stack, player);

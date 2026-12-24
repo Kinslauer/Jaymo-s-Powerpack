@@ -21,6 +21,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.context.UseOnContext;
@@ -77,6 +82,27 @@ public final class CommonHooks {
       double dz = Mth.cos(player.getYRot() * Mth.DEG_TO_RAD);
       level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + dx, player.getY(0.5), player.getZ() + dz, 0, dx, 0, dz, 0);
     }
+  }
+
+  /** Hurts the entity, on the server only, and says whether it took the damage */
+  public static boolean hurt(Entity entity, DamageSource source, float amount) {
+    return entity.level() instanceof ServerLevel level && entity.hurtServer(level, source, amount);
+  }
+
+  /** Knocks the entity away from the given direction, as when it is hit without a known cause */
+  public static void knockback(LivingEntity entity, double power, double x, double z) {
+    entity.knockback(power, x, z, entity.damageSources().generic(), 0);
+  }
+
+  /** Starts the cooldown every stack of the item shares by default */
+  public static void addCooldown(Player player, Item item, int ticks) {
+    player.getCooldowns().addCooldown(BuiltInRegistries.ITEM.getKey(item), ticks);
+  }
+
+  /** Drops the stack at the entity's feet, on the server only */
+  @Nullable
+  public static ItemEntity spawnAtLocation(Entity entity, ItemStack stack) {
+    return entity.level() instanceof ServerLevel level ? entity.spawnAtLocation(level, stack) : null;
   }
 
   /** Shows the item in the slot breaking, and drops the effects it gave from there */

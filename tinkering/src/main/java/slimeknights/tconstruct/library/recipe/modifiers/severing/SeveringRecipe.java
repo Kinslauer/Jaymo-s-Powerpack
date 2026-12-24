@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.severing;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.entity.Entity;
@@ -70,12 +71,12 @@ public class SeveringRecipe implements ICustomOutputRecipe<NoItemInput> {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.severing.get();
   }
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<NoItemInput>> getType() {
     return TinkerRecipes.severingType.get();
   }
 

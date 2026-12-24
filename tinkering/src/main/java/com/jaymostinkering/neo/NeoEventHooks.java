@@ -1,5 +1,7 @@
 package com.jaymostinkering.neo;
 
+import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import com.jaymostinkering.neo.event.entity.living.FinalizeSpawnEvent;
 import com.jaymostinkering.neo.event.entity.player.AttackEntityEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -87,6 +89,11 @@ public final class NeoEventHooks {
     AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
       NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player, pos, direction, PlayerInteractEvent.LeftClickBlock.Action.START)).isCanceled() ? InteractionResult.FAIL : InteractionResult.PASS);
     // mobs readied for spawning tell of it once they join the level
+    ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+      if (blockEntity instanceof IBlockEntityExtension extension) {
+        extension.onLoad();
+      }
+    });
     ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
       if (entity instanceof FinalizeSpawnEvent.Pending pending) {
         FinalizeSpawnEvent event = pending.jaymostinkering$takePendingFinalize();

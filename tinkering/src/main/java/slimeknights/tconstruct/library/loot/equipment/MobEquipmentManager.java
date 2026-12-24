@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.loot.equipment;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
@@ -34,7 +37,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Loads the list of mob equipment replacements from JSON */
-public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
+public class MobEquipmentManager extends SimpleJsonResourceReloadListener<JsonElement> implements ContextAwareReloadListener {
   public static final String FOLDER = "tinkering/mob_equipment";
   /** Singleton instance of the manager */
   private static final MobEquipmentManager INSTANCE = new MobEquipmentManager();
@@ -45,7 +48,7 @@ public class MobEquipmentManager extends SimpleJsonResourceReloadListener {
   private Map<EntityType<?>,List<MobEquipment>> replacements = Map.of();
 
   private MobEquipmentManager() {
-    super(JsonHelper.DEFAULT_GSON, FOLDER);
+    super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
   }
 
   /** @apiNote no need for addons to call this */

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import net.minecraft.world.item.crafting.Recipe;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import lombok.Getter;
 import net.minecraft.core.Holder;
@@ -224,7 +225,7 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerableRecipeInput>> getSerializer() {
     return TinkerRecipes.enchantmentConverting.get();
   }
 

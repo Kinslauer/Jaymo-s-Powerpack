@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderLookup;
@@ -136,7 +137,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.armorTrimModifier.get();
   }
 

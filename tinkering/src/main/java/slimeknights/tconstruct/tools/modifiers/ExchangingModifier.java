@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -121,7 +122,7 @@ public class ExchangingModifier extends NoLevelsModifier implements RemoveBlockM
       if (!context.isAOE() && player != null) {
         TinkerNetwork.getInstance().sendTo(new UpdateNeighborsPacket(state, pos), player);
       }
-      context.getLiving().swing(InteractionHand.OFF_HAND, false);
+      context.getLiving().swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
       return true;
     } else if (placedBlock) {
       // notify that the fluid was placed properly, as it was suppressed earlier, and placing again will fail to hit it

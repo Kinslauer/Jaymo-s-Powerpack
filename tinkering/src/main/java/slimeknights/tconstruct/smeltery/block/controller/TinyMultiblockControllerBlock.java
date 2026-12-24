@@ -70,7 +70,7 @@ public abstract class TinyMultiblockControllerBlock extends ControllerBlock {
   @Override
   protected boolean displayStatus(BlockState state, Level world, BlockPos pos, Player player) {
     if (!world.isClientSide() && !state.getValue(IN_STRUCTURE)) {
-      player.displayClientMessage(NO_FUEL_TANK, true);
+      player.sendOverlayMessage(NO_FUEL_TANK);
     }
     return true;
   }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -23,9 +24,14 @@ public class MagneticEffect extends MobEffect {
   }
 
   @Override
-  public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-    applyMagnet(entity, amplifier);
+  public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
+    applyClientEffectTick(entity, amplifier);
     return true;
+  }
+
+  @Override
+  public void applyClientEffectTick(LivingEntity entity, int amplifier) {
+    applyMagnet(entity, amplifier);
   }
 
   /** Performs the magnetic effect. */

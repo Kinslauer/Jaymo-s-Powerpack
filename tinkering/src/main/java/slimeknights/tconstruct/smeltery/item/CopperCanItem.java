@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import com.jaymostinkering.neo.fluids.FluidType;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
@@ -47,7 +48,7 @@ public class CopperCanItem extends Item {
       if (fluid.hasComponents()) {
         text = fluid.toStack(FluidValues.INGOT).getHoverName().plainCopy();
       } else {
-        text = Component.translatable(fluid.fluid().getFluidType().getDescriptionId());
+        text = Component.translatable(FluidType.of(fluid.fluid()).getDescriptionId());
       }
       tooltip.accept(Component.translatable(this.getDescriptionId() + ".contents", text).withStyle(ChatFormatting.GRAY));
       if (flag.isAdvanced()) {

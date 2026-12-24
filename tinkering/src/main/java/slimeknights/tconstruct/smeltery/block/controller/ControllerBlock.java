@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.controller;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -26,7 +27,7 @@ import slimeknights.tconstruct.smeltery.block.component.SearedBlock;
 import javax.annotation.Nullable;
 
 /** Shared logic for all multiblock structure controllers */
-public abstract class ControllerBlock extends InventoryBlock {
+public abstract class ControllerBlock extends InventoryBlock implements IBlockExtension {
   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
   public static final BooleanProperty IN_STRUCTURE = SearedBlock.IN_STRUCTURE;

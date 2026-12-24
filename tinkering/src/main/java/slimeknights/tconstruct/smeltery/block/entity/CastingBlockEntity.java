@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.jaymostinkering.neo.common.util.TagBridge;
@@ -150,8 +151,8 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
       MoldingRecipe recipe = findMoldingRecipe();
       if (recipe != null) {
         // if hand is empty, pick up the result (hand empty will only match recipes with no mold item)
-        ItemStack result = recipe.assemble(moldingInventory, level.registryAccess());
-        result.onCraftedBy(level, player, 1);
+        ItemStack result = recipe.assemble(moldingInventory);
+        result.onCraftedBy(player, 1);
         if (held.isEmpty()) {
           setItem(INPUT, ItemStack.EMPTY);
           player.setItemInHand(hand, result);
@@ -175,7 +176,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         recipe = findMoldingRecipe();
         if (recipe != null) {
           setItem(INPUT, ItemStack.EMPTY);
-          ItemHandlerHelper.giveItemToPlayer(player, recipe.assemble(moldingInventory, level.registryAccess()), player.getInventory().selected);
+          ItemHandlerHelper.giveItemToPlayer(player, recipe.assemble(moldingInventory), player.getInventory().getSelectedSlot());
           return;
         }
       }
@@ -200,7 +201,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
       // can have ItemStacks with stacksize > 1 as output
       // we therefore spill the whole contents on extraction.
       ItemStack stack = getItem(slot);
-      ItemHandlerHelper.giveItemToPlayer(player, stack, player.getInventory().selected);
+      ItemHandlerHelper.giveItemToPlayer(player, stack, player.getInventory().getSelectedSlot());
       setItem(slot, ItemStack.EMPTY);
 
       // send a block update for the comparator, needs to be done after the stack is removed
@@ -297,7 +298,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         // actual recipe result
         ICastingRecipe recipe = currentRecipe.value();
         boolean consumed = recipe.isConsumed(castingInventory);
-        ItemStack output = recipe.assemble(castingInventory, level.registryAccess());
+        ItemStack output = recipe.assemble(castingInventory);
         if (recipe.switchSlots() != lastRedstone) {
           if (!consumed) {
             setItem(OUTPUT, getItem(INPUT));
@@ -342,7 +343,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     if (this.lastCastingRecipe != null && this.lastCastingRecipe.value().matches(castingInventory, level)) {
       return this.lastCastingRecipe;
     }
-    RecipeHolder<ICastingRecipe> castingRecipe = level.getRecipeManager().getRecipeFor(this.castingType, castingInventory, level).orElse(null);
+    RecipeHolder<ICastingRecipe> castingRecipe = RecipeLookup.getRecipeFor(this.castingType, castingInventory, level).orElse(null);
     if (castingRecipe != null) {
       this.lastCastingRecipe = castingRecipe;
     }
@@ -360,7 +361,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     if (lastMoldingRecipe != null && lastMoldingRecipe.matches(moldingInventory, level)) {
       return lastMoldingRecipe;
     }
-    Optional<RecipeHolder<MoldingRecipe>> newRecipe = level.getRecipeManager().getRecipeFor(moldingType, moldingInventory, level);
+    Optional<RecipeHolder<MoldingRecipe>> newRecipe = RecipeLookup.getRecipeFor(moldingType, moldingInventory, level);
     if (newRecipe.isPresent()) {
       lastMoldingRecipe = newRecipe.get().value();
       return lastMoldingRecipe;
@@ -493,7 +494,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         return ItemStack.EMPTY;
       }
       castingInventory.setFluid(tank.getFluid());
-      lastOutput = currentRecipe.value().assemble(castingInventory, level.registryAccess());
+      lastOutput = currentRecipe.value().assemble(castingInventory);
     }
     return lastOutput;
   }
@@ -546,7 +547,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     FluidStack fluid = tank.getFluid();
     if(!fluid.isEmpty()) {
       // fetch recipe by name
-      RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().byKeyTyped(castingType, name);
+      RecipeHolder<ICastingRecipe> holder = RecipeLookup.byKeyTyped(level.recipeAccess(), castingType, name);
       if (holder != null) {
         ICastingRecipe recipe = holder.value();
         this.currentRecipe = holder;
@@ -599,10 +600,10 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    tank.readFromTag(tags.getCompound(TAG_TANK), registries);
-    timer = tags.getInt(TAG_TIMER);
-    if (tags.contains(TAG_RECIPE, CompoundTag.TAG_STRING)) {
-      Identifier name = Identifier.tryParse(tags.getString(TAG_RECIPE));
+    tank.readFromTag(tags.getCompoundOrEmpty(TAG_TANK), registries);
+    timer = tags.getIntOr(TAG_TIMER, 0);
+    if (tags.contains(TAG_RECIPE)) {
+      Identifier name = Identifier.tryParse(tags.getStringOr(TAG_RECIPE, ""));
       if (name != null) {
         // if we have a level, fetch the recipe
         if (level != null) {
@@ -617,7 +618,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         recipeName = null;
       }
     }
-    lastRedstone = tags.getBoolean(TAG_REDSTONE);
+    lastRedstone = tags.getBooleanOr(TAG_REDSTONE, false);
   }
 
   public static class Basin extends CastingBlockEntity {

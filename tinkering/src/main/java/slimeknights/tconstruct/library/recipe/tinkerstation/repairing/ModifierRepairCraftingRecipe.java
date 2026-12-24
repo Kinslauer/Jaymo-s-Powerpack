@@ -65,7 +65,7 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CraftingInput inv) {
     ToolFound inputs = OverslimeCraftingTableRecipe.findTool(inv, TOOLS, ingredient);
     if (inputs == null) {
       TConstruct.LOG.error("Modifier repair recipe failed to find items after matching");
@@ -114,13 +114,9 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
     return OverslimeCraftingTableRecipe.getRemainingItems(inv, ingredient, repairNeeded, repairPerItem);
   }
 
-  @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return (width * height) >= 2;
-  }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends CustomRecipe> getSerializer() {
     return TinkerRecipes.craftingModifierRepair.get();
   }
 

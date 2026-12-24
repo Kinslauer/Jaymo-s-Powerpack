@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.material;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.NonNullList;
@@ -79,17 +80,13 @@ public class MaterialRecipe implements ICustomOutputRecipe<SingleItemInput>, IMa
   /* Basic */
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<SingleItemInput>> getType() {
     return TinkerRecipes.materialType.get();
   }
 
-  @Override
-  public ItemStack getToastSymbol() {
-    return new ItemStack(TinkerTables.partBuilder);
-  }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<SingleItemInput>> getSerializer() {
     return TinkerRecipes.materialItem.get();
   }
 
@@ -111,7 +108,6 @@ public class MaterialRecipe implements ICustomOutputRecipe<SingleItemInput>, IMa
     return material.isBound() && this.ingredient.test(inv.getItem());
   }
 
-  @Override
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(Ingredients.EMPTY, ingredient);
   }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.network;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.crafting.Recipe;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,7 +44,7 @@ public record UpdateTinkerStationRecipePacket(BlockPos pos, Identifier recipe) i
     Player player = context.player();
     Level level = context.player().level();
     // start by fetching the recipe, no further work if it's missing
-    RecipeHolder<ITinkerStationRecipe> recipe = level.getRecipeManager().byKeyTyped(TinkerRecipes.tinkerStationType.get(), this.recipe);
+    RecipeHolder<ITinkerStationRecipe> recipe = RecipeLookup.byKeyTyped(level.recipeAccess(), TinkerRecipes.tinkerStationType.get(), this.recipe);
     if (recipe == null) {
       TConstruct.LOG.error("Failed to update Tinker Station Recipe at {}: unknown recipe {}", pos, recipe);
       return;

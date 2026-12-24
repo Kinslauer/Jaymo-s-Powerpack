@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import slimeknights.mantle.recipe.input.NoItemInput;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +26,7 @@ public class MooshroomDemushroomingRecipe extends SeveringRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.mooshroomDemushrooming.get();
   }
 

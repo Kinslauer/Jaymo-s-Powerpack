@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.worktable;
 
+import slimeknights.mantle.util.RegistryHelper;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +23,7 @@ import java.util.List;
  */
 public interface IModifierWorktableRecipe extends ICommonRecipe<TinkerableRecipeInput> {
   @Override
-  default RecipeType<?> getType() {
+  default RecipeType<? extends Recipe<TinkerableRecipeInput>> getType() {
     return TinkerRecipes.modifierWorktableType.get();
   }
 
@@ -110,7 +112,8 @@ public interface IModifierWorktableRecipe extends ICommonRecipe<TinkerableRecipe
 
   @Deprecated
   @Override
-  default ItemStack assemble(TinkerableRecipeInput inv, HolderLookup.Provider registries) {
+  default ItemStack assemble(TinkerableRecipeInput inv) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     return ItemStack.EMPTY;
   }
 }

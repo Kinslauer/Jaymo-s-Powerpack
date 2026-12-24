@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -80,7 +81,7 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
       } else {
         record PatternRecipe(Pattern pattern, IPartBuilderRecipe recipe) {}
         // fetch all recipes that can match these inputs, the map ensures the patterns are unique
-        recipes = level.getRecipeManager().byType(TinkerRecipes.partBuilderType.get()).stream()
+        recipes = RecipeLookup.allOfType(level.recipeAccess(), TinkerRecipes.partBuilderType.get()).stream()
                        .filter(r -> r.value().partialMatch(inventoryWrapper))
                        .sorted(Comparator.comparing(RecipeHolder::id))
                        .flatMap(holder -> {
@@ -290,7 +291,7 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     }
 
     // we are definitely crafting at this point
-    result.onCraftedBy(this.level, player, amount);
+    result.onCraftedBy(player, amount);
     // TODO: is this event relevant to us?
     EventHooks.firePlayerCraftingEvent(player, result, this);
     this.playCraftSound(player);

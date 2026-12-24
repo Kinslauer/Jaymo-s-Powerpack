@@ -173,12 +173,12 @@ public class CastingFluidHandler implements IFluidHandler {
 
   /** Reads the tank from Tag */
   public void readFromTag(CompoundTag nbt, HolderLookup.Provider registries) {
-    capacity = nbt.getInt(TAG_CAPACITY);
-    if (nbt.contains(TAG_FLUID, Tag.TAG_COMPOUND)) {
-      setFluid(FluidStack.parseOptional(registries, nbt.getCompound(TAG_FLUID)));
+    capacity = nbt.getIntOr(TAG_CAPACITY, 0);
+    if (nbt.contains(TAG_FLUID)) {
+      setFluid(FluidStack.parseOptional(registries, nbt.getCompoundOrEmpty(TAG_FLUID)));
     }
-    if (nbt.contains(TAG_FILTER, Tag.TAG_STRING)) {
-      filter = BuiltInRegistries.FLUID.get(Identifier.tryParse(nbt.getString(TAG_FILTER)));
+    if (nbt.contains(TAG_FILTER)) {
+      filter = BuiltInRegistries.FLUID.get(Identifier.tryParse(nbt.getStringOr(TAG_FILTER, "")));
     }
   }
 

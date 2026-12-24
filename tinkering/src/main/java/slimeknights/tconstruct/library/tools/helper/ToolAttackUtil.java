@@ -220,7 +220,7 @@ public class ToolAttackUtil {
 
     // removed: sword special attack check and logic, replaced by this
     Entity targetEntity = context.getTarget();
-    boolean didHit = targetEntity.hurt(context.makeDamageSource(), damage);
+    boolean didHit = CommonHooks.hurt(targetEntity, context.makeDamageSource(), damage);
 
     // reset hand to make sure we don't mess with vanilla tools
     ModifierUtil.setLootingSlot(attackerLiving, EquipmentSlot.MAINHAND);
@@ -255,7 +255,7 @@ public class ToolAttackUtil {
     // apply knockback
     if (knockback > 0) {
       if (targetLiving != null) {
-        targetLiving.knockback(knockback, Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS), -Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS));
+        CommonHooks.knockback(targetLiving, knockback, Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS), -Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS));
       } else {
         targetEntity.push(-Mth.sin(attackerLiving.getYRot() * DEGREE_TO_RADIANS) * knockback, 0.1d, Mth.cos(attackerLiving.getYRot() * DEGREE_TO_RADIANS) * knockback);
       }
@@ -405,7 +405,7 @@ public class ToolAttackUtil {
     // set hurt resistance time to 0 because we always want to deal damage in traits
     int lastInvulnerableTime = target.damageCooldownTime;
     target.damageCooldownTime = 0;
-    boolean hit = target.hurt(source, damage);
+    boolean hit = CommonHooks.hurt(target, source, damage);
     // reset to the old time so bows work right
     target.damageCooldownTime = lastInvulnerableTime;
     // set total received damage, important for AI and stuff

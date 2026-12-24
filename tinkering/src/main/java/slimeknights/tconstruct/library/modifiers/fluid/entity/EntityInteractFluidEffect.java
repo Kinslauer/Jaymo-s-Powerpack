@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -64,7 +65,7 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
         // long range arm swinging
         if (result != InteractionResult.PASS) {
           if (result.consumesAction()) {
-            player.swing(hand, true);
+            player.swing(hand, SwingAnimation.DEFAULT, true);
             return 1;
           }
           return 0; // failure exits the loop

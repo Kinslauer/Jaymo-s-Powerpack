@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.melee.dual;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +53,7 @@ public class ParryingModifier extends OffhandAttackModifier implements ItemAbili
   @Override
   public void onFinishUsing(ToolStackView tool, ModifierEntry modifier, LivingEntity entity) {
     if (entity instanceof Player player) {
-      player.getCooldowns().addCooldown(tool.getItem(), (int)(20 / tool.getStats().get(ToolStats.ATTACK_SPEED)));
+      CommonHooks.addCooldown(player, tool.getItem(), (int)(20 / tool.getStats().get(ToolStats.ATTACK_SPEED)));
     }
   }
 

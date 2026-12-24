@@ -61,7 +61,7 @@ public class MaterialCastingRecipe extends AbstractMaterialCastingRecipe impleme
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     return result.withMaterial(getFluidRecipe(inv).getOutput());
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -76,7 +77,7 @@ public class ModifierSalvage implements ICustomOutputRecipe<NoItemInput> {
   }
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<NoItemInput>> getType() {
     return TinkerRecipes.dataType.get();
   }
 
@@ -88,7 +89,7 @@ public class ModifierSalvage implements ICustomOutputRecipe<NoItemInput> {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.modifierSalvage.get();
   }
 }

@@ -350,17 +350,17 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     super.loadAdditional(input);
     CompoundTag compound = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    faucetState = FaucetState.fromIndex(compound.getByte(TAG_STATE));
-    stopPouring = compound.getBoolean(TAG_STOP);
-    lastRedstoneState = compound.getBoolean(TAG_LAST_REDSTONE);
+    faucetState = FaucetState.fromIndex(compound.getByteOr(TAG_STATE, (byte) 0));
+    stopPouring = compound.getBooleanOr(TAG_STOP, false);
+    lastRedstoneState = compound.getBooleanOr(TAG_LAST_REDSTONE, false);
     // fluids
-    if (compound.contains(TAG_DRAINED, Tag.TAG_COMPOUND)) {
-      drained = FluidStack.parseOptional(registries, compound.getCompound(TAG_DRAINED));
+    if (compound.contains(TAG_DRAINED)) {
+      drained = FluidStack.parseOptional(registries, compound.getCompoundOrEmpty(TAG_DRAINED));
     } else {
       drained = FluidStack.EMPTY;
     }
-    if (compound.contains(TAG_RENDER_FLUID, Tag.TAG_COMPOUND)) {
-      renderFluid = FluidStack.parseOptional(registries, compound.getCompound(TAG_RENDER_FLUID));
+    if (compound.contains(TAG_RENDER_FLUID)) {
+      renderFluid = FluidStack.parseOptional(registries, compound.getCompoundOrEmpty(TAG_RENDER_FLUID));
     } else {
       renderFluid = FluidStack.EMPTY;
     }

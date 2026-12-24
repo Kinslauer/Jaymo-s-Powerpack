@@ -122,8 +122,8 @@ public class StatMultipliers implements CollectionComponent {
     Builder builder = builder();
     CompoundTag nbt = (CompoundTag)inbt;
     for (String key : nbt.keySet()) {
-      if (nbt.contains(key, Tag.TAG_ANY_NUMERIC) && StatValues.readStatIdFromNBT(key) instanceof INumericToolStat<?> stat) {
-        builder.set(stat, nbt.getFloat(key));
+      if (nbt.contains(key) && StatValues.readStatIdFromNBT(key) instanceof INumericToolStat<?> stat) {
+        builder.set(stat, nbt.getFloatOr(key, 0f));
       }
     }
     return builder.build();

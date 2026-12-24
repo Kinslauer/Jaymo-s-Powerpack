@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.item;
 
+import net.minecraft.util.Prediction;
+import com.jaymostinkering.neo.common.CommonHooks;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
@@ -29,10 +31,10 @@ public class CheeseBlockItem extends BlockItem {
         return cheese;
       } else if (living instanceof Player player) {
         if (!player.addItem(cheese)) {
-          player.drop(cheese, false);
+          player.drop(cheese, false, Prediction.SERVER_ONLY);
         }
       } else {
-        living.spawnAtLocation(cheese);
+        CommonHooks.spawnAtLocation(living, cheese);
       }
 
     }

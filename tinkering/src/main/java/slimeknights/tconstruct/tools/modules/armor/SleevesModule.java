@@ -47,12 +47,12 @@ public enum SleevesModule implements ModifierModule, GeneralInteractionModifierH
 
   @Override
   public void onInventorySelect(ToolStackView tool, ModifierEntry modifier, Player player, int newIndex, ItemStack stack) {
-    player.displayClientMessage(Component.translatable(SELECTED, stack.getHoverName(), newIndex + 1), true);
+    player.sendOverlayMessage(Component.translatable(SELECTED, stack.getHoverName(), newIndex + 1));
   }
 
   @Override
   public void onDisableSelection(ToolStackView tool, ModifierEntry modifier, Player player) {
-    player.displayClientMessage(DISABLED, true);
+    player.sendOverlayMessage(DISABLED);
   }
 
   @Override
@@ -64,7 +64,7 @@ public enum SleevesModule implements ModifierModule, GeneralInteractionModifierH
         ItemStack ammo = inventory.getStack(tool, modifier, selected);
         // if we have nothing, fallback to the slot toggle
         if (!ammo.isEmpty()) {
-          if (!player.getCooldowns().isOnCooldown(ammo.getItem())) {
+          if (!player.getCooldowns().isOnCooldown(ammo)) {
             // to use the item, we need it in the hand, but something else might be there, so temporarily swap
             ItemStack held = player.getItemInHand(hand);
             player.setItemInHand(hand, ammo);

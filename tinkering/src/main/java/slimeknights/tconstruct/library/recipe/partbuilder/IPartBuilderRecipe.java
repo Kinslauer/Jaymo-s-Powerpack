@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +22,7 @@ import java.util.stream.Stream;
 /** Common interface for part builder recipes */
 public interface IPartBuilderRecipe extends ICommonRecipe<PartBuilderInput> {
   /** Default patterns in a part builder recipe, Forge has cache invalidation for vanilla, so this is fine as long as that persists. TODO: neo no longer has that */
-  Ingredient DEFAULT_PATTERNS = Ingredient.of(TinkerTags.Items.DEFAULT_PATTERNS);
+  Ingredient DEFAULT_PATTERNS = Ingredients.of(TinkerTags.Items.DEFAULT_PATTERNS);
   /** Pattern to use for recipes that don't implement the standard pattern behavior */
   Pattern MISSING = Pattern.create(TConstruct.MOD_ID, "missingno");
 
@@ -64,20 +66,16 @@ public interface IPartBuilderRecipe extends ICommonRecipe<PartBuilderInput> {
 
   /** Assembles the result with the given pattern */
   default ItemStack assemble(PartBuilderInput inv, HolderLookup.Provider access, Pattern pattern) {
-    return assemble(inv, access);
+    return assemble(inv);
   }
 
   /* Recipe data */
 
   @Override
-  default RecipeType<?> getType() {
+  default RecipeType<? extends Recipe<PartBuilderInput>> getType() {
     return TinkerRecipes.partBuilderType.get();
   }
 
-  @Override
-  default ItemStack getToastSymbol() {
-    return new ItemStack(TinkerTables.partBuilder);
-  }
 
   /** Gets the leftover from performing this recipe */
   default ItemStack getLeftover(PartBuilderInput inventoryWrapper, Pattern pattern) {

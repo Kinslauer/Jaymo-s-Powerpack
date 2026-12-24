@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -81,7 +82,7 @@ public class ModifiableArrowItem extends ArrowItem implements IItemExtension, IM
     // only throw arrows if they have the throwable tool action. Useful for the other style of projectile in addons, or a really weird arrow modifier.
     if (stack.is(TinkerTags.Items.THROWN_AMMO)) {
       level.playSound(null, player.getX(), player.getY(), player.getZ(), Sounds.SHURIKEN_THROW.getSound(), SoundSource.NEUTRAL, 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-      player.getCooldowns().addCooldown(stack.getItem(), 10);
+      CommonHooks.addCooldown(player, stack.getItem(), 10);
       if (!level.isClientSide()) {
         ModifiableArrow arrow = new ModifiableArrow(level, player);
         ToolStackView tool = arrow.onCreate(stack, player);

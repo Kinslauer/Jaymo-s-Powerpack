@@ -55,7 +55,7 @@ public class TippingCastingRecipe extends ModifierPotionCastingRecipe {
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput input, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput input) {
     ItemStack result = input.getItem().copy();
     PotionContents potion = getPotion(input);
     if (potion != PotionContents.EMPTY) {

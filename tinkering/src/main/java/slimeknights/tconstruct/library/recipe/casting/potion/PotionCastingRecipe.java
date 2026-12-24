@@ -100,7 +100,7 @@ public class PotionCastingRecipe implements ICastingRecipe, MultiNamedRecipe<IDi
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     ItemStack result = new ItemStack(this.result);
     result.applyComponents(inv.getFluid().getComponentsPatch());
     return result;
@@ -148,7 +148,6 @@ public class PotionCastingRecipe implements ICastingRecipe, MultiNamedRecipe<IDi
 
   /* Recipe interface methods */
 
-  @Override
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(Ingredients.EMPTY, bottle);
   }

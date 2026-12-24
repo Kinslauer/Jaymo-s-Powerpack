@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -33,8 +34,7 @@ public class SingleAlloyingModule implements IAlloyingModule {
     }
     // fetch the first recipe that matches the inputs and fits in the tank
     // means if for some reason two recipes both are vaiud, the tank contents can be used to choose
-    Optional<AlloyRecipe> recipe = world.getRecipeManager()
-      .byType(TinkerRecipes.alloyingType.get())
+    Optional<AlloyRecipe> recipe = RecipeLookup.allOfType(world.recipeAccess(), TinkerRecipes.alloyingType.get())
       .stream().map(RecipeHolder::value)
       .filter(r -> alloyTank.canFit(r.getOutput(), 0) && r.canPerform(alloyTank))
       .findAny();

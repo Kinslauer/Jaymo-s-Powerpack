@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import slimeknights.mantle.recipe.input.NoItemInput;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
@@ -46,7 +48,7 @@ public class SheepShearingRecipe extends SeveringRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.sheepShearing.get();
   }
 

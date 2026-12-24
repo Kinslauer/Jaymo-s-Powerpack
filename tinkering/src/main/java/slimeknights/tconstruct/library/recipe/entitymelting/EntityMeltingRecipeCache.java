@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.library.recipe.TinkerRecipes;
 
@@ -30,13 +31,13 @@ public class EntityMeltingRecipeCache {
    * @return  Recipe, or null if no recipe for this type
    */
   @Nullable
-  public static EntityMeltingRecipe findRecipe(RecipeManager manager, EntityType<?> type) {
+  public static EntityMeltingRecipe findRecipe(RecipeAccess manager, EntityType<?> type) {
     if (CACHE.containsKey(type)) {
       return CACHE.get(type);
     }
 
     // find a recipe if none exist
-    for (RecipeHolder<EntityMeltingRecipe> holder : manager.getAllRecipesFor(TinkerRecipes.entityMeltingType.get())) {
+    for (RecipeHolder<EntityMeltingRecipe> holder : RecipeLookup.allOfType(manager, TinkerRecipes.entityMeltingType.get())) {
       EntityMeltingRecipe recipe = holder.value();
       if (recipe.matches(type)) {
         CACHE.put(type, recipe);

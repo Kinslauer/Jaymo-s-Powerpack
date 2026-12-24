@@ -178,12 +178,12 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registries) {
-    return assemble(super.assemble(inventory, registries), inventory, pattern.parts, pattern.parts.size(), checkRepeats, extraMaterials);
+  public ItemStack assemble(CraftingInput inventory) {
+    return assemble(super.assemble(inventory), inventory, pattern.parts, pattern.parts.size(), checkRepeats, extraMaterials);
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
     return TinkerRecipes.shapedMaterials.get();
   }
 

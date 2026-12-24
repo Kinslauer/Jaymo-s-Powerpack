@@ -38,11 +38,9 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
 
   @Getter
   private final int capacity;
-  private final PushReaction pushReaction;
   public SearedTankBlock(Properties properties, int capacity, PushReaction pushReaction) {
-    super(properties, true);
+    super(properties.pushReaction(pushReaction), true);
     this.capacity = capacity;
-    this.pushReaction = pushReaction;
     registerDefaultState(defaultBlockState().setValue(LIGHT, 0));
   }
 
@@ -54,11 +52,6 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
     super.createBlockStateDefinition(builder);
     builder.add(LIGHT);
-  }
-
-  @Override
-  public PushReaction getPistonPushReaction(BlockState pState) {
-    return pushReaction;
   }
 
   @Deprecated
@@ -86,7 +79,7 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
     ItemStack stack = context.getItemInHand();
     SimpleFluidContent content = SimpleFluidContent.get(stack);
     if (!content.isEmpty()) {
-      state = state.setValue(LIGHT, content.getFluid().getFluidType().getLightLevel(content.copy()));
+      state = state.setValue(LIGHT, content.getFluidType().getLightLevel(content.copy()));
     }
     return state;
   }

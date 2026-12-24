@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.effect;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import lombok.ToString;
@@ -58,7 +60,13 @@ public class AntigravityEffect extends MobEffect {
 
   /** Handles movement while under anti-gravity */
   @Override
-  public boolean applyEffectTick(LivingEntity living, int amplifier) {
+  public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity living, int amplifier) {
+    applyClientEffectTick(living, amplifier);
+    return true;
+  }
+
+  @Override
+  public void applyClientEffectTick(LivingEntity living, int amplifier) {
     // ensure we are actually under the effects of antigrav, might have a double negative
     if (living.getAttributeValue(Attributes.GRAVITY) < 0) {
       Level level = living.level();
@@ -81,7 +89,10 @@ public class AntigravityEffect extends MobEffect {
           if (height > 0.0F) {
             hit.getBlock().fallOn(level, hit, above, living, height);
           }
-          hit.getBlock().updateEntityAfterFallOn(level, living);
+          // bounce off the ceiling as blocks bounce what lands on them
+          double restitution = living.isSuppressingBounce() || hit.is(BlockTags.SUPPRESSES_BOUNCE) ? 0 : hit.getBlock().getBounceRestitution();
+          Vec3 hitVelocity = living.getDeltaMovement();
+          living.setDeltaMovement(hitVelocity.x, -hitVelocity.y * restitution, hitVelocity.z);
         }
         lastVelocity.update(0);
       } else {
@@ -113,7 +124,6 @@ public class AntigravityEffect extends MobEffect {
       // update speed based on ladders and friction
       living.setDeltaMovement(velocity.x * friction, y, velocity.z * friction);
     }
-    return true;
   }
 
   @Override
@@ -122,8 +132,8 @@ public class AntigravityEffect extends MobEffect {
   }
 
   @Override
-  public void onMobRemoved(LivingEntity living, int amplifier, Entity.RemovalReason reason) {
-    super.onMobRemoved(living, amplifier, reason);
+  public void onMobRemoved(ServerLevel level, LivingEntity living, int amplifier, Entity.RemovalReason reason) {
+    super.onMobRemoved(level, living, amplifier, reason);
     LAST_VELOCITY.remove(living.getId());
   }
 

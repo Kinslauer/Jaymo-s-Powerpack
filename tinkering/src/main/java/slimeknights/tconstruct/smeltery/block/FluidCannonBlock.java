@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.world.level.redstone.Orientation;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,7 @@ import static net.minecraft.world.level.block.DirectionalBlock.FACING;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.TRIGGERED;
 
 /** Tank block which also shoots a fluid */
-public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon {
+public class FluidCannonBlock extends SearedTankBlock implements IBlockExtension, IFluidCannon {
   @Getter
   private final float power;
   @Getter
@@ -69,7 +70,7 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon {
   }
 
   @Override
-  protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+  public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
     if (state.getBlock() != newState.getBlock() && world.getBlockEntity(pos) instanceof FluidCannonBlockEntity cannon) {
       InventoryBlock.dropInventoryItems(world, pos, cannon.getItemHandler());
     }

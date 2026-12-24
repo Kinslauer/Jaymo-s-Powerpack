@@ -13,10 +13,6 @@ import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getT
  * Base interface for all casting recipes
  */
 public interface ICastingRecipe extends ICommonRecipe<CastingRecipeInput> {
-  @Override
-  default ItemStack getToastSymbol() {
-    return new ItemStack(getType() == TinkerRecipes.castingTableType.get() ? TinkerSmeltery.searedTable : TinkerSmeltery.searedBasin);
-  }
 
   /**
    * Gets the amount of fluid required for this recipe

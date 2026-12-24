@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.fluid.block;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import lombok.Getter;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -51,7 +52,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
         // but that won't happen, right? will need to consider another workaround in that case.
         stack.shrink(1);
         stack.setDamageValue(0);
-        level.playSound(null, context.getClickedPos(), SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, context.getClickedPos(), SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
       }
     }
   }
@@ -106,7 +107,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
           // if successful, swing hand
           if (event.getCancellationResult().consumesAction()) {
             if (entity != null) {
-              entity.swing(hand, true);
+              entity.swing(hand, SwingAnimation.DEFAULT, true);
             }
             return 1;
           }
@@ -128,7 +129,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
           if (player instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, original);
           }
-          player.swing(hand, true);
+          player.swing(hand, SwingAnimation.DEFAULT, true);
           return 1;
         }
       }
@@ -151,7 +152,7 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
               CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, original);
             }
             if (entity != null) {
-              entity.swing(hand, true);
+              entity.swing(hand, SwingAnimation.DEFAULT, true);
             }
             return 1;
           }

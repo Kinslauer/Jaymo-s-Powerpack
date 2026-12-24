@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -119,7 +120,7 @@ public record KnockbackCounterModule(Identifier key, LevelingValue chance, Level
       // did we end up with any bonus?
       if (bestBonus > 0) {
         float angle = attacker.getYRot() * (float)Math.PI / 180F;
-        attacker.knockback(bestBonus, -Mth.sin(angle), Mth.cos(angle));
+        CommonHooks.knockback(attacker, bestBonus, -Mth.sin(angle), Mth.cos(angle));
       }
     }
   }

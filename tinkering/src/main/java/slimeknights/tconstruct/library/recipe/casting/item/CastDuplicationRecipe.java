@@ -28,7 +28,7 @@ public class CastDuplicationRecipe extends ItemCastingRecipe {
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     return inv.getItem().copy();
   }
 

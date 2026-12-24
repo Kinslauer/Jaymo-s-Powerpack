@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.registries.Registries;
@@ -141,12 +144,14 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   private static final String TAG_ENDERFERENCE_TYPE = "enderference_type";
 
   @Override
-  public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
     tag.putFloat(TAG_POWER, power);
     tag.putFloat(TAG_MULTIPLIER, damageMultiplier);
     tag.putString(TAG_DAMAGE_TYPE, damageType.identifier().toString());
     tag.putString(TAG_ENDERFERENCE_TYPE, enderferenceType.identifier().toString());
+    TagBridge.write(output, tag);
   }
 
   /** Parses the given damage type */
@@ -161,11 +166,12 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
-    power = tag.getFloat(TAG_POWER);
-    damageMultiplier = tag.getFloat(TAG_MULTIPLIER);
-    damageType = parseDamageType(tag.getString(TAG_DAMAGE_TYPE), DamageTypes.FIREBALL);
-    enderferenceType = parseDamageType(tag.getString(TAG_ENDERFERENCE_TYPE), DamageTypes.ON_FIRE);
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag tag = TagBridge.read(input);
+    power = tag.getFloatOr(TAG_POWER, 0f);
+    damageMultiplier = tag.getFloatOr(TAG_MULTIPLIER, 0f);
+    damageType = parseDamageType(tag.getStringOr(TAG_DAMAGE_TYPE, ""), DamageTypes.FIREBALL);
+    enderferenceType = parseDamageType(tag.getStringOr(TAG_ENDERFERENCE_TYPE, ""), DamageTypes.ON_FIRE);
   }
 }

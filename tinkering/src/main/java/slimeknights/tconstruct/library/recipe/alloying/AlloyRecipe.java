@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.alloying;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -187,12 +188,12 @@ public class AlloyRecipe implements ICustomOutputRecipe<AlloyRecipeInput> {
   }
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<AlloyRecipeInput>> getType() {
     return TinkerRecipes.alloyingType.get();
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<AlloyRecipeInput>> getSerializer() {
     return TinkerRecipes.alloying.get();
   }
 

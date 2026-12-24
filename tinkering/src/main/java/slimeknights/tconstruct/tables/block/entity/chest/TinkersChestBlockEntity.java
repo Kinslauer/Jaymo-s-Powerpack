@@ -95,8 +95,8 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   public void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
-    if (tags.contains(TAG_CHEST_COLOR, Tag.TAG_ANY_NUMERIC)) {
-      setColor(tags.getInt(TAG_CHEST_COLOR));
+    if (tags.contains(TAG_CHEST_COLOR)) {
+      setColor(tags.getIntOr(TAG_CHEST_COLOR, 0));
     }
   }
 

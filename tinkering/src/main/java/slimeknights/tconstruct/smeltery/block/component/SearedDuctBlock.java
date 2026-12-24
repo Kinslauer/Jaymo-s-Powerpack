@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.world.item.Item.TooltipContext;
 import com.jaymostinkering.neo.common.extensions.IBlockTooltip;
 import java.util.function.Consumer;
@@ -38,7 +39,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Filtering drain block, have to reimplement either inventory block logic or seared block logic unfortunately */
-public class SearedDuctBlock extends InventoryBlock implements IBlockTooltip {
+public class SearedDuctBlock extends InventoryBlock implements IBlockExtension, IBlockTooltip {
   public static final BooleanProperty IN_STRUCTURE = SearedBlock.IN_STRUCTURE;
   public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
   public SearedDuctBlock(Properties properties) {
@@ -56,12 +57,10 @@ public class SearedDuctBlock extends InventoryBlock implements IBlockTooltip {
 
   @SuppressWarnings("deprecation")
   @Override
-  @Deprecated
   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!newState.is(this) && world.getBlockEntity(pos) instanceof SmelteryComponentBlockEntity te) {
       te.notifyMasterOfChange(pos, newState);
     }
-    super.onRemove(state, world, pos, newState, isMoving);
   }
 
   @Override

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -31,7 +32,7 @@ import java.util.function.Predicate;
 @Getter
 public class OverslimeCraftingTableRecipe extends CustomRecipe {
   public static final RecordLoadable<OverslimeCraftingTableRecipe> LOADER = RecordLoadable.create(
-    Loadables.ITEM_INGREDIENT_NONEMPTY.defaultField("tools", Ingredient.of(TinkerTags.Items.DURABILITY), r -> r.tools),
+    Loadables.ITEM_INGREDIENT_NONEMPTY.defaultField("tools", Ingredients.of(TinkerTags.Items.DURABILITY), r -> r.tools),
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", r -> r.ingredient),
     IntLoadable.FROM_ONE.requiredField("restore_amount", r -> r.restoreAmount),
     OverslimeCraftingTableRecipe::new);
@@ -101,7 +102,7 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CraftingInput inv) {
     ToolFound match = findTool(inv, tools, ingredient);
     if (match == null) {
       TConstruct.LOG.error("Overslime crafting table recipe failed to find tool after matching");
@@ -148,13 +149,9 @@ public class OverslimeCraftingTableRecipe extends CustomRecipe {
     return getRemainingItems(inv, ingredient, repairNeeded, repairPerItem);
   }
 
-  @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return width * height >= 2;
-  }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends CustomRecipe> getSerializer() {
     return TinkerRecipes.craftingOverslime.get();
   }
 }

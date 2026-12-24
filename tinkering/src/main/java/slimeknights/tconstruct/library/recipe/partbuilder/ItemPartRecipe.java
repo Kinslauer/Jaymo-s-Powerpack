@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import slimeknights.mantle.util.RegistryHelper;
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -124,7 +126,8 @@ public class ItemPartRecipe implements IPartBuilderRecipe, IDisplayPartBuilderRe
   }
 
   @Override
-  public ItemStack assemble(PartBuilderInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(PartBuilderInput inv) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     ItemStack result = getResultItem(registries).copy();
     IMaterialValue materialRecipe = inv.getMaterial();
     if (materialRecipe != null) {
@@ -138,7 +141,7 @@ public class ItemPartRecipe implements IPartBuilderRecipe, IDisplayPartBuilderRe
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<PartBuilderInput>> getSerializer() {
     return TinkerRecipes.itemPartBuilder.get();
   }
 

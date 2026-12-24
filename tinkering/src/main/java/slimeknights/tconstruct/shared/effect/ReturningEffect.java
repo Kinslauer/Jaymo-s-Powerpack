@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
@@ -35,7 +36,7 @@ public class ReturningEffect extends MobEffect {
   }
 
   @Override
-  public boolean applyEffectTick(LivingEntity living, int amplifier) {
+  public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity living, int amplifier) {
     GlobalPos target = living.getExistingDataOrNull(TinkerData.RETURNING_TARGET);
     if (target != null && target.dimension().equals(living.level().dimension())) {
       BlockPos pos = target.pos();

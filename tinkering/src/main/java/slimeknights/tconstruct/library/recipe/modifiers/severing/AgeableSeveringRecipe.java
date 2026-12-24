@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.modifiers.severing;
 
+import slimeknights.mantle.recipe.input.NoItemInput;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +35,7 @@ public class AgeableSeveringRecipe extends SeveringRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.ageableSevering.get();
   }
 }

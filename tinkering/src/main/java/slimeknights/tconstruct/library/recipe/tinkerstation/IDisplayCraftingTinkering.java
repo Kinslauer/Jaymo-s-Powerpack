@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation;
 
+import slimeknights.mantle.util.RegistryHelper;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,10 +41,6 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
     return true;
   }
 
-  @Override
-  default boolean canCraftInDimensions(int width, int height) {
-    return getInputCount() + 1 < width * height;
-  }
 
 
   /* Implement various methods that don't matter. Can always be overridden on an actual crafting recipe. */
@@ -63,12 +61,13 @@ public interface IDisplayCraftingTinkering extends IDisplayToolTinkering, Crafti
   }
 
   @Override
-  default ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+  default ItemStack assemble(CraftingInput input) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     return ItemStack.EMPTY;
   }
 
   @Override
-  default RecipeSerializer<?> getSerializer() {
+  default RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
     throw new UnsupportedOperationException();
   }
 }

@@ -195,7 +195,7 @@ public record BucketModule(IJsonPredicate<Fluid> fluids) implements ModifierModu
       if (!bucket.isEmpty() && bucket.getItem() instanceof BucketItem bucketItem) {
         Fluid pickedUpFluid = bucketItem.getFluid();
         if (pickedUpFluid != Fluids.EMPTY) {
-          player.playSound(Objects.requireNonNullElse(pickedUpFluid.getFluidType().getSound(SoundActions.BUCKET_FILL), SoundEvents.BUCKET_FILL), 1.0F, 1.0F);
+          player.playSound(Objects.requireNonNullElse(FluidType.of(pickedUpFluid).getSound(SoundActions.BUCKET_FILL), SoundEvents.BUCKET_FILL), 1.0F, 1.0F);
           // set the fluid if empty, increase the fluid if filled
           if (!world.isClientSide()) {
             if (fluidStack.isEmpty()) {

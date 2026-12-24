@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.tconstruct.library.recipe.TinkerRecipes;
@@ -47,7 +48,7 @@ public class MultiAlloyingModule implements IAlloyingModule {
    */
   private List<AlloyRecipe> getRecipes() {
     if (lastRecipes == null) {
-      lastRecipes = getLevel().getRecipeManager().getRecipesFor(TinkerRecipes.alloyingType.get(), alloyTank, getLevel());
+      lastRecipes = RecipeLookup.getRecipesFor(TinkerRecipes.alloyingType.get(), alloyTank, getLevel());
     }
     return lastRecipes;
   }

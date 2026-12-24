@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
-public class SlimesteelBlock extends Block {
+public class SlimesteelBlock extends Block implements IBlockExtension {
   public SlimesteelBlock(Properties properties) {
-    super(properties);
+    super(properties.bounceRestitution(0.75F));
   }
 
   @Override
@@ -22,7 +23,7 @@ public class SlimesteelBlock extends Block {
 
   @Override
   public boolean canStickTo(BlockState state, BlockState other) {
-    return other.isSlimeBlock();
+    return IBlockExtension.slime(other);
   }
 
   @Override
@@ -34,18 +35,6 @@ public class SlimesteelBlock extends Block {
     }
   }
 
-  @Override
-  public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entity) {
-    if (entity.isSuppressingBounce()) {
-      super.updateEntityAfterFallOn(worldIn, entity);
-    } else {
-      Vec3 vector3d = entity.getDeltaMovement();
-      if (vector3d.y < 0) {
-        double d0 = entity instanceof LivingEntity ? 0.75 : 0.6;
-        entity.setDeltaMovement(vector3d.x, -vector3d.y * d0, vector3d.z);
-      }
-    }
-  }
 
   @Override
   protected boolean isPathfindable(BlockState state, PathComputationType type) {

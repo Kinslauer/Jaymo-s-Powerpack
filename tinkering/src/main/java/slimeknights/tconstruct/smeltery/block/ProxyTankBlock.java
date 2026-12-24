@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +27,7 @@ import javax.annotation.Nullable;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /** Block logic for the proxy tank */
-public class ProxyTankBlock extends Block implements EntityBlock {
+public class ProxyTankBlock extends Block implements IBlockExtension, EntityBlock {
   private static final float LOWER = 0.3125f;
   private static final float UPPER = 0.6875f;
   public ProxyTankBlock(Properties properties) {
@@ -102,11 +103,10 @@ public class ProxyTankBlock extends Block implements EntityBlock {
 
   @Deprecated
   @Override
-  protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+  public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
     if (state.getBlock() != newState.getBlock() && world.getBlockEntity(pos) instanceof ProxyTankBlockEntity tank) {
       InventoryBlock.dropInventoryItems(world, pos, tank.getItemTank());
     }
-    super.onRemove(state, world, pos, newState, isMoving);
   }
 
 

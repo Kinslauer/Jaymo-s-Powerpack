@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.world.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -154,7 +158,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
           int max = stack.getMaxDamage();
           stack.setDamageValue(max - this.random.nextInt(1 + this.random.nextInt(Math.max(max - 3, 1))));
         }
-        this.spawnAtLocation(stack);
+        CommonHooks.spawnAtLocation(this, stack);
         this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
       }
     }
@@ -223,14 +227,17 @@ public abstract class ArmoredSlimeEntity extends Slime {
   }
 
   @Override
-  public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
     tag.putBoolean(TAG_METAL, this.isMetal());
+    TagBridge.write(output, tag);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
-    this.setMetal(tag.getBoolean(TAG_METAL));
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag tag = TagBridge.read(input);
+    this.setMetal(tag.getBooleanOr(TAG_METAL, false));
   }
 }

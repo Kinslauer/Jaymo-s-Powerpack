@@ -129,8 +129,8 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
     super.loadAdditional(input);
     CompoundTag tag = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
-      itemTank.readFromNBT(registries, tag.getCompound(TAG_ITEM));
+    if (tag.contains(TAG_ITEM)) {
+      itemTank.readFromNBT(registries, tag.getCompoundOrEmpty(TAG_ITEM));
     }
   }
 

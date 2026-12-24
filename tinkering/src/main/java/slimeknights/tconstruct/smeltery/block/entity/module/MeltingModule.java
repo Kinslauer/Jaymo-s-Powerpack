@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
@@ -177,7 +178,7 @@ public class MeltingModule implements MeltingRecipeInput, ContainerData {
       return last;
     }
     // if that fails, try to find a new recipe
-    Optional<RecipeHolder<IMeltingRecipe>> newRecipe = world.getRecipeManager().getRecipeFor(TinkerRecipes.meltingType.get(), this, world);
+    Optional<RecipeHolder<IMeltingRecipe>> newRecipe = RecipeLookup.getRecipeFor(TinkerRecipes.meltingType.get(), this, world);
     if (newRecipe.isPresent()) {
       lastRecipe = newRecipe.get().value();
       return lastRecipe;
@@ -227,9 +228,9 @@ public class MeltingModule implements MeltingRecipeInput, ContainerData {
   public void readFromTag(CompoundTag nbt, HolderLookup.Provider registries) {
     item = ItemStack.parseOptional(registries, nbt);
     if (!item.isEmpty()) {
-      currentTime = nbt.getInt(TAG_CURRENT_TIME);
-      requiredTime = nbt.getInt(TAG_REQUIRED_TIME);
-      requiredTemp = nbt.getInt(TAG_REQUIRED_TEMP);
+      currentTime = nbt.getIntOr(TAG_CURRENT_TIME, 0);
+      requiredTime = nbt.getIntOr(TAG_REQUIRED_TIME, 0);
+      requiredTemp = nbt.getIntOr(TAG_REQUIRED_TEMP, 0);
     }
   }
 

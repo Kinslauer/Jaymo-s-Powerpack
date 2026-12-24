@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers.skull;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -65,7 +66,7 @@ public class SelfDestructiveModifier extends SingleLevelModifier implements Keyb
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity living, int amplifier) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity living, int amplifier) {
       // effect level is the explosion radius
       Level level = living.level();
       if (!level.isClientSide()) {

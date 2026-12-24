@@ -63,7 +63,6 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
    * Tank methods
    */
 
-  @Override
   public ModelData getModelData() {
     return ModelData.builder()
       .with(ModelProperties.FLUID_STACK, tank.getFluid())
@@ -71,12 +70,17 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
       .build();
   }
 
+  @Override
+  public Object getRenderData() {
+    return getModelData();
+  }
+
   /** Updates the light for this tank using {@link SearedTankBlock#LIGHT} */
   public static void updateLight(BlockEntity be, IFluidTank tank) {
     Level level = be.getLevel();
     if (level != null && !level.isClientSide()) {
       FluidStack fluid = tank.getFluid();
-      int light = fluid.isEmpty() ? 0 : fluid.getFluid().getFluidType().getLightLevel(fluid);
+      int light = fluid.isEmpty() ? 0 : fluid.getFluidType().getLightLevel(fluid);
       BlockState state = be.getBlockState();
       if (light != state.getValue(SearedTankBlock.LIGHT)) {
         level.setBlock(be.getBlockPos(), state.setValue(SearedTankBlock.LIGHT, light), Block.UPDATE_CLIENTS);
@@ -133,7 +137,7 @@ public class TankBlockEntity extends SmelteryComponentBlockEntity implements ITa
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
     tank.setCapacity(ITankBlock.getCapacity(getBlockState().getBlock()));
-    CompoundTag tankTags = tags.getCompound(NBTTags.TANK);
+    CompoundTag tankTags = tags.getCompoundOrEmpty(NBTTags.TANK);
     if (tankTags.isEmpty()) {
       tank.setFluid(FluidStack.EMPTY);
     } else {

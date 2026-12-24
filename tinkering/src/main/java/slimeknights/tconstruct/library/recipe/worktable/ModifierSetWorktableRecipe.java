@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.worktable;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import lombok.Getter;
@@ -46,7 +47,7 @@ public class ModifierSetWorktableRecipe extends AbstractWorktableRecipe {
   /** Message to display if there are no matching modifiers on the tool */
   public static final Component NO_MATCHES = TConstruct.makeTranslation("recipe", "modifier_set_worktable.empty");
   /** Logic to fetch a list of strings from the persistent data */
-  public static final BiFunction<CompoundTag, String, ListTag> LIST_GETTER = (tag, name) -> tag.getList(name, Tag.TAG_STRING);
+  public static final BiFunction<CompoundTag, String, ListTag> LIST_GETTER = (tag, name) -> tag.getListOrEmpty(name);
   /** Loader instance */
   public static final RecordLoadable<ModifierSetWorktableRecipe> LOADER = RecordLoadable.create(
     TinkerLoadables.componentWithCodec(MODIFIER_SET_CODEC, "modifier set").requiredField("component", r -> r.component),
@@ -132,7 +133,7 @@ public class ModifierSetWorktableRecipe extends AbstractWorktableRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerableRecipeInput>> getSerializer() {
     return TinkerRecipes.modifierSetWorktable.get();
   }
 }

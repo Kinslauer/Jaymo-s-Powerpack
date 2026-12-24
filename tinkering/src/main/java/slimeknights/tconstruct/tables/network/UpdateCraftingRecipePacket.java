@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.network;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.crafting.Recipe;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,7 +44,7 @@ public record UpdateCraftingRecipePacket(BlockPos pos, Identifier recipe) implem
   @Override
   public void handleBlockEntity(IPayloadContext context, CraftingStationBlockEntity be) {
     Level level = context.player().level();
-    RecipeHolder<CraftingRecipe> recipe = level.getRecipeManager().byKeyTyped(RecipeType.CRAFTING, this.recipe);
+    RecipeHolder<CraftingRecipe> recipe = RecipeLookup.byKeyTyped(level.recipeAccess(), RecipeType.CRAFTING, this.recipe);
     if (recipe != null) {
       be.updateRecipe(recipe);
     } else {

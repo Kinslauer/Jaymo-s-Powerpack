@@ -90,7 +90,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, MultiNamedRecipe<
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
     ItemStack stack = inv.getItem().copyWithCount(1);
     IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
     if (handler == null) {

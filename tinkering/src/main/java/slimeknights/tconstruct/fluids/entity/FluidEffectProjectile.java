@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.fluids.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
@@ -188,7 +191,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       // TODO: reduce when underwater without fins
       if (!this.isNoGravity()) {
         FluidStack fluid = getFluid();
-        velocity = velocity.add(0, fluid.getFluid().getFluidType().isLighterThanAir() ? 0.06 : -0.06, 0);
+        velocity = velocity.add(0, fluid.getFluidType().isLighterThanAir() ? 0.06 : -0.06, 0);
       }
       this.setDeltaMovement(velocity);
       this.setPos(newLocation);
@@ -317,8 +320,9 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   }
 
   @Override
-  protected void addAdditionalSaveData(CompoundTag nbt) {
-    super.addAdditionalSaveData(nbt);
+  protected void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag nbt = new CompoundTag();
     nbt.putFloat(KEY_POWER, power);
     nbt.putFloat(KEY_KNOCKBACK, knockback);
     nbt.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
@@ -329,20 +333,22 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     if (!fluid.isEmpty()) {
       nbt.put(KEY_FLUID, fluid.save(level().registryAccess()));
     }
+    TagBridge.write(output, nbt);
   }
 
   @Override
-  protected void readAdditionalSaveData(CompoundTag nbt) {
-    super.readAdditionalSaveData(nbt);
-    this.power = nbt.getFloat(KEY_POWER);
-    this.knockback = nbt.getFloat(KEY_KNOCKBACK);
-    this.entityData.set(WATER_INERTIA, nbt.getFloat(KEY_WATER_INERTIA));
+  protected void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag nbt = TagBridge.read(input);
+    this.power = nbt.getFloatOr(KEY_POWER, 0f);
+    this.knockback = nbt.getFloatOr(KEY_KNOCKBACK, 0f);
+    this.entityData.set(WATER_INERTIA, nbt.getFloatOr(KEY_WATER_INERTIA, 0f));
     if (nbt.contains(KEY_CANNON)) {
       // TODO: decide whether to go with list or stick with compound
-      this.cannon = NbtUtils.readBlockPos(nbt.getCompound(KEY_CANNON));
+      this.cannon = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(KEY_CANNON));
     } else {
       this.cannon = null;
     }
-    setFluid(FluidStack.parseOptional(level().registryAccess(), nbt.getCompound(KEY_FLUID)));
+    setFluid(FluidStack.parseOptional(level().registryAccess(), nbt.getCompoundOrEmpty(KEY_FLUID)));
   }
 }

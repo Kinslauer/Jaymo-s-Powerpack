@@ -101,6 +101,11 @@ public interface IItemExtension extends ItemAbility.Holder {
     return ((Item) this).components().has(DataComponents.MAX_DAMAGE);
   }
 
+  /** Whether any item has durability, asking the item if it is one of these */
+  static boolean canBeDepleted(Item item) {
+    return item instanceof IItemExtension extension ? extension.canBeDepleted() : item.components().has(DataComponents.MAX_DAMAGE);
+  }
+
   /** Whether two of these can be combined on a grindstone, anvil or crafting grid */
   default boolean isRepairable(ItemStack stack) {
     return true;

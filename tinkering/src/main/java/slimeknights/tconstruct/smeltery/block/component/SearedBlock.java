@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.component;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryComponent
 
 import javax.annotation.Nullable;
 
-public class SearedBlock extends Block implements EntityBlock {
+public class SearedBlock extends Block implements IBlockExtension, EntityBlock {
   public static final BooleanProperty IN_STRUCTURE = BooleanProperty.create("in_structure");
   public static final StateArgumentPredicate<EntityType<?>> VALID_SPAWN = (s, r, p, e) -> !s.hasProperty(SearedBlock.IN_STRUCTURE) || !s.getValue(SearedBlock.IN_STRUCTURE);
 
@@ -44,7 +45,7 @@ public class SearedBlock extends Block implements EntityBlock {
   }
 
   @Override
-  protected void onRemove(BlockState oldState, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+  public void onRemove(BlockState oldState, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
     if (requiredBlockEntity || oldState.getValue(IN_STRUCTURE)) {
       // if the block is unchanged, remove the block entity if we no longer have one
       if (newState.is(this)) {

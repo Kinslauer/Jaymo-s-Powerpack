@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import net.minecraft.util.Prediction;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
@@ -124,7 +125,7 @@ public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
               // consume item from held and toss the update anywhere
               held.shrink(1);
               if (!player.getInventory().add(split)) {
-                player.drop(split, false);
+                player.drop(split, false, Prediction.SERVER_ONLY);
               }
             }
           }
@@ -159,7 +160,7 @@ public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
     if (player.containerMenu.getCarried() == held) {
       player.containerMenu.setCarried(FluidTransferHelper.getOrTransferFilled(player, held, result));
     } else if (!player.getInventory().add(result)) {
-      player.drop(result, false);
+      player.drop(result, false, Prediction.SERVER_ONLY);
     }
   }
 

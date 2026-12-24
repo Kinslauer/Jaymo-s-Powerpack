@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.fluids.item;
 
+import net.minecraft.util.Prediction;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
@@ -64,7 +65,7 @@ public class MagmaBottleItem extends Item {
       }
       if (player != null) {
         if (!player.getInventory().add(container)) {
-          player.drop(container, false);
+          player.drop(container, false, Prediction.SERVER_ONLY);
         }
       }
     }

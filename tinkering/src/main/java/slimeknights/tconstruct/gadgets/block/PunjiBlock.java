@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -33,7 +34,7 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class PunjiBlock extends Block {
+public class PunjiBlock extends Block implements IBlockExtension {
   public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
   private static final BooleanProperty NORTH = BlockStateProperties.NORTH;
   private static final BooleanProperty EAST = BlockStateProperties.EAST;

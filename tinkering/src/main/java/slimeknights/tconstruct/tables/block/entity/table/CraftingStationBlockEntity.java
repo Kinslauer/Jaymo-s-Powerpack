@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import net.minecraft.util.Prediction;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -67,10 +68,9 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // assume empty unless we learn otherwise
     ItemStack result = ItemStack.EMPTY;
     if (!this.level.isClientSide() && this.level.getServer() != null) {
-      RecipeManager manager = this.level.getServer().getRecipeManager();
+      RecipeManager manager = this.level.getServer().recipeAccess();
 
       // first, try the cached recipe
-      CommonHooks.setCraftingPlayer(player);
       RecipeHolder<CraftingRecipe> holder = lastRecipe;
       // if it does not match, find a new recipe
       // note we intentionally have no player access during matches, that could lead to an unstable recipe
@@ -80,7 +80,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
       // if we have a recipe, fetch its result
       if (holder != null) {
-        result = holder.value().assemble(this.craftingInventory, level.registryAccess());
+        result = holder.value().assemble(this.craftingInventory);
 
         // sync if the recipe is different
         if (holder != lastRecipe) {
@@ -88,12 +88,9 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
           this.syncToRelevantPlayers(this::syncRecipe);
         }
       }
-      CommonHooks.setCraftingPlayer(null);
     }
     else if (this.lastRecipe != null && this.lastRecipe.value().matches(this.craftingInventory, this.level)) {
-      CommonHooks.setCraftingPlayer(player);
-      result = this.lastRecipe.value().assemble(this.craftingInventory, level.registryAccess());
-      CommonHooks.setCraftingPlayer(null);
+      result = this.lastRecipe.value().assemble(this.craftingInventory);
     }
     return result;
   }
@@ -105,12 +102,10 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
    */
   @SuppressWarnings("DataFlowIssue")  // CommonHooks.setCraftingPlayer is badly annotated
   public ItemStack getResultForPlayer(Player player) {
-    CommonHooks.setCraftingPlayer(player);
     RecipeHolder<CraftingRecipe> holder = this.lastRecipe; // local variable just to prevent race conditions if the field changes, though that is unlikely
 
     // try matches again now that we have player access
     if (holder == null || this.level == null || !holder.value().matches(craftingInventory, level)) {
-      CommonHooks.setCraftingPlayer(null);
       return ItemStack.EMPTY;
     }
 
@@ -133,8 +128,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 //      }
 //    }
 
-    ItemStack result = holder.value().assemble(craftingInventory, level.registryAccess());
-    CommonHooks.setCraftingPlayer(null);
+    ItemStack result = holder.value().assemble(craftingInventory);
     return result;
   }
 
@@ -156,15 +150,13 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       // unlock the recipe if it was not unlocked, so it shows in the recipe book
       player.awardRecipes(Collections.singleton(holder));
     }
-    result.onCraftedBy(this.level, player, amount);
+    result.onCraftedBy(player, amount);
     EventHooks.firePlayerCraftingEvent(player, result, this);
 
     // update all slots in the inventory
     // remove remaining items
-    CommonHooks.setCraftingPlayer(player);
     NonNullList<ItemStack> remaining = recipe.getRemainingItems(craftingInventory);
     //noinspection DataFlowIssue  badly annotated
-    CommonHooks.setCraftingPlayer(null);
     for (int i = 0; i < remaining.size(); ++i) {
       ItemStack original = this.getItem(i);
       ItemStack newStack = remaining.get(i);
@@ -183,7 +175,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
         this.setItem(i, original.copyWithCount(original.getCount() - 1));
         // otherwise, drop the item as the player
         if (!newStack.isEmpty() && !player.getInventory().add(newStack)) {
-          player.drop(newStack, false);
+          player.drop(newStack, false, Prediction.SERVER_ONLY);
         }
       }
     }
@@ -194,7 +186,7 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
     // if empty, send a message so the player is more aware of why they cannot craft it, sent to chat as status bar is not visible
     // TODO: consider moving into the UI somewhere
     if (level != null && !level.isClientSide()) {
-      player.displayClientMessage(CraftingStationBlockEntity.UNCRAFTABLE, false);
+      player.sendSystemMessage(CraftingStationBlockEntity.UNCRAFTABLE);
     }
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -87,12 +88,12 @@ public class MaterialFluidRecipe implements ICustomOutputRecipe<CastingRecipeInp
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<CastingRecipeInput>> getSerializer() {
     return TinkerRecipes.materialFluidRecipe.get();
   }
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<CastingRecipeInput>> getType() {
     return TinkerRecipes.dataType.get();
   }
 

@@ -95,12 +95,16 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
    * Tank methods
    */
 
-  @Override
-  public @NotNull ModelData getModelData() {
+  public ModelData getModelData() {
     return ModelData.builder()
       .with(ModelProperties.FLUID_STACK, tank.getFluid())
       .with(ModelProperties.TANK_CAPACITY, tank.getCapacity())
       .build();
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
 
@@ -174,10 +178,10 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    tank.readFromNBT(registries, tags.getCompound(NBTTags.TANK));
+    tank.readFromNBT(registries, tags.getCompoundOrEmpty(NBTTags.TANK));
     fuelModule.readFromTag(tags);
-    if (tags.contains(TAG_INVENTORY, Tag.TAG_COMPOUND)) {
-      meltingInventory.readFromTag(tags.getCompound(TAG_INVENTORY), registries);
+    if (tags.contains(TAG_INVENTORY)) {
+      meltingInventory.readFromTag(tags.getCompoundOrEmpty(TAG_INVENTORY), registries);
     }
   }
 

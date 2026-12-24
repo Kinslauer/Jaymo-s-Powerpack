@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 /** This class exists simply to allow us to have a block entity renderer for obsidian gauges. Though it is useful as a cache for the capability to render. */
-public class GaugeBlockEntity extends BlockEntity {
+public class GaugeBlockEntity extends BlockEntity implements IBlockEntityExtension {
   /** Fluid handler of the neighboring block */
   private BlockCapabilityCache<IFluidHandler, @Nullable Direction> neighbor;
   public GaugeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -28,7 +29,7 @@ public class GaugeBlockEntity extends BlockEntity {
 
   @Override
   public void onLoad() {
-    super.onLoad();
+    IBlockEntityExtension.super.onLoad();
     if (level instanceof ServerLevel server) {
       Direction side = getBlockState().getValue(BlockStateProperties.FACING);
       this.neighbor = BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, server, worldPosition.relative(side.getOpposite()), side);

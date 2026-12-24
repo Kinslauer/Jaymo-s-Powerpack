@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -73,12 +74,12 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   }
 
   @Override
-  public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registries) {
-    return ShapedMaterialsRecipe.assemble(super.assemble(inventory, registries), inventory, getIngredients(), partCount, false, extraMaterials);
+  public ItemStack assemble(CraftingInput inventory) {
+    return ShapedMaterialsRecipe.assemble(super.assemble(inventory), inventory, getIngredients(), partCount, false, extraMaterials);
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
     return TinkerRecipes.shapelessMaterials.get();
   }
 }

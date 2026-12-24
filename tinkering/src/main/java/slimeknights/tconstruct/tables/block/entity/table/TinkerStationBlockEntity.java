@@ -154,7 +154,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     this.currentError = null;
 
     if (!this.level.isClientSide() && this.level.getServer() != null) {
-      RecipeManager manager = this.level.getServer().getRecipeManager();
+      RecipeManager manager = this.level.getServer().recipeAccess();
 
       // first, try the cached recipe
       RecipeHolder<ITinkerStationRecipe> holder = lastRecipe;
@@ -221,7 +221,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     }
 
     // fire crafting events
-    resultItem.onCraftedBy(this.level, player, amount);
+    resultItem.onCraftedBy(player, amount);
     // TODO: is this event relevant to us?
     EventHooks.firePlayerCraftingEvent(player, resultItem, this);
     this.playCraftSound(player);
@@ -375,8 +375,8 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   public void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
-    if (tags.contains(MATERIAL_TAG, Tag.TAG_STRING)) {
-      material = MaterialVariant.create(Objects.requireNonNullElse(MaterialVariantId.tryParse(tags.getString(MATERIAL_TAG)), MaterialId.UNKNOWN));
+    if (tags.contains(MATERIAL_TAG)) {
+      material = MaterialVariant.create(Objects.requireNonNullElse(MaterialVariantId.tryParse(tags.getStringOr(MATERIAL_TAG, "")), MaterialId.UNKNOWN));
       RetexturedHelper.onTextureUpdated(this);
     }
   }

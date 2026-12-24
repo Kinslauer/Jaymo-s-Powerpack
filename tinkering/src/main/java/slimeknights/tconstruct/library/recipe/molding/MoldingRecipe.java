@@ -53,7 +53,6 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     return material.test(input.getMaterial()) && pattern.test(input.getPattern());
   }
 
-  @Override
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(Ingredients.EMPTY, material, pattern);
   }
@@ -63,8 +62,4 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     return recipeOutput.get();
   }
 
-  @Override
-  public ItemStack getToastSymbol() {
-    return ICommonRecipe.super.getToastSymbol();
-  }
 }

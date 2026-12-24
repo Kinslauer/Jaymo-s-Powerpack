@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import net.minecraft.world.item.component.SwingAnimation;
 import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -111,7 +112,7 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
     Level world = player.level();
     if (shearEntity(stack, tool, world, player, target)) {
       boolean broken = ToolDamageUtil.damageAnimated(tool, 1, player, slotType, modifier.id());
-      player.swing(hand);
+      player.swing(hand, SwingAnimation.DEFAULT, false);
       CommonHooks.sweepAttack(player);
       runShearHook(tool, player, target, true);
 

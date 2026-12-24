@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.Setter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,7 +63,7 @@ public class TinkerStationInputWrapper implements TinkerStationRecipeInput.Mutab
       return lastMaterialRecipe;
     }
     // try to find a new recipe
-    Optional<MaterialRecipe> newRecipe = world.getRecipeManager().getRecipeFor(TinkerRecipes.materialType.get(), inv, world);
+    Optional<MaterialRecipe> newRecipe = RecipeLookup.getRecipeFor(TinkerRecipes.materialType.get(), inv, world);
     if (newRecipe.isPresent()) {
       lastMaterialRecipe = newRecipe.get();
       return lastMaterialRecipe;

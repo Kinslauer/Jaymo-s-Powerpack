@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.item;
 
+import slimeknights.mantle.util.RegistryHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +27,8 @@ public class RetexturedCastingRecipe extends ItemCastingRecipe {
   }
 
   @Override
-  public ItemStack assemble(CastingRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(CastingRecipeInput inv) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     ItemStack result = getResultItem(registries).copy();
     if (inv.getItem().getItem() instanceof BlockItem blockItem ) {
       return RetexturedHelper.setTexture(result, blockItem.getBlock());

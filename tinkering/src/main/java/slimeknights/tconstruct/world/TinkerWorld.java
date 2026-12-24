@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world;
 
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.core.Direction;
@@ -184,7 +185,7 @@ public final class TinkerWorld extends TinkerModule {
   public static final WoodBlockObject skyroot     = BLOCKS.registerWood("skyroot",     createSlimewood(MapColor.COLOR_CYAN,        MapColor.TERRACOTTA_CYAN), false);
   public static final WoodBlockObject bloodshroom = BLOCKS.registerWood("bloodshroom", createSlimewood(MapColor.COLOR_RED,         MapColor.COLOR_ORANGE),    false);
   public static final WoodBlockObject enderbark   = BLOCKS.registerWood("enderbark",   createSlimewood(MapColor.COLOR_BLACK,       MapColor.COLOR_BLACK),     false);
-  public static final DeferredBlock<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS).strength(0.7F).randomTicks().sound(SoundType.MANGROVE_ROOTS).noOcclusion().isSuffocating(NEVER).isViewBlocking(NEVER).noOcclusion()));
+  public static final DeferredBlock<Block> enderbarkRoots = BLOCKS.register("enderbark_roots", () -> new SlimeRootsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASS).strength(0.7F).randomTicks().sound(SoundType.MANGROVE_ROOTS).noOcclusion().isSuffocating(NEVER).isViewBlocking(Blocks::never).noOcclusion()));
   public static final EnumObject<SlimeType,Block> slimyEnderbarkRoots = BLOCKS.registerEnum(SlimeType.values(), "enderbark_roots", type -> new Block(BlockBehaviour.Properties.of().mapColor(type.getMapColor()).strength(0.7F).sound(SoundType.MUDDY_MANGROVE_ROOTS).lightLevel(s -> type.getLightLevel())));
 
   // plants
@@ -216,9 +217,9 @@ public final class TinkerWorld extends TinkerModule {
   });
   public static final EnumObject<FoliageType,Block> pottedSlimeSapling = BLOCKS.registerPottedEnum(FoliageType.values(), "slime_sapling", slimeSapling);
   public static final EnumObject<FoliageType,Block> slimeLeaves = EnumObject.builder(FoliageType.class, Block::builtInRegistryHolder)
-    .putAll(BLOCKS.registerEnum(FoliageType.OVERWORLD, "slime_leaves", type -> new SlimeLeavesBlock(builder(type.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating(NEVER).isViewBlocking(NEVER).pushReaction(PushReaction.POPPED).isRedstoneConductor(NEVER), type)))
+    .putAll(BLOCKS.registerEnum(FoliageType.OVERWORLD, "slime_leaves", type -> new SlimeLeavesBlock(builder(type.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating(NEVER).isViewBlocking(Blocks::never).pushReaction(PushReaction.POPPED).isRedstoneConductor(NEVER), type)))
     .putAll(BLOCKS.registerEnum(FoliageType.NETHER, "slime_leaves", type -> new Block(builder(type.getMapColor(), SoundType.WART_BLOCK).strength(1.5F).isValidSpawn((s, w, p, e) -> false))))
-    .put(FoliageType.ENDER, BLOCKS.register("ender_slime_leaves", () -> new SlimePropaguleLeavesBlock(builder(FoliageType.ENDER.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating(NEVER).isViewBlocking(NEVER).pushReaction(PushReaction.POPPED).isRedstoneConductor(NEVER), FoliageType.ENDER)))
+    .put(FoliageType.ENDER, BLOCKS.register("ender_slime_leaves", () -> new SlimePropaguleLeavesBlock(builder(FoliageType.ENDER.getMapColor(), SoundType.GRASS).strength(1.0f).randomTicks().noOcclusion().isValidSpawn(Blocks::never).isSuffocating(NEVER).isViewBlocking(Blocks::never).pushReaction(PushReaction.POPPED).isRedstoneConductor(NEVER), FoliageType.ENDER)))
     .build();
 
   // slime vines
@@ -306,16 +307,16 @@ public final class TinkerWorld extends TinkerModule {
   /** Sets all fire info for the given wood */
   private static void setWoodFireInfo(FireBlock fireBlock, WoodBlockObject wood) {
     // planks
-    fireBlock.setFlammable(wood.get(), 5, 20);
-    fireBlock.setFlammable(wood.getSlab(), 5, 20);
-    fireBlock.setFlammable(wood.getStairs(), 5, 20);
-    fireBlock.setFlammable(wood.getFence(), 5, 20);
-    fireBlock.setFlammable(wood.getFenceGate(), 5, 20);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.get(), 5, 20);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getSlab(), 5, 20);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getStairs(), 5, 20);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getFence(), 5, 20);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getFenceGate(), 5, 20);
     // logs
-    fireBlock.setFlammable(wood.getLog(), 5, 5);
-    fireBlock.setFlammable(wood.getStrippedLog(), 5, 5);
-    fireBlock.setFlammable(wood.getWood(), 5, 5);
-    fireBlock.setFlammable(wood.getStrippedWood(), 5, 5);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getLog(), 5, 5);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getStrippedLog(), 5, 5);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getWood(), 5, 5);
+    FlammableBlockRegistry.getDefaultInstance().add(wood.getStrippedWood(), 5, 5);
   }
 
   @SubscribeEvent
@@ -355,15 +356,15 @@ public final class TinkerWorld extends TinkerModule {
       // plants
       BiConsumer<FoliageType, Block> plantFireInfo = (type, block) -> {
         if (!type.isNether()) {
-          fireblock.setFlammable(block, 30, 60);
+          FlammableBlockRegistry.getDefaultInstance().add(block, 30, 60);
         }
       };
       slimeLeaves.forEach(plantFireInfo);
       slimeTallGrass.forEach(plantFireInfo);
       slimeFern.forEach(plantFireInfo);
       // vines
-      fireblock.setFlammable(skySlimeVine.get(), 15, 100);
-      fireblock.setFlammable(enderSlimeVine.get(), 15, 100);
+      FlammableBlockRegistry.getDefaultInstance().add(skySlimeVine.get(), 15, 100);
+      FlammableBlockRegistry.getDefaultInstance().add(enderSlimeVine.get(), 15, 100);
     });
   }
 

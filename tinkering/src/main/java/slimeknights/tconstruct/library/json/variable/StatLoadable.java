@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.variable;
 
+import com.jaymostinkering.neo.fluids.FluidType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -167,7 +168,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
       name = ((EntityType<?>) value).getDescription();
     // other useful registries - some mod might be using them
     } else if (registry == BuiltInRegistries.FLUID) {
-      name = ((Fluid) value).getFluidType().getDescription();
+      name = FluidType.of(((Fluid) value)).getDescription();
     } else if (registry == BuiltInRegistries.MOB_EFFECT) {
       name = ((MobEffect) value).getDisplayName();
     } else if (registry == BuiltInRegistries.ENCHANTMENT) {

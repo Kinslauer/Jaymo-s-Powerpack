@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.hook.interaction;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -111,7 +112,7 @@ public interface GeneralInteractionModifierHook {
 
   /** Causes cooldown on the given tool based on its draw speed stat. */
   static void addCooldown(ToolStackView tool, Player player, float speedFactor) {
-    player.getCooldowns().addCooldown(tool.getItem(), getDrawtime(tool, player, speedFactor));
+    CommonHooks.addCooldown(player, tool.getItem(), getDrawtime(tool, player, speedFactor));
   }
 
   /**

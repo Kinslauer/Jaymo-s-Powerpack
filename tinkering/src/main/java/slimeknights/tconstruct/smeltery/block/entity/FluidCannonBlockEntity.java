@@ -165,9 +165,9 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    tank.readFromNBT(registries, tags.getCompound(NBTTags.TANK));
-    if (tags.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
-      itemHandler.readFromNBT(registries, tags.getCompound(TAG_ITEM));
+    tank.readFromNBT(registries, tags.getCompoundOrEmpty(NBTTags.TANK));
+    if (tags.contains(TAG_ITEM)) {
+      itemHandler.readFromNBT(registries, tags.getCompoundOrEmpty(TAG_ITEM));
     }
   }
 

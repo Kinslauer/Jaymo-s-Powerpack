@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -260,7 +263,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
       if (!level().isClientSide()) {
         // play sound
         if (tool.getModifiers().getLevel(ModifierIds.channeling) == 0) {
-          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK : SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
+          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK.value() : SoundEvents.TRIDENT_HIT.value(), 1.0f, 1.0f);
         }
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
@@ -376,10 +379,10 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
   /* Client */
 
   @Override
-  protected void defineSynchedData() {
-    super.defineSynchedData();
-    this.entityData.define(STACK, ItemStack.EMPTY);
-    this.entityData.define(WATER_INERTIA, 0.6f);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    super.defineSynchedData(builder);
+    builder.define(STACK, ItemStack.EMPTY);
+    builder.define(WATER_INERTIA, 0.6f);
   }
 
   @Override
@@ -397,8 +400,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
   private static final String KEY_TASKS = "tasks";
 
   @Override
-  public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
     tag.putFloat(KEY_CHARGE, this.charge);
     tag.putFloat(KEY_MULTIPLIER, this.multiplier);
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
@@ -409,26 +413,28 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());
     }
+    TagBridge.write(output, tag);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag tag = TagBridge.read(input);
     // update the tool to sync to client, if its set
-    if (tag.contains("item", CompoundTag.TAG_COMPOUND)) {
+    if (tag.contains("item")) {
       updateFromStack();
     }
-    this.charge = tag.getFloat(KEY_CHARGE);
-    this.multiplier = tag.getFloat(KEY_MULTIPLIER);
-    this.entityData.set(WATER_INERTIA, tag.getFloat(KEY_WATER_INERTIA));
-    this.hitBlock = tag.getBoolean(KEY_HIT_BLOCK);
-    if (tag.contains(KEY_ORIGINAL_SLOT, Tag.TAG_ANY_NUMERIC)) {
-      this.originalSlot = tag.getInt(KEY_ORIGINAL_SLOT);
+    this.charge = tag.getFloatOr(KEY_CHARGE, 0f);
+    this.multiplier = tag.getFloatOr(KEY_MULTIPLIER, 0f);
+    this.entityData.set(WATER_INERTIA, tag.getFloatOr(KEY_WATER_INERTIA, 0f));
+    this.hitBlock = tag.getBooleanOr(KEY_HIT_BLOCK, false);
+    if (tag.contains(KEY_ORIGINAL_SLOT)) {
+      this.originalSlot = tag.getIntOr(KEY_ORIGINAL_SLOT, 0);
     } else {
       this.originalSlot = -1;
     }
-    if (tag.contains(KEY_TASKS, CompoundTag.TAG_LIST)) {
-      this.tasks = Schedule.deserialize(tag.getList(KEY_TASKS, CompoundTag.TAG_COMPOUND));
+    if (tag.contains(KEY_TASKS)) {
+      this.tasks = Schedule.deserialize(tag.getListOrEmpty(KEY_TASKS));
     }
   }
 }

@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tools.item;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.nbt.CompoundTag;
@@ -119,15 +122,18 @@ public class CrystalshotItem extends ArrowItem {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-      super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(ValueOutput output) {
+      super.addAdditionalSaveData(output);
+      CompoundTag tag = new CompoundTag();
       tag.putString(TAG_VARIANT, getVariant());
-    }
+    TagBridge.write(output, tag);
+  }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-      super.readAdditionalSaveData(tag);
-      setVariant(tag.getString(TAG_VARIANT));
+    public void readAdditionalSaveData(ValueInput input) {
+      super.readAdditionalSaveData(input);
+      CompoundTag tag = TagBridge.read(input);
+      setVariant(tag.getStringOr(TAG_VARIANT, ""));
     }
   }
 }

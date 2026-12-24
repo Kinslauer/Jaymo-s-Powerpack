@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
@@ -106,11 +110,11 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   }
 
   @Override
-  protected void defineSynchedData() {
-    super.defineSynchedData();
-    this.entityData.define(GRAPPLE, (byte) GrappleType.NONE.ordinal());
-    this.entityData.define(COLLECTING, false);
-    this.entityData.define(MATERIAL, MaterialId.UNKNOWN);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    super.defineSynchedData(builder);
+    builder.define(GRAPPLE, (byte) GrappleType.NONE.ordinal());
+    builder.define(COLLECTING, false);
+    builder.define(MATERIAL, MaterialId.UNKNOWN);
   }
 
   /** Gets the currently displayed material */
@@ -200,7 +204,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
 
   @Override
   protected boolean canHitEntity(Entity target) {
-    return super.canHitEntity(target) || (target.isAlive() && isCollecting() && (target.getType().is(TinkerTags.EntityTypes.COLLECTABLES) || target instanceof AbstractArrow));
+    return super.canHitEntity(target) || (target.isAlive() && isCollecting() && (target.is(TinkerTags.EntityTypes.COLLECTABLES) || target instanceof AbstractArrow));
   }
 
   @Override
@@ -209,7 +213,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     if (owner != null) {
       // if requested, collect the targeted item
       // include arrows directly for modded arrow compat
-      boolean collectable = target.getType().is(TinkerTags.EntityTypes.COLLECTABLES) || target instanceof ItemEntity || target instanceof AbstractArrow;
+      boolean collectable = target.is(TinkerTags.EntityTypes.COLLECTABLES) || target instanceof ItemEntity || target instanceof AbstractArrow;
       if (collectable && isCollecting()) {
         if (owner instanceof Player player) {
           target.playerTouch(player);
@@ -217,7 +221,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
           if (target.isRemoved()) {
             return;
             // if not removed but it's on the list to discard on failed pickup, discard and als be done
-          } else if (target.getType().is(TinkerTags.EntityTypes.DISCARDABLE_COLLECTABLES)) {
+          } else if (target.is(TinkerTags.EntityTypes.DISCARDABLE_COLLECTABLES)) {
             target.discard();
             return;
           }
@@ -237,7 +241,7 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
         AttributeInstance knockback = ToolAttackUtil.disableKnockback(targetLiving);
         // actually hurt the entity
         float oldHealth = targetLiving != null ? targetLiving.getHealth() : 0;
-        if (target.hurt(source, damage)) {
+        if (CommonHooks.hurt(target, source, damage)) {
           if (!this.level().isClientSide() && owner instanceof LivingEntity ownerLiving) {
             if (targetLiving != null) {
               EnchantmentHelper.doPostHurtEffects(targetLiving, owner);
@@ -393,16 +397,19 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
   private static final String TAG_MATERIAL = "material";
 
   @Override
-  public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag tag = new CompoundTag();
     tag.putString(TAG_MATERIAL, getMaterial().toString());
+    TagBridge.write(output, tag);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag tag = TagBridge.read(input);
     if (tag.contains(TAG_MATERIAL)) {
-      setMaterial(Objects.requireNonNullElse(MaterialVariantId.tryParse(tag.getString(TAG_MATERIAL)), MaterialId.UNKNOWN));
+      setMaterial(Objects.requireNonNullElse(MaterialVariantId.tryParse(tag.getStringOr(TAG_MATERIAL, "")), MaterialId.UNKNOWN));
     }
   }
 }

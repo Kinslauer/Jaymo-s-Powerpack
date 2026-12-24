@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation;
 
+import slimeknights.mantle.util.RegistryHelper;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +22,7 @@ public interface ITinkerStationRecipe extends ICommonRecipe<TinkerStationRecipeI
   /* Recipe data */
 
   @Override
-  default RecipeType<?> getType() {
+  default RecipeType<? extends Recipe<TinkerStationRecipeInput>> getType() {
     return TinkerRecipes.tinkerStationType.get();
   }
 
@@ -70,7 +72,8 @@ public interface ITinkerStationRecipe extends ICommonRecipe<TinkerStationRecipeI
   /** @deprecated use {@link #getValidatedResult(TinkerStationRecipeInput, HolderLookup.Provider)} */
   @Deprecated
   @Override
-  default ItemStack assemble(TinkerStationRecipeInput inv, HolderLookup.Provider registries) {
+  default ItemStack assemble(TinkerStationRecipeInput inv) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     return getResultItem(registries).copy();
   }
 

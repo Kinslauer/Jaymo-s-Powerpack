@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.block;
 
+import net.minecraft.world.level.block.BeaconBeamBlock;
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
@@ -12,11 +14,16 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
-public class ClearStainedGlassBlock extends TransparentBlock {
+public class ClearStainedGlassBlock extends TransparentBlock implements IBlockExtension, BeaconBeamBlock {
   private final GlassColor glassColor;
   public ClearStainedGlassBlock(Properties properties, GlassColor glassColor) {
     super(properties);
     this.glassColor = glassColor;
+  }
+
+  @Override
+  public DyeColor getColor() {
+    return this.glassColor.getDye();
   }
 
   @Nullable

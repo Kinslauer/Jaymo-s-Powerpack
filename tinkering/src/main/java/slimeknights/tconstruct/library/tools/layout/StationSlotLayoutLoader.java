@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.tools.layout;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -44,7 +47,7 @@ import java.util.stream.Collectors;
  * Loader for tinker station slot layouts, loaded serverside as that makes it eaiser to modify with recipes and the filters are needed both sides
  */
 @Log4j2
-public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
+public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<JsonElement> implements ContextAwareReloadListener {
   public static final String FOLDER = "tinkering/station_layouts";
   public static final Gson GSON = (new GsonBuilder())
     .registerTypeHierarchyAdapter(Ingredient.class, new IngredientSerializer())
@@ -68,7 +71,7 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
   private IContext conditionContext = IContext.EMPTY;
 
   private StationSlotLayoutLoader() {
-    super(GSON, FOLDER);
+    super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
   }
 
   /** Sets the slots to the given collection from the packet */

@@ -177,7 +177,7 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
     HolderLookup.Provider registries = input.lookup();
-    tank.readFromNBT(registries, tags.getCompound(NBTTags.TANK));
+    tank.readFromNBT(registries, tags.getCompoundOrEmpty(NBTTags.TANK));
     fuelModule.readFromTag(tags);
   }
 }

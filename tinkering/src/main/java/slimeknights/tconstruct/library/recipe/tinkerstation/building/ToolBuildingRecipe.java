@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import slimeknights.mantle.util.RegistryHelper;
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -100,7 +102,7 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
   protected List<ItemStack> displayOutput;
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.toolBuilding.get();
   }
 
@@ -335,7 +337,8 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
   @SuppressWarnings("deprecation")
   @Deprecated
   @Override
-  public ItemStack assemble(TinkerStationRecipeInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(TinkerStationRecipeInput inv) {
+    HolderLookup.Provider registries = RegistryHelper.BUILTIN_REGISTRY_ACCESS;
     return getValidatedResult(inv, registries).getResult().getStack();
   }
 }

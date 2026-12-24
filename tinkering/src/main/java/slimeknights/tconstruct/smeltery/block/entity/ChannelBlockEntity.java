@@ -399,7 +399,7 @@ public class ChannelBlockEntity extends MantleBlockEntity implements IFluidPacke
     }
 
     // tank
-    CompoundTag tankTag = nbt.getCompound(TAG_TANK);
+    CompoundTag tankTag = nbt.getCompoundOrEmpty(TAG_TANK);
     tank.readFromNBT(registries, tankTag);
   }
 }

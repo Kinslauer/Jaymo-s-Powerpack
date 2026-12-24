@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import lombok.RequiredArgsConstructor;
@@ -75,7 +76,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     Optional<? extends AbstractCookingRecipe> recipe = Optional.empty();
     SingleRecipeInput recipeInput = new SingleRecipeInput(stack);
     for (RecipeType<? extends AbstractCookingRecipe> recipeType : recipeTypes) {
-      recipe = world.getRecipeManager().getRecipeFor(recipeType, recipeInput, world).map(RecipeHolder::value);
+      recipe = RecipeLookup.getRecipeFor(recipeType, recipeInput, world).map(RecipeHolder::value);
       if (recipe.isPresent()) {
         break;
       }
@@ -116,7 +117,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     AbstractCookingRecipe recipe = findCachedRecipe(stack, world);
     if (recipe != null) {
       // fetch recipe result, may be input sensitive
-      ItemStack output = recipe.assemble(new SingleRecipeInput(stack), world.registryAccess());
+      ItemStack output = recipe.assemble(new SingleRecipeInput(stack));
       // scale the stack size based on the input size
       if (stack.getCount() > 1) {
         // recipe output is a copy, safe to modify

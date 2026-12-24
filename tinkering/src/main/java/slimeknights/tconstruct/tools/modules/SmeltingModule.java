@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import com.jaymostinkering.neo.items.ContainerContents;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -145,7 +146,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
         return lastRecipe;
       }
       // if that failed, do a recipe lookup
-      AbstractCookingRecipe recipe = level.getRecipeManager().getRecipeFor(recipeType, recipeInput, level).map(RecipeHolder::value).orElse(null);
+      AbstractCookingRecipe recipe = RecipeLookup.getRecipeFor(recipeType, recipeInput, level).map(RecipeHolder::value).orElse(null);
       if (recipe != null) {
         lastRecipe = recipe;
       }
@@ -238,7 +239,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
               // if we have a recipe and its done, time to cook
               if (recipe != null) {
                 // attempt to assemble the recipe, then we can try to fit it
-                ItemStack result = recipe.assemble(new SingleRecipeInput(stack), level.registryAccess());
+                ItemStack result = recipe.assemble(new SingleRecipeInput(stack));
 
                 // check again if we have space for the result now that we know its size
                 if (!result.isEmpty()) {

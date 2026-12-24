@@ -102,7 +102,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
 
     /** Sets the root to a block */
     public Builder rootBlock(Block block) {
-      return roots(BlockStateProvider.simple(block));
+      return roots(BlockStateProvider.of(block));
     }
 
     /**
@@ -124,7 +124,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
      */
     @SuppressWarnings("deprecation")  // no idea why mojang deprecates the one API for that thing
     public Builder rootVariant(Block rootVariant, Block... replace) {
-      return rootVariant(HolderSet.direct(Block::builtInRegistryHolder, replace), BlockStateProvider.simple(rootVariant));
+      return rootVariant(HolderSet.direct(Block::builtInRegistryHolder, replace), BlockStateProvider.of(rootVariant));
     }
 
     /**

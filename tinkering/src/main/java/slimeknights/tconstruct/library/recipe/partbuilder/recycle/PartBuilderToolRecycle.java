@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
+import net.minecraft.world.item.crafting.Recipe;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
@@ -203,7 +204,7 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, MultiNamedRec
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<PartBuilderInput>> getSerializer() {
     return TinkerRecipes.partBuilderToolRecycle.get();
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.google.common.collect.Streams;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -99,7 +100,7 @@ public class MultilevelModifierRecipe extends ModifierRecipe implements MultiNam
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
     return TinkerRecipes.multilevelModifier.get();
   }
 

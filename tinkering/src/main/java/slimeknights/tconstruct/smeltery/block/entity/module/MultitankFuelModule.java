@@ -176,8 +176,8 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   @Override
   public void readFromTag(CompoundTag nbt) {
     super.readFromTag(nbt);
-    if (nbt.contains(TAG_LAST_FUEL, Tag.TAG_COMPOUND)) {
-      lastPos = NbtUtils.readBlockPos(nbt.getCompound(TAG_LAST_FUEL)).offset(parent.getBlockPos());
+    if (nbt.contains(TAG_LAST_FUEL)) {
+      lastPos = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(TAG_LAST_FUEL)).offset(parent.getBlockPos());
     }
   }
 
@@ -268,7 +268,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
           FluidStack fluid = handler.getFluidInTank(0);
           if (fluid.isEmpty()) {
             info.add(0, handler.getTankCapacity(0));
-          } else if (currentFuel.isFluidEqual(fluid)) {
+          } else if (FluidStack.isSameFluidSameComponents(currentFuel, fluid)) {
             info.add(fluid.getAmount(), handler.getTankCapacity(0));
           }
         }

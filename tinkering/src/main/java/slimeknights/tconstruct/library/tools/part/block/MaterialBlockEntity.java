@@ -45,9 +45,13 @@ public class MaterialBlockEntity extends MantleBlockEntity {
     this(TinkerToolParts.materialBlock.get(), pos, state);
   }
 
-  @Override
   public ModelData getModelData() {
     return ModelData.builder().with(ModelProperties.MATERIAL, material.id()).build();
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
   /** Called to update the material on the block. */
@@ -93,8 +97,8 @@ public class MaterialBlockEntity extends MantleBlockEntity {
   public void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
     CompoundTag tags = TagBridge.read(input);
-    if (tags.contains(MATERIAL_TAG, Tag.TAG_STRING)) {
-      material = MaterialVariant.create(Objects.requireNonNullElse(MaterialVariantId.tryParse(tags.getString(MATERIAL_TAG)), MaterialId.UNKNOWN));
+    if (tags.contains(MATERIAL_TAG)) {
+      material = MaterialVariant.create(Objects.requireNonNullElse(MaterialVariantId.tryParse(tags.getStringOr(MATERIAL_TAG, "")), MaterialId.UNKNOWN));
       RetexturedHelper.onTextureUpdated(this);
     }
   }

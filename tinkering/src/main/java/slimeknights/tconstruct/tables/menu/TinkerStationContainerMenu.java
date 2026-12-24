@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
+import net.minecraft.util.Prediction;
 import com.jaymostinkering.neo.items.IconSlot;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -138,7 +139,7 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
         // if successfully added to an inventory, update
         if (!nothingDone) {
           if (!result.isEmpty()) {
-            player.drop(result, false);
+            player.drop(result, false, Prediction.SERVER_ONLY);
           }
           tile.getCraftingResult().clearContent();
           return original;

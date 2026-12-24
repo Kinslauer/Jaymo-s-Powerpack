@@ -110,13 +110,13 @@ public enum MinimapModule implements ModifierModule, EquipmentChangeModifierHook
 
   @Override
   public void onDisableSelection(ToolStackView tool, ModifierEntry modifier, Player player) {
-    player.displayClientMessage(DISABLED, true);
+    player.sendOverlayMessage(DISABLED);
   }
 
   @Override
   public void onInventorySelect(ToolStackView tool, ModifierEntry modifier, Player player, int newIndex, ItemStack stack) {
     MapId id = stack.get(DataComponents.MAP_ID);
-    player.displayClientMessage(Component.translatable(SELECTED, stack.getHoverName(), id == null ? "null" : id.id(), newIndex + 1), true);
+    player.sendOverlayMessage(Component.translatable(SELECTED, stack.getHoverName(), id == null ? "null" : id.id(), newIndex + 1));
   }
 
   @Override

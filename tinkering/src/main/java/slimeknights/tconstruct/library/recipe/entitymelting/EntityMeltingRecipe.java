@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.entity.EntityType;
@@ -67,12 +68,12 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<NoItemInput> {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<NoItemInput>> getSerializer() {
     return TinkerRecipes.entityMelting.get();
   }
 
   @Override
-  public RecipeType<?> getType() {
+  public RecipeType<? extends Recipe<NoItemInput>> getType() {
     return TinkerRecipes.entityMeltingType.get();
   }
 

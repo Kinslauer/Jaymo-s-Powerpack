@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.block;
 
+import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
 import net.minecraft.world.level.block.state.BlockState;
@@ -9,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.shared.TinkerCommons;
 
-public class WaxedPlatformBlock extends PlatformBlock {
+public class WaxedPlatformBlock extends PlatformBlock implements IToolModifiableBlock {
   private final WeatherState age;
   public WaxedPlatformBlock(WeatherState age, Properties prop) {
     super(prop);

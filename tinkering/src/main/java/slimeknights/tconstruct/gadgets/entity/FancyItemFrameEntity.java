@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.jaymostinkering.neo.common.util.TagBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -214,22 +217,25 @@ public class FancyItemFrameEntity extends ItemFrame {
 
 
   @Override
-  public void addAdditionalSaveData(CompoundTag compound) {
-    super.addAdditionalSaveData(compound);
+  public void addAdditionalSaveData(ValueOutput output) {
+    super.addAdditionalSaveData(output);
+    CompoundTag compound = new CompoundTag();
     int frameId = this.getFrameId();
     compound.putInt(TAG_VARIANT, frameId);
     if (doesRotate(frameId)) {
       compound.putInt(TAG_ROTATION_TIMER, rotationTimer);
     }
+    TagBridge.write(output, compound);
   }
 
   @Override
-  public void readAdditionalSaveData(CompoundTag compound) {
-    super.readAdditionalSaveData(compound);
-    int frameId = compound.getInt(TAG_VARIANT);
+  public void readAdditionalSaveData(ValueInput input) {
+    super.readAdditionalSaveData(input);
+    CompoundTag compound = TagBridge.read(input);
+    int frameId = compound.getIntOr(TAG_VARIANT, 0);
     this.entityData.set(VARIANT, frameId);
     if (doesRotate(frameId)) {
-      rotationTimer = compound.getInt(TAG_ROTATION_TIMER);
+      rotationTimer = compound.getIntOr(TAG_ROTATION_TIMER, 0);
     }
   }
 

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.common;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleType;
@@ -101,7 +102,7 @@ public abstract class TinkerModule {
     return builder(color, SoundType.GLASS)
       .instrument(NoteBlockInstrument.HAT)
       .strength(0.3F).noOcclusion().isValidSpawn(NEVER_VALID_SPAWN)
-      .isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER);
+      .isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(Blocks::never);
   }
 
   /** Builder that pre-supplies glass properties */

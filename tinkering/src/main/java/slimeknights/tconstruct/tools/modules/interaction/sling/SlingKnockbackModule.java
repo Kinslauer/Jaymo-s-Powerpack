@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction.sling;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -155,7 +156,7 @@ public record SlingKnockbackModule(LevelingValue forceMultiplier, float drawtime
                   0,
                   (-look.z + random.nextGaussian() * inaccuracy)
                 ));
-                target.knockback(force, angle.x, angle.z);
+                CommonHooks.knockback(target, force, angle.x, angle.z);
                 if (target instanceof ServerPlayer playerMP) {
                   playerMP.connection.send(new ClientboundSetEntityMotionPacket(target));
                 }
@@ -173,7 +174,7 @@ public record SlingKnockbackModule(LevelingValue forceMultiplier, float drawtime
                 // cooldowns and stuff
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), Sounds.BONK.getSound(), player.getSoundSource(), 1, 0.5f);
                 player.causeFoodExhaustion(0.2F);
-                player.getCooldowns().addCooldown(tool.getItem(), 3);
+                CommonHooks.addCooldown(player, tool.getItem(), 3);
                 ToolDamageUtil.damageAnimated(tool, 1, entity, entity.getUsedItemHand(), modifier.id());
                 return;
               }

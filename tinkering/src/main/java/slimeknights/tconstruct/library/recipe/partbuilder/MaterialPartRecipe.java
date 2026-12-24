@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -70,7 +71,7 @@ public class MaterialPartRecipe implements IPartBuilderRecipe, MultiNamedRecipe<
   protected final int outputCount;
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<PartBuilderInput>> getSerializer() {
     return TinkerRecipes.materialPartBuilder.get();
   }
 
@@ -137,7 +138,7 @@ public class MaterialPartRecipe implements IPartBuilderRecipe, MultiNamedRecipe<
   }
 
   @Override
-  public ItemStack assemble(PartBuilderInput inv, HolderLookup.Provider registries) {
+  public ItemStack assemble(PartBuilderInput inv) {
     MaterialVariant material = MaterialHolder.UNKNOWN;
     int count = outputCount;
     IMaterialValue materialRecipe = inv.getMaterial();

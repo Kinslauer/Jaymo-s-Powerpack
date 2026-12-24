@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockExtension;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -28,7 +29,7 @@ import slimeknights.mantle.util.CombatHelper;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 
 /** Block implementing knightmetal's spiky behavior. Based on <a href="https://github.com/TeamTwilight/twilightforest/blob/1.21.x/src/main/java/twilightforest/block/KnightmetalBlock.java">Twilight Forest</a> */
-public class KnightMetalBlock extends Block implements SimpleWaterloggedBlock {
+public class KnightMetalBlock extends Block implements IBlockExtension, SimpleWaterloggedBlock {
   private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
   // TODO: more accurate shape? would need to ensure hitbox is still this
   public static final VoxelShape SHAPE = Block.box(1.0D, 1.0D, 1.0D, 15.0D, 15.0D, 15.0D);

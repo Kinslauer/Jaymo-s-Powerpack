@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.google.common.collect.Streams;
 import lombok.Getter;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -64,7 +65,7 @@ public class OreMeltingRecipe extends MeltingRecipe {
   }
 
   @Override
-  public RecipeSerializer<?> getSerializer() {
+  public RecipeSerializer<? extends Recipe<MeltingRecipeInput>> getSerializer() {
     return TinkerRecipes.oreMelting.get();
   }
 }

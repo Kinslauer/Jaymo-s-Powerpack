@@ -28,8 +28,8 @@ public final class TagUtil {
    */
   @Nullable
   public static BlockPos readOptionalPos(CompoundTag parent, String key, BlockPos offset) {
-    if (parent.contains(key, Tag.TAG_COMPOUND)) {
-      return NbtUtils.readBlockPos(parent.getCompound(key)).offset(offset);
+    if (parent.contains(key)) {
+      return NbtUtils.readBlockPos(parent.getCompoundOrEmpty(key)).offset(offset);
     }
     return null;
   }
