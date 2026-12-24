@@ -9,6 +9,8 @@ import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.power.wind.WindFlight;
 import com.jaymospowers.power.wind.WindPower;
+import com.jaymospowers.power.zfighter.ZFighterImpact;
+import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -267,6 +269,8 @@ public final class Carry {
 	 * {@code Hauling}: Strength, size, Might, Packhorse; up to {@link #BRAWN_THROW_MAX} points).
 	 */
 	static final double THROW_SPEED = 0.55, HEAVE_SPEED = 0.42, THROW_LIFT = 0.14;
+	/** Someone with the Solmeri's Gravitas throws this much harder. */
+	static final double STRONG_THROW = 1.8;
 	public static final double BRAWN_THROW = 0.2;
 	public static final int BRAWN_THROW_MAX = 5;
 	/**
@@ -1486,7 +1490,7 @@ public final class Carry {
 	 * reduced by the dragger's brawn.
 	 */
 	public static double dragWeight(LivingEntity dragger, Entity target) {
-		if (dragger instanceof Player player && GravityWeight.lightens(player)) {
+		if (dragger instanceof Player player && (GravityWeight.lightens(player) || SolmereArms.strong(player))) {
 			return 0.0;
 		}
 		double ratio = standingVolume(target) / standingVolume(dragger);
@@ -1710,7 +1714,7 @@ public final class Carry {
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
 		// a Gravity user feels no weight at all, and a head or a limb weighs nothing much
-		if (speed != null && !light && !part) {
+		if (speed != null && !light && !part && !SolmereArms.strong(carrier)) {
 			speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -(person(target) ? PLAYER_WEIGHT : block ? BLOCK_WEIGHT : ANIMAL_WEIGHT),
 				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
@@ -2371,6 +2375,9 @@ public final class Carry {
 		// how heavy it is: a person goes a few blocks, a cricket far
 		double scale = ThrowWeight.throwScale(thrown);
 		double fast = speed * scale * (1.0 + BRAWN_THROW * brawn);
+		if (SolmereArms.strong(thrower)) {
+			fast *= STRONG_THROW;
+		}
 		return thrower.getViewVector(1.0F).scale(fast).add(0.0, THROW_LIFT * Math.sqrt(scale), 0.0);
 	}
 
@@ -2488,6 +2495,9 @@ public final class Carry {
 			// (a heave lands them as a throw does, Andy's pick: so it's heard of as one)
 			for (BiConsumer<ServerPlayer, Entity> listener : how == Let.THROW || how == Let.HEAVE ? THROWN_LISTENERS : SET_DOWN_LISTENERS) {
 				listener.accept(carrier, carried);
+			}
+			if (how == Let.THROW || how == Let.HEAVE) {
+				ZFighterImpact.thrown(carried, carrier);
 			}
 		}
 		switch (how) {

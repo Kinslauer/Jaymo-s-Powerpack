@@ -2,7 +2,7 @@
 
 Andy, 2026-12-24: "they should all have a similar valor", "similar to the gold warrior plate"; "it's part of why they are so
 strong, scratch that they are z fighters, the power is just similar. maybe another list on how we can flesh solmeri out into a
-heritage with more to the valor power". Built so far: step 1 below. The people themselves: `docs/Hidden-World-Plan.md`. The art:
+heritage with more to the valor power". Built so far: steps 1 and 2 below. The people themselves: `docs/Hidden-World-Plan.md`. The art:
 `docs/Solmere-Art-Brief.md`, part 3.
 
 ## Andy's answers
@@ -73,7 +73,11 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 ## Order (one pull request each)
 1. (Built) Gravitas on the Solmeri: the look, the strength, cracking, the ruler's lines, and their talk about it. `Gravitas` (Kingdoms)
    holds and gives it, `ValorLook` and `ValorPlates` draw it, `SolmereArms` and `SolmereTalk` (Powers) are their pride in it.
-2. Gravitas on a player who holds the throne: growth, setbacks, flight, walls, the key move.
+2. (Built) Gravitas on a player who has held the throne: `GravitasPlayers` (Kingdoms: growth, setbacks, flight, falls, mending, All of
+   It), `SolmereArms.strong` and its neighbours (Powers: walls, throws, weight, ki), `StrongRow` (the extra pack row). Settled while
+   building: a player's plates crack at a quarter of their health, because a twentieth of twenty is one point and any hit would do it;
+   running is being 24 blocks from something that hurt you in the last 15 seconds and is still after you; the extra row is the
+   player's own and opens on the backpack key; All of It covers the arms and shoulders until step 5's chest art.
 3. The heritage: the blood, its body and flaws, the wake at the throne, the next life, marriage and children.
 4. The three kinds, the start, the three paths, the ones who come to test you.
 5. The plates over weapons and the chest, once that art is drawn.

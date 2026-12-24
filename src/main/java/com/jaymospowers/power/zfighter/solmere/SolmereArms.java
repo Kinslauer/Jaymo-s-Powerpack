@@ -5,6 +5,7 @@ import com.jaymospowers.core.brawl.Brawl;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -21,8 +22,10 @@ import org.jspecify.annotations.Nullable;
  * <li>children show theirs off to a visitor;</li>
  * <li>a kind word about them makes the plates catch the light ({@link SolmereTalk}), as winning does.</li>
  * </ul>
+ * A player who beat their ruler has it too (Kingdoms' {@code GravitasPlayers}): what it does to Powers' own things is asked here
+ * ({@link #strong}, {@link #walls}, {@link #ki}).
  */
-final class SolmereArms {
+public final class SolmereArms {
 	/** How near two have to pass to look at each other's arms, and how near a visitor must be for it to be worth doing. */
 	static final double PASS = 4.5, SEEN = 16.0, CHILD_SHOWS = 6.0;
 	/** Out of this many of their steps, one is a try at it; no two such meetings in the homeland within this many ticks. */
@@ -34,7 +37,7 @@ final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -44,6 +47,10 @@ final class SolmereArms {
 				show = gravitas.getMethod("show", LivingEntity.class, int.class);
 				glint = gravitas.getMethod("glint", LivingEntity.class);
 				cracked = gravitas.getMethod("cracked", Entity.class);
+				steady = gravitas.getMethod("steady", LivingEntity.class);
+				Class<?> players = Class.forName("com.jaymoskingdoms.GravitasPlayers");
+				wake = players.getMethod("wake", ServerPlayer.class);
+				won = players.getMethod("won", ServerPlayer.class, LivingEntity.class);
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
@@ -71,6 +78,41 @@ final class SolmereArms {
 	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. */
 	static int reach(LivingEntity e) {
 		return call(reach, e) instanceof Integer i ? i : -1;
+	}
+
+	/** How many walls whoever a player with Gravitas throws goes through, by how far it reaches. */
+	private static final int[] WALLS = {1, 2, 2, 3, 4};
+	/** What ki costs a player with Gravitas, times. */
+	static final float KI = 2.0F;
+
+	/** Whether {@code e} has Gravitas: heavy ground doesn't slow them, and nobody they carry weighs anything. */
+	public static boolean strong(@Nullable Entity e) {
+		return e instanceof LivingEntity body && reach(body) >= 0;
+	}
+
+	/** How many walls somebody {@code by}, a player, throws goes through. */
+	public static int walls(@Nullable Entity by) {
+		int step = by instanceof Player player && call(steady, player) instanceof Integer i ? i : -1;
+		return step < 0 ? 0 : WALLS[Math.min(step, WALLS.length - 1)];
+	}
+
+	/** What ki costs {@code player}, times. */
+	public static float ki(Player player) {
+		return strong(player) ? KI : 1.0F;
+	}
+
+	/** Every second: the plates wake in whoever holds the throne, and the lines glow on them and nobody else. */
+	static void throne(ServerPlayer player) {
+		boolean holds = SolmereThrone.holds(player);
+		if (holds) {
+			call(wake, player);
+		}
+		call(rules, player, holds);
+	}
+
+	/** {@code player} beat {@code foe} in a fight they agreed on. */
+	static void won(ServerPlayer player, LivingEntity foe) {
+		call(won, player, foe);
 	}
 
 	/** Whether {@code e} has plates cracked off today. */

@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
@@ -60,6 +62,11 @@ public final class Gravitas {
 	static final int[][] SPREAD = {{15, 25, 40, 15, 5}, {0, 0, 40, 35, 25}, {60, 30, 10, 0, 0}};
 	/** A blow this much of their full health (as it lands) cracks a step's plates off. */
 	static final float CRACK = 0.05F;
+	/** The same for a player, whose health is a tenth of theirs. */
+	static final float CRACK_PLAYER = 0.25F;
+	/** A player with it is poor with ki: a blast does this share of its harm. */
+	static final float KI = 0.5F;
+	private static final Identifier KI_DAMAGE = Identifier.fromNamespaceAndPath("jaymospowers", "zfighter_ki");
 	/** What the shapes are worth: less harm in bands, a blow turned aside by scales, more harm with long plates. */
 	static final float BANDS = 0.10F, SCALES = 1.0F / 6.0F, LONG = 0.10F;
 	/** Ticks after the last blow a fight is over and the plates go in (what is cracked off stays so till the next day, {@link #mend}). */
@@ -89,12 +96,16 @@ public final class Gravitas {
 	}
 
 	/** On whoever has plates cracked off (saved); {@link #STATE} has the steps for the client. */
-	static final AttachmentType<Broken> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_broken"), builder -> builder.persistent(Broken.CODEC));
-	/** What shows right now, packed (synced to all, not saved): {@link #UP}, {@link #RULES}, {@link #GLINTS}; the steps cracked off in bits 4-7. */
+	static final AttachmentType<Broken> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_broken"), builder -> builder.persistent(Broken.CODEC).copyOnDeath());
+	/**
+	 * What shows right now, packed (synced to all, not saved): {@link #UP}, {@link #RULES}, {@link #GLINTS}, a
+	 * player's {@link #FLIES}, {@link #WHOLE} and {@link #GONE} ({@link GravitasPlayers}); the steps cracked off in bits 4-7, those a
+	 * player is set back in bits 8-11.
+	 */
 	public static final AttachmentType<Integer> STATE = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_state"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
-	public static final int UP = 1, RULES = 2, GLINTS = 4;
-	private static final int CRACKED_AT = 4, CRACKED_MASK = 0xF;
+	public static final int UP = 1, RULES = 2, GLINTS = 4, FLIES = 8, WHOLE = 1 << 12, GONE = 1 << 13;
+	private static final int CRACKED_AT = 4, BACK_AT = 8, STEPS_MASK = 0xF;
 
 	/** Whose plates are out: until when, and until when they glint (server ticks). */
 	private static final class Out {
@@ -137,12 +148,31 @@ public final class Gravitas {
 
 	/** How far {@code e}'s plates reach with what is cracked off gone: -1 for bare arms. */
 	public static int left(LivingEntity e) {
-		return reach(e) - cracked(e);
+		int state = e.getAttachedOrElse(STATE, 0), steady = steady(e);
+		if (steady < 0 || (state & GONE) != 0) {
+			return -1;
+		}
+		return (state & WHOLE) != 0 ? SHOULDER : Math.max(-1, steady - cracked(e));
+	}
+
+	/** How far {@code e}'s plates reach with a player's setbacks taken off (never below the hands), whatever is cracked: -1 without the power. */
+	public static int steady(LivingEntity e) {
+		int reach = reach(e);
+		return reach < 0 ? -1 : Math.max(0, reach - (e.getAttachedOrElse(STATE, 0) >> BACK_AT & STEPS_MASK));
+	}
+
+	/** {@code e} is set back {@code steps}. */
+	static void back(LivingEntity e, int steps) {
+		steps(e, BACK_AT, steps);
+	}
+
+	private static void steps(LivingEntity e, int at, int steps) {
+		put(e, e.getAttachedOrElse(STATE, 0) & ~(STEPS_MASK << at) | steps << at);
 	}
 
 	/** How many steps of {@code e}'s plates are cracked off. Called by Powers too (reflection). */
 	public static int cracked(Entity e) {
-		return e.getAttachedOrElse(STATE, 0) >> CRACKED_AT & CRACKED_MASK;
+		return e.getAttachedOrElse(STATE, 0) >> CRACKED_AT & STEPS_MASK;
 	}
 
 	/** {@code e}'s cracked plates are whole again once the day they broke on is over; till then they are gone. */
@@ -155,7 +185,7 @@ public final class Gravitas {
 			e.removeAttached(BROKEN);
 			broken = null;
 		}
-		put(e, e.getAttachedOrElse(STATE, 0) & (1 << CRACKED_AT) - 1 | (broken == null ? 0 : broken.steps() << CRACKED_AT));
+		steps(e, CRACKED_AT, broken == null ? 0 : broken.steps());
 	}
 
 	static long day(LivingEntity e) {
@@ -246,7 +276,7 @@ public final class Gravitas {
 		}
 	}
 
-	private static void set(LivingEntity e, int bit, boolean on) {
+	static void set(LivingEntity e, int bit, boolean on) {
 		int was = e.getAttachedOrElse(STATE, 0);
 		put(e, on ? was | bit : was & ~bit);
 	}
@@ -269,9 +299,12 @@ public final class Gravitas {
 			LivingEntity striker = (LivingEntity)source.getEntity();
 			show(striker, OVER);
 			int reach = left(striker);
-			if (reach >= 0) {
+			if (reach >= 0 && !Valor.armed(striker)) {
 				amount *= 1.0F + Valor.ARMAMENT[reach] + (by.kind() == Shape.LONG ? LONG : 0.0F);
 			}
+		}
+		if (by == null && source.getEntity() instanceof Player player && of(player) != null && source.typeHolder().is(KI_DAMAGE)) {
+			amount *= KI;
 		}
 		Data data = of(target);
 		if (data == null || !(target.level() instanceof ServerLevel level)) {
@@ -281,7 +314,8 @@ public final class Gravitas {
 			show(target, OVER);
 		}
 		int reach = left(target);
-		if (reach < 0) {
+		// (someone who has a Valor too, and has it up, has that instead of both)
+		if (reach < 0 || Valor.reinforced(target)) {
 			return amount;
 		}
 		if (data.kind() == Shape.SCALES && source.getDirectEntity() != null && target.getRandom().nextFloat() < SCALES) {
@@ -299,10 +333,10 @@ public final class Gravitas {
 			return;
 		}
 		int state = e.getAttachedOrElse(STATE, 0);
-		if ((state & UP) == 0 || left(e) < 0) {
+		if ((state & (UP | WHOLE)) != UP || left(e) < 0) {
 			return;
 		}
-		if (taken < e.getMaxHealth() * CRACK) {
+		if (taken < e.getMaxHealth() * (e instanceof Player ? CRACK_PLAYER : CRACK)) {
 			play(level, e, false);
 			return;
 		}

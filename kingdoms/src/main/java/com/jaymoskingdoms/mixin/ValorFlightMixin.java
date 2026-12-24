@@ -18,7 +18,7 @@ abstract class ValorFlightMixin {
 
 	@Inject(method = "getMaximumFlyingTicks", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$valorWings(Entity entity, CallbackInfoReturnable<Integer> cir) {
-		if (entity == this.player && ValorWings.flying(this.player)) {
+		if (entity == this.player && (ValorWings.flying(this.player) || com.jaymoskingdoms.GravitasPlayers.flying(this.player))) {
 			cir.setReturnValue(Integer.MAX_VALUE);
 		}
 		// (Andy, 2026-11-01) nor hovering on Thessaly's mana wings

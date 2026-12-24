@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class HeritageWheel {
 	/** The tiles, in the order the wheel shows them. */
 	public static final String KIT = "kit", SEARCH = "search", VINES = "vines", GRAB = "grab", REGROW = "regrow", CRASH = "crash",
-		WARD = "ward", ALIGHT = "alight", TAIL = "tail", ABSORB = "absorb", BUD = "bud", SWALLOW = "swallow";
+		WARD = "ward", ALIGHT = "alight", TAIL = "tail", ABSORB = "absorb", BUD = "bud", SWALLOW = "swallow", GRAVITAS = "all_of_it";
 	/** How often (ticks) a player's tiles are looked at again, and sent if they changed. */
 	static final int EVERY = 20;
 
@@ -101,7 +101,14 @@ public final class HeritageWheel {
 	static List<String> entries(ServerPlayer player) {
 		List<String> out = new ArrayList<>();
 		Heritage.Kind kind = Heritage.of(player);
-		if (kind == null || !player.isAlive() || player.isSpectator()) {
+		if (!player.isAlive() || player.isSpectator()) {
+			return out;
+		}
+		if (Gravitas.of(player) != null) {
+			// (whatever their own blood: it woke in them at the throne of Solmere)
+			out.add(GRAVITAS);
+		}
+		if (kind == null) {
 			return out;
 		}
 		boolean divine = kind == Heritage.Kind.DIVINE || PowersCompat.stayedDivine(player);
@@ -148,6 +155,7 @@ public final class HeritageWheel {
 	private static int[] wait(ServerPlayer player, String id) {
 		return switch (id) {
 			case KIT -> HeritageKits.wait(player);
+			case GRAVITAS -> new int[] {GravitasPlayers.wait(player), GravitasPlayers.ALL + GravitasPlayers.SPENT};
 			case WARD -> new int[] {PowersCompat.intMove("com.jaymospowers.divine.DivineWard", "readyIn", player), 0};
 			case CRASH -> new int[] {PowersCompat.intMove("com.jaymospowers.power.ember.EmberCrash", "readyIn", player), 0};
 			default -> new int[] {0, 0};
@@ -208,6 +216,7 @@ public final class HeritageWheel {
 		PowersCompat.sprintMove(Heritage.REGENERATORS, "abilityUsed", player);
 		switch (id) {
 			case KIT -> HeritageKits.press(player);
+			case GRAVITAS -> GravitasPlayers.all(player);
 			case SEARCH -> StoneSense.search(player);
 			case VINES -> VineArts.sylvan(player);
 			case GRAB -> PowersCompat.reel(player);
