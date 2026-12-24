@@ -13,6 +13,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -97,6 +98,8 @@ public final class SolmeriTests {
 		final Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		// (their character is made: a newcomer still in MCA's creator is held up in the sky, out of harm's way, by StoryStasis)
+		PlayerSaveData.get(player).setEntityDataSet(true);
 		player.setGameMode(GameType.SURVIVAL);
 		final Vec3 to = helper.absoluteVec(at);
 		player.snapTo(to.x, to.y, to.z, 0.0F, 0.0F);
@@ -258,6 +261,7 @@ public final class SolmeriTests {
 			check(helper, level.getGameTime() > ended[0] + 2L, "over yet?");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior), "it goes on");
 			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "welcome", player) == fair, "fair %s, and welcome is not", fair);
+			check(helper, player.distanceTo(warrior) < 8.0F, "the player was taken away, %s off", player.distanceTo(warrior));
 			check(helper, warrior.isAlive() && !(boolean)powers(SOLMERE + "SolmereDuel", "mayAsk", player, warrior), "they may ask again at once");
 			warrior.discard();
 			helping.discard();
