@@ -56,9 +56,10 @@ public final class EagleTests {
 
 	/**
 	 * Flown up, it comes back down onto its own nest. (With an egg in it, it keeps near. It flies further than the test's own
-	 * chunks all the same, and would hang in the air over one that isn't going: those round it are got going first.)
+	 * chunks all the same, and would hang in the air over one that isn't going: those round it are got going first. In a batch of its own: a test beside it that lets go of the chunks it kept
+	 * awake, as the ships of Solmere do, would stop these with them.)
 	 */
-	@GameTest(maxTicks = 6000, skyAccess = true)
+	@GameTest(maxTicks = 6000, skyAccess = true, environment = "jaymoskingdoms-test:eagle")
 	public void comesHomeToItsNest(GameTestHelper helper) {
 		BlockPos nest = nest(helper, 1);
 		ServerLevel level = helper.getLevel();
