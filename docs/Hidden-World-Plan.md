@@ -58,10 +58,17 @@ Andy's answers (2026-12-23), as built:
   `WallBreak`; Kingdoms `ZFighterFolk#solmeri`, `SolmereShips`; `tools/castle_downloads/cut_ships.py`. Game tests: `SolmeriTests`.
 
 ## 3. Their coming
-The ship, the conquest, the one on the taken seat, tribute, freeing a kingdom, talk and rumours, and the way to a star chart.
+Built 2026-12-24 to Andy's answers: Kingdoms' `SolmereConquests` (when, over whom, the fight, holding, tribute, freeing) and
+`SolmereRaidShip` (the steam airship); Powers' `SolmereCampaign` (their bodies and talk, the one who warns) and `SolmereLetter`
+(what became of the quest's letter).
+- First ship ten days after anyone reaches Dread, then every 40 days (80, and three soldiers for six, once the letter was read aloud).
+- The ship hangs three days with the whole party of six aboard. Then they come down; it ends when the ruler kneels or their warrior
+  is beaten. With no player near it always falls.
+- Held: the warrior on the throne, two at the doors, four crew aboard, a third of all it makes, no wars or treaties.
+- Beaten on the throne, they leave, that kingdom is let be for 80 days, and the next ship is for the kingdom that player cares about.
 
 ## Clashes and risks
-1. Kingdoms' `Factions` live only in the Overworld. The Solmeri get one faction record with no land, used as overlord.
+1. Kingdoms' `Factions` live only in the Overworld. The Solmeri have no faction record: what they hold is a book of their own (`SolmereConquests.State`).
 2. Kingdoms already fall to tyrants for 3 days (`ZFighterSiegeBeats.HOLD_TICKS`). A lasting conquest is new, and must not
    overlap a tyrant's hold.
 3. Strong flying villagers cost server time: only those near a player think; the rest are asleep or not spawned.

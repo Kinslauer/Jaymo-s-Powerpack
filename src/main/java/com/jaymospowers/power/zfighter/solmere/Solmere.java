@@ -5,7 +5,10 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -16,6 +19,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,6 +91,7 @@ public final class Solmere {
 		SolmereDuel.init();
 		SolmereThrone.init();
 		SolmereTesters.init();
+		SolmereCampaign.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 
@@ -214,6 +219,18 @@ public final class Solmere {
 				SolmereThrone.crown(c.getSource().getPlayerOrException());
 				return 1;
 			}))
+			.then(Commands.literal("letter").then(Commands.argument("fate", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(SolmereLetter.Fate.values()).map(f -> f.name().toLowerCase(Locale.ROOT)), b))
+				.executes(c -> {
+					String fate = StringArgumentType.getString(c, "fate").toUpperCase(Locale.ROOT);
+					for (SolmereLetter.Fate f : SolmereLetter.Fate.values()) {
+						if (f.name().equals(fate)) {
+							SolmereLetter.set(c.getSource().getServer(), c.getSource().getPlayer(), f);
+							return 1;
+						}
+					}
+					return 0;
+				})))
 			.then(Commands.literal("challenger").executes(c -> SolmereThrone.hasten(c.getSource().getServer()) ? 1 : 0))
 			.then(Commands.literal("tester").executes(c -> SolmereTesters.come(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("go").executes(c -> {

@@ -90,7 +90,7 @@ public final class SolmeriTests {
 		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
 	}
 
-	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
+	static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
 		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
@@ -551,7 +551,7 @@ public final class SolmeriTests {
 	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
 
 	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
-	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
+	static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
 		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
 			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
 				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);

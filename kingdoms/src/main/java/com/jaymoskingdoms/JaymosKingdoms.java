@@ -1617,6 +1617,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		AirPatrols.register();
 		SkyFleets.register();
 		SolmereShips.register();
+		SolmereConquests.register();
 		WarDrums.register();
 		SkyWrecks.register();
 		SkyTrades.register();

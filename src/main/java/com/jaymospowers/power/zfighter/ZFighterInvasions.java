@@ -263,6 +263,11 @@ public final class ZFighterInvasions {
 		return current != null;
 	}
 
+	/** Whether the invasion on now, if one is, is of the kingdom at {@code seat}. */
+	public static boolean at(BlockPos seat) {
+		return current != null && current.seat.equals(seat);
+	}
+
 	// ---------------------------------------------------------------- landing
 
 	/** An army of a random theme lands round this kingdom. False if one is already on. */

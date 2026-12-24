@@ -74,10 +74,11 @@ public final class GroundSeats {
 			}
 			seat.setColor(DyeColor.BROWN);
 			seat.setPermanentlyInvulnerable(true);
-			seat.addTag(TAG);
 			float yaw = face == null ? m.getYRot() : (float)(Math.toDegrees(Math.atan2(face.z - at.z, face.x - at.x)) - 90.0);
 			seat.snapTo(at, yaw, 0.0F);
 			level.addFreshEntity(seat);
+			// (marked only once it is in the world: a marked one coming in is taken for a leftover, and thrown out)
+			seat.addTag(TAG);
 		}
 		m.getNavigation().stop();
 		if (!m.startRiding(seat)) {
@@ -110,9 +111,10 @@ public final class GroundSeats {
 		seat.setPermanentlyInvulnerable(true);
 		seat.setInvisible(true);
 		seat.setNoGravity(true);
-		seat.addTag(TAG);
 		seat.snapTo(at, yaw, 0.0F);
 		level.addFreshEntity(seat);
+		// (marked only once it is in the world: a marked one coming in is taken for a leftover, and thrown out)
+		seat.addTag(TAG);
 		m.getNavigation().stop();
 		if (!m.startRiding(seat)) {
 			seat.discard();
