@@ -71,7 +71,20 @@
   the whole screen (no hotbar, map or hints, nor the game's "Saving world" note); The Long Defence keeps its screen as
   it was. No lore film shows rain.
 - **You are carried with the camera**, unseen, so the land it flies over is loaded for you, and put back where you
-  stood when the film ends or is skipped (hold sneak, or the Skip Film key).
+  stood when the film ends or is skipped (hold sneak, or the Skip Film key). Being carried sets you down all over a
+  town, on whatever lies on its ground, so **while any lore film has you, you pick no items up**: they lie where they
+  lay (before, the test player came out of a take with two more of something in the pack).
+- **The notes at the top right wait for the teaser to end.** An advancement, "New recipes unlocked" or a mod's own
+  note is drawn apart from the game's readouts, and one slid in over the festival in a take. While the teaser's parts
+  play such notes are neither drawn nor counted down: one that comes during the film slides in when it is over (one
+  already showing when the film begins is cut short). The Long Defence keeps its notes as before.
+- **The town's cooking fire, out of the lens.** A town sets out a cooking fire by its bell (`SquareSeats`). The test
+  town built its one in the lane the four seasons ride down, and its smoke blew across the lens for half a second. When
+  a shot begins, lit campfires within 5 blocks either side of its camera's way and up to 20 under it are shown unlit on
+  your screen for that shot, and burn again when it ends. The smoke such a fire already has in the air goes out with
+  it (a puff lives up to six seconds, long enough to hang before a lens that comes by early in the shot); smoke from
+  any other fire is left alone. A fire the shot lights itself (the festival's bonfire) is lit after that look and is
+  left burning.
 - **Different from the drawn film**, each because of how the game works or what the real place gave: the camera
   never changes its field of view (a rule for every film here), so the court's last shot is wider than drawn; the
   rockets burst at about half the drawn distance, where the game still draws them; the festival's strings of paper
@@ -91,14 +104,19 @@
   reaches them, and once more over the whole view when the film ends; snow is laid on your screen in at most 220
   columns a tick. With no film playing nothing of it runs but a yes-or-no where the hiding and the sky ask whether
   one is (where the game lists what to draw, round a creature's tick, once a tick for the storms and once for the
-  calamities); the server sends the packet that starts it and moves you with the camera.
+  calamities, once a tick and once a frame for the notes at the top right, and on the server when a player touches an
+  item on the ground); the server sends the packet that starts it and moves you with the camera. The look for cooking
+  fires is made once as each shot begins: at most about 85,000 block reads (every fourth tick of the camera's way, 11
+  by 11 by 21 blocks each), not timed apart from the shot's own start. Each puff of campfire smoke asks once a tick
+  whether its fire is one a shot has put out: an empty list says no at once, film or no film.
 - Classes: client `films/TeaserCity` (new: the shots' engine, the site, the camera's flights, what is lent to the
   screen), `CityDawn`, `CityHall`, `CityFest`, `CitySeasons`, `CityCrown`, `CityRoost`, `CityFolk` (all new),
   `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixins `FilmOwnScreenMixin` and
-  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmHidesViewerMixin`, `ThoughtBubblesClient`,
-  `disasters/StormsClient` and `disasters/CalamitiesClient` (what the world told of is kept by while a film plays);
-  `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`; `tools/teaser_moves.py` and
-  the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the fire dragon's animation files.
+  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmOwnToastsMixin` and `FilmQuenchedSmokeMixin`
+  (both new), `FilmHidesViewerMixin`,
+  `ThoughtBubblesClient`, `disasters/StormsClient` and `disasters/CalamitiesClient` (what the world told of is kept by
+  while a film plays); `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`, mixin
+  `FilmNoPickupMixin` (new); `tools/teaser_moves.py` and the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the fire dragon's animation files.
 - Played in a dev game in the cloud (Kingdoms, Powers, Kitchen and the pack's castle and town mods, software
   drawing, no sound) in one capital: Bramreach, a walled farm town whose castle (a sandstone one from ATi
   Structures) stands 114 blocks outside its wall, its throne at the head of a banquet table. To the end each time;
@@ -111,16 +129,22 @@
   beside the player flashes the interact key's gold outline; four barrels put in front of the player during the film
   showed none. With a thunderstorm called overhead (`/kingdom disaster thunder`) the sky was dark and raining before
   and after the film and clear blue all through it; lightning struck at the bell showed its bolt and flash with no
-  film playing and neither during the film. The last capture was recorded under a rain storm called over the bell.
+  film playing and neither during the film. A whole take recorded under a rain storm called over the bell had a clear
+  sky in every shot; the capture handed over was recorded afterwards in clear weather.
 - Not tested: a tornado, sandstorm, blizzard, ash fall or quake during a film (a hail shower was called and was not
   seen even with no film playing, so its hiding is unproven); under a shader pack, on a real graphics card, by ear,
   with a second player, in the full pack; a capital no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle and no
-  table; a keep with no flat roof; without Jaymo's Kitchen; The Long Defence and the frozen field after the changes to
-  what a film hides (they compile; neither was played again). The dragons' clip fix was seen on Boreas sitting and
-  crashed in the film; gliding and Notus were not looked at again.
+  table; a keep with no flat roof; without Jaymo's Kitchen; a signal fire (hay under it, taller smoke), a cooking fire
+  more than 5 blocks from the camera's way whose smoke leans in on the wind, or smoke that is not a campfire's (a
+  chimney's). Experience orbs and arrows stuck in the ground are still picked up by a carried viewer; only items are
+  held back. The dragons' clip fix was seen on Boreas sitting and crashed in the film; gliding and Notus were not
+  looked at again.
 - Seen while testing, not changed here: in the test game `/season set` turned the leaves but left the grass the same
   green in every season (measured on screen: 69, 106, 51 in summer against 72, 110, 54 in midwinter); not checked in
   the full pack. On today's master two of Kingdoms' animation files are logged as failing to load
   (`entity/sunlight_wave` and `item/plague_doctor_mask`: each holds no animations); this branch does not touch them.
 - The court wizard's ward, the blue ring the game draws 40 blocks over a kingdom's seat, is one of the magic effects
   the world sends, so it is not drawn while a film plays either (it showed in the festival's night sky before).
+- What a storm leaves in the world still shows, as the place's own: in the test town the storms' lightning felled and
+  burnt the oaks beside the bell, so two takes had their smoke on the skyline beyond the wall and their charred logs
+  lying in the square. A film hides the storm, not the fire it started nor what the fire leaves.

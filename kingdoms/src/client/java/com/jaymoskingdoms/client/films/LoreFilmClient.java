@@ -655,6 +655,14 @@ public final class LoreFilmClient {
 	}
 
 	/**
+	 * Whether smoke that rose from the campfire in the column at {@code x}, {@code z} has no place on this screen just now:
+	 * a film plays, and a shot of it has that fire out for its time ({@code TeaserCity.Scene#clearSmoke}).
+	 */
+	public static boolean quenched(int x, int z) {
+		return film != null && TeaserCity.quenched(x, z);
+	}
+
+	/**
 	 * Whether {@code entity} is put by while a film plays (FilmHidesViewerMixin): you, and everyone and every animal of the
 	 * place itself, so that only the film's own cast is seen (Andy's pick: "They are hidden on my screen until it ends...
 	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the

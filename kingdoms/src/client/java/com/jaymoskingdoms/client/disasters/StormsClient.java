@@ -61,8 +61,8 @@ public final class StormsClient {
 	 * and weather"), so a storm passing over the place neither rains on it, darkens it, nor hangs its cloud or funnel in
 	 * it. The storms go on moving here meanwhile, and are back the tick the film ends.
 	 */
-	private static List<Storm> told = List.of();
-	private static List<Tornado> toldTornadoes = List.of();
+	private static volatile List<Storm> told = List.of();
+	private static volatile List<Tornado> toldTornadoes = List.of();
 
 	private StormsClient() {
 	}

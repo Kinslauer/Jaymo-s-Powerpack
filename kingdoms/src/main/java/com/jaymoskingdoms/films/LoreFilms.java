@@ -461,6 +461,20 @@ public final class LoreFilms {
 		return new BlockPos[] {new BlockPos(x, y, z), seat};
 	}
 
+	/**
+	 * Whether {@code player}'s film still has them: its time is not up and they stand where it holds them. While it does
+	 * they pick nothing up ({@code FilmNoPickupMixin}): a film that carries them under its camera walks them over
+	 * whatever lies on a town's ground, and nothing of the place should end up in their pack for having watched.
+	 */
+	public static boolean watching(net.minecraft.world.entity.player.Player player) {
+		if (WATCHING.isEmpty()) {
+			return false;
+		}
+		Long until = WATCHING.get(player.getUUID());
+		net.minecraft.world.phys.Vec3 at = WATCHING_AT.get(player.getUUID());
+		return until != null && at != null && player.level().getGameTime() < until && player.position().distanceTo(at) <= LEFT_SPOT;
+	}
+
 	/** No harm to a player while their film plays; a blow they strike, or walking away from the spot, ends that. */
 	private static boolean harm(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
 		if (WATCHING.isEmpty()) {

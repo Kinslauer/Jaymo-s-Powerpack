@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -80,6 +81,26 @@ final class TeaserCity implements LoreFilmClient.Script {
 	static final int LIFT_AHEAD = 12;
 	/** The veils a cut hides under. */
 	static final int WHITE = 0xFFF6DC, DARK = 0x05060C;
+	/**
+	 * A campfire's smoke: how far to either side of the camera's way and how far under it a lit one is looked for (blocks;
+	 * the smoke stands some twenty blocks over its fire), and every how many ticks of that way.
+	 */
+	static final int SMOKE_ASIDE = 5, SMOKE_UNDER = 20, SMOKE_EVERY = 4;
+	/**
+	 * The columns (x and z, packed) of the cooking fires a scene has put out on this screen ({@link Scene#clearSmoke}). The
+	 * smoke already in the air over such a fire goes out with it ({@code FilmQuenchedSmokeMixin}): a puff lives up to six
+	 * seconds, long enough to hang in front of a lens that comes by early in the shot.
+	 */
+	private static final java.util.Set<Long> QUENCHED = new java.util.HashSet<>();
+
+	/** Whether the campfire in the column at {@code x}, {@code z} is one that a scene of the film now playing has put out. */
+	static boolean quenched(int x, int z) {
+		return !QUENCHED.isEmpty() && QUENCHED.contains(column(x, z));
+	}
+
+	private static long column(int x, int z) {
+		return (long)x << 32 | z & 0xFFFFFFFFL;
+	}
 
 	/** A place the film fits itself to: a point of the world, the way that is ahead there (its right hand is the film's right), heights counted from the point's own. */
 	static final class Place {
@@ -162,6 +183,8 @@ final class TeaserCity implements LoreFilmClient.Script {
 		final List<Entity> props = new ArrayList<>();
 		/** The blocks it put on this screen for its own time only (a fire), and what stood there. */
 		private final Map<BlockPos, BlockState> lent = new LinkedHashMap<>();
+		/** The columns of the cooking fires it put out ({@link #clearSmoke}). */
+		private final List<Long> quenched = new ArrayList<>();
 		boolean fitted, entered, left;
 
 		Scene(TeaserCity city, int from, int to) {
@@ -202,6 +225,37 @@ final class TeaserCity implements LoreFilmClient.Script {
 				LoreFilmClient.put(this.f, was.getKey(), was.getValue());
 			}
 			this.lent.clear();
+			QUENCHED.removeAll(this.quenched);
+			this.quenched.clear();
+		}
+
+		/**
+		 * The town's own cooking fires under the camera's way (a town sets one out by its bell) are out on this screen for
+		 * this scene's time: a campfire's smoke stands tall over it, and a lens that rides through it sees nothing else.
+		 * The smoke such a fire already has in the air goes with it ({@link TeaserCity#quenched}). Looked for once, before
+		 * the scene's own cast and fires come on, so a fire the scene itself lights is left burning.
+		 */
+		void clearSmoke() {
+			Vec3 o = this.f.origin;
+			for (Flight flight : this.flights) {
+				for (int t = Math.max(flight.from, this.from); t <= Math.min(flight.to, this.to); t += SMOKE_EVERY) {
+					double[] shot = flight.shot(t);
+					int ex = Mth.floor(o.x + shot[0]), ey = Mth.floor(o.y + shot[1]), ez = Mth.floor(o.z + shot[2]);
+					for (int x = ex - SMOKE_ASIDE; x <= ex + SMOKE_ASIDE; x++) {
+						for (int z = ez - SMOKE_ASIDE; z <= ez + SMOKE_ASIDE; z++) {
+							for (int y = ey - SMOKE_UNDER; y <= ey; y++) {
+								BlockState state = this.city.state(x, y, z);
+								if (state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)) {
+									this.lend(x, y, z, state.setValue(CampfireBlock.LIT, false));
+									long column = column(x, z);
+									this.quenched.add(column);
+									QUENCHED.add(column);
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 
 		/** A block on this screen for this scene's time only: what stood there is back when the scene goes. */
@@ -320,6 +374,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 	private boolean skipped;
 
 	TeaserCity(Film f, int[] site) {
+		QUENCHED.clear();
 		this.f = f;
 		this.bell = at(site, FilmCity.BELL);
 		this.throne = at(site, FilmCity.THRONE);
@@ -909,6 +964,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 				this.fit(scene);
 			}
 			if (!scene.entered) {
+				scene.clearSmoke();
 				scene.enter();
 				scene.entered = true;
 			}
@@ -919,6 +975,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 	/** The film is over, or cut short: its viewer goes back to where they stood. */
 	@Override
 	public void end() {
+		QUENCHED.clear();
 		if (Minecraft.getInstance().getConnection() != null) {
 			ClientPlayNetworking.send(new LoreFilms.Stand(BlockPos.ZERO, true));
 		}

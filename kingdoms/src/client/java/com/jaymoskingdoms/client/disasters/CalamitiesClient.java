@@ -55,7 +55,7 @@ public final class CalamitiesClient {
 	 * sky is its own, so no sandstorm, blizzard, hail, ash or quake of the place shows in it. They go on moving here
 	 * meanwhile, and are back the tick the film ends.
 	 */
-	private static List<Calamity> told = List.of();
+	private static volatile List<Calamity> told = List.of();
 	/** The storm's howl where you stand (eased, sheltered or not), a gust swelling it now and then, and the next gust. */
 	private static float around, gust;
 	private static int nextGust, nextThump;
