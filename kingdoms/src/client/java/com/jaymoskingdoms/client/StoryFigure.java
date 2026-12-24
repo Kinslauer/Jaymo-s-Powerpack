@@ -172,6 +172,7 @@ public final class StoryFigure {
 		scene("road.shipwreck", Act.LOOK_DOWN, null);
 		// (0.7.407) no leggings, so the body you made shows under the iron
 		scene("road.sworn", Act.GUARD, Items.IRON_SWORD, Items.SHIELD, Items.IRON_HELMET, Items.IRON_CHESTPLATE, null, Items.IRON_BOOTS);
+		scene("road.honor_squire", Act.STAND, Items.IRON_SWORD, Items.SHIELD, null, null, null, null);
 		scene("road.village", Act.WORK, Items.IRON_HOE);
 		scene("road.monolith", Act.LOOK_UP, null);
 		scene("road.wild", Act.WALK, Items.COMPASS);
@@ -238,7 +239,7 @@ public final class StoryFigure {
 		jobs("fletcher", "messenger", "wild", "nobodies");
 		// (0.7.414) a trader dresses as a cartographer-merchant, the heirloom's heir as a guard, the pup's keeper as a shepherd
 		jobs("cartographer", "trader");
-		jobs("guard", "heirloom");
+		jobs("guard", "heirloom", "honor_squire");
 		// (0.7.417) the lab's subject as a librarian-scholar's hand, an android as a toolsmith, the cursed as a shepherd (a night watcher)
 		jobs("librarian", "lab");
 		jobs("toolsmith", "android");

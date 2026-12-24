@@ -857,7 +857,7 @@ public final class Emigrants {
 	 */
 	static void surveyed(ServerLevel level, Faction f) {
 		// (only a count made with the town's people loaded about it is believed)
-		if (!f.type().isRealm() || f.fallen() || !level.isPositionEntityTicking(f.seat())) {
+		if (!f.type().isRealm() || f.fallen() || !level.isPositionEntityTicking(f.seat()) || HonorCity.is(level.getServer(), f)) {
 			return;
 		}
 		MinecraftServer server = level.getServer();

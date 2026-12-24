@@ -83,6 +83,7 @@ public final class StartPerks {
 		PERKS.put(Start.CAVE, Perk.of(Circle.SMITHS, Boon.NEWS));
 		PERKS.put(Start.SHIPWRECK, Perk.of(Circle.SAILORS, Boon.PASSAGE));
 		PERKS.put(Start.SWORN, Perk.of(Circle.GUARDS, Boon.SALUTE));
+		PERKS.put(Start.HONOR_SQUIRE, Perk.of(Circle.SMITHS, Boon.SHELTER));
 		PERKS.put(Start.MONOLITH, Perk.of(Circle.SCHOLARS, Boon.LORE));
 		PERKS.put(Start.WILD, Perk.of(Circle.HUNTERS, Boon.FEED));
 		PERKS.put(Start.SKYFALL, Perk.of(Circle.HERMITS, Boon.SHELTER));

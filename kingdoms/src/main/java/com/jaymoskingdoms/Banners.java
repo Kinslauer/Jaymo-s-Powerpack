@@ -204,15 +204,21 @@ final class Banners {
 				}
 			}
 		}
-		if (!seat && !claimable(server, side, chunk)) {
+		if (!seat && !HonorCity.is(server, target) && !claimable(server, side, chunk)) {
 			return "message.jaymoskingdoms.banner.not_frontier";
+		}
+		String city = HonorCity.refuses(level, side, target, seat);
+		if (city != null) {
+			return city;
 		}
 		Banner banner = new Banner(pos.immutable(), faction.id(), war.id(), target.id(), seat, 0L, planter);
 		List<Banner> banners = new ArrayList<>(WarData.banners(server));
 		banners.add(banner);
 		WarData.putBanners(server, banners);
 		long seconds = (seat ? SEAT_HOLD_TICKS : HOLD_TICKS) / 20L;
-		Component news = Component.translatable(seat ? "message.jaymoskingdoms.banner.siege" : "message.jaymoskingdoms.banner.planted", faction.name(),
+		boolean great = seat && HonorCity.is(server, target);
+		Component news = great ? Component.translatable("message.jaymoskingdoms.honor.siege", faction.name(), target.name()).withStyle(ChatFormatting.GOLD)
+			: Component.translatable(seat ? "message.jaymoskingdoms.banner.siege" : "message.jaymoskingdoms.banner.planted", faction.name(),
 			target.name(), pos.toShortString(), seconds).withStyle(ChatFormatting.GOLD);
 		tell(level, pos, war, news);
 		level.playSound(null, pos, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.5F, seat ? 0.6F : 1.0F);
@@ -331,13 +337,24 @@ final class Banners {
 			nearest.setHomeTo(b.pos(), 1);
 			nearest.getNavigation().moveTo(b.pos().getX() + 0.5, b.pos().getY(), b.pos().getZ() + 0.5, DEFEND_SPEED);
 		}
+		if (HonorCity.is(server, target)) {
+			boolean[] down = {false};
+			contested |= HonorCity.defend(level, target, b.pos(), DEFEND_RANGE, HOLD_RADIUS, BREAK_REACH, by -> {
+				level.destroyBlock(b.pos(), true, by);
+				torn(level, b, by);
+				down[0] = true;
+			});
+			if (down[0]) {
+				return;
+			}
+		}
 		for (ServerPlayer player : Raids.players(level, b.pos(), HOLD_RADIUS)) {
 			Faction theirs = Factions.of(server, player.getUUID());
 			if (!player.isCreative() && player.isAlive() && theirs != null && Wars.onSide(server, theirs.id(), enemy)) {
 				contested = true;
 			}
 		}
-		long need = b.seat() ? SEAT_HOLD_TICKS : HOLD_TICKS;
+		long need = b.seat() ? HonorCity.hold(server, target, SEAT_HOLD_TICKS) : HOLD_TICKS;
 		long held = contested ? b.held() : Math.min(need, b.held() + STEP);
 		Banner now = b.withHeld(held);
 		if (held != b.held()) {
@@ -401,6 +418,7 @@ final class Banners {
 		if (b.seat()) {
 			KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.banner.seat_taken", faction.name(), target.name())
 				.withStyle(ChatFormatting.DARK_RED));
+			HonorCity.taken(server, target, b.planter().orElse(null));
 			Wars.seatTaken(server, war, side, target);
 			// (0.7.225) the lord who planted it may claim the crown
 			Faction taken = Factions.get(server, target.id());

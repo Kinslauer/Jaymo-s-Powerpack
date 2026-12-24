@@ -19,7 +19,7 @@ and run Python with `-I`.
    and the worldgen files (biome tag, template pools' json, structure and set). `stock.py` does the chests of the builds that
    came before it.
 
-Settings worth knowing: `sea` leaves the sea to the world; `land` keeps a whole island; `blend` eases the edge to the
+Settings worth knowing: `sea` leaves the sea to the world; `taper` slopes land the map never finished into it; `land` keeps a whole island; `blend` eases the edge to the
 site's floor; `place` sets blocks by hand (the cathedral's altar and beds, the port's market stalls); `seat` marks the hall a
 ruler takes; `entrance` marks the front of a pattern book's castle (Manzanares); `nether` turns water to lava and the ground
 to the Nether's.

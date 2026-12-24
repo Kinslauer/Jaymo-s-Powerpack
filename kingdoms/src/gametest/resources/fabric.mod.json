@@ -26,6 +26,8 @@
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
 			"com.jaymoskingdoms.CastleTests",
 			"com.jaymoskingdoms.FarPlacesTests",
+			"com.jaymoskingdoms.HonorCityTests",
+			"com.jaymoskingdoms.ChunkWakesTests",
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",

@@ -119,7 +119,8 @@ final class CastleSeizures {
 		RandomSource random = level.getRandom();
 		Map<String, Long> last = level.getAttachedOrElse(LAST, Map.of());
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || (f.type() != FactionType.KINGDOM && f.type() != FactionType.FIEFDOM) || Factions.keep(server, f.id()) == null) {
+			if (f.fallen() || (f.type() != FactionType.KINGDOM && f.type() != FactionType.FIEFDOM) || Factions.keep(server, f.id()) == null
+				|| FarRealms.sacred(server, f) || HonorCity.is(server, f)) {
 				continue;
 			}
 			Long was = last.get(Integer.toString(f.id()));

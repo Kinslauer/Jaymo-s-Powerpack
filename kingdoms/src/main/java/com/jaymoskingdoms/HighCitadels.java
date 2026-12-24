@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <p>The crown castles ({@link CrownCastles}) are founded the same way, the castle their seat: each kind of ready-made
  * capital is a {@link Kind}. So are the capitals cut from downloaded maps ({@link MapBuilds}): the port on its harbour,
  * the hill castle, and the old hill town, whose four quarters are four structures (the one with the great hall is founded,
- * the rest are guarded for whoever holds it), and TryzzMC's four, in quarters too, whose courts are {@link CastleCourts}', and the seven of {@link FarRealms}.
+ * the rest are guarded for whoever holds it), and TryzzMC's four, in quarters too, whose courts are {@link CastleCourts}', and those of {@link FarRealms}.
  */
 final class HighCitadels {
 	static final Identifier ID = JaymosKingdoms.id("high_citadel");
@@ -95,6 +95,9 @@ final class HighCitadels {
 		}
 		for (int i = 0; i < 9; i++) {
 			all.add(Kind.court(FarRealms.CATHEDRAL, "_" + i / 3 + "_" + i % 3));
+		}
+		for (int i = 0; i < 16; i++) {
+			all.add(Kind.court(FarRealms.HONOR, "_" + i / 4 + "_" + i % 4));
 		}
 		return List.copyOf(all);
 	}

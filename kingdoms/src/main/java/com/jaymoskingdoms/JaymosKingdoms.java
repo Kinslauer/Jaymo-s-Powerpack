@@ -1017,6 +1017,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		FarFolk.register();
 		FarSites.register();
 		FarRealms.register();
+		HonorCity.register();
+		HonorHints.register();
 		Council.register();
 		SwordSchool.register();
 		QuietPlaces.register();
@@ -1475,6 +1477,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("castle court attachments: {} {}", CastleCourts.COURTS, CastleCourts.COURTIER);
 		LOGGER.debug("far places' attachments: {} {} {} {} {} {} {} {} {} {}", FarFolk.ROLE, FarFolk.STOCKED, FarSites.SITES, FarPlaces.KNOWN, Council.STATE,
 			SwordSchool.BESTED, QuietPlaces.VISITED, QuietPlaces.BATHED, Academy.STUDY, Agnoia.SHUT);
+		LOGGER.debug("honor city attachments: {} {} {} {}", HonorCity.STATE, HonorCity.SQUIRE, HonorCity.KNIGHT, HonorHints.HEARD);
 		LOGGER.debug("pink castle attachments: {} {} {} {}", PinkCastle.HOMES, PinkCastle.PERSON, PinkCastle.GRUDGE, PinkCastle.TAKER);
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own

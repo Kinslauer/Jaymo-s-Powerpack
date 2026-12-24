@@ -74,6 +74,7 @@ public final class PlayerTemperaments {
 		Map.entry("rock_bottom", Temperaments.Temperament.GLOOMY),
 		Map.entry("trader", Temperaments.Temperament.GREEDY),
 		Map.entry("sworn", Temperaments.Temperament.DUTIFUL),
+		Map.entry("honor_squire", Temperaments.Temperament.PROUD),
 		Map.entry("pup", Temperaments.Temperament.KINDHEARTED),
 		Map.entry("heirloom", Temperaments.Temperament.PROUD));
 
