@@ -13,10 +13,10 @@
     "jaymospowers:golden_war_axe",
     "jaymospowers:diamond_war_axe",
     "jaymospowers:netherite_war_axe",
-    "jaymospowers:tinker_broad_axe",
-    "jaymospowers:tinker_minotaur_axe",
-    "jaymospowers:tinker_war_pick",
-    "jaymospowers:tinker_kama",
-    "jaymospowers:tinker_scythe"
+    "tconstruct:broad_axe",
+    "tconstruct:minotaur_axe",
+    "tconstruct:war_pick",
+    "tconstruct:kama",
+    "tconstruct:scythe"
   ]
 }

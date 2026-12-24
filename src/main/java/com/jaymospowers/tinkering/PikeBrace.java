@@ -50,7 +50,7 @@ public final class PikeBrace {
 	public static final float MAX_TIMES = 3.0F;
 	public static final int HOLD_TICKS = 30;
 
-	/** The pike: a Tinkers' tool, so its parts and stats are its data (tinkering/tool_definitions/pike.json). */
+	/** The pike: a Tinkers' tool, so its parts and stats are its data (tinkering/tool_definitions/tinker_pike.json). */
 	public static ModifiableItem PIKE;
 
 	private static final class State {
@@ -68,7 +68,7 @@ public final class PikeBrace {
 	}
 
 	public static void init() {
-		PIKE = Tinkering.tool("pike", ModifiableItem::new);
+		PIKE = Tinkering.tool("tinker_pike", ModifiableItem::new);
 		ServerTickEvents.END_SERVER_TICK.register(PikeBrace::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
 	}

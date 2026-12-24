@@ -1,6 +1,6 @@
 {
   "gives": {
-    "id": "jaymospowers:pick_head_cast"
+    "id": "tconstruct:pick_head_cast"
   },
   "max_uses": 3,
   "reputation_discount": 0.05,

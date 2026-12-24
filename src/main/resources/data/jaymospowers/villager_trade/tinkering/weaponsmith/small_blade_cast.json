@@ -1,6 +1,6 @@
 {
   "gives": {
-    "id": "jaymospowers:small_blade_cast"
+    "id": "tconstruct:small_blade_cast"
   },
   "max_uses": 3,
   "reputation_discount": 0.05,

@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:tough_handle",
+    "id": "tconstruct:tough_handle",
     "components": {
-      "jaymospowers:part_material": "pig_iron",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "pig_iron"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.pig_iron"
-          },
-          {
-            "translate": "item.jaymospowers.tough_handle"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:pig_iron"
     }
   },
   "max_uses": 3,

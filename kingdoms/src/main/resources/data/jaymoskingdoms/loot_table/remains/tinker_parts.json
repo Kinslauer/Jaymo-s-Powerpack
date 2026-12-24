@@ -11,17 +11,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "jaymospowers:pick_head",
+          "name": "tconstruct:pick_head",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "name": "jaymospowers:bow_limb",
+          "name": "tconstruct:bow_limb",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "jaymospowers:tool_binding",
+          "name": "tconstruct:tool_binding",
           "weight": 4
         }
       ]
@@ -32,9 +32,9 @@
       "condition": "fabric:registry_contains",
       "registry": "minecraft:item",
       "values": [
-        "jaymospowers:pick_head",
-        "jaymospowers:bow_limb",
-        "jaymospowers:tool_binding"
+        "tconstruct:pick_head",
+        "tconstruct:bow_limb",
+        "tconstruct:tool_binding"
       ]
     }
   ]

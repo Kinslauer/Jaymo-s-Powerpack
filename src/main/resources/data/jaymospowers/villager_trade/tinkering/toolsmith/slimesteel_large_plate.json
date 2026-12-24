@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:large_plate",
+    "id": "tconstruct:large_plate",
     "components": {
-      "jaymospowers:part_material": "slimesteel",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "slimesteel"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.slimesteel"
-          },
-          {
-            "translate": "item.jaymospowers.large_plate"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:slimesteel"
     }
   },
   "max_uses": 2,

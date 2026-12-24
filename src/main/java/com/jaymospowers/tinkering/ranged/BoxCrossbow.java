@@ -23,7 +23,7 @@ public final class BoxCrossbow {
 	/** The lever takes this much of the crossbow's load to drop the next bolt after a shot (8 ticks of a plain one's 50). */
 	static final float LEVER = 0.16F;
 
-	/** The crossbow itself: a Tinkers' tool, so its parts and stats are its data (tinkering/tool_definitions/box_crossbow.json). */
+	/** The crossbow itself: a Tinkers' tool, so its parts and stats are its data (tinkering/tool_definitions/tinker_box_crossbow.json). */
 	public static BoxCrossbowItem ITEM;
 	/** The bolts waiting in the box, the first the next to drop onto the string. */
 	public static DataComponentType<List<ItemStackTemplate>> BOX;
@@ -39,6 +39,6 @@ public final class BoxCrossbow {
 				.persistent(ItemStackTemplate.CODEC.listOf())
 				.networkSynchronized(stream)
 				.build());
-		ITEM = Tinkering.tool("box_crossbow", BoxCrossbowItem::new);
+		ITEM = Tinkering.tool("tinker_box_crossbow", BoxCrossbowItem::new);
 	}
 }

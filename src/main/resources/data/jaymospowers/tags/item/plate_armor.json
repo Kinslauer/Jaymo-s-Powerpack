@@ -62,9 +62,9 @@
 		"jaymospowers:neptune_chestplate",
 		"jaymospowers:neptune_leggings",
 		"jaymospowers:neptune_boots",
-		"jaymospowers:tinker_helmet",
-		"jaymospowers:tinker_chestplate",
-		"jaymospowers:tinker_leggings",
-		"jaymospowers:tinker_boots"
+		"tconstruct:plate_helmet",
+		"tconstruct:plate_chestplate",
+		"tconstruct:plate_leggings",
+		"tconstruct:plate_boots"
 	]
 }

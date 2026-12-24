@@ -2,19 +2,19 @@
   "replace": false,
   "values": [
     {
-      "id": "jaymospowers:tool_station",
+      "id": "tconstruct:tinker_station",
       "required": false
     },
     {
-      "id": "jaymospowers:tool_forge",
+      "id": "tconstruct:tinkers_anvil",
       "required": false
     },
     {
-      "id": "jaymospowers:part_builder",
+      "id": "tconstruct:part_builder",
       "required": false
     },
     {
-      "id": "jaymospowers:crafting_station",
+      "id": "tconstruct:crafting_station",
       "required": false
     },
     {

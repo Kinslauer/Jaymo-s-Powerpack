@@ -34,11 +34,11 @@
 			"required": false
 		},
 		{
-			"id": "jaymospowers:smeltery_controller",
+			"id": "tconstruct:smeltery_controller",
 			"required": false
 		},
 		{
-			"id": "jaymospowers:seared_drain",
+			"id": "tconstruct:seared_drain",
 			"required": false
 		},
 		{

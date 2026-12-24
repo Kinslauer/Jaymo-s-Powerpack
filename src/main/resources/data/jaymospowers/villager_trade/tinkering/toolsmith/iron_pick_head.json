@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:pick_head",
+    "id": "tconstruct:pick_head",
     "components": {
-      "jaymospowers:part_material": "iron",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "iron"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.iron"
-          },
-          {
-            "translate": "item.jaymospowers.pick_head"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:iron"
     }
   },
   "max_uses": 6,

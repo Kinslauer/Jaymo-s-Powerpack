@@ -1,6 +1,6 @@
 {
   "gives": {
-    "id": "jaymospowers:ingot_cast"
+    "id": "tconstruct:ingot_cast"
   },
   "max_uses": 3,
   "reputation_discount": 0.05,
