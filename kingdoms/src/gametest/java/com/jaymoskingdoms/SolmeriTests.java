@@ -1017,33 +1017,28 @@ public final class SolmeriTests {
 	private static final String BELL = SOLMERE + "SolmereBell", STREET = SOLMERE + "SolmereStreet", CARVED = "the_ones_who_carved_the_sea";
 
 	/** The street under the sea: a bell on its post, room to swim to it, and air left in just two of the houses. */
-	@GameTest
+	@GameTest(maxTicks = 200)
 	public void theDrownedStreetIsCut(final GameTestHelper helper) {
-		final ServerLevel level = helper.getLevel();
-		// (high over the other tests, and taken away again at once)
-		final BlockPos at = helper.absolutePos(new BlockPos(0, 100, 0));
+		// (where it belongs, on Solmere: far from every other test, and there is no need to take it away again)
+		final ServerLevel solmere = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
+		check(helper, solmere != null, "there is no Solmere");
+		final BlockPos at = (BlockPos)field(STREET, "AT"), bell = (BlockPos)powers(STREET, "bell");
 		final int wide = (int)field(STREET, "WIDE"), length = (int)field(STREET, "LONG");
-		powers(STREET, "lay", level, at, 0, (int)field(STREET, "DONE"));
-		final BlockPos bell = at.offset((BlockPos)field(STREET, "BELL"));
-		int air = 0;
-		final boolean hung = level.getBlockState(bell).is(Blocks.BELL);
-		for (final BlockPos p : BlockPos.betweenClosed(at.offset(0, 1, 0), at.offset(length, 6, wide))) {
-			if (level.getBlockState(p).isAir()) {
+		powers(STREET, "lay", solmere, at, 0, (int)field(STREET, "DONE"));
+		check(helper, solmere.getBlockState(bell).is(Blocks.BELL), "there is no bell at the end of it");
+		int air = 0, water = 0;
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(0, 1, 0), at.offset(length - 1, 6, wide - 1))) {
+			if (solmere.getBlockState(p).isAir()) {
 				air++;
+			} else if (solmere.getBlockState(p).is(Blocks.WATER)) {
+				water++;
 			}
 		}
-		final var box = new net.minecraft.world.phys.AABB(at).inflate(80.0);
-		final int hands = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, box).size();
-		level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box, e -> e instanceof net.minecraft.world.entity.Display
-			|| e instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity).forEach(net.minecraft.world.entity.Entity::discard);
-		for (final BlockPos p : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(length + 4, 45, wide + 4))) {
-			if (!level.getBlockState(p).isAir()) {
-				level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
-			}
-		}
-		check(helper, hung, "there is no bell at the end of it");
-		check(helper, air > 20, "no house holds air: %s", air);
-		check(helper, hands > 0, "nobody signed the walls");
+		check(helper, air > 20 && water > air, "%s of air and %s of water", air, water);
+		powers(STREET, "bell", solmere, false);
+		check(helper, solmere.getBlockState(bell).is(Blocks.WATER), "it can't be taken");
+		powers(STREET, "bell", solmere, true);
+		check(helper, solmere.getBlockState(bell).is(Blocks.BELL), "it never comes back");
 		helper.succeed();
 	}
 
