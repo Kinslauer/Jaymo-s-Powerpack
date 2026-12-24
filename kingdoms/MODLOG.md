@@ -30583,3 +30583,13 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - The Solmeri blood can't hold Valor (`Valor.unbound`): Gravitas is theirs instead (Andy's picks, 2026-12-24).
 - The blood's flaw line on the heritage and life story pages now says nothing other folk call a power will ever come to them, and that only the Xeno-Band still closes on them. It no longer mentions ki costing double, since one of the blood can't have ki.
 - Built; not played.
+
+## 0.25.41 (2026-12-24): The server starts again with the new castles in (FrozenLib crash on load) (#4103)
+
+- **Fix**: the dedicated server stopped while loading datapacks (`AssertionError` in FrozenLib's
+  `StructureSetAndPlacementInterface.frozenLib$addGenerationConditions`). FrozenLib (in the pack for Luna Slimes) calls
+  that on every structure set's placement, and a placement class that implements `StructurePlacement` directly has to
+  bring its own. Kingdoms' five now do: `Lone`, `CaveHollow.Middle`, and `MapBuilds`' `Quarter`, `KeptTo` and `Fixed`.
+  Where the builds stand hasn't changed. Same crash as the Strand's in Powers (#3875).
+- Compiled; method names and descriptors checked with javap against the FrozenLib in the pack. Not booted with the
+  full pack.
