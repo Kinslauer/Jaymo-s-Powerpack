@@ -158,7 +158,7 @@ public final class SolmeriFlight {
 
 	/**
 	 * Whether {@code player}, flying at {@code throttle}, goes through what's ahead this tick instead of hitting it (both sides;
-	 * {@code PlayerFlightGhostMixin} asks it before the player moves): fast enough to break things, and nothing in the way
+	 * {@code PlayerFlightGhostMixin} asks it as the player moves): fast enough to break things, and nothing in the way
 	 * this tick too hard to break. The server breaks what's there ({@link #drill}).
 	 */
 	public static boolean ghosts(Player player, float throttle) {
