@@ -184,7 +184,7 @@ public final class TestUnlocks {
 			if (legend) {
 				kingdoms(player, "warriorborn");
 			}
-			OneHolder.bypassed(() -> Powers.set(player, power));
+			OneHolder.bypassed(() -> HeavyBlood.bypassed(() -> Powers.set(player, power)));
 			if (legend) {
 				com.jaymospowers.power.zfighter.ZFighterLegendary.bornLegend(player);
 			}

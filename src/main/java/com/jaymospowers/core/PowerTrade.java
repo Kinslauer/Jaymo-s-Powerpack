@@ -115,7 +115,8 @@ public final class PowerTrade {
 		OFFERS.remove(b.getUUID());
 		InteractionHand ha = holding(a, earring), hb = holding(b, earring);
 		Power pa = Powers.of(a), pb = Powers.of(b);
-		if (ha == null || hb == null || pa == null || pb == null || pa == pb) {
+		// (nor can one born to a blood that takes no power take the other's: HeavyBlood)
+		if (ha == null || hb == null || pa == null || pb == null || pa == pb || HeavyBlood.refusesTold(a, pb) || HeavyBlood.refusesTold(b, pa)) {
 			for (ServerPlayer one : new ServerPlayer[] {a, b}) {
 				one.sendOverlayMessage(Component.translatable("message.jaymospowers.trade.failed").withStyle(ChatFormatting.GRAY));
 			}

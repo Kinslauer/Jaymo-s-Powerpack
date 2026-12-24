@@ -582,7 +582,9 @@ public final class Valor {
 	public static boolean unbound(Entity e) {
 		if (e instanceof Player p) {
 			Classes.PlayerClass c = Classes.classOf(p);
-			return c == Classes.PlayerClass.MAGE || c == Classes.PlayerClass.SORCERER || Mana.attuned(p) || "zfighter".equals(PowersCompat.power(p));
+			// (Andy's picks, 2026-12-24) nor the Solmeri blood, which never takes a power: Gravitas is their Valor
+			return c == Classes.PlayerClass.MAGE || c == Classes.PlayerClass.SORCERER || Mana.attuned(p) || "zfighter".equals(PowersCompat.power(p))
+				|| Heritage.is(p, Heritage.Kind.SOLMERI);
 		}
 		return Will.caster(e);
 	}

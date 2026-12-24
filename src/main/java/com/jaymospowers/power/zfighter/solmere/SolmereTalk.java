@@ -76,6 +76,8 @@ public final class SolmereTalk {
 		}
 		options.add(answer(player, mob, "who"));
 		options.add(answer(player, mob, "hidden"));
+		// (Andy, 2026-12-24: they scoff at anyone who would call what others have "power" at all)
+		options.add(answer(player, mob, "powers"));
 		options.add(arms(player, mob, "arms", null));
 		measure(player, mob, options);
 		if (!earned) {

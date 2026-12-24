@@ -600,9 +600,10 @@ public final class ZFighterWishes {
 	private static boolean power(ServerPlayer player, boolean zfighter) {
 		if (zfighter) {
 			ZFighterTraining.grant(player, WISH_TP);
-		} else if (Powers.of(player) == null) {
+		} else if (Powers.of(player) == null && !com.jaymospowers.core.HeavyBlood.refusesTold(player, ZFighterPower.INSTANCE)) {
 			Powers.set(player, ZFighterPower.INSTANCE);
 		} else {
+			// (a power already, or a blood that takes none, the Solmeri's: the wish is worth levels instead)
 			player.giveExperienceLevels(WISH_LEVELS);
 		}
 		return true;

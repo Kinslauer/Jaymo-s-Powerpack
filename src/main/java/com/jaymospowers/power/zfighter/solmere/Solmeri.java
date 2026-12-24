@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
-import com.jaymospowers.power.zfighter.ZFighterNpcKi;
 import com.jaymospowers.power.zfighter.ZFighterStrings;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -56,8 +55,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Solmeri, the people of {@link Solmere} (Andy's picks, 2026-12-23): Z Fighters who train their bodies and hardly ever their
- * ki. Every one of them flies, hits far harder than a night-raid tyrant and shrugs off blows; only the warriors and the ruler
- * throw blasts. MCA villagers (Kingdoms' {@code ZFighterFolk}) whom this class walks, flies and fights; without Kingdoms and MCA
+ * ki. Every one of them flies, hits far harder than a night-raid tyrant and shrugs off blows; none of them throws a blast (Andy,
+ * 2026-12-24: theirs is a blood that never takes a power, Powers' {@code HeavyBlood}). MCA villagers (Kingdoms' {@code ZFighterFolk}) whom this class walks, flies and fights; without Kingdoms and MCA
  * the homeland stands empty.
  * <ul>
  * <li><b>Homes.</b> Everyone lives at a place in the homeland ({@code solmere/homes.json}, read off the beds, doors and people of
@@ -613,9 +612,6 @@ public final class Solmeri {
 		double fists = FISTS[standing];
 		ZFighterStrings.engage(level, mob, foe, new ZFighterStrings.Cfg(fists, BLOW, FINISHER, SLAM, BLOW_TICKS[standing], REST[standing], null, COLOR,
 			RUSH[standing], false));
-		if (standing != ORDINARY) {
-			ZFighterNpcKi.decide(level, mob, foe, fists, COLOR);
-		}
 	}
 
 	// ---- idle -----------------------------------------------------------------------------------------------------------

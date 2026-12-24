@@ -157,6 +157,10 @@ public final class Callings {
 			|| "darktide".equals(powerName) && !com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player)) {
 			return;
 		}
+		// (no power calls one born to a blood that takes none, but the Xeno-Band: HeavyBlood)
+		if (HeavyBlood.refuses(player, power)) {
+			return;
+		}
 		// the first power to call them is theirs for certain; another power's calling changes nothing after that
 		Power claimed = power(player);
 		if (claimed != null && claimed != power) {
