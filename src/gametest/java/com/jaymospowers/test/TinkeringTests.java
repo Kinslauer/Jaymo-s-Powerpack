@@ -209,6 +209,12 @@ public final class TinkeringTests {
 			Molten.INGOT);
 		check(helper, Melting.of(new ItemStack(Items.NETHERITE_INGOT)).isEmpty(), "netherite doesn't melt by our rules");
 		check(helper, Melting.of(new ItemStack(Items.STICK)).isEmpty(), "a stick doesn't melt");
+		for (Item kept : List.of(Items.NETHERITE_INGOT, Items.NETHERITE_BLOCK, Items.NETHERITE_SWORD, Items.NETHERITE_CHESTPLATE)) {
+			check(helper, Melting.all(new ItemStack(kept)).isEmpty(), "%s doesn't melt by Tinkers' rules either", kept);
+		}
+		for (Item metal : List.of(Items.IRON_INGOT, Items.COPPER_SWORD, Items.COPPER_BOOTS, Items.COPPER_HORSE_ARMOR, Items.NETHERITE_SCRAP)) {
+			check(helper, !Melting.all(new ItemStack(metal)).isEmpty(), "%s melts", metal);
+		}
 		helper.succeed();
 	}
 

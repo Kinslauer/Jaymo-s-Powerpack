@@ -72,7 +72,8 @@ def models_in(node, out):
     if isinstance(node, dict):
         for k, v in node.items():
             if k == "model" and isinstance(v, str):
-                out.add(v)
+                # a bucket is one model with its own liquid drawn in it
+                out.add(f"{v} of {node['fluid']}" if isinstance(node.get("fluid"), str) else v)
             else:
                 models_in(v, out)
     elif isinstance(node, list):
@@ -109,6 +110,9 @@ def main():
         if props in changed and old and version_of((ROOT / props).read_text()) != old:
             errors.append(f"{props}: don't change version= (master's is {old}). The release step bumps it after "
                           f"the merge; put a change note in changes/{folder}/ instead.")
+        # (a new mod's own MODLOG starts as a header, with no entries)
+        if log in added and not re.search(r"^## ", (ROOT / log).read_text(encoding="utf-8"), re.M):
+            continue
         if log in changed and int((git("diff", "--numstat", merge_base, "HEAD", "--", log).split() or ["0"])[0]):
             errors.append(f"{log}: don't add to the MODLOG. Put the entry in changes/{folder}/<branch-name>.md; "
                           f"the release step appends it with the new version after the merge.")
