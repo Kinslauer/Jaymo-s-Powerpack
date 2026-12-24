@@ -52,6 +52,11 @@ public final class Uncraftable {
 	 * ({@code power/chrono/future/FutureFlashlights}).
 	 */
 	static final Set<String> FUTURE_ONLY = Set.of("illuminated:flashlight");
+	/**
+	 * Andy (Immersive Aircraft picks, 2026-12-23): the biplane is cut, "too modern for the pack". Its bamboo hopper recipe
+	 * took two biplanes; Jaymo's Kingdoms gives the hopper one of its own (jaymoskingdoms:aircraft/bamboo_hopper).
+	 */
+	static final Set<String> AIRCRAFT_CUT = Set.of("immersive_aircraft:biplane", "immersive_aircraft:bamboo_hopper");
 
 	/**
 	 * (RPG Series) Rogues &amp; Warriors' and Archers' stone, iron and golden weapons are forged from heads
@@ -151,7 +156,7 @@ public final class Uncraftable {
 		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))) {
 			return false;
 		}
-		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
+		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !AIRCRAFT_CUT.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
 			&& !com.jaymospowers.compat.ButterfingersFuture.factionOnly(id);
 	}
 }
