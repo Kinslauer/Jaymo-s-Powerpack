@@ -98,7 +98,7 @@ public final class CastleTests {
 	}
 
 	/** Every build's tiles are there, and none reaches further from its start than a structure may. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void everyCastleHasItsTiles(final GameTestHelper helper) {
 		final var manager = helper.getLevel().getServer().getStructureTemplateManager();
 		int builds = 0;
@@ -123,7 +123,7 @@ public final class CastleTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void everyRoomsChestHasSomething(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (final String room : List.of("armory", "kitchen", "library", "treasury", "ruin")) {
@@ -139,7 +139,7 @@ public final class CastleTests {
 	}
 
 	/** The hollow: open over its floor, rock left under the land, water in its walls gone. */
-	@GameTest(skyAccess = true)
+	@GameTest(skyAccess = true, environment = "jaymoskingdoms-test:castles")
 	public void theHollowIsDugUnderTheLand(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (int x = 0; x < 8; x++) {
@@ -161,7 +161,7 @@ public final class CastleTests {
 	}
 
 	/** A fairy person: Faerie, half as tall; sells sweets; a caught small one shuts them and the Rubber-folk up; letting her go mends it with the first. */
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:castles")
 	public void theFairiesRememberABottle(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -258,7 +258,7 @@ public final class CastleTests {
 	}
 
 	/** The high elves: five times the price, no work or crown for an outsider; three deeds bring the price down, the crown stays theirs. */
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:castles")
 	public void theHighElves(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -284,7 +284,7 @@ public final class CastleTests {
 	 * A thrown stick stays in a vampire and burns it, and lights it again if something puts it out (as going down does). It
 	 * lands on the chest: in the head it would put them down, which puts them out for a moment.
 	 */
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:castles")
 	public void aThrownStickStakes(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();

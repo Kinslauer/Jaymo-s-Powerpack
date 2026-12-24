@@ -39,7 +39,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
-/** Game tests for the places cut from Silveran666's and VarunaLLC's maps: who lives in them and what they do for you, or to you. */
+/**
+ * Game tests for the places cut from Silveran666's and VarunaLLC's maps: who lives in them and what they do for you, or to you.
+ * (In a batch of their own, as all the castles' tests: they fill whole houses, which would crowd the townsfolk of the tests
+ * beside them.)
+ */
 public final class FarPlacesTests {
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
@@ -109,7 +113,7 @@ public final class FarPlacesTests {
 		server.overworld().setAttached(CastleCourts.COURTS, Map.copyOf(next));
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theFarPlacesHaveTheirSets(final GameTestHelper helper) {
 		final var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
 		for (final String set : List.of("great_castle_nw", "sword_school", "great_tree", "bathhouse", "grey_town", "dark_spires", "stilt_village", "island_cathedral_1_1", "hill_palace_se",
@@ -127,7 +131,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The Judge's palace's great hall stands where Powers wakes the dead: its floor under their feet, open air to walk in, a roof over all. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void thePalaceStandsWhereTheDeadWake(final GameTestHelper helper) {
 		final var site = (MapBuilds.Site)helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(JaymosKingdoms.id("quartz_palace"));
 		final int mx = 1248 * 16 + 8, mz = 1249 * 16 + 8;
@@ -170,7 +174,7 @@ public final class FarPlacesTests {
 	}
 
 	/** Three masters in turn: each only after the one before, a loss changes nothing, and the last gives their blade once. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theSwordSchool(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -195,7 +199,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The hermit counts one visit a day and gives on the fourth; the bath costs its price, washes harm off and lifts for a day. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theHermitAndTheBath(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -216,7 +220,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The red town after dark: strangers are fair game on the street, not in the inn, and never by day over a shut counter. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theRedTown(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -238,7 +242,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The spires sell what our mages make, a little under the asking price. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theSpiresSellMagic(final GameTestHelper helper) {
 		floor(helper);
 		final String key = site(helper, FarTowns.SPIRES, Map.of());
@@ -259,7 +263,7 @@ public final class FarPlacesTests {
 	}
 
 	/** Settlers over ten days; the pirates' captain in his harness, harder than his men. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theHoldsThatAreWon(final GameTestHelper helper) {
 		floor(helper);
 		check(helper, WonHolds.due(0) == 0 && WonHolds.due(1) >= 1 && WonHolds.due(5) < WonHolds.SETTLERS && WonHolds.due(10) == WonHolds.SETTLERS && WonHolds.due(400) == WonHolds.SETTLERS,
@@ -304,7 +308,7 @@ public final class FarPlacesTests {
 	}
 
 	/** Harm on Agnoia shuts it for ten days. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theDruidsPutYouOut(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -358,7 +362,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The rulers' floor: a name well thought of carries further, and nobody's word is certain. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void aRulersWord(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
@@ -373,7 +377,7 @@ public final class FarPlacesTests {
 	}
 
 	/** The hanging town's four windmills, whichever way the town is turned: sails clear of every wall, and a shaft that reaches its stone. */
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:castles")
 	public void theHangingTownsWindmillsReachTheirStones(final GameTestHelper helper) throws ReflectiveOperationException {
 		final ServerLevel level = helper.getLevel();
 		final var site = (MapBuilds.Site)level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(JaymosKingdoms.id("hanging_town"));
@@ -415,7 +419,7 @@ public final class FarPlacesTests {
 	}
 
 	/** Rustfall's factory posts its foreman, with a name, a bar and more to it than a war mech, and none of its machines leaves. */
-	@GameTest(skyAccess = true)
+	@GameTest(skyAccess = true, environment = "jaymoskingdoms-test:castles")
 	public void theFactoryHasItsForeman(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
