@@ -72,8 +72,11 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class MapBuilds {
-	/** A structure's pieces are looked for this far (blocks) from its start chunk's middle: eight chunks, less the chunk's own half. */
-	static final int REACH = 127;
+	/**
+	 * A structure's pieces are looked for this far (blocks) from its start chunk's middle: chunks up to eight away have it, so
+	 * eight chunks and the start's own half, less one.
+	 */
+	static final int REACH = 134;
 	/** A quarter's start chunk lies this many chunks each way from the build's middle. */
 	static final int QUARTER_CHUNKS = 6;
 	/** The ground, or the sea's bed, is read this far apart (blocks). */

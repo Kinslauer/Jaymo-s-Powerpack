@@ -76,6 +76,15 @@ public final class CastleTests {
 		return f;
 	}
 
+	/** How far a tile {@code d} from its build's middle is from the start of the structure that places it (0 for another quarter's tile). */
+	private static int reach(final MapBuilds.Site site, final int d, final boolean x) {
+		if (site.quarter.isEmpty()) {
+			return Math.abs(d);
+		}
+		final int side = site.quarter.get(x ? 0 : 1);
+		return (d < 0 ? 0 : 1) != side ? 0 : Math.abs(d - (side == 0 ? -1 : 1) * MapBuilds.QUARTER_CHUNKS * 16);
+	}
+
 	/** Every build's tiles are there, and none reaches further from its start than a structure may. */
 	@GameTest
 	public void everyCastleHasItsTiles(final GameTestHelper helper) {
@@ -89,9 +98,7 @@ public final class CastleTests {
 			for (final MapBuilds.Part part : site.parts) {
 				final StructureTemplate t = manager.get(part.template()).orElse(null);
 				check(helper, t != null && t.getSize().getX() > 0, "%s lacks %s", e.getKey().identifier(), part.template());
-				final int off = site.quarter.isEmpty() ? 0 : MapBuilds.QUARTER_CHUNKS * 16;
-				final int wide = Math.max(t.getSize().getX(), t.getSize().getZ()) / 2 + 1;
-				check(helper, Math.max(Math.abs(part.dx()), Math.abs(part.dz())) + wide - off <= MapBuilds.REACH, "%s reaches too far", part.template());
+				check(helper, reach(site, part.dx(), true) + t.getSize().getX() / 2 + 1 <= MapBuilds.REACH && reach(site, part.dz(), false) + t.getSize().getZ() / 2 + 1 <= MapBuilds.REACH, "%s reaches too far", part.template());
 			}
 		}
 		check(helper, builds >= 25, "only %s builds", builds);
