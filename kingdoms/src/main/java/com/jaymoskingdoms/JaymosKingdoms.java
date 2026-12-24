@@ -1684,6 +1684,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a camp struck sends a runner to its fire to blow the horn, then patrols and defends until it's safe
 		CampAlarm.register();
 		Drummers.register();
+		SquadCalls.register();
 		CampRacket.register();
 		// (the wild goose, its roast and its calls: Andy's migration picks)
 		com.jaymoskingdoms.geese.Geese.register();

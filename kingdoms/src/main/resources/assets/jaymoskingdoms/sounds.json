@@ -9363,5 +9363,19 @@
 		"sounds": [
 			"jaymoskingdoms:block/reinforced_chest_unlock"
 		]
+	},
+	"squad.horn": {
+		"sounds": [
+			"jaymoskingdoms:squad/horn_1",
+			"jaymoskingdoms:squad/horn_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.squad.horn"
+	},
+	"squad.charge": {
+		"sounds": [
+			"jaymoskingdoms:squad/charge_1",
+			"jaymoskingdoms:squad/charge_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.squad.charge"
 	}
 }
