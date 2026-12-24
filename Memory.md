@@ -1414,3 +1414,29 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
 - 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
 - 2026-12-23 long-defence-one-take-in-game: The task was moved to Agents/Done.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
+- 2026-12-23 long-defence-one-take-in-game: The task moved to Agents/Done.
+- 2026-12-23 teaser-city-in-game: Five shots played in Bramreach, a walled farm town with an ATi sandstone castle nearby.
+- 2026-12-23 teaser-city-in-game: Notus's and Boreas's clips fixed from one frame to two seconds for low-end performance.
+- 2026-12-23 teaser-city-in-game: The main teaser command remains unbuilt, pending Andy's pick and the water half plan.
+- 2026-12-23 teaser-frozen-field-in-game: STATUS changed from working to done.
+- 2026-12-23 teaser-frozen-field-in-game: No other facts were added to the note.
+- 2026-12-24 primal-animals: Patch 1 through Patch 5 added deer, eagles, bears, and other primal animals with specific behaviors.
+- 2026-12-24 primal-animals: OffRoofs moves walkers spawned on trees or roofs while letting nestlings stay put.
+- 2026-12-24 primal-animals: Five patches merged with green game tests and three approved lore paragraphs pending play.
+- 2026-12-24 primal-animals: PR #4040 was merged into the master branch.
+- 2026-12-24 primal-animals: The task was moved to the Agents/Done folder.
+- 2026-12-24 solar-day-plan: Andy finished the deep-space turn to match far worlds' own clocks.
+- 2026-12-24 solar-day-plan: Step 9 added the worlds moving on their orbits.
+- 2026-12-24 solar-day-plan: Steps 1 through 8 were already merged from previous PRs.
+- 2026-12-24 solar-day-plan: Step 9 built on branch claude/solar-orbits with the sun at the middle.
+- 2026-12-24 solar-day-plan: The model uses x10 Kepler scaling and calculates fuel by distance.
+- 2026-12-24 solar-day-plan: Issues remain regarding objects still positioned against the sun.
+- 2026-12-24 solar-day-plan: Merged issues #4057 and #4061 to complete the solar day plan.
+- 2026-12-24 solar-day-plan: The entire solar day plan is now built.
+- 2026-12-24 solar-day-plan: Nothing remains pending or blocked.
+- 2026-12-24 solmeri-starter-heritage: The Solmeri flight moved from Viltrumite Flight with a rewritten GravitasClient and new steering logic.
+- 2026-12-24 solmeri-starter-heritage: Pending porting of core player abilities like Lethal Chop and the plague effect causing lag.
+- 2026-12-24 solmeri-starter-heritage: The flight remains gated on Gravitas, following whatever heritage the current player possesses.
