@@ -179,6 +179,10 @@ public final class ToolBuilds {
 		b.add(build(air + "industrial_gears", List.of(part(binding, Family.METAL), part(binding, Family.METAL), part(binding, Family.COPPER)), "minecraft:lever"));
 		b.add(build(air + "steel_boiler", List.of(part(plate, Family.METAL), part(plate, Family.METAL)), air + "boiler", "minecraft:blast_furnace"));
 		b.add(build(air + "sturdy_pipes", List.of(part(handle, Family.METAL), part(handle, Family.COPPER)), "minecraft:copper_ingot", "minecraft:copper_ingot"));
+		// ---- Immersive Machinery: the tunnel digger's iron drill head (forged, never made on the grid; its diamond and
+		// netherite heads are smithed from it as he made them) ----
+		b.add(build("immersive_machinery:iron_drill", List.of(part(PartType.PICK_HEAD, Family.METAL), part(PartType.PICK_HEAD, Family.METAL),
+			part(plate, Family.METAL)), "minecraft:iron_block"));
 		return List.copyOf(b);
 	}
 

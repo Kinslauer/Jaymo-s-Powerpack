@@ -415,6 +415,7 @@ public final class FrontierWear {
 			ImmersiveArmorsCompat.shepherd(offers);
 		} else if (job.equals("fisherman")) {
 			AircraftCompat.fisherman(level, f, offers);
+			MachineryCompat.fisherman(level, f, offers);
 		}
 	}
 

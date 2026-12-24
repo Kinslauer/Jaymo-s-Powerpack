@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CER",
+    "HPH",
+    "   "
+  ],
+  "key": {
+    "R": "immersive_machinery:redstone_mechanism",
+    "C": "minecraft:copper_ingot",
+    "H": "immersive_aircraft:hull",
+    "E": "immersive_aircraft:engine",
+    "P": "immersive_aircraft:propeller"
+  },
+  "result": {
+    "id": "immersive_machinery:redstone_sheep"
+  }
+}
