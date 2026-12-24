@@ -498,6 +498,26 @@ Andy, in the app: carry on as a new branch and PR (`claude/solar-moon-orbit`, me
   days to the next king tide). The almanac and the Tideborn elders' tide tables came with Solar day 8 (below) (the plan offered "the
   almanac or a fisherman's talk").
 
+### Built (Solar day 6, #3011: step 3, one layout, Cinder the evening star)
+- **One layout** in `core/Solar` ("the system"): each far world's place on home's sky (`Solar.SKY`), the Black Reef's and
+  Solmere's bearings, and the star map's orbits (`Solar.mapPlace`). Home's night lights, the telescope hunt, deep space
+  (`SpaceFlight.planet`) and the star map all read it, so a world's light, its deep-space place and its map place stand
+  the same way from home (checked by a script: every map bearing from home equals its sky right ascension).
+- **Cinder is the evening star**, 30 degrees east of the sun: low in the west at dusk, setting about two hours after the sun.
+- **Worlds turn in deep space** (`Solar.turned`, `Solar.spin`) at their own days; the Pale Moon faces home, the Verdant
+  World its giant; home's picture holds still and only its city lights turn.
+
+### Built (Solar day 7, #3033: step 4, the sky from each world)
+- `ZFighterFarSkyMixin`: no game moon over the Pale Moon (home hangs there), Rustfall, Glacia or the ring; the sun at its
+  true size per world (`Solar.sunSize`). Home over the Pale Moon and the giant over the Verdant World follow their own day.
+- `ZFighterSunMoon`: Verdant sun strength and Warrior-born night strength count by each far world's own day under its open
+  sky (the full-moon extra stays at home); stored sunlight (`ZFighterStoredSun`) in deep space's sun.
+
+### Fixed (2026-12-24): far worlds' turn kept in step with their ground
+Deep space turned Rustfall, Glacia and Solmere by home's clock, though their ground goes by its own clock (sleeping
+there moves it on), so the two drifted apart. `Solar.ownClock` reads each world's own clock (the clocks are kept for the
+whole server and sent to every player), and the painted pictures and the real land in deep space turn by it.
+
 ### Built (2026-12-09, Solar day 8: T6 and the tide tables)
 Andy's picks (pick page, 2026-12-09): the sea moves up and down a block, two up at a king tide; any natural shore; no
 margin from builds; 48 blocks round each player; home only; `/tides on|off`; lag measured in the cloud, then on the Deck;
@@ -524,6 +544,8 @@ the almanac's short table; Tideborn elders hand out a written tide table, once a
 7. Step 4 (the sky from each world).
 8. T6 behind a setting, off by default; measure the lag before anyone turns it on.
 9. Later, Andy's call: the other worlds on their orbits (A3).
+
+Steps 1 to 8 are built (all merged). Step 9 is next (Andy, 2026-12-24: "Leftovers, then orbits").
 
 ---
 
