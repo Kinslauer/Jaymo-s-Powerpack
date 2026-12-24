@@ -139,6 +139,13 @@ public final class Uniforms {
 		villager.setClothes(POOR.get(villager.getRandom().nextInt(POOR.size())));
 	}
 
+	/** {@code mob} (if MCA's) wears the {@code which}th of the plain wools, or any of them if that is below 0. */
+	static void wool(net.minecraft.world.entity.Mob mob, int which) {
+		if (mob instanceof VillagerEntityMCA v) {
+			v.setClothes(POOR.get(which < 0 ? v.getRandom().nextInt(POOR.size()) : which % POOR.size()));
+		}
+	}
+
 	/** {@code clothes} are one of ours. */
 	static boolean ours(@Nullable String clothes) {
 		return clothes != null && clothes.startsWith(PREFIX);

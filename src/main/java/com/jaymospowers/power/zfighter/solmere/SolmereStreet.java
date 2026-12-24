@@ -53,6 +53,8 @@ final class SolmereStreet {
 	/** The floor's corner in the world (west, floor, north), and how long, wide and deep it is inside its walls. */
 	static final BlockPos AT = new BlockPos(164, 19, -573);
 	static final int LONG = 48, WIDE = 26, SEA = 62;
+	/** From the floor up to the sea's top. */
+	private static final int DEEP = SEA - AT.getY();
 	/** The walls are this thick, and stand at least this high where the ground beside them is lower. */
 	private static final int THICK = 2, WALL_LEAST = 14;
 	/** Laid this many columns a tick, once someone is this near. */
@@ -141,11 +143,10 @@ final class SolmereStreet {
 
 	private static void column(ServerLevel level, BlockPos at, int x, int z) {
 		boolean wall = x < 0 || z < 0 || x >= LONG || z >= WIDE;
-		int top = SEA - at.getY();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		if (wall) {
 			int ground = 0;
-			for (int y = top; y > 0; y--) {
+			for (int y = DEEP; y > 0; y--) {
 				if (solid(level.getBlockState(p.setWithOffset(at, x, y, z)))) {
 					ground = y;
 					break;
@@ -163,7 +164,7 @@ final class SolmereStreet {
 			return;
 		}
 		level.setBlock(p.setWithOffset(at, x, -1, z), Blocks.STONE.defaultBlockState(), FLAGS);
-		for (int y = 0; y <= top; y++) {
+		for (int y = 0; y <= DEEP; y++) {
 			BlockState want = inside(x, y, z);
 			p.setWithOffset(at, x, y, z);
 			if (level.getBlockState(p) != want) {

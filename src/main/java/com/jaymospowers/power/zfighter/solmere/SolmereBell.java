@@ -475,15 +475,18 @@ public final class SolmereBell {
 
 	// ---- him, on the shore -------------------------------------------------------------------------------------------------------
 
-	private static @Nullable PathfinderMob guest(ServerLevel level, Vec3 at, int standing, boolean female, boolean plain) {
+	/** What they wear: the city's uniform, any of the plain wools, or (0 up) that one of them. */
+	private static final int UNIFORM = -2, ANY = -1;
+
+	private static @Nullable PathfinderMob guest(ServerLevel level, Vec3 at, int standing, boolean female, int wool) {
 		making = true;
 		try {
 			PathfinderMob mob = Solmeri.make(level, at, level.getRandom().nextFloat() * 360.0F, standing, female);
 			if (mob != null) {
 				mob.addTag(GUEST_TAG);
-				if (plain) {
+				if (wool != UNIFORM) {
 					// (in clothes of their own, not the city's)
-					KingdomsCompat.call("CameDown", "plain", new Class<?>[] {PathfinderMob.class}, null, mob);
+					KingdomsCompat.call("CameDown", "wool", new Class<?>[] {PathfinderMob.class, int.class}, null, mob, wool);
 					Solmeri.become(mob, standing);
 				}
 			}
@@ -495,7 +498,7 @@ public final class SolmereBell {
 
 	/** Him, at {@code at}: the same face every time, white-haired, with gold over both shoulders. */
 	private static @Nullable PathfinderMob him(ServerLevel level, Vec3 at, boolean goodCoat) {
-		PathfinderMob mob = guest(level, at, Solmeri.ORDINARY, false, !goodCoat);
+		PathfinderMob mob = guest(level, at, Solmeri.ORDINARY, false, goodCoat ? UNIFORM : 0);
 		if (mob == null) {
 			return null;
 		}
@@ -1007,10 +1010,11 @@ public final class SolmereBell {
 				continue;
 			}
 			Vec3 at = come ? away(level, bell, turn + i * Math.PI * 2.0 / (HUNTERS + 1)) : under(level, bell, 5 + i * 5);
-			PathfinderMob mob = guest(level, at, Solmeri.WARRIOR, she || level.getRandom().nextBoolean(), true);
+			PathfinderMob mob = guest(level, at, Solmeri.WARRIOR, she || level.getRandom().nextBoolean(), she ? 3 : ANY);
 			if (mob == null) {
 				return;
 			}
+			// (it comes to their hand as our own stone javelin: CrudeTools)
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SPEAR));
 			if (she) {
 				Story s = story(level);
@@ -1111,7 +1115,7 @@ public final class SolmereBell {
 	}
 
 	private static @Nullable PathfinderMob city(ServerLevel level, Vec3 at, int standing, boolean female) {
-		PathfinderMob mob = guest(level, at, standing, female, false);
+		PathfinderMob mob = guest(level, at, standing, female, UNIFORM);
 		if (mob != null) {
 			CITY.add(mob);
 		}
@@ -1473,7 +1477,7 @@ public final class SolmereBell {
 
 	static void comes(ServerLevel level, ServerPlayer player, Mob beast) {
 		Vec3 at = away(level, player.blockPosition(), level.getRandom().nextDouble() * Math.PI * 2.0);
-		PathfinderMob hunter = guest(level, at, Solmeri.WARRIOR, level.getRandom().nextBoolean(), true);
+		PathfinderMob hunter = guest(level, at, Solmeri.WARRIOR, level.getRandom().nextBoolean(), ANY);
 		if (hunter != null) {
 			hunter.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SPEAR));
 			HELP.put(player.getUUID(), new Help(hunter, beast));

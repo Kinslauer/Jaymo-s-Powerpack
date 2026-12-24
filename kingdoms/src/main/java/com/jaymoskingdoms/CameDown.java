@@ -135,6 +135,14 @@ public final class CameDown {
 		mob.addTag(PLAIN_TAG);
 	}
 
+	/** Called by Powers (reflection): the same, but in plain wool, the {@code which}th of it (any below 0): the island-born, and an old man. */
+	public static void wool(PathfinderMob mob, int which) {
+		mob.addTag(PLAIN_TAG);
+		if (McaCompat.LOADED) {
+			Uniforms.wool(mob, which);
+		}
+	}
+
 	/** {@code mob} of the tale fights, or is out of the fight: they can be hurt while they do. */
 	public static void fights(PathfinderMob mob, boolean on) {
 		TaleCast.fighting(mob, on);

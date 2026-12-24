@@ -1092,7 +1092,9 @@ public final class SolmeriTests {
 		final PathfinderMob kessa = (PathfinderMob)field(BELL, "kessa");
 		check(helper, level.getBlockState(bell).is(Blocks.BELL), "the bell doesn't hang there");
 		check(helper, harrod.getVehicle() == null, "he never got down");
-		check(helper, kessa != null && kessa.getName().getString().equals("Kessa") && kessa.getMainHandItem().is(Items.STONE_SPEAR), "Kessa didn't come");
+		check(helper, kessa != null && kessa.getName().getString().equals("Kessa"), "Kessa didn't come");
+		check(helper, !kessa.getMainHandItem().isEmpty(), "she has no spear");
+		check(helper, Uniforms.POOR.contains(((VillagerEntityMCA)kessa).getClothes()), "she wears %s", ((VillagerEntityMCA)kessa).getClothes());
 		check(helper, ((Collection<?>)field(BELL, "HUNTING")).size() == 3, "she came alone");
 		kessa.hurtServer(level, level.damageSources().generic(), 50.0F);
 		check(helper, kessa.getHealth() == kessa.getMaxHealth(), "she was hurt");
