@@ -54,38 +54,45 @@ public final class EagleTests {
 		});
 	}
 
-	/** The chunks within an eagle's range of {@code nest} are kept going, for good: other tests stand on them, and the server goes with them. */
-	private static void keepGoing(ServerLevel level, BlockPos nest) {
-		int far = net.minecraft.util.Mth.ceil(EagleMind.RANGE / 16.0) + 1;
+	/**
+	 * Flown up, it comes back down onto its own nest. (With an egg in it, it keeps near. It flies further than the test's own
+	 * chunks all the same, and would hang in the air over one that isn't going: those round it are got going first.)
+	 */
+	@GameTest(maxTicks = 6000, skyAccess = true)
+	public void comesHomeToItsNest(GameTestHelper helper) {
+		BlockPos nest = nest(helper, 1);
+		ServerLevel level = helper.getLevel();
 		int cx = nest.getX() >> 4, cz = nest.getZ() >> 4;
-		for (int x = -far; x <= far; x++) {
-			for (int z = -far; z <= far; z++) {
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
 				level.setChunkForced(cx + x, cz + z, true);
 			}
 		}
-	}
-
-	/** Flown up, it comes back down onto its own nest. (The land all round is kept going: it flies further than the test's own chunks, and stops in the air over one that isn't.) */
-	@GameTest(maxTicks = 3000, skyAccess = true)
-	public void comesHomeToItsNest(GameTestHelper helper) {
-		BlockPos nest = nest(helper, 0);
-		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));
-		eagle.mind.nest(nest);
-		// (fed, so it doesn't go after the animals of the tests beside this one)
-		FedPredators.feed(eagle);
-		eagle.mind.takeOff();
-		keepGoing(helper.getLevel(), nest);
+		WildEagle[] up = {null};
 		boolean[] flown = {false};
 		double[] near = {Double.MAX_VALUE};
-		helper.onEachTick(() -> {
+		helper.succeedWhen(() -> {
+			if (up[0] == null) {
+				for (int x = -1; x <= 1; x++) {
+					for (int z = -1; z <= 1; z++) {
+						if (!level.isPositionEntityTicking(new BlockPos((cx + x) * 16, nest.getY(), (cz + z) * 16))) {
+							throw helper.assertionException("the land round the nest isn't going yet (chunk %s, %s of it)", x, z);
+						}
+					}
+				}
+				up[0] = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));
+				up[0].mind.nest(nest);
+				// (fed, so it doesn't go after the animals of the tests beside this one)
+				FedPredators.feed(up[0]);
+				up[0].mind.takeOff();
+			}
+			WildEagle eagle = up[0];
 			flown[0] |= eagle.getY() > nest.getY() + 4.0;
 			near[0] = flown[0] ? Math.min(near[0], Math.sqrt(eagle.distanceToSqr(Vec3.atCenterOf(nest)))) : near[0];
-		});
-		helper.succeedWhen(() -> {
 			if (!flown[0] || eagle.way().aloft() || !eagle.blockPosition().closerThan(nest, 1.5)) {
-				throw helper.assertionException("it should have flown (%s) and be sitting at %s, not %s at %s (nearest since: %s, nest: %s, after: %s, over: %s, %s ticks old, among moving chunks: %s)", flown[0],
-					nest, eagle.way(), eagle.blockPosition(), near[0], eagle.mind.nest(), eagle.getTarget(), eagle.mind.wheeling(),
-					eagle.tickCount, helper.getLevel().isPositionEntityTicking(eagle.blockPosition()));
+				throw helper.assertionException("it should have flown (%s) and be sitting at %s, not %s at %s (nearest since: %s, nest: %s, after: %s, over: %s, %s ticks old, going: %s)",
+					flown[0], nest, eagle.way(), eagle.blockPosition(), near[0], eagle.mind.nest(), eagle.getTarget(), eagle.mind.wheeling(), eagle.tickCount,
+					level.isPositionEntityTicking(eagle.blockPosition()));
 			}
 		});
 	}
