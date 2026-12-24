@@ -41,6 +41,7 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.world.TinkerStructures;
+import slimeknights.tconstruct.world.worldgen.WorldgenTypes;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 import java.util.Locale;
@@ -87,6 +88,7 @@ public class TConstruct {
     // world
     modEventBus.register(new TinkerWorld());
     modEventBus.register(new TinkerStructures(modEventBus));
+    new WorldgenTypes(modEventBus);
     // tools
     modEventBus.register(new TinkerTables());
     modEventBus.register(new TinkerModifiers(modEventBus));

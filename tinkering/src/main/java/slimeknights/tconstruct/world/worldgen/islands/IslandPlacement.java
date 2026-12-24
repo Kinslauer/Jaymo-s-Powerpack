@@ -9,6 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -64,6 +65,22 @@ public enum IslandPlacement implements StringRepresentable {
     }
 
     @Override
+    boolean hasRoom(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor level, RandomState randomState) {
+      int sea = generator.getSeaLevel();
+      // the middle and four places near the edge of an island; three of the five must be open sea
+      int open = 0;
+      for (int[] offset : new int[][] {{0, 0}, {-8, 0}, {8, 0}, {0, -8}, {0, 8}}) {
+        NoiseColumn column = generator.getBaseColumn(chunkPos.getMiddleBlockX() + offset[0], chunkPos.getMiddleBlockZ() + offset[1], level, randomState);
+        if (!column.getBlock(sea - 1).getFluidState().isEmpty() && column.getBlock(sea + 2).isAir() && column.getBlock(sea + 10).isAir()) {
+          open++;
+        } else if (offset[0] == 0 && offset[1] == 0) {
+          return false;
+        }
+      }
+      return open >= 3;
+    }
+
+    @Override
     public boolean isPositionValid(WorldGenLevel world, BlockPos pos, ChunkGenerator generator) {
       BlockPos up = pos.above();
       if (isFluidOrEmpty(world, up)) {
@@ -90,6 +107,14 @@ public enum IslandPlacement implements StringRepresentable {
 
   /** Checks if the given position is valid for this island */
   public boolean isPositionValid(WorldGenLevel world, BlockPos pos, ChunkGenerator generator) {
+    return true;
+  }
+
+  /**
+   * Whether an island may stand in the given place, asked before any of it is made. An island in a sea of lava would
+   * otherwise as often as not end up inside the netherrack between two seas.
+   */
+  boolean hasRoom(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor level, RandomState randomState) {
     return true;
   }
 

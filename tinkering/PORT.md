@@ -98,8 +98,7 @@ Blocks and world
   mirrors it. `ControllerBlock` gives its path type through the block stand-in.
 - Stained glass colours beacons through `BeaconBeamBlock` and a mixin, as NeoForge's beacon colour hook is gone.
 - `AlloyerBlock` rechecks all its sides on a neighbour change.
-- World generation (`world/worldgen`, all but the slime tree grower) is left out of the build until the slime island
-  stage; its types (`WorldgenTypes`) must be registered again then. The enderbark tall tree weights are 3:17.
+- World generation is in its own section, "Slime world".
 - Wall heads take their loot table by name. Charged creeper heads drop as a built item entity.
 - A fuel's burn time is unknown on the client and reads as 200 there.
 
@@ -204,9 +203,9 @@ Assets: converted, not hand-kept
 - Tinkers' display contexts no longer exist as their own contexts: melter, table and casting basin read as `none`,
   casting table, fluid cannon and thrown as `fixed`. A tool model keeps its thrown transform in a `thrown` setting
   and applies it when the model is drawn for a projectile.
-- Left for later stages, and logged or blank until then: spawn egg textures (four eggs dropped), slimy mud items and foliage tints (slime
-  island stage); armour on the body, the slimeskull model (one "Unknown Modifier Model loader tconstruct:slimeskull"
-  error at start), mob heads (blank), fancy item frames, books, trims and the part texture generator (stage 5).
+- Left for later stages, and logged or blank until then: armour on the body, the slimeskull model (one "Unknown
+  Modifier Model loader tconstruct:slimeskull" error at start), fancy item frames, books, trims and the part texture
+  generator (stage 5).
 - Not carried over: the per-pixel layer mask (`ItemLayerPixels`), texture validation at load, fluid container
   component overrides and the ray tracer helper. The fluid container and retextured models were written for 26.3
   rather than converted; NeoForge's bucket mask is not used.
@@ -287,6 +286,44 @@ rendering, no sound): the smeltery, foundry, melter, alloyer and duct screens, p
 panes, tanks and gauges, a wall burn, rain, a storm, and mending a brick. Not seen in the client, only tested: the leak's
 particles and the held enderman. Not checked: sound and anything on a real graphics card.
 
+## Slime world
+
+World generation
+- 26.3 has no configured features: trees, ores and geodes are `Feature` records in `worldgen/feature`, made by
+  `WorldgenProvider`. The enderbark tree grower picks the small and tall tree 3:17, as before.
+- Biome additions are code (`com.jaymostinkering.world.WorldAdditions`), as Fabric has no biome modifier files.
+- Sky slimes have a spawn weight of 10 in the Overworld, not 100. They only stand on slimy ground, so nearly every pick
+  was a lost spawn, and other monsters thinned out. Islands have their own spawn lists and are not affected.
+- Island templates are upgraded to 26.3 when the data is generated (`StructureRepalleter`), so nothing is upgraded while
+  a world is made.
+
+Rarer, and out of the way (Andy's pick)
+- The four kinds of spot are 42, 50, 21 and 35 chunks apart (sea, sky, lava, End). Tinkers' has 30, 35, 15 and 25, so
+  there are about half as many.
+- `Solitude`: no island within 12 chunks of a structure in `#jaymostinkering:settlements`, which is
+  `#minecraft:village` (so towns other mods tag as villages count) and Kingdoms' castles, cities, manors, steadings
+  and cathedrals. It asks each structure whether it would really stand there. Vanilla's exclusion zone takes a single
+  structure set and counts unused spots too.
+- Overworld sky islands start no higher than 165, under the clouds at 192 that veil the Aether, and need 40 blocks of air
+  below them. Over high mountains there is none.
+- An island in the sea needs open sea at its middle and at two of four places near its edge. Tinkers' put most lava
+  islands inside the netherrack. In a 400x400 chunk Nether, 58 of 187 spots pass.
+- Clay islands grow short grass; Tinkers' asked for the block of grass, which stood on itself.
+
+Drawing
+- The terracube keeps the old magma cube texture layout through its own model layer. Slimes wear helmets, heads and
+  blocks through `SlimeArmorLayer`, on vanilla's equipment renderer.
+- Tinkers' nine mob heads are placed, worn and shown as items through vanilla's skull renderer (two small mixins); item
+  definitions name them `tconstruct:<head>`.
+- Slimy plants are tinted by position in the world and by a fixed colour as items. The three spawn eggs are our own
+  pictures (`tools/gen_spawn_eggs.py`), as 26.3 no longer tints one egg.
+
+Checked by game tests: each sapling grows, each island builds from a real Overworld or Nether plan with its ground and
+trees, no island near a village or over the clouds in 800x800 chunks (67 islands, 11 spots refused for a village), lava
+islands in open lava, geodes and ore, which biomes got what, and slimes keeping to slimy ground. Checked in a cloud
+client: every kind of island in a normal world, slimes and terracubes spawning at night, helmets, heads and eggs. Not
+checked: the distance to Kingdoms' castles in play (this mod's dev world has no Kingdoms), and the pack's stacked worlds.
+
 ## Still to do
 
 - Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
@@ -301,8 +338,6 @@ particles and the held enderman. Not checked: sound and anything on a real graph
   charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
 - Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Check in play that material ingredients show their items (the
   recipe book warning above may mean the list is empty when first asked).
-- Slime island stage: Tinkers' NeoForge biome modifiers (geodes, cobalt ore, slime and terracube spawns) become
-  Fabric `BiomeModifications` in code.
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
   left-click and block drop stand-ins wired.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins

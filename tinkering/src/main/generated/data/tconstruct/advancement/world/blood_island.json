@@ -2,7 +2,18 @@
   "parent": "tconstruct:world/tinkers_gadgetry",
   "criteria": {
     "found_island": {
-      "trigger": "minecraft:impossible"
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "tconstruct:blood_island"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
     }
   },
   "display": {
