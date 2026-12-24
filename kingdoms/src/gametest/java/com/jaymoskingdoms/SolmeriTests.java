@@ -9,6 +9,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -75,6 +77,15 @@ public final class SolmeriTests {
 		return (PathfinderMob)made;
 	}
 
+	/** {@code mob} wears the uniform's pictures that begin with {@code who}, for a man or a woman as they are, and the picture is there. */
+	private static void dressed(final GameTestHelper helper, final PathfinderMob mob, final String who) {
+		final VillagerEntityMCA villager = (VillagerEntityMCA)mob;
+		final String sex = who.equals("child_") ? "" : villager.getGenetics().getGender() == Gender.FEMALE ? "f_" : "m_";
+		final String clothes = villager.getClothes();
+		check(helper, clothes.startsWith(Uniforms.PREFIX + "solmeri/" + who + sex), "wears %s, not %s", clothes, who + sex);
+		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
+	}
+
 	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
 		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
 		final ServerLevel level = helper.getLevel();
@@ -105,7 +116,8 @@ public final class SolmeriTests {
 		for (int s = ORDINARY; s <= RULER; s++) {
 			final PathfinderMob mob = make(helper, new Vec3(2.5, 1.0, 2.5), s);
 			check(helper, mob.getMaxHealth() == health[s] && mob.getHealth() == health[s], "standing %s has %s of %s health", s, mob.getHealth(), mob.getMaxHealth());
-			check(helper, mob.entityTags().contains(ZFighterFolk.SOLMERI_STANDING + s), "standing %s isn't dressed for it", s);
+			check(helper, mob.entityTags().contains(ZFighterFolk.SOLMERI_STANDING + s), "standing %s isn't tagged with it", s);
+			dressed(helper, mob, s == ORDINARY ? "folk_" : s == RULER ? "ruler_" : "warrior_");
 			final float was = mob.getHealth();
 			mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40.0F);
 			check(helper, mob.getHealth() < was, "standing %s can't be hurt", s);
@@ -119,11 +131,13 @@ public final class SolmeriTests {
 		floor(helper);
 		final PathfinderMob child = make(helper, new Vec3(2.5, 1.0, 2.5), CHILD);
 		check(helper, child.isBaby(), "the child isn't a child");
+		dressed(helper, child, "child_");
 		final float was = child.getHealth();
 		child.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40.0F);
 		check(helper, child.isAlive() && child.getHealth() == was, "a child was hurt: %s of %s", child.getHealth(), was);
 		powers(SOLMERE + "Solmeri", "growUp", child);
 		check(helper, !child.isBaby() && child.getMaxHealth() == 200.0F, "grown up: a baby %s, %s health", child.isBaby(), child.getMaxHealth());
+		dressed(helper, child, "folk_");
 		child.discard();
 		helper.succeed();
 	}

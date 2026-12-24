@@ -402,6 +402,16 @@ public final class ZFighterFolk {
 		return Component.translatable("zfighter.jaymoskingdoms.bearing", Component.translatable("zfighter.jaymoskingdoms.bearing." + kind));
 	}
 
+	/** One of the Solmeri's standing, off its tag: 0 ordinary, 1 a warrior, 2 the ruler, 3 a child. */
+	static int solmeriStanding(Entity e) {
+		for (int i = 1; i < 4; i++) {
+			if (e.entityTags().contains(SOLMERI_STANDING + i)) {
+				return i;
+			}
+		}
+		return 0;
+	}
+
 	/** Their outfits ({@link Uniforms#zfighter}), or null for anyone else. */
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
@@ -411,7 +421,7 @@ public final class ZFighterFolk {
 		}
 		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || ANDROID_KIND.equals(kind)
-			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) || SOLMERI_KIND.equals(kind) ? List.of()
+			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 
