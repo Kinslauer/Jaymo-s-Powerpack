@@ -218,7 +218,8 @@ public final class SolmeriTests {
 			"golden hands went to the wrong child");
 		final VillagerEntityMCA other = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(6, 1, 6));
 		VillagerHeritage.born(other, Heritage.Kind.SYLVAN, null);
-		check(helper, Prejudice.minds(other, player) == 0, "a player with bare arms is minded");
+		// (only the gold: some villagers hold any other blood against you, by their own temper)
+		check(helper, SolmeriKin.minds(other, player) == 0, "a player with bare arms is minded");
 		Gravitas.born(other);
 		check(helper, Gravitas.reach(other) == 0, "born with arms of %s", Gravitas.reach(other));
 		other.setAttached(SolmeriKin.RAISED, new SolmeriKin.Raised(100, 20));
