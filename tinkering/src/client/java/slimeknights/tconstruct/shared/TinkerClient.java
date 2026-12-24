@@ -35,6 +35,7 @@ import slimeknights.tconstruct.tools.ToolClientEvents;
 import slimeknights.tconstruct.tools.client.ClientInteractionHandler;
 import slimeknights.tconstruct.tools.client.ModifierClientEvents;
 import slimeknights.tconstruct.tools.client.ToolRenderEvents;
+import slimeknights.tconstruct.world.WorldClientEvents;
 
 import static slimeknights.tconstruct.TConstruct.getResource;
 
@@ -97,6 +98,7 @@ public class TinkerClient {
 
     // modules
     CommonsClientEvents.init(listeners);
+    WorldClientEvents.init(listeners);
     FluidClientEvents.init();
     TableClientEvents.init();
     SmelteryClientEvents.init(listeners);

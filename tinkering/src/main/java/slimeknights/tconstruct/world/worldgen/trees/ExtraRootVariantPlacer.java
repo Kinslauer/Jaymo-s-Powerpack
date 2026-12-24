@@ -9,11 +9,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.codec.RegistryCodecs;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.block.Block;
@@ -28,7 +27,7 @@ import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.tconstruct.shared.block.SlimeType;
-import slimeknights.tconstruct.world.TinkerStructures;
+import slimeknights.tconstruct.world.worldgen.WorldgenTypes;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 import javax.annotation.Nullable;
@@ -44,7 +43,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
     RootVariant.CODEC.listOf().fieldOf("root_variants").forGetter(p -> p.rootVariants))).apply(inst, ExtraRootVariantPlacer::new));
 
   private final List<RootVariant> rootVariants;
-  public ExtraRootVariantPlacer(IntProvider pTrunkOffset, BlockStateProvider pRootProvider, Optional<AboveRootPlacement> pAboveRootPlacement, MangroveRootPlacement mangrovePlacement, List<RootVariant> rootVariants) {
+  public ExtraRootVariantPlacer(IntProvider pTrunkOffset, Holder<BlockStateProvider> pRootProvider, Optional<AboveRootPlacement> pAboveRootPlacement, MangroveRootPlacement mangrovePlacement, List<RootVariant> rootVariants) {
     super(pTrunkOffset, pRootProvider, pAboveRootPlacement, mangrovePlacement);
     this.rootVariants = rootVariants;
   }
@@ -58,7 +57,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   protected void placeRoot(WorldGenLevel level, BiConsumer<BlockPos,BlockState> placer, RandomSource pRandom, BlockPos pos, TreeFeature pTreeConfig) {
     for (RootVariant variant : rootVariants) {
       if (level.isStateAtPosition(pos, variant)) {
-        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.getState(level, pRandom, pos)));
+        placer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, variant.state.value().getState(level, pRandom, pos)));
         return;
       }
     }
@@ -66,7 +65,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   }
 
   /** Variant of roots to replace in the tree */
-  public record RootVariant(HolderSet<Block> holder, BlockStateProvider state) implements Predicate<BlockState> {
+  public record RootVariant(HolderSet<Block> holder, Holder<BlockStateProvider> state) implements Predicate<BlockState> {
     public static final Codec<RootVariant> CODEC = RecordCodecBuilder.create(inst -> inst.group(
       RegistryCodecs.holderSet(Registries.BLOCK).fieldOf("matches").forGetter(RootVariant::holder),
       BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(RootVariant::state)).apply(inst, RootVariant::new));
@@ -89,7 +88,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
   public static class Builder {
     private IntProvider trunkOffset = null;
     @Setter
-    private BlockStateProvider roots = null;
+    private Holder<BlockStateProvider> roots = null;
     @Nullable
     private AboveRootPlacement aboveRootPlacement = null;
     private HolderSet<Block> canGrowThrough = null;
@@ -102,7 +101,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
 
     /** Sets the root to a block */
     public Builder rootBlock(Block block) {
-      return roots(BlockStateProvider.of(block));
+      return roots(BlockStateProvider.holderOf(block));
     }
 
     /**
@@ -111,7 +110,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
      * @param state   Replacement state
      * @return  Builder instance
      */
-    public Builder rootVariant(HolderSet<Block> holder, BlockStateProvider state) {
+    public Builder rootVariant(HolderSet<Block> holder, Holder<BlockStateProvider> state) {
       rootVariants.add(new RootVariant(holder, state));
       return this;
     }
@@ -124,7 +123,7 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
      */
     @SuppressWarnings("deprecation")  // no idea why mojang deprecates the one API for that thing
     public Builder rootVariant(Block rootVariant, Block... replace) {
-      return rootVariant(HolderSet.direct(Block::builtInRegistryHolder, replace), BlockStateProvider.of(rootVariant));
+      return rootVariant(HolderSet.direct(Block::builtInRegistryHolder, replace), BlockStateProvider.holderOf(rootVariant));
     }
 
     /**
@@ -135,11 +134,6 @@ public class ExtraRootVariantPlacer extends MangroveRootPlacer {
     public Builder slimyRoots(EnumObject<SlimeType,Block> slimyRoots) {
       slimyRoots.forEach((type, block) -> rootVariant(block, block, TinkerWorld.congealedSlime.get(type)));
       return this;
-    }
-
-    /** Sets the blocks that the roots can grow though */
-    public Builder canGrowThroughTag(TagKey<Block> tag) {
-      return canGrowThrough(BuiltInRegistries.BLOCK.getOrCreateTag(tag));
     }
 
     /** Builds the final placer */
