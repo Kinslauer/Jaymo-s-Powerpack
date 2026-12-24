@@ -3,5 +3,5 @@
   "textures": {
     "cross": "jaymoskitchen:block/cold_sweat/soul_stalk_sprouts"
   },
-  "render_type": "cutout"
+  "render_type": "minecraft:cutout"
 }
