@@ -24,9 +24,9 @@ Add this line once any of those effects is in the pack (Andy, 2026-12-01: usable
 
 > **Solmere and the Tower of Light by Silveran666.** The hidden world's homeland is
 > [Fantasy Universe](https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland) by Silveran666, and the tower on its
-> own island is from their Fantasy Medieval City, both with their permission. Thank you, Silveran666!
+> own island is from their Fantasy Medieval City, both with their permission. The ships that fly between its cities are theirs too. Thank you, Silveran666!
 
 Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (2026-12-23) on condition of credit in the
 credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
-isn't in the pack: the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
+isn't in the pack (only its three flying ships, cut out and flown by our own code): the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
 names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.

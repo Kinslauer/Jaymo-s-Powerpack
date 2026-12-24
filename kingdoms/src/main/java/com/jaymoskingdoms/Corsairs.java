@@ -234,6 +234,10 @@ final class Corsairs implements Ship.Captaincy {
 			LavaRovers.deckwork(level, ship, crew);
 			return LavaRovers.helm(level, ship, crew);
 		}
+		if (SolmereShips.is(crew)) {
+			// (the Solmeri's own ships, between their cities: no guns, no stores, nobody's foe)
+			return SolmereShips.helm(level, ship, crew);
+		}
 		// (0.7.437) a far ground's sea rover long out with nobody near is gone again (and a merchantman met at sea, SeaPassers)
 		if ((crew.side == Crew.Side.PIRATE || crew.side == Crew.Side.MERCHANT) && FarGrounds.stowIdle(level, ship)) {
 			return null;
@@ -1104,6 +1108,11 @@ final class Corsairs implements Ship.Captaincy {
 			player = by instanceof Player p ? (ServerPlayer)p : null;
 		}
 		DamageSource source = player != null ? level.damageSources().playerAttack(player) : level.damageSources().drown();
+		if (SolmereShips.is(crew)) {
+			// (nobody's news: her crew fly clear of her)
+			SolmereShips.lost(level, ship);
+			return;
+		}
 		if (LavaRovers.is(crew)) {
 			// (nobody's news: her crew go into the lava with her)
 			for (LivingEntity hand : ship.crewAboard()) {
