@@ -9,14 +9,12 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
-import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.sources.LazyLoadedImage;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.ExtraCodecs;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
@@ -31,7 +29,7 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
   public static final FileToIdConverter BANNER_TEXTURES = new FileToIdConverter("textures/entity/shield", ".png");
   private static final Codec<Integer> NON_NEGATIVE = ExtraCodecs.intRange(0, Integer.MAX_VALUE);
   private static final Codec<Integer> SHIELD_SIZE = ExtraCodecs.intRange(0, 64);
-  public static final MapCodec<ShieldBannerModifierSpriteSource> CODEC = RecordCodecBuilder.<ShieldBannerModifierSpriteSource>mapCodec(inst -> inst.group(
+  public static final MapCodec<ShieldBannerModifierSpriteSource> MAP_CODEC = RecordCodecBuilder.<ShieldBannerModifierSpriteSource>mapCodec(inst -> inst.group(
     SHIELD_SIZE.fieldOf("crop_x").forGetter(ShieldBannerModifierSpriteSource::cropX),
     SHIELD_SIZE.fieldOf("crop_y").forGetter(ShieldBannerModifierSpriteSource::cropY),
     SHIELD_SIZE.fieldOf("crop_width").forGetter(ShieldBannerModifierSpriteSource::cropWidth),
@@ -48,34 +46,31 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
     }
     return DataResult.success(source);
   });
-  /** Registered type set on init */
-  public static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
 
   @Override
-  public SpriteSourceType type() {
-    return TYPE;
+  public MapCodec<ShieldBannerModifierSpriteSource> codec() {
+    return MAP_CODEC;
   }
 
   @Override
   public void run(ResourceManager manager, Output output) {
     for (Entry<Identifier, Resource> entry : BANNER_TEXTURES.listMatchingResources(manager).entrySet()) {
-      Identifier path = entry.getKey();
-      Identifier input = TEXTURE_ID_CONVERTER.idToFile(path);
+      Identifier input = entry.getKey();
       LazyLoadedImage image = new LazyLoadedImage(input, entry.getValue(), 1);
-      Identifier destination = destinationPrefix.withSuffix(MaterialRenderInfo.getSuffix(BANNER_TEXTURES.fileToId(path)));
-      output.add(destination, new BannerModifierSpriteSupplier(image, input, destination));
+      Identifier destination = destinationPrefix.withSuffix(MaterialRenderInfo.getSuffix(BANNER_TEXTURES.fileToId(input)));
+      output.add(destination, new CroppedBanner(image, input, destination));
     }
   }
 
   /** Generates a cropped sprite lazily */
   @RequiredArgsConstructor
-  private class BannerModifierSpriteSupplier implements SpriteSupplier {
+  private class CroppedBanner implements DiscardableLoader {
     private final LazyLoadedImage original;
     private final Identifier input, output;
 
     @Nullable
     @Override
-    public SpriteContents apply(SpriteResourceLoader loader) {
+    public SpriteContents get(SpriteResourceLoader loader) {
       try {
         // its possible the original is bigger than we expect due to HD pack, if so scale it accordingly
         // we only support scaling if it is a multiple of width
@@ -86,7 +81,7 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
         } else {
           NativeImage generated = new NativeImage(outSize * scale, outSize * scale, true);
           original.copyRect(generated, cropX * scale, cropY * scale, offsetX * scale, offsetY * scale, cropWidth * scale, cropHeight * scale, false, false);
-          return new SpriteContents(this.output, new FrameSize(generated.getWidth(), generated.getHeight()), generated, ResourceMetadata.EMPTY);
+          return new SpriteContents(this.output, new FrameSize(generated.getWidth(), generated.getHeight()), generated);
         }
       } catch (IllegalArgumentException | IOException ex) {
         TConstruct.LOG.warn("Unable to crop {} to produce {}", this.input, this.output, ex);
@@ -94,6 +89,11 @@ public record ShieldBannerModifierSpriteSource(int cropX, int cropY, int cropWid
         this.original.release();
       }
       return null;
+    }
+
+    @Override
+    public void discard() {
+      this.original.release();
     }
   }
 }

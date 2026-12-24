@@ -113,15 +113,18 @@ public final class ModifierUtil {
 
   /** Checks if a tool can perform the given action */
   public static boolean canPerformAction(ToolStackView tool, ItemAbility ability) {
-    if (!tool.isBroken()) {
-      // can the tool do this action inherently?
-      if (tool.getHook(ToolHooks.ITEM_ABILITY).canPerformAction(tool, ability)) {
+    return !tool.isBroken() && canPerformActionUnbroken(tool, ability);
+  }
+
+  /** Checks if a tool can perform the given action as long as it is not broken */
+  public static boolean canPerformActionUnbroken(ToolStackView tool, ItemAbility ability) {
+    // can the tool do this action inherently?
+    if (tool.getHook(ToolHooks.ITEM_ABILITY).canPerformAction(tool, ability)) {
+      return true;
+    }
+    for (ModifierEntry entry : tool.getModifierList()) {
+      if (entry.getHook(ModifierHooks.ITEM_ABILITY).canPerformAction(tool, entry, ability)) {
         return true;
-      }
-      for (ModifierEntry entry : tool.getModifierList()) {
-        if (entry.getHook(ModifierHooks.ITEM_ABILITY).canPerformAction(tool, entry, ability)) {
-          return true;
-        }
       }
     }
     return false;

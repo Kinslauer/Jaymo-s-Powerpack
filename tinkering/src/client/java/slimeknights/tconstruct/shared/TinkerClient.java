@@ -4,10 +4,12 @@ import net.minecraft.client.color.item.ItemTintSources;
 import slimeknights.tconstruct.tools.client.ModifierCrystalTint;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.SpriteSourceRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.client.renderer.item.ItemModels;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.fluids.FluidClientEvents;
+import slimeknights.tconstruct.gadgets.GadgetClientEvents;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.armor.texture.DyedArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.armor.texture.FirstArmorTextureSupplier;
@@ -41,6 +43,7 @@ import slimeknights.tconstruct.tables.TableClientEvents;
 import slimeknights.tconstruct.tools.ToolClientEvents;
 import slimeknights.tconstruct.tools.client.ClientInteractionHandler;
 import slimeknights.tconstruct.tools.client.ModifierClientEvents;
+import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
 import slimeknights.tconstruct.tools.client.SlimeskullModifierModel;
 import slimeknights.tconstruct.tools.client.ToolRenderEvents;
 import slimeknights.tconstruct.world.WorldClientEvents;
@@ -80,6 +83,9 @@ public class TinkerClient {
     ItemModels.ID_MAPPER.put(TankModel.ID, TankModel.Item.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(MaterialBlockModel.ID, MaterialBlockModel.Item.Unbaked.MAP_CODEC);
 
+    // textures made from others
+    SpriteSourceRegistry.register(getResource("shield_banner_to_modifier"), ShieldBannerModifierSpriteSource.MAP_CODEC);
+
     // block state model types
     TankModel.register();
     FluidTextureModel.register();
@@ -118,6 +124,7 @@ public class TinkerClient {
     // modules
     CommonsClientEvents.init(listeners);
     WorldClientEvents.init(listeners);
+    GadgetClientEvents.init();
     FluidClientEvents.init();
     TableClientEvents.init();
     SmelteryClientEvents.init(listeners);
