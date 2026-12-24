@@ -30566,3 +30566,14 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   hostile thing near, and find you again if left far behind. Strike them and it's over. When their days are up they say
   their piece and go their way, gone once nobody is near.
 - Code: `WonChampions` (registered beside `LegendaryParley`); lang `won_champions.json`. Built by CI; not played.
+
+## 0.25.39 (2026-12-24): Roaming bands no longer get stuck at shared fires (#4099)
+
+- **Bands roam again**: friendly bands resting in the same town kept extending each other's stay, so a busy town never let
+  them go (on the Deck server, 14 of 35 bands sat on one block all day). By day a band now stops at a fire only when it's
+  travelling, has been on the road for 2 minutes, and isn't all but where it's going. At dusk they still stop for the night.
+- **Arriving counts**: a band reaching a town where others rest goes on in and does its business there (hunters sell their
+  game) instead of stopping at a fire just short of it.
+- **The count is honest**: the daily `[board]` line's "fires shared" (and the noted meetings) only counts a fire that a
+  band stopped for.
+- `Bands.wouldStop`, `Bands.shareFire`, `Meetings.gather`.
