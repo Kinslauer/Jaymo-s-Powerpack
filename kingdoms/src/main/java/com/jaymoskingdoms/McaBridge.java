@@ -1274,6 +1274,41 @@ final class McaBridge {
 		return villager;
 	}
 
+	/** {@link ZFighterFolk#solmeri}. */
+	static @Nullable PathfinderMob solmeri(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(child ? AgeState.CHILD.toAge() : 0)
+			.withGender(female ? Gender.FEMALE : Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.SOLMERI_TAG);
+		villager.setPersistenceRequired();
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		if (child) {
+			villager.toggleAgeLockedAtCurrentAge();
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		return villager;
+	}
+
+	/** {@link ZFighterFolk#solmeriStanding}. */
+	static void solmeriStanding(LivingEntity e, boolean child) {
+		if (e instanceof VillagerEntityMCA villager) {
+			if (!child && villager.isBaby()) {
+				if (villager.isAgeLocked()) {
+					villager.toggleAgeLockedAtCurrentAge();
+				}
+				villager.setAge(0);
+			}
+			Uniforms.fit(villager);
+		}
+	}
+
 	/**
 	 * (V3) {@link DemonFolk#settle}: one who left a demon village, come to live in a town at {@code at}: a grown villager named
 	 * {@code name} in the look kept by {@link #look}, as any newcomer who walks into a town (MCA takes them in).

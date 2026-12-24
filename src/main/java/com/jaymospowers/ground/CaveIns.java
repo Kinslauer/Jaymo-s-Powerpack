@@ -27,6 +27,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CaveIns {
 	/** The chance a mined stone block shakes the roof, the ticks of warning, how far the fall spreads and its most blocks. */
 	static final float CHANCE = 0.01F, FALL_SHARE = 0.6F;
+	/**
+	 * The chance a stone block bored by a machine shakes the roof (Immersive Machinery's tunnel digger takes a whole 3 by 4
+	 * face at a time, a few dozen blocks a step, so each counts for less than a pick's), and how near another shaking
+	 * roof may be for it to start one of its own.
+	 */
+	static final float MACHINE_CHANCE = 0.0008F;
+	static final int MACHINE_APART = 6;
 	static final int WARNING = 40, RADIUS = 2, MOST = 8, ROOF_REACH = 4;
 	/** How far a support beam holds the roof (blocks, each way). */
 	static final int HELD = 4;
@@ -53,6 +60,25 @@ public final class CaveIns {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(CaveIns::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHAKING.clear());
+	}
+
+	/**
+	 * A machine bored out {@code state} at {@code pos} (Immersive Machinery's tunnel digger, Andy's pick: "Collapsing Caves
+	 * still applies to the tunnels"): the same roof shaking as under a pick, at {@link #MACHINE_CHANCE}, never two
+	 * close together. Called by Jaymo's Kingdoms by reflection, before the block is gone.
+	 */
+	public static void machineMined(ServerLevel level, BlockPos pos, BlockState state) {
+		if (!state.is(BlockTags.BASE_STONE_OVERWORLD) || level.getRandom().nextFloat() >= MACHINE_CHANCE || level.canSeeSky(pos.above())
+			|| held(level, pos)) {
+			return;
+		}
+		for (Shaking s : SHAKING) {
+			if (s.level == level && s.pos.closerThan(pos, MACHINE_APART)) {
+				return;
+			}
+		}
+		SHAKING.add(new Shaking(level, pos.immutable(), level.getGameTime() + WARNING));
+		level.playSound(null, pos, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.2F, 0.5F);
 	}
 
 	private static void tick(MinecraftServer server) {

@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #FIGHT}: follow, and go for whatever you strike or whatever strikes you.
  * <li>{@link #FREE}: as you were (MCA's "go about your day").
  * </ul>
+ * An iron golem you built takes them too ({@link GolemOrders}).
  * Only those who can fight do: MCA gives a guard, an archer or a hired blade the wits for it; a child never is sent at
  * anything. The order is saved on the villager; needs MCA.
  */
@@ -188,6 +189,16 @@ public final class Followers {
 		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
 		ServerLevel level = player.level();
 		List<Villager> asked = new ArrayList<>();
+		if (target >= 0 && level.getEntity(target) instanceof net.minecraft.world.entity.animal.golem.IronGolem golem) {
+			double reach = Presence.reach(player, ONE_RANGE);
+			if (golem.distanceToSqr(player) <= reach * reach && GolemOrders.give(player, golem, kind)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.taken_one", golem.getDisplayName(),
+					Component.translatable("gui.jaymoskingdoms.followers.order." + kind)).withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
+		// (your golems near take it with the rest)
+		List<net.minecraft.world.entity.animal.golem.IronGolem> golems = target >= 0 ? List.of() : GolemOrders.giveAll(player, kind, Presence.reach(player, ALL_RANGE));
 		if (target >= 0) {
 			if (level.getEntity(target) instanceof Villager v && v.distanceToSqr(player) <= Presence.reach(player, ONE_RANGE) * Presence.reach(player, ONE_RANGE)) {
 				if (!takesOrders(v, player)) {
@@ -199,7 +210,7 @@ public final class Followers {
 		} else {
 			asked.addAll(level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(Presence.reach(player, ALL_RANGE)), v -> takesOrders(v, player) && Company.heeds(v, player)));
 		}
-		int taken = 0;
+		int taken = golems.size();
 		for (Villager v : asked) {
 			if ((kind == FOLLOW || kind == FIGHT) && Commandments.refusesCommand(v, player, "follow")) {
 				continue;
@@ -242,7 +253,7 @@ public final class Followers {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.none").withStyle(ChatFormatting.GRAY));
 		} else if (taken > 0) {
 			player.sendOverlayMessage(Component.translatable(taken == 1 ? "message.jaymoskingdoms.followers.taken_one" : "message.jaymoskingdoms.followers.taken",
-				asked.size() == 1 ? asked.getFirst().getDisplayName() : Component.literal(Integer.toString(taken)),
+				asked.size() == 1 && golems.isEmpty() ? asked.getFirst().getDisplayName() : asked.isEmpty() && golems.size() == 1 ? golems.getFirst().getDisplayName() : Component.literal(Integer.toString(taken)),
 				Component.translatable("gui.jaymoskingdoms.followers.order." + kind)).withStyle(ChatFormatting.GOLD));
 		}
 	}

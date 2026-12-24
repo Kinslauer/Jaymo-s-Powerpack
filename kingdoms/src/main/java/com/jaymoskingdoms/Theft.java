@@ -194,7 +194,14 @@ public final class Theft {
 		 * A realm's wall battered by a player's engine or ram while not at war with it (Andy's walled-city pick s4,
 		 * 2026-12-22): its guards come for them and their standing drops ({@link WallCrimes}).
 		 */
-		WALLS(Weight.MEDIUM, "wall_breaking");
+		WALLS(Weight.MEDIUM, "wall_breaking"),
+		/**
+		 * A player's blasts wrecking a realm's buildings (Andy's destruction pick b1, {@link Strikes}): weighed by how much
+		 * broke, so the weight given beside it counts, not this one.
+		 */
+		WRECKING(Weight.MEDIUM, "wrecking"),
+		/** A picture sprayed on as graffiti where a realm's law holds (Andy's Immersive Paintings pick i3, {@link ImmersiveArt}). */
+		GRAFFITI(Weight.LIGHT, "vandal");
 
 		final Weight weight;
 		final String cry;

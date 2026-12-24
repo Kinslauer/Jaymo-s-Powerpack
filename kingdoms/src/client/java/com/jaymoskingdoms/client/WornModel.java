@@ -71,6 +71,11 @@ public class WornModel extends HumanoidModel<HumanoidRenderState> {
 
 	/** Just before the layers: keeps the body's pose if EMF has just animated it. */
 	public static void keepBody(EntityRenderState state, Model<?> body) {
+		if (EMF && body instanceof net.minecraft.client.model.animal.golem.IronGolemModel golem) {
+			// (a town golem's armour: GolemGearModel)
+			GolemGearModel.keepBody(state, EmfWornPose.animatedNow(state, golem) ? golem : null);
+			return;
+		}
 		if (EMF && body instanceof HumanoidModel<?> humanoid && EmfWornPose.animatedNow(state, humanoid)) {
 			ModelPart[] parts = parts(humanoid);
 			PartPose[] pose = new PartPose[parts.length];

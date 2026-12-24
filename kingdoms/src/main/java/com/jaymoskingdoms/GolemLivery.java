@@ -24,7 +24,8 @@ public final class GolemLivery {
 			|| golem.tickCount > 1 && (golem.tickCount + golem.getId()) % 100 != 0) {
 			return;
 		}
-		Identifier next = choose(level, golem);
+		String key = key(level, golem);
+		Identifier next = key == null ? null : cloth(key);
 		if (!java.util.Objects.equals(next, golem.getAttached(CLOTH))) {
 			if (next == null) {
 				golem.removeAttached(CLOTH);
@@ -34,14 +35,15 @@ public final class GolemLivery {
 		}
 	}
 
-	private static @Nullable Identifier choose(ServerLevel level, IronGolem golem) {
+	/** Whose dress a golem here wears: haven, faith, or its ruler's temper ({@link Tempers}); null outside any realm. */
+	static @Nullable String key(ServerLevel level, IronGolem golem) {
 		var server = level.getServer();
 		Faction local = Factions.around(server, level, golem.blockPosition(), Havens.LAND_RANGE);
 		if (local == null || local.fallen()) {
 			return null;
 		}
 		if (Havens.is(server, local)) {
-			return cloth("haven");
+			return "haven";
 		}
 		Faction realm = Wars.top(server, local);
 		if (!realm.type().isRealm()) {
@@ -49,10 +51,10 @@ public final class GolemLivery {
 		}
 		// Reading the ledger avoids rolling a new creed just because a golem walked past.
 		if (GreatWars.Creed.FAITH.key().equals(GreatWars.ledger(server).creeds().get(Integer.toString(realm.id())))) {
-			return cloth("faith");
+			return "faith";
 		}
 		Tempers.Temper temper = Tempers.of(local.type().isRealm() ? local : realm);
-		return temper == null ? null : cloth(temper.key());
+		return temper == null ? null : temper.key();
 	}
 
 	private static Identifier cloth(String name) {

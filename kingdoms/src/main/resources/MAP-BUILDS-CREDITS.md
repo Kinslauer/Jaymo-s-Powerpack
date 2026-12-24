@@ -17,6 +17,12 @@ credited here with a link. They were cut with `tools/castle_downloads`.
 https://www.curseforge.com/minecraft/worlds/castillo-manzanares-el-real (project 995904, file 5512068):
 `structure/download/manzanares`, a castle new kingdoms may be given as their seat. In LIBRARY-CREDITS.md too.
 
+**Fantasy Medieval City**, by **Silveran666** (All Rights Reserved; used with their permission, 2026-12-23, for credit and a
+link, never to be sold or uploaded again as a world): their page is
+https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland (this map is CurseForge project 1380686, file 7375330):
+`structure/download/light_tower`, the tower of light on Solmere. Its dragon eggs are amethyst here.
+`structure/download/solmere_ships`, the three flying ships of Fantasy Universe, with a helm and boarding ladders added.
+
 The Greco-Roman castle and its town are GPL-3.0, so they ship apart from Jaymo's Kingdoms in their own jar with that
 licence (`ports/superfort`).
 
