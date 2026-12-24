@@ -425,13 +425,13 @@ public final class SnowClash {
             }
             if (c.fake) continue;
             if (!(c.playerA instanceof ServerPlayer) && --c.botCooldownA <= 0) {
-                c.botCooldownA = botMinTicks + world.getRandom().nextInt(Math.max(1, botMaxTicks - botMinTicks + 1));
-                SnowClash.press(c.playerA, world.getRandom().nextFloat() < botMistake ? (c.promptA + 1) % 4 : c.promptA);
+                c.botCooldownA = SnowClash.wait(c.playerA);
+                SnowClash.press(c.playerA, SnowClash.answer(c.playerA, c.promptA));
                 if (!CLASHES.contains(c)) continue;
             }
             if (!(c.playerB instanceof ServerPlayer) && --c.botCooldownB <= 0) {
-                c.botCooldownB = botMinTicks + world.getRandom().nextInt(Math.max(1, botMaxTicks - botMinTicks + 1));
-                SnowClash.press(c.playerB, world.getRandom().nextFloat() < botMistake ? (c.promptB + 1) % 4 : c.promptB);
+                c.botCooldownB = SnowClash.wait(c.playerB);
+                SnowClash.press(c.playerB, SnowClash.answer(c.playerB, c.promptB));
                 if (!CLASHES.contains(c)) continue;
             }
             if (world.getGameTime() >= c.endTick) {
@@ -447,6 +447,20 @@ public final class SnowClash {
             SnowClash.clashAnim(c.playerA, true);
             SnowClash.clashAnim(c.playerB, true);
         }
+    }
+
+    /** How long {@code body} (nobody's hands on the keys) takes over its next press: its own skill's, or the test bot's. */
+    private static int wait(LivingEntity body) {
+        float[] pace = SnowHooks.clashPace(body);
+        int min = pace == null ? botMinTicks : (int)pace[0];
+        int max = pace == null ? botMaxTicks : (int)pace[1];
+        return min + body.getRandom().nextInt(Math.max(1, max - min + 1));
+    }
+
+    /** What it presses when {@code prompt} is asked for: now and then the wrong one. */
+    private static int answer(LivingEntity body, int prompt) {
+        float[] pace = SnowHooks.clashPace(body);
+        return body.getRandom().nextFloat() < (pace == null ? botMistake : pace[2]) ? (prompt + 1) % 4 : prompt;
     }
 
     private static void finish(Clash c, boolean aWins) {

@@ -573,7 +573,7 @@ public final class Hails {
 	 */
 	static long last(ServerPlayer player, LivingEntity who) {
 		return (RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L)
-			| (LogHauls.handOffered(player, who) ? Act.GIVE_HAND.lastBit() : 0L)
+			| (LogHauls.handOffered(player, who) || SnowHands.offered(player, who) ? Act.GIVE_HAND.lastBit() : 0L)
 			| (Truces.offered(player, who) ? Act.OFFER_TRUCE.lastBit() : 0L)
 			| (Funerals.offered(player, who) ? Act.ASK_BURIAL.lastBit() : 0L)
 			| (Truces.joinOffered(player, who) ? Act.ASK_JOIN.lastBit() : 0L);
@@ -887,6 +887,12 @@ public final class Hails {
 
 	// ---- tension ---------------------------------------------------------------------------------------------------
 
+	/** How on edge {@code who} is with {@code player} just now, 0 to {@link #MOST} ({@link #SQUARE}: squaring up). */
+	static float tension(LivingEntity who, ServerPlayer player) {
+		Mood m = mood(who, player, false);
+		return m == null ? 0.0F : level(m, who, player.level().getGameTime());
+	}
+
 	private static @Nullable Mood mood(LivingEntity who, ServerPlayer player, boolean make) {
 		Map<UUID, Mood> moods = make ? MOODS.computeIfAbsent(who.getUUID(), k -> new HashMap<>()) : MOODS.get(who.getUUID());
 		if (moods == null) {
@@ -1128,7 +1134,9 @@ public final class Hails {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
 			// (a hand you hold already: the act lets go, and you say so)
 			// (Sit to a pet told to sit already: you tell it to get up)
-			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
+			// (Give me a hand, with a ball of snow in your arms: it isn't a log you mean)
+			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go"
+				: act == Act.GIVE_HAND && SnowHands.offered(player, who) ? "give_hand.snow" : AnimalHails.said(who, act);
 			int line = random.nextInt(YOU_LINES);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + line), color, SPEECH_RANGE);
 			// (Andy, 2026-12-12: "can you make talk/ hail options that make you emote actually do the emote?") a wave or a
@@ -1342,7 +1350,11 @@ public final class Hails {
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case RECRUIT_SQUAD -> RecruitingHalls.ask(level, player, mob);
-			case GIVE_HAND -> LogHauls.askHand(level, player, mob);
+			case GIVE_HAND -> {
+				if (!SnowHands.ask(level, player, mob)) {
+					LogHauls.askHand(level, player, mob);
+				}
+			}
 			case OFFER_TRUCE -> Truces.offer(level, player, mob);
 			case ASK_BURIAL -> Funerals.ask(level, player, mob);
 			case ASK_JOIN -> Truces.join(level, player, mob);

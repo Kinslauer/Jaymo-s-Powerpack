@@ -923,6 +923,11 @@ public final class Wounds {
 			Disarms.onHit(victim, source, landed, loss);
 		}
 		if (victim.isAlive() && blacked(victim, was, points, plan)) {
+			if (com.jaymospowers.compat.KitchenSnow.ball(source.getDirectEntity())) {
+				// (snow never kills, however big the ball or bare the head: they keep a little)
+				settle(victim);
+				return;
+			}
 			// (survival picks) only a blow that landed on the head and blacked it out kills outright, and not from full health
 			int head = plan.index(BodyPart.HEAD);
 			boolean headKill = landed == BodyPart.HEAD && head >= 0 && was[head] > EPS && points[head] <= EPS && !hit.full();

@@ -105,6 +105,10 @@ No mixins.
 - **The calling** (`core/Callings`): in powder snow, or under the open sky in a snowfall, freezing (a Frost-born, whom
   the cold can't freeze, just standing in it), for 60 s in a row (Frost-born 30 s): a day off the wait (Frost-born
   two), once a day.
+- **Among townsfolk** (`KitchenSnow.play` -> Kingdoms' `Splatted.snow`): Snow mode's shards and breath are a snowball thrown
+  in play to children, the cheerful and the kindhearted, who aren't slowed and may throw back; the rest are slowed and
+  grumble, with no other grudge. A gifted Cryo villager (`CryoGift.snowForChildren`, by day, open sky, no snow lying)
+  lays 3 minutes of snow within 4 blocks of a child near by, and their snowballs freeze solid as Snow mode's do.
 - **No blocks left behind** (`CryoIce`): every block the power places is recorded with what goes back (water to water,
   anything else to air) and when; it melts then if it's still our ice (broken or built over, it's left alone), and a
   server stopping melts it all. Snow layers from the fog and the Blizzard are frost, not placed ice: they stay (and

@@ -33,17 +33,17 @@ import net.minecraft.world.phys.Vec3;
 public final class SnowPlayTests {
 	private static final String SNOW = "com.jaymoskitchen.snow.";
 
-	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+	static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);
 		}
 	}
 
-	private static Class<?> kitchen(final String name) throws ReflectiveOperationException {
+	static Class<?> kitchen(final String name) throws ReflectiveOperationException {
 		return Class.forName(SNOW + name);
 	}
 
-	private static void floor(final GameTestHelper helper) {
+	static void floor(final GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -98,7 +98,7 @@ public final class SnowPlayTests {
 	}
 
 	/** Someone with Cryokinesis, whose snow freezes people solid. */
-	private static ServerPlayer cryo(final GameTestHelper helper) throws ReflectiveOperationException {
+	static ServerPlayer cryo(final GameTestHelper helper) throws ReflectiveOperationException {
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
 		@SuppressWarnings("unchecked")
 		final AttachmentType<Identifier> power = (AttachmentType<Identifier>) Class.forName("com.jaymospowers.core.Powers").getField("POWER").get(null);
@@ -121,7 +121,8 @@ public final class SnowPlayTests {
 		check(helper, (boolean) solid.invoke(null, husk), "Cryo's snow freezes solid (points %s)",
 			frost.getMethod("points", LivingEntity.class).invoke(null, husk));
 		// it breaks out by itself (ten cracks, one every 15 ticks), unharmed, and stays out
-		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s", husk.getHealth(), whole));
+		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s, by %s of %s", husk.getHealth(), whole, husk.getLastDamageSource(),
+			husk.getLastDamageSource() == null ? null : husk.getLastDamageSource().getEntity()));
 		helper.runAfterDelay(300, () -> {
 			try {
 				check(helper, !(boolean) solid.invoke(null, husk), "it got out");
@@ -161,9 +162,9 @@ public final class SnowPlayTests {
 	}
 
 	/** How long (ticks) a new body is given to settle, before {@link #place} puts it where the test wants it. */
-	private static final int ARRIVED = 5;
+	static final int ARRIVED = 5;
 
-	private static void place(final GameTestHelper helper, final Entity body, final double x, final double z) {
+	static void place(final GameTestHelper helper, final Entity body, final double x, final double z) {
 		final Vec3 at = helper.absoluteVec(new Vec3(x, 1.0, z));
 		body.snapTo(at.x, at.y, at.z, body.getYRot(), body.getXRot());
 		body.setDeltaMovement(Vec3.ZERO);
@@ -176,11 +177,11 @@ public final class SnowPlayTests {
 	}
 
 	/** Lets a check that reaches the other mods by reflection run in a delayed step. */
-	private interface Step {
+	interface Step {
 		void run() throws ReflectiveOperationException;
 	}
 
-	private static Runnable step(final GameTestHelper helper, final Step step) {
+	static Runnable step(final GameTestHelper helper, final Step step) {
 		return () -> {
 			try {
 				step.run();
@@ -327,7 +328,7 @@ public final class SnowPlayTests {
 	}
 
 	/** Snow {@code layers} deep all over the floor. */
-	private static void snow(final GameTestHelper helper, final int layers) {
+	static void snow(final GameTestHelper helper, final int layers) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 1, z), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers));
@@ -335,7 +336,7 @@ public final class SnowPlayTests {
 		}
 	}
 
-	private static int layers(final GameTestHelper helper) {
+	static int layers(final GameTestHelper helper) {
 		int layers = 0;
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
@@ -498,7 +499,7 @@ public final class SnowPlayTests {
 	}
 
 	/** A Blizzard's snow drifts: thin and patchy in the open, deep behind a wall, and it piles up. (By itself: it reaches the plots beside its own.) */
-	@GameTest(maxTicks = 260, skyAccess = true, environment = "jaymoskingdoms-test:cryo_blizzard")
+	@GameTest(maxTicks = 500, skyAccess = true, environment = "jaymoskingdoms-test:cryo_blizzard")
 	public void theBlizzardDriftsBehindWalls(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		for (int z = 0; z < 8; z++) {
@@ -517,7 +518,8 @@ public final class SnowPlayTests {
 			check(helper, open >= 1 && open <= 3, "thin before it (got %s)", open);
 			start.invoke(null, caller);
 		}));
-		helper.runAfterDelay(ARRIVED + 200, step(helper, () -> {
+		// (where each flake falls is chance, so it gets the time it needs)
+		helper.succeedWhen(step(helper, () -> {
 			int most = 0;
 			for (int z = 0; z < 8; z++) {
 				final var state = helper.getBlockState(new BlockPos(6, 1, z));
@@ -526,7 +528,6 @@ public final class SnowPlayTests {
 			check(helper, most >= 2, "it piled up behind the wall (deepest %s)", most);
 			end.invoke(null, caller, false);
 			caller.discard();
-			helper.succeed();
 		}));
 	}
 

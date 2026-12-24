@@ -385,7 +385,8 @@ public final class SnowFrost {
         }
     }
 
-    private static void clearAll(ServerLevel world, LivingEntity target) {
+    /** Every bit of snow and ice off {@code target}. */
+    public static void clearAll(ServerLevel world, LivingEntity target) {
         Frost f = FROST.get(target);
         if (f == null) {
             return;

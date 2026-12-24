@@ -148,6 +148,14 @@ extends Entity {
     private boolean conjured;
     /** What its burst deals at most, in place of the everyday sum for its size (0: the everyday sum). */
     private float blow;
+    /** Tossed in a snowball fight: it only coats whom it hits, or floors them if it's big, and Kingdoms hears where it went. */
+    private boolean tossed;
+    /** Until when (this ball's age) a snowman's foot stands with nothing on it. */
+    private int standsTill = 40;
+    /** Whoever last stacked or dressed this ball of a snowman: it's their work. */
+    private @Nullable UUID builder;
+    /** A snowman's balls melt this much slower than a loose one where snow doesn't lie. */
+    private static final float STANDING_MELTS = 0.15f;
     /** Whoever threw it: still theirs to be spared by once it lands and rolls. Not saved. */
     private @Nullable LivingEntity maker;
     /** When a skater last drove it on (this ball's age). */
@@ -197,7 +205,7 @@ extends Entity {
         ball.setPacked(packed);
         ball.charge = charge;
         double speed = speedMul * 2.0 * (0.3 + 0.7 * (double)charge) / (1.0 + (double)(size - 0.5f) * 0.5);
-        if (size >= 1.0f && (helpers = TeamThrow.consumeHelpers(world, player)) > 0) {
+        if (size >= 1.0f && (helpers = TeamThrow.consumeHelpers(world, player) + SnowHooks.helpers(player)) > 0) {
             speed *= 1.0 + 0.45 * (double)Math.min(3, helpers);
         }
         Vec3 v = look.scale(speed).add(player.getDeltaMovement().multiply(1.0, 0.0, 1.0));
@@ -494,8 +502,13 @@ extends Entity {
         this.idleTicks = 0;
     }
 
+    /** This foot of a snowman stands with nothing on it yet for {@code ticks}. */
+    public void keepStanding(int ticks) {
+        this.standsTill = this.tickCount + ticks;
+    }
+
     private void checkStackSupport(ServerLevel world) {
-        if (this.tickCount < 40 || this.tickCount % 10 != 0) {
+        if (this.tickCount < this.standsTill || this.tickCount % 10 != 0) {
             return;
         }
         if (this.stackBelow != null) {
@@ -520,6 +533,21 @@ extends Entity {
 
     public void setGentle(boolean gentle) {
         this.gentle = gentle;
+    }
+
+    /** Thrown in play: see {@link SnowHooks#toss}. */
+    public void setTossed() {
+        this.tossed = true;
+        this.gentle = true;
+    }
+
+    /** Whoever last stacked or dressed this ball of a snowman, or null. */
+    public @Nullable UUID builder() {
+        return this.builder;
+    }
+
+    public void setBuilder(@Nullable UUID by) {
+        this.builder = by;
     }
 
     public void setSize(float size) {
@@ -766,6 +794,7 @@ extends Entity {
             if (world instanceof ServerLevel) {
                 ServerLevel sw = (ServerLevel)world;
                 this.checkStackSupport(sw);
+                this.meltStanding(sw);
             }
             return;
         }
@@ -1315,14 +1344,15 @@ extends Entity {
             }
             DamageSource source = this.damageSources().thrown((Entity)this, (Entity)thrower);
             float damage = (float)((double)maxDamage * falloff);
-            if (!big && SnowHooks.play(this.thrower(), living)) {
+            if (!big && (this.tossed || SnowHooks.play(this.thrower(), living))) {
                 // townsfolk take a snowball as play, or grumble: no blow lands
                 if (direct) {
-                    SnowFrost.hit(world, living, size, false, this.thrower());
+                    SnowFrost.hit(world, living, size, this.tossed && Math.abs(center.y - living.getEyeY()) < 0.35 + (double)(size / 2.0f), this.thrower());
                 }
                 continue;
             }
-            if (!this.gentle) {
+            boolean fun = this.gentle || SnowHooks.playing(this.thrower(), living);
+            if (!fun) {
                 SnowBlow.hurt(world, living, source, damage);
             }
             if (direct && big) {
@@ -1373,6 +1403,9 @@ extends Entity {
         SnowPlacer.impact(world, this.position(), size);
         SnowPlacer.crater(world, this.position(), size);
         BigSnowballEntity.shakeNearby(world, center, size);
+        if (this.tossed && this.thrower() != null) {
+            SnowHooks.tossLanded(this.thrower(), directTarget);
+        }
         this.discard();
     }
 
@@ -1689,7 +1722,7 @@ extends Entity {
             if (SnowEngulf.tryEngulf(world, living, this)) continue;
             Compat.knockback(living, 0.4 + (double)size * 0.4, -dir.x, -dir.z, this.damageSources().thrown((Entity)this, (Entity)pusher), 1.0f + size * 2.0f);
             if (size < SnowBlow.FLOORS_FROM) continue;
-            if (!this.gentle) {
+            if (!this.gentle && !SnowHooks.playing(pusher, living)) {
                 SnowBlow.hurt(world, living, this.damageSources().thrown(this, pusher), 1.0f + size * 2.0f);
             }
             SnowBlow.floor(living, dir, size);
@@ -1751,6 +1784,25 @@ extends Entity {
         world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, cx, this.getY() + 0.15, cz, 4, 0.1, 0.05, 0.1, 0.01);
         world.playSound(null, cx, this.getY(), cz, BlockSounds.POWDER_SNOW_STEP, SoundSource.BLOCKS, 0.4f, 1.4f);
         this.discard();
+    }
+
+    /** A ball of a standing snowman melts a little at a time where snow would (no snow lies there, or a strong light is by it), and what's on it settles. */
+    private void meltStanding(ServerLevel world) {
+        BlockPos at = BlockPos.containing(this.getX(), this.getY() + (double)(this.getSize() / 2.0f), this.getZ());
+        if (this.tickCount % 20 != 0 || SnowHooks.snowLies(world, at) && world.getBrightness(LightLayer.BLOCK, at) < 12) {
+            return;
+        }
+        float size = this.getSize() - MELT_PER_SECOND * STANDING_MELTS;
+        double r = this.getSize() / 2.0f;
+        if (this.random.nextFloat() < 0.3f) {
+            world.sendParticles((ParticleOptions)ParticleTypes.FALLING_WATER, this.getX() + (this.random.nextDouble() - 0.5) * r * 1.6, this.getY() + 0.05, this.getZ() + (this.random.nextDouble() - 0.5) * r * 1.6, 1, r * 0.4, 0.0, r * 0.4, 0.0);
+        }
+        if (size > SnowmanBuilder.MIN_SCRAPED) {
+            SnowmanBuilder.resize(world, this, size);
+        } else {
+            this.unstack();
+            this.discard();
+        }
     }
 
     private void applyPowderSnowInside(Level world, @Nullable Player pusher) {
@@ -1946,6 +1998,9 @@ extends Entity {
             view.putString("stackBelow", this.stackBelow.toString());
         }
         view.putString("decor", (String)this.entityData.get(DECOR));
+        if (this.builder != null) {
+            view.putString("builder", this.builder.toString());
+        }
     }
 
     protected void readAdditionalSaveData(ValueInput view) {
@@ -1965,6 +2020,13 @@ extends Entity {
             this.stackBelow = null;
         }
         this.entityData.set(DECOR, view.getStringOr("decor", ""));
+        String by = view.getStringOr("builder", "");
+        try {
+            this.builder = by.isEmpty() ? null : UUID.fromString(by);
+        }
+        catch (IllegalArgumentException e) {
+            this.builder = null;
+        }
     }
 
     private InteractionResult buildClick(Player player, Vec3 hitPos, InteractionHand hand) {
