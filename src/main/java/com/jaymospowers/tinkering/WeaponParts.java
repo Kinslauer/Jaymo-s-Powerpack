@@ -1,6 +1,5 @@
 package com.jaymospowers.tinkering;
 
-import com.jaymospowers.tinkering.smeltery.CastItem;
 import com.jaymospowers.tinkering.smeltery.Molten;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -18,11 +17,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.11.77) Andy: "all weapons should be forged", the Tinkers way. Every stone and metal weapon (Armory's, Balkon's
- * WeaponMod's, vanilla spears) is put together at the Tool Station from its own head or blade (a Claymore Blade) and
+ * WeaponMod's, vanilla spears) is put together at the Tinker Station from its own head or blade (a Claymore Blade) and
  * the parts its {@link Assembly} names (mostly a Tool Handle and a Tool Binding). Stone heads are shaped at the Part
  * Builder; pour gold over any head on a casting table for its cast, then iron, gold or copper over the cast for a metal
  * head. Their crafting recipes are switched off in data
- * (tools/armory_assets.py, tools/tinkering_assets.py) and Balkon's by id ({@link Uncraftable}). Textures:
+ * (tools/armory_assets.py) and Balkon's by id ({@link Uncraftable}). Textures:
  * tools/weapon_parts_assets.py.
  */
 public final class WeaponParts {
@@ -35,7 +34,7 @@ public final class WeaponParts {
 	public enum Scheme { PREFIX, SUFFIX, SINGLE, SINGLE_COPPER, SINGLE_BRONZE, SINGLE_STEEL, FOLDED, FOLDED_PREFIX }
 
 	/**
-	 * What else the Tool Station needs besides the head, any material. (0.11.77) Andy: the big weapons take a Tough
+	 * What else the Tinker Station needs besides the head, any material. (0.11.77) Andy: the big weapons take a Tough
 	 * Handle, swords a Crossguard.
 	 */
 	public enum Assembly {
@@ -175,7 +174,7 @@ public final class WeaponParts {
 	/**
 	 * (Havens patch 5, spoils) A king's own weapon, taken from his body: the goblin king's Gutting Hook, the orc king's
 	 * Warchief's Cleaver, the Ogre King's Maul ({@code armory/KingWeapons}). Kingdoms drops the iron head when he falls;
-	 * it's never shaped, cast or forged anew (no cast is made from it), only put together at the Tool Station.
+	 * it's never shaped, cast or forged anew (no cast is made from it), only put together at the Tinker Station.
 	 */
 	public static final String GUTTING_HOOK_BLADE = "gutting_hook_blade", WARCHIEF_CLEAVER_BLADE = "warchief_cleaver_blade",
 		OGRE_MAUL_HEAD = "ogre_maul_head";
@@ -224,7 +223,7 @@ public final class WeaponParts {
 		add(new Kind("harpoon_head", "jaymospowers:harpoon", Scheme.SINGLE, INGOT, Assembly.ROD_BINDING, 1));
 		add(new Kind("quarterstaff_caps", "jaymospowers:iron_quarterstaff", Scheme.SINGLE, 2 * INGOT, Assembly.ROD_BINDING, 1));
 		// (0.17.110) Andy: "the dagger needs a way to be crafted with tinkers": Wind's Sora's Dagger, iron stage (its
-		// crafting recipe is gone); gilding and the later stages stay as they were (casting table, Tool Station)
+		// crafting recipe is gone); gilding and the later stages stay as they were (casting table, Tinker Station)
 		add(new Kind(SORAS_DAGGER_BLADE, "jaymospowers:soras_dagger", Scheme.SINGLE, 2 * INGOT, Assembly.ROD_BINDING, 1));
 		// (0.18.47) Weapon Forms: the Fang Gauntlets (claws for the Claw family), iron only, forged like the rest: fangs and a binding
 		add(new Kind("fang_blades", "jaymospowers:fang_gauntlets", Scheme.SINGLE, 3 * INGOT, Assembly.BINDING, 1));
@@ -247,7 +246,7 @@ public final class WeaponParts {
 		balkon("boomerang_edge", "boomerang", 1, Assembly.ROD_BINDING);
 		// (0.15.36) Andy: "All tools need crafting routes through jaymos": the tools Tinkering doesn't make are forged too
 		add(new Kind("fishing_hook", "minecraft:fishing_rod", Scheme.SINGLE, Molten.NUGGET, Assembly.ROD_BINDING, 1));
-		// (0.21.53) a metal fishing rod: cast an iron rod head at the smeltery, fit handle and binding at the Tool Station
+		// (0.21.53) a metal fishing rod: cast an iron rod head at the smeltery, fit handle and binding at the Tinker Station
 		add(new Kind("metal_rod_head", "jaymospowers:metal_fishing_rod", Scheme.SINGLE, INGOT, Assembly.ROD_BINDING, 1));
 		add(new Kind("brush_ferrule", "minecraft:brush", Scheme.SINGLE_COPPER, INGOT, Assembly.ROD_BINDING, 1));
 		// Pantry for Blockheads' kitchen knife (its own recipe is dropped by id, tinkering/Uncraftable)
@@ -281,7 +280,7 @@ public final class WeaponParts {
 		add(new Kind("pod_module_shield_blank", "jaymospowers:pod_module_shield", Scheme.SINGLE, 5 * INGOT, Assembly.ALONE, 1));
 		add(new Kind("pod_module_mining_beam_blank", "jaymospowers:pod_module_mining_beam", Scheme.SINGLE, 5 * INGOT, Assembly.ALONE, 1));
 		add(new Kind("pod_module_tow_line_blank", "jaymospowers:pod_module_tow_line", Scheme.SINGLE, 3 * INGOT, Assembly.ALONE, 1));
-		// (0.18.50) the Sealed Helm (power/zfighter/breath/Breath): an iron seal, finished with a glass block at the Tool Station
+		// (0.18.50) the Sealed Helm (power/zfighter/breath/Breath): an iron seal, finished with a glass block at the Tinker Station
 		add(new Kind("helm_seal", "jaymospowers:sealed_helm", Scheme.SINGLE, 2 * INGOT, Assembly.GLASS, 1));
 		// (RPG Series) Rogues & Warriors' and Archers' weapons are forged like the rest (Andy's rule: iron tools come
 		// through Tinkers); their grid recipes are dropped (Uncraftable.RPG_SERIES). Ingots as their old recipes took.
@@ -305,7 +304,7 @@ public final class WeaponParts {
 		add(new Kind(GRAVESWORN_BLADE, "jaymospowers:gravesworn", Scheme.SINGLE, 5 * INGOT, Assembly.GUARD_TOUGH, 1));
 		add(new Kind(GRUDGE_HEAD, "jaymospowers:grudge", Scheme.SINGLE, 5 * INGOT, Assembly.TOUGH_BINDING, 1));
 		add(new Kind(HORNSCYTHE_BLADE, "jaymospowers:hornscythe", Scheme.SINGLE, 3 * INGOT, Assembly.ROD_BINDING, 1));
-		// the gear patch (gear/): arrowheads, caltrops, darts and the bear trap are forged, on their own at the Tool Station; no grid recipes
+		// the gear patch (gear/): arrowheads, caltrops, darts and the bear trap are forged, on their own at the Tinker Station; no grid recipes
 		add(new Kind("barbed_head_blank", "jaymospowers:head_barbed", Scheme.SINGLE, INGOT, Assembly.ALONE, 4));
 		add(new Kind("harpoon_arrowhead_blank", "jaymospowers:head_harpoon", Scheme.SINGLE, INGOT, Assembly.ALONE, 2));
 		add(new Kind("grapple_head_blank", "jaymospowers:head_grapple", Scheme.SINGLE, INGOT, Assembly.ALONE, 2));
@@ -410,7 +409,7 @@ public final class WeaponParts {
 
 	/** A Weapon Cast for this kind. */
 	public static ItemStack cast(Kind kind) {
-		ItemStack stack = new ItemStack(Tinkering.CASTS.get(CastItem.Shape.WEAPON));
+		ItemStack stack = new ItemStack(Tinkering.WEAPON_CASTING);
 		stack.set(Tinkering.WEAPON_CAST, kind.part());
 		return stack;
 	}

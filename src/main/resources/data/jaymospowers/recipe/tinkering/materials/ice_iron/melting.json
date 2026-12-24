@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:ice_iron",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_ice_iron"
+  },
+  "temperature": 1150
+}

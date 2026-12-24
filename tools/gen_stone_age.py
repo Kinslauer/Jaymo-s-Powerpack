@@ -11,6 +11,8 @@ Run it again after tools/tinkering_assets.py (that one wipes the Tinkering textu
 glass are written here). The numbers are starting values (docs/GTNH-Plan.md: everything starts gentle); change them here
 and run it again.
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import io
 import json
 import os

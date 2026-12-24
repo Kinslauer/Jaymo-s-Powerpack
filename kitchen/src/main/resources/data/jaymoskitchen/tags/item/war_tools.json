@@ -50,23 +50,23 @@
 			"required": false
 		},
 		{
-			"id": "jaymospowers:tinker_broad_axe",
+			"id": "tconstruct:broad_axe",
 			"required": false
 		},
 		{
-			"id": "jaymospowers:tinker_minotaur_axe",
+			"id": "tconstruct:minotaur_axe",
 			"required": false
 		},
 		{
-			"id": "jaymospowers:tinker_war_pick",
+			"id": "tconstruct:war_pick",
 			"required": false
 		},
 		{
-			"id": "jaymospowers:tinker_kama",
+			"id": "tconstruct:kama",
 			"required": false
 		},
 		{
-			"id": "jaymospowers:tinker_scythe",
+			"id": "tconstruct:scythe",
 			"required": false
 		}
 	]

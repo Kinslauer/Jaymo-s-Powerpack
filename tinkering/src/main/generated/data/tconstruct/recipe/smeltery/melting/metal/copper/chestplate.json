@@ -1,17 +1,6 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "jaymostinkering:conditions",
-      "conditions": [
-        {
-          "type": "mantle:tag_filled",
-          "tag": "c:armors/chestplates/copper"
-        }
-      ]
-    }
-  ],
   "type": "tconstruct:damageable_melting",
-  "ingredient": "#c:armors/chestplates/copper",
+  "ingredient": "minecraft:copper_chestplate",
   "result": {
     "amount": 720,
     "tag": "c:molten_copper",

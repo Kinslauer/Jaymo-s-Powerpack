@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * (0.7.621, Rivals patch 6b) A Bane's own weapon ({@link Banes}): each kind carries its own (Jaymo's Powers' Gravesworn,
  * Grudge and Hornscythe, {@code armory/BaneWeapons}), steeped in one of the Sorcerer's elements ({@link Spellcraft#strike}),
  * keener each rank. Its blows burst with the element now and then, in its hand or yours. End it with its own marks and its
- * head is yours, element and all, to be put together at the Tool Station (found only, like the kings' heads). Without Powers
+ * head is yours, element and all, to be put together at the Tinker Station (found only, like the kings' heads). Without Powers
  * it fights with the plain weapons it always had, the element still on its blows, and it's those you take.
  */
 public final class BaneArms {

@@ -1,7 +1,5 @@
 {
   "values": [
-    "jaymospowers:part_builder",
-    "jaymospowers:tool_station",
     "jaymospowers:training_post",
     "jaymospowers:costume_table",
     "jaymospowers:bellows",
@@ -63,9 +61,6 @@
     "jaymospowers:animal_stash",
     "jaymospowers:outpost_campfire",
     "jaymospowers:ambrosium_campfire",
-    "jaymospowers:crafting_station",
-    "jaymospowers:pattern_chest",
-    "jaymospowers:part_chest",
     "#jaymospowers:wood_layers",
     "#jaymospowers:wood_build_blocks",
     "jaymospowers:drafting_table",

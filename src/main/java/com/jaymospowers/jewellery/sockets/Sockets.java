@@ -6,8 +6,7 @@ import com.jaymospowers.jewellery.Cut;
 import com.jaymospowers.jewellery.CutGem;
 import com.jaymospowers.jewellery.CutGemItem;
 import com.jaymospowers.jewellery.Gems;
-import com.jaymospowers.tinkering.TinkerTool;
-import com.jaymospowers.tinkering.ToolPartItem;
+import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.smithing.Grade;
 import com.jaymospowers.tinkering.smithing.Grades;
@@ -86,8 +85,8 @@ public final class Sockets {
 	/** Forged melee weapons and armour that are not Tinkering tools, jewellery or heads, and the pieces {@link #SOCKETED} names. */
 	public static boolean socketable(ItemStack stack) {
 		return !stack.isEmpty() && stack.getMaxStackSize() == 1 && (stack.has(Smithing.GRADE) || unforged(stack) >= 0)
-			&& !(stack.getItem() instanceof TinkerTool) && !(stack.getItem() instanceof BaubleItem)
-			&& !(stack.getItem() instanceof WeaponPartItem) && !(stack.getItem() instanceof ToolPartItem)
+			&& !ToolStats.tool(stack) && !(stack.getItem() instanceof BaubleItem)
+			&& !(stack.getItem() instanceof WeaponPartItem) && !(stack.getItem() instanceof slimeknights.tconstruct.library.tools.part.IMaterialItem)
 			&& Grades.gearSlot(stack) != null;
 	}
 

@@ -279,6 +279,9 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
     FluidStack fluid = recipe.getOutput(getModule(index));
     if (fluidHandler.fill(fluid.copy(), FluidAction.SIMULATE) == fluid.getAmount()) {
       fluidHandler.fill(fluid, FluidAction.EXECUTE);
+      if (recipe.byproductsEverywhere()) {
+        recipe.handleByproducts(getModule(index), fluidHandler);
+      }
       if (parent instanceof HeatingStructureBlockEntity structure) {
         structure.getDangers().melted();
       }

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_pale_alloy"
+  },
+  "output": "jaymospowers:pale_alloy",
+  "temperature": 1150
+}

@@ -6,6 +6,7 @@
 		"FishingHookMixin",
 		"FishingHookAccess",
 		"FishingRodItemMixin",
+		"TinkerRodCastMixin",
 		"BiomeFreezeMixin",
 		"FishSeenFarMixin"
 	],

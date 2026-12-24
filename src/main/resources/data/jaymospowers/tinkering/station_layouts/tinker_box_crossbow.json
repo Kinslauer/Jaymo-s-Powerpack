@@ -1,0 +1,47 @@
+{
+  "icon": {
+    "components": {
+      "tconstruct:display": {},
+      "tconstruct:materials": [
+        "tconstruct:ui_render#head",
+        "tconstruct:ui_render#handle",
+        "tconstruct:ui_render#extra",
+        "tconstruct:ui_render#large",
+        "tconstruct:ui_render#extra_large"
+      ]
+    },
+    "item": "jaymospowers:tinker_box_crossbow"
+  },
+  "input_slots": [
+    {
+      "filter": "tconstruct:bow_limb",
+      "icon": "tconstruct:bow_limb",
+      "translation_key": "item.tconstruct.bow_limb",
+      "x": 10,
+      "y": 20
+    },
+    {
+      "filter": "tconstruct:bow_grip",
+      "icon": "tconstruct:bow_grip",
+      "translation_key": "item.tconstruct.bow_grip",
+      "x": 46,
+      "y": 56
+    },
+    {
+      "filter": "tconstruct:bowstring",
+      "icon": "tconstruct:bowstring",
+      "translation_key": "item.tconstruct.bowstring",
+      "x": 28,
+      "y": 38
+    },
+    {
+      "filter": "tconstruct:large_plate",
+      "icon": "tconstruct:large_plate",
+      "translation_key": "item.tconstruct.large_plate",
+      "x": 46,
+      "y": 20
+    }
+  ],
+  "sortIndex": 31,
+  "translation_key": "item.jaymospowers.tinker_box_crossbow"
+}

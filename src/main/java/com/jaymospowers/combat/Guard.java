@@ -11,10 +11,8 @@ import com.jaymospowers.power.darktide.DarktideWeapons;
 import com.jaymospowers.power.wind.SorasDagger;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.stamina.Feathers;
-import com.jaymospowers.tinkering.TinkerTool;
-import com.jaymospowers.tinkering.TinkerToolItem;
+import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.ToolType;
-import com.jaymospowers.tinkering.Trait;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.List;
@@ -68,6 +66,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.tools.TinkerModifiers;
 
 /**
  * (0.17.67) The guard and the parry, for everyone. Andy: "I want parries to be more possible than the system we have, and
@@ -111,7 +110,7 @@ import org.jspecify.annotations.Nullable;
  * monster, a mob that's swinging at you, the one you're locked onto) raises the guard ({@link #guardsAgainst},
  * {@code GuardOverTalkMixin}); sneak to talk to them anyway. Only the mob's own answer (MCA's chat, a trade) stands
  * aside: everyone's right-click-on-someone handlers (executions, reviving, paying off) still come first.</li>
- * <li>Weapons forged at the Tool Station never had the guard (their item has its own right click, for the dual-wield
+ * <li>Weapons forged at the Tinker Station never had the guard (their item has its own right click, for the dual-wield
  * dagger and thrown blades). Their melee kinds get it now ({@link #guardable}, {@code ToolStats}); a dual-wield dagger
  * in the off hand still swings on right click.</li>
  * </ul>
@@ -375,10 +374,10 @@ public final class Guard {
 			// (0.20.118) a patron weapon struck with (not one whose right click is its gift) guards like any other
 			return !patron.active();
 		}
-		if (item instanceof TinkerTool tool) {
-			// (0.20.76) a Tool Station sword, weapon or tool: its own right click is only for the off hand or a throw
-			ToolType.Style style = tool.type().style;
-			return style == ToolType.Style.SWORD || style == ToolType.Style.WEAPON || style == ToolType.Style.TOOL;
+		if (ToolStats.tool(item)) {
+			// a tinkered sword, weapon or tool to swing: its own right click is only what modifiers put there
+			ToolType type = ToolType.of(item);
+			return type != null && type.swung;
 		}
 		DataComponentMap components = item.components();
 		if (!components.has(DataComponents.WEAPON) || components.has(DataComponents.BLOCKS_ATTACKS) || components.has(DataComponents.CONSUMABLE)
@@ -469,8 +468,8 @@ public final class Guard {
 		if (!off.isEmpty() && !off.has(DataComponents.WEAPON)) {
 			return InteractionResult.FAIL;
 		}
-		if (off.getItem() instanceof TinkerToolItem dagger && dagger.type.traits.containsKey(Trait.OFFHAND)) {
-			// (0.20.76) a Tool Station dagger in the off hand swings on right click (Dual Wield), as before
+		if (ToolStats.level(off, TinkerModifiers.offhandAttack.id()) > 0) {
+			// a tinkered dagger in the off hand strikes on right click, by its own modifier
 			return InteractionResult.FAIL;
 		}
 		if (DarktidePower.has(player) && DarktideWeapons.canGuard(player)) {

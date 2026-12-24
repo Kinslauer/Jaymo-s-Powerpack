@@ -89,6 +89,17 @@ public final class FishingRealClient {
                 TrophyPlaqueRenderer::new);
         // the tackle bench's screen, and what is fitted to a rod
         net.minecraft.client.gui.screens.MenuScreens.register(com.jaymospowers.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
+        // Tinkers' rod: whether its limb makes it a sea rod, and whether it can take lava
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (!stack.is(slimeknights.tconstruct.tools.TinkerTools.fishingRod.get()) || com.jaymospowers.tinkering.ToolStats.materials(stack).isEmpty()) {
+                return;
+            }
+            lines.add(Component.translatable(com.jaymospowers.fishing.LavaFishing.seaRod(stack) ? "tooltip.jaymospowers.fishing.rod_sea"
+                    : "tooltip.jaymospowers.fishing.rod_plain").withStyle(net.minecraft.ChatFormatting.GRAY));
+            if (com.jaymospowers.fishing.LavaFishing.heatProof(stack)) {
+                lines.add(Component.translatable("tooltip.jaymospowers.fishing.rod_heatproof").withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+        });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             com.jaymospowers.fishing.FishTackle.Fit fit = com.jaymospowers.fishing.FishTackle.fit(stack);
             int at = Math.min(1, lines.size());

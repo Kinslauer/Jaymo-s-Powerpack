@@ -61,10 +61,10 @@ public class Config {
       builder.comment("Everything to do with gameplay").push("gameplay");
 
       this.shouldSpawnWithTinkersBook = builder
-        .comment("Set this to false to disable new players spawning with the Tinkers' Book.")
+        .comment("Set this to true to have new players spawn with the Tinkers' Book. Off here: the pack's starts hand out their own things, and fists that hold a book don't guard.")
         .translation("tconstruct.configgui.shouldSpawnWithTinkersBook")
         .worldRestart()
-        .define("shouldSpawnWithTinkersBook", true);
+        .define("shouldSpawnWithTinkersBook", false);
 
       this.syncKnockbackResistance = builder
         .comment("If true, makes the knockback resistance attribute sync its value to client side. This allows modifiers such as springing and flinging to work properly.",

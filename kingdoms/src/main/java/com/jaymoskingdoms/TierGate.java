@@ -37,11 +37,21 @@ public final class TierGate {
 	static final Map<String, Integer> MATERIAL_TIER = Map.ofEntries(
 		Map.entry("pig_iron", 1),
 		Map.entry("seared_stone", 1),
+		Map.entry("scorched_stone", 1),
 		Map.entry("silver", 2),
 		Map.entry("rose_gold", 2),
 		Map.entry("amethyst_bronze", 2),
 		Map.entry("cobalt", 2),
-		Map.entry("queen_slime", 2),
+		Map.entry("queens_slime", 2),
+		Map.entry("ardite", 2),
+		Map.entry("alumite", 3),
+		Map.entry("steeleaf", 3),
+		Map.entry("silver_steel", 3),
+		Map.entry("knightslime", 3),
+		Map.entry("fiery", 3),
+		Map.entry("ancient", 4),
+		Map.entry("ancient_hide", 4),
+		Map.entry("dragon_scale", 4),
 		Map.entry("slimesteel", 3),
 		Map.entry("steel", 3),
 		Map.entry("manyullyn", 3),
@@ -54,8 +64,8 @@ public final class TierGate {
 	static final int[] MAX_GRADE = {1, 2, 3, 4, 5};
 	/** The grade index of Legendary, and the tier (Legend) that gear of it belongs to. */
 	static final int LEGENDARY_GRADE = 5, LEGEND_TIER = 4;
-	/** The namespace whose parts are read by material. */
-	static final String TINKERING = "jaymospowers";
+	/** The namespace whose weapon parts carry their material as their model's name (Jaymo's Tinkering's have {@link Tinkered}). */
+	static final String POWERS = "jaymospowers";
 
 	/** Per tier above Hearth (index 1 to 4), the items held back until it's reached. */
 	private static final List<TagKey<Item>> TAGS = List.of(tag("hearth"), tag("borderlands"), tag("wildlands"), tag("dread"), tag("legend"));
@@ -95,7 +105,10 @@ public final class TierGate {
 			}
 		}
 		var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-		if (id.getNamespace().equals(TINKERING)) {
+		String part = Tinkered.part(stack);
+		if (part != null) {
+			tier = Math.max(tier, MATERIAL_TIER.getOrDefault(part, 0));
+		} else if (id.getNamespace().equals(POWERS)) {
 			var data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
 			if (data != null && !data.strings().isEmpty()) {
 				tier = Math.max(tier, MATERIAL_TIER.getOrDefault(data.strings().get(0), 0));

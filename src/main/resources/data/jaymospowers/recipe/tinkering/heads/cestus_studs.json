@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:cestus_studs",
+  "cost": 2,
+  "result": {
+    "item": "jaymospowers:cestus_studs",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

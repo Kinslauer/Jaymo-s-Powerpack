@@ -63,8 +63,6 @@ TYPES = {
     P + "sunfang": SWORD, P + "glass_gauntlet": "bettercombat:claw",
     # the swords in the stones (power/arsenal/SwordStone)
     **{P + s: SWORD for s in ("durandal", "laevateinn", "caladbolg", "gram", "hrunting")},
-    # the tinkered throwing axe (its kin already have theirs)
-    P + "tinker_throwing_axe": HATCHET,
     # Soulslike Weaponry's moonstone axe (soulslike/Soulslike)
     P + "moonstone_axe": AXE,
     # its moonlight swords (soulslike/SoulsArms)
@@ -102,6 +100,10 @@ MELEE_TAGS = ("swords.json", "axes.json", os.path.join("enchantable", "melee_wea
 OWN_SWINGS = {P + "twin_batons", P + "leather_whip", P + "hunters_flail"}
 
 
+# in Tinkers' melee tags for their modifiers, but shot, cast or struck, not swung
+TINKERS_RANGED = {"tconstruct:longbow", "tconstruct:crossbow", "tconstruct:fishing_rod", "tconstruct:flint_and_brick"}
+
+
 def attributes_path(item):
     ns, path = item.split(":")
     return os.path.join(MODS[ns], "data", ns, "weapon_attributes", path + ".json")
@@ -130,6 +132,16 @@ def bad_trails():
             if trail is not None and not isinstance(trail.get("conditional"), dict):
                 bad.append(os.path.relpath(path, ROOT))
     return bad
+
+
+def tinkers_melee():
+    """Jaymo's Tinkering's weapons, whose types Powers gives them (Powers has Better Combat, Tinkers' doesn't know it)."""
+    tags = os.path.join(ROOT, "tinkering", "src", "main", "generated", "data", "tconstruct", "tags", "item", "modifiable", "melee")
+    found = set()
+    for tag in ("weapon", "primary", "sword", "parry"):
+        with open(os.path.join(tags, tag + ".json"), encoding="utf-8") as fh:
+            found.update(v if isinstance(v, str) else v["id"] for v in json.load(fh)["values"])
+    return {item for item in found if not item.startswith("#")} - TINKERS_RANGED
 
 
 def tagged_melee():
@@ -163,7 +175,7 @@ def main():
             json.dump({"parent": parent}, fh, indent=2)
             fh.write("\n")
         written += 1
-    for item in sorted(tagged_melee() - OWN_SWINGS):
+    for item in sorted((tagged_melee() | tinkers_melee()) - OWN_SWINGS):
         if not has_type(item) and item not in TYPES:
             problems.append(f"{item}: a melee weapon (tagged) with no Better Combat type; add it to TYPES")
     for path in bad_trails():

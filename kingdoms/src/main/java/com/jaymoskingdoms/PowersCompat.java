@@ -1881,7 +1881,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A Tool Station pike (Powers); false without Powers. */
+	/** A Tinker Station pike (Powers); false without Powers. */
 	static boolean isForgedPike(net.minecraft.world.item.ItemStack stack) {
 		lookForPikes();
 		try {
@@ -1901,7 +1901,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A guard's Tool Station pike: a blade of {@code blade} on tough handles of {@code handle}; empty without Powers. */
+	/** A guard's Tinker Station pike: a blade of {@code blade} on tough handles of {@code handle}; empty without Powers. */
 	static net.minecraft.world.item.ItemStack forgedPike(String blade, String handle) {
 		lookForPikes();
 		try {
@@ -5820,7 +5820,7 @@ public final class PowersCompat {
 	}
 
 	/**
-	 * Tells {@code carrier} of everything one of Powers' Tool Stations makes from a forged head (the head, and what is made
+	 * Tells {@code carrier} of everything one of Powers' Tinker Stations makes from a forged head (the head, and what is made
 	 * of it), by adding it to Powers' {@code Grades.CARRIERS}. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
@@ -5832,7 +5832,7 @@ public final class PowersCompat {
 			Object list = Class.forName("com.jaymospowers.tinkering.smithing.Grades").getField("CARRIERS").get(null);
 			((java.util.List<java.util.function.BiConsumer<net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack>>)list).add(carrier);
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Tool Station carriers (older Powers?)", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Tinker Station carriers (older Powers?)", e);
 		}
 	}
 
@@ -5879,7 +5879,7 @@ public final class PowersCompat {
 	}
 
 	/**
-	 * (0.7.383) Tells {@code listener} of every tool with iron (or better) in it taken from one of Powers' Tool Stations (the
+	 * (0.7.383) Tells {@code listener} of every tool with iron (or better) in it taken from one of Powers' Tinker Stations (the
 	 * builder and the tool): Powers' {@code Tinkering.TOOL_BUILT_LISTENERS}. Nothing happens without Powers (or an older one).
 	 */
 	public static void onToolBuilt(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack> listener) {
@@ -7259,7 +7259,7 @@ public final class PowersCompat {
 	private static boolean lookedForBlades;
 
 	/**
-	 * (0.7.414) A Tinkers sword of Jaymo's Powers put together as its Tool Station does, from {@code head} (a metal's id, such as
+	 * (0.7.414) A Tinkers sword of Jaymo's Powers put together as its Tinker Station does, from {@code head} (a metal's id, such as
 	 * {@code "iron"} or {@code "steel"}) and {@code handle} (a wood's id) for the blade and both grips. Null without Powers (or an
 	 * older one), or with materials it doesn't know: the caller falls back to a plain sword.
 	 */
@@ -7297,7 +7297,7 @@ public final class PowersCompat {
 	private static @Nullable Object shurikenType;
 
 	/**
-	 * (Black Panther k6) A Tinkers shuriken of Jaymo's Powers put together as its Tool Station does, both blades of
+	 * (Black Panther k6) A Tinkers shuriken of Jaymo's Powers put together as its Tinker Station does, both blades of
 	 * {@code metal} ({@code "iron"}, {@code "steel"}), {@code count} of them. Null without Powers (or an older one): the
 	 * caller falls back to its throwing star.
 	 */

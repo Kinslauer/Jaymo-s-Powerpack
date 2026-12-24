@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:small_blade",
+    "id": "tconstruct:small_blade",
     "components": {
-      "jaymospowers:part_material": "iron",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "iron"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.iron"
-          },
-          {
-            "translate": "item.jaymospowers.small_blade"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:iron"
     }
   },
   "max_uses": 6,

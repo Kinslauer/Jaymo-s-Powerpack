@@ -6,7 +6,6 @@
 		"ThrownTridentLodgeMixin",
 		"ArmorStandSplinterMixin",
 		"ButterfingersCraftMixin",
-		"OldTinkerKnifeMixin",
 		"LeaveOnServerThreadMixin",
 		"ServerPlayNetworkAddonAccessor",
 		"FlintIronUseMixin",

@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "pattern": "jaymospowers:crossguard",
+  "pattern_item": "#c:sands/red",
+  "result": {
+    "count": 4,
+    "item": "jaymospowers:crossguard_red_sand_cast"
+  },
+  "title_key": "tconstruct:sand_cast"
+}

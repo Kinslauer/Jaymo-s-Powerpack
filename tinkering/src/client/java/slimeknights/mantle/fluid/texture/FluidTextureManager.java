@@ -1,5 +1,6 @@
 package slimeknights.mantle.fluid.texture;
 
+import com.jaymostinkering.neo.client.extensions.common.RegisterClientExtensionsEvent;
 import com.jaymostinkering.neo.client.extensions.common.ClientFluidHooks;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.util.Unit;
@@ -95,6 +96,10 @@ public class FluidTextureManager implements PreparableReloadListener {
       }
     }
     this.textures = map;
+    // a file is all a fluid needs to be drawn with it, whether or not its mod also registered an extension
+    for (FluidType type : map.keySet()) {
+      RegisterClientExtensionsEvent.registerIfMissing(type, ClientTextureFluidType::new);
+    }
     Mantle.logger.info("Loaded {} fluid textures in {} ms", map.size(), (System.nanoTime() - time) / 1000000f);
   }
 

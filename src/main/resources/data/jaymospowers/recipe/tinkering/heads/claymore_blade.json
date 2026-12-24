@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:claymore_blade",
+  "cost": 5,
+  "result": {
+    "item": "jaymospowers:claymore_blade",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

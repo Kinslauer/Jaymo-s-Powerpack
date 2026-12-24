@@ -12,7 +12,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.Equippable;
 
 /**
- * A boneiron plate ({@link Boneiron}): laid in a Tool Forge with a piece of armour it plates the piece, up to
+ * A boneiron plate ({@link Boneiron}): laid in a Tinker's Anvil with a piece of armour it plates the piece, up to
  * {@link Boneiron#PLATINGS} a piece ({@link com.jaymospowers.tinkering.ToolStationMenu}).
  */
 public class BoneironPlateItem extends Item {

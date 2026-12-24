@@ -4,7 +4,6 @@ import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.ground.LooseStonesBlock;
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.mojang.serialization.Codec;
@@ -148,7 +147,7 @@ public final class FarWorlds {
 	/** Whether the tool in the player's hand has the world's first metal for its head (and is not broken). */
 	public static boolean answers(Player player, FarWorld world) {
 		ItemStack held = player.getMainHandItem();
-		if (!(held.getItem() instanceof TinkerTool) || ToolStats.isBroken(held)) {
+		if (!ToolStats.tool(held) || ToolStats.isBroken(held)) {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(held);

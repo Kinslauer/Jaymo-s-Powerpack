@@ -1,0 +1,6 @@
+{
+  "type": "tconstruct:table_material_casting",
+  "cast": "#tconstruct:casts/multi_use/crossguard",
+  "item_cost": 1,
+  "result": "jaymospowers:crossguard"
+}

@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Staff block:</b> a quarterstaff held up (right mouse) blocks blows from the front like a shield, over a
  * narrower arc, wearing the staff. A wind sorcerer's right mouse stays the Staff Vault.</li>
  * </ul>
- * All of it rides on the item itself, so a weapon forged at the Tool Station does the same.
+ * All of it rides on the item itself, so a weapon forged at the Tinker Station does the same.
  */
 public final class ArmoryHits {
 	/** Chance a hit stuns: cudgels, flanged maces; and for how long (ticks). */

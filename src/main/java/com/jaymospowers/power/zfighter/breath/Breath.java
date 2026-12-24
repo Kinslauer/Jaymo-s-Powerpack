@@ -57,7 +57,7 @@ import net.minecraft.world.phys.AABB;
  * <ul>
  * <li>the <b>Hide Air Skin</b>, worn in the chest slot (no armour): {@link #SKIN_SECONDS} of air; it <i>tears</i> (is gone) when
  * its wearer takes a single hit of more than {@link #TEAR_DAMAGE};</li>
- * <li>the <b>Sealed Helm</b> (forged: the seal blank in {@code WeaponParts}, a glass block at the Tool Station): leather-tier
+ * <li>the <b>Sealed Helm</b> (forged: the seal blank in {@code WeaponParts}, a glass block at the Tinker Station): leather-tier
  * armour with {@link #HELM_SECONDS} of air that never tears.</li>
  * </ul>
  * Worn together the times add (the skin is drawn on first). Standing within {@link #REFILL_RANGE} of a pod for

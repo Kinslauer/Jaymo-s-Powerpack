@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:hammer_head",
+    "id": "tconstruct:hammer_head",
     "components": {
-      "jaymospowers:part_material": "amethyst_bronze",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "amethyst_bronze"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.amethyst_bronze"
-          },
-          {
-            "translate": "item.jaymospowers.hammer_head"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:amethyst_bronze"
     }
   },
   "max_uses": 3,

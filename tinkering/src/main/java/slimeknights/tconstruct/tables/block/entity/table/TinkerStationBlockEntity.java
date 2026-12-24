@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import com.jaymostinkering.api.TinkerEvents;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.jaymostinkering.neo.common.util.TagBridge;
@@ -176,11 +177,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
         // try for UI errors
         ITinkerStationRecipe recipe = holder.value();
         RecipeResult<LazyToolStack> validatedResult = recipe.getValidatedResult(this.inventoryWrapper, level.registryAccess());
-        if (validatedResult.isSuccess()) {
-          result = validatedResult.getResult();
-        } else if (validatedResult.hasError()) {
-          this.currentError = validatedResult.getMessage();
-        }
+        this.takeResult(player, recipe, validatedResult);
       }
       // recipe will sync screen, so only need to call it when not syncing the recipe
       if (needsSync) {
@@ -192,11 +189,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
       ITinkerStationRecipe recipe = this.lastRecipe.value();
       if (recipe.matches(this.inventoryWrapper, level)) {
         RecipeResult<LazyToolStack> validatedResult = recipe.getValidatedResult(this.inventoryWrapper, level.registryAccess());
-        if (validatedResult.isSuccess()) {
-          result = validatedResult.getResult();
-        } else if (validatedResult.hasError()) {
-          this.currentError = validatedResult.getMessage();
-        }
+        this.takeResult(player, recipe, validatedResult);
       }
     }
 
@@ -212,6 +205,20 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     }
   }
 
+  /** Keeps a recipe's result, or its error; other mods may change the result or refuse it */
+  private void takeResult(@Nullable Player player, ITinkerStationRecipe recipe, RecipeResult<LazyToolStack> made) {
+    if (made.isSuccess()) {
+      Component refusal = TinkerEvents.STATION_RESULT.invoker().onResult(player, recipe, this.inventoryWrapper, made.getResult());
+      if (refusal == null) {
+        result = made.getResult();
+      } else {
+        this.currentError = refusal;
+      }
+    } else if (made.hasError()) {
+      this.currentError = made.getMessage();
+    }
+  }
+
   @Override
   public void onCraft(Player player, ItemStack resultItem, int amount) {
     // the recipe should match if we got this far, but being null is a problem
@@ -224,6 +231,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     resultItem.onCraftedBy(player, amount);
     // TODO: is this event relevant to us?
     EventHooks.firePlayerCraftingEvent(player, resultItem, this);
+    TinkerEvents.STATION_TAKEN.invoker().onTaken(player, resultItem);
     this.playCraftSound(player);
 
     // fetch this before updating inputs so they can do input sensitive shrinking

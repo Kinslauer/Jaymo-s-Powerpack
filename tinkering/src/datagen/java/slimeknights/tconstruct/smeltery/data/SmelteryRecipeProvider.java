@@ -1613,6 +1613,15 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     // unique melting
     MeltingRecipeBuilder.melting(Ingredient.of(Items.IRON_HORSE_ARMOR), TinkerFluids.moltenIron, FluidValues.INGOT * 7)
                         .save(output, location(metalFolder + "iron/horse_armor"));
+    MeltingRecipeBuilder.melting(Ingredient.of(Items.IRON_NAUTILUS_ARMOR), TinkerFluids.moltenIron, FluidValues.INGOT * 7)
+                        .save(output, location(metalFolder + "iron/nautilus_armor"));
+    MeltingRecipeBuilder.melting(Ingredient.of(Items.GOLDEN_NAUTILUS_ARMOR), TinkerFluids.moltenGold, FluidValues.INGOT * 7)
+                        .save(output, location(metalFolder + "gold/nautilus_armor"));
+    MeltingRecipeBuilder.melting(Ingredient.of(Items.COPPER_HORSE_ARMOR, Items.COPPER_NAUTILUS_ARMOR), TinkerFluids.moltenCopper, FluidValues.INGOT * 7)
+                        .save(output, location(metalFolder + "copper/mount_armor"));
+    // a golem's statue is the block of copper it was built from
+    MeltingRecipeBuilder.melting(Ingredient.of(Items.COPPER_GOLEM_STATUE.asList().stream()), TinkerFluids.moltenCopper, FluidValues.INGOT * 9)
+                        .save(output, location(metalFolder + "copper/golem_statue"));
     // chainmail armor to steel
     // working off the assumption that some mods out there decided to craft chainmail for an ingots worth of material at minimum, possibly a bit more if they used chains (which is nonsensical)
     final int chainIron = FluidValues.NUGGET * 6;
@@ -2230,7 +2239,8 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
 
     // metal ores
     // copper has the brush for cost 1, so always keep that one around
-    metal(output, TinkerFluids.moltenCopper).ore(Byproduct.SMALL_GOLD   ).metal().dust().plate().gear().coin().sheetmetal().geore().oreberry().wire().common(SWORD, AXES, EXCAVATOR, HAMMER, FLAKES).common(ARMOR).toolCostMelting(1, "shovel", false);
+    metal(output, TinkerFluids.moltenCopper).ore(Byproduct.SMALL_GOLD   ).metal().dust().plate().gear().coin().sheetmetal().geore().oreberry().wire().common(SWORD, AXES, EXCAVATOR, HAMMER, FLAKES)
+      .minecraftArmorMelting(5, "copper", "helmet").minecraftArmorMelting(8, "copper", "chestplate").minecraftArmorMelting(7, "copper", "leggings").minecraftArmorMelting(4, "copper", "boots").toolCostMelting(1, "shovel", false);
     // iron has both railcraft spikemaul and tools complement excavator at cost 11
     metal(output, TinkerFluids.moltenIron  ).ore(Byproduct.STEEL        ).metal().dust().plate().gear().coin().sheetmetal().geore().oreberry().minecraftTools().toolCostMelting(11, "tools_costing_11").common(HAMMER, FLAKES).rod();
     metal(output, TinkerFluids.moltenCobalt).ore(Byproduct.SMALL_DIAMOND).metal().dust()

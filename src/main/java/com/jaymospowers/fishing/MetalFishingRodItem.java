@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundSource;
 
 /**
  * The metal fishing rod, forged through Jaymo's Tinkering: a cast iron head fitted with a handle and binding at the
- * Tool Station. Stronger line than a wooden rod, and it can hook big fish - up to sharks - on the right water.
+ * Tinker Station. Stronger line than a wooden rod, and it can hook big fish - up to sharks - on the right water.
  */
 public class MetalFishingRodItem extends Item {
     public MetalFishingRodItem(Item.Properties properties) {

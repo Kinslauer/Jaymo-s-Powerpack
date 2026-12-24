@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import com.jaymostinkering.api.TinkerEvents;
 import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -298,7 +299,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         // actual recipe result
         ICastingRecipe recipe = currentRecipe.value();
         boolean consumed = recipe.isConsumed(castingInventory);
-        ItemStack output = recipe.assemble(castingInventory);
+        ItemStack output = TinkerEvents.CAST_MADE.invoker().onMade(level, pos, recipe, getItem(INPUT), recipe.assemble(castingInventory));
         if (recipe.switchSlots() != lastRedstone) {
           if (!consumed) {
             setItem(OUTPUT, getItem(INPUT));

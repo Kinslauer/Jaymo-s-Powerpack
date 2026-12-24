@@ -48,8 +48,6 @@ public class Werewolf extends LegendMonster {
 	static final double HEALTH = 40.0, HUMAN_SPEED = 0.25, WOLF_SPEED = 0.36, HUMAN_DAMAGE = 2.0, WOLF_DAMAGE = 7.0;
 	/** What a blow from anything but gold or silver does to the beast, and what silver does. */
 	static final float HIDE = 0.25F, SILVER = 2.0F;
-	/** Jaymo's Tinkering's tool materials (head first), read by id so Kingdoms needs no Powers classes. */
-	private static final Identifier TINKER_MATERIALS = Identifier.fromNamespaceAndPath("jaymospowers", "tool_materials");
 	/** How long the change takes (ticks). */
 	static final int CHANGE_TICKS = 60;
 	/** One coat in this many is the fiery one. */
@@ -311,9 +309,9 @@ public class Werewolf extends LegendMonster {
 	 * material of its head (its first part), so a silver-bladed tinker sword counts as silver.
 	 */
 	private static String metal(ItemStack weapon) {
-		DataComponentType<?> materials = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(TINKER_MATERIALS);
-		if (materials != null && weapon.get(materials) instanceof List<?> parts && !parts.isEmpty()) {
-			return String.valueOf(parts.getFirst());
+		String head = com.jaymoskingdoms.Tinkered.head(weapon);
+		if (head != null) {
+			return head;
 		}
 		// (0.7.498) a coin is money, not the metal its name says (realm silver, gold dinars, bent copper)
 		Identifier id = BuiltInRegistries.ITEM.getKey(weapon.getItem());

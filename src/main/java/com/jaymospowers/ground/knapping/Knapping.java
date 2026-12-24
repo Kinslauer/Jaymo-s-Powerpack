@@ -5,7 +5,6 @@ import com.jaymospowers.ground.GroundRocks;
 import com.jaymospowers.ground.LooseStonesBlock;
 import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.WeaponParts;
 import java.util.ArrayList;
@@ -226,7 +225,7 @@ public final class Knapping {
 	}
 
 	private static Shape part(String id, String rows, PartType part, int count) {
-		return new Shape(id, rows, material -> ToolPartItem.of(part, material, count));
+		return new Shape(id, rows, material -> part.of(material, count));
 	}
 
 	private static Shape weapon(String id, String rows, String head, int count) {

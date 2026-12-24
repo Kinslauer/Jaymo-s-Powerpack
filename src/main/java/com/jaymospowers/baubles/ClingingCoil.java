@@ -56,7 +56,6 @@ public final class ClingingCoil extends BaubleItem {
 		COIL = Baubles.add(Registry.register(BuiltInRegistries.ITEM, key, new ClingingCoil(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE))));
 		ResourceKey<Item> tooth = ResourceKey.create(Registries.ITEM, JaymosPowers.id("deep_tooth"));
 		DEEP_TOOTH = Registry.register(BuiltInRegistries.ITEM, tooth, new Item(new Item.Properties().setId(tooth).rarity(Rarity.UNCOMMON)));
-		com.jaymospowers.tinkering.TinkerMaterial.own(com.jaymospowers.tinkering.TinkerMaterial.DEEP_TOOTH, 1, DEEP_TOOTH);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(DEEP_TOOTH));
 		// (default phase: before Downed's, which runs last)
 		ServerLivingEntityEvents.ALLOW_DEATH.register(ClingingCoil::letGo);

@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The prospector's pick (Andy's TFC Hardrock picks; forged at the Tool Station from a copper Prospector's Pick Head, a
+ * The prospector's pick (Andy's TFC Hardrock picks; forged at the Tinker Station from a copper Prospector's Pick Head, a
  * Tool Handle and a Tool Binding, {@code tinkering/WeaponParts}). Tapped on rock, it tells you what ore lies within
  * {@link #RADIUS} blocks and roughly how much: nothing, traces, or a lot. It never says where, so you still have to dig.
  */

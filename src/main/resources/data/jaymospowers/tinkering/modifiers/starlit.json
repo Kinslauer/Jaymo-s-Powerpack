@@ -1,0 +1,11 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "multiply_base",
+      "stat": "tconstruct:attack_speed",
+      "each_level": 0.1
+    }
+  ]
+}

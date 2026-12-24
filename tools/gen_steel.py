@@ -10,6 +10,8 @@ Run it again after tools/tinkering_assets.py (that one wipes the Tinkering textu
 lang/parts/tinkering.json). The ids must match com.jaymospowers.tinkering.Tinkering.registerSteel and
 com.jaymospowers.armory.Armory (broadhead_arrow).
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import colorsys
 import io
 import json

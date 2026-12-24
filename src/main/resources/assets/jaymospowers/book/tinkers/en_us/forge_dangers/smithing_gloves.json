@@ -1,0 +1,9 @@
+{
+  "title": "Smithing Gloves",
+  "recipe": "jaymospowers:dangers/smithing_gloves",
+  "description": [
+    {
+      "text": "Worn on the hands, they take the heat for you until they wear through."
+    }
+  ]
+}

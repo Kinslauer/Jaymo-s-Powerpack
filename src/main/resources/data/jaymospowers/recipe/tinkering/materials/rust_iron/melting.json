@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:rust_iron",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_rust_iron"
+  },
+  "temperature": 1100
+}

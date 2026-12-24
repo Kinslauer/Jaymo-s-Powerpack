@@ -76,7 +76,7 @@ import org.jspecify.annotations.Nullable;
  * (0.15.98) Finishers. Andy: "every weapon should be able to right click and hold a downed enemy, and then do a unique
  * finisher animation". Hold use (not sneaking: sneak + use stays the revive and the pick-up) on someone downed for
  * a hold and you finish them: one move per kind of weapon in your main hand ({@link Kind}), read off the
- * item's tags and name, so a weapon forged at the Tool Station or another mod's falls in with its kind.
+ * item's tags and name, so a weapon forged at the Tinker Station or another mod's falls in with its kind.
  * <p>
  * (0.15.110) Andy: "make the execution only possible with bare hands, and only activated after tapping the target three
  * times. this is to prevent accidental neck snaps. Also make all the other executions unlocked in the combat arts tree

@@ -1,0 +1,33 @@
+{
+  "color": "FFE5DEC8",
+  "fallbacks": [
+    "bone",
+    "rock"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:head",
+      "tconstruct:handle",
+      "tconstruct:binding",
+      "tconstruct:repair_kit",
+      "tconstruct:limb",
+      "tconstruct:grip",
+      "tconstruct:arrow_head"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF46342C",
+          "102": "FF85755F",
+          "140": "FFB0A38B",
+          "178": "FFDAD0B6",
+          "216": "FFE5DEC8",
+          "255": "FFF6F2E2"
+        }
+      }
+    }
+  }
+}

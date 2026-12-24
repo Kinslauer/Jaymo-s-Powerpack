@@ -1,561 +1,676 @@
 package com.jaymospowers.tinkering.smeltery;
 
-import com.jaymospowers.power.wind.SorasDagger;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.wind.SorasLineage;
-import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.TinkerTool;
-import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.ToolStats;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.WeaponParts;
+import com.jaymostinkering.neo.fluids.FluidStack;
+import com.jaymostinkering.neo.fluids.capability.IFluidHandler;
+import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import java.util.Set;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
+import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.config.Config;
+import slimeknights.tconstruct.library.recipe.casting.material.MaterialCastingLookup;
+import slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe;
+import slimeknights.tconstruct.library.recipe.melting.MeltingRecipeInput;
+import slimeknights.tconstruct.library.recipe.melting.MeltingRecipeInput.OreRateType;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
+import slimeknights.tconstruct.library.tools.part.IToolPart;
+import slimeknights.tconstruct.tools.TinkerTools;
 
 /**
- * What melts into what, which liquids alloy, and what the casting table and basin make. Ores and raw ore melt into two
- * ingots' worth (Tinkers' ore doubling); metal gear melts back into the ingots it took.
+ * (Andy) Every metal item in the pack melts back into the metals it was made of. Tinkers' own recipes melt what they list;
+ * {@link PackMelting} melts the rest, by what is worked out here on server start and after every data pack reload:
+ * <ul>
+ * <li>our own forms our code lists ({@link #forms}, {@link #ores}, {@link #dusts});</li>
+ * <li>data files {@code data/<namespace>/tinkering_melting/*.json}, for uncraftable metal (no code dependency):
+ * {@code {"items": {"mod:item": {"iron": 360, "gold": 90}}}} in mB (an ingot is 90);</li>
+ * <li>forged weapons (Armory's, Balkon's): the metal of the head they're put together from, and the heads themselves;</li>
+ * <li>tinkers' tools: each metal part's worth;</li>
+ * <li>anything crafted, smithed or stonecut from metal: the metal of its ingredients over the count it makes, worked
+ * through chains (iron, then minecart, then hopper minecart) until nothing changes.</li>
+ * </ul>
+ * Against dupes: an item made several ways melts by the cheapest; amounts round down; ingots, nuggets, blocks, raw
+ * metal and ores never derive; an ingredient counts only if everything it accepts melts (else the cheapest it accepts is
+ * nothing), and never if it's handed back (a frying pan). Worn gear melts into what's left of it. The result goes to
+ * every player, so JEI agrees with the server.
  */
 public final class Melting {
-	/**
-	 * (GTNH picks) Molten glass a basin casts into a block of glass (what a glass dust and a block melt into), and a pane
-	 * cast into a pane. A block's worth is under what the smallest smeltery holds ({@link Molten#BLOCK}), so it never stalls.
-	 */
-	public static final int GLASS_BLOCK_MB = 500, PANE_MB = 125;
-	/**
-	 * (GTNH picks, the forge's dangers) What a pearl, a slime ball and a blaze rod take on the table (orb and rod casts),
-	 * and blaze powder (half a rod, in a nugget cast).
-	 */
-	public static final int PEARL_MB = 250, SLIME_BALL_MB = 250, BLAZE_ROD_MB = 250, BLAZE_POWDER_MB = 125;
-	/**
-	 * What each creature that's made of something gives at each burn in the smeltery, besides its blood
-	 * ({@code SmelteryEntity#COOK_BLOOD}): an enderman 40 health, a golem 100, a big slime 16, a blaze 20, two a burn. A golem
-	 * gives about an ingot in all, well under its drop.
-	 */
-	public static final int ENDER_PER_BURN = 25, IRON_PER_BURN = 2, SLIME_PER_BURN = 25, BLAZE_PER_BURN = 25;
-
-	/** A creature that melts into what it's made of, on top of its blood. */
-	public record Creature(EntityType<?> type, Molten molten, int perBurn) {
-	}
-
-	/** Endermen into molten ender, iron golems into iron, slimes into slime, blazes into molten blaze. */
-	public static final List<Creature> CREATURES = List.of(
-		new Creature(EntityTypes.ENDERMAN, Molten.ENDER, ENDER_PER_BURN),
-		new Creature(EntityTypes.IRON_GOLEM, Molten.IRON, IRON_PER_BURN),
-		new Creature(EntityTypes.SLIME, Molten.SLIME, SLIME_PER_BURN),
-		new Creature(EntityTypes.BLAZE, Molten.BLAZE, BLAZE_PER_BURN));
-
-	/** What this creature melts into besides blood, or null. */
-	public static @Nullable Creature creature(Entity entity) {
-		for (Creature creature : CREATURES) {
-			if (entity.getType() == creature.type()) {
-				return creature;
-			}
-		}
-		return null;
-	}
-
-	/** (0.8.115) Molten gold to gild Sora's Dagger: a block's worth, as the gold block it took before. */
-	static final int DAGGER_GILDING = Molten.BLOCK;
-
-	/** Ticks to melt: a base plus one per this many mB (an ingot about 2.5 s, a block about 15 s). */
-	static final int MELT_BASE_TICKS = 20, MELT_MB_PER_TICK = 3;
+	/** Log each metal-sounding item that still doesn't melt when a server starts (a dev aid for Andy). */
+	static final boolean LOG_GAPS = true;
+	/** Words in an item's id that make it sound metal, for the gap log (coins are left out by {@code KingdomsMoney.isMoney}). */
+	static final List<String> METAL_WORDS = List.of("iron", "gold", "golden", "copper", "silver", "steel", "chain",
+		"chainmail", "netherite", "bronze");
+	/** Passes at most through the recipes (chains are rarely more than five deep). */
+	static final int MAX_PASSES = 32;
+	/** Where data files live, under data/<namespace>/. */
+	static final String DATA_FOLDER = "tinkering_melting";
+	/** Molten glass in a block of glass, as Tinkers' has it. */
+	public static final int GLASS_BLOCK_MB = 1000;
 	/** (GTNH picks) Dust from the mortar ({@code ground/StoneAge}) melts this many times as fast as the same metal whole. */
 	static final int DUST_SPEEDUP = 2;
-	/** Ores and raw ore give this many ingots' worth. */
-	static final int ORE_INGOTS = 2;
-	/** (0.13) Ingots in uncraftable metal: horse and nautilus armour, a bell, chainmail (helmet, chest, legs, boots). */
-	static final int HORSE_ARMOUR_INGOTS = 9, NAUTILUS_ARMOUR_INGOTS = 7, BELL_INGOTS = 4;
-	static final int[] CHAINMAIL_INGOTS = {3, 5, 4, 2};
-	/** (0.13) A chipped and a damaged anvil (a new one is 31 ingots). */
-	static final int[] WORN_ANVIL_INGOTS = {20, 10};
 
-	/**
-	 * What an item melts into: one or more liquids, the largest share first (a paladin's helmet is iron and gold).
-	 * {@link #molten()} and {@link #amount()} are that largest share.
-	 */
-	public record Result(List<Input> parts) {
-		public Result(Molten molten, int amount) {
-			this(List.of(new Input(molten, amount)));
-		}
+	/** Arrows and shuriken, and daggers, come this many at a time from one set of parts (Tinkers' tool building recipes). */
+	private static final int AMMO_YIELD = 4, DAGGER_YIELD = 2;
 
-		public Molten molten() {
-			return parts.getFirst().molten();
-		}
+	/** Item tags of the base metal forms, which never derive. */
+	private static final List<TagKey<Item>> BASE_FORMS = List.of(tag("ingots"), tag("nuggets"), tag("storage_blocks"),
+		tag("raw_materials"), tag("raw_blocks"), tag("ores"));
+	/** Vanilla copper sets whose aged and waxed kinds melt like the fresh one. */
+	private static final List<WeatheringCopperCollection<Item>> COPPER_SETS = List.of(Items.CHISELED_COPPER,
+		Items.CUT_COPPER, Items.CUT_COPPER_STAIRS, Items.CUT_COPPER_SLAB, Items.COPPER_BARS, Items.COPPER_CHAIN,
+		Items.LIGHTNING_ROD, Items.COPPER_DOOR, Items.COPPER_TRAPDOOR, Items.COPPER_LANTERN, Items.COPPER_GRATE,
+		Items.COPPER_BULB, Items.COPPER_CHEST);
+	private static final Map<Fluid, Integer> NONE = Map.of();
 
-		public int amount() {
-			return parts.getFirst().amount();
-		}
+	/** What our code lists: the liquid and how much. */
+	private static final Map<Item, Form> LISTED = new IdentityHashMap<>();
 
-		/** Every liquid it gives, together (mB). */
-		public int total() {
-			int total = 0;
-			for (Input part : parts) {
-				total += part.amount();
-			}
-			return total;
-		}
-
-		public int ticks() {
-			return MELT_BASE_TICKS + total() / MELT_MB_PER_TICK;
-		}
-
-		/** Ticks this result takes when it melts out of {@code stack} (dust goes faster). */
-		public int ticks(ItemStack stack) {
-			return DUSTS.contains(stack.getItem()) ? Math.max(1, ticks() / DUST_SPEEDUP) : ticks();
-		}
-
-		/** Several liquids, largest first; null if there's nothing. */
-		public static @Nullable Result of(Map<Molten, Integer> liquids) {
-			List<Input> parts = new ArrayList<>();
-			liquids.forEach((molten, amount) -> {
-				if (amount > 0) {
-					parts.add(new Input(molten, amount));
-				}
-			});
-			if (parts.isEmpty()) {
-				return null;
-			}
-			parts.sort(Comparator.comparingInt(Input::amount).reversed().thenComparing(Input::molten));
-			return new Result(List.copyOf(parts));
-		}
+	/** One listed item: {@code ore} forms give more in a smeltery (its ore rate), dust melts faster. */
+	private record Form(Molten molten, int amount, boolean ore, boolean dust) {
 	}
 
-	/** An alloy: these liquids in these ratios make that much of the output. */
-	public record Alloy(Molten output, int amount, List<Input> inputs) {
+	/** One way of making an item: what it makes, how many, and what each ingredient slot accepts. */
+	private record Made(Item result, int count, List<List<Item>> ingredients) {
 	}
 
-	public record Input(Molten molten, int amount) {
-	}
+	/** What melts that no recipe of Tinkers' does: item to liquids (worked out on the server, or received from it). */
+	private static volatile Map<Item, Map<Fluid, Integer>> known = Map.of();
 
-	/**
-	 * Tinkers' alloys, in per-batch amounts (one batch every tick or so). (Smithing) Steel is wrought iron fined with
-	 * carbon-rich pig iron, an ingot of each for one of steel (the smeltery holds no coal); a kiln can make it from
-	 * coal directly ({@code kiln.Kiln}).
-	 */
-	public static final List<Alloy> ALLOYS = List.of(
-		new Alloy(Molten.ROSE_GOLD, 40, List.of(new Input(Molten.COPPER, 30), new Input(Molten.GOLD, 10))),
-		new Alloy(Molten.AMETHYST_BRONZE, 9, List.of(new Input(Molten.COPPER, 9), new Input(Molten.AMETHYST, 10))),
-		new Alloy(Molten.PIG_IRON, 9, List.of(new Input(Molten.IRON, 9), new Input(Molten.BLOOD, 5), new Input(Molten.HONEY, 5))),
-		new Alloy(Molten.SLIMESTEEL, 9, List.of(new Input(Molten.IRON, 9), new Input(Molten.SLIME, 25))),
-		new Alloy(Molten.STEEL, 9, List.of(new Input(Molten.IRON, 9), new Input(Molten.PIG_IRON, 9))),
-		// (GTNH picks) bronze: three of copper to one of tin
-		new Alloy(Molten.BRONZE, 36, List.of(new Input(Molten.COPPER, 27), new Input(Molten.TIN, 9))),
-		// the knife metals, all from cobalt: three of cobalt hardened with one of steel, cobalt and gold in slime,
-		// two of copper to one of cobalt with amethyst
-		new Alloy(Molten.MANYULLYN, 36, List.of(new Input(Molten.COBALT, 27), new Input(Molten.STEEL, 9))),
-		new Alloy(Molten.QUEEN_SLIME, 18, List.of(new Input(Molten.COBALT, 9), new Input(Molten.GOLD, 9), new Input(Molten.SLIME, 25))),
-		new Alloy(Molten.HEPATIZON, 18, List.of(new Input(Molten.COPPER, 18), new Input(Molten.COBALT, 9), new Input(Molten.AMETHYST, 10))),
-		// (medieval picks) the realm steels (smithing/RealmSteels): the Stoneborn's deep steel, three of steel to one of lead;
-		// the forest folk's bright steel, three of steel to one of silver; the orcs' crude bronze, bronze run with ash
-		new Alloy(Molten.DEEP_STEEL, 36, List.of(new Input(Molten.STEEL, 27), new Input(Molten.LEAD, 9))),
-		new Alloy(Molten.BRIGHT_STEEL, 36, List.of(new Input(Molten.STEEL, 27), new Input(Molten.SILVER, 9))),
-		new Alloy(Molten.ASH_BRONZE, 36, List.of(new Input(Molten.BRONZE, 27), new Input(Molten.ASH, 25))),
-		// (Hunter's Road, patch 8) silver steel: steel and silver in equal parts
-		new Alloy(Molten.SILVER_STEEL, 18, List.of(new Input(Molten.STEEL, 9), new Input(Molten.SILVER, 9))));
-
-	private static final Map<Item, Result> ITEMS = new IdentityHashMap<>();
-	/** (GTNH picks) The dusts, which melt faster ({@link #DUST_SPEEDUP}). */
-	private static final java.util.Set<Item> DUSTS = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-	/**
-	 * (0.13) Melting worked out once the game is up ({@link MeltingRecipes}): data files, forged weapons, and anything
-	 * made from metal by a recipe. The server sends it to players, so both sides agree.
-	 */
-	private static volatile Map<Item, Result> extra = Map.of();
-
-	static {
-		int ingot = Molten.INGOT;
-		metal(Molten.IRON, Items.IRON_INGOT, Items.IRON_NUGGET, Items.IRON_BLOCK, Items.RAW_IRON, Items.RAW_IRON_BLOCK);
-		gear(Molten.IRON, Items.IRON_SWORD, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SPEAR,
-			Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
-		add(Molten.IRON, ingot * 3, Items.BUCKET);
-		add(Molten.IRON, ingot * 2, Items.SHEARS);
-		metal(Molten.GOLD, Items.GOLD_INGOT, Items.GOLD_NUGGET, Items.GOLD_BLOCK, Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
-		gear(Molten.GOLD, Items.GOLDEN_SWORD, Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE,
-			Items.GOLDEN_SPEAR, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS);
-		add(Molten.GOLD, Molten.NUGGET * 6, Items.NETHER_GOLD_ORE);
-		// (0.13) metal nobody can craft: mount armour, chainmail, the village bell
-		add(Molten.IRON, ingot * HORSE_ARMOUR_INGOTS, Items.IRON_HORSE_ARMOR);
-		add(Molten.GOLD, ingot * HORSE_ARMOUR_INGOTS, Items.GOLDEN_HORSE_ARMOR);
-		add(Molten.COPPER, ingot * HORSE_ARMOUR_INGOTS, Items.COPPER_HORSE_ARMOR);
-		add(Molten.IRON, ingot * NAUTILUS_ARMOUR_INGOTS, Items.IRON_NAUTILUS_ARMOR);
-		add(Molten.GOLD, ingot * NAUTILUS_ARMOUR_INGOTS, Items.GOLDEN_NAUTILUS_ARMOR);
-		add(Molten.COPPER, ingot * NAUTILUS_ARMOUR_INGOTS, Items.COPPER_NAUTILUS_ARMOR);
-		Item[] chainmail = {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
-		for (int i = 0; i < chainmail.length; i++) {
-			add(Molten.IRON, ingot * CHAINMAIL_INGOTS[i], chainmail[i]);
-		}
-		// (GTNH picks) a bell is cast in bronze, bell metal
-		add(Molten.BRONZE, ingot * BELL_INGOTS, Items.BELL);
-		// a worn anvil gives back less than a new one (which melts by its recipe)
-		add(Molten.IRON, ingot * WORN_ANVIL_INGOTS[0], Items.CHIPPED_ANVIL);
-		add(Molten.IRON, ingot * WORN_ANVIL_INGOTS[1], Items.DAMAGED_ANVIL);
-		metal(Molten.COPPER, Items.COPPER_INGOT, Items.COPPER_NUGGET, null, Items.RAW_COPPER, Items.RAW_COPPER_BLOCK);
-		for (Item block : Items.COPPER_BLOCK.asList()) {
-			add(Molten.COPPER, Molten.BLOCK, block);
-		}
-		// a copper golem's statue is the block it was built from
-		for (Item statue : Items.COPPER_GOLEM_STATUE.asList()) {
-			add(Molten.COPPER, Molten.BLOCK, statue);
-		}
-		gear(Molten.COPPER, Items.COPPER_SWORD, Items.COPPER_PICKAXE, Items.COPPER_AXE, Items.COPPER_SHOVEL, Items.COPPER_HOE,
-			Items.COPPER_SPEAR, Items.COPPER_HELMET, Items.COPPER_CHESTPLATE, Items.COPPER_LEGGINGS, Items.COPPER_BOOTS);
-		add(Molten.AMETHYST, 100, Items.AMETHYST_SHARD);
-		add(Molten.AMETHYST, 400, Items.AMETHYST_BLOCK);
-		add(Molten.SLIME, 250, Items.SLIME_BALL);
-		add(Molten.SLIME, 2250, Items.SLIME_BLOCK);
-		add(Molten.HONEY, 250, Items.HONEY_BOTTLE);
-		add(Molten.HONEY, 1000, Items.HONEY_BLOCK);
-		add(Molten.BLOOD, 50, Items.ROTTEN_FLESH, Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT);
-	}
+	/** Tinkers' own melting recipes on the running server, for {@link #all}; null when none runs. */
+	private static volatile @Nullable Tinkers asked;
 
 	private Melting() {
 	}
 
-	/** (0.8.111) Silver, our own ore: its ingot, nugget, block, raw ore (doubled) and ore blocks. */
-	public static void silver(Item ingot, Item nugget, Item block, Item raw, Item rawBlock, Item... ores) {
-		metal(Molten.SILVER, ingot, nugget, block, raw, rawBlock);
-		add(Molten.SILVER, Molten.INGOT * ORE_INGOTS, ores);
+	// --- what our code lists ---
+
+	/** {@code items} melt into {@code amount} of {@code molten} each. */
+	public static void forms(Molten molten, int amount, Item... items) {
+		for (Item item : items) {
+			LISTED.put(item, new Form(molten, amount, false, false));
+		}
 	}
 
-	/** (GTNH picks) Tin, from the mountain veins: its ingot, nugget, block, raw ore (doubled) and ore blocks. */
-	public static void tin(Item ingot, Item nugget, Item block, Item raw, Item rawBlock, Item... ores) {
-		metal(Molten.TIN, ingot, nugget, block, raw, rawBlock);
-		add(Molten.TIN, Molten.INGOT * ORE_INGOTS, ores);
-	}
-
-	/** Cobalt ore melts doubled, as the other ores do (its ingot melts as one of {@link Tinkering#ALLOY_INGOTS}). */
-	public static void cobalt(Item ore) {
-		add(Molten.COBALT, Molten.INGOT * ORE_INGOTS, ore);
-	}
-
-	/** (0.21.29) Crushed and washed ore ({@code tinkering/ore/OreWashing}) melt as raw ore does (doubled). */
+	/** Ore and washed ore ({@code tinkering/ore/OreWashing}): an ingot's worth each, times the smeltery's ore rate as raw ore is. */
 	public static void ores(Molten molten, Item... ores) {
-		add(molten, Molten.INGOT * ORE_INGOTS, ores);
-	}
-
-	/** (0.18.56) Star metal ore melts in the smeltery, one ore for one ingot's worth. */
-	public static void starMetal(Item ore) {
-		add(Molten.STAR_METAL, Molten.INGOT, ore);
-	}
-
-	/** A great crater's ores (StarMetals): {@code ingots} ingots' worth of {@code molten} each. */
-	public static void craterOres(Molten molten, int ingots, Item... ores) {
-		add(molten, Molten.INGOT * ingots, ores);
-	}
-
-	/** (medieval picks, nd-meteor) A lump of a great star's iron heart: two ingots' worth of star metal. */
-	public static void meteoricIron(Item lump) {
-		add(Molten.STAR_METAL, Molten.INGOT * 2, lump);
+		for (Item item : ores) {
+			LISTED.put(item, new Form(molten, Molten.INGOT, true, false));
+		}
 	}
 
 	/** (GTNH picks) A dust ground in the mortar ({@code ground/StoneAge}): {@code amount} of the liquid, melting fast. */
 	public static void dusts(Molten molten, int amount, Item... dusts) {
-		add(molten, amount, dusts);
-		DUSTS.addAll(java.util.List.of(dusts));
-	}
-
-	/** (GTNH picks) Glass and glass panes melt back into molten glass, a block's worth and a pane's. */
-	public static void glass() {
-		add(Molten.GLASS, GLASS_BLOCK_MB, Items.GLASS);
-		add(Molten.GLASS, PANE_MB, Items.GLASS_PANE);
-	}
-
-	/** (Smithing) An alloy's nugget and block (its ingot melts as one of {@link Tinkering#ALLOY_INGOTS}). */
-	public static void alloyForms(Molten molten, Item nugget, Item block) {
-		add(molten, Molten.NUGGET, nugget);
-		add(molten, Molten.BLOCK, block);
-	}
-
-	/** (Hunter's Road, patch 8) An alloy's nugget, for one with no block (its ingot melts as one of {@link Tinkering#ALLOY_INGOTS}). */
-	public static void alloyNugget(Molten molten, Item nugget) {
-		add(molten, Molten.NUGGET, nugget);
-	}
-
-	/** An ingot, nugget, block and raw ore (doubled) of a metal. */
-	private static void metal(Molten molten, Item ingot, Item nugget, @Nullable Item block, Item raw, Item rawBlock) {
-		add(molten, Molten.INGOT, ingot);
-		add(molten, Molten.NUGGET, nugget);
-		if (block != null) {
-			add(molten, Molten.BLOCK, block);
-		}
-		add(molten, Molten.INGOT * ORE_INGOTS, raw);
-		add(molten, Molten.BLOCK * ORE_INGOTS, rawBlock);
-	}
-
-	/** Vanilla gear, in the order sword, pickaxe, axe, shovel, hoe, spear, helmet, chestplate, leggings, boots. */
-	private static void gear(Molten molten, Item... items) {
-		int[] ingots = {2, 3, 3, 1, 2, 1, 5, 8, 7, 4};
-		for (int i = 0; i < items.length; i++) {
-			add(molten, Molten.INGOT * ingots[i], items[i]);
+		for (Item item : dusts) {
+			LISTED.put(item, new Form(molten, amount, false, true));
 		}
 	}
 
-	private static void add(Molten molten, int amount, Item... items) {
-		for (Item item : items) {
-			ITEMS.put(item, new Result(molten, amount));
-		}
+	static boolean ore(ItemStack stack) {
+		Form form = LISTED.get(stack.getItem());
+		return form != null && form.ore();
 	}
 
-	/** What one of this item melts into, or null. (0.15.36) Worn gear melts into what's left of it. */
-	public static @Nullable Result of(ItemStack stack) {
-		if (SorasLineage.marked(stack)) {
-			// (0.17.110) the one Sora's Dagger line (found blade, its cast, the dagger) never melts
-			return null;
-		}
-		Result result = builtIn(stack);
-		if (result == null) {
-			result = extra.get(stack.getItem());
-		}
-		return result == null ? null : worn(stack, result);
+	static boolean dust(ItemStack stack) {
+		Form form = LISTED.get(stack.getItem());
+		return form != null && form.dust();
 	}
 
-	/** (0.15.36) The share of a damaged item's metal that's left (at least a drop of its main liquid). */
-	private static Result worn(ItemStack stack, Result result) {
-		if (!stack.isDamageableItem() || !stack.isDamaged()) {
-			return result;
-		}
-		int max = stack.getMaxDamage();
-		int left = max - stack.getDamageValue();
-		Map<Molten, Integer> liquids = new EnumMap<>(Molten.class);
-		for (Input part : result.parts()) {
-			liquids.merge(part.molten(), (int) ((long) part.amount() * left / max), Integer::sum);
-		}
-		Result scaled = Result.of(liquids);
-		return scaled != null ? scaled : new Result(result.molten(), 1);
-	}
+	// --- asking ---
 
-	/** The extras ({@link MeltingRecipes}), for sending to players. */
-	public static Map<Item, Result> extra() {
-		return extra;
-	}
-
-	/** Swaps in a new set of extras (worked out on the server, or received from it). */
-	public static void setExtra(Map<Item, Result> map) {
-		extra = Map.copyOf(map);
-	}
-
-	/** What one of this item melts into by the built-in table and rules alone (without the extras), or null. */
-	static @Nullable Result builtIn(ItemStack stack) {
-		Result listed = ITEMS.get(stack.getItem());
-		if (listed != null) {
-			return listed;
+	/**
+	 * What one of {@code stack} melts into by {@link PackMelting} (largest first), or nothing: it doesn't melt, or a recipe of
+	 * Tinkers' has it. Worn gear gives what's left of it.
+	 */
+	public static List<FluidStack> of(ItemStack stack) {
+		// (0.17.110) the one Sora's Dagger line (found blade, its cast, the dagger) never melts
+		if (stack.isEmpty() || SorasLineage.marked(stack)) {
+			return List.of();
 		}
-		int ore = Molten.INGOT * ORE_INGOTS;
-		if (stack.is(ItemTags.IRON_ORES)) {
-			return new Result(Molten.IRON, ore);
-		}
-		if (stack.is(ItemTags.GOLD_ORES)) {
-			return new Result(Molten.GOLD, ore);
-		}
-		if (stack.is(ItemTags.COPPER_ORES)) {
-			// copper ore drops several raw copper, so it melts into more
-			return new Result(Molten.COPPER, ore * 2);
-		}
-		Molten alloy = ingotOf(stack.getItem());
-		if (alloy != null) {
-			return new Result(alloy, Molten.INGOT);
-		}
+		Map<Fluid, Integer> liquids;
 		if (stack.getItem() instanceof WeaponPartItem part) {
 			Molten molten = WeaponPartItem.metal(stack).molten;
-			return molten == null ? null : new Result(molten, part.kind.mb());
+			liquids = molten == null ? NONE : Map.of(molten.fluid(), part.kind.mb());
+		} else if (stack.getItem() instanceof IModifiable tool) {
+			liquids = tool(stack, tool);
+		} else {
+			liquids = known.getOrDefault(stack.getItem(), NONE);
 		}
-		if (stack.getItem() instanceof ToolPartItem part) {
-			Molten molten = Molten.of(ToolPartItem.material(stack));
-			if (molten != null) {
-				return new Result(molten, part.part.cost * Molten.INGOT);
+		if (liquids.isEmpty()) {
+			return List.of();
+		}
+		boolean worn = stack.isDamageableItem() && stack.isDamaged();
+		int max = Math.max(1, stack.getMaxDamage()), left = Math.max(0, max - stack.getDamageValue());
+		List<FluidStack> out = new ArrayList<>();
+		liquids.forEach((fluid, amount) -> {
+			int share = worn ? (int) ((long) amount * left / max) : amount;
+			if (share > 0) {
+				out.add(new FluidStack(fluid, share));
 			}
+		});
+		if (out.isEmpty()) {
+			// all but gone: a drop of its main liquid
+			out.add(new FluidStack(liquids.keySet().iterator().next(), 1));
 		}
-		if (stack.getItem() instanceof TinkerTool tool) {
-			// (0.15.36) a Tinkering tool: each metal part's worth
-			Map<Molten, Integer> liquids = new EnumMap<>(Molten.class);
-			List<TinkerMaterial> materials = ToolStats.materials(stack);
-			for (int i = 0; i < tool.type().parts.size() && i < materials.size(); i++) {
-				Molten molten = Molten.of(materials.get(i));
-				if (molten != null) {
-					liquids.merge(molten, tool.type().parts.get(i).part().cost * Molten.INGOT, Integer::sum);
-				}
-			}
-			// one of a build of several (arrows, shuriken) holds only its share of the parts' metal
-			int yield = Math.max(1, tool.type().ranged.yield());
-			liquids.replaceAll((molten, amount) -> amount / yield);
-			return Result.of(liquids);
-		}
-		if (stack.getItem() instanceof CastItem) {
-			// (0.15.36) a gold cast took an ingot of gold
-			return new Result(Molten.GOLD, Molten.INGOT);
-		}
-		return null;
+		out.sort(java.util.Comparator.comparingInt(FluidStack::getAmount).reversed());
+		return out;
 	}
 
-	/** The alloy whose ingot this is, or null. */
-	private static @Nullable Molten ingotOf(Item item) {
-		for (Map.Entry<Molten, Item> entry : Tinkering.ALLOY_INGOTS.entrySet()) {
-			if (entry.getValue() == item) {
-				return entry.getKey();
+	/**
+	 * What one of {@code stack} gives in a smeltery, by whichever recipe takes it, Tinkers' or ours (largest first, ore at
+	 * the smeltery's rate); nothing if it doesn't melt. Server only.
+	 */
+	public static List<FluidStack> all(ItemStack stack) {
+		Tinkers tinkers = asked;
+		if (stack.isEmpty() || tinkers == null || SorasLineage.marked(stack)) {
+			return List.of();
+		}
+		List<FluidStack> theirs = tinkers.melt(stack);
+		if (!theirs.isEmpty()) {
+			return theirs;
+		}
+		List<FluidStack> ours = of(stack);
+		return ore(stack) ? ours.stream().map(f -> Config.COMMON.smelteryOreRate.applyOreBoost(OreRateType.METAL, f, true)).toList() : ours;
+	}
+
+	/** Every item {@link PackMelting} melts that isn't a tool or weapon head, for JEI. */
+	static Set<Item> items() {
+		return known.keySet();
+	}
+
+	/** A tinkers' tool: each metal part's worth. */
+	private static Map<Fluid, Integer> tool(ItemStack stack, IModifiable tool) {
+		Map<Fluid, Integer> liquids = new LinkedHashMap<>();
+		List<IToolPart> parts = slimeknights.tconstruct.library.tools.definition.module.material.ToolPartsHook.parts(tool.getToolDefinition());
+		List<TinkerMaterial> materials = ToolStats.materials(stack);
+		for (int i = 0; i < parts.size() && i < materials.size(); i++) {
+			Fluid fluid = fluid(materials.get(i));
+			if (fluid != null) {
+				liquids.merge(fluid, MaterialCastingLookup.getItemCost(parts.get(i).asItem()) * Molten.INGOT, Integer::sum);
 			}
 		}
-		return null;
+		// one of a build of several (arrows, shuriken) holds only its share of the parts' metal
+		int made = tool == TinkerTools.arrow.get() || tool == TinkerTools.shuriken.get() ? AMMO_YIELD : tool == TinkerTools.dagger.get() ? DAGGER_YIELD : 1;
+		liquids.replaceAll((fluid, amount) -> amount / made);
+		liquids.values().removeIf(amount -> amount <= 0);
+		return liquids;
 	}
 
-	// --- casting ---
-
-	/** What the casting table makes from this liquid on this cast (or an item to make a cast from), or null. */
-	public static @Nullable ItemStack tableResult(ItemStack cast, Molten molten) {
-		// (Smithing) the longest blades can't be cast; cast heads come out Well Forged
-		return com.jaymospowers.tinkering.smithing.CastRules.adjust(cast, molten, plainTableResult(cast, molten));
+	/** The metal parts of {@code material} are poured from, or null. */
+	private static @Nullable Fluid fluid(TinkerMaterial material) {
+		return MaterialCastingLookup.getCastingFluids(material.variant.material()).stream().flatMap(r -> r.getFluids().stream())
+			.map(FluidStack::getFluid).filter(Melting::metal).findFirst().orElse(null);
 	}
 
-	private static @Nullable ItemStack plainTableResult(ItemStack cast, Molten molten) {
-		if (gilds(cast)) {
-			// (0.8.115) Andy: Sora's Dagger is gilded in the smeltery, not with a gold block
-			return molten == Molten.GOLD ? cast.transmuteCopy(SorasDagger.STAGES[SorasDagger.GILDED], 1) : null;
-		}
-		if (cast.getItem() instanceof CastItem castItem) {
-			return switch (castItem.shape) {
-				case INGOT -> ingot(molten);
-				case NUGGET -> nugget(molten);
-				// (GTNH picks) molten glass over a pane cast
-				case PANE -> molten == Molten.GLASS ? new ItemStack(Items.GLASS_PANE) : null;
-				// (GTNH picks, the forge's dangers) molten ender and slime in an orb cast, molten blaze in a rod cast
-				case ORB -> molten == Molten.ENDER ? new ItemStack(Items.ENDER_PEARL) : molten == Molten.SLIME ? new ItemStack(Items.SLIME_BALL) : null;
-				case ROD -> molten == Molten.BLAZE ? new ItemStack(Items.BLAZE_ROD) : null;
-				case WEAPON -> {
-					WeaponParts.Kind kind = WeaponParts.ofCast(cast);
-					ItemStack head = kind == null ? null : WeaponParts.castResult(kind, molten);
-					yield head == null ? null : SorasLineage.carry(cast, head);
+	/** Measured in ingots (not slime, honey, glass and the like). */
+	static boolean metal(Fluid fluid) {
+		return fluid.builtInRegistryHolder().is(TinkerTags.Fluids.METAL_TOOLTIPS);
+	}
+
+	// --- working it out ---
+
+	public static void register() {
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, JaymosPowers.id("pack_melting"), RecipeLookup.synchronize(PackMelting.SERIALIZER));
+		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			rebuild(server, server.getResourceManager());
+			if (LOG_GAPS) {
+				logGaps(server);
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> asked = null);
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+			if (success) {
+				rebuild(server, resources);
+				for (ServerPlayer player : PlayerLookup.all(server)) {
+					send(player);
 				}
-				default -> {
-					PartType part = castItem.shape.part;
-					yield part != null && molten.material != null && molten.material.makes(part.kind)
-						? ToolPartItem.of(part, molten.material, 1) : null;
-				}
-			};
+			}
+		});
+		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
+			if (joined) {
+				send(player);
+			}
+		});
+	}
+
+	private static void send(ServerPlayer player) {
+		if (ServerPlayNetworking.canSend(player, Sync.TYPE)) {
+			ServerPlayNetworking.send(player, new Sync(known));
 		}
-		// gold over an ingot, nugget, part or weapon head makes a cast of its shape
-		CastItem.Shape shape = CastItem.Shape.of(cast);
-		if (shape == null || molten != castMetal(cast)) {
+	}
+
+	/** Swaps in what the server worked out (client). */
+	public static void received(Map<Item, Map<Fluid, Integer>> items) {
+		known = Map.copyOf(items);
+	}
+
+	/** Works everything out again from our lists, the data files, the forged weapons and the recipes. */
+	static void rebuild(MinecraftServer server, ResourceManager resources) {
+		known = Map.of();
+		Map<Item, Map<Fluid, Integer>> fixed = new IdentityHashMap<>();
+		LISTED.forEach((item, form) -> fixed.put(item, Map.of(form.molten().fluid(), form.amount())));
+		readFiles(resources, fixed);
+		Tinkers tinkers = new Tinkers(server);
+		asked = tinkers;
+		// what Tinkers' melts itself is Tinkers' to say
+		fixed.keySet().removeIf(item -> tinkers.melts(item) != null);
+		forgedWeapons(fixed, tinkers);
+		List<Made> made = new ArrayList<>();
+		for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+			try {
+				Made one = made(holder.value());
+				if (one != null && derivable(one.result(), fixed, tinkers)) {
+					made.add(one);
+				}
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.debug("Melting: skipped recipe {}", holder.id().identifier(), e);
+			}
+		}
+		// aged copper (no recipe) melts like the fresh kind it aged from
+		for (WeatheringCopperCollection<Item> set : COPPER_SETS) {
+			Item fresh = set.weathering().unaffected();
+			for (Item item : set.asList()) {
+				if (item != fresh && derivable(item, fixed, tinkers)) {
+					made.add(new Made(item, 1, List.of(List.of(fresh))));
+				}
+			}
+		}
+		Map<Item, Map<Fluid, Integer>> derived = derive(made, fixed, tinkers);
+		Map<Item, Map<Fluid, Integer>> all = new IdentityHashMap<>(derived);
+		all.putAll(fixed);
+		all.values().removeIf(Map::isEmpty);
+		known = Map.copyOf(all);
+		JaymosPowers.LOGGER.info("Melting: {} items from our lists, data files and forged weapons, {} from recipes", fixed.size(), derived.size());
+	}
+
+	/** What Tinkers' own melting recipes say of an item (each asked once). */
+	private static final class Tinkers implements MeltingRecipeInput {
+		private final Level level;
+		private final List<IMeltingRecipe> recipes = new ArrayList<>();
+		private final Map<Item, Map<Fluid, Integer>> known = new IdentityHashMap<>();
+		private static final OreRate PLAIN = (rate, amount) -> amount;
+		private ItemStack stack = ItemStack.EMPTY;
+		private OreRate rate = PLAIN;
+
+		Tinkers(MinecraftServer server) {
+			level = server.overworld();
+			for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+				if (holder.value() instanceof IMeltingRecipe recipe && !(recipe instanceof PackMelting)) {
+					recipes.add(recipe);
+				}
+			}
+		}
+
+		/** The metal it gives (nothing if what it gives isn't metal), or null if no recipe takes it. */
+		@Nullable Map<Fluid, Integer> melts(Item item) {
+			Map<Fluid, Integer> found = known.computeIfAbsent(item, i -> {
+				stack = new ItemStack(i);
+				for (IMeltingRecipe recipe : recipes) {
+					if (recipe.matches(this, level)) {
+						FluidStack out = recipe.getOutput(this);
+						return metal(out.getFluid()) ? Map.of(out.getFluid(), out.getAmount()) : NONE;
+					}
+				}
+				return UNMELTED;
+			});
+			return found == UNMELTED ? null : found;
+		}
+
+		/** All that one of {@code of} gives in a smeltery, as it is (worn, or made of parts): largest first, nothing if no recipe takes it. */
+		synchronized List<FluidStack> melt(ItemStack of) {
+			stack = of.copyWithCount(1);
+			for (IMeltingRecipe recipe : recipes) {
+				if (recipe.matches(this, level)) {
+					Pool pool = new Pool();
+					rate = Config.COMMON.smelteryOreRate;
+					pool.fill(recipe.getOutput(this), IFluidHandler.FluidAction.EXECUTE);
+					if (recipe.byproductsEverywhere()) {
+						recipe.handleByproducts(this, pool);
+					}
+					rate = PLAIN;
+					pool.held.sort(java.util.Comparator.comparingInt(FluidStack::getAmount).reversed());
+					return pool.held;
+				}
+			}
+			return List.of();
+		}
+
+		@Override
+		public ItemStack getItem() {
+			return stack;
+		}
+
+		@Override
+		public OreRate getOreRate() {
+			return rate;
+		}
+	}
+
+	/** Takes whatever is poured in and keeps it all. */
+	private static final class Pool implements IFluidHandler {
+		private final List<FluidStack> held = new ArrayList<>();
+
+		@Override
+		public int getTanks() {
+			return held.size();
+		}
+
+		@Override
+		public FluidStack getFluidInTank(int tank) {
+			return held.get(tank);
+		}
+
+		@Override
+		public int getTankCapacity(int tank) {
+			return Integer.MAX_VALUE;
+		}
+
+		@Override
+		public boolean isFluidValid(int tank, FluidStack stack) {
+			return true;
+		}
+
+		@Override
+		public int fill(FluidStack resource, FluidAction action) {
+			if (action.execute() && !resource.isEmpty()) {
+				held.add(resource.copy());
+			}
+			return resource.getAmount();
+		}
+
+		@Override
+		public FluidStack drain(FluidStack resource, FluidAction action) {
+			return FluidStack.EMPTY;
+		}
+
+		@Override
+		public FluidStack drain(int maxDrain, FluidAction action) {
+			return FluidStack.EMPTY;
+		}
+	}
+
+	private static final Map<Fluid, Integer> UNMELTED = new IdentityHashMap<>();
+
+	// --- data files and weapons ---
+
+	private static void readFiles(ResourceManager resources, Map<Item, Map<Fluid, Integer>> fixed) {
+		Map<Identifier, Resource> files = resources.listResources(DATA_FOLDER, id -> id.getPath().endsWith(".json"));
+		for (Map.Entry<Identifier, Resource> file : files.entrySet()) {
+			try (Reader reader = file.getValue().openAsReader()) {
+				JsonObject items = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("items");
+				for (Map.Entry<String, JsonElement> entry : items.entrySet()) {
+					Identifier id = Identifier.tryParse(entry.getKey());
+					Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+					if (item == null) {
+						// its mod isn't loaded
+						continue;
+					}
+					Map<Fluid, Integer> metals = new LinkedHashMap<>();
+					for (Map.Entry<String, JsonElement> liquid : entry.getValue().getAsJsonObject().entrySet()) {
+						Molten molten = Molten.byId(liquid.getKey());
+						if (molten == null) {
+							JaymosPowers.LOGGER.warn("Melting: unknown liquid '{}' for {} in {}", liquid.getKey(), id, file.getKey());
+						} else {
+							metals.put(molten.fluid(), liquid.getValue().getAsInt());
+						}
+					}
+					fixed.put(item, metals);
+				}
+			} catch (Exception e) {
+				JaymosPowers.LOGGER.warn("Melting: couldn't read {}", file.getKey(), e);
+			}
+		}
+	}
+
+	/** Armory's and Balkon's weapons are forged from a head (their recipes are off), so they melt into its metal. */
+	private static void forgedWeapons(Map<Item, Map<Fluid, Integer>> fixed, Tinkers tinkers) {
+		for (WeaponParts.Kind kind : WeaponParts.KINDS.values()) {
+			for (WeaponParts.Metal metal : WeaponParts.Metal.values()) {
+				Item weapon = metal.molten == null ? null : kind.in(metal);
+				if (weapon != null && !fixed.containsKey(weapon) && tinkers.melts(weapon) == null) {
+					fixed.put(weapon, Map.of(metal.molten.fluid(), kind.mb() / kind.count()));
+				}
+			}
+		}
+	}
+
+	// --- recipes ---
+
+	/** A crafting, smithing or stonecutting recipe as ingredients and a result, or null if it isn't one we read. */
+	private static @Nullable Made made(Recipe<?> recipe) {
+		Object type = recipe.getType();
+		if (type != RecipeType.CRAFTING && type != RecipeType.SMITHING && type != RecipeType.STONECUTTING || recipe.isSpecial()) {
 			return null;
 		}
-		if (shape != CastItem.Shape.WEAPON) {
-			return new ItemStack(Tinkering.CASTS.get(shape));
-		}
-		WeaponParts.Kind kind = ((WeaponPartItem) cast.getItem()).kind;
-		if (WeaponParts.king(kind) || WeaponParts.patternOnly(kind)) {
-			// (Havens patch 5) a king's weapon is taken, never copied (medieval picks: an old age's is forged only from its pattern)
+		PlacementInfo placement = recipe.placementInfo();
+		if (placement.isImpossibleToPlace()) {
 			return null;
 		}
-		ItemStack made = WeaponParts.cast(kind);
-		if (kind.part().equals(WeaponParts.SORAS_DAGGER_BLADE)) {
-			made.set(DataComponents.ITEM_NAME, Component.translatable("item.jaymospowers.soras_blade_cast"));
+		Item result = null;
+		int count = 0;
+		for (RecipeDisplay display : recipe.display()) {
+			SlotDisplay shown = display.result();
+			if (shown instanceof SlotDisplay.ItemStackSlotDisplay stack) {
+				result = stack.stack().item().value();
+				count = stack.stack().count();
+			} else if (shown instanceof SlotDisplay.ItemSlotDisplay item) {
+				result = item.item().value();
+				count = 1;
+			}
+			if (result != null) {
+				break;
+			}
 		}
-		return SorasLineage.carry(cast, made);
-	}
-
-	/** How much liquid the table needs for this cast and liquid (0: it can't cast it). */
-	public static int tableAmount(ItemStack cast, Molten molten) {
-		ItemStack result = tableResult(cast, molten);
-		if (result == null || result.isEmpty()) {
-			return 0;
+		if (result == null || result == Items.AIR || count <= 0) {
+			return null;
 		}
-		if (gilds(cast)) {
-			return DAGGER_GILDING;
+		List<List<Item>> ingredients = new ArrayList<>();
+		for (Ingredient ingredient : placement.ingredients()) {
+			List<Item> accepts = ingredient.items().map(Holder::value).toList();
+			if (accepts.contains(result)) {
+				// dyeing or re-making the same item: it doesn't say what the item is made of
+				return null;
+			}
+			ingredients.add(accepts);
 		}
-		if (!(cast.getItem() instanceof CastItem castItem)) {
-			return Molten.INGOT;
+		return new Made(result, count, ingredients);
+	}
+
+	/** Whether this item may get its melting from recipes (it doesn't already melt, and isn't a base metal form). */
+	private static boolean derivable(Item item, Map<Item, Map<Fluid, Integer>> fixed, Tinkers tinkers) {
+		if (fixed.containsKey(item) || item instanceof IMaterialItem || item instanceof WeaponPartItem || item instanceof IModifiable
+			|| tinkers.melts(item) != null) {
+			return false;
 		}
-		return switch (castItem.shape) {
-			case INGOT -> Molten.INGOT;
-			case NUGGET -> molten == Molten.BLAZE ? BLAZE_POWDER_MB : Molten.NUGGET;
-			case PANE -> PANE_MB;
-			case ORB -> molten == Molten.ENDER ? PEARL_MB : SLIME_BALL_MB;
-			case ROD -> BLAZE_ROD_MB;
-			case WEAPON -> WeaponParts.ofCast(cast).mb();
-			default -> castItem.shape.part.cost * Molten.INGOT;
-		};
+		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+		if (path.endsWith("_ingot") || path.endsWith("_nugget") || path.startsWith("raw_")) {
+			return false;
+		}
+		for (TagKey<Item> tag : BASE_FORMS) {
+			if (item.builtInRegistryHolder().is(tag)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
-	/** (0.8.115) An iron Sora's Dagger, which a block's worth of molten gold gilds. */
-	public static boolean gilds(ItemStack stack) {
-		return stack.getItem() instanceof SorasDagger dagger && dagger.stage == SorasDagger.IRON;
+	/** Goes through the recipes until nothing changes; each item takes its cheapest recipe. */
+	private static Map<Item, Map<Fluid, Integer>> derive(List<Made> made, Map<Item, Map<Fluid, Integer>> fixed, Tinkers tinkers) {
+		Map<Item, Map<Fluid, Integer>> derived = new IdentityHashMap<>();
+		for (int pass = 0; pass < MAX_PASSES; pass++) {
+			Map<Item, Map<Fluid, Integer>> next = new IdentityHashMap<>();
+			Map<Item, Integer> totals = new IdentityHashMap<>();
+			for (Made one : made) {
+				Map<Fluid, Integer> sum = new LinkedHashMap<>();
+				for (List<Item> accepts : one.ingredients()) {
+					cheapest(accepts, fixed, tinkers, derived).forEach((fluid, amount) -> sum.merge(fluid, amount, Integer::sum));
+				}
+				Map<Fluid, Integer> each = new LinkedHashMap<>();
+				int total = 0;
+				for (Map.Entry<Fluid, Integer> entry : sum.entrySet()) {
+					int amount = entry.getValue() / one.count();
+					if (amount > 0) {
+						each.put(entry.getKey(), amount);
+						total += amount;
+					}
+				}
+				Integer best = totals.get(one.result());
+				if (best == null || total < best) {
+					totals.put(one.result(), total);
+					next.put(one.result(), each);
+				}
+			}
+			next.values().removeIf(Map::isEmpty);
+			if (next.equals(derived)) {
+				break;
+			}
+			derived = next;
+		}
+		return derived;
 	}
 
-	/** (0.17.110) The liquid that makes a cast from this item: gold, but rose gold for Sora's Dagger Blade (Andy). */
-	public static Molten castMetal(ItemStack shape) {
-		return shape.getItem() instanceof WeaponPartItem part && part.kind.part().equals(WeaponParts.SORAS_DAGGER_BLADE)
-			? Molten.ROSE_GOLD : Molten.GOLD;
+	/** The least metal one ingredient slot can be filled with (nothing if it accepts anything that doesn't melt). */
+	private static Map<Fluid, Integer> cheapest(List<Item> accepts, Map<Item, Map<Fluid, Integer>> fixed, Tinkers tinkers,
+		Map<Item, Map<Fluid, Integer>> derived) {
+		Map<Fluid, Integer> best = null;
+		int bestTotal = Integer.MAX_VALUE;
+		for (Item item : accepts) {
+			if (item.getCraftingRemainder(new ItemStack(item)) != null) {
+				// handed back after crafting (a bucket, a frying pan): its metal isn't in the result
+				return NONE;
+			}
+			Map<Fluid, Integer> metals = fixed.get(item);
+			if (metals == null) {
+				metals = tinkers.melts(item);
+			}
+			if (metals == null) {
+				metals = derived.getOrDefault(item, NONE);
+			}
+			int total = 0;
+			for (Map.Entry<Fluid, Integer> entry : metals.entrySet()) {
+				total += metal(entry.getKey()) ? entry.getValue() : 0;
+			}
+			if (total == 0) {
+				return NONE;
+			}
+			if (total < bestTotal) {
+				best = metals;
+				bestTotal = total;
+			}
+		}
+		if (best == null) {
+			return NONE;
+		}
+		Map<Fluid, Integer> metal = new LinkedHashMap<>();
+		best.forEach((fluid, amount) -> {
+			if (metal(fluid)) {
+				metal.put(fluid, amount);
+			}
+		});
+		return metal;
 	}
 
-	/** Whether pouring onto this item uses it up (making a cast does; casting on a cast doesn't). */
-	public static boolean usesUpCast(ItemStack cast) {
-		// (0.17.110) the cast poured over a found Sora's Dagger Blade makes one iron blade only
-		return !(cast.getItem() instanceof CastItem) || SorasLineage.marked(cast);
+	// --- the gap log ---
+
+	/** One line for each metal-sounding item that still melts into nothing. */
+	private static void logGaps(MinecraftServer server) {
+		Tinkers tinkers = new Tinkers(server);
+		int gaps = 0;
+		for (Item item : BuiltInRegistries.ITEM) {
+			Identifier id = BuiltInRegistries.ITEM.getKey(item);
+			if (item instanceof IMaterialItem || item instanceof WeaponPartItem || item instanceof IModifiable
+				|| METAL_WORDS.stream().noneMatch(id.getPath()::contains) || known.containsKey(item) || tinkers.melts(item) != null
+				// (0.20.0) a coin is money, not metal to melt: realm silver, hacksilver, gold dinars, copper bits and bent copper
+				|| com.jaymospowers.core.KingdomsMoney.isMoney(new ItemStack(item))) {
+				continue;
+			}
+			JaymosPowers.LOGGER.info("Melting gap: {} doesn't melt", id);
+			gaps++;
+		}
+		JaymosPowers.LOGGER.info("Melting: {} metal-sounding items don't melt (LOG_GAPS in Melting)", gaps);
 	}
 
-	private static @Nullable ItemStack ingot(Molten molten) {
-		Item item = switch (molten) {
-			case IRON -> Items.IRON_INGOT;
-			case GOLD -> Items.GOLD_INGOT;
-			case COPPER -> Items.COPPER_INGOT;
-			default -> Tinkering.ALLOY_INGOTS.get(molten);
-		};
-		return item == null ? null : new ItemStack(item);
+	private static TagKey<Item> tag(String path) {
+		return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
 	}
 
-	private static @Nullable ItemStack nugget(Molten molten) {
-		return switch (molten) {
-			case IRON -> new ItemStack(Items.IRON_NUGGET);
-			case GOLD -> new ItemStack(Items.GOLD_NUGGET);
-			case COPPER -> new ItemStack(Items.COPPER_NUGGET);
-			case SILVER -> new ItemStack(Tinkering.SILVER_NUGGET);
-			case STEEL -> new ItemStack(Tinkering.STEEL_NUGGET);
-			case SILVER_STEEL -> new ItemStack(Tinkering.SILVER_STEEL_NUGGET);
-			case TIN -> new ItemStack(com.jaymospowers.tinkering.Tin.TIN_NUGGET);
-			case BRONZE -> new ItemStack(com.jaymospowers.tinkering.Tin.BRONZE_NUGGET);
-			// (GTNH picks, the forge's dangers) blaze powder, half a rod's worth (tableAmount)
-			case BLAZE -> new ItemStack(Items.BLAZE_POWDER);
-			default -> null;
-		};
-	}
+	/** Server to client: what melts, so JEI knows. */
+	public record Sync(Map<Item, Map<Fluid, Integer>> items) implements CustomPacketPayload {
+		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("melting"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(Sync::write, Sync::read);
 
-	/** What the casting basin makes from a liquid, and how much it takes. */
-	public record BasinResult(ItemStack result, int amount) {
-	}
+		private void write(RegistryFriendlyByteBuf buf) {
+			buf.writeVarInt(items.size());
+			items.forEach((item, liquids) -> {
+				buf.writeVarInt(BuiltInRegistries.ITEM.getId(item));
+				buf.writeVarInt(liquids.size());
+				liquids.forEach((fluid, amount) -> {
+					buf.writeVarInt(BuiltInRegistries.FLUID.getId(fluid));
+					buf.writeVarInt(amount);
+				});
+			});
+		}
 
-	public static @Nullable BasinResult basinResult(Molten molten) {
-		return switch (molten) {
-			case IRON -> new BasinResult(new ItemStack(Items.IRON_BLOCK), Molten.BLOCK);
-			case GOLD -> new BasinResult(new ItemStack(Items.GOLD_BLOCK), Molten.BLOCK);
-			case COPPER -> new BasinResult(new ItemStack(Items.COPPER_BLOCK.weathering().unaffected()), Molten.BLOCK);
-			case SILVER -> new BasinResult(new ItemStack(Tinkering.SILVER_BLOCK), Molten.BLOCK);
-			case STEEL -> new BasinResult(new ItemStack(Tinkering.STEEL_BLOCK), Molten.BLOCK);
-			case TIN -> new BasinResult(new ItemStack(com.jaymospowers.tinkering.Tin.TIN_BLOCK), Molten.BLOCK);
-			case BRONZE -> new BasinResult(new ItemStack(com.jaymospowers.tinkering.Tin.BRONZE_BLOCK), Molten.BLOCK);
-			case AMETHYST -> new BasinResult(new ItemStack(Items.AMETHYST_BLOCK), 400);
-			case SLIME -> new BasinResult(new ItemStack(Items.SLIME_BLOCK), 2250);
-			case HONEY -> new BasinResult(new ItemStack(Items.HONEY_BLOCK), 1000);
-			case GLASS -> new BasinResult(new ItemStack(Items.GLASS), GLASS_BLOCK_MB);
-			default -> null;
-		};
-	}
+		private static Sync read(RegistryFriendlyByteBuf buf) {
+			Map<Item, Map<Fluid, Integer>> items = new IdentityHashMap<>();
+			for (int i = buf.readVarInt(); i > 0; i--) {
+				Item item = BuiltInRegistries.ITEM.byId(buf.readVarInt());
+				Map<Fluid, Integer> liquids = new LinkedHashMap<>();
+				for (int j = buf.readVarInt(); j > 0; j--) {
+					liquids.put(BuiltInRegistries.FLUID.byId(buf.readVarInt()), buf.readVarInt());
+				}
+				items.put(item, liquids);
+			}
+			return new Sync(items);
+		}
 
-	/** Ticks a cast takes to cool once full. */
-	public static int coolTicks(int amount) {
-		return 20 + amount / 6;
+		@Override
+		public Type<Sync> type() {
+			return TYPE;
+		}
 	}
 }

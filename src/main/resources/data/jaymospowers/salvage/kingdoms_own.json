@@ -4,16 +4,16 @@
       "minecraft:leather": 8
     },
     "jaymoskingdoms:archers_sallet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:armet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:balaclava": {
       "minecraft:leather": 5
     },
     "jaymoskingdoms:barbute": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:black_plate_carrier": {
       "minecraft:iron_ingot": 8
@@ -32,13 +32,13 @@
       "minecraft:iron_ingot": 8
     },
     "jaymoskingdoms:broad_kettle": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:bronze_armor": {
       "jaymospowers:bronze_ingot": 8
     },
     "jaymoskingdoms:burgonet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:caparison": {
       "minecraft:white_wool": 6
@@ -47,13 +47,13 @@
       "minecraft:leather": 8
     },
     "jaymoskingdoms:close_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:covert_vest": {
       "minecraft:leather": 8
     },
     "jaymoskingdoms:deep_kettle": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:diabolium_boots": {
       "jaymoskingdoms:diabolium_ingot": 4
@@ -62,13 +62,13 @@
       "jaymoskingdoms:ember_dragon_scale": 4
     },
     "jaymoskingdoms:embossed_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:etched_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:faith_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:feast_hood": {
       "minecraft:white_wool": 3
@@ -77,29 +77,29 @@
       "minecraft:iron_ingot": 8
     },
     "jaymoskingdoms:flat_top_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:flower_crown": {
       "minecraft:poppy": 3
     },
     "jaymoskingdoms:fluted_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:foxshade_chestplate": {
       "minecraft:leather": 8
     },
     "jaymoskingdoms:frogmouth_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:fur_lined_cuirass": {
-      "jaymospowers:steel_ingot": 6,
+      "tconstruct:steel_ingot": 6,
       "minecraft:leather": 2
     },
     "jaymoskingdoms:gallowglass_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:gilt_banded_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:glassmere_adept_breeches": {
       "minecraft:leather": 7
@@ -137,58 +137,58 @@
       "minecraft:leather": 2
     },
     "jaymoskingdoms:gothic_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:grave_blood_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:grave_blood_greaves": {
-      "jaymospowers:steel_ingot": 7
+      "tconstruct:steel_ingot": 7
     },
     "jaymoskingdoms:grave_blood_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:grave_blood_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:grave_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:grave_frost_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:grave_frost_greaves": {
-      "jaymospowers:steel_ingot": 7
+      "tconstruct:steel_ingot": 7
     },
     "jaymoskingdoms:grave_frost_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:grave_frost_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:grave_greaves": {
-      "jaymospowers:steel_ingot": 7
+      "tconstruct:steel_ingot": 7
     },
     "jaymoskingdoms:grave_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:grave_plague_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:grave_plague_greaves": {
-      "jaymospowers:steel_ingot": 7
+      "tconstruct:steel_ingot": 7
     },
     "jaymoskingdoms:grave_plague_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:grave_plague_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:grave_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:great_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:greyfell_adept_boots": {
       "minecraft:iron_ingot": 2
@@ -227,7 +227,7 @@
       "minecraft:iron_ingot": 5
     },
     "jaymoskingdoms:grotesque_visor": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:heavenly_boots": {
       "minecraft:gold_ingot": 4
@@ -273,10 +273,10 @@
       "minecraft:stick": 1
     },
     "jaymoskingdoms:houndskull_bascinet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:hussar_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:iron_knuckles": {
       "minecraft:iron_ingot": 2
@@ -322,13 +322,13 @@
       "minecraft:iron_ingot": 4
     },
     "jaymoskingdoms:kastenbrust": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:kettle_hat": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:kettle_sallet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:kintsugi_boots": {
       "minecraft:gold_ingot": 4
@@ -343,7 +343,7 @@
       "minecraft:gold_ingot": 7
     },
     "jaymoskingdoms:laced_lamellar": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:leaf_cloak": {
       "minecraft:oak_leaves": 4
@@ -355,25 +355,25 @@
       "minecraft:white_wool": 6
     },
     "jaymoskingdoms:lobster_tail": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:long_sallet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:mail_shoes": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:militia_helmet": {
       "minecraft:iron_ingot": 5
     },
     "jaymoskingdoms:morion": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:muscle_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:nasal_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:night_vision_helmet": {
       "minecraft:iron_ingot": 5
@@ -385,13 +385,13 @@
       "minecraft:leather": 8
     },
     "jaymoskingdoms:peascod_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:plate_cuirass": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:plate_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:practice_staff": {
       "minecraft:stick": 4
@@ -482,10 +482,10 @@
       "jaymoskingdoms:rime_dragon_scale": 4
     },
     "jaymoskingdoms:rounded_breastplate": {
-      "jaymospowers:steel_ingot": 8
+      "tconstruct:steel_ingot": 8
     },
     "jaymoskingdoms:sallet": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:sanguine_blue_boots": {
       "minecraft:leather": 4
@@ -524,10 +524,10 @@
       "minecraft:leather": 7
     },
     "jaymoskingdoms:savoyard_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:scale_sabatons": {
-      "jaymospowers:steel_ingot": 4
+      "tconstruct:steel_ingot": 4
     },
     "jaymoskingdoms:scoundrel_boots": {
       "minecraft:leather": 4
@@ -551,44 +551,44 @@
       "minecraft:leather": 5
     },
     "jaymoskingdoms:skullcap": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:spangenhelm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:spectacle_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:spired_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:steel_knuckles": {
-      "jaymospowers:steel_ingot": 2
+      "tconstruct:steel_ingot": 2
     },
     "jaymoskingdoms:steel_raiding_axe": {
-      "jaymospowers:steel_ingot": 3,
+      "tconstruct:steel_ingot": 3,
       "minecraft:stick": 1
     },
     "jaymoskingdoms:storm_scale_boots": {
       "jaymoskingdoms:storm_dragon_scale": 4
     },
     "jaymoskingdoms:tall_kettle": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:turban_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:veiled_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:venom_scale_boots": {
       "jaymoskingdoms:venom_dragon_scale": 4
     },
     "jaymoskingdoms:visored_barbute": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:visored_great_helm": {
-      "jaymospowers:steel_ingot": 5
+      "tconstruct:steel_ingot": 5
     },
     "jaymoskingdoms:waster": {
       "minecraft:oak_planks": 2,

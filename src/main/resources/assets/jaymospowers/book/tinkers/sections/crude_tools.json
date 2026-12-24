@@ -1,0 +1,17 @@
+[
+  {
+    "name": "stone_and_string",
+    "type": "mantle:text",
+    "data": "crude_tools/stone_and_string.json"
+  },
+  {
+    "name": "knapping",
+    "type": "mantle:text",
+    "data": "crude_tools/knapping.json"
+  },
+  {
+    "name": "lashing",
+    "type": "mantle:text",
+    "data": "crude_tools/lashing.json"
+  }
+]

@@ -191,11 +191,11 @@ public final class Chopping {
 
 	/**
 	 * Blocks a pickaxe takes back apart into the items they were built from, so a smeltery builder can undo a wall.
-	 * Named by id, not by class: Kitchen never compiles against Powers.
+	 * Named by id, not by class: Kitchen never compiles against Jaymo's Tinkering.
 	 */
 	private static final Map<Identifier, Split> SPLITS = Map.of(
-		Identifier.fromNamespaceAndPath("jaymospowers", "seared_bricks"),
-		new Split(Identifier.fromNamespaceAndPath("jaymospowers", "seared_brick"), 4));
+		Identifier.fromNamespaceAndPath("tconstruct", "seared_bricks"),
+		new Split(Identifier.fromNamespaceAndPath("tconstruct", "seared_brick"), 4));
 
 	/** A block that comes apart: the item it gives back and how many. */
 	record Split(Identifier piece, int count) {

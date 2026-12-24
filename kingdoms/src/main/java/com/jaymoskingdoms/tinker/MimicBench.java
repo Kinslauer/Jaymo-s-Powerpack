@@ -49,7 +49,7 @@ public final class MimicBench {
 	static final double SHOP_RANGE = 6.0;
 	public static final String MAD_TINKERER_TAG = "jaymospowers_scientist";
 	/** Jaymo's Powers' tinkering stations, and the plain benches. */
-	private static final Set<String> STATIONS = Set.of("tool_station", "tool_forge", "part_builder", "crafting_station", "rig_forge", "star_forge");
+	private static final Set<String> STATIONS = Set.of("tinker_station", "tinkers_anvil", "scorched_anvil", "part_builder", "crafting_station", "rig_forge", "star_forge");
 	private static final Set<Identifier> BENCHES = Set.of(Identifier.withDefaultNamespace("crafting_table"), Identifier.withDefaultNamespace("smithing_table"));
 
 	public static final int NOTEBOOK = 0, SHOP = 1;
@@ -322,7 +322,7 @@ public final class MimicBench {
 		BlockPos at = player.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-BENCH_RANGE, -2, -BENCH_RANGE), at.offset(BENCH_RANGE, 2, BENCH_RANGE))) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock());
-			if (BENCHES.contains(id) || id.getNamespace().equals("jaymospowers") && STATIONS.contains(id.getPath())) {
+			if (BENCHES.contains(id) || (id.getNamespace().equals("jaymospowers") || id.getNamespace().equals(com.jaymoskingdoms.Tinkered.NAMESPACE)) && STATIONS.contains(id.getPath())) {
 				return true;
 			}
 		}

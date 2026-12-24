@@ -1,7 +1,6 @@
 package com.jaymospowers.tinkering.smithing;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 /**
- * (Smithing) Reading and writing a {@link Grade}, and putting it into a tool's numbers. A Tinkering tool works its
- * grade in with the rest of its stats ({@link ToolStats#apply}); anything else forged from a head (Armory and WeaponMod
+ * (Smithing) Reading and writing a {@link Grade}, and putting it into a tool's numbers. A Tinkers' tool bears
+ * its grade as a modifier of ours, worked in with the rest of its stats; anything else forged from a head (Armory and WeaponMod
  * weapons, vanilla spears, armour) has the grade baked over its item's own numbers ({@link #bake}).
  */
 public final class Grades {
@@ -30,7 +30,10 @@ public final class Grades {
 	public static final Identifier DAMAGE_ID = JaymosPowers.id("grade_damage"), SPEED_ID = JaymosPowers.id("grade_speed"),
 		ARMOR_ID = JaymosPowers.id("grade_armor");
 
-	/** Why the Tool Station won't take this head yet (a hot head), or null; the first answer wins. */
+	/** The modifier that takes a little off a Tinkers' tool's durability each time it is honed. */
+	private static final ModifierId HONED = ToolStats.modifier("honed");
+
+	/** Why the Tinker Station won't take this head yet (a hot head), or null; the first answer wins. */
 	public static final List<Function<ItemStack, @Nullable Component>> STATION_REFUSALS = new ArrayList<>();
 	/** The best grade a tool assembled from this head can have (a rough head), or null for no cap. */
 	public static final List<Function<ItemStack, @Nullable Grade>> ASSEMBLY_CAPS = new ArrayList<>();
@@ -65,7 +68,7 @@ public final class Grades {
 		bake(stack);
 	}
 
-	/** Why the Tool Station won't take this head, or null. */
+	/** Why the Tinker Station won't take this head, or null. */
 	public static @Nullable Component refusal(ItemStack head) {
 		for (Function<ItemStack, @Nullable Component> refusal : STATION_REFUSALS) {
 			Component why = refusal.apply(head);
@@ -76,7 +79,7 @@ public final class Grades {
 		return null;
 	}
 
-	/** The head's grade passed on to what the Tool Station made from it (capped by the head's state). */
+	/** The head's grade passed on to what the Tinker Station made from it (capped by the head's state). */
 	public static void carry(ItemStack head, ItemStack made) {
 		if (!made.isEmpty()) {
 			for (java.util.function.BiConsumer<ItemStack, ItemStack> carrier : CARRIERS) {
@@ -94,23 +97,6 @@ public final class Grades {
 			}
 		}
 		set(made, grade);
-	}
-
-	/** A Tinkering tool's stats with its grade worked in. */
-	public static ToolStats.Stats scale(ToolStats.Stats stats, @Nullable Grade grade) {
-		if (grade == null) {
-			return stats;
-		}
-		return new ToolStats.Stats(Math.max(1, Math.round(stats.durability() * grade.durability)), stats.miningSpeed() * grade.mining,
-			stats.attack() + grade.attack, stats.attackSpeed() + grade.attackSpeed, stats.tier(), stats.traits());
-	}
-
-	/** {@link #scale(ToolStats.Stats, Grade)} for a tool, then the maximum durability it has lost to honing. */
-	public static ToolStats.Stats scale(ToolStats.Stats stats, @Nullable Grade grade, ItemStack stack) {
-		ToolStats.Stats scaled = scale(stats, grade);
-		float honed = Finishing.honeFactor(stack);
-		return honed >= 1.0F ? scaled : new ToolStats.Stats(Math.max(1, Math.round(scaled.durability() * honed)), scaled.miningSpeed(),
-			scaled.attack(), scaled.attackSpeed(), scaled.tier(), scaled.traits());
 	}
 
 	/** (0.20.7) The slot a forged piece's numbers sit in (MAINHAND for melee, the armour slot for armour), or null. Same test as {@link #bake}. */
@@ -136,8 +122,11 @@ public final class Grades {
 
 	/** Puts the grade into a forged item's durability, damage, swing speed, mining speed and armour. */
 	public static void bake(ItemStack stack) {
-		if (stack.getItem() instanceof TinkerTool) {
-			ToolStats.apply(stack);
+		if (ToolStats.tool(stack)) {
+			for (Grade each : Grade.values()) {
+				ToolStats.mark(stack, ToolStats.modifier("grade_" + each.id), each == of(stack) ? 1 : 0);
+			}
+			ToolStats.mark(stack, HONED, stack.getOrDefault(Finishing.HONED, 0));
 			return;
 		}
 		Grade grade = of(stack);

@@ -28,8 +28,8 @@ jobs:
         run: python3 tools/release.py
       - name: Commit and push
         run: |
-          git add -A gradle.properties kingdoms/gradle.properties kitchen/gradle.properties \
-                     MODLOG.md kingdoms/MODLOG.md kitchen/MODLOG.md changes docs/codemap docs/vault/Home.md
+          git add -A gradle.properties kingdoms/gradle.properties kitchen/gradle.properties tinkering/gradle.properties \
+                     MODLOG.md kingdoms/MODLOG.md kitchen/MODLOG.md tinkering/MODLOG.md changes docs/codemap docs/vault/Home.md
           if git diff --cached --quiet; then echo "Nothing to release."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

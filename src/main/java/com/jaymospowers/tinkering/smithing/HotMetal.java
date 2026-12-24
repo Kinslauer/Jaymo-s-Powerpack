@@ -208,7 +208,7 @@ public final class HotMetal {
 				hot = true;
 			}
 		}
-		boolean held = player.getMainHandItem().is(ForgeDangers.HOT_TO_HOLD) || player.getOffhandItem().is(ForgeDangers.HOT_TO_HOLD);
+		boolean held = ForgeDangers.hotToHold(player.getMainHandItem()) || ForgeDangers.hotToHold(player.getOffhandItem());
 		if (!hot && !held || spared(player)) {
 			return;
 		}

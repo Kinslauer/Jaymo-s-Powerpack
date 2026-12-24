@@ -332,7 +332,7 @@ public final class MohkneeGang {
 	/** A throwing star or a Tinkers shuriken. */
 	private static boolean star(ItemStack s) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(s.getItem());
-		return id.equals(STAR_ID) || id.getNamespace().equals("jaymospowers") && id.getPath().contains("shuriken");
+		return id.equals(STAR_ID) || id.getPath().contains("shuriken") && (id.getNamespace().equals("jaymospowers") || id.getNamespace().equals(Tinkered.NAMESPACE));
 	}
 
 	/** One of what {@code match}es, taken from {@code v}'s pockets (empty: none). */

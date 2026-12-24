@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * <li>No biplane ("too modern for the pack"): it has no recipe (Powers' {@code Uncraftable}), isn't in the creative tab
  * ({@link #register}) or its icon ({@code mixin/aircraft}), and nobody sells it. The bamboo hopper, which was built from two
  * biplanes, is built from two propellers instead ({@code data/jaymoskingdoms/recipe/aircraft/bamboo_hopper.json}).</li>
- * <li>Its iron parts are forged at the Tool Station (Powers' {@code ToolBuilds}) or bought from a steam town's tinkers
+ * <li>Its iron parts are forged at the Tinker Station (Powers' {@code ToolBuilds}) or bought from a steam town's tinkers
  * ({@link #steamTinker}); its wood, copper and cloth parts stay on the grid.</li>
  * <li>Steam town aeronauts sell the gyrodyne, the quadrocopter (a builder's hover), the airship and the bamboo hopper
  * ({@link #steamAeronaut}); fishermen in towns by the water sell the hopper, which lands on it ({@link #fisherman}).</li>

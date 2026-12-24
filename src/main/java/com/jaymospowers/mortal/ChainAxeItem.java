@@ -32,7 +32,7 @@ import net.minecraft.world.level.Level;
  * the chain still running to the head. It lies there until someone takes it up (in hand it is buried as before), and
  * is dragged along ({@link #DRAG}) when what the head is in walks off past the chain's length.</li>
  * </ul>
- * Forged at the Tool Station from a Chain Axe Head, a Tool Handle and a length of chain ({@code WeaponParts}).
+ * Forged at the Tinker Station from a Chain Axe Head, a Tool Handle and a length of chain ({@code WeaponParts}).
  */
 public final class ChainAxeItem extends Item {
 	/** Blocks: within this the buried head is worked free; past the chain's length it tears out by itself. */

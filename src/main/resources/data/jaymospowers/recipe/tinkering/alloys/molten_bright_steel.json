@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 270,
+      "tag": "c:molten_steel"
+    },
+    {
+      "amount": 90,
+      "tag": "c:molten_silver"
+    }
+  ],
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_bright_steel"
+  },
+  "temperature": 1150
+}

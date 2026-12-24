@@ -1,0 +1,29 @@
+{
+  "icon": {
+    "pattern": "jaymospowers:claymore_blade"
+  },
+  "sortIndex": 40,
+  "translation_key": "gui.jaymospowers.tinker_station.weapon_head",
+  "tool_slot": {
+    "icon": "jaymospowers:claymore_blade",
+    "x": 53,
+    "y": 41
+  },
+  "input_slots": [
+    {
+      "icon": "tconstruct:tool_handle",
+      "x": 11,
+      "y": 41
+    },
+    {
+      "icon": "tconstruct:tool_binding",
+      "x": 31,
+      "y": 30
+    },
+    {
+      "icon": "jaymospowers:crossguard",
+      "x": 31,
+      "y": 50
+    }
+  ]
+}

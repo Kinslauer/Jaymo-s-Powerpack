@@ -2,11 +2,6 @@ package com.jaymospowers.bits;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
-import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.TinkerTool;
-import com.jaymospowers.tinkering.ToolPartItem;
-import com.jaymospowers.tinkering.ToolStats;
-import com.jaymospowers.tinkering.ToolType;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -65,6 +60,11 @@ import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.library.tools.definition.module.material.ToolPartsHook;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
+import slimeknights.tconstruct.library.tools.component.ToolMaterials;
+import slimeknights.tconstruct.library.tools.part.IToolPart;
+import com.jaymospowers.tinkering.ToolStats;
 
 /**
  * Taking anything made apart in the inventory (Mythos k8, Andy's deconstruct picks 2026-12-09: "players
@@ -179,7 +179,7 @@ public final class Deconstruct {
 		if (stack.isEmpty() || excluded(stack)) {
 			return false;
 		}
-		if (MADE_FROM != null && stack.has(MADE_FROM) || stack.getItem() instanceof TinkerTool) {
+		if (MADE_FROM != null && stack.has(MADE_FROM) || ToolStats.tool(stack)) {
 			return true;
 		}
 		return client ? clientKnown.contains(stack.getItem()) : recipes.containsKey(stack.getItem());
@@ -409,7 +409,7 @@ public final class Deconstruct {
 
 	/** From {@code CraftingResultMemoryMixin}: a piece that doesn't stack, made in {@code grid}, remembers what went in. */
 	public static ItemStack remember(ItemStack result, CraftingContainer grid) {
-		if (MADE_FROM == null || result.isEmpty() || result.getMaxStackSize() != 1 || result.getCount() != 1 || result.getItem() instanceof TinkerTool) {
+		if (MADE_FROM == null || result.isEmpty() || result.getMaxStackSize() != 1 || result.getCount() != 1 || ToolStats.tool(result)) {
 			return result;
 		}
 		List<String> ids = new ArrayList<>();
@@ -466,12 +466,12 @@ public final class Deconstruct {
 	public static List<ItemStack> takeApart(ServerPlayer player, ItemStack taken, float share) {
 		float wear = taken.isDamageableItem() && taken.getMaxDamage() > 0 ? 1.0F - taken.getDamageValue() / (float)taken.getMaxDamage() : 1.0F;
 		List<ItemStack> back = new ArrayList<>();
-		if (taken.getItem() instanceof TinkerTool tool) {
-			ToolType type = tool.type();
-			List<TinkerMaterial> materials = ToolStats.materials(taken);
-			for (int i = 0; i < type.parts.size() && i < materials.size(); i++) {
+		if (taken.getItem() instanceof IModifiable tool) {
+			List<IToolPart> parts = ToolPartsHook.parts(tool.getToolDefinition());
+			ToolMaterials materials = ToolMaterials.get(taken);
+			for (int i = 0; i < parts.size() && i < materials.size(); i++) {
 				if (player.getRandom().nextFloat() < share * wear) {
-					back.add(ToolPartItem.of(type.parts.get(i).part(), materials.get(i), 1));
+					back.add(parts.get(i).withMaterial(materials.get(i)));
 				}
 			}
 		} else {

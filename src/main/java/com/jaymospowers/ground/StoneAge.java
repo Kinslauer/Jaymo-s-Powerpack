@@ -108,7 +108,6 @@ public final class StoneAge {
 		Melting.dusts(Molten.BRONZE, Molten.INGOT, BRONZE_DUST);
 		// a glass dust is a block of glass's worth
 		Melting.dusts(Molten.GLASS, Melting.GLASS_BLOCK_MB, GLASS_DUST);
-		Melting.glass();
 
 		Kiln.add(new Kiln.Recipe(s -> s.is(UNFIRED_BRICK), 1, Items.BRICK, 0));
 		Kiln.add(new Kiln.Recipe(s -> s.is(UNFIRED_CLAY_BUCKET), 1, CLAY_BUCKET, 0));

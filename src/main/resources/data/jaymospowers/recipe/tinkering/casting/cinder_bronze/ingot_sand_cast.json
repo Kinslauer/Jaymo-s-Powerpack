@@ -1,0 +1,11 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": "#tconstruct:casts/single_use/ingot",
+  "cast_consumed": true,
+  "cooling_time": 75,
+  "fluid": {
+    "amount": 90,
+    "tag": "c:molten_cinder_bronze"
+  },
+  "result": "jaymospowers:cinder_bronze_ingot"
+}

@@ -1,0 +1,13 @@
+{
+  "camera": "jaymospowers:fluid/molten/bog_iron/camera",
+  "camera_opacity": 0.1,
+  "color": "FFFFFFFF",
+  "flowing": "jaymospowers:fluid/molten/bog_iron/flowing",
+  "fog": {
+    "calculate_color": true,
+    "end": 2.0,
+    "shape": "sphere",
+    "start": 0.25
+  },
+  "still": "jaymospowers:fluid/molten/bog_iron/still"
+}

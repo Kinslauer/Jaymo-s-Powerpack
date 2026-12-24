@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "pattern": "jaymospowers:crossguard",
+  "pattern_item": "#tconstruct:casts/sand",
+  "result": "jaymospowers:crossguard_sand_cast",
+  "title_key": "tconstruct:sand_cast"
+}

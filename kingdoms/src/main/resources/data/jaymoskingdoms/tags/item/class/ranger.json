@@ -30,11 +30,11 @@
       "required": false
     },
     {
-      "id": "jaymospowers:tinker_hand_axe",
+      "id": "tconstruct:hand_axe",
       "required": false
     },
     {
-      "id": "jaymospowers:tinker_longbow",
+      "id": "tconstruct:longbow",
       "required": false
     },
     {
@@ -65,7 +65,7 @@
       "required": false
     },
     {
-      "id": "jaymospowers:tinker_arrow",
+      "id": "tconstruct:arrow",
       "required": false
     },
     {

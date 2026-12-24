@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "rogues"
+      ]
+    }
+  ],
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:sickle_blade",
+  "cost": 2,
+  "result": {
+    "item": "jaymospowers:sickle_blade",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

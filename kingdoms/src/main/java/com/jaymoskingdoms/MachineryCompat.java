@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * Immersive Machinery (Conczin's, ported to 26.3 in {@code ports/immersive-machinery}), Andy's picks (2026-12-23):
  * <ul>
  * <li><b>Tunnel Digger</b> (m1): a steam town machine for mines. The towns' engineers sell it and its iron drill (the
- * drill is otherwise forged at the Tool Station, Jaymo's Powers' {@code ToolBuilds}). What it digs goes into its hold,
+ * drill is otherwise forged at the Tinker Station, Jaymo's Powers' {@code ToolBuilds}). What it digs goes into its hold,
  * as he made it, and the roof over its tunnels may come down as under a pick ({@link #caveIn}, Powers' cave-ins).</li>
  * <li><b>Bamboo Bee</b> (m2): kept for players, and a steam town keeps one in its storehouse, carrying what comes into
  * its first chest along to the others ({@link #upkeep}).</li>

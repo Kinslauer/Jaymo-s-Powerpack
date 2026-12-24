@@ -1,17 +1,6 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "jaymostinkering:conditions",
-      "conditions": [
-        {
-          "type": "mantle:tag_filled",
-          "tag": "c:armors/helmets/copper"
-        }
-      ]
-    }
-  ],
   "type": "tconstruct:damageable_melting",
-  "ingredient": "#c:armors/helmets/copper",
+  "ingredient": "minecraft:copper_helmet",
   "result": {
     "amount": 450,
     "tag": "c:molten_copper",

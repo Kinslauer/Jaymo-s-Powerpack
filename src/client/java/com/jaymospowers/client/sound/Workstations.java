@@ -34,14 +34,15 @@ import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.tables.client.inventory.CraftingStationScreen;
 
 /**
  * Crafting and workstation sounds (Andy's ImmersiveFX pick, built as our own): each station sounds as you open it (a
  * crafting table's knock, an anvil's ring, a loom's clack, a stonecutter's whirr, a smithing table's tink, a furnace's
  * hatch and roar, a grindstone's scrape, a cartography table's paper, a brewing stand's glass, an enchanting table's pages),
  * the work sounds as you take what you made (by what it's made of at a crafting table, by the station elsewhere), and a
- * furnace sizzles each time an item is done while you watch it. Our own stations get theirs: the Tinkers tables and the
- * smeltery by their screens, and the ones you work in the world by using them: the crucible and alembics, the smith's
+ * furnace sizzles each time an item is done while you watch it. Our own stations get theirs: Tinkers' tables and
+ * smeltery by their screens (their work makes its own sounds), and the ones you work in the world by using them: the crucible and alembics, the smith's
  * anvils and forges, the lapidary wheel, and Kitchen's pots, pans, stoves, boards, presses and grindstones.
  * <p>All heard on this side alone, at your own position, through {@link ImmersiveSounds#play}.
  */
@@ -85,7 +86,16 @@ public final class Workstations {
 	static @Nullable String station(Screen screen, AbstractContainerMenu menu) {
 		String cls = screen.getClass().getName();
 		if (cls.startsWith("com.jaymospowers.client.tinkering.")) {
-			return cls.endsWith("SmelteryScreen") ? "smeltery" : "tinker";
+			return "tinker";
+		}
+		if (screen instanceof CraftingStationScreen) {
+			return "crafting";
+		}
+		if (cls.startsWith("slimeknights.tconstruct.tables.")) {
+			return "tinker";
+		}
+		if (cls.startsWith("slimeknights.tconstruct.smeltery.")) {
+			return "smeltery";
 		}
 		if (cls.startsWith("com.jaymoskitchen.")) {
 			return "kitchen";
@@ -208,7 +218,7 @@ public final class Workstations {
 			if (path.contains("crucible") || path.contains("alembic")) {
 				return "station.crucible";
 			}
-			if (path.endsWith("_anvil") || path.endsWith("_forge") && !path.equals("tool_forge")) {
+			if (path.endsWith("_anvil") || path.endsWith("_forge")) {
 				return "station.anvil";
 			}
 			if (path.equals("forge_hearth")) {

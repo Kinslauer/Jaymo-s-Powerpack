@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (Smithing) How well a head was hammered out on the Smithing Anvil, after Overgeared's forging quality (Copyright (c)
- * phuccom000, MIT). It rides the head into the Tool Station and on the finished tool. Ungraded things (vanilla gear,
+ * phuccom000, MIT). It rides the head into the Tinker Station and on the finished tool. Ungraded things (vanilla gear,
  * old tools) are left as they are. Tune the numbers here.
  */
 public enum Grade {

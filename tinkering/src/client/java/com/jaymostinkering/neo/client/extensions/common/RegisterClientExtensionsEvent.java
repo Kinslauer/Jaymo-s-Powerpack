@@ -8,6 +8,7 @@ import net.minecraft.world.level.material.Fluids;
 import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Registers client extensions, as NeoForge's RegisterClientExtensionsEvent; only fluid types are used here. Posted once
@@ -24,6 +25,11 @@ public class RegisterClientExtensionsEvent extends Event {
         throw new IllegalStateException("Fluid type " + type.getDescriptionId() + " already has client extensions");
       }
     }
+  }
+
+  /** Gives a fluid type an extension if it was left without one */
+  public static void registerIfMissing(FluidType type, Function<FluidType, IClientFluidTypeExtensions> extension) {
+    FLUID_TYPES.computeIfAbsent(type, extension);
   }
 
   /** Checks if the given fluid type already has an extension */

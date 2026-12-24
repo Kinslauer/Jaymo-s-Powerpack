@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:pale_alloy_ingot",
+  "material": "jaymospowers:pale_alloy",
+  "needed": 1,
+  "value": 1
+}

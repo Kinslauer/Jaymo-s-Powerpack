@@ -272,7 +272,7 @@ Behaviour that differs from Tinkers'
 
 Our dangers (`com.jaymostinkering.dangers`)
 - `HotWalls`: while fuel burns, leaning on any block of the structure burns for half a heart a second. The
-  `HotWalls.SPARED` event lets gear spare its wearer; Powers' gloves are to use it at the switch-over.
+  `HotWalls.SPARED` event lets gear spare its wearer.
 - `SmelteryDangers`: rain into an open top burns the fuel three times as fast. A thunderstorm puts the fire out for as
   long as it lasts and cracks one brick. Each melt has a 1 in 400 chance to crack a brick. Each cracked brick has a 1
   in 40 chance a second to leak a nugget's worth of metal.
@@ -403,9 +403,40 @@ fluid units. Checked in a cloud client: every page of all six books; each of the
 fills in a recipe at the crafting station and tinker station, and looking up the fluid in a melter. Not checked: JEI at
 the part builder and tool inventories, and the config options that show more variants in JEI.
 
+## Found playing in the pack
+
+- The melter's and smeltery's JEI fuel pages read burn times out of the world the player joined. Building vanilla's own
+  registries for it threw once per fluid in a pack that adds biomes, and held the join for half a minute.
+- Every fluid type with a `fluid_texture` file is drawn with it, also when nothing registered client extensions for it:
+  venom (Tinkers' never registers it) and fluids added by data drew as the missing texture in buckets and tanks.
+- JEI's own anvil page no longer offers to merge two of one tool; `CombineRepairMixin` already stopped the anvil itself.
+
+## In the pack
+
+Jaymo's Powers' remake of Tinkers' is gone; Powers and Kingdoms build on this mod (`docs/Tinkering.md` in the pack's repo
+lists what they add). What the pack does differently from this mod on its own, all of it from Powers' side:
+- Netherite does not melt: its melting recipes and the molten netherite alloy are dropped as recipes load. Ancient debris
+  still melts, for manyullyn.
+- Metal things no recipe of Tinkers' covers melt by `jaymospowers:pack_melting`, worked out from recipes and lists.
+- Tools have no levels and take no enchantments; only Tinkers' modifiers (Andy's pick). The Armory's forged weapons used to
+  take the remake's modifiers and levels, and now take neither.
+- `shouldSpawnWithTinkersBook` is off by default: the first book is crafted. A book handed to every new player clashed with
+  the pack's own starts.
+- Powers' gloves and its fire-proof players are spared by `HotWalls.SPARED`.
+- Two more hooks in `com.jaymostinkering.api`: `TinkerEvents` (what may go in a station, what a cast leaves, what comes out)
+  and `TinkerShots` (what a bow and an arrow are made of, for Powers' archery).
+- Use on Tinkers' own fishing rod draws the cast back and throws on release, as the pack's other rods do; sneak + use turns the
+  drag. Fishing from another tool, the attack key or armour casts at once, as Tinkers' does.
+  A metal limb makes it a sea rod (the remake asked for a metal hook, but Tinkers' hooks are arrow heads, mostly stones), and
+  a limb and hook that both take the heat fish lava.
+- Buckets of anything molten burn bare hands, like lava buckets.
+- Silver steel sits a little under steel, as it did in the remake, whose steel was much stronger than Tinkers' is.
+- What comes from falling stars and dragons is in `exclude_from_loot`, so ancient tools aren't made of it.
+- Vanilla's copper gear, copper golem statues, and copper horse and all nautilus armour melt here too. Tinkers' 1.21 branch
+  is older than they are.
+
 ## Still to do
 
-- Our forging, crude tools and town smelteries move over in stage 6, and get their book pages then.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
   apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.

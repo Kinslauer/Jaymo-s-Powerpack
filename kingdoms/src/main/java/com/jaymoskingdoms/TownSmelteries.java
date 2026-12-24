@@ -33,8 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -49,10 +47,10 @@ import org.jspecify.annotations.Nullable;
  * time its smith is seen at work with none near ({@link #want}).
  * <ul>
  * <li><b>Sizes</b> (w3): a village's is 3 by 3 inside and 2 high; a town's or a realm's seat's 3 by 3 and 3 high with
- * seared glass windows; a capital's 5 by 5 and 3 high with an alloyer beside it over a bed of magma.</li>
+ * seared glass windows; a capital's 5 by 5 and 3 high with an alloyer beside it on a seared heater.</li>
  * <li><b>What's at it</b> (p3): the controller on the front, a drain with a faucet over a casting table (an ingot cast set
- * on it) and a casting basin beside it, and a cauldron of lava as the fuel store. A seared tank can't hold lava (Powers'
- * liquids have none), so the store is a lava cauldron. Its pour-offs are set one of four ways (a town's own, by its
+ * on it) and a casting basin beside it, a seared tank in its wall that its smith keeps in lava to heat it, and a cauldron
+ * of lava as the store that's filled from. Its pour-offs are set one of four ways (a town's own, by its
  * place): the drain left or right of the controller, two drains (the table and the basin each under a faucet), or the
  * drain in the far side wall.</li>
  * <li><b>Its look</b> (p4): seared brick and glass; the lean-to's posts, roof and floor in the town's wood and stone;
@@ -64,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #WALK_OFF}); hired, the Smelter trade isn't needed for it ({@link TreeLocks}). Used unhired it's the town's work
  * block used without leave ({@link Theft.Crime#JOB_BLOCK}).</li>
  * </ul>
- * Powers' blocks are found by their ids, so Kingdoms runs without it (nothing is built then).
+ * The smeltery's blocks (Jaymo's Tinkering's) are found by their ids, so Kingdoms runs without it (nothing is built then).
  */
 public final class TownSmelteries {
 	/** How far from the smithy's forge its smeltery may stand (blocks). */
@@ -86,13 +84,14 @@ public final class TownSmelteries {
 	/** How often a player using a town smeltery unhired is taken up for it (ticks). */
 	static final long THEFT_EVERY = 200L;
 
-	static final String CONTROLLER = "jaymospowers:smeltery_controller", BRICKS = "jaymospowers:seared_bricks",
-		GLASS = "jaymospowers:seared_glass", DRAIN = "jaymospowers:seared_drain", FAUCET = "jaymospowers:seared_faucet",
-		TABLE = "jaymospowers:casting_table", BASIN = "jaymospowers:casting_basin", ALLOYER = "jaymospowers:scorched_alloyer",
-		MELTER = "jaymospowers:seared_melter";
+	static final String CONTROLLER = "tconstruct:smeltery_controller", BRICKS = "tconstruct:seared_bricks",
+		CRACKED = "tconstruct:seared_cracked_bricks", TANK = "tconstruct:seared_fuel_tank", HEATER = "tconstruct:seared_heater",
+		GLASS = "tconstruct:seared_glass", DRAIN = "tconstruct:seared_drain", FAUCET = "tconstruct:seared_faucet",
+		TABLE = "tconstruct:seared_table", BASIN = "tconstruct:seared_basin", ALLOYER = "tconstruct:scorched_alloyer",
+		MELTER = "tconstruct:seared_melter";
 	/** The blocks of a smeltery a player works (the Smelter trade's stations, and the lava store). */
-	static final Set<String> PARTS = Set.of(CONTROLLER, DRAIN, FAUCET, TABLE, BASIN, ALLOYER, "jaymospowers:seared_tank",
-		"jaymospowers:seared_channel", MELTER);
+	static final Set<String> PARTS = Set.of(CONTROLLER, DRAIN, FAUCET, TABLE, BASIN, ALLOYER, TANK, HEATER,
+		"tconstruct:seared_channel", MELTER);
 
 	/** How big a settlement's smeltery is (w3): inside across, and high. */
 	public enum Size {
@@ -156,7 +155,7 @@ public final class TownSmelteries {
 		});
 	}
 
-	/** Whether Powers' smeltery is in the game. */
+	/** Whether Jaymo's Tinkering's smeltery is in the game. */
 	static boolean available() {
 		return JobHalls.byId(CONTROLLER) != null;
 	}
@@ -192,12 +191,13 @@ public final class TownSmelteries {
 	/**
 	 * Draws a smeltery annex into {@code s} with its left side at {@code ox} (against the smithy's wall, at {@code ox - 1}),
 	 * its front at z 0: {@code layout} sets its pour-offs (0 to 3), {@code roofed} whether it has a roof (else a grate),
-	 * {@code old} whether a few of its bricks are cracked. Nothing is drawn without Powers.
+	 * {@code old} whether a few of its bricks are cracked. Nothing is drawn without Jaymo's Tinkering.
 	 */
 	static void draw(Buildings.Sketch s, int ox, Size size, Palette p, boolean roofed, int layout, boolean old, long salt) {
 		BlockState bricks = JobHalls.byId(BRICKS), glass = JobHalls.byId(GLASS), controller = JobHalls.byId(CONTROLLER),
-			drain = JobHalls.byId(DRAIN), faucet = JobHalls.byId(FAUCET), table = JobHalls.byId(TABLE), basin = JobHalls.byId(BASIN);
-		if (bricks == null || controller == null || drain == null || faucet == null || table == null) {
+			drain = JobHalls.byId(DRAIN), faucet = JobHalls.byId(FAUCET), table = JobHalls.byId(TABLE), basin = JobHalls.byId(BASIN),
+			tank = JobHalls.byId(TANK), cracked = JobHalls.byId(CRACKED);
+		if (bricks == null || controller == null || drain == null || faucet == null || table == null || tank == null) {
 			return;
 		}
 		if (glass == null) {
@@ -233,12 +233,15 @@ public final class TownSmelteries {
 		// (Andy's pick p3, and his note: other ways of setting it out) the pour-offs, set one of four ways
 		BlockState lava = Blocks.LAVA_CAULDRON.defaultBlockState();
 		int store;
+		// the tank that heats it: in the front wall on the controller's free side, or in the side wall when both sides pour
+		int[] fuel = {cx + 1, 1};
 		switch (Math.floorMod(layout, 4)) {
 			case 1 -> {
 				// the drain right of the controller, the basin beyond the table, the lava at the left
 				pour(s, ox + cx + 1, Direction.NORTH, drain, faucet, table);
 				set(s, ox + cx + 2, 1, 0, basin);
 				store = 0;
+				fuel = new int[] {cx - 1, 1};
 			}
 			case 2 -> {
 				// two drains: the table and the basin each under a faucet
@@ -247,6 +250,7 @@ public final class TownSmelteries {
 					pour(s, ox + cx + 1, Direction.NORTH, drain, faucet, basin);
 				}
 				store = -1;
+				fuel = new int[] {o - 1, 1 + o / 2};
 			}
 			case 3 -> {
 				// the drain in the far side wall, pouring out the side under the lean-to
@@ -264,6 +268,7 @@ public final class TownSmelteries {
 				store = o - 1;
 			}
 		}
+		s.set(ox + fuel[0], 1, fuel[1], tank);
 		if (store >= 0) {
 			s.set(ox + store, 1, 0, lava);
 		} else {
@@ -273,20 +278,20 @@ public final class TownSmelteries {
 		if (size.alloyer) {
 			BlockState alloyer = JobHalls.byId(ALLOYER);
 			if (alloyer != null) {
-				// over a bed of magma, its heat
-				s.set(ox + o, 0, 2, Blocks.MAGMA_BLOCK.defaultBlockState());
-				s.set(ox + o, 1, 2, Buildings.Sketch.facing(alloyer.getBlock(), Direction.EAST));
+				// on a heater, for its fuel
+				BlockState heater = JobHalls.byId(HEATER);
+				s.set(ox + o, 1, 2, heater == null ? Blocks.MAGMA_BLOCK.defaultBlockState() : Buildings.Sketch.facing(heater.getBlock(), Direction.EAST));
+				s.set(ox + o, 2, 2, Buildings.Sketch.facing(alloyer.getBlock(), Direction.EAST));
 			}
 		}
 		if (old) {
 			// (p4) an old town's: a few bricks cracked (its mason grouts them in time: SmelteryWork)
-			Property<?> cracked = bricks.getBlock().getStateDefinition().getProperty("cracked");
-			if (cracked instanceof BooleanProperty b && !walls.isEmpty()) {
+			// (left as they were: the drains, the tank and the controller, set over the bricks above)
+			walls.removeIf(at -> at[2] == 1 && at[1] <= 2 && at[0] >= cx - 1 && at[0] <= cx + 1 || at[0] == o - 1 && at[2] == 1 + o / 2);
+			if (cracked != null && !walls.isEmpty()) {
 				for (int i = 0; i < OLD_CRACKS; i++) {
 					int[] at = walls.get((int) Math.floorMod(salt * 31L + i * 7919L, walls.size()));
-					if (!(at[0] == cx && at[1] == 1 && at[2] == 1)) {
-						s.set(ox + at[0], at[1], at[2], bricks.setValue(b, true));
-					}
+					s.set(ox + at[0], at[1], at[2], cracked);
 				}
 			}
 		}
@@ -724,7 +729,7 @@ public final class TownSmelteries {
 	/** Powers' town smelting calls ({@code com.jaymospowers.tinkering.smeltery.TownSmelting}); each false/empty without it. */
 	static final class Reach {
 		private static boolean looked;
-		private static @Nullable MethodHandle formed, fuel, light, insert, melting, pooled, pours, add, pour, pouring, filling, take, cast,
+		private static @Nullable MethodHandle formed, fuel, light, insert, melting, pooled, pours, fine, pour, pouring, filling, take, cast,
 			meltable, poured, melterInsert, melterBusy;
 
 		private Reach() {
@@ -753,7 +758,7 @@ public final class TownSmelteries {
 				insert = l.findStatic(c, "insert", MethodType.methodType(boolean.class, Level.class, BlockPos.class, net.minecraft.world.item.ItemStack.class));
 				melterInsert = l.findStatic(c, "melterInsert", MethodType.methodType(boolean.class, Level.class, BlockPos.class,
 					net.minecraft.world.item.ItemStack.class));
-				add = l.findStatic(c, "add", MethodType.methodType(int.class, Level.class, BlockPos.class, String.class, int.class));
+				fine = l.findStatic(c, "fine", MethodType.methodType(boolean.class, Level.class, BlockPos.class, int.class));
 				take = l.findStatic(c, "take", MethodType.methodType(net.minecraft.world.item.ItemStack.class, Level.class, BlockPos.class));
 				meltable = l.findStatic(c, "meltable", MethodType.methodType(boolean.class, net.minecraft.world.item.ItemStack.class));
 				poured = l.findStatic(c, "poured", MethodType.methodType(List.class, net.minecraft.world.item.ItemStack.class));
@@ -855,15 +860,15 @@ public final class TownSmelteries {
 			}
 		}
 
-		static int add(Level level, BlockPos controller, String molten, int mb) {
+		static boolean fine(Level level, BlockPos controller, int mb) {
 			look();
-			if (add == null || formed == null) {
-				return 0;
+			if (fine == null || formed == null) {
+				return false;
 			}
 			try {
-				return (int) add.invokeExact(level, controller, molten, mb);
+				return (boolean) fine.invokeExact(level, controller, mb);
 			} catch (Throwable t) {
-				return 0;
+				return false;
 			}
 		}
 

@@ -17,6 +17,10 @@ public class ByproductMeltingModuleInventory extends MeltingModuleInventory {
   @Override
   protected boolean tryFillTank(int index, IMeltingRecipe recipe) {
     if (super.tryFillTank(index, recipe)) {
+      if (recipe.byproductsEverywhere()) {
+        // already in
+        return true;
+      }
       recipe.handleByproducts(getModule(index), fluidHandler);
       return true;
     }

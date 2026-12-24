@@ -14,15 +14,16 @@ import org.jspecify.annotations.Nullable;
 /**
  * Andy's GT New Horizons picks (docs/GTNH-Plan.md, patch 1): what mends and what can't be mended.
  * <ul>
- * <li>Overslime ({@link TinkerTool#tick}) and the Mending enchantment ({@code mixin/ArmourWearMendingMixin}) do nothing
+ * <li>The Mending enchantment ({@code mixin/ArmourWearMendingMixin}) does nothing
  * until the holder has Kingdoms' Knowledge {@link #SELF_MEND_KNOWLEDGE} (the Skeleton Lord slain). Without Kingdoms
- * there is no Knowledge to earn, so they mend as they always did.</li>
- * <li>Wood and flint tools can't be mended ({@link #unmendable}): not at the Tool Station, the anvil
+ * there is no Knowledge to earn, so it mends as it always did.</li>
+ * <li>Wood and flint tools can't be mended ({@link #unmendable}): not at a Tinker Station
+ * ({@code smithing/StationRules}), the anvil
  * ({@code mixin/UnmendableAnvilMixin}) or by putting two together in the grid ({@code mixin/UnmendableGridRepairMixin}).</li>
  * </ul>
  */
 public final class Mending {
-	/** The Knowledge level a holder needs before Overslime and Mending work. */
+	/** The Knowledge level a holder needs before Mending works. */
 	public static final int SELF_MEND_KNOWLEDGE = 3;
 	/** Plain items that are wood or flint tools (vanilla's wooden tools, the Stone Age weapons): a data tag. */
 	public static final TagKey<Item> UNMENDABLE = TagKey.create(Registries.ITEM, JaymosPowers.id("unmendable"));
@@ -30,7 +31,7 @@ public final class Mending {
 	private Mending() {
 	}
 
-	/** Whether gear on {@code holder} may mend itself (Overslime, Mending). */
+	/** Whether gear on {@code holder} may mend itself (Mending). */
 	public static boolean selfMends(@Nullable Entity holder) {
 		return holder instanceof Player player && (player.hasInfiniteMaterials() || KingdomsCompat.knowledge(player) >= SELF_MEND_KNOWLEDGE);
 	}
@@ -40,7 +41,7 @@ public final class Mending {
 		if (stack.is(UNMENDABLE)) {
 			return true;
 		}
-		if (!(stack.getItem() instanceof TinkerTool)) {
+		if (!ToolStats.tool(stack)) {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(stack);

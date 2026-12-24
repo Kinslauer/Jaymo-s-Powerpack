@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:tongs_jaws",
+  "cost": 2,
+  "result": {
+    "item": "jaymospowers:tongs_jaws",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

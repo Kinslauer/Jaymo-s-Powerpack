@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import com.jaymostinkering.api.TinkerEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +53,8 @@ public class MaterialCastingRecipe extends AbstractMaterialCastingRecipe impleme
       return false;
     }
     MaterialFluidRecipe fluid = getFluidRecipe(inv);
-    return fluid != MaterialFluidRecipe.EMPTY && result.canUseMaterial(fluid.getOutput().holder());
+    return fluid != MaterialFluidRecipe.EMPTY && result.canUseMaterial(fluid.getOutput().holder())
+      && TinkerEvents.MAY_CAST.invoker().mayCast(result, fluid.getOutput().id());
   }
 
   @Override
@@ -79,7 +81,8 @@ public class MaterialCastingRecipe extends AbstractMaterialCastingRecipe impleme
       for (MaterialFluidRecipe recipe : recipes) {
         // must support this material
         MaterialVariant output = recipe.getOutput();
-        if (!result.canUseMaterial(output.holder()) || !this.materials.matches(output)) {
+        if (!result.canUseMaterial(output.holder()) || !this.materials.matches(output)
+          || !TinkerEvents.MAY_CAST.invoker().mayCast(result, output.id())) {
           continue;
         }
 

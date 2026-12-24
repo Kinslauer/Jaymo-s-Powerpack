@@ -2,20 +2,20 @@ package com.jaymospowers.tinkering.smithing;
 
 import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.WeaponParts;
-import com.jaymospowers.tinkering.smeltery.CastItem;
-import com.jaymospowers.tinkering.smeltery.Molten;
+import com.jaymostinkering.api.TinkerEvents;
 import java.util.Set;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.library.materials.MaterialVariantId;
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
 /**
  * (Smithing) What the casting table may still do. The longest blades are hammer-only: no cast is made from them and
  * nothing pours into their casts. Every other head can still be cast: a cast head comes out Well Forged; a cast copied
- * from a graded head remembers its grade and pours heads one grade lower. {@code Melting.tableResult} runs its answer
- * through {@link #adjust}.
+ * from a graded head remembers its grade and pours heads one grade lower. Tinkers' casting asks
+ * here ({@link TinkerEvents}).
  */
 public final class CastRules {
 	/** Weapon heads ({@link WeaponParts.Kind#part()}) too long to cast. */
@@ -30,6 +30,8 @@ public final class CastRules {
 	}
 
 	static void register() {
+		TinkerEvents.MAY_CAST.register(CastRules::mayCast);
+		TinkerEvents.CAST_MADE.register((level, pos, recipe, cast, made) -> made(cast, made));
 	}
 
 	/** Whether a weapon head of this kind is hammer-only. */
@@ -42,52 +44,37 @@ public final class CastRules {
 		if (stack.getItem() instanceof WeaponPartItem weapon) {
 			return hammerOnly(weapon.kind) && WeaponPartItem.metal(stack) != WeaponParts.Metal.STONE;
 		}
-		if (stack.getItem() instanceof ToolPartItem part && HAMMER_ONLY_PARTS.contains(part.part)) {
-			TinkerMaterial material = ToolPartItem.material(stack);
-			return material != null && Molten.of(material) != null;
-		}
-		return false;
+		PartType part = PartType.of(stack);
+		TinkerMaterial material = part == null ? null : PartType.material(stack);
+		return material != null && HAMMER_ONLY_PARTS.contains(part) && material.metal();
 	}
 
-	private static boolean head(ItemStack stack) {
-		return stack.getItem() instanceof WeaponPartItem || stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.HEAD;
+	/** Whether {@code stack} is a head, which has a grade. */
+	static boolean head(ItemStack stack) {
+		PartType part = PartType.of(stack);
+		return stack.getItem() instanceof WeaponPartItem || part != null && part.head();
 	}
 
-	/** Whether this cast (or the thing a cast would be made from) is of a hammer-only shape. */
-	static boolean hammerOnlyShape(ItemStack cast) {
-		CastItem.Shape shape = cast.getItem() instanceof CastItem item ? item.shape : CastItem.Shape.of(cast);
-		if (shape == null) {
-			return false;
-		}
-		if (shape == CastItem.Shape.WEAPON) {
-			WeaponParts.Kind kind = cast.getItem() instanceof CastItem ? WeaponParts.ofCast(cast)
-				: cast.getItem() instanceof WeaponPartItem weapon ? weapon.kind : null;
-			return hammerOnly(kind);
-		}
-		return shape.part != null && HAMMER_ONLY_PARTS.contains(shape.part);
+	/** (Tinkers' casting) Whether {@code part} may be poured of {@code material}. */
+	private static boolean mayCast(IMaterialItem part, MaterialVariantId material) {
+		PartType type = PartType.of(part.asItem());
+		TinkerMaterial metal = type == null || !HAMMER_ONLY_PARTS.contains(type) ? null : TinkerMaterial.of(material);
+		return metal == null || !metal.metal();
 	}
 
 	/**
-	 * What the table makes from {@code cast} and {@code molten} once the rules are applied to the plain answer {@code made}:
-	 * null for a hammer-only shape, a poured head given its grade, a new cast given the grade it was copied from.
+	 * What came off the casting table: a head poured in a cast takes its grade, a new cast remembers the grade of the head it was
+	 * made from.
 	 */
-	public static @Nullable ItemStack adjust(ItemStack cast, Molten molten, @Nullable ItemStack made) {
-		if (made == null || made.isEmpty()) {
-			return made;
-		}
-		if (hammerOnlyShape(cast)) {
-			return null;
-		}
-		if (cast.getItem() instanceof CastItem) {
-			if (head(made)) {
-				Grade remembered = Grade.byId(cast.get(Finishing.CAST_GRADE));
-				Grades.set(made, remembered == null ? CAST_GRADE : remembered.lower());
-			}
-		} else if (made.getItem() instanceof CastItem && head(cast)) {
+	private static ItemStack made(ItemStack cast, ItemStack made) {
+		if (head(cast)) {
 			Grade grade = Grades.of(cast);
-			if (grade != null) {
+			if (grade != null && !head(made)) {
 				made.set(Finishing.CAST_GRADE, grade.id);
 			}
+		} else if (head(made)) {
+			Grade remembered = Grade.byId(cast.get(Finishing.CAST_GRADE));
+			Grades.set(made, remembered == null ? CAST_GRADE : remembered.lower());
 		}
 		return made;
 	}

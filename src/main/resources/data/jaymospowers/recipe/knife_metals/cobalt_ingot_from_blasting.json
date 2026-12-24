@@ -6,6 +6,6 @@
   "group": "cobalt_ingot",
   "ingredient": "#c:ores/cobalt",
   "result": {
-    "id": "jaymospowers:cobalt_ingot"
+    "id": "tconstruct:cobalt_ingot"
   }
 }

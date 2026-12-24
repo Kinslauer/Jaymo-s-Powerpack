@@ -35,6 +35,8 @@ known = {}
 for ns, root in MODS.items():
 	ids = {stem(p) for p in glob.glob(f'{root}/**/assets/{ns}/items/*.json', recursive=True)}
 	ids |= {stem(p) for p in glob.glob(f'{root}/**/assets/{ns}/blockstates/*.json', recursive=True)}
+	# Tinkers' modifiers and materials of ours, which its trait and recipe files name too
+	ids |= {stem(p) for p in glob.glob(f'{root}/main/resources/data/{ns}/tinkering/m*/**/*.json', recursive=True)}
 	for p in glob.glob(f'{root}/**/*.java', recursive=True):
 		ids |= set(re.findall(r'"([a-z0-9_]+)"', open(p, encoding='utf-8', errors='ignore').read()))
 	known[ns] = ids

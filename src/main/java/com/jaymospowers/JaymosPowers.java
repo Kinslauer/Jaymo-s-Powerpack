@@ -21,6 +21,8 @@ public class JaymosPowers implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Tinkers' things (tinkering/) come first: ours are made from them, and Fabric may load this mod before it
+		com.jaymostinkering.JaymosTinkering.start();
 		PowerEvents.register();
 		// short retro cues for menus, lock-ons and power alerts
 		com.jaymospowers.core.RetroSounds.init();

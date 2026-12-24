@@ -1,6 +1,6 @@
 package com.jaymospowers.tinkering.smithing;
 
-import com.jaymospowers.tinkering.TinkerTool;
+import com.jaymospowers.tinkering.ToolStats;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -66,7 +66,7 @@ public final class GradedLoot {
 
 	/** Whether this is gear that takes a grade: a damageable tool, weapon or armour that has none. */
 	public static boolean gradable(ItemStack stack) {
-		if (stack.isEmpty() || stack.has(Smithing.GRADE) || stack.getItem() instanceof TinkerTool || stack.getItem() instanceof SmithingHammerItem
+		if (stack.isEmpty() || stack.has(Smithing.GRADE) || ToolStats.tool(stack) || stack.getItem() instanceof SmithingHammerItem
 			|| stack.getItem() instanceof TongsItem || !stack.isDamageableItem()) {
 			return false;
 		}

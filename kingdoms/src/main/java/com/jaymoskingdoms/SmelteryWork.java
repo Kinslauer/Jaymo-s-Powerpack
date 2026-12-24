@@ -36,8 +36,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -49,8 +47,8 @@ import org.jspecify.annotations.Nullable;
  * (with a bucket of the lava the town is taken to have: no lava supply to keep up), sets the piece in it, waits while it
  * melts, then goes round to the faucet, opens it over the casting table and carries each ingot cast to the stores. The
  * melting they did at the blast furnace moves here; a town without a smeltery standing still melts at its furnace.</li>
- * <li><b>Steel</b> (j2): a steel realm's smith alloys steel here too: an iron ingot set in to melt, and the second ingot
- * fined with the coal tipped in as pig iron, which the smeltery runs together into steel to be poured
+ * <li><b>Steel</b> (j2): a steel realm's smith alloys steel here too: an iron ingot set in to melt, and once it has
+ * run, the coal and the second ingot tipped in to fine it into two ingots of steel, to be poured
  * ({@link SteelRealms#ready}). The steel the town makes while nobody's near goes on as before.</li>
  * <li><b>Storms</b> (j4): a town smeltery keeps the same rules as yours. A storm on an open one puts it out and cracks a
  * brick; its smith lights it again at their next work, and the town's mason comes to grout the cracks.</li>
@@ -76,8 +74,8 @@ public final class SmelteryWork {
 	static final int POURS_MAX = 8;
 	/** How long between rounds (ticks). */
 	static final long COOLDOWN_TICKS = 600L;
-	/** A steel round: the iron set in, the iron and coal tipped in as pig iron (mB). */
-	static final int PIG_IRON = 90;
+	/** A steel round: the ingot of iron set in, and the ingot tipped in with the coal, both steel once fined (mB). */
+	static final int STEEL = 180;
 	/** How far a mason goes to grout a town smeltery's cracks, and how often they look (blocks, ticks). */
 	static final int GROUT_REACH = 96;
 	static final long GROUT_LOOK_TICKS = 1200L;
@@ -216,12 +214,6 @@ public final class SmelteryWork {
 					v.setItemSlot(EquipmentSlot.OFFHAND, WorkScenes.marked(job.piece.getItem()));
 					v.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 					if (TownSmelteries.Reach.insert(level, job.controller, job.piece)) {
-						if (job.steel) {
-							// (j2) the second ingot and the coal, tipped in fined into pig iron
-							TownSmelteries.Reach.add(level, job.controller, "pig_iron", PIG_IRON);
-							Vec3 at = Vec3.atCenterOf(job.controller);
-							level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.8, at.z, 6, 0.2, 0.2, 0.2, 0.02);
-						}
 						job.piece = ItemStack.EMPTY;
 						level.playSound(null, job.controller, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.6F, 0.9F);
 					} else {
@@ -243,6 +235,12 @@ public final class SmelteryWork {
 					level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.4, at.z, 2, 0.2, 0.1, 0.2, 0.01);
 				}
 				if (!melting || now - job.since > MELT_MAX || TownSmelteries.Reach.fuel(level, job.controller) <= 0) {
+					if (job.steel && !melting && TownSmelteries.Reach.fine(level, job.controller, STEEL)) {
+						// (j2) the coal and the second ingot tipped into the molten iron, fined into steel
+						Vec3 at = Vec3.atCenterOf(job.controller);
+						level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.8, at.z, 6, 0.2, 0.2, 0.2, 0.02);
+						level.playSound(null, job.controller, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.6F, 0.7F);
+					}
 					job.stage = Stage.SETTLE;
 					job.since = now;
 				}
@@ -338,7 +336,11 @@ public final class SmelteryWork {
 			if (here.is(faucetBlock) && level.getBlockState(p.below()).is(tableBlock)) {
 				faucet = p.immutable();
 				table = p.below();
-				Direction out = here.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? here.getValue(BlockStateProperties.HORIZONTAL_FACING) : front;
+				// (a faucet can hang under a tank too, facing down: then it's stood at from the front)
+				Direction out = here.getValueOrElse(BlockStateProperties.FACING_HOPPER, front);
+				if (out.getAxis().isVertical()) {
+					out = front;
+				}
 				pourStand = table.relative(out);
 				if (!standable(level, pourStand)) {
 					// (a side pour-off: stood beside the table, under the lean-to)
@@ -462,9 +464,9 @@ public final class SmelteryWork {
 		}
 		if (at >= 60) {
 			BlockState state = level.getBlockState(g.brick());
-			BooleanProperty cracked = crackedOf(state);
-			if (cracked != null && state.getValue(cracked)) {
-				level.setBlock(g.brick(), state.setValue(cracked, false), Block.UPDATE_ALL);
+			BlockState whole = JobHalls.byId(TownSmelteries.BRICKS);
+			if (whole != null && isCracked(state)) {
+				level.setBlock(g.brick(), whole, Block.UPDATE_ALL);
 				level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, g.brick(), Block.getId(state));
 			}
 			GROUTING.remove(v.getUUID());
@@ -474,17 +476,16 @@ public final class SmelteryWork {
 		return true;
 	}
 
-	private static @Nullable BooleanProperty crackedOf(BlockState state) {
-		Property<?> p = state.getBlock().getStateDefinition().getProperty("cracked");
-		return p instanceof BooleanProperty b && BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(TownSmelteries.BRICKS) ? b : null;
+	/** Whether {@code state} is a cracked seared brick (a block of its own). */
+	private static boolean isCracked(BlockState state) {
+		BlockState cracked = JobHalls.byId(TownSmelteries.CRACKED);
+		return cracked != null && state.is(cracked.getBlock());
 	}
 
 	/** A cracked seared brick of the smeltery at {@code controller}, or null. */
 	private static @Nullable BlockPos cracked(ServerLevel level, BlockPos controller) {
 		for (BlockPos p : BlockPos.betweenClosed(controller.offset(-7, -1, -7), controller.offset(7, 4, 7))) {
-			BlockState state = level.getBlockState(p);
-			BooleanProperty cracked = crackedOf(state);
-			if (cracked != null && state.getValue(cracked)) {
+			if (isCracked(level.getBlockState(p))) {
 				return p.immutable();
 			}
 		}
@@ -642,7 +643,7 @@ public final class SmelteryWork {
 	static final String CAMP_FORGE = "camp_forge";
 
 	/**
-	 * (Andy's pick w2) A camp's rough smeltery, in the camp's own stone: a melter over a campfire walled in rough stone, a
+	 * (Andy's pick w2) A camp's rough smeltery, in the camp's own stone: a melter on a heater walled in rough stone, a
 	 * faucet on its front over a casting table. Barbarian camps (Grim's ruins and the plain ones) put one up once they've
 	 * grown ({@link #CAMP_FORGE_FROM}).
 	 */
@@ -650,7 +651,7 @@ public final class SmelteryWork {
 		Buildings.Sketch s = new Buildings.Sketch(CAMP_FORGE, 3, 3, 4);
 		Palette p = Palette.at(level, f.seat());
 		BlockState melter = JobHalls.byId(TownSmelteries.MELTER), faucet = JobHalls.byId(TownSmelteries.FAUCET),
-			table = JobHalls.byId(TownSmelteries.TABLE);
+			table = JobHalls.byId(TownSmelteries.TABLE), heater = JobHalls.byId(TownSmelteries.HEATER);
 		for (int x = 0; x < 3; x++) {
 			for (int z = 0; z < 3; z++) {
 				s.set(x, 0, z, p.mossy());
@@ -662,12 +663,13 @@ public final class SmelteryWork {
 				}
 			}
 		}
-		if (melter == null || faucet == null || table == null) {
+		if (melter == null || faucet == null || table == null || heater == null) {
 			s.set(1, 1, 1, Blocks.CAMPFIRE.defaultBlockState());
 			return s.done();
 		}
-		s.set(1, 1, 1, Blocks.CAMPFIRE.defaultBlockState());
-		s.set(1, 2, 1, melter);
+		// (a melter burns what's in the heater under it: it's no use over a bare fire)
+		s.set(1, 1, 1, heater);
+		s.set(1, 2, 1, Buildings.Sketch.facing(melter.getBlock(), Direction.NORTH));
 		s.set(1, 1, 0, table);
 		s.set(1, 2, 0, Buildings.Sketch.facing(faucet.getBlock(), Direction.NORTH));
 		return s.done();

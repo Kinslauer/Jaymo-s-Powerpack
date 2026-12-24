@@ -47,6 +47,11 @@ final class Kit {
 		return ours(id).defaultBlockState();
 	}
 
+	/** One of Jaymo's Tinkering's (a crafting station, a part chest). */
+	static BlockState tinkers(String id) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("tconstruct", id)).defaultBlockState();
+	}
+
 	static BlockState v(String id) {
 		return vanilla(id).defaultBlockState();
 	}

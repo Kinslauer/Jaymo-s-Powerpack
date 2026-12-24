@@ -40,7 +40,7 @@ public final class WokBowl {
 	public static final Map<DyeColor, CushionBlock> CUSHIONS = new EnumMap<>(DyeColor.class);
 
 	/**
-	 * The player tag a Mohknee cook's lesson sets (Jaymo's Kingdoms' wok lessons): it lets the Tool Forge make a wok
+	 * The player tag a Mohknee cook's lesson sets (Jaymo's Kingdoms' wok lessons): it lets the Tinker's Anvil make a wok
 	 * (Jaymo's Powers) and the grid make a steamer. Kept across death.
 	 */
 	public static final String KNOWN_TAG = "jaymoskitchen.wok_known";

@@ -8,6 +8,7 @@
 		"fabric-gametest": [
 			"com.jaymoskingdoms.IslesTests",
 			"com.jaymoskingdoms.SmithTakesApartTests",
+			"com.jaymoskingdoms.TinkeringTests",
 			"com.jaymoskingdoms.LogCarryTests",
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",

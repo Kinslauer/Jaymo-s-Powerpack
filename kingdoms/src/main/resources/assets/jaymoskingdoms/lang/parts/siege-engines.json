@@ -10,7 +10,7 @@
   "hud.jaymoskingdoms.engine.need.planks": "planks",
   "hud.jaymoskingdoms.engine.need.rope": "string",
   "hud.jaymoskingdoms.engine.need.stones": "cobblestone or other stone",
-  "hud.jaymoskingdoms.engine.need.iron": "forged iron plates (Tool Station)",
+  "hud.jaymoskingdoms.engine.need.iron": "forged iron plates (Tinker Station)",
   "hud.jaymoskingdoms.engine.next_part": "Next: %s in your other hand, then strike with a hammer",
   "hud.jaymoskingdoms.engine.mend": "Hold planks, logs or a forged iron plate in your other hand to mend it",
   "hud.jaymoskingdoms.engine.no_room": "Not enough open ground here",

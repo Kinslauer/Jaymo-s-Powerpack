@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Building.</b> Its plans ({@link SiegeEngines.Plans}) set its frame down: four stakes where it will stand. Each
  * strike of a hammer (any item named a hammer) with the next {@link Part}'s timber, rope, stone or iron in the other hand
- * puts that part up, so a trebuchet takes a while. Iron parts are forged iron plates from the Tool Station
+ * puts that part up, so a trebuchet takes a while. Iron parts are forged iron plates from the Tinker Station
  * ({@link SiegeEngines#ironFitting}).</li>
  * <li><b>Working it.</b> Use it with the right thing in hand for its next loading step (each engine's own: winching,
  * a stone, powder...); with an empty hand once it's loaded, or sneaking, you sit at it. Sitting, it turns to your view and

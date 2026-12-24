@@ -201,7 +201,7 @@ jar {
 }
 
 // Game tests for Kingdoms (carrying logs first): gradlew runGametest starts a bare server with Kingdoms and only what it
-// needs (Fabric API, GeckoLib, Villagers Trading Plus, MCA, Player Animation Library, and Powers and Kitchen built from
+// needs (Fabric API, GeckoLib, Villagers Trading Plus, MCA, Player Animation Library, and Powers, Kitchen and Tinkering built from
 // this checkout first: CI builds them before), runs every test in src/gametest (entrypoint "fabric-gametest") and
 // stops, failing if one did. The whole dev pack isn't loaded, so it's quick enough for every PR (pr-checks.yml).
 configurations {
@@ -220,6 +220,8 @@ dependencies {
 	// built from this checkout (the root project's jar, kitchen/'s, else the Kitchen jar in libs/), and what they need
 	// (as the root build's own game tests have it)
 	gametestMods fileTree("../build/libs") { include "jaymos-powers-*.jar"; exclude "*-sources.jar" }
+	// (Jaymo's Tinkering, which Powers needs: tinkering/'s jar)
+	gametestMods fileTree("../tinkering/build/libs") { include "jaymos-tinkering-*.jar"; exclude "*-sources.jar" }
 	gametestMods fileTree("../kitchen/build/libs").isEmpty() ? fileTree("../libs") { include "jaymos-kitchen-*.jar" }
 		: fileTree("../kitchen/build/libs") { include "jaymos-kitchen-*.jar"; exclude "*-sources.jar" }
 	gametestMods "maven.modrinth:balm:26.3.0.3+fabric-26.3"

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "hot_walls",
+    "type": "mantle:text",
+    "data": "forge_dangers/hot_walls.json"
+  },
+  {
+    "name": "hot_metal",
+    "type": "mantle:text",
+    "data": "forge_dangers/hot_metal.json"
+  },
+  {
+    "name": "smithing_gloves",
+    "type": "mantle:crafting",
+    "data": "forge_dangers/smithing_gloves.json"
+  },
+  {
+    "name": "weather",
+    "type": "mantle:text",
+    "data": "forge_dangers/weather.json"
+  },
+  {
+    "name": "kiln_bricks",
+    "type": "mantle:text",
+    "data": "forge_dangers/kiln_bricks.json"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "parent": "jaymospowers:item/tinkering/pike_tool",
+  "textures": {
+    "head": "jaymospowers:item/tool/pike/head",
+    "handle": "jaymospowers:item/tool/pike/handle"
+  }
+}
