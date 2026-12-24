@@ -2254,6 +2254,8 @@ final class LifeStoryScreen extends Screen {
 		java.util.Map.entry("cave", new int[] {0xFF08080C, 0xFF20242C, 0xFF3A3A40}),
 		java.util.Map.entry("shipwreck", new int[] {0xFF4A6A8A, 0xFF8AB0C8, 0xFFC8B880}),
 		java.util.Map.entry("sworn", new int[] {0xFF3A4A6A, 0xFF8A9AB0, 0xFF6A6A6A}),
+		// a white city under a sea sky
+		java.util.Map.entry("honor_squire", new int[] {0xFF4A7AB0, 0xFFD8E4EC, 0xFF9A9A94}),
 		java.util.Map.entry("village", new int[] {0xFF5A8AC8, 0xFFB0D0E8, 0xFF5A8A3A}),
 		java.util.Map.entry("monolith", new int[] {0xFF2A1A4A, 0xFF7A5AA0, 0xFF5A5A62}),
 		java.util.Map.entry("wild", new int[] {0xFF4A7AA8, 0xFFA8C8D8, 0xFF3A6A2A}),

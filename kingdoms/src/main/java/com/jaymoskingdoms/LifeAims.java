@@ -86,7 +86,7 @@ public final class LifeAims {
 	 * rough". The roads that land you inside a town, settled: a rich city, a family's farm, a realm's keep. Every other road
 	 * (the cells and the eviction too, which are in a town but anything but settled) gets the torn scrap.
 	 */
-	static final java.util.Set<Start> BOOK_ROADS = java.util.EnumSet.of(Start.CITY, Start.VILLAGE, Start.SWORN);
+	static final java.util.Set<Start> BOOK_ROADS = java.util.EnumSet.of(Start.CITY, Start.VILLAGE, Start.SWORN, Start.HONOR_SQUIRE);
 	/** A companion dying farther than this from the traveller (blocks) died because they were left. */
 	static final double ABANDON_RANGE = 64.0;
 	/** A whale taken counts for a traveller within this many blocks of it dying (their crew may strike the blow). */
@@ -110,6 +110,8 @@ public final class LifeAims {
 		HOME,
 		/** A reputation with the realm (the best of any realm if none is named); a rank in it. */
 		REP, RANK,
+		/** The steps from squire to knight of Honor City's order. */
+		KNIGHT,
 		/** Merchant orders sent on to the buyer. */
 		ORDERS,
 		/** The pup grown up and alive. */
@@ -137,6 +139,7 @@ public final class LifeAims {
 		AIMS.put(Start.CITY, new Aim(Kind.REP, 200, Stats.Stat.WITS));
 		AIMS.put(Start.VILLAGE, new Aim(Kind.REP, 150, Stats.Stat.ENDURANCE));
 		AIMS.put(Start.SWORN, new Aim(Kind.RANK, 2, Stats.Stat.GRIT));
+		AIMS.put(Start.HONOR_SQUIRE, new Aim(Kind.KNIGHT, HonorCity.STEPS, Stats.Stat.MIGHT));
 		AIMS.put(Start.BANISHED, new Aim(Kind.REP, 0, Stats.Stat.AGILITY));
 		AIMS.put(Start.WILD, new Aim(Kind.SETTLE, 1, Stats.Stat.MIGHT));
 		AIMS.put(Start.CAVE, new Aim(Kind.SPIDERS, 15, Stats.Stat.FINESSE));
@@ -574,6 +577,7 @@ public final class LifeAims {
 					progress = aim.goal();
 				}
 			}
+			case KNIGHT -> progress = Math.max(progress, HonorCity.steps(player));
 			case SETTLE -> {
 				if (Factions.of(server, player.getUUID()) != null) {
 					progress = aim.goal();

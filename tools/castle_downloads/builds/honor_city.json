@@ -7,12 +7,12 @@
  ],
  "box": [
   140,
-  690,
+  712,
   -40,
-  775
+  472
  ],
  "bottom": 50,
- "top": 200,
+ "top": 236,
  "ground": 63,
  "id": "jaymoskingdoms:download/honor_city/",
  "name": "honor_city",
@@ -24,6 +24,21 @@
  "margin": 3,
  "sea": 62,
  "land": true,
- "island": 150,
- "shell": 3
+ "island": 700,
+ "shell": 3,
+ "drop": [
+  [
+   140,
+   193,
+   -40,
+   58
+  ],
+  [
+   612,
+   712,
+   -40,
+   200
+  ]
+ ],
+ "taper": 26
 }

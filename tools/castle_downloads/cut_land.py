@@ -8,7 +8,8 @@ and has nothing hollow under it is left out, and the lowest block of each column
 block, from which MapBuilds fills down to the world's). Hollows under the ground are cut as air; over it MapBuilds clears.
 Round the mask, `blend` blocks of the land itself are cut too, their ground eased from the map's height to the site's floor
 (`ground`), so the edge meets the world instead of standing as a cliff. `sea` (the map's top water block) leaves the sea to
-the world: a site in water keeps only what stands in it. Prints the parts for the structure's json, their middles measured
+the world: a site in water keeps only what stands in it. `taper` slopes the land into it, this many blocks deep, where the map
+itself ends. Prints the parts for the structure's json, their middles measured
 from the box's middle, as ReadySteadings' `together` sites want them."""
 import sys, json, re, os, numpy as np, nbtlib
 from collections import Counter
@@ -51,6 +52,25 @@ if 'crag' in cfg:                                   # (a hillside behind a house
     solid = ~soft[sub]
 top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
 ys = np.arange(H)[:, None, None]
+if cfg.get('taper'):                                # (land that ends where the map was never made slopes into the sea there instead)
+    reach = cfg['taper']; line = SEA - BOTTOM
+    unmade = AIR[sub[:line + 1]].all(0)
+    near = ndimage.distance_transform_edt(~unmade) if unmade.any() else np.full((D, W), 1e9)
+    rng = np.random.default_rng(11); rough = ndimage.gaussian_filter(rng.normal(size=(D, W)), 4); rough /= np.abs(rough).max()
+    most = np.rint(line - 5 + near * .7 + 4 * rough).astype(int)
+    slope = (near < reach) & (top > most) & ~ndimage.binary_dilation(bsub.any(0), iterations=2) & (most > 0)
+    lab, k = ndimage.label(PLANT[sub] & ~flag(r'.*(grass|fern|flower|snow|carpet|roots|lichen)$')[sub], np.ones((3, 3, 3)))
+    fell = np.zeros(k + 1, bool); fell[np.unique(lab[:, slope])] = True; fell[0] = False
+    sub[fell[lab]] = 0
+    for nm_ in (cfg.get('skin', 'minecraft:grass_block[snowy=false]'), 'minecraft:sand'):
+        if nm_ not in states:
+            states.append(nm_); names.append(nm_.split('[')[0].split(':')[1]); AIR, WATER, PLANT, soft = (np.append(f, False) for f in (AIR, WATER, PLANT, soft))
+    sub[slope[None] & (ys > most)] = 0
+    turf = states.index(cfg.get('skin', 'minecraft:grass_block[snowy=false]')); sand = states.index('minecraft:sand')
+    sz, sx = np.nonzero(slope); sy = most[sz, sx]
+    sub[sy, sz, sx] = np.where(sy <= line + 1, sand, turf); sub[np.maximum(sy - 1, 0), sz, sx] = np.where(sy <= line + 1, sand, sub[np.maximum(sy - 1, 0), sz, sx])
+    solid = ~soft[sub]; top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
+    print('tapered', int(slope.sum()), 'columns')
 
 # ---- which columns
 if cfg.get('whole_box'):

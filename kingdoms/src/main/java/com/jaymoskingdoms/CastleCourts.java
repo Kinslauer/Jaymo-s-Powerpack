@@ -97,6 +97,8 @@ final class CastleCourts {
 	private static final double GREAT_RANGE = 96.0;
 	/** Townsfolk settled at founding: one bed in so many has someone, at least and at most so many to a quarter. */
 	private static final int BEDS_PER = 3, HAUNTED_BEDS_PER = 2, LEAST = 6, MOST = 16;
+	/** At most so many to each of Honor City's sixteen parts. */
+	private static final int CITY_MOST = 10;
 	private static final int TICK = 20, COURT_TICK = 100;
 	static final double COURT_RANGE = 176.0;
 	private static final int LINES = 8, WARN_LINES = 3, GATE_LINES = 4;
@@ -262,7 +264,7 @@ final class CastleCourts {
 			.filter(box::isInside).map(BlockPos::immutable).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
 		RandomSource random = level.getRandom();
 		boolean far = FarRealms.ours(castle);
-		int want = Math.min(MOST, beds.size() / (castle.equals(HAUNTED) || far ? HAUNTED_BEDS_PER : BEDS_PER));
+		int want = Math.min(castle.equals(FarRealms.HONOR) ? CITY_MOST : MOST, beds.size() / (castle.equals(HAUNTED) || far ? HAUNTED_BEDS_PER : BEDS_PER));
 		if (first) {
 			want = Math.max(LEAST, want);
 		}
@@ -297,6 +299,8 @@ final class CastleCourts {
 		var job = switch (castle) {
 			case FarRealms.CATHEDRAL, FarRealms.NOMPORT -> i % 2 == 0 ? net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC : null;
 			case FarRealms.MAGES, FarRealms.ERNMORE -> i % 3 != 2 ? net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN : null;
+			case FarRealms.HONOR -> i % 5 == 0 ? net.minecraft.world.entity.npc.villager.VillagerProfession.ARMORER
+				: i % 5 == 1 ? net.minecraft.world.entity.npc.villager.VillagerProfession.WEAPONSMITH : null;
 			case FarRealms.HANGING -> i % 3 == 0 ? net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER : null;
 			default -> null;
 		};
@@ -694,6 +698,11 @@ final class CastleCourts {
 		}
 		ServerPlayer p = server.getPlayerList().getPlayer(player);
 		return p == null || barred(f, p);
+	}
+
+	/** {@code player} may not wear {@code f}'s crown: barred there altogether, or it is Honor City's and they never took it in a siege. */
+	static boolean crownless(MinecraftServer server, @Nullable Faction f, UUID player) {
+		return barred(server, f, player) || HonorCity.barred(server, f, player);
 	}
 
 	/** An outsider in the elves' castle is walked back out of it. */

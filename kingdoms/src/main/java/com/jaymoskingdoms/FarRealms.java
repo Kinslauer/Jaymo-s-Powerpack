@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The seven realms whose castles and cities came from Silveran666's and VarunaLLC's maps, by Andy's picks of 2026-12-24.
+ * The realms whose castles and cities came from Silveran666's and VarunaLLC's maps, by Andy's picks of 2026-12-24.
  * Each is founded as any castle with a court of its own is ({@link HighCitadels}, {@link CastleCourts}); what sets each apart:
  * <ul>
  * <li><b>The great castle</b> of Mohknee: the land's highest seat. Every other realm and village there bows to it, unless a
@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The island cathedral</b>: the seat of the Truth. It makes no war and none is made on it, nobody can take it, its
  * guards are the best there are, and a weapon drawn inside its walls angers every realm that keeps the Truth. The rulers meet
  * there every thirty days ({@link Council}).</li>
+ * <li><b>Honor City</b>: the one kingdom of knights out in the far sea ({@link HonorCity}).</li>
  * </ul>
  * Those that hang in the air or stand in the sea ({@link #aloft}) never set their builders to work: the city is all there is.
  * Cost: once a second, each player's place against the handful of these realms in the world; the rest every five seconds and
@@ -50,14 +51,16 @@ import org.jspecify.annotations.Nullable;
  */
 final class FarRealms {
 	static final String GREAT = "great_castle", HILL = "hill_palace", NOMPORT = "nomport", MAGES = "mage_city", HANGING = "hanging_town",
-		ERNMORE = "ernmore", CATHEDRAL = "island_cathedral";
-	private static final Set<String> ALL = Set.of(GREAT, HILL, NOMPORT, MAGES, HANGING, ERNMORE, CATHEDRAL);
-	/** How far from its seat the parts of one build may lie (blocks): the island cathedral's are the widest. */
-	private static final double PART_REACH = 440.0;
+		ERNMORE = "ernmore", CATHEDRAL = "island_cathedral", HONOR = "honor_city";
+	private static final Set<String> ALL = Set.of(GREAT, HILL, NOMPORT, MAGES, HANGING, ERNMORE, CATHEDRAL, HONOR);
+	/** How far from its seat the parts of one build may lie (blocks): Honor City's are the widest. */
+	private static final double PART_REACH = 640.0;
 	/** Guards past the usual, by realm. */
-	private static final Map<String, Integer> MORE_GUARDS = Map.of(GREAT, 10, HILL, 6, NOMPORT, 4, MAGES, 6, HANGING, 2, ERNMORE, 4, CATHEDRAL, 16);
+	private static final Map<String, Integer> MORE_GUARDS = Map.of(GREAT, 10, HILL, 6, NOMPORT, 4, MAGES, 6, HANGING, 2, ERNMORE, 4, CATHEDRAL, 16,
+		// (as many again as the great castle, the best guarded of the rest, and the order)
+		HONOR, 28 + HonorCity.ORDER);
 	/** The treasury each starts with, times the usual. */
-	private static final Map<String, Integer> RICHER = Map.of(GREAT, 3, HILL, 3, NOMPORT, 2, MAGES, 2, ERNMORE, 2, CATHEDRAL, 3);
+	private static final Map<String, Integer> RICHER = Map.of(GREAT, 3, HILL, 3, NOMPORT, 2, MAGES, 2, ERNMORE, 2, CATHEDRAL, 3, HONOR, 6);
 	/** The island cathedral's guards: health and damage over any other's, and their armour's extra toughness. */
 	private static final double ELITE_HEALTH = 60.0, ELITE_DAMAGE = 6.0, ELITE_TOUGH = 8.0;
 	/** Blood or malice past this, or a name as a killer anywhere, and the mage city's gate stays shut ({@link Karma}, of a hundred). */
@@ -67,6 +70,8 @@ final class FarRealms {
 	private static final int DRAWN_TICKS = 100;
 	private static final long DAY = 24000L;
 	private static final int LINES = 3;
+
+	private static final List<net.minecraft.world.item.Item> PLATE = List.of(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
 
 	/** Since when each player has stood in the cathedral with a weapon in hand, and until when their last offence there counts. */
 	private static final Map<UUID, Long> DRAWN = new HashMap<>(), ANGERED = new HashMap<>();
@@ -87,7 +92,7 @@ final class FarRealms {
 		});
 	}
 
-	/** {@code castle} is one of the seven. */
+	/** {@code castle} is one of these. */
 	static boolean ours(String castle) {
 		return ALL.contains(castle);
 	}
@@ -99,10 +104,10 @@ final class FarRealms {
 
 	/** In the air or out in the sea: no land about it. */
 	static boolean aloft(String castle) {
-		return sky(castle) || castle.equals(CATHEDRAL);
+		return sky(castle) || castle.equals(CATHEDRAL) || castle.equals(HONOR);
 	}
 
-	/** Which of the seven {@code f} is, or null. */
+	/** Which of these {@code f} is, or null. */
 	static @Nullable String of(@Nullable MinecraftServer server, @Nullable Faction f) {
 		CastleCourts.Court c = CastleCourts.of(server, f);
 		return c != null && ours(c.castle()) ? c.castle() : null;
@@ -122,7 +127,7 @@ final class FarRealms {
 		return null;
 	}
 
-	/** (from {@link HighCitadels}) The realm in this castle: as any other's, the seven richer and better guarded. */
+	/** (from {@link HighCitadels}) The realm in this castle: as any other's, these richer and better guarded. */
 	static @Nullable Faction found(ServerLevel level, BlockPos top, StructureStart start, HighCitadels.Kind kind) {
 		if (!kind.court() || !ours(kind.fief())) {
 			return KingdomEvents.foundIn(level, top, start);
@@ -153,6 +158,9 @@ final class FarRealms {
 		if (castle.equals(ERNMORE)) {
 			Academy.open(level, f);
 		}
+		if (castle.equals(HONOR) && HonorCity.state(level.getServer()).raised() < 0L) {
+			HonorCity.open(level, f);
+		}
 		if (truth(castle)) {
 			for (Villager v : folk) {
 				v.setAttached(Faiths.FAITH, Patron.TRUTH.key);
@@ -179,6 +187,18 @@ final class FarRealms {
 	/** {@code f} is the seat of the Truth: it makes no war, none is made on it, and nobody takes it. */
 	static boolean sacred(@Nullable MinecraftServer server, @Nullable Faction f) {
 		return is(server, f, CATHEDRAL);
+	}
+
+	/**
+	 * (from {@link GuardKit}) What {@code f} gives {@code m} for a place of their kit whatever its stores hold (0 to 3 the armour, 4
+	 * the blade, 5 the shield, then the harness), or null for the usual: the cathedral's guards their plate, Honor City's its steel.
+	 */
+	static @Nullable ItemStack issued(ServerLevel level, Faction f, LivingEntity m, int place) {
+		String castle = of(level.getServer(), f);
+		if (CATHEDRAL.equals(castle)) {
+			return place < PLATE.size() ? new ItemStack(PLATE.get(place)) : null;
+		}
+		return HONOR.equals(castle) ? HonorCity.issued(level, f, m, place) : null;
 	}
 
 	// ---- every second --------------------------------------------------------------------------------------------------
@@ -220,7 +240,7 @@ final class FarRealms {
 			return;
 		}
 		for (Faction f : Factions.all(server)) {
-			if (f.id() != great.id() && !f.fallen() && f.type() != FactionType.BARBARIAN && f.overlord() < 0 && Stacked.band(server, f.seat().getY()) == 0
+			if (f.id() != great.id() && !HonorCity.is(server, f) && !f.fallen() && f.type() != FactionType.BARBARIAN && f.overlord() < 0 && Stacked.band(server, f.seat().getY()) == 0
 				&& Mohknee.on(f.seat().getX(), f.seat().getZ()) && Crowns.sovereign(server, f) == null && Wars.between(server, f.id(), great.id()) == null
 				&& great.relation(f.id()) != Relation.WAR && Factions.all(server).stream().noneMatch(v -> v.overlord() == f.id())) {
 				Relations.vassalize(server, f.id(), great.id());
@@ -253,9 +273,9 @@ final class FarRealms {
 	}
 
 	static void elite(PathfinderMob mob, boolean plate) {
-		boolean fresh = better(mob.getAttribute(Attributes.MAX_HEALTH), ELITE_HEALTH);
-		better(mob.getAttribute(Attributes.ATTACK_DAMAGE), ELITE_DAMAGE);
-		better(mob.getAttribute(Attributes.ARMOR_TOUGHNESS), ELITE_TOUGH);
+		boolean fresh = better(mob.getAttribute(Attributes.MAX_HEALTH), "truths_guard", ELITE_HEALTH);
+		better(mob.getAttribute(Attributes.ATTACK_DAMAGE), "truths_guard", ELITE_DAMAGE);
+		better(mob.getAttribute(Attributes.ARMOR_TOUGHNESS), "truths_guard", ELITE_TOUGH);
 		if (fresh) {
 			mob.setHealth(mob.getMaxHealth());
 			if (plate) {
@@ -272,11 +292,12 @@ final class FarRealms {
 		}
 	}
 
-	private static boolean better(@Nullable AttributeInstance a, double by) {
-		if (a == null || a.hasModifier(JaymosKingdoms.id("truths_guard"))) {
+	/** {@code by} more of {@code a} for good, once under {@code name}. */
+	static boolean better(@Nullable AttributeInstance a, String name, double by) {
+		if (a == null || a.hasModifier(JaymosKingdoms.id(name))) {
 			return false;
 		}
-		a.addPermanentModifier(new AttributeModifier(JaymosKingdoms.id("truths_guard"), by, AttributeModifier.Operation.ADD_VALUE));
+		a.addPermanentModifier(new AttributeModifier(JaymosKingdoms.id(name), by, AttributeModifier.Operation.ADD_VALUE));
 		return true;
 	}
 

@@ -92,7 +92,7 @@ public final class Sparks {
 			Start.CAPTIVE, Start.GREENSKIN, Start.UNARMED, Start.VILE_SOUL)) {
 			THEME.put(s, 1);
 		}
-		for (Start s : List.of(Start.SWORN, Start.LAB, Start.ANDROID, Start.MOON_CURSED, Start.BITTEN)) {
+		for (Start s : List.of(Start.SWORN, Start.HONOR_SQUIRE, Start.LAB, Start.ANDROID, Start.MOON_CURSED, Start.BITTEN)) {
 			THEME.put(s, 3);
 		}
 	}

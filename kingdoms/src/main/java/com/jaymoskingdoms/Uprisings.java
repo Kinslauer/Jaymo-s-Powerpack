@@ -348,7 +348,7 @@ final class Uprisings {
 		MinecraftServer server = level.getServer();
 		put(server, f.id(), null);
 		// (high elves are nobody's but their own: the people choose one of theirs)
-		if (!CastleCourts.barred(server, f, r.player())) {
+		if (!CastleCourts.crownless(server, f, r.player())) {
 			Crowns.crown(server, f, r.player());
 		}
 		// (a steward of the people's own by tomorrow; the old tyrant, if they live, is nobody now)

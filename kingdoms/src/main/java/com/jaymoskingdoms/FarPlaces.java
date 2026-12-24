@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * you which way it lies.</li>
  * <li><b>Ernmore</b>: "sorcerers, scholars and wizards all want to find it, and will pay for info on its location". One who has
  * stood in it can sell the way to each scholar or mage they meet, once each, for {@value #PRICE} emeralds' worth.</li>
+ * <li><b>Honor City</b>: travellers each know a tale of it, and three hints together say which way ({@link HonorHints}).</li>
  * <li><b>Agnoia</b>: only ever a rumour, and never a way there.</li>
  * </ul>
  * One answer in MCA's talk menu ({@link #ANSWER}), and lines among everyone's gossip ({@link #gossip}).
@@ -66,6 +67,9 @@ public final class FarPlaces {
 			return FarRealms.sacred(level.getServer(), home) ? null : FarRealms.CATHEDRAL;
 		}
 		boolean scholar = v.getVillagerData().profession().is(VillagerProfession.LIBRARIAN) || CourtWizards.is(v) || Hermits.is(v);
+		if (HonorHints.traveller(v) && !known(player, FarRealms.HONOR)) {
+			return FarRealms.HONOR;
+		}
 		return scholar && known(player, FarRealms.ERNMORE) && !known(player, "told:" + v.getStringUUID()) && !FarRealms.is(level.getServer(), home, FarRealms.ERNMORE)
 			? FarRealms.ERNMORE : null;
 	}
@@ -83,6 +87,9 @@ public final class FarPlaces {
 			Money.pay(player, Money.worth(PRICE));
 			return Component.translatable("talk.jaymoskingdoms.far.ernmore.sold." + v.getRandom().nextInt(LINES - 2));
 		}
+		if (FarRealms.HONOR.equals(about)) {
+			return HonorHints.answer(player, v);
+		}
 		if (McaCompat.heartsOf(v, player) < TRUST) {
 			return Component.translatable("talk.jaymoskingdoms.far.cathedral.shy." + v.getRandom().nextInt(LINES - 2));
 		}
@@ -96,14 +103,15 @@ public final class FarPlaces {
 		return Component.translatable("direction.jaymoskingdoms." + TroubleTalk.compass(to.getX() - from.getX(), to.getZ() - from.getZ()));
 	}
 
-	/** Among everyone's gossip, now and then: the cathedral, the school, or the druids' island. */
+	/** Among everyone's gossip, now and then: the cathedral, the school, Honor City, or the druids' island. */
 	static @Nullable Component gossip(ServerLevel level, LivingEntity speaker) {
 		if (level != level.getServer().overworld() || level.getRandom().nextFloat() >= GOSSIP) {
 			return null;
 		}
-		String of = switch (level.getRandom().nextInt(4)) {
+		String of = switch (level.getRandom().nextInt(5)) {
 			case 0 -> "agnoia";
 			case 1 -> "ernmore";
+			case 2 -> "honor";
 			default -> "cathedral";
 		};
 		return Component.translatable("talk.jaymoskingdoms.gossip." + of + "." + level.getRandom().nextInt(LINES));
