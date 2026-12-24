@@ -30600,3 +30600,13 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **Dark red bands** run through a lodestone's gold: their own coat, veins and plate textures (`tools/lodestone_bands.py` makes them from the gold ones).
 - What they can do is in Powers (Polestar's kit, Lodestar's over the shoulder). `Gravitas.LODESTONE`, `Gravitas.lodestone`, `GravitasPlayers.handOver`, `Lineage`, `VillagerHeritage`, `Heritage`, `ValorLook`, `ValorPlates`.
 - Built; not played.
+
+## 0.25.43 (2026-12-24): towns work the real Tinkers' smeltery (#4107)
+
+- Town smelteries are built of Tinkers' blocks: a seared tank of lava in the wall heats them, a capital's alloyer stands
+  on a seared heater, and old towns' have a few cracked bricks. Smiths light them, melt, pour and carry as before, and a
+  steel realm's smith fines iron into steel there.
+- The Smelter trade gates all of Tinkers' smeltery and foundry blocks. Hiring a town's works as before.
+- Soldiers, monsters, gangs and class kits carry Tinkers' own tools, by job and wealth.
+- `TownSmelteries`, `SmelteryWork`, `TreeLocks`, `Tinkered`, `TierGate`.
+- Game tests: every town smeltery's layout stands and takes lava, and a smith melts and pours steel. Not played.

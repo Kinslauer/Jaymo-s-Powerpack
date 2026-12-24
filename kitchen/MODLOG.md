@@ -5434,3 +5434,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - **Adaptive clothes** (`BodyHeat`, item tag `jaymoskitchen:adaptive_clothing`): a piece counts as warm clothing in the
   cold and as cool clothing in the heat, and never feels stuffy. Kingdoms' chameleon molt armour is the first.
+
+## 0.10.15 (2026-12-24): works with the real Tinkers' (#4107)
+
+- Chopping, carts and stuck arrows know the new Tinkers' blocks, mattocks and arrow shafts.
+- Built; not played.
