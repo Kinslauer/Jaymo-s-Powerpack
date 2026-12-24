@@ -41,6 +41,7 @@ import slimeknights.tconstruct.tools.client.material.CombatFishingHookRenderer;
 import slimeknights.tconstruct.tools.client.material.ThrownShurikenRenderer;
 import slimeknights.tconstruct.tools.client.material.ThrownToolRenderer;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
+import slimeknights.tconstruct.tools.logic.EquipmentChangeWatcher;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
 import slimeknights.tconstruct.shared.effect.AntigravityEffect;
 import slimeknights.tconstruct.tools.network.TinkerControlPacket;
@@ -98,6 +99,7 @@ public class ToolClientEvents {
     particles.register(TinkerTools.bonkAttackParticle.get(), AttackParticle.Factory::new);
 
     ClientTickEvents.START_CLIENT_TICK.register(ToolClientEvents::handleKeyBindings);
+    ClientTickEvents.END_LEVEL_TICK.register(level -> level.players().forEach(EquipmentChangeWatcher::clientPlayerTick));
   }
 
   // values to check if a key was being pressed last tick, safe as a static value as we only care about a single player client side

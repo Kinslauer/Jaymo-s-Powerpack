@@ -7,7 +7,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.materials.MaterialVariant;
 import slimeknights.tconstruct.library.materials.RandomMaterial;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
@@ -24,6 +26,20 @@ import java.util.Optional;
  */
 public final class AncientToolItemListing {
   private AncientToolItemListing() {}
+
+  /** Offers the vanilla trader's rare trade was picked from when the config weight was set against them */
+  private static final int VANILLA_RARE_TRADES = 6;
+
+  /** Adds an ancient tool to a trader's offers, as often as the config asks */
+  public static void addOffer(RandomSource random, MerchantOffers offers) {
+    int weight = Config.COMMON.wandererAncientToolWeight.get();
+    if (random.nextInt(weight + VANILLA_RARE_TRADES) < weight) {
+      MerchantOffer offer = getOffer(random);
+      if (offer != null) {
+        offers.add(offer);
+      }
+    }
+  }
 
   /** Makes an offer for a random ancient tool, priced by its material tier, or null if there are no trader tools */
   @Nullable

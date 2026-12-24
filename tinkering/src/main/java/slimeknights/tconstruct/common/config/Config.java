@@ -157,7 +157,7 @@ public class Config {
         .comment("If true, ender dragons will drop scales when damaged by explosions")
         .define("drop_dragon_Scales", true);
       wandererAncientToolWeight = builder
-        .comment("Weight of the ancient tool trade for the wandering trader. All traders randomly choose 1 rare trade, so this is roughly the chance the trade occurs compared to the vanilla options (of which there are 6).")
+        .comment("Weight of the ancient tool trade for the wandering trader, against a weight of 6 for coming without one: 6 means half of all traders sell an ancient tool, 0 means none do.")
         .defineInRange("wanderer_ancient_tool_weight", 6, 0, 100);
 
       builder.pop();

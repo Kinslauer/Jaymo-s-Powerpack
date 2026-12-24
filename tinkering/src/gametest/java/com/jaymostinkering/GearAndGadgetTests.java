@@ -52,7 +52,7 @@ import static com.jaymostinkering.SmelteryTests.check;
 /** Shields, slime gear, item frames, armour stands and the other gadgets */
 public final class GearAndGadgetTests {
   /** Joins a player who can be hurt and uses things up: the helper's own mock player is always creative */
-  private static ServerPlayer survivor(GameTestHelper helper, Vec3 pos) {
+  static ServerPlayer survivor(GameTestHelper helper, Vec3 pos) {
     MinecraftServer server = helper.getLevel().getServer();
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-survivor"), false);
     ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());

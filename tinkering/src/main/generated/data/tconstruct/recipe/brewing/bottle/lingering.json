@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "#c:bottles/splash"
+  },
+  "output": {
+    "id": "tconstruct:lingering_bottle"
+  },
+  "reagent": {
+    "item": "minecraft:dragon_breath"
+  }
+}
