@@ -55,9 +55,9 @@
   settles into it, so on a screen drawing under 20 frames a second a sitting dragon stood in its modelling pose,
   wings spread. The three clips are 2 s long now (`tools/gen_fire_dragon_geo.py`); the poses are unchanged.
 - **Only the film's cast is seen** in every lore film now: while one plays, the people and animals of the place are
-  not drawn on your screen (armour stands stay). Nothing happens to them in the world, and they are back when it
-  ends. The teaser's two parts also take the whole screen (no hotbar, map or hints); The Long Defence keeps its
-  screen as it was. No lore film shows rain.
+  not drawn on your screen (armour stands stay), nor are the sparkles, hearts and puffs the world sends to be shown
+  round them. Nothing happens to them in the world, and they are back when it ends. The teaser's two parts also take
+  the whole screen (no hotbar, map or hints); The Long Defence keeps its screen as it was. No lore film shows rain.
 - **You are carried with the camera**, unseen, so the land it flies over is loaded for you, and put back where you
   stood when the film ends or is skipped (hold sneak, or the Skip Film key).
 - **Different from the drawn film**, each because of how the game works or what the real place gave: the camera
@@ -81,8 +81,8 @@
   with the camera.
 - Classes: client `films/TeaserCity` (new: the shots' engine, the site, the camera's flights, what is lent to the
   screen), `CityDawn`, `CityHall`, `CityFest`, `CitySeasons`, `CityCrown`, `CityRoost`, `CityFolk` (all new),
-  `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixin `FilmOwnScreenMixin` (new),
-  `FilmHidesViewerMixin`; `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`;
+  `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixins `FilmOwnScreenMixin` and
+  `FilmOwnParticlesMixin` (new), `FilmHidesViewerMixin`; `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`;
   `tools/teaser_moves.py` and the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the
   fire dragon's animation files.
 - Played in a dev game in the cloud (Kingdoms, Powers, Kitchen and the pack's castle and town mods, software
