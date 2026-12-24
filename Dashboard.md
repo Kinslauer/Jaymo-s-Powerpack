@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 10:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
+- [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
 - [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
 - [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
 - [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4009 glyphs follow a Chrono who holds the clock, with a shimmer (Powers, 2026-12-23)
 - [ ] #4008 beheading sound: a gourd caving in and a wet rip (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4007 attack arrows removed (Powers, Kingdoms, 2026-12-23)
-- [ ] #4006 Hail wheel clicks no longer punch; skills only in combat mode (Kingdoms, 2026-12-23)
-- [ ] #4005 goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (Kingdoms, 2026-12-23)
-- …and 1654 older ones.
+- …and 1656 older ones.
 
 ## Health
 
