@@ -1,5 +1,6 @@
 package com.jaymospowers.combat;
 
+import com.jaymospowers.core.wounds.Downed;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
