@@ -18643,3 +18643,8 @@ Not tested in game: only built by the PR checks.
 - The Solmeri start wakes you in the great city, with a compass to where pods come down.
 - A kind word about a Solmeri's arms goes to their heart.
 - `ZFighterStarts`, `SolmereVisitors`, `SolmereArms`, `Solmeri`.
+
+## 0.37.93 (2026-12-24): Far worlds turn in step with their own day (#4057)
+
+- **Fixed: Rustfall, Glacia and Solmere drifting** (`Solar.ownClock`). In deep space these worlds were turned by home's clock, but their ground runs on its own clock, which moves on when someone sleeps there. After a night's sleep there, the side facing the sun in deep space no longer matched the time of day on the ground. Deep space now turns them by their own clock, both the painted pictures and the real land.
+- Compile-checked. Not played.
