@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 17:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,20 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
+- [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
+- [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
+- [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
+- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
+- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
+- [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
+- [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
+- [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
+- [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
+- [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
+- [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
+- [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
+- [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
 - [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
 - [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
@@ -68,25 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
 - [ ] #3979 Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (Powers, Kingdoms, 2026-12-22)
 - [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
-- [ ] #3977 Chunky gives way while your land loads anywhere in view (Kingdoms, 2026-12-22)
-- [ ] #3976 free walled cities (Kingdoms, 2026-12-22)
-- [ ] #3975 fallen walled cities become ruins (Kingdoms, 2026-12-22)
-- [ ] #3974 siege camps before walled cities (Kingdoms, 2026-12-22)
-- [ ] #3972 city sieges - the wall, then the streets, then the keep (Kingdoms, 2026-12-22)
-- [ ] #3971 folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (Kingdoms, 2026-12-22)
-- [ ] #3970 realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (Kingdoms, 2026-12-22)
-- [ ] #3969 city gates - walled cities shut at night, manned towers, a watch on the walls (Kingdoms, 2026-12-22)
-- [ ] #3968 Swing-path arcs, parry by closeness (Powers, 2026-12-22)
-- [ ] #3967 carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (Kingdoms, 2026-12-22)
-- [ ] #3966 city walls - capitals ringed with a stone wall when the world is made (Kingdoms, 2026-12-22)
-- [ ] #3965 NPC blows come from their real swing (Powers, Kingdoms, 2026-12-22)
-- [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
-- [ ] #3962 last stock lines - gifts, courting, homes, chores, cries and news in our own words (Kingdoms, 2026-12-22)
-- …and 1657 older ones.
+- …and 1635 older ones.
 
 ## Health
 
-10 problems in the notes: [[Health]].
+9 problems in the notes: [[Health]].
 
 ## Last week
 

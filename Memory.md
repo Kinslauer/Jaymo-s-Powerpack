@@ -1410,3 +1410,16 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 castles-from-maps: The task moved to the Agents/Done folder.
 - 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into the master branch.
 - 2026-12-23 long-defence-one-take-in-game: The task status changed from in-review to done.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
+- 2026-12-23 long-defence-one-take-in-game: The task was moved to Agents/Done.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
+- 2026-12-23 long-defence-one-take-in-game: The task moved to Agents/Done.
+- 2026-12-23 teaser-city-in-game: Five shots played in Bramreach, a walled farm town with an ATi sandstone castle nearby.
+- 2026-12-23 teaser-city-in-game: Notus's and Boreas's clips fixed from one frame to two seconds for low-end performance.
+- 2026-12-23 teaser-city-in-game: The main teaser command remains unbuilt, pending Andy's pick and the water half plan.
+- 2026-12-23 teaser-frozen-field-in-game: STATUS changed from working to done.
+- 2026-12-23 teaser-frozen-field-in-game: No other facts were added to the note.
