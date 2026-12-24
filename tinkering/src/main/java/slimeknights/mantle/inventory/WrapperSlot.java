@@ -1,6 +1,5 @@
 package slimeknights.mantle.inventory;
 
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -17,7 +16,7 @@ public class WrapperSlot extends Slot {
   public final Slot parent;
 
   public WrapperSlot(Slot slot) {
-    super(slot.container, slot.getSlotIndex(), slot.x, slot.y);
+    super(slot.container, slot.getContainerSlot(), slot.x, slot.y);
     this.parent = slot;
   }
 
@@ -78,7 +77,7 @@ public class WrapperSlot extends Slot {
 
   @Nullable
   @Override
-  public Pair<Identifier, Identifier> getNoItemIcon() {
+  public Identifier getNoItemIcon() {
     return this.parent.getNoItemIcon();
   }
 
@@ -95,11 +94,6 @@ public class WrapperSlot extends Slot {
   @Override
   public boolean isActive() {
     return this.parent.isActive();
-  }
-
-  @Override
-  public Slot setBackground(Identifier atlas, Identifier sprite) {
-    return this.parent.setBackground(atlas, sprite);
   }
 
   @Override

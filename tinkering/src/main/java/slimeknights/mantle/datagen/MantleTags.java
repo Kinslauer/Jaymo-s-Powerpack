@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import com.jaymostinkering.neo.fluids.capability.IFluidHandlerItem;
 import slimeknights.mantle.Mantle;
 
 /** List of all tags used directly by mantle */
@@ -46,7 +46,7 @@ public class MantleTags {
     public static final TagKey<Item> SPLASH_BOTTLE = common("bottles/splash");
     /** Tag of empty glass bottles that would contain a lingering potion */
     public static final TagKey<Item> LINGERING_BOTTLE = common("bottles/lingering");
-    /** Common tag for potion buckets, see {@link net.neoforged.neoforge.common.Tags.Items#POTIONS}. */
+    /** Common tag for potion buckets, see {@link com.jaymostinkering.neo.common.Tags.Items#POTIONS}. */
     public static final TagKey<Item> POTION_BUCKETS = common("potions/bucket");
     /** Items in this tag remain on the player after death */
     public static final TagKey<Item> SOULBOUND = tag("soulbound");

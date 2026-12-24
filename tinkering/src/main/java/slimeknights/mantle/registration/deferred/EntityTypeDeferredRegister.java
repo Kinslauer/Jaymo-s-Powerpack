@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import com.jaymostinkering.neo.bus.IEventBus;
-import com.jaymostinkering.neo.common.DeferredSpawnEggItem;
+import net.minecraft.world.item.SpawnEggItem;
 import com.jaymostinkering.neo.registries.DeferredHolder;
 import com.jaymostinkering.neo.registries.DeferredRegister;
 import slimeknights.mantle.registration.holder.DeferredEntity;
@@ -67,20 +67,20 @@ public class EntityTypeDeferredRegister extends DeferredRegister<EntityType<?>> 
    * @return  Entity registry object
    */
   public <T extends Entity> DeferredEntity<T> registerNoEgg(String name, Supplier<EntityType.Builder<T>> sup) {
-    return (DeferredEntity<T>) register(name, id -> sup.get().build(id.toString()));
+    return (DeferredEntity<T>) register(name, id -> sup.get().build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
   }
 
   /**
    * Registers a entity type for the given entity type builder, and registers a spawn egg for it
    * @param name       Entity name
    * @param sup        Entity builder instance
-   * @param primary    Primary egg color
-   * @param secondary  Secondary egg color
+   * @param primary    Primary egg color, unused: 26.3 spawn eggs are drawn from their own item model
+   * @param secondary  Secondary egg color, unused
    * @param <T>   Entity class type
    * @return  Entity registry object
    */
   public <T extends Mob> EntityObject<T> registerWithEgg(String name, Supplier<EntityType.Builder<T>> sup, int primary, int secondary) {
     DeferredEntity<T> object = registerNoEgg(name, sup);
-    return new EntityObject<>(object, itemRegistry.register(name + "_spawn_egg", () -> new DeferredSpawnEggItem(object, primary, secondary, new Item.Properties())));
+    return new EntityObject<>(object, itemRegistry.register(name + "_spawn_egg", () -> new SpawnEggItem(new Item.Properties().spawnEgg(object.get()))));
   }
 }

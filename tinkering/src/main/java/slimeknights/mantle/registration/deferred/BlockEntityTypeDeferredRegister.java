@@ -1,13 +1,10 @@
 package slimeknights.mantle.registration.deferred;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.types.Type;
-import net.minecraft.util.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -17,6 +14,7 @@ import com.jaymostinkering.neo.registries.DeferredRegister;
 import slimeknights.mantle.registration.holder.DeferredBlockEntity;
 import slimeknights.mantle.registration.object.EnumObject;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -35,14 +33,14 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegister<BlockEntit
     return (DeferredHolder<BlockEntityType<?>, I>) DeferredBlockEntity.createType(ResourceKey.create(registryKey, key));
   }
 
-  /** @deprecated use {@link #registerType(String, Function)} or any of the specialized helpers. */
+  /** @deprecated use {@link #registerType(String, Supplier)} or any of the specialized helpers. */
   @Deprecated
   @Override
   public <I extends BlockEntityType<?>> DeferredHolder<BlockEntityType<?>, I> register(String name, Supplier<? extends I> sup) {
     return super.register(name, sup);
   }
 
-  /** @deprecated use {@link #registerType(String, Function)} or any of the specialized helpers. */
+  /** @deprecated use {@link #registerType(String, Supplier)} or any of the specialized helpers. */
   @Deprecated
   @Override
   public <I extends BlockEntityType<?>> DeferredHolder<BlockEntityType<?>, I> register(String name, Function<Identifier, ? extends I> func) {
@@ -52,13 +50,13 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegister<BlockEntit
   /**
    * Registers a block entity type returning a {@link DeferredBlockEntity}. Returns as {@link BlockEntityType}
    * @param name         Tile entity name
-   * @param constructor  Constructor for the type
+   * @param constructor  Constructor for the type. 26.3 block entity types have no data fixer type, so unlike Mantle it takes nothing.
    * @param <T>      Block entity class
    * @return  Registry object instance
    */
   @SuppressWarnings("unchecked")
-  public <T extends BlockEntity> DeferredBlockEntity<T> registerType(String name, Function<Type<?>,? extends BlockEntityType<T>> constructor) {
-    return (DeferredBlockEntity<T>) register(name, id -> constructor.apply(Util.fetchChoiceType(References.BLOCK_ENTITY, id.toString())));
+  public <T extends BlockEntity> DeferredBlockEntity<T> registerType(String name, Supplier<? extends BlockEntityType<T>> constructor) {
+    return (DeferredBlockEntity<T>) register(name, id -> constructor.get());
   }
 
   /**
@@ -70,7 +68,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegister<BlockEntit
    * @return  Registry object instance
    */
   public <T extends BlockEntity> DeferredBlockEntity<T> register(String name, BlockEntitySupplier<? extends T> factory, Supplier<? extends Block> block) {
-    return registerType(name, type -> BlockEntityType.Builder.<T>of(factory, block.get()).build(type));
+    return registerType(name, () -> new BlockEntityType<T>(factory, Set.of(block.get())));
   }
 
   /**
@@ -83,7 +81,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegister<BlockEntit
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> DeferredBlockEntity<T> register(String name, BlockEntitySupplier<? extends T> factory, EnumObject<?, ? extends Block> blocks) {
-    return registerType(name, type -> new BlockEntityType<>(factory, ImmutableSet.copyOf(blocks.values()), type));
+    return registerType(name, () -> new BlockEntityType<T>(factory, ImmutableSet.copyOf(blocks.values())));
   }
 
   /**
@@ -96,10 +94,10 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegister<BlockEntit
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> DeferredBlockEntity<T> register(String name, BlockEntitySupplier<? extends T> factory, Consumer<ImmutableSet.Builder<Block>> blockCollector) {
-    return registerType(name, type ->  {
+    return registerType(name, () -> {
       ImmutableSet.Builder<Block> blocks = ImmutableSet.builder();
       blockCollector.accept(blocks);
-      return new BlockEntityType<>(factory, blocks.build(), type);
+      return new BlockEntityType<T>(factory, blocks.build());
     });
   }
 }

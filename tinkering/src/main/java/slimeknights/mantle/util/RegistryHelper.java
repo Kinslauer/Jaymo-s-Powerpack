@@ -37,7 +37,7 @@ public class RegistryHelper {
   @Nullable
   @SuppressWarnings({"unchecked"})
   public static <T> Registry<T> getRegistry(ResourceKey<? extends Registry<T>> key) {
-    return (Registry<T>) BuiltInRegistries.REGISTRY.get(key.identifier());
+    return (Registry<T>) BuiltInRegistries.REGISTRY.getValue(key.identifier());
   }
 
   /** Gets a stream of tag holders for the given registry */
@@ -152,6 +152,6 @@ public class RegistryHelper {
 
   /** Fetches the given entry from the given registry info lookup, as it lacks then nice helpers {@link net.minecraft.core.HolderLookup.Provider} contains. */
   public static <T> Optional<Holder.Reference<T>> lookup(RegistryInfoLookup lookup, ResourceKey<? extends Registry<T>> registry, Identifier name) {
-    return lookup.lookup(registry).flatMap(info -> info.getter().get(ResourceKey.create(registry, name)));
+    return lookup.<T>lookup(registry).flatMap(getter -> getter.get(ResourceKey.create(registry, name)));
   }
 }

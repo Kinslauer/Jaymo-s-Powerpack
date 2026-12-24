@@ -3,6 +3,7 @@ package slimeknights.mantle.block.fluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -23,11 +24,10 @@ public class MobEffectLiquidBlock extends LiquidBlock {
   }
 
   @Override
-  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-    if (entity.getFluidTypeHeight(fluid.getFluidType()) > 0 && entity instanceof LivingEntity living) {
-      MobEffectInstance effect = this.effect.get();
-      effect.getCures().clear();;
-      living.addEffect(effect);
+  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
+    // NeoForge also cleared the effect's cures here; 26.3 has no per-effect cures
+    if (entity instanceof LivingEntity living && FluidContact.touches(state, level, pos, entity)) {
+      living.addEffect(this.effect.get());
     }
   }
 

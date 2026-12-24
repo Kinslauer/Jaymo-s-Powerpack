@@ -87,7 +87,7 @@ public class MantleFluids {
     .sound(SoundActions.BUCKET_FILL, SoundEvents.HONEY_BLOCK_BREAK)
     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.HONEY_BLOCK_PLACE)
     .temperature(301).motionScale(0.002).canExtinguish(true)
-  ).tickRate(50).bucket().block(MobEffectLiquidBlock.createEffect(MapColor.COLOR_ORANGE, 0, () -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5*20, 1))).commonTag().flowing();
+  ).tickRate(50).bucket().block(MobEffectLiquidBlock.createEffect(MapColor.COLOR_ORANGE, 0, () -> new MobEffectInstance(MobEffects.SLOWNESS, 5*20, 1))).commonTag().flowing();
 
   /** Beetroot soup fluid for {@link Items#BEETROOT_SOUP}. Use {@link #registerStew(IEventBus)} to enable. */
   public static FlowingFluidObject<BaseFlowingFluid> beetrootSoup = STEW_REGISTER.register("beetroot_soup").type(mantle("beetroot_soup")).bucket().block(MapColor.COLOR_RED, 0).commonTag().flowing();
@@ -147,7 +147,7 @@ public class MantleFluids {
       DispensibleContainerItem container = (DispensibleContainerItem)stack.getItem();
       BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
       Level level = source.level();
-      if (container.emptyContents(null, level, pos, null, stack)) {
+      if (container.emptyContents(null, level, pos, null)) {
         container.checkExtraContent(null, level, stack, pos);
         return new ItemStack(Items.BUCKET);
       } else {

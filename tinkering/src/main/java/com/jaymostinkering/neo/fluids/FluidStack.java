@@ -265,6 +265,10 @@ public final class FluidStack implements MutableDataComponentHolder {
     return components;
   }
 
+  public boolean isComponentsPatchEmpty() {
+    return getComponentsPatch().isEmpty();
+  }
+
   public DataComponentPatch getComponentsPatch() {
     return isEmpty() ? DataComponentPatch.EMPTY : components.asPatch();
   }

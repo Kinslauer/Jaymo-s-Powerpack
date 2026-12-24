@@ -38,7 +38,7 @@ public interface NamedRecipe<T> {
 
   /** Creates a new named recipe instance from the given recipe holder. */
   static <T extends Recipe<?>> NamedRecipe<T> of(RecipeHolder<T> holder) {
-    return new Wrapped<>(holder.id(), holder.value());
+    return new Wrapped<>(holder.id().identifier(), holder.value());
   }
 
   /** Creates a new named recipe instance with the given list of parent IDs. */

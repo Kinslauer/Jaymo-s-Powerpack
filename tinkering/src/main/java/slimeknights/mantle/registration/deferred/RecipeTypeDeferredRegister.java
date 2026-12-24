@@ -43,6 +43,12 @@ public class RecipeTypeDeferredRegister extends DeferredRegister<RecipeType<?>> 
 
   /** Registers a recipe type for the given name */
   public <T extends Recipe<?>> DeferredRecipeType<T> registerType(String name) {
-    return (DeferredRecipeType<T>) register(name, RecipeType::<T>simple);
+        // vanilla's register method also registers, so make the type here
+    return (DeferredRecipeType<T>) register(name, (java.util.function.Function<Identifier, RecipeType<T>>) id -> new RecipeType<T>() {
+      @Override
+      public String toString() {
+        return id.toString();
+      }
+    });
   }
 }

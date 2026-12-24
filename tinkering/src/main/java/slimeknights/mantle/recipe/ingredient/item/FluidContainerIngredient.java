@@ -1,5 +1,6 @@
 package slimeknights.mantle.recipe.ingredient.item;
 
+import com.jaymostinkering.neo.common.CraftingRemainder;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -33,21 +34,21 @@ import java.util.stream.Stream;
  * Meant for matching items that behave like buckets, which are either filled or drained with no partial states.
  * @param fluid      Fluid to match. Amount must be an exact match.
  * @param amount     Amount to match, must be exact.
- * @param display    If not empty, will display the given list of stacks as possible inputs.
+ * @param displayStacks  If not empty, will display the given list of stacks as possible inputs.
  * @param container  If not empty, will fill the container with the display fluids for possible inputs.
  */
 @SuppressWarnings("unused")  // API
-public record FluidContainerIngredient(FluidIngredient fluid, int amount, List<ItemStack> display, ItemStack container) implements ICustomIngredient {
+public record FluidContainerIngredient(FluidIngredient fluid, int amount, List<ItemStack> displayStacks, ItemStack container) implements ICustomIngredient {
   public static final MapCodec<FluidContainerIngredient> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
     FluidIngredient.CODEC_NON_EMPTY.fieldOf("fluid").forGetter(FluidContainerIngredient::fluid),
     ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(FluidContainerIngredient::amount),
-    MantleCodecs.compactList(ItemStack.SINGLE_ITEM_CODEC).fieldOf("display").forGetter(FluidContainerIngredient::display),
-    ItemStack.SINGLE_ITEM_CODEC.optionalFieldOf("container", ItemStack.EMPTY).forGetter(FluidContainerIngredient::container)
+    MantleCodecs.compactList(ItemStack.CODEC).fieldOf("display").forGetter(FluidContainerIngredient::displayStacks),
+    ItemStack.OPTIONAL_CODEC.optionalFieldOf("container", ItemStack.EMPTY).forGetter(FluidContainerIngredient::container)
   ).apply(instance, FluidContainerIngredient::new));
   public static final StreamCodec<RegistryFriendlyByteBuf, FluidContainerIngredient> STREAM_CODEC = StreamCodec.composite(
     FluidIngredient.STREAM_CODEC, FluidContainerIngredient::fluid,
     ByteBufCodecs.VAR_INT, FluidContainerIngredient::amount,
-    ItemStack.LIST_STREAM_CODEC, FluidContainerIngredient::display,
+    ItemStack.OPTIONAL_LIST_STREAM_CODEC, FluidContainerIngredient::displayStacks,
     ItemStack.OPTIONAL_STREAM_CODEC, FluidContainerIngredient::container,
     FluidContainerIngredient::new);
 
@@ -93,7 +94,7 @@ public record FluidContainerIngredient(FluidIngredient fluid, int amount, List<I
       return false;
     }
     // check that we have a craft remainder item. if we don't, we don't know how to properly drain this item
-    ItemStack container = stack.getCraftingRemainingItem();
+    ItemStack container = CraftingRemainder.of(stack);
     if (container.isEmpty()) {
       return false;
     }
@@ -117,7 +118,7 @@ public record FluidContainerIngredient(FluidIngredient fluid, int amount, List<I
 
   @Override
   public Stream<ItemStack> getItems() {
-    Stream<ItemStack> display = this.display.stream();
+    Stream<ItemStack> display = this.displayStacks.stream();
     if (container.isEmpty()) {
       return display;
     }

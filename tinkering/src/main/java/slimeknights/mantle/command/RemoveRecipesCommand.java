@@ -1,5 +1,9 @@
 package slimeknights.mantle.command;
 
+import slimeknights.mantle.recipe.ICommonRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.util.context.ContextMap;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -79,7 +83,7 @@ public class RemoveRecipesCommand {
 
   /** Suggestion builder for recipe IDs */
   private static final SuggestionProvider<CommandSourceStack> SUGGESTS_RECIPES = (context, builder)
-    -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeManager().getRecipeIds(), builder);
+    -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getRecipeManager().getRecipes().stream().map(recipe -> recipe.id().identifier()), builder);
   /** Suggests presets for the command */
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_PRESETS = SourcesCommand.suggestFolder(PRESETS);
 
@@ -177,8 +181,8 @@ public class RemoveRecipesCommand {
   private static void findAdvancements(ServerLevel level, List<Identifier> recipes, List<Identifier> advancements) {
     Set<Identifier> isRelevant = new HashSet<>(recipes);
     for (AdvancementHolder advancement : level.getServer().getAdvancements().getAllAdvancements()) {
-      for (Identifier reward : advancement.value().rewards().recipes()) {
-        if (isRelevant.contains(reward)) {
+      for (ResourceKey<Recipe<?>> reward : advancement.value().rewards().recipes()) {
+        if (isRelevant.contains(reward.identifier())) {
           advancements.add(advancement.id());
         }
       }
@@ -216,28 +220,48 @@ public class RemoveRecipesCommand {
     return successes;
   }
 
+  /**
+   * Checks the recipe's results. 26.3 recipes have no result getter, so this asks Mantle's recipes directly and reads
+   * the displays of the rest.
+   */
+  private static boolean resultMatches(Recipe<?> recipe, ServerLevel level, Predicate<Item> removeResult) {
+    if (recipe instanceof ICommonRecipe<?> common) {
+      return removeResult.test(common.getResultItem(level.registryAccess()).getItem());
+    }
+    ContextMap displayContext = SlotDisplayContext.fromLevel(level);
+    for (RecipeDisplay display : recipe.display()) {
+      for (ItemStack stack : display.result().resolveForStacks(displayContext)) {
+        if (removeResult.test(stack.getItem())) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /** Runs the command */
-  @SuppressWarnings("unchecked")  // not like we are using the generics at all
-  private static <C extends RecipeInput, T extends Recipe<C>> int run(CommandContext<CommandSourceStack> context, List<RecipeType<?>> recipeTypes, @Nullable Predicate<Item> removeResult, @Nullable Predicate<Item> removeInput, long startTime) {
+  private static int run(CommandContext<CommandSourceStack> context, List<RecipeType<?>> recipeTypes, @Nullable Predicate<Item> removeResult, @Nullable Predicate<Item> removeInput, long startTime) {
     // iterate all recipes for the type storing recipes that craft the tag
     ServerLevel level = context.getSource().getLevel();
-    RegistryAccess access = level.registryAccess();
     List<Identifier> recipes = new ArrayList<>();
     for (RecipeType<?> recipeType : recipeTypes) {
-      for (RecipeHolder<T> holder : context.getSource().getLevel().getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType)) {
+      for (RecipeHolder<?> holder : level.recipeAccess().getRecipes()) {
         Recipe<?> recipe = holder.value();
+        if (recipe.getType() != recipeType) {
+          continue;
+        }
         // result must match or not be requested
-        if (removeResult == null || removeResult.test(recipe.getResultItem(access).getItem())) {
+        if (removeResult == null || resultMatches(recipe, level, removeResult)) {
           // no input predicate? we are done
           if (removeInput == null) {
-            recipes.add(holder.id());
+            recipes.add(holder.id().identifier());
           } else {
             // at least one ingredient must match the ingredient predicate
             ingredientLoop:
-            for (Ingredient ingredient : recipe.getIngredients()) {
-              for (ItemStack stack : ingredient.getItems()) {
-                if (removeInput.test(stack.getItem())) {
-                  recipes.add(holder.id());
+            for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+              for (Holder<Item> item : (Iterable<Holder<Item>>) ingredient.items()::iterator) {
+                if (removeInput.test(item.value())) {
+                  recipes.add(holder.id().identifier());
                   break ingredientLoop;
                 }
               }

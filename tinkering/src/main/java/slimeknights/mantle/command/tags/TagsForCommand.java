@@ -135,7 +135,7 @@ public class TagsForCommand {
    */
   @SuppressWarnings("SameParameterValue")  // we might want to use it later
   private static <T> int printOwningTags(CommandContext<CommandSourceStack> context, ResourceKey<? extends Registry<T>> registry, Holder<T> holder) {
-    return printOwningTags(context, registry, holder.tags(), holder.unwrapKey().map(ResourceKey::location).orElse(null));
+    return printOwningTags(context, registry, holder.tags(), holder.unwrapKey().map(ResourceKey::identifier).orElse(null));
   }
 
   /**
@@ -153,7 +153,7 @@ public class TagsForCommand {
       output.append("\n* ").append(NO_TAGS);
     } else {
       tags.stream()
-        .sorted(Identifier::compareNamespaced)
+        .sorted(java.util.Comparator.comparing(Identifier::getNamespace).thenComparing(Identifier::getPath))
         .forEach(tag -> output.append("\n* " + tag));
     }
     context.getSource().sendSuccess(() -> output, true);
@@ -348,7 +348,7 @@ public class TagsForCommand {
     double range = Objects.requireNonNull(player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE)).getValue();
     Vec3 direction = start.add(look.x * range, look.y * range, look.z * range);
     AABB bb = player.getBoundingBox().expandTowards(look.x * range, look.y * range, look.z * range).expandTowards(1, 1, 1);
-    EntityHitResult entityTrace = ProjectileUtil.getEntityHitResult(source.getLevel(), player, start, direction, bb, e -> true);
+    EntityHitResult entityTrace = ProjectileUtil.getEntityHitResult(source.getLevel(), player, start, direction, bb, e -> true, 0.3f);
     if (entityTrace != null) {
       EntityType<?> target = entityTrace.getEntity().getType();
       return printOwningTags(context, BuiltInRegistries.ENTITY_TYPE, target);

@@ -9,7 +9,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.HolderSetCodec;
+import net.minecraft.core.registries.codec.HolderSetCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -18,7 +18,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
@@ -33,7 +32,7 @@ import java.util.function.Function;
 /** This class contains codecs for various vanilla things that we need to use in codecs. */
 public class MantleCodecs {
   /** Codec for a registry key */
-  public static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY = Identifier.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+  public static final Codec<ResourceKey<? extends Registry<?>>> REGISTRY_KEY = Identifier.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::identifier);
   /** Codec for a registry key */
   public static final MapCodec<ResourceKey<? extends Registry<?>>> REGISTRY_FIELD = REGISTRY_KEY.optionalFieldOf("registry", Registries.ITEM);
 
@@ -69,8 +68,9 @@ public class MantleCodecs {
   public static final Codec<ICondition.IContext> CONDITION_CONTEXT = ConditionalOps.retrieveContext().codec();
 
   /** Codec for the list of ingredients in a shapeless crafting recipe */
-  public static final Codec<List<Ingredient>> SHAPELESS_INGREDIENTS = Ingredient.CODEC_NONEMPTY.listOf(1, Short.MAX_VALUE).flatXmap(list -> {
-    int max = ShapedRecipePattern.getMaxHeight() * ShapedRecipePattern.getMaxWidth();
+  public static final Codec<List<Ingredient>> SHAPELESS_INGREDIENTS = Ingredient.CODEC.listOf(1, Short.MAX_VALUE).flatXmap(list -> {
+    // shaped recipes are at most 3 by 3
+    int max = 3 * 3;
     if (list.size() > max) {
       return DataResult.error(() -> "Too many ingredients for shapeless recipe. The maximum is: " + max);
     } else {

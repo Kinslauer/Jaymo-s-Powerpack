@@ -1,5 +1,8 @@
 package slimeknights.mantle.fluid.transfer;
 
+import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
@@ -37,7 +40,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /** Logic for filling and emptying fluid containers that are not fluid handlers */
-public class FluidContainerTransferManager extends SimpleJsonResourceReloadListener {
+public class FluidContainerTransferManager extends SimpleJsonResourceReloadListener<JsonElement> implements ContextAwareReloadListener {
   /** Folder for saving the logic */
   public static final String FOLDER = "mantle/fluid_transfer";
   /** Singleton instance of the manager */
@@ -52,7 +55,7 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   private Set<Item> containerItems = Collections.emptySet();
 
   private FluidContainerTransferManager() {
-    super(JsonHelper.DEFAULT_GSON, FOLDER);
+    super(ExtraCodecs.JSON, FileToIdConverter.json(FOLDER));
   }
 
   /** Lazily initializes the set of container items */

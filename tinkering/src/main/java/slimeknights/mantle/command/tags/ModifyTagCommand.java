@@ -1,5 +1,6 @@
 package slimeknights.mantle.command.tags;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -63,11 +64,11 @@ public class ModifyTagCommand {
   }
 
   /** Saves the passed tag */
-  private static void saveTag(Identifier regName, Identifier tag, Path path, TagFile contents) throws CommandSyntaxException {
+  private static void saveTag(Identifier regName, Identifier tag, Path path, JsonObject contents) throws CommandSyntaxException {
     try {
       Files.createDirectories(path.getParent());
       try (BufferedWriter writer = Files.newBufferedWriter(path)) {
-        writer.write(JsonHelper.DEFAULT_GSON.toJson(JsonHelper.serialize(TagFile.CODEC, contents)));
+        writer.write(JsonHelper.DEFAULT_GSON.toJson(contents));
       }
     } catch (IOException ex) {
       Mantle.logger.error("Couldn't save {} tag {} to {}", regName, tag, path, ex);
@@ -139,7 +140,7 @@ public class ModifyTagCommand {
 
     // save the new tag
     if (changed > 0) {
-      saveTag(regName, tag, tagPath, new TagFile(add, replace, remove));
+      saveTag(regName, tag, tagPath, TagEntriesCommand.tagJson(add, replace, remove));
     }
 
     // success
@@ -163,7 +164,7 @@ public class ModifyTagCommand {
     Path tagPath = getPath(pack, registry, tag);
 
     // add an empty tag at the target
-    saveTag(regName, tag, tagPath, new TagFile(List.of(), true, List.of()));
+    saveTag(regName, tag, tagPath, TagEntriesCommand.tagJson(List.of(), true, List.of()));
 
     // success
     source.sendSuccess(() -> Component.translatableEscape("command.mantle.modify_tag.success.clear", regName, tagComponent(tag, tagPath), GeneratePackHelper.getOutputComponent(pack)), true);
@@ -175,7 +176,8 @@ public class ModifyTagCommand {
 
   /** Checks if two entries are equal */
   private static boolean equals(TagEntry left, TagEntry right) {
-    return left.isTag() == right.isTag() && left.isRequired() == right.isRequired() && left.getId().equals(right.getId());
+    // the written form holds the ID, whether it's a tag and whether it's required
+    return left.toString().equals(right.toString());
   }
 
   /** Removes the entry from the list */

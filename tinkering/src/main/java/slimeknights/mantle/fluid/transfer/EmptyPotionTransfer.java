@@ -1,5 +1,6 @@
 package slimeknights.mantle.fluid.transfer;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,8 +68,8 @@ public class EmptyPotionTransfer extends EmptyFluidContainerTransfer {
   /** Ensures all display contents are generated */
   private void ensureGenerated() {
     if (inputItems == null) {
-      ItemStack[] inputs = this.input.getItems();
-      int listSize = BuiltInRegistries.POTION.size() * inputs.length;
+      List<ItemStack> inputs = IngredientStacks.of(this.input);
+      int listSize = BuiltInRegistries.POTION.size() * inputs.size();
       List<ItemStack> inputItems = new ArrayList<>(listSize);
       List<FluidStack> resultFluids = new ArrayList<>(listSize);
 

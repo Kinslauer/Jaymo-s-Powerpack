@@ -35,12 +35,13 @@ public class DeferredRegister<T> {
   private static final List<DeferredRegister<?>> QUEUED = new ArrayList<>();
   private static final List<ResourceKey<? extends Registry<?>>> FIRST = List.of(
     Registries.DATA_COMPONENT_TYPE, Registries.ATTRIBUTE, Registries.SOUND_EVENT, Registries.MOB_EFFECT,
-    Registries.FLUID, Registries.BLOCK, Registries.ITEM);
+    Registries.FLUID, Registries.BLOCK, Registries.ENTITY_TYPE, Registries.ITEM);
 
   private final ResourceKey<? extends Registry<T>> registryKey;
   private final String namespace;
   private final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
   private final Collection<DeferredHolder<T, ? extends T>> entriesView = Collections.unmodifiableSet(entries.keySet());
+  private final Map<Identifier, Identifier> aliases = new LinkedHashMap<>();
   private boolean registered = false;
 
   protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
@@ -91,6 +92,11 @@ public class DeferredRegister<T> {
     return holder;
   }
 
+  /** Makes an old id load as a new one, through Fabric's registry aliases */
+  public void addAlias(Identifier from, Identifier to) {
+    aliases.put(from, to);
+  }
+
   /** Queues this register to be made by {@link #registerAll()} */
   public void register(IEventBus bus) {
     if (!QUEUED.contains(this)) {
@@ -130,6 +136,7 @@ public class DeferredRegister<T> {
       Registry.register(registry, key, value);
       entry.getKey().bind(false);
     }
+    aliases.forEach(registry::addAlias);
   }
 
   /** Registers every queued register; called once when the mod initialises */

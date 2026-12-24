@@ -1,5 +1,7 @@
 package slimeknights.mantle.fluid;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import com.jaymostinkering.neo.common.CraftingRemainder;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.core.BlockPos;
@@ -49,7 +51,7 @@ public class FluidTransferHelper {
 
   /** Gets the given sound from the fluid */
   public static SoundEvent getSound(FluidStack fluid, SoundAction action, SoundEvent fallback) {
-    SoundEvent event = fluid.getFluid().getFluidType().getSound(fluid, action);
+    SoundEvent event = fluid.getFluidType().getSound(fluid, action);
     if (event == null) {
       return fallback;
     }
@@ -158,7 +160,7 @@ public class FluidTransferHelper {
             world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable(KEY_FILLED, COMMA_FORMAT.format(FluidType.BUCKET_VOLUME), fluidStack.getHoverName()));
             if (!player.isCreative()) {
-              player.setItemInHand(hand, held.getCraftingRemainingItem());
+              player.setItemInHand(hand, CraftingRemainder.of(held));
             }
             return FluidInteractionResult.DRAINED_STACK;
           }
@@ -432,8 +434,12 @@ public class FluidTransferHelper {
     if (emptyStack.isEmpty()) {
       return filledStack;
     }
-    if (!player.getInventory().add(filledStack)) {
-      player.drop(filledStack, false);
+    if (!player.getInventory().add(filledStack) && !player.level().isClientSide()) {
+      // drop it at the player like the old drop did, without the arm swing 26.3's drop adds
+      ItemEntity dropped = player.createItemStackToDrop(filledStack, false, false);
+      if (dropped != null) {
+        player.level().addFreshEntity(dropped);
+      }
     }
     return emptyStack;
   }

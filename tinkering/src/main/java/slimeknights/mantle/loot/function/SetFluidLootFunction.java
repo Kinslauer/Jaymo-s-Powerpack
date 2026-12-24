@@ -1,5 +1,7 @@
 package slimeknights.mantle.loot.function;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +27,7 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
   /** Fluid to add to the item */
   private final FluidStack fluid;
 
-  protected SetFluidLootFunction(List<LootItemCondition> conditions, FluidStack fluid) {
+  protected SetFluidLootFunction(Optional<Holder<LootItemCondition>> conditions, FluidStack fluid) {
     super(conditions);
     this.fluid = fluid;
   }

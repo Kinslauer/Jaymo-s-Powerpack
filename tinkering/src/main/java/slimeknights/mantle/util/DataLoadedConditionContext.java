@@ -22,9 +22,9 @@ public enum DataLoadedConditionContext implements ICondition.IContext {
   public <T> Collection<Holder<T>> getTag(TagKey<T> key) {
     Registry<T> registry = RegistryHelper.getRegistry(key.registry());
     if (registry != null) {
-      Optional<HolderSet.Named<T>> tag = registry.getTag(key);
+      Optional<HolderSet.Named<T>> tag = registry.get(key);
       if (tag.isPresent()) {
-        return tag.get().contents;
+        return tag.get().stream().toList();
       }
     }
     return Set.of();
@@ -34,7 +34,7 @@ public enum DataLoadedConditionContext implements ICondition.IContext {
   public <T> Map<Identifier,Collection<Holder<T>>> getAllTags(ResourceKey<? extends Registry<T>> key) {
     Registry<T> registry = RegistryHelper.getRegistry(key);
     if (registry != null) {
-      return registry.getTags().collect(Collectors.toMap(entry -> entry.getFirst().location(), entry -> entry.getSecond().contents));
+      return registry.getTags().collect(Collectors.toMap(set -> set.key().location(), set -> set.stream().toList()));
     }
     return Map.of();
   }

@@ -1,5 +1,6 @@
 package slimeknights.mantle.inventory;
 
+import net.minecraft.nbt.NbtOps;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
@@ -143,7 +144,7 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
    */
   public Tag writeToNBT(HolderLookup.Provider provider) {
     if (!stack.isEmpty()) {
-      return stack.save(provider);
+      return ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow();
     }
     return new CompoundTag();
   }
@@ -153,6 +154,6 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
    * @param nbt  NBT
    */
   public void readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-    stack = ItemStack.parseOptional(provider, nbt);
+    stack = nbt.isEmpty() ? ItemStack.EMPTY : ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt).result().orElse(ItemStack.EMPTY);
   }
 }

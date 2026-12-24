@@ -41,12 +41,12 @@ public class PacketHelper {
 
   /** Sends a packet to a player, handling the server player check */
   public static void sendToPlayersTrackingPosition(ServerLevel level, BlockPos pos, CustomPacketPayload payload, CustomPacketPayload... payloads) {
-    PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos), payload, payloads);
+    PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(pos), payload, payloads);
   }
 
   /** Sends packets for a static registry, which is skipped on an integrated server */
   public static void sendStaticRegistry(ServerPlayer player, CustomPacketPayload payload, CustomPacketPayload... payloads) {
-    if (!player.connection.getConnection().isMemoryConnection()) {
+    if (!player.connection.connection.isMemoryConnection()) {
       PacketDistributor.sendToPlayer(player, payload, payloads);
     }
   }

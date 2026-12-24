@@ -35,7 +35,7 @@ public final class ItemAbility {
       return false;
     }
     if (stack.getItem() instanceof Holder holder) {
-      return ItemAbility.canPerform(holder, stack, ability);
+      return holder.canPerformAction(stack, ability);
     }
     return ItemAbilities.defaultCan(stack, ability);
   }

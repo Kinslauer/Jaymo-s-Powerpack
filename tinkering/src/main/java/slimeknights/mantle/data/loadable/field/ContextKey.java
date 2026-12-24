@@ -61,7 +61,7 @@ public class ContextKey<T> implements Key<T> {
     RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
     IContext conditionContext = context.get(CONDITION_CONTEXT);
     if (conditionContext != null) {
-      return new ConditionalOps<>(ops, conditionContext);
+      return ConditionalOps.create(ops, conditionContext);
     }
     return ops;
   }

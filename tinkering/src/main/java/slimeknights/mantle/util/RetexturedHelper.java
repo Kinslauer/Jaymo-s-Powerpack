@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import com.jaymostinkering.neo.client.model.data.ModelData;
 import com.jaymostinkering.neo.client.model.data.ModelProperty;
 import slimeknights.mantle.Mantle;
@@ -57,7 +58,7 @@ public final class RetexturedHelper {
     if (nbt == null) {
       return "";
     }
-    return nbt.getString(TAG_TEXTURE);
+    return nbt.getStringOr(TAG_TEXTURE, "");
   }
 
   /**
@@ -84,7 +85,7 @@ public final class RetexturedHelper {
     if (!name.isEmpty()) {
       Identifier location = Identifier.tryParse(name);
       if (location != null) {
-        return BuiltInRegistries.BLOCK.get(location);
+        return BuiltInRegistries.BLOCK.getValue(location);
       }
     }
     return Blocks.AIR;
@@ -222,7 +223,7 @@ public final class RetexturedHelper {
    * @see slimeknights.mantle.block.entity.IRetexturedBlockEntity#collectImplicitComponents(IRetexturedBlockEntity, Builder).
    */
   public static CopyComponentsFunction.Builder copyTexture() {
-    return CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+    return CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
       .include(MantleData.BLOCK_TEXTURE.get());
   }
 }

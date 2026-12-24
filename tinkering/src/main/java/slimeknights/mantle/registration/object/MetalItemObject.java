@@ -1,5 +1,6 @@
 package slimeknights.mantle.registration.object;
 
+import net.minecraft.core.registries.Registries;
 import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.ItemTags;
@@ -49,7 +50,7 @@ public class MetalItemObject extends ItemObject<Block,Block> implements MultiObj
    * @return  Tag
    */
   private static TagKey<Item> getTag(String name) {
-    return ItemTags.create(commonResource(name));
+    return TagKey.create(Registries.ITEM, commonResource(name));
   }
 
   @Override

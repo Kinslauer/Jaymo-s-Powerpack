@@ -43,7 +43,7 @@ public class RegistryArgument {
       SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().registries().map(entry -> entry.key().identifier()), builder));
     TAG = register(getResource("registry_tags"), (context, builder) -> {
       Registry<?> result = get(context);
-      return SharedSuggestionProvider.suggestResource(result.getTagNames().map(TagKey::location), builder);
+      return SharedSuggestionProvider.suggestResource(result.listTagIds().map(TagKey::location), builder);
     });
     VALUE = register(getResource("registry_values"), (context, builder) -> {
       Registry<?> result = get(context);

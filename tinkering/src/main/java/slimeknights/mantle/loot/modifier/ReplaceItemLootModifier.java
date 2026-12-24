@@ -1,5 +1,6 @@
 package slimeknights.mantle.loot.modifier;
 
+import com.jaymostinkering.neo.common.loot.LootFunctions;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.mojang.serialization.MapCodec;
@@ -27,7 +28,7 @@ public class ReplaceItemLootModifier extends LootModifier {
   public static final MapCodec<ReplaceItemLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(inst.group(
     Ingredient.CODEC.fieldOf("original").forGetter(m -> m.original),
     ItemOutput.REQUIRED_STACK_CODEC.fieldOf("replacement").forGetter(m -> m.replacement),
-    LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(m -> m.functions)
+    LootItemFunctions.TYPED_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(m -> m.functions)
   )).apply(inst, ReplaceItemLootModifier::new));
 
   /** Ingredient to test for the original item */
@@ -44,7 +45,7 @@ public class ReplaceItemLootModifier extends LootModifier {
     this.original = original;
     this.replacement = replacement;
     this.functions = functions;
-    this.combinedFunctions = LootItemFunctions.compose(functions);
+    this.combinedFunctions = LootFunctions.compose(functions);
   }
 
   /** Creates a builder to create a loot modifier */

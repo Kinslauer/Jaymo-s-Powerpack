@@ -32,7 +32,7 @@ public class IngredientHelper {
 
   /** Creates a new sized ingredient from the given stack. */
   public static SizedIngredient sized(ItemStack stack) {
-    return new SizedIngredient(Ingredient.of(stack), stack.getCount());
+    return new SizedIngredient(Ingredient.of(stack.getItem()), stack.getCount());
   }
 
   /** Creates an ingredient type from the given loadable. */
@@ -77,9 +77,8 @@ public class IngredientHelper {
   }
 
   /** Creates a holder set from the given tag */
-  @SuppressWarnings("deprecation")
   public static <T> HolderSet<T> tagSet(Registry<T> registry, TagKey<T> tag) {
-    return HolderSet.emptyNamed(registry.holderOwner(), tag);
+    return new LazyTagSet<>(registry, tag);
   }
 
   /** Creates a holder set from the given item tag */

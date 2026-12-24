@@ -1,5 +1,6 @@
 package slimeknights.mantle.registration.deferred;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -37,7 +38,8 @@ public class RecipeSerializerDeferredRegister extends DeferredRegister<RecipeSer
   @Deprecated
   @Override
   public <I extends RecipeSerializer<?>> DeferredHolder<RecipeSerializer<?>, I> register(String name, Function<Identifier, ? extends I> func) {
-    return super.register(name, func);
+    // every other register method lands here; recipes on the client only exist if their serializer is synchronized
+    return super.register(name, id -> RecipeLookup.synchronize(func.apply(id)));
   }
 
   /** @deprecated use {@link #registerSerializer(String, Supplier)} */

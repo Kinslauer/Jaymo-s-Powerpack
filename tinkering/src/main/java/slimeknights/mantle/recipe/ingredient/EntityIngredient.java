@@ -78,7 +78,7 @@ public class EntityIngredient implements Predicate<EntityType<?>> {
   /** Tests if the given entity type matches this ingredient */
   @Override
   public boolean test(EntityType<?> entityType) {
-    return entityType.is(entities);
+    return entities.contains(entityType.builtInRegistryHolder());
   }
 
   /** Tests if the given entity matches this ingredient */
@@ -116,11 +116,7 @@ public class EntityIngredient implements Predicate<EntityType<?>> {
     if (eggs == null) {
       // use getDisplay to guarantee order is the same, just in case
       eggs = getTypes().stream().map(type -> {
-        Item item = SpawnEggItem.byId(type);
-        if (item == null) {
-          return null;
-        }
-        return new ItemStack(item);
+        return SpawnEggItem.byId(type).map(ItemStack::new).orElse(null);
       }).toList();
     }
     return eggs;

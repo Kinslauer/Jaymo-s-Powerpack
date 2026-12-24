@@ -16,7 +16,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SignItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.core.Direction;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -64,7 +67,7 @@ import java.util.function.Supplier;
 /** {@link DeferredRegister} for {@link Block}. Has helpers to automatically register the {@link BlockItem}. */
 @SuppressWarnings({"WeakerAccess", "unused"})
 public class BlockDeferredRegister extends EnumDeferredRegister<Block> implements BlockItemBuilder<BlockDeferredRegister> {
-  private static final BlockBehaviour.Properties POTTED_PROPS = BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY);
+  private static final BlockBehaviour.Properties POTTED_PROPS = BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED);
 
   protected final DeferredRegister<Item> itemRegister;
   @Setter @Getter @Accessors(fluent = true)
@@ -221,9 +224,9 @@ public class BlockDeferredRegister extends EnumDeferredRegister<Block> implement
    * @return Wood object
    */
   public WoodBlockObject registerWood(String name, Function<WoodVariant,BlockBehaviour.Properties> behaviorCreator, boolean flammable) {
-    BlockSetType setType = new BlockSetType(resourceName(name));
-    WoodType woodType = new WoodType(resourceName(name), setType);
-    BlockSetType.register(setType);
+    // Fabric's builders register the types, vanilla's register methods are private
+    BlockSetType setType = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(resource(name));
+    WoodType woodType = WoodTypeBuilder.copyOf(WoodType.OAK).register(resource(name), setType);
     RegistrationHelper.registerWoodType(woodType);
     Item.Properties itemProps = new Item.Properties();
 
@@ -232,7 +235,7 @@ public class BlockDeferredRegister extends EnumDeferredRegister<Block> implement
     Function<? super Block, ? extends BlockItem> burnableTallItem;
     BiFunction<? super Block, ? super Block, ? extends BlockItem> burnableSignItem;
     BiFunction<? super Block, ? super Block, ? extends BlockItem> burnableHangingSignItem;
-    Item.Properties signProps = new Item.Properties().stacksTo(16);
+    Item.Properties signProps = new Item.Properties().stacksTo(16).signText();
     if (flammable) {
       burnableItem     = burnTime -> block -> new BurnableBlockItem(block, itemProps, burnTime);
       burnableTallItem = block -> new BurnableTallBlockItem(block, itemProps, 200);
@@ -242,7 +245,7 @@ public class BlockDeferredRegister extends EnumDeferredRegister<Block> implement
       Function<? super Block, ? extends BlockItem> defaultItemBlock = block -> new BlockItem(block, itemProps);
       burnableItem = burnTime -> defaultItemBlock;
       burnableTallItem = block -> new DoubleHighBlockItem(block, itemProps);
-      burnableSignItem = (standing, wall) -> new SignItem(signProps, standing, wall);
+      burnableSignItem = (standing, wall) -> new StandingAndWallBlockItem(standing, wall, Direction.DOWN, signProps);
       burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps);
     }
 
@@ -260,18 +263,18 @@ public class BlockDeferredRegister extends EnumDeferredRegister<Block> implement
     DeferredBlock<RotatedPillarBlock> wood = register(name + "_wood", () -> new StrippableLogBlock(strippedWood, behaviorCreator.apply(WoodBlockObject.WoodVariant.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0f)), burnable300);
 
     // doors
-    DeferredBlock<DoorBlock> door = register(name + "_door", () -> new DoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().pushReaction(PushReaction.DESTROY)), burnableTallItem);
+    DeferredBlock<DoorBlock> door = register(name + "_door", () -> new DoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().pushReaction(PushReaction.POPPED)), burnableTallItem);
     DeferredBlock<TrapDoorBlock> trapdoor = register(name + "_trapdoor", () -> new TrapDoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn(net.minecraft.world.level.block.Blocks::never)), burnable300);
     DeferredBlock<FenceGateBlock> fenceGate = register(name + "_fence_gate", () -> new FenceGateBlock(woodType, fenceProps), burnable300);
     // redstone
-    BlockBehaviour.Properties redstoneProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().pushReaction(PushReaction.DESTROY).strength(0.5F);
+    BlockBehaviour.Properties redstoneProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().pushReaction(PushReaction.POPPED).strength(0.5F);
     DeferredBlock<PressurePlateBlock> pressurePlate = register(name + "_pressure_plate", () -> new PressurePlateBlock(setType, redstoneProps), burnable300);
     DeferredBlock<ButtonBlock> button = register(name + "_button", () -> new ButtonBlock(setType, 30, redstoneProps), burnableItem.apply(100));
     // signs
     DeferredHolder<Block,StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new StandingSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F)));
-    DeferredHolder<Block,WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new WallSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F).lootFrom(standingSign)));
+    DeferredHolder<Block,WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new WallSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F).overrideLootTable(standingSign.get().getLootTable()).overrideDescription(standingSign.get().getDescriptionId())));
     DeferredHolder<Block,CeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new CeilingHangingSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F)));
-    DeferredHolder<Block,WallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new WallHangingSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F).lootFrom(hangingSign)));
+    DeferredHolder<Block,WallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new WallHangingSignBlock(woodType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollision().strength(1.0F).overrideLootTable(hangingSign.get().getLootTable()).overrideDescription(hangingSign.get().getDescriptionId())));
     // tell mantle to inject these into the TE
     RegistrationHelper.registerSignBlock(standingSign);
     RegistrationHelper.registerSignBlock(wallSign);
@@ -380,10 +383,8 @@ public class BlockDeferredRegister extends EnumDeferredRegister<Block> implement
    * @return  Potted block instance
    */
   public DeferredHolder<Block,FlowerPotBlock> registerPotted(String name, Supplier<? extends Block> block) {
-    FlowerPotBlock flowerPot = (FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT;
-    DeferredHolder<Block,FlowerPotBlock> potted = registerNoItem("potted_" + name, () -> new FlowerPotBlock(() -> flowerPot, block, POTTED_PROPS));
-    flowerPot.addPlant(resource(name), potted);
-    return potted;
+    // the pot block adds itself to the vanilla pot's plant map when built
+    return registerNoItem("potted_" + name, () -> new FlowerPotBlock(block.get(), POTTED_PROPS));
   }
 
   /** Registers a potted form of the given block using the vanilla pot */

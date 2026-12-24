@@ -1,5 +1,6 @@
 package slimeknights.mantle.loot.modifier;
 
+import com.jaymostinkering.neo.common.loot.LootFunctions;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.mojang.serialization.MapCodec;
@@ -28,7 +29,7 @@ public class AddEntryLootModifier extends LootModifier {
   public static final MapCodec<AddEntryLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(inst.group(
     ILootModifierCondition.LOADER.codec().listOf().fieldOf("post_conditions").forGetter(m -> m.modifierConditions),
     LootPoolEntries.CODEC.fieldOf("entry").forGetter(m -> m.entry),
-    LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(m -> m.functions))
+    LootItemFunctions.TYPED_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(m -> m.functions))
   ).apply(inst, AddEntryLootModifier::new));
 
   /** Additional conditions that can consider the previously generated loot */
@@ -44,7 +45,7 @@ public class AddEntryLootModifier extends LootModifier {
     this.modifierConditions = modifierConditions;
     this.entry = entry;
 		this.functions = functions;
-		this.combinedFunctions = LootItemFunctions.compose(functions);
+		this.combinedFunctions = LootFunctions.compose(functions);
 	}
 
   /** Creates a builder for this loot modifier */
@@ -67,7 +68,7 @@ public class AddEntryLootModifier extends LootModifier {
       }
     }
     // generate the actual entry
-    Consumer<ItemStack> consumer = LootItemFunction.decorate(this.combinedFunctions, generatedLoot::add, context);
+    Consumer<ItemStack> consumer = stack -> generatedLoot.add(this.combinedFunctions.apply(stack, context));
     entry.expand(context, generator -> generator.createItemStack(consumer, context));
 		return generatedLoot;
 	}

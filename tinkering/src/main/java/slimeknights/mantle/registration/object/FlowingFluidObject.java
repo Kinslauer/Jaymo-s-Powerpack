@@ -1,5 +1,6 @@
 package slimeknights.mantle.registration.object;
 
+import net.minecraft.core.registries.Registries;
 import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -33,7 +34,7 @@ public class FlowingFluidObject<F extends FlowingFluid> extends FluidObject<F> {
   /** Main constructor */
   public FlowingFluidObject(Identifier id, @Nullable String tagName, Supplier<? extends FluidType> type, Holder<Fluid> still, Holder<Fluid> flowing, @Nullable Supplier<? extends LiquidBlock> block) {
     super(id, tagName, type, still);
-    this.localTag = FluidTags.create(id);
+    this.localTag = TagKey.create(Registries.FLUID, id);
     this.flowing = flowing;
     this.block = block;
   }

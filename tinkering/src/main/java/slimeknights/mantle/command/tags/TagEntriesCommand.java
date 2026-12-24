@@ -1,5 +1,7 @@
 package slimeknights.mantle.command.tags;
 
+import net.minecraft.tags.TagEntry;
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -12,7 +14,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagLoader;
-import net.minecraft.tags.TagLoader.EntryWithSource;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.command.GeneratePackHelper;
 import slimeknights.mantle.command.MantleCommand;
@@ -65,7 +66,7 @@ public class TagEntriesCommand {
   }
 
   /** Parses a tag from the resource list */
-  public static void parseTag(List<Resource> resources, List<TagLoader.EntryWithSource> list, Identifier regName, Identifier tagName, Identifier path) {
+  public static void parseTag(List<Resource> resources, List<SourcedEntry> list, Identifier regName, Identifier tagName, Identifier path) {
     for (Resource resource : resources) {
       String packId = resource.sourcePackId();
       try (Reader reader = resource.openAsReader()) {
@@ -73,8 +74,8 @@ public class TagEntriesCommand {
         if (tagfile.replace()) {
           list.clear();
         }
-        tagfile.entries().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId)));
-        tagfile.remove().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId, true)));
+        tagfile.entries().forEach(tag -> list.add(new SourcedEntry(tag, packId, false)));
+        tagfile.remove().forEach(tag -> list.add(new SourcedEntry(tag, packId, true)));
       } catch (RuntimeException | IOException ex) {
         // failed to parse
         Mantle.logger.error("Couldn't read {} tag list {} from {} in data pack {}", regName, tagName, path, packId, ex);
@@ -83,17 +84,29 @@ public class TagEntriesCommand {
   }
 
   /** Converts the given entry list to a string tag file */
-  public static String tagToJson(List<TagLoader.EntryWithSource> entries) {
-    return GeneratePackHelper.GSON.toJson(JsonHelper.serialize(TagFile.CODEC, new TagFile(
-      // TODO: cancel out matching entries?
-      entries.stream().filter(e -> !e.remove()).map(EntryWithSource::entry).toList(),
-      true,
-      entries.stream().filter(EntryWithSource::remove).map(EntryWithSource::entry).toList()
-    )));
+  public static String tagToJson(List<SourcedEntry> entries) {
+    // TODO: cancel out matching entries?
+    return GeneratePackHelper.GSON.toJson(tagJson(
+      entries.stream().filter(e -> !e.remove()).map(SourcedEntry::entry).toList(), true,
+      entries.stream().filter(SourcedEntry::remove).map(SourcedEntry::entry).toList()));
   }
 
+  /** Writes a tag file. Removals are Fabric's "remove" list, which vanilla's tag file codec does not write. */
+  public static JsonObject tagJson(List<TagEntry> values, boolean replace, List<TagEntry> remove) {
+    JsonObject json = new JsonObject();
+    json.addProperty("replace", replace);
+    json.add("values", JsonHelper.serialize(TagEntry.CODEC.listOf(), values));
+    if (!remove.isEmpty()) {
+      json.add("remove", JsonHelper.serialize(TagEntry.CODEC.listOf(), remove));
+    }
+    return json;
+  }
+
+  /** Tag entry with the pack it came from. Vanilla's entry with source lost its removal flag, which Fabric's removals need here. */
+  public record SourcedEntry(TagEntry entry, String source, boolean remove) {}
+
   /** Saves the tag to the given path */
-  public static void saveTag(List<TagLoader.EntryWithSource> entries, Path path) {
+  public static void saveTag(List<SourcedEntry> entries, Path path) {
     try {
       Files.createDirectories(path.getParent());
       try (BufferedWriter writer = Files.newBufferedWriter(path)) {
@@ -127,7 +140,7 @@ public class TagEntriesCommand {
     }
 
     // simply create a tag builder
-    List<TagLoader.EntryWithSource> list = new ArrayList<>();
+    List<SourcedEntry> list = new ArrayList<>();
     parseTag(resources, list, regName, name, path);
 
     // builder done, ready to dump
@@ -151,7 +164,7 @@ public class TagEntriesCommand {
         context.getSource().sendSuccess(() -> message, true);
         StringBuilder builder = new StringBuilder();
         builder.append("Tag list dump of ").append(regName).append(" tag ").append(name).append(" with sources:");
-        for (TagLoader.EntryWithSource entry : list) {
+        for (SourcedEntry entry : list) {
           if (entry.remove()) {
             builder.append("\n- '");
           } else {

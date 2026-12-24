@@ -12,7 +12,7 @@ import java.util.List;
 /** Loot condition requiring one of the existing items is the given stack */
 public record ContainsItemLootModifierCondition(Ingredient ingredient, int amountNeeded) implements ILootModifierCondition {
   public static final MapCodec<ContainsItemLootModifierCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-    Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(ContainsItemLootModifierCondition::ingredient),
+    Ingredient.CODEC.fieldOf("ingredient").forGetter(ContainsItemLootModifierCondition::ingredient),
     ExtraCodecs.POSITIVE_INT.optionalFieldOf("needed", 1).forGetter(ContainsItemLootModifierCondition::amountNeeded)
   ).apply(instance, ContainsItemLootModifierCondition::new));
 

@@ -1,5 +1,6 @@
 package slimeknights.mantle.data.predicate.item;
 
+import com.jaymostinkering.neo.common.CraftingRemainder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -45,7 +46,7 @@ public interface ItemPredicate extends IJsonPredicate<Item> {
 
   /** Predicate matching any items with a remainder after crafting. */
   @SuppressWarnings("deprecation")
-  ItemPredicate HAS_CONTAINER = simple(Item::hasCraftingRemainingItem);
+  ItemPredicate HAS_CONTAINER = simple(CraftingRemainder::has);
   /** Predicate matching any items with fluid transfer registered with {@link FluidContainerTransferManager} */
   ItemPredicate MAY_HAVE_TRANSFER = simple(FluidContainerTransferManager.INSTANCE::mayHaveTransfer);
 

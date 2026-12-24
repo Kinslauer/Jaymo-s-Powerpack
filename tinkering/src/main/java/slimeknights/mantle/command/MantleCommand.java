@@ -42,10 +42,10 @@ public class MantleCommand {
     // register interesting sources
     SourcesCommand.register(Registries.LOOT_TABLE);
     SourcesCommand.register(Registries.elementsDirPath(Registries.RECIPE), (context, builder)
-      -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder));
+      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getRecipeManager().getRecipes().stream().map(recipe -> recipe.id().identifier()), builder));
 
     // add command listener
-    NeoForge.EVENT_BUS.addListener(MantleCommand::registerCommand);
+    NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, MantleCommand::registerCommand);
   }
 
   /** Registers a sub command for the root Mantle command */

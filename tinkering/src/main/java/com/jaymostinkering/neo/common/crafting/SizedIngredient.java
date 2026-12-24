@@ -15,11 +15,12 @@ import java.util.Arrays;
 
 /** An ingredient with a count, as NeoForge's SizedIngredient */
 public record SizedIngredient(Ingredient ingredient, int count) {
-  public static final MapCodec<SizedIngredient> FLAT_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+  /** 26.3 ingredients are tag or item lists with no map form, so unlike NeoForge the ingredient sits under "ingredient" here too */
+  public static final Codec<SizedIngredient> FLAT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
     Ingredient.CODEC.fieldOf("ingredient").forGetter(SizedIngredient::ingredient),
     ExtraCodecs.POSITIVE_INT.optionalFieldOf("count", 1).forGetter(SizedIngredient::count)
   ).apply(instance, SizedIngredient::new));
-  public static final Codec<SizedIngredient> NESTED_CODEC = FLAT_CODEC.codec();
+  public static final Codec<SizedIngredient> NESTED_CODEC = FLAT_CODEC;
   public static final StreamCodec<RegistryFriendlyByteBuf, SizedIngredient> STREAM_CODEC = StreamCodec.composite(
     Ingredient.CONTENTS_STREAM_CODEC, SizedIngredient::ingredient,
     ByteBufCodecs.VAR_INT, SizedIngredient::count,

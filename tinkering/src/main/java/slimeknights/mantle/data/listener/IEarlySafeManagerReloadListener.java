@@ -11,7 +11,8 @@ import java.util.concurrent.Executor;
 /** Same as {@link ISafeManagerReloadListener}, but reloads earlier. Needed to work with some parts of models. */
 public interface IEarlySafeManagerReloadListener extends PreparableReloadListener {
   @Override
-  default CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
+  default CompletableFuture<Void> reload(SharedState state, Executor backgroundExecutor, PreparationBarrier stage, Executor gameExecutor) {
+    ResourceManager resourceManager = state.resourceManager();
     return CompletableFuture.runAsync(() -> {
       if (!ModLoader.hasErrors()) {
         onReloadSafe(resourceManager);

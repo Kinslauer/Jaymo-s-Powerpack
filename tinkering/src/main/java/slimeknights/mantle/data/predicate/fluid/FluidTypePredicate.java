@@ -19,7 +19,7 @@ public record FluidTypePredicate(Set<FluidType> types) implements FluidPredicate
 
   @Override
   public boolean matches(Fluid fluid) {
-    return types.contains(fluid.getFluidType());
+    return types.contains(FluidType.of(fluid));
   }
 
   @Override

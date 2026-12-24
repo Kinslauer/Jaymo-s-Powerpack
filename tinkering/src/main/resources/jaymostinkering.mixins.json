@@ -4,6 +4,9 @@
 	"package": "com.jaymostinkering.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"BlockEntityRemovalMixin",
+		"BlockPropertiesMixin",
+		"ItemPropertiesMixin",
 		"ItemStackComponentsMixin",
 		"ItemTooltipMixin"
 	],

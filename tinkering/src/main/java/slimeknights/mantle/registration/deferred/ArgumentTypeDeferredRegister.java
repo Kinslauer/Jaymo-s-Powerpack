@@ -52,7 +52,7 @@ public class ArgumentTypeDeferredRegister extends DeferredRegister<ArgumentTypeI
   public <A extends ArgumentType<?>,T extends ArgumentTypeInfo.Template<A>,I extends ArgumentTypeInfo<A,T>> DeferredArgument<I> register(String name, Class<? super A> argumentClass, Supplier<I> supplier) {
     return register(name, () -> {
       I info = supplier.get();
-      ArgumentTypeInfos.registerByClass(RegistrationHelper.genericArgumentType(argumentClass), info);
+      ArgumentTypeInfos.BY_CLASS.put(RegistrationHelper.genericArgumentType(argumentClass), info);
       return info;
     });
   }

@@ -1,5 +1,6 @@
 package slimeknights.mantle.command;
 
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -9,7 +10,6 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.ClickEvent.Action;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -103,9 +103,24 @@ public class GeneratePackHelper {
     JsonObject meta = new JsonObject();
     JsonObject pack = new JsonObject();
     pack.addProperty("description", description);
-    pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(packType));
+    // packs from 26.x need min and max formats, which may carry a minor version
+    PackFormat format = SharedConstants.getCurrentVersion().packVersion(packType);
+    pack.addProperty("pack_format", format.major());
+    pack.add("min_format", packFormat(format));
+    pack.add("max_format", packFormat(format));
     meta.add("pack", pack);
     saveJson(meta, path);
+  }
+
+  /** Writes a pack format as a number, or as [major, minor] when it has a minor version */
+  private static com.google.gson.JsonElement packFormat(PackFormat format) {
+    if (format.minor() == 0) {
+      return new com.google.gson.JsonPrimitive(format.major());
+    }
+    com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+    array.add(format.major());
+    array.add(format.minor());
+    return array;
   }
 
   /** Creates a mcmeta to make the server datapack */
@@ -147,6 +162,6 @@ public class GeneratePackHelper {
    * @return  Clickable text component
    */
   public static MutableComponent getPathComponent(MutableComponent text, String path) {
-    return text.withStyle(style -> style.withUnderlined(true).withClickEvent(new ClickEvent(Action.OPEN_FILE, path)));
+    return text.withStyle(style -> style.withUnderlined(true).withClickEvent(new ClickEvent.OpenFile(path)));
   }
 }

@@ -1,5 +1,7 @@
 package slimeknights.mantle.block;
 
+import com.jaymostinkering.neo.common.MenuOpener;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
@@ -44,7 +46,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
     if (!world.isClientSide()) {
       MenuProvider container = this.getMenuProvider(state, world, pos);
       if (container != null) {
-        player.openMenu(container, pos);
+        MenuOpener.open(player, container, pos);
         if (player.containerMenu instanceof BaseContainerMenu<?> menu && player instanceof ServerPlayer serverPlayer) {
           menu.syncOnOpen(serverPlayer);
         }
@@ -68,16 +70,20 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
 
   /* Inventory handling */
 
-  @Override
-  protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-    if (state.getBlock() != newState.getBlock()) {
-      IItemHandler inventory = Capabilities.ItemHandler.BLOCK.getCapability(level, pos, null);
-      if (inventory != null) {
-        dropInventoryItems(state, level, pos, inventory);
-        level.updateNeighbourForOutputSignal(pos, this);
-      }
+  /**
+   * Called when the block is replaced, while the block entity is still there, to drop its items.
+   * Run from {@link com.jaymostinkering.mixin.BlockEntityRemovalMixin} in place of the block entity's own dropping.
+   */
+  public void dropInventoryOnRemove(BlockState state, Level level, BlockPos pos) {
+    IItemHandler inventory = Capabilities.ItemHandler.BLOCK.getCapability(level, pos, null);
+    if (inventory != null) {
+      dropInventoryItems(state, level, pos, inventory);
     }
-    super.onRemove(state, level, pos, newState, isMoving);
+  }
+
+  @Override
+  protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+    Containers.updateNeighboursAfterDestroy(state, level, pos);
   }
 
   /**

@@ -6,7 +6,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import net.minecraft.world.item.crafting.RecipeType;
 import slimeknights.mantle.Mantle;
 
@@ -33,11 +34,11 @@ public interface MultiRecipeHolder<T extends Recipe<?>> {
    * Gets a list of all dynamic recipes for the given vanilla recipe type.
    */
   @SuppressWarnings("unchecked") // might want it later for other recipe types
-  static <I extends RecipeInput, T extends Recipe<I>> Stream<RecipeHolder<T>> getVanillaRecipes(HolderLookup.Provider provider, RecipeManager manager, RecipeType<T> type) {
-    return manager.byType(type).stream().filter(r -> r.value().isSpecial())
+  static <I extends RecipeInput, T extends Recipe<I>> Stream<RecipeHolder<T>> getVanillaRecipes(HolderLookup.Provider provider, RecipeAccess recipes, RecipeType<T> type) {
+    return RecipeLookup.allOfType(recipes, type).stream().filter(r -> r.value().isSpecial())
       .flatMap(base -> {
         if (base.value() instanceof MultiRecipeHolder<?> multi) {
-          Identifier id = base.id();
+          Identifier id = base.id().identifier();
           try {
             return multi.getRecipes(id, provider).stream()
               .filter(r -> r.value().getType() == type)

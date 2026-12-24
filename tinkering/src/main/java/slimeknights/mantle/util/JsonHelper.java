@@ -10,7 +10,7 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -41,7 +41,17 @@ public class JsonHelper {
 
   /** Default GSON instance, use instead of creating a new instance unless you need additional type adapaters */
   public static final Gson DEFAULT_GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, new Identifier.Serializer())
+    .registerTypeAdapter(Identifier.class, new com.google.gson.TypeAdapter<Identifier>() {
+      @Override
+      public void write(com.google.gson.stream.JsonWriter out, Identifier value) throws java.io.IOException {
+        out.value(value.toString());
+      }
+
+      @Override
+      public Identifier read(com.google.gson.stream.JsonReader in) throws java.io.IOException {
+        return Identifier.parse(in.nextString());
+      }
+    })
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();
@@ -163,7 +173,7 @@ public class JsonHelper {
     // basically Identifier#tryBySeparator, but with a JSON exception instead of being nullable for the sake of the wrapped exception
     try {
       return Identifier.bySeparator(text, ':');
-    } catch (ResourceLocationException ex) {
+    } catch (IdentifierException ex) {
       throw new JsonSyntaxException("Expected " + key + " to be a resource location, was '" + text + "'", ex);
     }
   }

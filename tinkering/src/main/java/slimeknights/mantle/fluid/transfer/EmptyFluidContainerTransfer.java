@@ -1,5 +1,6 @@
 package slimeknights.mantle.fluid.transfer;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -39,7 +40,7 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer, IDi
 
   @Override
   public void addRepresentativeItems(Consumer<Item> consumer) {
-    for (ItemStack stack : input.getItems()) {
+    for (ItemStack stack : IngredientStacks.of(input)) {
       consumer.accept(stack.getItem());
     }
   }
@@ -79,7 +80,7 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer, IDi
 
   @Override
   public List<ItemStack> inputItems() {
-    return Arrays.asList(input.getItems());
+    return IngredientStacks.of(input);
   }
 
   @Override

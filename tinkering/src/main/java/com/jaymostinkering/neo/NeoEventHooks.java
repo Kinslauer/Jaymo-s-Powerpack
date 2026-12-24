@@ -15,7 +15,28 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import com.jaymostinkering.neo.common.ItemAbilities;
+import com.jaymostinkering.neo.common.ItemAbility;
+import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.BlockTransformer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Posts the game events that Fabric already has callbacks for. Events Fabric has no callback for are posted from the
@@ -25,6 +46,7 @@ public final class NeoEventHooks {
   private NeoEventHooks() {}
 
   public static void init() {
+    UseBlockCallback.EVENT.register(NeoEventHooks::toolModifiesBlock);
     UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
       if (player.isSpectator() || !NeoForge.EVENT_BUS.hasListeners(PlayerInteractEvent.RightClickBlock.class)) {
         return InteractionResult.PASS;
@@ -38,5 +60,51 @@ public final class NeoEventHooks {
     ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.level().getServer().getPlayerList(), player)));
     CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(dispatcher, environment, context)));
     CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, output) -> NeoForge.EVENT_BUS.post(new BuildCreativeModeTabContentsEvent(tab, output)));
+  }
+
+  /** Strips, flattens or tills blocks that say so through {@link IToolModifiableBlock}, as vanilla's transformers would */
+  private static InteractionResult toolModifiesBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+    if (player.isSpectator()) {
+      return InteractionResult.PASS;
+    }
+    BlockPos pos = hit.getBlockPos();
+    BlockState state = level.getBlockState(pos);
+    if (!(state.getBlock() instanceof IToolModifiableBlock block)) {
+      return InteractionResult.PASS;
+    }
+    ItemStack stack = player.getItemInHand(hand);
+    Holder<BlockTransformer> transformer = stack.get(DataComponents.BLOCK_TRANSFORMER);
+    if (transformer == null) {
+      return InteractionResult.PASS;
+    }
+    ItemAbility ability;
+    SoundEvent sound;
+    if (transformer.is(BlockTransformers.AXE)) {
+      // vanilla axes leave the block alone when the off hand holds a shield the player means to raise
+      if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive()) {
+        return InteractionResult.PASS;
+      }
+      ability = ItemAbilities.AXE_STRIP;
+      sound = SoundEvents.AXE_STRIP.value();
+    } else if (transformer.is(BlockTransformers.SHOVEL)) {
+      ability = ItemAbilities.SHOVEL_FLATTEN;
+      sound = SoundEvents.SHOVEL_FLATTEN.value();
+    } else if (transformer.is(BlockTransformers.HOE)) {
+      ability = ItemAbilities.HOE_TILL;
+      sound = SoundEvents.HOE_TILL.value();
+    } else {
+      return InteractionResult.PASS;
+    }
+    BlockState modified = block.getToolModifiedState(state, new UseOnContext(player, hand, hit), ability, false);
+    if (modified == null) {
+      return InteractionResult.PASS;
+    }
+    level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    if (!level.isClientSide()) {
+      level.setBlock(pos, modified, Block.UPDATE_ALL_IMMEDIATE);
+      level.gameEvent(GameEvent.BLOCK_CHANGE, pos, new GameEvent.Context(player, modified));
+      stack.hurtAndBreak(1, player, hand);
+    }
+    return InteractionResult.SUCCESS;
   }
 }

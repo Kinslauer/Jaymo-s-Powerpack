@@ -61,7 +61,7 @@ public class DumpAllTagsCommand {
    * @return  Integer return
    */
   private static int runForFolder(CommandContext<CommandSourceStack> context, TagSource<?> registry, Path output) {
-    Map<Identifier,List<TagLoader.EntryWithSource>> foundTags = Maps.newHashMap();
+    Map<Identifier,List<TagEntriesCommand.SourcedEntry>> foundTags = Maps.newHashMap();
     MinecraftServer server = context.getSource().getServer();
     ResourceManager manager = server.getResourceManager();
     Identifier tagType = registry.key().identifier();
@@ -75,7 +75,7 @@ public class DumpAllTagsCommand {
     }
 
     // save all tags
-    for (Entry<Identifier, List<TagLoader.EntryWithSource>> entry : foundTags.entrySet()) {
+    for (Entry<Identifier, List<TagEntriesCommand.SourcedEntry>> entry : foundTags.entrySet()) {
       Identifier location = entry.getKey();
       Path path = output.resolve(location.getNamespace() + "/" + location.getPath());
       TagEntriesCommand.saveTag(entry.getValue(), path);

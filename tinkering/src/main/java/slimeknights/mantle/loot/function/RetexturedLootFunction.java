@@ -1,5 +1,7 @@
 package slimeknights.mantle.loot.function;
 
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.item.ItemStack;
@@ -31,13 +33,13 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
    * Creates a new instance from the given conditions
    * @param conditions Conditions list
    */
-  public RetexturedLootFunction(List<LootItemCondition> conditions) {
+  public RetexturedLootFunction(Optional<Holder<LootItemCondition>> conditions) {
     super(conditions);
   }
 
   /** Creates a new instance with no conditions */
   public RetexturedLootFunction() {
-    super(List.of());
+    super(Optional.empty());
   }
 
   @Override

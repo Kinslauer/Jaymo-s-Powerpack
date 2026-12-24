@@ -25,7 +25,7 @@ public class PotionDeferredRegister extends DeferredRegister<Potion> {
 
   /** Registers a group of potions with the same effect */
   public Builder registerTypes(Holder<MobEffect> effect, int duration, int amplifier) {
-    return registerTypes(Objects.requireNonNull(effect.getKey()).location().getPath(), effect, duration, amplifier);
+    return registerTypes(effect.unwrapKey().orElseThrow().identifier().getPath(), effect, duration, amplifier);
   }
 
   /** Registers a group of potions with the same effect starting at level 1 and a duration of 3 minutes */

@@ -1,5 +1,6 @@
 package slimeknights.mantle.network.packet;
 
+import net.minecraft.world.entity.item.ItemEntity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
@@ -38,7 +39,11 @@ public record DropLecternBookPacket(BlockPos pos) implements ISimplePacket {
           ItemStack book = lecternTe.getBook().copy();
           if (!book.isEmpty()) {
             if (!player.addItem(book)) {
-              player.drop(book, false, false);
+              // drop it at the player like the old drop did, without the arm swing 26.3's drop adds
+              ItemEntity dropped = player.createItemStackToDrop(book, false, false);
+              if (dropped != null) {
+                world.addFreshEntity(dropped);
+              }
             }
 
             lecternTe.clearContent();

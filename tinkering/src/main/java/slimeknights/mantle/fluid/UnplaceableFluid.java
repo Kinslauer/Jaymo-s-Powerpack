@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 
 /** Fluid with a bucket form, but no block form (hence no flowing) */
 @AllArgsConstructor
-public class UnplaceableFluid extends Fluid {
+public class UnplaceableFluid extends Fluid implements FluidType.Holder {
   /** Forge fluid attributes builder */
   private final Supplier<? extends FluidType> type;
   /** Bucket form of the liquid, use a supplier to air if no bucket form */

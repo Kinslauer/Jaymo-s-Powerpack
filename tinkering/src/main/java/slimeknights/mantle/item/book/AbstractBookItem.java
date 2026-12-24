@@ -8,7 +8,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -57,14 +56,11 @@ public abstract class AbstractBookItem extends LecternBookItem {
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     // if the stack is in the player inventory, show the right click to open tooltip
-    Level level = context.level();
-    if (level != null && level.isClientSide()) {
-      Player player = SafeClientAccess.getPlayer();
-      if (player != null && isValidContainer(player.containerMenu)) {
-        Inventory inventory = player.getInventory();
-        if (inventory.items.contains(stack) || inventory.offhand.contains(stack)) {
-          tooltip.accept(CLICK_TO_OPEN);
-        }
+    Player player = SafeClientAccess.getPlayer();
+    if (player != null && player.level().isClientSide() && isValidContainer(player.containerMenu)) {
+      Inventory inventory = player.getInventory();
+      if (inventory.getNonEquipmentItems().contains(stack) || player.getOffhandItem() == stack) {
+        tooltip.accept(CLICK_TO_OPEN);
       }
     }
     super.appendHoverText(stack, context, display, tooltip, flag);
@@ -76,12 +72,12 @@ public abstract class AbstractBookItem extends LecternBookItem {
   }
 
   @Override
-  public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+  public InteractionResult use(Level world, Player player, InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
     if (world.isClientSide()) {
       openScreen(player, hand, stack);
     }
-    return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+    return InteractionResult.SUCCESS;
   }
 
   /** Called on the client to open the screen when right-clicked in the GUI */
@@ -96,7 +92,7 @@ public abstract class AbstractBookItem extends LecternBookItem {
       if (player.level().isClientSide()) {
         player.containerMenu.resumeRemoteUpdates();
         player.closeContainer();
-        openScreen(player, slot.getSlotIndex(), stack);
+        openScreen(player, slot.getContainerSlot(), stack);
       }
       return true;
     }

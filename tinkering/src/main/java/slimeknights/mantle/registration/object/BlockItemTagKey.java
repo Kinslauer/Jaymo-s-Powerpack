@@ -1,5 +1,6 @@
 package slimeknights.mantle.registration.object;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -11,6 +12,6 @@ import net.minecraft.world.level.block.Block;
 public record BlockItemTagKey(TagKey<Block> block, TagKey<Item> item) {
   /** Creates both tags at once */
   public static BlockItemTagKey create(Identifier id) {
-    return new BlockItemTagKey(BlockTags.create(id), ItemTags.create(id));
+    return new BlockItemTagKey(TagKey.create(Registries.BLOCK, id), TagKey.create(Registries.ITEM, id));
   }
 }

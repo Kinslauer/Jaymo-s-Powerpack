@@ -1,5 +1,6 @@
 package slimeknights.mantle.item;
 
+import com.jaymostinkering.neo.common.CraftingRemainder;
 import lombok.Getter;
 import net.minecraft.world.item.ItemStack;
 import com.jaymostinkering.neo.fluids.FluidStack;
@@ -27,7 +28,7 @@ public class ConstantFluidHandlerItem implements IFluidHandlerItem {
   }
 
   public ConstantFluidHandlerItem(FluidStack fluid, ItemStack container) {
-    this(fluid, container, container.getCraftingRemainingItem());
+    this(fluid, container, CraftingRemainder.of(container));
   }
 
   @Override

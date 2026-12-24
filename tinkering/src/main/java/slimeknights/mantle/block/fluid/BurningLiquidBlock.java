@@ -2,7 +2,10 @@ package slimeknights.mantle.block.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,12 +28,21 @@ public class BurningLiquidBlock extends LiquidBlock {
   }
 
   @Override
-  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-    if (!entity.fireImmune() && entity.getFluidTypeHeight(fluid.getFluidType()) > 0) {
-      entity.igniteForSeconds(burnTime);
-      if (entity.hurt(entity.damageSources().lava(), damage)) {
-        entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + level.random.nextFloat() * 0.4F);
-      }
+  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
+    if (!entity.fireImmune() && FluidContact.touches(state, level, pos, entity)) {
+      effects.apply(InsideBlockEffectType.CLEAR_FREEZE);
+      effects.runAfter(InsideBlockEffectType.LAVA_IGNITE, this::burn);
+    }
+  }
+
+  /** Sets the entity alight and hurts it like lava does */
+  private void burn(Entity entity) {
+    if (entity.fireImmune()) {
+      return;
+    }
+    entity.igniteForSeconds(burnTime);
+    if (entity.level() instanceof ServerLevel level && entity.hurtServer(level, entity.damageSources().lava(), damage)) {
+      entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + entity.getRandom().nextFloat() * 0.4F);
     }
   }
 

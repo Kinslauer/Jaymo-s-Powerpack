@@ -2,14 +2,13 @@ package slimeknights.mantle.loot.modifier;
 
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import com.jaymostinkering.neo.common.data.GlobalLootModifierProvider;
 import com.jaymostinkering.neo.common.loot.LootModifier;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Base builder for a global loot modifier during datagen, intended to be used with {@link GlobalLootModifierProvider} */
+/** Base builder for a global loot modifier during datagen, intended for a global loot modifier data provider */
 public abstract class AbstractLootModifierBuilder<B extends AbstractLootModifierBuilder<B>> {
   private final List<LootItemCondition> conditions = new ArrayList<>();
 

@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -111,14 +111,14 @@ public class Loadables {
 
   /* Registry access codecs */
   public static final Loadable<DataComponentPatch> DATA_COMPONENTS = new CodecLoadable.Registry<>(DataComponentPatch.CODEC, DataComponentPatch.STREAM_CODEC);
-  public static final Loadable<DataComponentPredicate> DATA_COMPONENT_PREDICATE = new CodecLoadable.Registry<>(DataComponentPredicate.CODEC, DataComponentPredicate.STREAM_CODEC);
+  public static final Loadable<DataComponentExactPredicate> DATA_COMPONENT_PREDICATE = new CodecLoadable.Registry<>(DataComponentExactPredicate.CODEC, DataComponentExactPredicate.STREAM_CODEC);
   public static final Loadable<LootPoolEntryContainer> LOOT_ENTRY = new CodecLoadable.Registry<>(LootPoolEntries.CODEC, null);
 
   /* Item Ingredients */
   /** Loadable for an item ingredient allowing empty. */
   public static final Loadable<Ingredient> ITEM_INGREDIENT = new CodecLoadable.Registry<>(Ingredient.CODEC, Ingredient.CONTENTS_STREAM_CODEC);
   /** Loadable for an item ingredient disallowing empty. */
-  public static final Loadable<Ingredient> ITEM_INGREDIENT_NONEMPTY = new CodecLoadable.Registry<>(Ingredient.CODEC_NONEMPTY, Ingredient.CONTENTS_STREAM_CODEC);
+  public static final Loadable<Ingredient> ITEM_INGREDIENT_NONEMPTY = new CodecLoadable.Registry<>(Ingredient.CODEC, Ingredient.CONTENTS_STREAM_CODEC);
   /** Loadable for an item ingredient that checks size. */
   public static final Loadable<SizedIngredient> SIZED_ITEM_INGREDIENT = new CodecLoadable.Registry<>(SizedIngredient.FLAT_CODEC, SizedIngredient.STREAM_CODEC);
 
@@ -154,7 +154,7 @@ public class Loadables {
 
   /** Creates a resource key loadable */
   public static <T> StringLoadable<ResourceKey<T>> resourceKey(ResourceKey<? extends Registry<T>> registry) {
-    return RESOURCE_LOCATION.map(key -> ResourceKey.create(registry, key), ResourceKey::location);
+    return RESOURCE_LOCATION.map(key -> ResourceKey.create(registry, key), ResourceKey::identifier);
   }
 
   /** Maps a loadable to a variant that disallows a particular value */

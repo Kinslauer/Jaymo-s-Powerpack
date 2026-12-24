@@ -19,7 +19,7 @@ public interface ICustomOutputRecipe<I extends RecipeInput> extends ICommonRecip
   /** @deprecated Item stack output not supported */
   @Override
   @Deprecated
-  default ItemStack assemble(I inv, HolderLookup.Provider access) {
+  default ItemStack assemble(I inv) {
     return ItemStack.EMPTY;
   }
 }

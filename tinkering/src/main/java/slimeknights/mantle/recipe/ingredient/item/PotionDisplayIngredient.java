@@ -27,9 +27,9 @@ import java.util.stream.Stream;
  * Matches any potion, even those with custom potion contents. If you need to just match real potions use {@link PotionIngredient} with {@link com.jaymostinkering.neo.registries.holdersets.AnyHolderSet}.
  * @see PotionIngredient
  */
-public record PotionDisplayIngredient(HolderSet<Item> items) implements ICustomIngredient {
-  public static final MapCodec<PotionDisplayIngredient> CODEC = MantleCodecs.ITEM_SET.fieldOf("items").xmap(PotionDisplayIngredient::new, PotionDisplayIngredient::items);
-  public static final StreamCodec<RegistryFriendlyByteBuf,PotionDisplayIngredient> STREAM_CODEC = MantleStreamCodecs.ITEM_SET.map(PotionDisplayIngredient::new, PotionDisplayIngredient::items);
+public record PotionDisplayIngredient(HolderSet<Item> itemSet) implements ICustomIngredient {
+  public static final MapCodec<PotionDisplayIngredient> CODEC = MantleCodecs.ITEM_SET.fieldOf("items").xmap(PotionDisplayIngredient::new, PotionDisplayIngredient::itemSet);
+  public static final StreamCodec<RegistryFriendlyByteBuf,PotionDisplayIngredient> STREAM_CODEC = MantleStreamCodecs.ITEM_SET.map(PotionDisplayIngredient::new, PotionDisplayIngredient::itemSet);
 
   /** Creates an ingredient matching a list of items */
   public static Ingredient of(HolderSet<Item> items) {
@@ -53,7 +53,7 @@ public record PotionDisplayIngredient(HolderSet<Item> items) implements ICustomI
 
   @Override
   public boolean test(ItemStack stack) {
-    return items.contains(stack.getItemHolder());
+    return itemSet.contains(stack.typeHolder());
   }
 
   @Override
@@ -67,7 +67,7 @@ public record PotionDisplayIngredient(HolderSet<Item> items) implements ICustomI
     return BuiltInRegistries.POTION.listElements()
       .flatMap(potion -> {
         PotionContents contents = new PotionContents(potion);
-        return this.items.stream().map(item -> {
+        return this.itemSet.stream().map(item -> {
           ItemStack stack = new ItemStack(item);
           stack.set(DataComponents.POTION_CONTENTS, contents);
           return stack;

@@ -30,14 +30,14 @@ import java.util.stream.Stream;
  * @see PotionDisplayIngredient
  * @see slimeknights.mantle.recipe.ingredient.fluid.PotionFluidIngredient
  */
-public record PotionIngredient(HolderSet<Potion> potion, HolderSet<Item> items) implements ICustomIngredient {
+public record PotionIngredient(HolderSet<Potion> potion, HolderSet<Item> itemSet) implements ICustomIngredient {
   public static final MapCodec<PotionIngredient> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
     MantleCodecs.POTION_SET.fieldOf("potion").forGetter(PotionIngredient::potion),
-    MantleCodecs.ITEM_SET.fieldOf("items").forGetter(PotionIngredient::items)
+    MantleCodecs.ITEM_SET.fieldOf("items").forGetter(PotionIngredient::itemSet)
   ).apply(instance, PotionIngredient::new));
   public static final StreamCodec<RegistryFriendlyByteBuf,PotionIngredient> STREAM_CODEC = StreamCodec.composite(
     MantleStreamCodecs.POTION_SET, PotionIngredient::potion,
-    MantleStreamCodecs.ITEM_SET, PotionIngredient::items,
+    MantleStreamCodecs.ITEM_SET, PotionIngredient::itemSet,
     PotionIngredient::new);
 
   /** Creates a potion ingredient matching a list of items */
@@ -87,7 +87,7 @@ public record PotionIngredient(HolderSet<Potion> potion, HolderSet<Item> items) 
   @Override
   public boolean test(ItemStack stack) {
     // must match an item, and potion must match
-    return items.contains(stack.getItemHolder()) && matches(stack, potion);
+    return itemSet.contains(stack.typeHolder()) && matches(stack, potion);
   }
 
   @Override
@@ -99,7 +99,7 @@ public record PotionIngredient(HolderSet<Potion> potion, HolderSet<Item> items) 
   public Stream<ItemStack> getItems() {
     return potion.stream().flatMap(potion -> {
       PotionContents contents = new PotionContents(potion);
-      return items.stream().map(item -> {
+      return itemSet.stream().map(item -> {
         ItemStack stack = new ItemStack(item);
         stack.set(DataComponents.POTION_CONTENTS, contents);
         return stack;

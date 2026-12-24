@@ -1,6 +1,5 @@
 package slimeknights.mantle.fluid;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +19,9 @@ public class PotionFluidType extends FluidType {
 
   @Override
   public String getDescriptionId(FluidStack stack) {
-    return Potion.getName(stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion(), "item.minecraft.potion.effect.");
+    // same key as PotionContents.getName, which only gives the component
+    PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+    return "item.minecraft.potion.effect." + contents.customName().or(() -> contents.potion().map(potion -> potion.value().name())).orElse("empty");
   }
 
   @Override
@@ -38,20 +39,20 @@ public class PotionFluidType extends FluidType {
   }
 
   /** Creates a fluid stack for the given potion */
-  public static FluidStack potionFluid(Holder<Potion> potion, int size) {
+  public static FluidStack potionFluid(net.minecraft.core.Holder<Potion> potion, int size) {
     FluidStack fluid = new FluidStack(MantleFluids.potion.get(), size);
     fluid.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
     return fluid;
   }
 
   /** Creates a fluid output for the given potion */
-  public static FluidOutput potionResult(Holder<Potion> potion, int size) {
+  public static FluidOutput potionResult(net.minecraft.core.Holder<Potion> potion, int size) {
     DataComponentPatch patch = DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(potion)).build();
     return FluidOutput.fromTag(Tags.Fluids.POTION, size, patch);
   }
 
   /** Creates a potion bucket for the given potion */
-  public static ItemStack potionBucket(Holder<Potion> potion) {
+  public static ItemStack potionBucket(net.minecraft.core.Holder<Potion> potion) {
     ItemStack stack = new ItemStack(MantleFluids.potion);
     stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
     return stack;

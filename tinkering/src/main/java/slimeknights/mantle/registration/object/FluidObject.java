@@ -1,5 +1,6 @@
 package slimeknights.mantle.registration.object;
 
+import net.minecraft.core.registries.Registries;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.Holder;
@@ -41,7 +42,7 @@ public class FluidObject<F extends Fluid> extends HolderWrapper<Fluid, F> implem
   public FluidObject(Identifier id, @Nullable String tagName, Supplier<? extends FluidType> type, Holder<Fluid> still) {
     super(still);
     this.id = id;
-    this.commonTag = tagName == null ? null : FluidTags.create(Mantle.commonResource(tagName));
+    this.commonTag = tagName == null ? null : TagKey.create(Registries.FLUID, Mantle.commonResource(tagName));
     this.type = type;
   }
 

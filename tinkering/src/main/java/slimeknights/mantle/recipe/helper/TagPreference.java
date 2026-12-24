@@ -89,7 +89,8 @@ public class TagPreference {
         return Integer.compare(indexA, indexB);
       }
       // for stability, fallback to registry name compare
-      return idA.compareNamespaced(idB);
+      int namespace = idA.getNamespace().compareTo(idB.getNamespace());
+      return namespace != 0 ? namespace : idA.getPath().compareTo(idB.getPath());
     }
   }
 

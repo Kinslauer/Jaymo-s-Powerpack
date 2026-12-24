@@ -33,7 +33,7 @@ public record UpdateLecternPagePacket(BlockPos pos, String page) implements ISim
   public void handle(IPayloadContext context) {
     if (this.page != null) {
       Player player = context.player();
-      Level world = player.getCommandSenderWorld();
+      Level world = player.level();
       if (BlockEntityHelper.isBlockLoaded(world, pos)) {
         if (world.getBlockEntity(pos) instanceof LecternBlockEntity te) {
           ItemStack stack = te.getBook();

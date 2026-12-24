@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 /** A fluid ingredient with an amount in millibuckets, as NeoForge's SizedFluidIngredient */
 public record SizedFluidIngredient(FluidIngredient ingredient, int amount) {
-  public static final MapCodec<SizedFluidIngredient> FLAT_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+  public static final Codec<SizedFluidIngredient> FLAT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
     FluidIngredient.MAP_CODEC_NONEMPTY.forGetter(SizedFluidIngredient::ingredient),
     ExtraCodecs.POSITIVE_INT.optionalFieldOf("amount", com.jaymostinkering.neo.fluids.FluidType.BUCKET_VOLUME).forGetter(SizedFluidIngredient::amount)
   ).apply(instance, SizedFluidIngredient::new));

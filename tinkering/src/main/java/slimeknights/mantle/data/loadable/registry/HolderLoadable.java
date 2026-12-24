@@ -19,7 +19,7 @@ public interface HolderLoadable<T> extends ResourceLocationLoadable<Holder<T>> {
 
   @Override
   default Identifier getKey(Holder<T> holder, TypedMap context) {
-    ResourceKey<T> key = holder.getKey();
+    ResourceKey<T> key = holder.unwrapKey().orElse(null);
     if (key != null) {
       return key.identifier();
     }
