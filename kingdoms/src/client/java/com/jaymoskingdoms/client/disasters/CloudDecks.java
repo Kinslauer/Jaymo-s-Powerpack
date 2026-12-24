@@ -210,14 +210,14 @@ public final class CloudDecks {
 			float dx = (float)(driftX[deck] + speedX[deck] * partial), dz = (float)(driftZ[deck] + speedZ[deck] * partial);
 			// a deck is never put below a mountain top under the camera (but one flying up can rise into it: CloudFog)
 			float base = Math.max(sea + DECK_HEIGHT[deck] + heightOff[deck] - (deck == 0 ? GLOOM_LOWER * gloom : 0.0F), ground + 40.0F + deck * 30.0F);
-			BASE[deck] = base;
-			DEPTH[deck] = (slices + bumps) * SLICE_GAP;
-			DENSITY[deck] = wisp ? HIGH_ALPHA : Mth.lerp(cover, 0.55F, 1.0F) * (1.0F - gapChance * 0.5F);
 			float alpha = (wisp ? HIGH_ALPHA : SLICE_ALPHA * (slices <= 2 ? 1.6F : 1.0F)) * alphaMul[deck];
 			// bumps rise on the full decks; the wispy one and low-end mode stay flat
 			int bumps = wisp || low ? 0 : BUMP_SLICES;
 			float bumpChance = Mth.lerp(heavy, BUMP_FAIR, BUMP_STORM);
 			float gapChance = GAP_FAIR * (1.0F - heavy);
+			BASE[deck] = base;
+			DEPTH[deck] = (slices + bumps) * SLICE_GAP;
+			DENSITY[deck] = wisp ? HIGH_ALPHA : Mth.lerp(cover, 0.55F, 1.0F) * (1.0F - gapChance * 0.5F);
 			if (cover < 1.0F) {
 				deck(context, poseStack, LIGHT, camera, base, dx, dz, slices, bumps, bumpChance, gapChance, light, glow, alpha * (1.0F - cover), deck, wisp);
 			}
