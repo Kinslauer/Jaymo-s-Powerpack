@@ -326,7 +326,9 @@ final class WebLineRenderer {
 		}
 		for (Player player : level.players()) {
 			// a symbiote's webs are black, with a faint sheen running along them (white or red for those strains)
-			boolean dark = com.jaymospowers.power.web.WebSymbiote.suitShown(player);
+			// (and a host's who isn't a web slinger: they swing on the tendrils, Andy 2026-12-24)
+			boolean dark = com.jaymospowers.power.web.WebSymbiote.suitShown(player) || com.jaymospowers.power.web.WebSymbiote.isBonded(player)
+				&& !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE);
 			lineStrain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
 			// both webs on one catch (a Web Whip): one web, held in both hands
 			boolean twoHanded = WebArms.twoHanded(player);

@@ -782,6 +782,15 @@ public final class WebPower implements Power {
 		if (state.lineTicks > 0 && --state.lineTicks == 0 && !state.swinging[WebNet.MAIN]) {
 			player.removeAttached(LINE);
 		}
+		tickLines(player, state);
+	}
+
+	/**
+	 * The swing lines held, every tick: what breaks them (burnt through, stretched past what they hold, the block gone), bracing on
+	 * Jump, and the grace that keeps the movement check off till you land. A web slinger's, and (Andy, 2026-12-24) any symbiote
+	 * host's swinging on the tendrils ({@link #hostTick}).
+	 */
+	private static void tickLines(ServerPlayer player, State state) {
 		tickReelTaps(player, state);
 		for (int hand = WebNet.MAIN; hand <= WebNet.OFF; hand++) {
 			if (!state.swinging[hand]) {
@@ -840,6 +849,56 @@ public final class WebPower implements Power {
 		}
 	}
 
+	/**
+	 * Each tick for a symbiote host who isn't a web slinger (from {@code WebSymbioteInfection}): the lines they swing on with the
+	 * tendrils (Andy, 2026-12-24: "they can still use the tendrils for webswinging and combat despite not having web, like all hosts
+	 * should"). The tendrils drawn in, or the symbiote gone, and they let go.
+	 */
+	static void hostTick(ServerPlayer player) {
+		// the tendrils' suit moves pose them too (WebGrind, WebTempest, WebLunge): the pose ends when its time is up, as a slinger's
+		WebPose pose = player.getAttached(POSE);
+		if (pose != null && player.level().getGameTime() - pose.start() - com.jaymospowers.combat.HeavyHold.delay(player, pose.start(), 0.0F) >= pose.ticks()) {
+			player.removeAttached(POSE);
+		}
+		State state = player.getAttached(STATE);
+		if (state == null) {
+			return;
+		}
+		if (!player.isAlive() || player.isSpectator()) {
+			player.removeAttached(STATE);
+			player.removeAttached(LINE);
+			player.removeAttached(LINE_OFF);
+			player.removeAttached(ROPE);
+			player.removeAttached(ROPE_OFF);
+			return;
+		}
+		if (!hostSwings(player)) {
+			for (int hand = WebNet.MAIN; hand <= WebNet.OFF; hand++) {
+				if (state.swinging[hand]) {
+					dropSwing(player, state, hand);
+					ServerPlayNetworking.send(player, new WebNet.SwingReject(hand));
+				}
+			}
+		}
+		if (state.lineTicks > 0 && --state.lineTicks == 0 && !state.swinging[WebNet.MAIN]) {
+			player.removeAttached(LINE);
+		}
+		tickLines(player, state);
+	}
+
+	/** Whether {@code player}, no web slinger, may swing: a symbiote host with the tendrils out. */
+	static boolean hostSwings(Player player) {
+		return !Powers.has(player, INSTANCE) && WebSymbiote.isBonded(player) && WebSymbiote.tendrilKeys(player);
+	}
+
+	/**
+	 * Server: a symbiote host (no web slinger) swinging on the tendrils or just off them, or hauled along by a tendril move (Grind's
+	 * drag, the feeding lunge): the movement check leaves them be.
+	 */
+	public static boolean hostMoving(ServerPlayer player) {
+		return !Powers.has(player, INSTANCE) && (inGrace(player) || WebGrind.dragging(player) || WebLunge.flying(player));
+	}
+
 	// ---- swing (reported by the client) -----------------------------------------------------------------------------
 
 	private void onSwing(ServerPlayer player, WebNet.Swing payload) {
@@ -847,9 +906,18 @@ public final class WebPower implements Power {
 		if (hand != WebNet.MAIN && hand != WebNet.OFF) {
 			return;
 		}
-		if (!Powers.has(player, this) || !player.isAlive() || player.isSpectator()) {
+		// (Andy, 2026-12-24) a symbiote host who isn't a web slinger swings too, on the tendrils
+		boolean host = !Powers.has(player, this) && hostSwings(player);
+		if (!Powers.has(player, this) && !host || !player.isAlive() || player.isSpectator()) {
 			if (payload.attach()) {
 				ServerPlayNetworking.send(player, new WebNet.SwingReject(hand));
+			}
+			if (!payload.attach() && player.getAttached(STATE) != null) {
+				// a let-go from a host whose tendrils just went in: that line goes too
+				State was = player.getAttached(STATE);
+				if (was.swinging[hand]) {
+					dropSwing(player, was, hand);
+				}
 			}
 			return;
 		}
@@ -906,8 +974,11 @@ public final class WebPower implements Power {
 		if (stuckTo != null) {
 			level.playSound(null, stuckTo.getX(), stuckTo.getY(), stuckTo.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.8F, 1.2F);
 		}
-		// the swinger hears their own thwip client-side; this is for everyone else (and from a shooter, its fluid is used)
-		WebShooters.fire(player, hand, true);
+		// the swinger hears their own thwip client-side; this is for everyone else (and from a shooter, its fluid is used; a host's
+		// tendril takes nothing from one)
+		if (!host) {
+			WebShooters.fire(player, hand, true);
+		}
 		level.playSound(player, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.8F, 1.8F);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, anchor.x, anchor.y, anchor.z, 5, 0.15, 0.15, 0.15, 0.01);
 	}

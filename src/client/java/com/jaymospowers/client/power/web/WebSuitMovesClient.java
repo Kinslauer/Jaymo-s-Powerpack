@@ -20,7 +20,8 @@ import net.minecraft.client.player.LocalPlayer;
 /**
  * The symbiote's suit moves from the player's side (Legends patch 4): the two remappable keys (Grind, Numpad - by default, and
  * Tempest, Numpad *), the click that starts a feeding lunge in a surge, and the stilts' input (a double tap of Jump to rise,
- * Jump held to go higher, Sneak to come down). Only what was pressed is sent; the server checks everything.
+ * Jump held to go higher, Sneak to come down). Only what was pressed is sent; the server checks everything. Any symbiote host has them
+ * (Andy, 2026-12-24), web slinger or not.
  */
 final class WebSuitMovesClient {
 	private static final int DOUBLE_TAP_TICKS = 7, TAP_HOLD_TICKS = 4;
@@ -44,7 +45,7 @@ final class WebSuitMovesClient {
 		LocalPlayer player = mc.player;
 		clock++;
 		boolean ready = player != null && mc.gui.screen() == null && player.isAlive() && !player.isSpectator() && !Downed.isDowned(player)
-			&& Powers.has(player, WebPower.INSTANCE) && WebSymbiote.isBonded(player) && !WebSymbioteClient.inputLocked();
+			&& WebSymbiote.isBonded(player) && !WebSymbioteClient.inputLocked();
 		while (grindKey.consumeClick()) {
 			if (ready && ClientPlayNetworking.canSend(WebGrind.Press.TYPE)) {
 				ClientPlayNetworking.send(new WebGrind.Press());
