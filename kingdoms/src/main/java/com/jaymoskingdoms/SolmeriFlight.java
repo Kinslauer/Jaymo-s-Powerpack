@@ -239,7 +239,7 @@ public final class SolmeriFlight {
 						double dist = Math.sqrt(dx * dx + dz * dz), ox = dist > 0.0 ? dx / dist : 0.0, oz = dist > 0.0 ? dz / dist : 0.0;
 						double up = 0.4 + level.getRandom().nextDouble() * 0.6, out = 0.1 + level.getRandom().nextDouble() * 0.15;
 						debris.setDeltaMovement(ox * out, up, oz * out);
-						debris.hurtMarked = true;
+						debris.needsSync = true;
 					}
 					break;
 				}
@@ -314,7 +314,7 @@ public final class SolmeriFlight {
 			living.hurtServer(level, level.damageSources().playerAttack(player), harm);
 			Vec3 push = living.position().subtract(player.position()).normalize();
 			living.push(push.x * 2.0, 0.5, push.z * 2.0);
-			living.hurtMarked = true;
+			living.needsSync = true;
 		}
 	}
 }
