@@ -76,7 +76,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Nothing is lost for leaving it.</b> Deeds are never taken back, so a path never fades; it only stops deepening.</li>
  * </ul>
  * A blood's paths are open to those of that blood, and to those whose look leans toward it (a hybrid look,
- * {@link HeritageVariants.Variant#hybrid}). This holds the Heartlander, Stoneborn and Tideborn paths; the other bloods'
+ * {@link HeritageVariants.Variant#hybrid}). This holds the Heartlander, Stoneborn, Tideborn and Solmeri paths; the other bloods'
  * come in later patches. Shown in the heritage picker's Paths section and on the Character page.
  */
 public final class HeritagePaths {
@@ -116,6 +116,14 @@ public final class HeritagePaths {
 	static final float MOTHER_CALM = 0.15F;
 	static final double MOTHER_REACH = 24.0, SURGE_REACH = 6.0, SURGE_SHOVE = 1.4;
 	static final float SURGE_HURT = 4.0F;
+	/** Keeper of the Ring: harm taken off per step near water, and off what a beast does (shares; both count); how near water is near (blocks). */
+	static final float RING_KEEPS = 0.04F;
+	static final int RING_WATER = 6;
+	/** The Sailing: a flight longer, and faster, per step (shares). */
+	static final float SAIL_LONGER = 0.2F, SAIL_FASTER = 0.05F;
+	/** The Wanted Throne: the gold grows faster from a duel won, per step (share); what one counts for (measuring arms: 1). */
+	static final float THRONE_LEARNS = 0.2F;
+	static final int THRONE_DUEL = 5;
 
 	/** The paths. Each counts one kind of deed ({@code open}: how many open it). Their names are placeholders Andy may rename. */
 	public enum Path {
@@ -127,7 +135,10 @@ public final class HeritagePaths {
 		SB_LANTERN(Heritage.Kind.STONEBORN, Items.LANTERN, 40),
 		TB_REEF(Heritage.Kind.TIDEBORN, Items.TUBE_CORAL, 900),
 		TB_SALT(Heritage.Kind.TIDEBORN, Items.OAK_BOAT, 1200),
-		TB_MOTHER(Heritage.Kind.TIDEBORN, Items.HEART_OF_THE_SEA, 40);
+		TB_MOTHER(Heritage.Kind.TIDEBORN, Items.HEART_OF_THE_SEA, 40),
+		SM_RING(Heritage.Kind.SOLMERI, Items.PRISMARINE_SHARD, 30),
+		SM_SAIL(Heritage.Kind.SOLMERI, Items.FEATHER, 600),
+		SM_THRONE(Heritage.Kind.SOLMERI, Items.GOLDEN_HELMET, 10);
 
 		public final Heritage.Kind blood;
 		public final net.minecraft.world.item.Item icon;
@@ -412,10 +423,49 @@ public final class HeritagePaths {
 		}
 		if (Ships.aboard(player) != null) {
 			deed(player, Path.TB_SALT, 1);
+			deed(player, Path.SM_SAIL, 1);
+		} else if (GravitasPlayers.flying(player)) {
+			deed(player, Path.SM_SAIL, 1);
 		}
 		if (server.getTickCount() % BORROW_TICKS == 0) {
 			borrowed(player);
 		}
+	}
+
+	/** (From {@link GravitasPlayers}) {@code player} beat {@code foe}, who fought back: a beast, or anything at the water's edge, is the ring's to keep. */
+	static void beaten(ServerPlayer player, LivingEntity foe) {
+		if (ofBlood(player, Path.SM_RING) && (beast(foe) || byWater(player))) {
+			deed(player, Path.SM_RING, 1);
+		}
+	}
+
+	/** An animal, or a monster that is neither a person nor one of the dead (Solmere's trolls, gorgons and harpies among them), or a thing of the water. */
+	private static boolean beast(Entity e) {
+		return e instanceof LivingEntity living && Valor.beast(living) && !e.is(EntityTypeTags.UNDEAD) || e.is(EntityTypeTags.AQUATIC);
+	}
+
+	private static boolean byWater(LivingEntity e) {
+		if (e.isInWater()) {
+			return true;
+		}
+		BlockPos at = e.blockPosition();
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-RING_WATER, -3, -RING_WATER), at.offset(RING_WATER, 0, RING_WATER))) {
+			if (((p.getX() - at.getX() ^ p.getZ() - at.getZ()) & 1) == 0 && e.level().isLoaded(p) && e.level().getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (From {@link Gravitas#dealt}) the share of a blow that reaches {@code player}, for the Keeper of the Ring. */
+	static float ringKeeps(Player player, net.minecraft.world.damagesource.DamageSource source) {
+		int step = source.getEntity() == null || source.getEntity() == player ? 0 : step(player, Path.SM_RING);
+		return step <= 0 ? 1.0F : 1.0F - RING_KEEPS * step * ((byWater(player) ? 1 : 0) + (beast(source.getEntity()) ? 1 : 0));
+	}
+
+	/** (The client's, flying by Gravitas) how much faster, times, for one on the Sailing. */
+	public static float sails(Player player) {
+		return 1.0F + SAIL_FASTER * stepsShown(player, Path.SM_SAIL);
 	}
 
 	/** Borrowed Blood: a minute among folk of other bloods counts, and toward the blood you've lived among most. */

@@ -18,6 +18,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,8 +29,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -83,6 +86,7 @@ public final class Solmere {
 		SolmereVisitors.init();
 		SolmereDuel.init();
 		SolmereThrone.init();
+		SolmereTesters.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 
@@ -153,6 +157,33 @@ public final class Solmere {
 		return new BlockPos(at[0], level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[0], at[1]), at[1]);
 	}
 
+	/** How far out past the ring of sea the wild islands are looked over for a place to stand, and how high above the sea it may be (blocks). */
+	private static final int ISLES_FROM = 1300, ISLES_TO = 2600, ISLE_LOW = 2, ISLE_HIGH = 40, ISLE_TRIES = 200;
+
+	/** Dry ground on one of the wild islands, or null if none was found. */
+	public static @Nullable BlockPos isle(ServerLevel level) {
+		RandomSource random = level.getRandom();
+		ChunkGenerator generator = level.getChunkSource().getGenerator();
+		int sea = generator.getSeaLevel() - 1, made = 0;
+		for (int tries = 0; tries < ISLE_TRIES && made < 8; tries++) {
+			double turn = random.nextDouble() * Math.PI * 2.0, off = ISLES_FROM + random.nextDouble() * (ISLES_TO - ISLES_FROM);
+			int x = (MIN_X + MAX_X) / 2 + (int)(Math.cos(turn) * off), z = (MIN_Z + MAX_Z) / 2 + (int)(Math.sin(turn) * off);
+			// (asked of the generator first, which makes no land)
+			int bed = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+			if (inHomeland(x, z) || bed < sea + ISLE_LOW || bed > sea + ISLE_HIGH) {
+				continue;
+			}
+			made++;
+			level.getChunk(x >> 4, z >> 4);
+			BlockPos feet = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (level.getFluidState(feet.below()).isEmpty() && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)
+				&& level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+				return feet;
+			}
+		}
+		return null;
+	}
+
 	/** Why nobody can come down just now, or null if they can. Asking sets the fetch going. */
 	public static @Nullable Component closed(MinecraftServer server) {
 		if (SolmereMap.ready()) {
@@ -185,6 +216,7 @@ public final class Solmere {
 				return 1;
 			}))
 			.then(Commands.literal("challenger").executes(c -> SolmereThrone.hasten(c.getSource().getServer()) ? 1 : 0))
+			.then(Commands.literal("tester").executes(c -> SolmereTesters.come(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("go").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				ServerLevel level = c.getSource().getServer().getLevel(LEVEL);

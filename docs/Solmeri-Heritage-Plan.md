@@ -96,9 +96,15 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
    player's own and opens on the backpack key; All of It covers the arms and shoulders until step 5's chest art.
 3. (Built) The heritage: the blood, its body and flaws, the wake at the throne, the next life, marriage and children. `SolmeriKin`
    (Kingdoms) holds courting, where they live, the children and the towns. Settled while building: a kind word is worth 15 hearts, once
-   a day; "raised on heavy ground" is more than half of growing up; towns mind for a day after seeing it from within 24 blocks; until
-   step 4 every Solmeri-born player is city-born.
-4. The three kinds, the start, the three paths, the ones who come to test you.
+   a day; "raised on heavy ground" is more than half of growing up; towns mind for a day after seeing it from within 24 blocks.
+4. (Built) The three kinds, their starts, the three paths, the ones who come to test you, and measuring arms. The kinds are looks of the
+   blood (`HeritageVariants`: city-born, `ISLANDBORN`, `STAYEDBLOOD`), the paths are in `HeritagePaths`, the testers in `SolmereTesters`
+   (Powers). Settled while building: each kind wakes in its own place on the one Solmeri start; the Keeper of the Ring opens at 30 beasts
+   or fights by water (within 6 blocks), the Sailing at ten minutes in the air or aboard, the Wanted Throne at two duels won; every step
+   of the ring is 4% off near water and 4% off from beasts, of the sailing a fifth longer and 5% faster, of the throne a fifth more from
+   a duel; a tester comes by day, in the open, in the Overworld; monsters blundering into their fight do nothing to them; being turned
+   away is talked about for ten days; measuring arms goes to whoever's gold climbs further, a coin toss when even, and is worth 20 of a
+   fair fight's 100 either way, once a day.
 5. The plates over weapons and the chest, once that art is drawn.
 
 ## Settle before building

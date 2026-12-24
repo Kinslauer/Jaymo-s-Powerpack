@@ -30181,3 +30181,29 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - All of It, on the ] wheel's Heritage slice: ten seconds of plates over the whole arm, when nothing throws you back, then bare arms for a minute.
 - `GravitasPlayers`, `GravitasClient` (new), `Gravitas`, `HeritageWheel`.
 - Built, with a game test; not played.
+
+## 0.25.10 (2026-12-24): The Solmeri as a blood: born to it, courting one, and their children (#4055)
+
+- A new blood, Solmeri. Taking their throne wakes it: from your next life you can be born to it (the birthplace page, or "Of another
+  blood", which wakes you in the great city on Solmere, one of their own). Their points are Might and Grit; gifts and flaws are Gravitas's.
+- With leave to stay on Solmere you can talk, joke, flirt, bring gifts and marry any grown Solmeri but the ruler. A kind word about their
+  arms is worth more than a gift, once a day. A stranger's ring is turned down.
+- Ask a Solmeri husband or wife where to live: home with you, or back on Solmere. Either way counts as being at home together.
+- A Solmeri's child always has golden hands, whatever blood it takes; one such parent is enough. The gold climbs only in a child who spent
+  more than half of growing up on heavy ground.
+- Living on as your child leaves the plates with the elder; the child starts with their own.
+- Townsfolk who see the gold on a player's arms keep their distance for a day. Until then nobody can tell.
+- The Solmeri themselves are now of this blood; no village-born villager ever is.
+- `SolmeriKin` (new), `Heritage`, `VillagerHeritage`, `GravitasPlayers`, `ZFighterFolk`, `Prejudice`, `Lineage`, `LifeStory`.
+- Built, with a game test; not played.
+
+## 0.25.11 (2026-12-24): The Solmeri's three kinds, and their three paths (#4058)
+
+- Three kinds of Solmeri to be born as. City-born: as before. Island-born: the gold starts a step further up, the city calls you
+  ringward, and you wake on the wild islands past the ring of sea. The blood that stayed: the gold never climbs past the forearm, but
+  time away from heavy ground costs nothing, and you wake in an ordinary town.
+- Three paths. Keeper of the Ring: less harm near water and from beasts. The Sailing: longer, faster flight. The Wanted Throne: the gold
+  climbs faster from a duel won.
+- Measuring arms with one of the Solmeri is worth a little toward the next step, once a day.
+- `HeritageVariants`, `HeritagePaths`, `GravitasPlayers`, `Gravitas`, `SolmeriKin`, `LifeStory`, `GravitasClient`.
+- Built, with game tests; not played. The kinds wear the same plates until their own are drawn.

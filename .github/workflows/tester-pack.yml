@@ -43,7 +43,7 @@ jobs:
           done
           exit 1
       - name: Build the mods and list the pack
-        run: sh ./gradlew packwizList --no-daemon --stacktrace -x test
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" packwizList --no-daemon --stacktrace -x test
       - name: The last published pack
         run: |
           if git fetch --depth 1 origin tester-pack; then
