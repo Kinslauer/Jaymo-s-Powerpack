@@ -60,6 +60,22 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 - A Solmeri comes to test you about every twenty game days.
 - Lose the throne and you keep the plates; the glowing lines go out.
 
+**The blood** (https://claude.ai/artifact/RCHA2L66ZXwLoAU3YRjEhs, answered 2026-12-24)
+- Courting: once you have earned your stay, like anyone else; a kind word about their arms goes further than a gift. Any grown Solmeri but
+  the ruler. You ask them where to live: home with you, or on Solmere where you visit.
+- Children: golden hands every time, whatever blood they take; one Solmeri parent is enough. The gold climbs only on heavy ground: raised
+  on Solmere they reach what other Solmeri have, raised at home it stays at the hands. A player without the blood who won the throne can
+  have some Solmeri-born children.
+- Body: built like anyone; nobody can tell until the arms show. Points: Might and Grit.
+- Towns don't mind until they see the gold, then keep their distance for a while; nobody knows what it is.
+- Starts, pickable once you have won the throne in an earlier life: city-born in the great city, island-born on the wild islands, stayed
+  blood in an ordinary town. Born on Solmere you are one of them and may stay; the throne must still be won.
+- Kinds: city-born as built; island-born start a step further up, but the city treats them as ringward; stayed blood never gets past the
+  forearm, but time away from heavy ground costs it nothing.
+- Paths: ring: harder to hurt near water and against beasts; sailing: longer and faster flight; throne: gold grows faster from duels.
+- Testers: a win counts as a Solmeri warrior does, a loss sets you back a step for a day. You can turn them away; they leave unimpressed
+  and the Solmeri talk about it. Measuring arms gives bragging and a little growth once a day (about a fifth of a fair fight).
+
 ## Where it fits in the code
 - The look: `ValorLook` and `ValorPlates` (Kingdoms client) draw a coat and plates from a look, a rank and a shape. Gravitas needs its own
   data beside `Valor.VALOR`, because `Valor.unbound` refuses Valor to a player who is a Z Fighter.
@@ -78,7 +94,10 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
    building: a player's plates crack at a quarter of their health, because a twentieth of twenty is one point and any hit would do it;
    running is being 24 blocks from something that hurt you in the last 15 seconds and is still after you; the extra row is the
    player's own and opens on the backpack key; All of It covers the arms and shoulders until step 5's chest art.
-3. The heritage: the blood, its body and flaws, the wake at the throne, the next life, marriage and children.
+3. (Built) The heritage: the blood, its body and flaws, the wake at the throne, the next life, marriage and children. `SolmeriKin`
+   (Kingdoms) holds courting, where they live, the children and the towns. Settled while building: a kind word is worth 15 hearts, once
+   a day; "raised on heavy ground" is more than half of growing up; towns mind for a day after seeing it from within 24 blocks; until
+   step 4 every Solmeri-born player is city-born.
 4. The three kinds, the start, the three paths, the ones who come to test you.
 5. The plates over weapons and the chest, once that art is drawn.
 

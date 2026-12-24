@@ -436,6 +436,8 @@ public final class HeritageKits {
 		kind(Heritage.Kind.SWARM, Move.NONE, Perk.IRON_MEND, Perk.MINERAL_DIET);
 		// the Hornkin: the horn charge; their gift and flaw (fire's half harm, the Nether sickness) are HornkinBlood's
 		kind(Heritage.Kind.HORNKIN, Move.HORN_CHARGE, Perk.NONE, Perk.NONE);
+		// the Solmeri: no move; gifts and flaws are their golden arms' (Gravitas, whose All of It is on the heritage key)
+		kind(Heritage.Kind.SOLMERI, Move.NONE, Perk.NONE, Perk.NONE);
 		// the looks with a race of their own
 		// (0.7.490) the look's own +3% speed is its gift: no second SWIFT on top
 		look(HeritageVariants.Variant.SUNFRECKLED, Move.MESSENGERS_DASH, Perk.NONE, Perk.HUNGRY);

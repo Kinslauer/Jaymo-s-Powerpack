@@ -4685,6 +4685,22 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method solmereLanding;
+	private static boolean lookedForSolmere;
+
+	/** An open place in the Solmeri's city, on {@code solmere}; null without Powers, or while the homeland isn't there. */
+	static net.minecraft.core.@Nullable BlockPos solmereLanding(net.minecraft.server.level.ServerLevel solmere) {
+		try {
+			if (!lookedForSolmere) {
+				lookedForSolmere = true;
+				solmereLanding = Class.forName("com.jaymospowers.power.zfighter.solmere.Solmeri").getMethod("landing", net.minecraft.server.level.ServerLevel.class);
+			}
+			return solmereLanding == null ? null : (net.minecraft.core.BlockPos)solmereLanding.invoke(null, solmere);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** (0.7.415) Powers' one-player start entries ({@code start(ServerPlayer, BiPredicate)}), by class; null for one that isn't there. */
 	private static final java.util.Map<String, java.lang.invoke.@Nullable MethodHandle> STARTS = new java.util.HashMap<>();
 

@@ -270,7 +270,7 @@ public final class SolmereThrone {
 
 	/** Whether {@code player} may ask {@code ruler} for the throne now. */
 	static boolean mayAsk(ServerPlayer player, LivingEntity ruler) {
-		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.of(player).earned()
+		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.earned(player)
 			&& reign(player.level().getServer()).holder().isEmpty() && !SolmereVisitors.crossed(player)
 			&& player.level().getGameTime() >= player.getAttachedOrElse(NEXT, 0L);
 	}

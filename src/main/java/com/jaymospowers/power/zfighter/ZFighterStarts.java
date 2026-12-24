@@ -217,6 +217,7 @@ public final class ZFighterStarts {
 				case "moon" -> moon(server, player, random, free);
 				case "verdant" -> verdant(server, player, random, free);
 				case "rustfall" -> rustfall(server, player, random, free);
+				case "solmere" -> solmere(server, player);
 				case "maw" -> maw(server, player, free);
 				case "demon" -> demon(server, player, random, free);
 				case "afterlife" -> ZFighterAfterlife.strand(player, server.overworld(), back, free);
@@ -510,6 +511,18 @@ public final class ZFighterStarts {
 	}
 
 	// ---------------------------------------------------------------- Rustfall
+
+	/** Born Solmeri: on open ground in the great city, one of its own; the compass points to where pods come down. */
+	private static boolean solmere(MinecraftServer server, ServerPlayer player) {
+		ZFighterSpace.Dest dest = ZFighterSpace.DESTS[ZFighterSpace.SOLMERE];
+		ServerLevel solmere = server.getLevel(dest.level());
+		if (solmere == null || com.jaymospowers.power.zfighter.solmere.Solmere.closed(server) != null) {
+			return false;
+		}
+		put(player, solmere, com.jaymospowers.power.zfighter.solmere.Solmere.landing(solmere));
+		give(player, compass(dest.level(), ZFighterSpace.pad(solmere, dest)));
+		return true;
+	}
 
 	private static boolean rustfall(MinecraftServer server, ServerPlayer player, RandomSource random, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
 		ZFighterSpace.Dest dest = ZFighterSpace.DESTS[ZFighterSpace.RUSTFALL];

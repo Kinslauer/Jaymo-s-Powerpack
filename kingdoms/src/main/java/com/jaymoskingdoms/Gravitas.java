@@ -203,6 +203,13 @@ public final class Gravitas {
 		}
 	}
 
+	/** {@code e} is born with golden hands, and no more than that; as they are if they have it already. */
+	public static void born(LivingEntity e) {
+		if (of(e) == null) {
+			e.setAttached(GRAVITAS, new Data(e.getRandom().nextInt(Shape.values().length), 0));
+		}
+	}
+
 	static int roll(RandomSource random, int standing) {
 		if (standing == 2) {
 			return SHOULDER;

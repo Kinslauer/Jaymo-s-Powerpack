@@ -37,7 +37,7 @@ public final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -51,6 +51,9 @@ public final class SolmereArms {
 				Class<?> players = Class.forName("com.jaymoskingdoms.GravitasPlayers");
 				wake = players.getMethod("wake", ServerPlayer.class);
 				won = players.getMethod("won", ServerPlayer.class, LivingEntity.class);
+				Class<?> kin = Class.forName("com.jaymoskingdoms.SolmeriKin");
+				welcome = kin.getMethod("welcome", ServerPlayer.class, boolean.class);
+				kindWord = kin.getMethod("kindWord", ServerPlayer.class, LivingEntity.class);
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
@@ -108,11 +111,17 @@ public final class SolmereArms {
 			call(wake, player);
 		}
 		call(rules, player, holds);
+		call(welcome, player, SolmereVisitors.welcome(player));
 	}
 
 	/** {@code player} beat {@code foe} in a fight they agreed on. */
 	static void won(ServerPlayer player, LivingEntity foe) {
 		call(won, player, foe);
+	}
+
+	/** {@code player} had a kind word for {@code npc}'s arms: nothing goes to a Solmeri's heart faster. */
+	static void kindWord(ServerPlayer player, LivingEntity npc) {
+		call(kindWord, player, npc);
 	}
 
 	/** Whether {@code e} has plates cracked off today. */

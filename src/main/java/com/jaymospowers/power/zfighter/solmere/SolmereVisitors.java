@@ -41,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * crosses them by striking one of them, by stealing (what is in their chests, or the gold and gems out of their walls) within
  * sight of one, or by setting foot in the great castle uninvited; elsewhere they are only warned off. Once crossed, the city is
  * after them until they leave Solmere or die. Whoever has beaten a warrior in a fair duel ({@link SolmereDuel}) may stay as long
- * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey.
+ * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey. One
+ * born Solmeri is one of their own, and may do all that from the start.
  */
 public final class SolmereVisitors {
 	/** The great castle (its walls and towers; the causeway up to it is outside). */
@@ -141,9 +142,17 @@ public final class SolmereVisitors {
 		return of(player).crossed() && !SolmereThrone.holds(player);
 	}
 
-	/** Whether {@code player} beat a warrior, or holds the throne: they may stay, and go into the castle. */
+	/** Kingdoms' tag on a player born Solmeri: one of their own, who needs nobody's leave. */
+	static final String BLOOD_TAG = "jaymoskingdoms_heritage_solmeri";
+
+	/** Whether {@code player} beat a warrior, or was born one of them. */
+	static boolean earned(ServerPlayer player) {
+		return of(player).earned() || player.entityTags().contains(BLOOD_TAG);
+	}
+
+	/** Whether {@code player} beat a warrior, was born here, or holds the throne: they may stay, and go into the castle. */
 	static boolean welcome(ServerPlayer player) {
-		return of(player).earned() || SolmereThrone.holds(player);
+		return earned(player) || SolmereThrone.holds(player);
 	}
 
 	static void earn(ServerPlayer player) {

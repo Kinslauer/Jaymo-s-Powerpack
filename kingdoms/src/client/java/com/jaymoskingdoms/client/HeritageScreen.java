@@ -492,6 +492,7 @@ final class HeritageScreen extends Screen {
 			case SWARM -> 0xFFB277F0;
 			case HORNKIN -> 0xFF8A3A2A;
 			case ILLAGER -> 0xFF6A7A7A;
+			case SOLMERI -> 0xFFC9A24A;
 			default -> ACCENT;
 		};
 	}

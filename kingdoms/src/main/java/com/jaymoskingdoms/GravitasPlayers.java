@@ -153,12 +153,42 @@ public final class GravitasPlayers {
 
 	/** Called by Powers (reflection), every second while {@code player} holds the throne: the plates are theirs from then on. */
 	public static void wake(ServerPlayer player) {
+		// (the blood is for their next life, and their children)
+		Heritage.unlockForLater(player, Heritage.Kind.SOLMERI);
+		born(player, 0);
+	}
+
+	/** {@code player} has the plates, up to {@code reach} (a Solmeri from birth); as they are if they have them already. */
+	static void born(ServerPlayer player, int reach) {
 		if (Gravitas.of(player) != null) {
 			return;
 		}
-		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(player.getRandom().nextInt(Gravitas.Shape.values().length), 0));
-		player.setAttached(GROWTH, Growth.NONE);
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(player.getRandom().nextInt(Gravitas.Shape.values().length), reach));
+		player.setAttached(GROWTH, new Growth(STEPS[reach], 0L, 0L));
 		risen(player);
+	}
+
+	/** {@code player} lives on as a child of theirs ({@link Lineage}): the plates stay with the elder, and the child's own ({@code own}) are theirs. */
+	static void handOver(ServerPlayer player, LivingEntity elder, Gravitas.@Nullable Data own) {
+		Gravitas.Data had = Gravitas.of(player);
+		if (had != null) {
+			elder.setAttached(Gravitas.GRAVITAS, had);
+		} else {
+			elder.removeAttached(Gravitas.GRAVITAS);
+		}
+		LIVE.remove(player.getUUID());
+		player.removeAttached(Gravitas.STATE);
+		player.removeAttached(Gravitas.BROKEN);
+		player.removeAttached(GROWTH);
+		player.removeAttached(Gravitas.GRAVITAS);
+		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
+			Skills.modifier(player, gone, gone == Attributes.JUMP_STRENGTH ? "gravitas_jump" : gone == Attributes.SAFE_FALL_DISTANCE ? "gravitas_fall" : "gravitas_firm", 0.0,
+				AttributeModifier.Operation.ADD_VALUE);
+		}
+		if (own != null) {
+			player.setAttached(Gravitas.GRAVITAS, own);
+			player.setAttached(GROWTH, new Growth(STEPS[Mth.clamp(own.reach(), 0, Gravitas.SHOULDER)], 0L, 0L));
+		}
 	}
 
 	/** Called by Powers (reflection): {@code player} beat {@code foe} in a fight the two of them agreed on, who lives. */
@@ -328,6 +358,9 @@ public final class GravitasPlayers {
 		}
 		Gravitas.back(player, Math.min(Gravitas.SHOULDER, back(g, now)));
 		Gravitas.mend(player);
+		if ((player.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) != 0 && Gravitas.left(player) >= 0) {
+			SolmeriKin.seen(player);
+		}
 		light(player, Attributes.JUMP_STRENGTH, "gravitas_jump", heavy ? 0.0 : JUMP);
 		light(player, Attributes.SAFE_FALL_DISTANCE, "gravitas_fall", heavy ? 0.0 : FALL);
 	}
