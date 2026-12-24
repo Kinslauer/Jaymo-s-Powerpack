@@ -42,7 +42,8 @@ white and grey suit from Invincible, or any other character, logo or crest.
 - Second, slightly raised layer (coat skirts, plates, mantle): body at y+16 (front 20,36), right arm y+16 (front 44,36),
   right leg y+16 (front 4,36), left arm x+16 (front 52,52), left leg x-16 (front 4,52). Everything else stays transparent.
 - Women: the game adds a chest box that repeats the body pixels x 18-35, y 21-26. Keep any buckle or slanted edge
-  out of that area on women's pictures (close the coat's slant above or below it), or it shows twice.
+  out of that area on women's pictures (close the coat's slant above or below it), or it shows twice. The raised layer has a chest box of
+  its own (x 18-35, y 37-42): keep it as clear.
 - Seams must meet: the edge column of a front face continues on the side face next to it, and hems run level all the way round.
 - Style: `docs/Vanilla-Style.md`. Hard pixels, light from above and the top left, 4 to 7 shades for each material, under about
   60 colours in a picture. No noise, blur, gradient or black outline. Shade folds as shapes.
