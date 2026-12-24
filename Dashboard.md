@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4087 Cold Sweat picks, wave 2b - soulspring lamp and soul stalk (Kitchen, 2026-12-24)
 - [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
 - [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4013 zombies keep their arms and legs after a burning body's ragdoll (Kitchen, 2026-12-23)
 - [ ] #4012 A body lying where someone downed crawls isn't flung about (Kitchen, 2026-12-23)
 - [ ] #4011 character names, never usernames, in Powers' lines (Powers, Kingdoms, Kitchen, 2026-12-23)
-- [ ] #4010 vanilla and tower shields drawn the vanilla way in first person (Powers, 2026-12-23)
-- …and 1659 older ones.
+- …and 1660 older ones.
 
 ## Health
 
