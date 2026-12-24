@@ -1,5 +1,7 @@
 package com.jaymostinkering;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
@@ -300,6 +302,27 @@ public final class SmelteryTests implements ModInitializer {
         check(helper, casting.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_BLOCK), "a block of iron is cast (tank %s, channels %s/%s/%s, basin %s mB)",
               fluids(helper, tank, "the tank").getFluidInTank(0).getAmount(), carried(helper, 1), carried(helper, 2), carried(helper, 3),
               fluids(helper, basin, "the basin").getFluidInTank(0).getAmount());
+      });
+    });
+  }
+
+  @GameTest(maxTicks = 300)
+  public void coolingCastsFinishAfterLoading(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    helper.setBlock(pos, TinkerSmeltery.searedBasin.get());
+    helper.runAfterDelay(2, () -> {
+      fluids(helper, pos, "the basin").fill(new FluidStack(TinkerFluids.moltenIron.get(), 810), FluidAction.EXECUTE);
+      helper.runAfterDelay(20, () -> {
+        CastingBlockEntity cooling = helper.getBlockEntity(pos, CastingBlockEntity.class);
+        CompoundTag saved = cooling.saveWithFullMetadata(helper.getLevel().registryAccess());
+        BlockPos at = helper.absolutePos(pos);
+        BlockState state = helper.getBlockState(pos);
+        helper.getLevel().removeBlockEntity(at);
+        BlockEntity loaded = BlockEntity.loadStatic(at, state, saved, helper.getLevel().registryAccess());
+        check(helper, loaded instanceof CastingBlockEntity, "the saved basin loads, not %s", loaded);
+        helper.getLevel().setBlockEntity(loaded);
+        helper.succeedWhen(() -> check(helper, helper.getBlockEntity(pos, CastingBlockEntity.class).getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_BLOCK),
+          "the loaded basin finishes its block"));
       });
     });
   }

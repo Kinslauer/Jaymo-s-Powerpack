@@ -588,7 +588,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
       tags.putInt(TAG_TIMER, timer);
     }
     if (currentRecipe != null) {
-      tags.putString(TAG_RECIPE, currentRecipe.id().toString());
+      tags.putString(TAG_RECIPE, currentRecipe.id().identifier().toString());
     } else if (recipeName != null) {
       tags.putString(TAG_RECIPE, recipeName.toString());
     }
