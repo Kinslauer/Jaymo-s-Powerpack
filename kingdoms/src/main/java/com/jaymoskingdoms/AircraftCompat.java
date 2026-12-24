@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #steamAeronaut}); fishermen in towns by the water sell the hopper, which lands on it ({@link #fisherman}).</li>
  * <li>Coke from the steam towns' coke yards is its best fuel ({@link #FUEL}).</li>
  * <li>Its bombs break blocks, as the ships' bomb hatches do ({@code weaponsAreDestructive}).</li>
+ * <li>It flies in our wind ({@link AircraftWinds}), and a wreck hurts everyone aboard and scatters its parts
+ * ({@link AircraftWrecks}).</li>
  * <li>It flies only in the Overworld, the Nether, the Cloud Sea and the Aether ({@link #SKIES}): never into deep space or
  * on the Moon, where there's no air to fly on.</li>
  * </ul>
@@ -84,6 +86,7 @@ public final class AircraftCompat {
 			return;
 		}
 		tune();
+		AircraftFlights.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(AircraftCompat::skies);
 		CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, TAB)).register(output -> {
 			output.getDisplayStacks().removeIf(AircraftCompat::biplane);
@@ -112,7 +115,7 @@ public final class AircraftCompat {
 		}
 	}
 
-	/** Bombs that break blocks, and coke as fuel: set on both sides at start (they aren't written back to its file). */
+	/** Bombs that break blocks, coke as fuel, and no pilot-only crash hurt: set on both sides at start (they aren't written back to its file). */
 	@SuppressWarnings("unchecked")
 	static void tune() {
 		Object config = config();
@@ -122,6 +125,8 @@ public final class AircraftCompat {
 		try {
 			Class<?> type = config.getClass();
 			type.getField("weaponsAreDestructive").setBoolean(config, true);
+			// a crash hurts everyone aboard our way (AircraftWrecks), so its own pilot-only crash hurt is off
+			type.getField("crashDamage").setFloat(config, 0.0F);
 			Field fuel = type.getField("fuelList");
 			Map<String, Integer> fuels = new HashMap<>((Map<String, Integer>)fuel.get(config));
 			fuels.putAll(FUEL);

@@ -116,7 +116,7 @@ public final class BlastMend {
 	}
 
 	/** Whether a siege's party is besieging a seat near {@code center}: the blast is the siege's, and {@link SiegeScars} keeps it. */
-	private static boolean siege(ServerLevel level, net.minecraft.world.phys.Vec3 center) {
+	static boolean siege(ServerLevel level, net.minecraft.world.phys.Vec3 center) {
 		for (WarParties.Party party : WarParties.active()) {
 			if (party.phase != WarParties.Phase.SIEGE || party.target < 0) {
 				continue;
@@ -127,6 +127,25 @@ public final class BlastMend {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * ({@link Strikes}) A great strike on settlement {@code id} counted as a disaster, whose repairs its treasury has paid for
+	 * at once: the player's holes it left are mended for the stone alone, as a monster's are.
+	 */
+	static void unpay(ServerLevel level, int id) {
+		Map<String, List<Hole>> all = new HashMap<>(level.getAttachedOrElse(HOLES, Map.of()));
+		List<Hole> holes = all.get(Integer.toString(id));
+		if (holes == null || holes.stream().noneMatch(Hole::paid)) {
+			return;
+		}
+		all.put(Integer.toString(id), holes.stream().map(h -> h.paid() ? new Hole(h.pos(), h.state(), false) : h).toList());
+		level.setAttached(HOLES, Map.copyOf(all));
+	}
+
+	/** How many holes settlement {@code id}'s builders still have to mend. */
+	static int left(ServerLevel level, int id) {
+		return level.getAttachedOrElse(HOLES, Map.<String, List<Hole>>of()).getOrDefault(Integer.toString(id), List.of()).size();
 	}
 
 	/** The hole of settlement {@code id} at {@code pos}, or null. */

@@ -29847,3 +29847,78 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
 - Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
   haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.94 (2026-12-24): towns answer a player's blasts: crime, disaster, rebuilt seats, fear (#4036)
+
+- **A crime** (Andy's destruction picks, 2026-12-23): a player's blast that wrecks a realm's buildings (a meteor, a power,
+  TNT they set off) is now Wrecking the Town, weighed by how much broke (light, middling, heavy), cried out by anyone who
+  saw it, and found out anyway when 200 blocks or more go. Not a crime against a realm at war with yours, or your own.
+  Siege engines stay the wall-breaking crime (`Strikes`, `Theft.Crime.WRECKING`).
+- **Who did it**: folk who had you in sight while the rock was coming down, or saw it come from you, tie it to you; the
+  talk of the meteor then names you ("That crater 40 blocks north of here? Aldric did that.") (`Oddities`).
+- **Guards come**: a blast now draws the guard to look, like a gunshot (`BlastFright` through `Uproar.loud`).
+- **A disaster**: a strike of 200 blocks, 3 dead, or 60 blocks out of the castle seat is a great strike: the news goes out,
+  the treasury pays, the ruler answers by temper, relief quests appear, and the town remembers it for years, naming you if
+  it knows (`DisasterRelief.strike`, `DisasterMemory`).
+- **The bill**: the town pays for its mending, then sets the cost on whoever it blames as a bounty (`Bounties.bill`).
+- **Castle seats rebuilt**: a seat is written down block by block once its chunks are loaded (`SeatPlans`, files in
+  `jaymoskingdoms_seats/`); what a strike broke of it goes to the realm's builders to lay back, like a siege breach
+  (`CityMending.seat`).
+- **Court moves**: if the seat has no room left to hold court, court moves to the best room left in another of the realm's
+  buildings, or to a vassal's keep, and comes home once the builders are done.
+- **Fear**: a new reason to leave, building for a few days after a great strike, stronger for those whose own home was
+  hit, fading as the town is mended ("Not staying where the sky falls on us") (`Emigrants`).
+- **Standing**: after a great strike your standing there drops hard, the timid run from you on sight for a few days, and a
+  ruler of a warlike temper may call it an act of war if you rule or serve a realm.
+- Game tests: `StrikeTests` (weights, disaster marks, a seat's plan and what a blast took). Built; not played.
+
+## 0.24.95 (2026-12-24): Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (#4044)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "NPCs flying them": steam town aeronauts, sky pirates and realm air
+  patrols fly gyrodynes on patrol and into fights, and kill the pilot and it goes down (biplanes are cut from the pack,
+  so gyrodynes and warships it is).
+  - A steam town with a player about keeps one of its folk up in a gyrodyne, circling the town. He goes for sky
+    pirates in reach, and for anyone who shoots at him.
+  - A realm's patrol airship, or a sky cove's airship, under way with a player about takes on a wing: a gyrodyne, or a
+    warship one time in three. It keeps station off her quarter and goes for whatever she is fighting, or for what is
+    in its own reach (for the pirates any player and the realm's flyers; for the realm the pirates). With her gone it
+    makes for home. A wing shot down is replaced only after five minutes.
+  - Gyrodynes make runs at a foe with a heavy crossbow on the nose, firing when the foe is off the nose, breaking off
+    and coming round again. Warships circle a foe while the gunner in the turret and the two mounted crossbows shoot.
+    They carry arrows for it, and coke in the boilers.
+  - With nobody of ours at the controls (pilot dead, downed or thrown out) the engine is cut and it sinks or falls. A
+    player who climbs into the empty pilot's seat has a craft of their own.
+- "Cargo Airship": with two steam towns or more, now and then a cargo airship comes in from another town, hangs over
+  the town's bell for half a minute, then sets off for the next town. Its hold carries a chest's worth of the steam
+  towns' goods (coke, iron, copper, coal, glass, bricks...), which fall where it comes down if it is shot down.
+- "Banners and dyes": a realm's or steam town's craft fly its banner and its colour on bags and hull; a sky pirate's
+  are black with a white skull banner. A player's own craft fly whatever banner they hang, as before.
+- They come and go out of every player's sight: none is put out with a player within 56 blocks of where it appears,
+  and one with no player within 176 blocks is put away.
+- Cost: each flight does a few sums a tick, one search of its surroundings a second and a ground check ahead every
+  half second, in loaded chunks only. Every ten seconds, a check over the steam towns and the patrol and pirate
+  airships. Nothing is held in memory past a craft's unloading.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.96 (2026-12-24): The Solmeri and their ships (#4043)
+
+- **Solmere's people** are villagers dressed in one uniform of three cuts (a long coat, a flying suit, old court dress): warriors with bronze plates, children without the bronze, the ruler in its colours turned round. Drawn by Codex.
+- **Three ships** fly between the round town, the great castle, the desert town, the white city and the harbour with crews of their own, and lie three minutes at each. Climb aboard by the ladders at her sides and ride along; her captain keeps the wheel. Kill him and she drifts, and it is three days before another crew takes her out.
+- For us: `SolmereShips`, `ZFighterFolk#solmeri`, `tools/castle_downloads/cut_ships.py`; a ship borne up whatever her cloth may have 12,000 blocks; `SolmeriTests`.

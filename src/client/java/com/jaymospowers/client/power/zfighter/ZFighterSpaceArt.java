@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.zfighter;
 
+import com.jaymospowers.client.power.zfighter.sky.HighSkyClient;
 import com.jaymospowers.client.power.zfighter.sky.HomeMapClient;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -69,7 +70,8 @@ final class ZFighterSpaceArt {
 				if (d > 1.0F) {
 					continue;
 				}
-				int real = index == ZFighterSpace.HOME_INDEX ? HomeMapClient.look(px, py) : 0;
+				int real = index == ZFighterSpace.HOME_INDEX ? HomeMapClient.look(px, py) : index == ZFighterSpace.SOLMERE ? HighSkyClient.solmere(px, py) : 0;
+				// Solmere wears the picture it has in the sky, and
 				// (Dege's picks) home shows its real land once its map has come, seen from above
 				int colour = real != 0 ? real : pattern(index, i * CELLS / cells, j * CELLS / cells, seed) ? look.second() : look.main();
 				// lit side, a soft rim, and the night side

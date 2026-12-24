@@ -136,6 +136,8 @@ for y in range(16):
 for y in range(32, 40):
     for x in range(0, 8):
         px[x, y] = (255, 255, 255, 255)
+# Solmere's own picture, drawn by an art agent: pasted in as it is
+img.paste(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'solmere-art', 'solmere_planet.png')).convert('RGBA'), (16, 48))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 img.save(OUT)
 print('wrote', OUT)

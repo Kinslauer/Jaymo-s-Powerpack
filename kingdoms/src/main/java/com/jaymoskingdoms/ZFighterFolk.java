@@ -97,6 +97,11 @@ public final class ZFighterFolk {
 	 * client's {@code VillagerLooks}), names and faces of MCA's own. Powers walks them round their yard.
 	 */
 	public static final String DEMON_TAG = "jaymospowers_demon_folk", DEMON_KIND = "demon_folk";
+	/**
+	 * Powers' Solmeri, the people of Solmere: people of MCA's own, children among them, whom Powers walks, flies and fights
+	 * ({@link #solmeri}); their standing is a tag as well ({@link #SOLMERI_STANDING}, ordinary, warrior, ruler, child).
+	 */
+	public static final String SOLMERI_TAG = "jaymospowers_solmeri", SOLMERI_KIND = "solmeri", SOLMERI_STANDING = "jaymospowers_solmeri_standing_";
 	/** A demon master's part ({@link #KINDS}): the three layers' masters, and the Gloam's in the Forbidden Castle. */
 	static final String DEMON_MASTER_KIND = "demon_master";
 	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
@@ -128,7 +133,8 @@ public final class ZFighterFolk {
 		// (the Tinkerer's Children) his runaway test unit, a Bio-built farmhand: BioFarmhand walks and talks for it
 		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND),
 		Map.entry(SOUL_TAG, SOUL_KIND),
-		Map.entry(DEMON_TAG, DEMON_KIND));
+		Map.entry(DEMON_TAG, DEMON_KIND),
+		Map.entry(SOLMERI_TAG, SOLMERI_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -271,6 +277,31 @@ public final class ZFighterFolk {
 		return one;
 	}
 
+	/**
+	 * Called by Powers (reflection): one of the Solmeri at {@code at} facing {@code yaw}, an MCA villager with a name and face
+	 * of MCA's own, a woman if {@code female}, a child if {@code child}, of no settlement and out of MCA's family tree. They can
+	 * be hurt and killed, and aren't held anywhere. Null without MCA.
+	 */
+	public static @Nullable LivingEntity solmeri(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child) {
+		return McaCompat.LOADED ? McaBridge.solmeri(level, at, yaw, female, child) : null;
+	}
+
+	/**
+	 * Called by Powers (reflection): {@code e}, one of the Solmeri, is of {@code standing} now (0 ordinary, 1 warrior, 2 ruler,
+	 * 3 child): grown if that is no child's, and dressed for it.
+	 */
+	public static void solmeriStanding(LivingEntity e, int standing) {
+		for (int i = 0; i <= 3; i++) {
+			if (i != standing) {
+				e.removeTag(SOLMERI_STANDING + i);
+			}
+		}
+		e.addTag(SOLMERI_STANDING + standing);
+		if (McaCompat.LOADED) {
+			McaBridge.solmeriStanding(e, standing == 3);
+		}
+	}
+
 	/** How {@code e} looks (MCA's genes, clothes, hair, gender), to be worn again. Empty without MCA. */
 	public static CompoundTag look(Entity e) {
 		return McaCompat.LOADED ? McaBridge.look(e) : new CompoundTag();
@@ -338,7 +369,7 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
-			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG)) {
+			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG) || mob.entityTags().contains(SOLMERI_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -369,6 +400,16 @@ public final class ZFighterFolk {
 	/** (0.7.405) Their bearing on MCA's screen, in place of a mood ("Bearing: Stern"). */
 	public static Component bearing(String kind) {
 		return Component.translatable("zfighter.jaymoskingdoms.bearing", Component.translatable("zfighter.jaymoskingdoms.bearing." + kind));
+	}
+
+	/** One of the Solmeri's standing, off its tag: 0 ordinary, 1 a warrior, 2 the ruler, 3 a child. */
+	static int solmeriStanding(Entity e) {
+		for (int i = 1; i < 4; i++) {
+			if (e.entityTags().contains(SOLMERI_STANDING + i)) {
+				return i;
+			}
+		}
+		return 0;
 	}
 
 	/** Their outfits ({@link Uniforms#zfighter}), or null for anyone else. */

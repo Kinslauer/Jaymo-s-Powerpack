@@ -1,0 +1,452 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.sailing.Ship;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.server.world.data.PlayerSaveData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Game tests for the Solmeri, the people of Powers' Solmere: how hardy each standing is, their children, the walls that break
+ * when one of them throws somebody, a visitor's day and crimes, the duel, the throne and its horn, and their ships.
+ */
+public final class SolmeriTests {
+	private static final String SOLMERE = "com.jaymospowers.power.zfighter.solmere.";
+	private static final int ORDINARY = 0, WARRIOR = 1, RULER = 2, CHILD = 3;
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** Powers' {@code type.name(args)}, whoever may see it (Powers isn't compiled against here). */
+	private static Object powers(final String type, final String name, final Object... args) {
+		try {
+			for (final Method m : Class.forName(type).getDeclaredMethods()) {
+				if (m.getName().equals(name) && fits(m, args)) {
+					m.setAccessible(true);
+					return m.invoke(null, args);
+				}
+			}
+		} catch (final InvocationTargetException e) {
+			throw new IllegalStateException(type + "." + name, e.getCause());
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(type + "." + name, e);
+		}
+		throw new IllegalStateException("no " + type + "." + name);
+	}
+
+	private static boolean fits(final Method m, final Object[] args) {
+		final Class<?>[] types = m.getParameterTypes();
+		if (types.length != args.length) {
+			return false;
+		}
+		for (int i = 0; i < types.length; i++) {
+			if (args[i] != null && !types[i].isPrimitive() && !types[i].isInstance(args[i])) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static PathfinderMob make(final GameTestHelper helper, final Vec3 at, final int standing) {
+		final Object made = powers(SOLMERE + "Solmeri", "make", helper.getLevel(), helper.absoluteVec(at), 0.0F, standing);
+		check(helper, made instanceof PathfinderMob, "none of the Solmeri was made");
+		check(helper, ((PathfinderMob)made).position().distanceTo(helper.absoluteVec(at)) < 1.0, "made somewhere else: %s", helper.relativeVec(((PathfinderMob)made).position()));
+		return (PathfinderMob)made;
+	}
+
+	/** {@code mob} wears the uniform's pictures that begin with {@code who}, for a man or a woman as they are, and the picture is there. */
+	private static void dressed(final GameTestHelper helper, final PathfinderMob mob, final String who) {
+		final VillagerEntityMCA villager = (VillagerEntityMCA)mob;
+		final String sex = who.equals("child_") ? "" : villager.getGenetics().getGender() == Gender.FEMALE ? "f_" : "m_";
+		final String clothes = villager.getClothes();
+		check(helper, clothes.startsWith(Uniforms.PREFIX + "solmeri/" + who + sex), "wears %s, not %s", clothes, who + sex);
+		check(helper, SolmeriTests.class.getResource("/assets/" + clothes.replace(':', '/')) != null, "no picture %s", clothes);
+	}
+
+	private static ServerPlayer visitor(final GameTestHelper helper, final Vec3 at) {
+		// (the helper's own mock players are always in creative, whom the Solmeri leave alone)
+		final ServerLevel level = helper.getLevel();
+		final CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "visitor"), false);
+		final ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+		final Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		// (their character is made: a newcomer still in MCA's creator is held up in the sky, out of harm's way, by StoryStasis)
+		PlayerSaveData.get(player).setEntityDataSet(true);
+		player.setGameMode(GameType.SURVIVAL);
+		final Vec3 to = helper.absoluteVec(at);
+		player.snapTo(to.x, to.y, to.z, 0.0F, 0.0F);
+		player.setHealth(player.getMaxHealth());
+		return player;
+	}
+
+	private static void floor(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	@GameTest
+	public void eachIsAsHardyAsTheirStanding(final GameTestHelper helper) {
+		floor(helper);
+		final float[] health = {200.0F, 400.0F, 1500.0F};
+		for (int s = ORDINARY; s <= RULER; s++) {
+			final PathfinderMob mob = make(helper, new Vec3(2.5, 1.0, 2.5), s);
+			check(helper, mob.getMaxHealth() == health[s] && mob.getHealth() == health[s], "standing %s has %s of %s health", s, mob.getHealth(), mob.getMaxHealth());
+			check(helper, mob.entityTags().contains(ZFighterFolk.SOLMERI_STANDING + s), "standing %s isn't tagged with it", s);
+			dressed(helper, mob, s == ORDINARY ? "folk_" : s == RULER ? "ruler_" : "warrior_");
+			final float was = mob.getHealth();
+			mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40.0F);
+			check(helper, mob.getHealth() < was, "standing %s can't be hurt", s);
+			mob.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aChildIsOutOfHarmsWayAndGrowsUp(final GameTestHelper helper) {
+		floor(helper);
+		final PathfinderMob child = make(helper, new Vec3(2.5, 1.0, 2.5), CHILD);
+		check(helper, child.isBaby(), "the child isn't a child");
+		dressed(helper, child, "child_");
+		final float was = child.getHealth();
+		child.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40.0F);
+		check(helper, child.isAlive() && child.getHealth() == was, "a child was hurt: %s of %s", child.getHealth(), was);
+		powers(SOLMERE + "Solmeri", "growUp", child);
+		check(helper, !child.isBaby() && child.getMaxHealth() == 200.0F, "grown up: a baby %s, %s health", child.isBaby(), child.getMaxHealth());
+		dressed(helper, child, "folk_");
+		child.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyTheirThrowsBreakWalls(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final PathfinderMob warrior = make(helper, new Vec3(1.5, 1.0, 1.5), WARRIOR);
+		final Zombie body = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3)), other = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 6));
+		// (walkers made under a test's lid are put out on top of it: OffRoofs)
+		final Vec3 stands = helper.absoluteVec(new Vec3(3.5, 1.0, 3.5));
+		body.snapTo(stands.x, stands.y, stands.z, 0.0F, 0.0F);
+		for (int x = 4; x <= 5; x++) {
+			for (int y = 1; y <= 4; y++) {
+				for (int z = 1; z <= 5; z++) {
+					helper.setBlock(new BlockPos(x, y, z), y == 4 ? Blocks.OBSIDIAN : Blocks.STONE_BRICKS);
+				}
+			}
+		}
+		final Vec3 into = helper.absoluteVec(new Vec3(1.0, 0.0, 0.0)).subtract(helper.absoluteVec(Vec3.ZERO));
+		final String breaker = "com.jaymospowers.power.zfighter.WallBreak";
+		check(helper, (int)powers(breaker, "walls", other) == 0 && (int)powers(breaker, "walls", warrior) == 3, "how many walls each goes through");
+		final var rules = level.getGameRules();
+		final boolean griefing = rules.get(GameRules.MOB_GRIEFING);
+		try {
+			rules.set(GameRules.MOB_GRIEFING, false, level.getServer());
+			check(helper, !(boolean)powers(breaker, "through", level, body, into, 3, warrior), "a wall broke with mobGriefing off");
+			rules.set(GameRules.MOB_GRIEFING, true, level.getServer());
+			check(helper, !(boolean)powers(breaker, "through", level, body, into, 0, other), "a zombie's throw broke a wall");
+			helper.assertBlockPresent(Blocks.STONE_BRICKS, new BlockPos(4, 1, 3));
+			final boolean through = (boolean)powers(breaker, "through", level, body, into, 3, warrior);
+			check(helper, through, "a warrior's throw didn't go through two blocks of stone: into %s from %s, %s and %s in the way", into,
+				helper.relativeVec(body.position()), helper.getBlockState(new BlockPos(4, 1, 3)), helper.getBlockState(new BlockPos(5, 2, 3)));
+		} finally {
+			rules.set(GameRules.MOB_GRIEFING, griefing, level.getServer());
+		}
+		helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 3));
+		helper.assertBlockPresent(Blocks.AIR, new BlockPos(5, 2, 3));
+		helper.assertBlockPresent(Blocks.STONE_BRICKS, new BlockPos(4, 1, 1));
+		helper.assertBlockPresent(Blocks.OBSIDIAN, new BlockPos(4, 4, 3));
+		warrior.discard();
+		body.discard();
+		other.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void strikingOneCrossesThemAll(final GameTestHelper helper) {
+		floor(helper);
+		final PathfinderMob mob = make(helper, new Vec3(2.5, 1.0, 2.5), ORDINARY);
+		final ServerPlayer player = visitor(helper, new Vec3(4.5, 1.0, 2.5));
+		check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "crossed", player), "crossed from the start");
+		mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);
+		check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "crossed", player), "struck one of them, and they let it go");
+		powers(SOLMERE + "SolmereVisitors", "forgive", player);
+		check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "crossed", player), "it isn't over when they are gone");
+		mob.discard();
+		player.discard();
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aWarriorBeatenInADuelLetsYouStay(final GameTestHelper helper) {
+		duel(helper, true);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aHelperSpoilsADuel(final GameTestHelper helper) {
+		duel(helper, false);
+	}
+
+	private static void duel(final GameTestHelper helper, final boolean fair) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final PathfinderMob warrior = make(helper, new Vec3(2.5, 1.0, 2.5), WARRIOR);
+		final ServerPlayer player = visitor(helper, new Vec3(4.5, 1.0, 2.5));
+		final Zombie helping = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 6));
+		check(helper, (boolean)powers(SOLMERE + "SolmereDuel", "mayAsk", player, warrior), "the warrior won't be asked");
+		powers(SOLMERE + "SolmereDuel", "begin", player, warrior);
+		// (their ground is right here, in the test; the player keeps by them)
+		final Object duel = ((java.util.Map<?, ?>)field(SOLMERE + "SolmereDuel", "DUELS")).get(player.getUUID());
+		try {
+			final var ground = duel.getClass().getDeclaredField("ground");
+			ground.setAccessible(true);
+			ground.set(duel, warrior.blockPosition());
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		final boolean[] struckEarly = {false};
+		helper.onEachTick(() -> {
+			if (!player.isRemoved() && !warrior.isRemoved()) {
+				player.setPos(warrior.getX() + 1.5, warrior.getY(), warrior.getZ());
+				player.setHealth(player.getMaxHealth());
+				if (!struckEarly[0]) {
+					struckEarly[0] = true;
+					final float was = warrior.getHealth();
+					warrior.hurtServer(level, level.damageSources().playerAttack(player), 5.0F);
+					check(helper, warrior.getHealth() == was, "a blow landed before the count");
+				}
+			}
+		});
+		final long[] ended = {0L};
+		helper.succeedWhen(() -> {
+			if (ended[0] == 0L) {
+				check(helper, powers(SOLMERE + "SolmereDuel", "foe", level, warrior) == player, "the count isn't done: dueling %s, the warrior at %s, the player at %s",
+					powers(SOLMERE + "SolmereDuel", "dueling", warrior), helper.relativeVec(warrior.position()), helper.relativeVec(player.position()));
+				ended[0] = level.getGameTime();
+				if (fair) {
+					warrior.setHealth(warrior.getMaxHealth() * 0.1F);
+				} else {
+					warrior.hurtServer(level, level.damageSources().mobAttack(helping), 1.0F);
+				}
+			}
+			check(helper, level.getGameTime() > ended[0] + 2L, "over yet?");
+			check(helper, !(boolean)powers(SOLMERE + "SolmereDuel", "dueling", warrior), "it goes on");
+			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "welcome", player) == fair, "fair %s, and welcome is not", fair);
+			check(helper, player.distanceTo(warrior) < 8.0F, "the player was taken away, %s off", player.distanceTo(warrior));
+			check(helper, warrior.isAlive() && !(boolean)powers(SOLMERE + "SolmereDuel", "mayAsk", player, warrior), "they may ask again at once");
+			warrior.discard();
+			helping.discard();
+			player.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 300)
+	public void theHornCallsThreeWarriors(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(4.5, 1.0, 4.5));
+		final Vec3 at = player.position();
+		helper.onEachTick(() -> player.setPos(at.x, at.y, at.z));
+		powers(SOLMERE + "SolmereThrone", "crown", player);
+		check(helper, (boolean)powers(SOLMERE + "SolmereThrone", "holds", player), "the throne isn't theirs");
+		powers(SOLMERE + "SolmereThrone", "horn", player);
+		helper.succeedWhen(() -> {
+			final List<?> called = List.copyOf((Collection<?>)powers(SOLMERE + "SolmereThrone", "called"));
+			check(helper, called.size() == 3, "%s came", called.size());
+			for (final Object o : called) {
+				check(helper, o instanceof PathfinderMob mob && mob.getMaxHealth() == 400.0F, "one who came is no warrior");
+			}
+			powers(SOLMERE + "SolmereThrone", "horn", player);
+			check(helper, ((Collection<?>)powers(SOLMERE + "SolmereThrone", "called")).isEmpty(), "the horn again, and they stay");
+			called.forEach(o -> ((PathfinderMob)o).discard());
+			final ServerLevel solmere = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
+			final Object reign = field(SOLMERE + "SolmereThrone", "REIGN");
+			solmere.removeAttached((net.fabricmc.fabric.api.attachment.v1.AttachmentType<?>)reign);
+			player.discard();
+		});
+	}
+
+	private static Object field(final String type, final String name) {
+		try {
+			final var f = Class.forName(type).getDeclaredField(name);
+			f.setAccessible(true);
+			return f.get(null);
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(type + "." + name, e);
+		}
+	}
+
+	// ---- their ships ------------------------------------------------------------------------------------------------------
+
+	@GameTest
+	public void theShipsKeepTheirRounds(final GameTestHelper helper) {
+		for (int k = 0; k < SolmereShips.KINDS.size(); k++) {
+			final var points = SolmereShips.KINDS.get(k).route().points;
+			check(helper, points.stream().filter(SolmereShips.Point::berth).count() == 5, "ship %s doesn't stop at five places", k);
+			final java.util.Set<Integer> stops = new java.util.HashSet<>();
+			SolmereShips.Due last = null;
+			for (long t = 0; t < 72000L; t += 20) {
+				final SolmereShips.Due due = SolmereShips.due(k, t);
+				if (due.phase() == SolmereShips.TURN) {
+					stops.add(due.point());
+				}
+				check(helper, last == null || due.at().distanceTo(last.at()) < 20.0, "ship %s jumps from %s to %s", k, last == null ? "" : last.at(), due.at());
+				last = due;
+			}
+			check(helper, stops.size() == 5, "ship %s lay at %s berths in three days", k, stops.size());
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 900)
+	public void theGreatShipSails(final GameTestHelper helper) {
+		sails(helper, 0, 11500, 10, 160);
+	}
+
+	@GameTest(maxTicks = 900)
+	public void theSwiftShipSails(final GameTestHelper helper) {
+		sails(helper, 1, 1861, 5, 60);
+	}
+
+	@GameTest(maxTicks = 900)
+	public void theLightShipSails(final GameTestHelper helper) {
+		sails(helper, 2, 1446, 4, 110);
+	}
+
+	/** How many of these tests need each chunk awake: they stand side by side, and the first one done mustn't put the others' ships to sleep. */
+	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
+
+	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
+	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
+		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
+			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
+				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);
+				if (need == (on ? 1 : 0)) {
+					level.setChunkForced(cx, cz, on);
+				}
+			}
+		}
+	}
+
+	/** Laid whole in the sky over the test, manned, under way; then lying at a berth her time is up at: up and on to the next. */
+	private static void sails(final GameTestHelper helper, final int kind, final int blocks, final int crew, final int up) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos at = helper.absolutePos(new BlockPos(4, up, 4));
+		awake(level, at, 4, true);
+		// (what is thrown in a succeedWhen is only tried again: a failure that is one for good is kept)
+		final String[] wrong = {null};
+		final Ship[] ship = {null};
+		final Vec3[] from = {null};
+		final long[] since = {0L};
+		helper.succeedWhen(() -> {
+			check(helper, wrong[0] == null, "%s", wrong[0]);
+			if (ship[0] == null) {
+				check(helper, Loaded.made(level, at.offset(-60, 0, -60), at.offset(60, 0, 60)), "the sky isn't there yet");
+				ship[0] = SolmereShips.launch(level, kind, Vec3.atCenterOf(at), 1, SolmereShips.GO);
+				if (ship[0] == null) {
+					wrong[0] = "she wouldn't go";
+					return;
+				}
+				from[0] = ship[0].position();
+				since[0] = level.getGameTime();
+				final int has = ship[0].hull().pieces.size(), hands = ship[0].crewAboard().size();
+				JaymosKingdoms.LOGGER.info("Solmere's ship {}: {} blocks, {} aboard", kind, has, hands);
+				if (has < blocks || hands != crew) {
+					wrong[0] = "she has " + has + " blocks and " + hands + " aboard";
+				}
+				for (final BlockPos p : BlockPos.betweenClosed(at.offset(-40, 0, -40), at.offset(40, 76, 40))) {
+					if (level.getBlockState(p).is(Blocks.OAK_PLANKS)) {
+						wrong[0] = "some of her was left in the sky at " + p.toShortString();
+					}
+				}
+			}
+			check(helper, wrong[0] == null, "%s", wrong[0]);
+			final Ship s = ship[0];
+			final SolmereShips.Voyage v = s.getAttached(SolmereShips.VOYAGE);
+			final long now = level.getGameTime();
+			if (v.phase() == SolmereShips.GO && v.point() == 1) {
+				check(helper, now - since[0] > 200L, "under way");
+				final double gone = s.position().subtract(from[0]).horizontalDistance();
+				JaymosKingdoms.LOGGER.info("Solmere's ship {}: {} blocks in {} ticks, at height {}", kind, gone, now - since[0], s.getY());
+				if (gone < 12.0 || !s.flying() || !s.crew.captained(s)) {
+					wrong[0] = "she went " + gone + " blocks in 200 ticks";
+				}
+				// (her three minutes are up at a berth here)
+				s.setAttached(SolmereShips.VOYAGE, new SolmereShips.Voyage(kind, 1, SolmereShips.LIE, now - SolmereShips.STAY + 40, now));
+				from[0] = s.position();
+			}
+			check(helper, v.phase() == SolmereShips.UP || v.point() == 2, "still lying there");
+			JaymosKingdoms.LOGGER.info("Solmere's ship {}: drifted {} lying there", kind, s.position().subtract(from[0]).horizontalDistance());
+			check(helper, wrong[0] == null, "%s", wrong[0]);
+			SolmereShips.stow(level, s);
+			if (!s.isRemoved()) {
+				wrong[0] = "she is still there";
+				check(helper, false, "she is still there");
+			}
+			awake(level, at, 4, false);
+		});
+	}
+
+	/** Over her own berth by the round town: she turns along it, comes down, and lies as deep in the water as she did in the map. */
+	@GameTest(maxTicks = 3000)
+	public void aShipComesDownToHerBerth(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
+		final SolmereShips.Point berth = SolmereShips.Route.SMALL.at(0);
+		final BlockPos at = new BlockPos(berth.x(), (int)SolmereShips.Route.SMALL.cruise, berth.z());
+		awake(level, at, 3, true);
+		// (someone near enough to see her: a ship with nobody about is put away)
+		final ServerPlayer watching = visitor(helper, new Vec3(4.5, 1.0, 4.5));
+		watching.setGameMode(GameType.CREATIVE);
+		final Vec3 from = new Vec3(at.getX() + 40.0, at.getY() + 30.0, at.getZ());
+		watching.teleportTo(level, from.x, from.y, from.z, java.util.Set.of(), 0.0F, 0.0F, true);
+		helper.onEachTick(() -> watching.setPos(from.x, from.y, from.z));
+		final Ship[] ship = {null};
+		helper.succeedWhen(() -> {
+			if (ship[0] == null) {
+				check(helper, Loaded.made(level, at.offset(-32, 0, -32), at.offset(32, 0, 32)) && level.isPositionEntityTicking(at), "the sea isn't there yet");
+				ship[0] = SolmereShips.launch(level, 1, Vec3.atCenterOf(at), 0, SolmereShips.TURN);
+				check(helper, ship[0] != null, "she wouldn't go");
+			}
+			final Ship s = ship[0];
+			final SolmereShips.Voyage v = s.getAttached(SolmereShips.VOYAGE);
+			check(helper, v.phase() == SolmereShips.LIE, "not down yet (gone %s): at %s, turned %s, doing %s", s.isRemoved(), s.position(), s.getYRot(), v.phase());
+			final double off = Math.hypot(s.getX() - berth.x() - 0.5, s.getZ() - berth.z() - 0.5);
+			final double turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(s.getYRot() * 2.0F - berth.yaw() * 2.0F)) / 2.0;
+			JaymosKingdoms.LOGGER.info("Solmere's ship 1 lies at {}, {} off her berth, {} degrees off it, flying {}, the ground there at {}", s.position(), off, turned,
+				s.flying(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, berth.x(), berth.z()));
+			check(helper, off < 6.0 && turned < 8.0, "she lies %s blocks and %s degrees off", off, turned);
+			check(helper, Math.abs(s.getY() - SolmereShips.KINDS.get(1).keel()) < 1.0, "her keel lies at %s", s.getY());
+			SolmereShips.stow(level, s);
+			watching.discard();
+			awake(level, at, 3, false);
+		});
+	}
+}

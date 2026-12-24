@@ -248,6 +248,26 @@ final class CityMending {
 		dirty = true;
 	}
 
+	/**
+	 * ({@link SeatPlans}, Andy's destruction pick m2) A player's strike broke {@code f}'s seat: what it broke of the seat's own plan
+	 * is the realm's to lay back, as a siege's breach is (no scaffold: what its builders can't reach is set there in time).
+	 */
+	static void seat(ServerLevel level, Faction f, Map<Long, BlockState> broken) {
+		if (f.fallen() || broken.isEmpty() || level != Factions.level(level.getServer())) {
+			return;
+		}
+		Work w = WORK.computeIfAbsent(f.id(), id -> new Work());
+		broken.forEach(w.blocks::putIfAbsent);
+		w.since = level.getGameTime();
+		dirty = true;
+	}
+
+	/** How many blocks realm {@code f}'s builders still have to lay back. */
+	static int left(int f) {
+		Work w = WORK.get(f);
+		return w == null ? 0 : w.blocks.size();
+	}
+
 	/** Whether realm {@code f} has mending still to do. */
 	static boolean mending(int f) {
 		Work w = WORK.get(f);

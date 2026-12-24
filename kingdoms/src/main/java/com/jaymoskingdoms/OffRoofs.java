@@ -98,9 +98,9 @@ public final class OffRoofs {
 
 	// ---- what a roof is ------------------------------------------------------------------------------------------
 
-	/** Whether {@code mob} walks on the ground: not a flyer, a swimmer or a wall climber. */
+	/** Whether {@code mob} walks on the ground: not a flyer (the Solmeri, who live on terraces and roofs, are), a swimmer or a wall climber. */
 	static boolean walks(Mob mob) {
-		return mob.getNavigation() instanceof GroundPathNavigation && !(mob.getNavigation() instanceof WallClimberNavigation);
+		return !mob.entityTags().contains(ZFighterFolk.SOLMERI_TAG) && mob.getNavigation() instanceof GroundPathNavigation && !(mob.getNavigation() instanceof WallClimberNavigation);
 	}
 
 	/**
