@@ -30241,3 +30241,21 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - Game tests: a whole raid from ship to freeing, and which kingdom they choose. Not played in the full pack.
 - **Sitting down** (`GroundSeats`): anyone who sat (rulers on thrones, folk round a fire or in a tavern) lost the seat under them
   within a tick, because the new seat was taken for one left over from a restart. They stay seated now.
+
+## 0.25.14 (2026-12-24): Snow play: struggle bar and townsfolk (#4059)
+
+- A hand-sized snowball from Kitchen's snow play is only a splat to townsfolk: they grumble and stay wary, but it's no blow
+  and no crime (`Splatted.soft`).
+- Being swallowed by a snowball or frozen in ice uses the struggle bar: jump, sneak, walk or swing to fight out
+  (`KitchenCompat`). Neither can happen yet: they're left for Cryo.
+- New game tests `SnowPlayTests`. Built; not played.
+
+## 0.25.15 (2026-12-24): The Unanswered Letter: a long tale about the Solmeri (#4062)
+
+- It can begin at any time: a frightened townswoman throws up her hand, it turns to gold and an axe breaks on it. Keep her secret and her
+  family has a sealed letter for you.
+- The seal leads to a burnt city, one in each world, laid out between 420 and 900 blocks from her home: a gate between two towers, a cleared
+  street, and a stone table in the highest tower. On the hill behind it is the last camp of the riders who brought the letter.
+- Between the parts she comes to ask what you saw. What you tell her, and how the letter ends, decide what she does with her life.
+- `GoldenHand`, `BurntCity`; `Tales` places `"at": "burnt"`, clues with a `spot`, items with `keep` and `pages`.
+- Built, with game tests for its beginning and the city; not played.

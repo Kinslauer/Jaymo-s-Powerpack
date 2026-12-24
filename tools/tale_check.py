@@ -20,15 +20,17 @@ CHARACTERS = {f.stem for f in (DATA / "characters").glob("*.json")}
 STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "written", "master"}
 BODIES = {"villager", "fighter"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town"}
+PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt"}
+# (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
+BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
 ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
           "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp",
-          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave"}
+          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
-                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|step>=\d+)$")
+                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|step>=\d+)$")
 STEP_FIELDS = {
     "talk": {"who", "say", "replies", "voices", "not_now"},
     "name": {"who", "say", "suspects", "none", "not_now"},
@@ -41,7 +43,7 @@ STEP_FIELDS = {
     "bring": {"who", "item", "count", "say", "not_now"},
     "slay": {"target", "count"},
     "wait": {"days", "wake", "letter"},
-    "await": {"who", "noted"},
+    "await": {"who", "noted", "at"},
     "defend": {"at", "waves", "foes", "stars", "failed", "from"},
     "escort": {"who", "to", "failed", "with"},
     "pack": {"at", "foes", "count", "stars"},
@@ -89,7 +91,7 @@ DRESS = {"fine", "plain", "ragged", "armoured", "bloodied"}
 TONGUES = {"common", "northern", "southern", "wildwood", "blossom", "old"}
 PATRONS = {"hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "ash_whisperer", "truth", "none"}
 HERITAGES = {"heartlander", "stoneborn", "tideborn", "sylvan", "verdant", "emberborn", "frostborn", "nightborn", "warriorborn", "earthling",
-             "stormborn", "dawnborn", "endborn", "dragonblood", "deepborn", "divine", "biobuilt", "rubberfolk", "goblin", "orc", "beastfolk", "hollow"}
+             "stormborn", "dawnborn", "endborn", "dragonblood", "deepborn", "divine", "biobuilt", "rubberfolk", "solmeri", "goblin", "orc", "beastfolk", "hollow"}
 COMPARE = re.compile(r"^(reputation|hearts|coins|since:[a-z0-9_]+)(>=|<)(-?\d+)$")
 REQUIRED = {
     "talk": {"who", "say"}, "go": {"to"}, "search": {"at", "clues"}, "foe": {"who", "slain"},
@@ -706,6 +708,8 @@ def check_tale(path):
             c.err(where, f"'from': no such place '{place['from']}'")
         if place.get("at") == "written" and tale.get("start", {}).get("by") != "written":
             c.err(where, "'at': 'written' is only for a tale a written start begins (start.by 'written')")
+        if place.get("at") == "burnt" and place.get("mark") not in BURNT:
+            c.err(where, f"'mark' must be one of {sorted(BURNT)}")
         if place.get("at") in ("wild", "road", "near") and "dist" not in place:
             c.err(where, "needs 'dist': [least, most]")
         if "kind" in place:
@@ -955,7 +959,11 @@ def check_tale(path):
                 check_text(c, cw + ".lore", clue["lore"], tale)
                 if "journal" in clue:
                     check_text(c, cw + ".journal", clue["journal"], tale)
-                unknown = set(clue) - {"name", "item", "lore", "journal", "if", "count", "mark", "tongue", "told"}
+                unknown = set(clue) - {"name", "item", "lore", "journal", "if", "count", "mark", "tongue", "told", "spot", "pages", "keep"}
+                if "spot" in clue:
+                    check_place(c, cw + ".spot", clue["spot"], tale)
+                if "pages" in clue:
+                    check_text(c, cw + ".pages", clue["pages"], tale)
                 if unknown:
                     c.err(cw, f"unknown fields {sorted(unknown)}")
                 check_written(c, cw, clue, tale)

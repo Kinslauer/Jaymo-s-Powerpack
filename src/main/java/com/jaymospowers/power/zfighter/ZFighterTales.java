@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.zfighter.solmere.SolmereHearing;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,6 +122,10 @@ public final class ZFighterTales {
 			// (Under the Full Moon: a villager saw the ape the night it took you)
 			return !ZFighterMemory.note(player, ZFighterFullMoon.SEEN).isEmpty();
 		}
+		if (key.equals("letter:ended")) {
+			// (The Unanswered Letter: whether it has come to its end for you)
+			return SolmereHearing.of(player) != null;
+		}
 		if (key.startsWith("rival:")) {
 			// (the Rival's Road: how it ended, saved, lost or dead)
 			return key.substring(6).equals(ZFighterRival.road(player));
@@ -174,6 +179,10 @@ public final class ZFighterTales {
 			ZFighterChamberWorn.begin(player, op);
 			return;
 		}
+		if (SolmereHearing.op(op)) {
+			// (and The Unanswered Letter, which only has to be looked at)
+			return;
+		}
 		if (ZFighterFullMoon.op(op)) {
 			// (and Under the Full Moon)
 			ZFighterFullMoon.begin(player, op, arg);
@@ -196,6 +205,9 @@ public final class ZFighterTales {
 		}
 		if (ZFighterChamberWorn.op(op)) {
 			return ZFighterChamberWorn.check(player, op);
+		}
+		if (SolmereHearing.op(op)) {
+			return SolmereHearing.check(player, op);
 		}
 		if (ZFighterFullMoon.op(op)) {
 			return ZFighterFullMoon.check(player, op, arg);

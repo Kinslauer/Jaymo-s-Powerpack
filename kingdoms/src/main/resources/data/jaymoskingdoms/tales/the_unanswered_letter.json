@@ -1,0 +1,455 @@
+{
+  "title": "The Unanswered Letter",
+  "start": {
+    "by": "found",
+    "needs": [
+      "powers"
+    ]
+  },
+  "cast": {
+    "edda": {
+      "name": "Edda",
+      "body": "villager",
+      "job": "none",
+      "female": true,
+      "at": "home",
+      "late": true
+    }
+  },
+  "places": {
+    "home": {
+      "at": "home",
+      "name": "their house"
+    },
+    "street": {
+      "at": "burnt",
+      "mark": "street",
+      "name": "the burnt city"
+    },
+    "hooks": {
+      "at": "burnt",
+      "mark": "hooks",
+      "name": "the burnt city"
+    },
+    "long_table": {
+      "at": "burnt",
+      "mark": "long_table",
+      "name": "the burnt city"
+    },
+    "rack": {
+      "at": "burnt",
+      "mark": "rack",
+      "name": "the burnt city"
+    },
+    "bracket": {
+      "at": "burnt",
+      "mark": "bracket",
+      "name": "the burnt city"
+    },
+    "horse": {
+      "at": "burnt",
+      "mark": "horse",
+      "name": "the burnt city"
+    },
+    "camp": {
+      "at": "burnt",
+      "mark": "camp",
+      "name": "the riders' camp"
+    },
+    "box": {
+      "at": "burnt",
+      "mark": "box",
+      "name": "the riders' camp"
+    },
+    "tower": {
+      "at": "burnt",
+      "mark": "tower",
+      "name": "the highest tower"
+    }
+  },
+  "first": "saw",
+  "steps": {
+    "saw": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "scene": [
+        {
+          "op": "glimpse",
+          "at": "giver",
+          "ticks": 50
+        }
+      ],
+      "say": {
+        "?heritage:solmeri": [
+          "You too?",
+          "You saw. Don't say you didn't, you're a bad liar, I can tell from here.",
+          "It's only when I'm frightened. My mother had it, in one finger. She wore a thimble all her life and she never sewed a thing.",
+          "Please don't tell them. I buy my bread here."
+        ],
+        "?": [
+          "You saw. Don't say you didn't, you're a bad liar, I can tell from here.",
+          "It's only when I'm frightened. My mother had it, in one finger. She wore a thimble all her life and she never sewed a thing.",
+          "Please don't tell them. I buy my bread here."
+        ]
+      },
+      "replies": [
+        {
+          "say": "Promise to keep it quiet.",
+          "i_say": "I won't tell anyone.",
+          "then": "promise"
+        },
+        {
+          "say": "Ask why she hides it.",
+          "i_say": "That hand saved your life. Why hide it?",
+          "then": "why"
+        },
+        {
+          "say": "Say you'll tell the town.",
+          "i_say": "People should know what lives next door.",
+          "then": "end:exposed",
+          "against": [
+            "mercy"
+          ]
+        }
+      ]
+    },
+    "promise": {
+      "do": "talk",
+      "who": "giver",
+      "say": "Thank you. Nobody's ever had to promise me that before. Nobody's ever known.",
+      "then": "edda"
+    },
+    "why": {
+      "do": "talk",
+      "who": "giver",
+      "say": "Because they'd ask me what I am. And I'd have to say I don't know.",
+      "then": "edda"
+    },
+    "edda": {
+      "do": "talk",
+      "who": "edda",
+      "goal": "Speak with her grandmother, Edda",
+      "journal": "{giver}'s hand turned to gold and broke an axe. Her family has kept a sealed letter longer than anyone remembers. I said I would find the gate on the seal.",
+      "say": [
+        "My gran gave it me and hers gave it her. We were never to open it. It isn't ours, you see. It was for all of them, and there was only the one of us left to hand it to.",
+        "Don't ask me who they were. I was told to say it was nothing. I've said it was nothing for seventy years."
+      ],
+      "then": "city"
+    },
+    "city": {
+      "do": "search",
+      "at": "street",
+      "goal": "Find the gate on the seal, and what is left behind it ({way:street})",
+      "give": [
+        {
+          "item": "minecraft:paper",
+          "keep": "the_unanswered_letter",
+          "name": "A Sealed Letter",
+          "lore": [
+            "Given to the last one at the gate. I said I would pass it on.",
+            "The seal shows a gate between two towers, with a hill behind it."
+          ]
+        }
+      ],
+      "clues": [
+        {
+          "name": "A Row of Hooks by a Door",
+          "item": "minecraft:tripwire_hook",
+          "spot": "hooks",
+          "lore": [
+            "No coats. You would think one person would have forgotten a coat."
+          ]
+        },
+        {
+          "name": "A Long Table, Burnt Through",
+          "item": "minecraft:charcoal",
+          "spot": "long_table",
+          "lore": [
+            "No plates and no cups. It was cleared before the fire."
+          ]
+        },
+        {
+          "name": "A Weapon Rack",
+          "item": "minecraft:dark_oak_fence",
+          "spot": "rack",
+          "lore": [
+            "Empty, and not a broken blade anywhere in the street. Nobody fought here."
+          ]
+        },
+        {
+          "name": "A Torch Bracket, Inside the Gate",
+          "item": "jaymoskingdoms:burnt_torch",
+          "spot": "bracket",
+          "lore": [
+            "The fire started in here."
+          ]
+        },
+        {
+          "name": "A Child's Wooden Horse, on a Step",
+          "item": "minecraft:stick",
+          "spot": "horse",
+          "lore": [
+            "Set down carefully, facing the door. Someone was told there was no room for it."
+          ]
+        }
+      ],
+      "journal": "There was no battle. They packed, they cleared the tables, and they burned it themselves on the way out.",
+      "then": "rest_1"
+    },
+    "rest_1": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "asks"
+    },
+    "asks": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": "You went, then. What did you see?",
+      "replies": [
+        {
+          "say": "Tell her the truth.",
+          "i_say": "They left. They burned it so nobody could follow.",
+          "then": "truth_1",
+          "mark": "letter_truth_1"
+        },
+        {
+          "say": "Tell her half of it.",
+          "i_say": "It's a ruin. I couldn't tell much.",
+          "then": "half_1",
+          "mark": "letter_half_1"
+        },
+        {
+          "say": "Lie to her.",
+          "i_say": "Raiders. They never stood a chance.",
+          "then": "lie_1",
+          "mark": "letter_lie_1"
+        }
+      ]
+    },
+    "truth_1": {
+      "do": "talk",
+      "who": "giver",
+      "say": "All of them? ...No. Not all of them. Us.",
+      "then": "rest_2"
+    },
+    "half_1": {
+      "do": "talk",
+      "who": "giver",
+      "say": "You're being kind. Stop when it gets to be a habit.",
+      "then": "rest_2"
+    },
+    "lie_1": {
+      "do": "talk",
+      "who": "giver",
+      "say": "Oh. Then they were brave, at least. I'm glad of that.",
+      "then": "rest_2"
+    },
+    "rest_2": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "riders"
+    },
+    "riders": {
+      "do": "search",
+      "at": "camp",
+      "goal": "Look on the hill behind the gate ({way:camp})",
+      "clues": [
+        {
+          "name": "A Daybook, from a Tin Box",
+          "item": "minecraft:written_book",
+          "spot": "box",
+          "lore": [
+            "Three hands, and then two, and then one."
+          ],
+          "pages": [
+            "First day.\n\nGate open. Nobody. Hob says they have gone out to meet us by the other road. We will wait.",
+            "Third day.\n\nOne woman at the well, with a sick mother and nowhere to go. She says they went up. We asked up where. She pointed. I gave her the letter. It ought to be with one of them.",
+            "Ninth day.\n\nHob rode home to say there is no answer yet. I told him to say yet.",
+            "Thirtieth day.\n\nHob is back. He won't sit down. He says there is no low river road any more, and no one on it. He says the lamp was still lit.",
+            "Spring.\n\nPerrin asks why we stay. I said we were told not to come back without an answer. He said, come back to where.",
+            "I have lost count.\n\nPerrin is by the thorn tree and Hob is next to him. I keep the fire going at night. If they come back they will be looking for somewhere to land."
+          ]
+        }
+      ],
+      "then": "rider"
+    },
+    "rider": {
+      "do": "await",
+      "who": "giver",
+      "at": "camp",
+      "goal": "Bury the last rider, light the fire, or leave them as they are",
+      "noted": {
+        "letter_buried": "I put the third one beside the other two, facing the same way.",
+        "letter_fire": "I lit it. I don't know who for.",
+        "letter_left": "They had been left alone this long."
+      },
+      "then": "rest_3"
+    },
+    "rest_3": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "asks_again"
+    },
+    "righted": {
+      "do": "talk",
+      "who": "giver",
+      "say": "I know. You looked at my arm when you said it.",
+      "then": "rest_4"
+    },
+    "asks_again": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": "You went back. Tell me again. What happened to them?",
+      "replies": [
+        {
+          "say": "Tell her the truth.",
+          "i_say": "They left. They burned it so nobody could follow.",
+          "then": "truth_2",
+          "mark": "letter_truth_2",
+          "if": "!mark:letter_lie_1"
+        },
+        {
+          "say": "Put the lie right.",
+          "i_say": "I told you raiders. It wasn't.",
+          "if": "mark:letter_lie_1",
+          "then": "righted",
+          "mark": "letter_truth_2"
+        },
+        {
+          "say": "Tell her half of it.",
+          "i_say": "It's a ruin. I couldn't tell much.",
+          "then": "half_2",
+          "mark": "letter_half_2"
+        },
+        {
+          "say": "Lie to her.",
+          "i_say": "Raiders. They never stood a chance.",
+          "then": "lie_2",
+          "mark": "letter_lie_2"
+        }
+      ]
+    },
+    "truth_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": "All of them? ...No. Not all of them. Us.",
+      "then": "rest_4"
+    },
+    "half_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": "You're being kind. Stop when it gets to be a habit.",
+      "then": "rest_4"
+    },
+    "lie_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": "Oh. Then they were brave, at least. I'm glad of that.",
+      "then": "rest_4"
+    },
+    "rest_4": {
+      "do": "wait",
+      "days": [
+        1,
+        2
+      ],
+      "wake": "none",
+      "then": "ash"
+    },
+    "ash": {
+      "do": "await",
+      "who": "giver",
+      "at": "tower",
+      "goal": "Clear the ash from the table in the highest tower ({way:tower})",
+      "noted": {
+        "letter_ash": "There is a round stone table under the ash of the highest tower, cut with rings. Round the rim it says: Here is where we are going. Whoever reads this was not asked."
+      },
+      "then": "line"
+    },
+    "line": {
+      "do": "await",
+      "who": "giver",
+      "at": "tower",
+      "goal": "Stand where the line on the table starts, on a clear night",
+      "noted": {
+        "letter_line": "One line runs off the edge of the table. It points at an empty piece of sky."
+      },
+      "then": "sky"
+    },
+    "sky": {
+      "do": "zfighter",
+      "op": "letter_sky",
+      "goal": "Find a way to fly past the sky",
+      "then": {
+        "?zf=over": "letter",
+        "?": "farewell"
+      }
+    },
+    "farewell": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "mark": "letter_goodbye",
+      "say": {
+        "?mark:letter_truth_2": "I'm coming. I've had this up my sleeve all my life. I'd like to see somebody else's.",
+        "?mark:letter_lie_2": "Bring me something from up there. A stone or anything. I'd like to have something they walked on.",
+        "?": "There's something you haven't said. Tell me when you're back. I'll be here. I'm always here."
+      },
+      "then": "letter"
+    },
+    "letter": {
+      "do": "zfighter",
+      "op": "letter",
+      "goal": "Take the letter to the people it was written to",
+      "then": {
+        "?zf=read": "end:read",
+        "?zf=given": "end:given",
+        "?": "end:burnt"
+      }
+    }
+  },
+  "endings": {
+    "exposed": {
+      "text": "I told them what she is. The town keeps away from her door now.",
+      "failed": true,
+      "supper": false,
+      "karma": {
+        "malice": 3
+      },
+      "town": [
+        "Gold, you said? All the way through? And she's been buying bread next to my children.",
+        "I crossed the road this morning. She saw me do it."
+      ]
+    },
+    "read": {
+      "text": "I read it to them. Some of them walked away. One of them asked how long a lamp like that would burn.",
+      "supper": false,
+      "karma": {
+        "light": 4
+      }
+    },
+    "given": {
+      "text": "I gave it to the one person who already knew.",
+      "supper": false
+    },
+    "burnt": {
+      "text": "It was never opened. I made sure of that. I don't know who I did it for.",
+      "supper": false
+    }
+  }
+}
