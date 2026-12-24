@@ -30311,3 +30311,40 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - Game tests: the yard, the way home up to both endings, her staying. Not played.
 - People given a name of their own after they appear (the Solmeri of the tales, knights, pilgrims, scholars, hunters, Ignis Vael, a
   changeling found out) are now called by it. The name was only written in MCA's family tree, and they kept MCA's random one.
+
+## 0.25.23 (2026-12-24): weather fronts only: rain falls only under moving storm cells (#4073)
+
+- **No more rain everywhere at once** (Andy's pick on the four-mods page, from BetterWeather Renewed's local weather): in the
+  Overworld, rain, snow and thunder now fall only under the drifting storm cells. A clear sky overhead means no rain
+  nearby, and the sky, rain sound and Particle Rain follow the cells alone. Vanilla's own thunder strikes only where it rains,
+  so only under a cell. Snow settles and cauldrons fill only under a cell.
+- **Wet spells**: vanilla's weather clock still runs and the seasons still stretch it, but its rain now means a wet spell:
+  while it lasts, cells form about sixteen times as often near players (one every couple of minutes until four are about),
+  mostly thunderstorms while it thunders. Every cell now forms upwind and drifts in, so rain is seen coming, never out
+  of a clear sky. `/weather rain` starts a wet spell.
+- Game rule `jaymoskingdoms:weather_fronts` (on by default); off brings vanilla's world-wide rain back beside the cells.
+- Code: `Storms#frontsOnly`, wet spells in `Storms#roll`, `StormNet.Sync` carries the rule to clients, `LevelWeatherMixin`,
+  new `ServerLevelFrontsMixin` (snow and cauldrons in `tickPrecipitation`, optional). Game tests:
+  `WeatherFrontsTests`.
+- Not changed: pack features that ask the world's weather flag (`isRaining`) rather than the rain where they stand, such as
+  villagers heading in or some powers' rain bonuses, still follow the wet spell, not the cell overhead. Built by CI; not played.
+
+## 0.25.24 (2026-12-24): Solmeri flight: Viltrumite Flight's throttle, sonic speed and flying through walls (#4075)
+
+- **Flying by Gravitas now flies like Viltrumite Flight** (ported from baranhan's mod with their written leave; Andy's pick on
+  the four-mods page): in the air, Sprint opens a throttle and you cruise where you look, faster and faster; let go and it eases
+  back to a hover (WASD where you look, Jump climbs, Sneak sinks). Top speed grows with the plates, from 1.5 blocks a tick at the
+  hands to Viltrumite's 9 at the shoulder.
+- **Sonic speed**: the air cracks with a boom as you pass 60% throttle, everyone near hears it, and a wind roar rises with speed.
+- **Speed lock**: Sneak while cruising holds the throttle; Sneak again lets it go.
+- **Take-off**: Sneak and double-tap Jump on the ground to shoot up; the ground round you breaks up and flies (debris drops
+  nothing).
+- **Through walls**: from 60% throttle on, what's ahead of you is smashed out of the way and you fly on through it, throwing aside
+  and hurting anyone in the way. Obsidian-hard blocks, bedrock and storm-proof blocks stop you, as the ground does at any speed:
+  you drop to a hover. Breaking shares the disasters' block budget (at most 160 blocks a tick per flyer).
+- The short flights before the plates reach the forearm, the double-tapped Jump in the air, and everything else about Gravitas
+  are as before. Cruising skips the server's "moved too quickly" check.
+- Code: `SolmeriFlight` (throttle sync, take-off, the drill, the boom), `GravitasClient` (rewritten), `SolmeriSteering` (turning at
+  speed), `PlayerFlightGhostMixin`, `ValorFlightMixin#solmeriCruise`, `GravitasPlayers#takeoff`, `BlockBudget.Of.FLIGHT`; three sounds
+  under `sounds/solmeri_flight/`. Permission and credit: `licenses/viltrumite/PERMISSION.md`.
+- Not yet: Viltrumite Flight's poses, the sonic boom's ring, camera shake and speed blur (next PR). Built by CI; not played.

@@ -26,4 +26,12 @@ abstract class ValorFlightMixin {
 			cir.setReturnValue(Integer.MAX_VALUE);
 		}
 	}
+
+	/** Cruising or at sonic speed on Solmeri flight ({@code SolmeriFlight}), far faster than a player may move: not moving wrongly. */
+	@Inject(method = "shouldCheckPlayerMovement", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$solmeriCruise(boolean isFallFlying, CallbackInfoReturnable<Boolean> cir) {
+		if (com.jaymoskingdoms.GravitasPlayers.flying(this.player) && com.jaymoskingdoms.SolmeriFlight.throttle(this.player) > 0.0F) {
+			cir.setReturnValue(false);
+		}
+	}
 }

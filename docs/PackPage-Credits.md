@@ -30,3 +30,12 @@ Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (
 credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
 isn't in the pack (only its three flying ships, cut out and flown by our own code): the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
 names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.
+
+## baranhan
+
+> **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from
+> [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
+> Thank you, baranhan!
+
+Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
+their name in the credits (`licenses/viltrumite/PERMISSION.md`).
