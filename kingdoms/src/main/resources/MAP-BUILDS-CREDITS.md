@@ -49,8 +49,9 @@ Each map's own page is `https://www.curseforge.com/projects/` and its number. In
 - Fantasy Medieval City (1380686, file 7375330, as above): `bathhouse`, in Mohknee; `hanging_town`, in the high sky, with four of
   Jaymo's Kitchen's windmills added; `star_isle`, a pirate fort; `red_town`, a town of vampires.
 
-- Fantasy Medieval City (as above): `honor_city`, the city itself, its castle and its outlying farms. The parts signed as built by
-  Nevas Buildings (the southern harbour and the one at the north-east edge) are left out.
+- Fantasy Medieval City (as above): `honor_city`, the city itself, its castle and its outlying farms. Its southern harbour and
+  the piece at the north-east edge are by [Nevas Buildings](https://www.minecraftmaps.com/user/Nevas-Buildings) (Syphon), used with
+  their permission (2026-12-24, for credit by name, never to be sold or uploaded again as a map).
 
 **Four builds** from **VarunaLLC**'s maps (used with their permission, 2026-12-23, for credit by name and a link, never to be sold
 or uploaded again as a world):

@@ -41,7 +41,8 @@ Add this line once any of those effects is in the pack (Andy, 2026-12-01: usable
 > So are fourteen castles, towns and halls at home: Mohknee's great castle, sword schools, great trees and bathhouses, the island
 > cathedral, the hill palace, the red town, the dark spires, the star forts, the fishing villages on stilts, an old town, and in
 > the high sky the Judge's palace, the Divine-born's city and the hanging town. And so is Honor City, the kingdom of knights out in
-> the far sea. Thank you, Silveran666!
+> the far sea, whose southern harbour and north-eastern shore were built by
+> [Nevas Buildings](https://www.minecraftmaps.com/user/Nevas-Buildings) (Syphon). Thank you, Silveran666 and Nevas Buildings!
 
 Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (2026-12-23) on condition of credit in the
 credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
