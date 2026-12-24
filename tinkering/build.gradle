@@ -37,7 +37,6 @@ loom {
 // screens and renderers (stage 3), the slime world (stage 4), and gadgets, books, the JEI plugin and the part texture
 // generator (stage 5).
 def laterClientStages = [
-	'slimeknights/tconstruct/world/',
 	'slimeknights/tconstruct/gadgets/',
 	'slimeknights/tconstruct/plugin/',
 	'slimeknights/tconstruct/library/client/book/',
@@ -50,6 +49,9 @@ def laterClientStages = [
 	'slimeknights/tconstruct/library/client/item/',
 	'slimeknights/tconstruct/library/client/materials/MaterialGeneratorInfo.java',
 	'slimeknights/tconstruct/tools/client/SlimeskullArmorModel.java',
+	'slimeknights/tconstruct/world/client/BlockModelSkullRenderer.java',
+	'slimeknights/tconstruct/world/client/DragonSkullModel.java',
+	'slimeknights/tconstruct/world/client/PiglinSkullModel.java',
 	'slimeknights/tconstruct/tools/client/SlimeskullModifierModel.java',
 	'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java',
 ]

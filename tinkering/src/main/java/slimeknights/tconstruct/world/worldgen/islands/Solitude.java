@@ -14,25 +14,26 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureSet.StructureSelectionEntry;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Keeps slime islands from hanging over places people live, and under the clouds. Minecraft's own exclusion zone names a
- * single other structure set and counts every spot that set might use, built on or not; this one takes any number of sets
- * and asks each structure whether it would really stand there.
- * @param awayFrom  Structure sets to keep away from, such as towns and castles
+ * single other structure set and counts every spot that set might use, built on or not; this one takes any number of
+ * structures and asks each whether it would really stand there.
+ * @param awayFrom  Structures to keep away from, such as towns and castles
  * @param chunks    How far away to stay, in chunks
  * @param highest   Highest block a sky island may stand on; with less than {@link #CLEARANCE} blocks between that and the
  *                  land there is no room, and no island
  */
-public record Solitude(HolderSet<StructureSet> awayFrom, int chunks, int highest) {
+public record Solitude(HolderSet<Structure> awayFrom, int chunks, int highest) {
   /** Least air between the land and the bottom of a sky island */
   private static final int CLEARANCE = 40;
   /** Keeps away from nothing */
   public static final Solitude NONE = new Solitude(HolderSet.empty(), 0, Integer.MAX_VALUE);
 
   public static final Codec<Solitude> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-    RegistryCodecs.holderSet(Registries.STRUCTURE_SET).optionalFieldOf("away_from", HolderSet.empty()).forGetter(Solitude::awayFrom),
+    RegistryCodecs.holderSet(Registries.STRUCTURE).optionalFieldOf("away_from", HolderSet.empty()).forGetter(Solitude::awayFrom),
     Codec.intRange(0, 32).optionalFieldOf("chunks", 0).forGetter(Solitude::chunks),
     Codec.INT.optionalFieldOf("highest", Integer.MAX_VALUE).forGetter(Solitude::highest)
   ).apply(inst, Solitude::new));
@@ -61,14 +62,16 @@ public record Solitude(HolderSet<StructureSet> awayFrom, int chunks, int highest
     ChunkGeneratorStructureState state = context.chunkGenerator()
       .createState(context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), context.randomState(), context.seed());
     ChunkPos here = context.chunkPos();
-    for (Holder<StructureSet> set : awayFrom) {
-      if (!state.possibleStructureSets().contains(set)) {
+    for (Holder<StructureSet> set : state.possibleStructureSets()) {
+      List<Structure> neighbours = set.value().structures().stream()
+        .map(StructureSelectionEntry::structure).filter(awayFrom::contains).map(Holder::value).toList();
+      if (neighbours.isEmpty()) {
         continue;
       }
       StructurePlacement placement = set.value().placement();
       for (int x = here.x() - chunks; x <= here.x() + chunks; x++) {
         for (int z = here.z() - chunks; z <= here.z() + chunks; z++) {
-          if (placement.isStructureChunk(state, x, z) && stands(context, set.value(), new ChunkPos(x, z))) {
+          if (placement.isStructureChunk(state, x, z) && stands(context, neighbours, new ChunkPos(x, z))) {
             return true;
           }
         }
@@ -77,10 +80,9 @@ public record Solitude(HolderSet<StructureSet> awayFrom, int chunks, int highest
     return false;
   }
 
-  /** Whether any structure of the set would generate in the given chunk */
-  private static boolean stands(Structure.GenerationContext context, StructureSet set, ChunkPos chunk) {
-    for (StructureSelectionEntry entry : set.structures()) {
-      Structure structure = entry.structure().value();
+  /** Whether any of the structures would generate in the given chunk */
+  private static boolean stands(Structure.GenerationContext context, List<Structure> structures, ChunkPos chunk) {
+    for (Structure structure : structures) {
       Optional<Structure.GenerationStub> stub = structure.findValidGenerationPoint(new Structure.GenerationContext(
         context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(), context.randomState(),
         context.structureTemplateManager(), context.seed(), chunk, context.heightAccessor(), structure.biomes()::contains));

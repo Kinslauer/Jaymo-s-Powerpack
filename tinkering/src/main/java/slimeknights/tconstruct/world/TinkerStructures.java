@@ -62,7 +62,7 @@ public final class TinkerStructures extends TinkerModule {
   public static final ResourceKey<Structure> endSlimeIsland = key(Registries.STRUCTURE, "end_slime_island");
 
   /** Towns, castles and other places people live, which slime islands keep away from */
-  public static final TagKey<StructureSet> settlements = TagKey.create(Registries.STRUCTURE_SET, Identifier.fromNamespaceAndPath("jaymostinkering", "settlements"));
+  public static final TagKey<Structure> settlements = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("jaymostinkering", "settlements"));
 
   // island structure sets
   public static final ResourceKey<StructureSet> overworldOceanIsland = key(Registries.STRUCTURE_SET, "overworld_ocean_island");

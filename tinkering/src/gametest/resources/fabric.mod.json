@@ -10,7 +10,8 @@
 			"com.jaymostinkering.MantleHookTests",
 			"com.jaymostinkering.TinkerDataTests",
 			"com.jaymostinkering.SmelteryTests",
-			"com.jaymostinkering.SmelteryDangerTests"
+			"com.jaymostinkering.SmelteryDangerTests",
+			"com.jaymostinkering.SlimeIslandTests"
 		]
 	},
 	"depends": {

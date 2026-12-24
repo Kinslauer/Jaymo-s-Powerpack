@@ -1,6 +1,10 @@
 package slimeknights.tconstruct.world.client;
 
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.skull.PiglinHeadModel;
 import net.minecraft.client.model.object.skull.SkullModel;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -25,6 +29,17 @@ public class SkullModelHelper {
   public static final ModelLayerLocation FLUID_CANNON = new ModelLayerLocation(TConstruct.getResource("fluid_cannon_skull"), "main");
 
   private SkullModelHelper() {}
+
+  /** Makes the model of a head, called where vanilla makes those of its own */
+  public static SkullModelBase createModel(EntityModelSet modelSet, TinkerHeadType type) {
+    ModelPart root = modelSet.bakeLayer(HEAD_LAYERS.get(type));
+    return type.isPiglin() ? new PiglinHeadModel(root) : new SkullModel(root);
+  }
+
+  /** Creates a head with a hat below it on a small texture */
+  public static LayerDefinition createSmallHatLayer() {
+    return createHeadHatLayer(0, 16, 32, 32);
+  }
 
   /** Creates a head with the given start and texture size */
   public static LayerDefinition createHeadLayer(int headX, int headY, int width, int height) {

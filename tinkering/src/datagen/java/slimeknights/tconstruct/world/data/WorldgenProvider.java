@@ -270,7 +270,7 @@ public class WorldgenProvider {
     HolderGetter<Biome> biomes = context.lookup(Registries.BIOME);
     HolderGetter<Feature> features = context.lookup(Registries.FEATURE);
     // no island near where people live, and none in or over the Overworld's clouds (the Aether may lie above them)
-    HolderSet<StructureSet> settlements = context.lookup(Registries.STRUCTURE_SET).getOrThrow(TinkerStructures.settlements);
+    HolderSet<Structure> settlements = context.lookup(Registries.STRUCTURE).getOrThrow(TinkerStructures.settlements);
     Solitude sea = new Solitude(settlements, SETTLEMENT_CHUNKS, Integer.MAX_VALUE);
     Solitude underClouds = new Solitude(settlements, SETTLEMENT_CHUNKS, 165);
     // earthslime island
