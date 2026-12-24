@@ -41,6 +41,10 @@ import net.minecraft.world.phys.Vec3;
  * <li>V, Lift: tear an iron block out of the world (iron, raw iron, bars, trapdoors, anvils, cauldrons, chains, heavy pressure plates)
  * and hold it overhead; V again throws it, hurting what it lands on.</li>
  * <li>B (hold), Field: arrows that come near turn round and fly back at whoever shot them.</li>
+ * <li>Sneak + R, Pin (Andy's metal mastery pick from Integrated Superheroes, our own code): what wears iron in front of
+ * you is pressed flat to the ground and held there, longer the more it wears ({@link #PIN_BASE}, {@link #PIN_PER_PIECE}).</li>
+ * <li>Sneak + V with a block held, Ride: the iron block goes under your feet and carries you where you look
+ * ({@link #RIDE_SPEED}); sneak + V again, or a landing, lets it drop.</li>
  * </ul>
  */
 public final class Polestar extends XenoForm {
@@ -55,6 +59,14 @@ public final class Polestar extends XenoForm {
 	public static final float THROW_DAMAGE = 2.0F;
 	public static final int THROW_MAX = 30, LIFT_COOLDOWN = 10, THROW_COOLDOWN = 60;
 	public static final double FIELD_RADIUS = 6.0, FIELD_RETURN = 1.1;
+	/** Pin: reach and cone as Pull's; how long a foe is held (ticks), by the iron it wears; the cooldown. */
+	public static final int PIN_BASE = 40, PIN_PER_PIECE = 20, PIN_COOLDOWN = 160;
+	/** Ride: how fast the block carries you (blocks a tick), how it climbs or dives with your look at most. */
+	public static final double RIDE_SPEED = 0.7, RIDE_CLIMB = 0.45;
+	/** Foes pinned now, and until when (game time). */
+	private static final java.util.Map<LivingEntity, Long> PINNED = new java.util.WeakHashMap<>();
+	/** Players riding their lifted block now. */
+	private static final java.util.Set<java.util.UUID> RIDING = new java.util.HashSet<>();
 	private static final Identifier MAGNETIC_GIANT = Identifier.fromNamespaceAndPath("jaymoskingdoms", "magnetic_giant");
 	private static final Set<Block> IRON_BLOCKS = Set.of(Blocks.IRON_BLOCK, Blocks.RAW_IRON_BLOCK, Blocks.IRON_BARS,
 		Blocks.IRON_TRAPDOOR, Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL, Blocks.CAULDRON, Blocks.IRON_CHAIN,
@@ -74,6 +86,7 @@ public final class Polestar extends XenoForm {
 
 	@Override
 	public void onExit(ServerPlayer player, XenoformPower.Live live) {
+		RIDING.remove(player.getUUID());
 		if (live.lifted != null) {
 			// what it held drops where it stands
 			drop(player, live, Vec3.ZERO);
@@ -126,7 +139,12 @@ public final class Polestar extends XenoForm {
 		}
 		switch (key) {
 			case ABILITY_1 -> {
-				if (ready(player, live, R)) {
+				if (player.isShiftKeyDown()) {
+					if (ready(player, live, R)) {
+						pin(player);
+						cooldown(player, live, R, PIN_COOLDOWN);
+					}
+				} else if (ready(player, live, R)) {
 					pull(player);
 					cooldown(player, live, R, PULL_COOLDOWN);
 				}
@@ -141,7 +159,18 @@ public final class Polestar extends XenoForm {
 				if (!ready(player, live, V)) {
 					return;
 				}
-				if (live.lifted != null) {
+				if (live.lifted != null && player.isShiftKeyDown()) {
+					// ride it, or step off it
+					if (RIDING.remove(player.getUUID())) {
+						drop(player, live, Vec3.ZERO);
+						sound(player, SoundEvents.ANVIL_LAND, 0.5F, 1.2F);
+					} else {
+						RIDING.add(player.getUUID());
+						sound(player, SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 1.4F);
+					}
+					cooldown(player, live, V, LIFT_COOLDOWN);
+				} else if (live.lifted != null) {
+					RIDING.remove(player.getUUID());
 					drop(player, live, player.getLookAngle().scale(THROW_SPEED));
 					sound(player, SoundEvents.ANVIL_LAND, 0.6F, 1.6F);
 					cooldown(player, live, V, THROW_COOLDOWN);
@@ -179,6 +208,89 @@ public final class Polestar extends XenoForm {
 		}
 		burst(level, MagicFx.CRACKLE, eye, 12, 0.3, 0.1);
 		sound(player, SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, pulled > 0 ? 1.2F : 0.7F);
+	}
+
+	/** Pin: what wears iron in front of you is pressed flat and held. */
+	private static void pin(ServerPlayer player) {
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		long now = level.getGameTime();
+		int pinned = 0;
+		for (LivingEntity e : around(player, PULL_REACH)) {
+			int n = iron(e);
+			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+			if (n == 0 || to.normalize().dot(look) < PULL_CONE || !player.hasLineOfSight(e)) {
+				continue;
+			}
+			PINNED.put(e, now + PIN_BASE + (long)PIN_PER_PIECE * n);
+			e.setDeltaMovement(0.0, -1.2, 0.0);
+			e.syncVelocity = true;
+			beam(level, eye.subtract(0.0, 0.3, 0.0), e.getBoundingBox().getCenter(), MagicFx.CRACKLE, 10);
+			level.sendParticles(MagicFx.CRACKLE, e.getX(), e.getY() + 0.1, e.getZ(), 12, e.getBbWidth() * 0.6, 0.05, e.getBbWidth() * 0.6, 0.02);
+			pinned++;
+		}
+		sound(player, SoundEvents.ANVIL_LAND, 0.8F, pinned > 0 ? 0.6F : 1.4F);
+		if (pinned == 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.polestar.no_iron").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		}
+	}
+
+	/** Every tick, while any Polestar plays: the pinned stay flat till their time is up. */
+	private static void holdPinned(ServerLevel level) {
+		if (PINNED.isEmpty()) {
+			return;
+		}
+		long now = level.getGameTime();
+		PINNED.entrySet().removeIf(entry -> {
+			LivingEntity e = entry.getKey();
+			if (!e.isAlive() || e.isRemoved() || now >= entry.getValue()) {
+				return true;
+			}
+			if (e.level() != level) {
+				return false;
+			}
+			e.setDeltaMovement(0.0, Math.min(0.0, e.getDeltaMovement().y) - 0.1, 0.0);
+			e.syncVelocity = true;
+			if (e instanceof ServerPlayer pinned) {
+				pinned.needsSync = true;
+			}
+			if (e instanceof net.minecraft.world.entity.Mob mob) {
+				mob.getNavigation().stop();
+			}
+			if (now % 5 == 0) {
+				level.sendParticles(MagicFx.CRACKLE, e.getX(), e.getY() + 0.1, e.getZ(), 2, e.getBbWidth() * 0.5, 0.05, e.getBbWidth() * 0.5, 0.0);
+			}
+			return false;
+		});
+	}
+
+	/** Pinned by a Polestar now (it can't walk or jump). */
+	public static boolean pinned(LivingEntity e) {
+		Long until = PINNED.get(e);
+		return until != null && e.level().getGameTime() < until;
+	}
+
+	/** Ride: the held block under your feet carries you along your look. */
+	private static void ride(ServerPlayer player, XenoformPower.Live live, ServerLevel level) {
+		if (live.lifted == null) {
+			RIDING.remove(player.getUUID());
+			return;
+		}
+		if (player.onGround() && player.tickCount % 2 == 0 && player.getDeltaMovement().horizontalDistanceSqr() < 0.01) {
+			// landed and stopped: it drops off
+			RIDING.remove(player.getUUID());
+			drop(player, live, Vec3.ZERO);
+			return;
+		}
+		Vec3 look = player.getLookAngle();
+		double up = Math.clamp(look.y * RIDE_SPEED, -RIDE_CLIMB, RIDE_CLIMB);
+		player.setDeltaMovement(look.x * RIDE_SPEED, up, look.z * RIDE_SPEED);
+		player.needsSync = true;
+		player.resetFallDistance();
+		Vec3 under = player.position().subtract(0.0, 0.5, 0.0);
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, live.lifted), under.x, under.y, under.z, 3, 0.4, 0.05, 0.4, 0.0);
+		level.sendParticles(MagicFx.CRACKLE, under.x, under.y, under.z, 1, 0.4, 0.05, 0.4, 0.0);
 	}
 
 	private static void repel(ServerPlayer player) {
@@ -229,6 +341,7 @@ public final class Polestar extends XenoForm {
 
 	/** Lets go of the held block: thrown with {@code velocity} (zero: it just drops). */
 	private static void drop(ServerPlayer player, XenoformPower.Live live, Vec3 velocity) {
+		RIDING.remove(player.getUUID());
 		BlockState state = live.lifted;
 		live.lifted = null;
 		if (state == null) {
@@ -253,7 +366,11 @@ public final class Polestar extends XenoForm {
 	@Override
 	public void tick(ServerPlayer player, XenoformPower.Live live) {
 		ServerLevel level = player.level();
-		if (live.lifted != null && player.tickCount % 2 == 0) {
+		holdPinned(level);
+		if (RIDING.contains(player.getUUID())) {
+			ride(player, live, level);
+		}
+		if (live.lifted != null && !RIDING.contains(player.getUUID()) && player.tickCount % 2 == 0) {
 			Vec3 over = player.getEyePosition().add(0.0, 1.0, 0.0);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, live.lifted), over.x, over.y, over.z, 2, 0.3, 0.3, 0.3, 0.0);
 			level.sendParticles(MagicFx.CRACKLE, over.x, over.y, over.z, 1, 0.4, 0.4, 0.4, 0.0);
