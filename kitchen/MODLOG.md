@@ -5351,3 +5351,10 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - With Jaymo's Powers, a Cryokinesis user's big snowball can lock in the air with fireballs, cannonballs, siege stones and ki blasts.
 - Falling snow covers old snowball tracks again.
+
+## 0.10.9 (2026-12-24): Snowmen melt, and snow angels by lying down (#4069)
+
+- A built snowman melts slowly where snow wouldn't lie, or beside a strong light.
+- A woken snowman that the heat or rain kills sinks into the snow instead of falling apart.
+- Lying down on snow by day starts a snow angel. At night you sleep, as before.
+- With Jaymo's Kingdoms, a big snowball does no harm between people in the same snowball fight.

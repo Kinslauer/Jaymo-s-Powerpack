@@ -39,7 +39,8 @@ extends EntityRenderer<SnowmanEntity, SnowmanRenderer.State> {
         s.walk = e.walkAnimation.position(tickProgress);
         s.walkAmount = Math.min(1.0f, e.walkAnimation.speed(tickProgress));
         s.pumpkin = e.hasPumpkin();
-        s.hurt = e.hurtTime;
+        s.melt = e.deathTime > 0 ? com.jaymoskitchen.corpse.SnowMelt.progress(e.deathTime + tickProgress) : 0.0f;
+        s.hurt = s.melt > 0.0f ? 0 : e.hurtTime;
         s.sway = e.swayDegrees(tickProgress);
         s.bob = e.swayBob(tickProgress);
         s.chargeSize = e.getChargeSize();
@@ -55,6 +56,9 @@ extends EntityRenderer<SnowmanEntity, SnowmanRenderer.State> {
         float h = model.height();
         m.pushPose();
         m.rotate((Quaternionfc)Axis.YP.rotationDegrees(-s.yaw));
+        if (s.melt > 0.0f) {
+            com.jaymoskitchen.client.corpse.SnowMeltPose.squash(s.melt, m);
+        }
         m.translate(0.0f, s.bob, 0.0f);
         m.rotate((Quaternionfc)Axis.ZP.rotationDegrees(s.sway));
         if (s.hurt > 0) {
@@ -105,6 +109,7 @@ extends EntityRenderer<SnowmanEntity, SnowmanRenderer.State> {
         public float walkAmount;
         public boolean pumpkin;
         public int hurt;
+        public float melt;
         public float sway;
         public float bob;
         public float chargeSize;

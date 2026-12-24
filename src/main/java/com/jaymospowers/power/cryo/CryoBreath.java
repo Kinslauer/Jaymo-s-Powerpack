@@ -216,6 +216,13 @@ public final class CryoBreath {
 
 	/** The cold on one creature: slowed and freezing (frozen through, held stiff); in snow mode slowed and blinded only. */
 	static void chill(ServerPlayer player, LivingEntity living, boolean snow, float strength) {
+		if (snow && KitchenSnow.play(player, living)) {
+			// (townsfolk at play: only the snow)
+			if ((player.level().getGameTime() + living.getId()) % SNOW_EVERY == 0) {
+				KitchenSnow.hit(player.level(), living, KitchenSnow.HAND_BALL, false, player);
+			}
+			return;
+		}
 		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(SLOW_TICKS * CryoPower.flourishScale(player)), 1), player);
 		if (snow) {
 			snowOn(player, living);

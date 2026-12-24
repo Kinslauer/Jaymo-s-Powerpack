@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -38,16 +37,14 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Rain coming</b>: the weather-wise ({@link WeatherWise}) feel it a couple of minutes before it breaks, and tell
  * whoever is beside them.</li>
  * <li><b>After the rain</b>: people step out and look at the sky, and the children jump in the puddles for a while.</li>
- * <li><b>Snowball fights</b>: with snow coming down or lying, children pair off and pelt each other; they'll dare a
- * throw at a player who's about, and one who throws back joins the game (and is liked for it).</li>
+ * <li><b>Snowball fights</b>: with snow coming down or lying, children at their afternoon play start pelting each other
+ * ({@link SnowFights}).</li>
  * <li><b>Heat</b>: at midday in the hot lands people wipe their brows, and those with nothing to do sit a while in the
  * nearest shade.</li>
  * <li><b>Cold</b>: out in the snow or a freezing land their breath shows, and they fold their arms and say so.</li>
  * </ul>
  * Cost: each player is looked at every {@link #EVERY} ticks (one box query, nothing at all underground or far from
- * people); a snowball fight ticks only while it lasts, at most {@link #MOST_FIGHTS} at once; a thrown snowball is a line of
- * a few snow puffs, not an entity, so it can hurt nobody and start no brawl. Breath puffs are capped at
- * {@link #BREATHS} a look.
+ * people). Breath puffs are capped at {@link #BREATHS} a look.
  */
 public final class WeatherLife {
 	static final String KEY = "weather_life.jaymoskingdoms.";
@@ -65,10 +62,6 @@ public final class WeatherLife {
 	static final int COMING = 20 * 120;
 	/** Puddles: how long a child jumps in them, and between jumps (ticks). */
 	static final int PUDDLE_TICKS = 20 * 30, PUDDLE_EVERY = 16;
-	/** Snowball fights: how long, between throws, how far apart they may stand, how many fights at once. */
-	static final int FIGHT_TICKS = 20 * 40, THROW_EVERY = 30, MOST_FIGHTS = 2;
-	static final double FIGHT_PAIR = 9.0, FIGHT_PLAYER = 8.0;
-	static final long FIGHT_GAP = 20L * 180;
 	/** The heat of the day (time of day), and how long one sits in the shade. */
 	static final long NOON_FROM = 5000L, NOON_TO = 8500L;
 	static final int SIESTA_TICKS = 20 * 45, MOST_SIESTAS = 3;
@@ -92,28 +85,6 @@ public final class WeatherLife {
 
 	private static final Map<Villager, Siesta> SIESTAS = new WeakHashMap<>();
 
-	/** A snowball in the air: from where to whom, when thrown, and how long it flies. */
-	private record Flight(Vec3 from, LivingEntity to, long thrown, int ticks, @Nullable Villager by) {
-	}
-
-	/** A snowball fight between two children, and a player who has joined in. */
-	private static final class Fight {
-		final Villager a, b;
-		final long until;
-		long nextThrow;
-		@Nullable ServerPlayer joined;
-		boolean thanked;
-
-		Fight(Villager a, Villager b, long now) {
-			this.a = a;
-			this.b = b;
-			this.until = now + FIGHT_TICKS;
-			this.nextThrow = now + 20;
-		}
-	}
-
-	private static final List<Fight> FIGHTS = new ArrayList<>();
-	private static final List<Flight> FLIGHTS = new ArrayList<>();
 	private static boolean wasRaining, known;
 	private static long changedAt = Long.MIN_VALUE / 2;
 	private static boolean toldComing;
@@ -133,8 +104,6 @@ public final class WeatherLife {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PUDDLERS.clear();
 			SIESTAS.clear();
-			FIGHTS.clear();
-			FLIGHTS.clear();
 			known = false;
 			toldComing = false;
 		});
@@ -163,12 +132,6 @@ public final class WeatherLife {
 			if ((tick + player.getId()) % EVERY == 0 && !player.isSpectator() && player.isAlive()) {
 				look(level, player, raining, now);
 			}
-		}
-		if (!FIGHTS.isEmpty()) {
-			fights(level, now);
-		}
-		if (!FLIGHTS.isEmpty()) {
-			flights(level, now);
 		}
 		if (!PUDDLERS.isEmpty() && tick % PUDDLE_EVERY == 0) {
 			puddles(level, now);
@@ -261,7 +224,7 @@ public final class WeatherLife {
 				continue;
 			}
 			boolean snowy = snow && raining || level.getBlockState(at).is(Blocks.SNOW) || level.getBlockState(at.below()).is(Blocks.SNOW_BLOCK);
-			if (v.isBaby() && snowy && day) {
+			if (v.isBaby() && snowy && ChildLife.playTime(time)) {
 				if (children == null) {
 					children = new ArrayList<>();
 				}
@@ -291,8 +254,8 @@ public final class WeatherLife {
 				}
 			}
 		}
-		if (children != null && children.size() >= 2 && FIGHTS.size() < MOST_FIGHTS) {
-			startFight(level, children, now);
+		if (children != null && children.size() >= 2) {
+			SnowFights.start(level, children, now);
 		}
 	}
 
@@ -400,137 +363,5 @@ public final class WeatherLife {
 	static boolean resting(Villager v) {
 		Siesta s = SIESTAS.get(v);
 		return s != null && s.sat;
-	}
-
-	// ---- snowball fights ----------------------------------------------------------------------------------------------
-
-	private static void startFight(ServerLevel level, List<Villager> children, long now) {
-		for (int i = 0; i < children.size(); i++) {
-			Villager a = children.get(i);
-			if (fighting(a) || StreetFolk.waiting("snow", a.getUUID(), null, now)) {
-				continue;
-			}
-			for (int j = i + 1; j < children.size(); j++) {
-				Villager b = children.get(j);
-				if (fighting(b) || a.distanceTo(b) > FIGHT_PAIR || StreetFolk.waiting("snow", b.getUUID(), null, now)) {
-					continue;
-				}
-				StreetFolk.due("snow", a.getUUID(), null, now, FIGHT_GAP);
-				StreetFolk.due("snow", b.getUUID(), null, now, FIGHT_GAP);
-				FIGHTS.add(new Fight(a, b, now));
-				StreetFolk.hold(a, FIGHT_TICKS);
-				StreetFolk.hold(b, FIGHT_TICKS);
-				StreetFolk.stop(a);
-				StreetFolk.stop(b);
-				Chats.say(level, a, StreetFolk.line(KEY + "snow.start", a), Chats.colour(level.getRandom()), Chats.Emote.POINT);
-				return;
-			}
-		}
-	}
-
-	static boolean fighting(Villager v) {
-		for (Fight f : FIGHTS) {
-			if (f.a == v || f.b == v) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	private static void fights(ServerLevel level, long now) {
-		for (Iterator<Fight> it = FIGHTS.iterator(); it.hasNext();) {
-			Fight f = it.next();
-			if (now >= f.until || !StreetFolk.aware(f.a, null) || !StreetFolk.aware(f.b, null) || f.a.distanceTo(f.b) > FIGHT_PAIR * 2) {
-				StreetFolk.release(f.a);
-				StreetFolk.release(f.b);
-				it.remove();
-				continue;
-			}
-			// (a player's own snowball coming in at them: it bursts short, harmless, and they're in the game)
-			for (net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball ball : level.getEntitiesOfClass(
-				net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class, f.a.getBoundingBox().minmax(f.b.getBoundingBox()).inflate(2.5),
-				s -> s.isAlive() && s.getOwner() instanceof ServerPlayer)) {
-				Villager hit = ball.distanceToSqr(f.a) <= ball.distanceToSqr(f.b) ? f.a : f.b;
-				if (ball.distanceTo(hit) > 3.0) {
-					continue;
-				}
-				ServerPlayer thrower = (ServerPlayer)ball.getOwner();
-				burst(level, hit.getEyePosition());
-				ball.discard();
-				Chats.emote(level, hit, Chats.Emote.LAUGH);
-				f.joined = thrower;
-				f.nextThrow = Math.min(f.nextThrow, now + 8);
-				if (!f.thanked) {
-					f.thanked = true;
-					StreetFolk.tell(level, hit, thrower, KEY + "snow.joined", Speech.WHITE, Recollections.nameTo(thrower, hit));
-					McaCompat.hearts(f.a, thrower, 1);
-					McaCompat.hearts(f.b, thrower, 1);
-					Opinions.laughed(f.a, thrower);
-					Opinions.laughed(f.b, thrower);
-				}
-			}
-			if (now < f.nextThrow) {
-				continue;
-			}
-			f.nextThrow = now + THROW_EVERY / 2 + level.getRandom().nextInt(THROW_EVERY);
-			boolean first = level.getRandom().nextBoolean();
-			Villager from = first ? f.a : f.b;
-			LivingEntity to = first ? f.b : f.a;
-			ServerPlayer joined = f.joined;
-			if (joined != null && (!joined.isAlive() || joined.level() != level || joined.distanceTo(from) > FIGHT_PLAYER * 2)) {
-				f.joined = joined = null;
-			}
-			if (joined != null && level.getRandom().nextInt(3) != 0) {
-				to = joined;
-			} else if (joined == null && level.getRandom().nextInt(6) == 0) {
-				// (a dare: one at a grown-up who's standing near and isn't one to mind)
-				ServerPlayer by = level.getNearestPlayer(from, FIGHT_PLAYER) instanceof ServerPlayer p && !p.isSpectator() && !Hails.foe(from, p)
-					&& !Bearings.cold(from, p) ? p : null;
-				if (by != null && StreetFolk.due("snow_dare", by.getUUID(), null, now, 20L * 20)) {
-					to = by;
-					StreetFolk.tell(level, from, by, KEY + "snow.dare", Speech.WHITE, Recollections.nameTo(by, from));
-				}
-			}
-			StreetFolk.face(from, to, 30);
-			from.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			level.playSound(null, from.getX(), from.getY(), from.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5F, 1.2F);
-			Vec3 start = from.getEyePosition();
-			int ticks = Math.max(4, (int)(start.distanceTo(to.getEyePosition()) / 1.1));
-			FLIGHTS.add(new Flight(start, to, now, ticks, from));
-		}
-	}
-
-	/** Each snowball in the air is a few puffs of snow along its arc, then a burst where it lands (most hit, some go wide). */
-	private static void flights(ServerLevel level, long now) {
-		for (Iterator<Flight> it = FLIGHTS.iterator(); it.hasNext();) {
-			Flight f = it.next();
-			if (!f.to.isAlive() || f.to.level() != level) {
-				it.remove();
-				continue;
-			}
-			float t = (now - f.thrown) / (float)f.ticks;
-			Vec3 end = f.to.getEyePosition().add(0.0, -0.3, 0.0);
-			if (t >= 1.0F) {
-				it.remove();
-				boolean wide = level.getRandom().nextInt(4) == 0;
-				burst(level, wide ? end.add(level.getRandom().nextDouble() - 0.5, 0.6, level.getRandom().nextDouble() - 0.5) : end);
-				if (!wide && f.to instanceof Villager hit) {
-					Chats.emote(level, hit, level.getRandom().nextBoolean() ? Chats.Emote.LAUGH : Chats.Emote.GASP);
-					if (level.getRandom().nextInt(5) == 0) {
-						Chats.say(level, hit, StreetFolk.line(KEY + "snow.hit", hit), Chats.colour(level.getRandom()), null);
-					}
-				} else if (wide && f.by != null && level.getRandom().nextInt(4) == 0) {
-					Chats.say(level, f.by, StreetFolk.line(KEY + "snow.miss", f.by), Chats.colour(level.getRandom()), Chats.Emote.RUB_HEAD);
-				}
-				continue;
-			}
-			Vec3 at = f.from.lerp(end, t).add(0.0, Math.sin(t * Math.PI) * 0.6, 0.0);
-			level.sendParticles(ParticleTypes.ITEM_SNOWBALL, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-		}
-	}
-
-	private static void burst(ServerLevel level, Vec3 at) {
-		level.sendParticles(ParticleTypes.ITEM_SNOWBALL, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.05);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.SNOW_BREAK, SoundSource.NEUTRAL, 0.5F, 1.3F);
 	}
 }

@@ -53,7 +53,7 @@ public final class AngelShape {
     }
 
     public static synchronized byte[] mask(Angel a) {
-        Angel key = new Angel(a.seed(), a.arms(), a.legs(), a.sweeps(), 0, 0, Direction.NORTH);
+        Angel key = new Angel(a.seed(), a.arms(), a.legs(), a.sweeps(), 0, 0, Direction.NORTH, 1.0f);
         byte[] m = MASKS.get(key);
         if (m == null) {
             m = AngelShape.drawMask(a.seed(), a.arms(), a.legs(), a.sweeps());
@@ -107,8 +107,8 @@ public final class AngelShape {
             Direction l = h.getCounterClockWise();
             float along = u * (float)h.getStepX() + v * (float)h.getStepZ();
             float across = u * (float)l.getStepX() + v * (float)l.getStepZ();
-            int px = Mth.floor((float)(24.0f - across));
-            int py = Mth.floor((float)(24.0f - along));
+            int px = Mth.floor((float)(24.0f - across / a.size()));
+            int py = Mth.floor((float)(24.0f - along / a.size()));
             if (px < 0 || py < 0 || px >= 48 || py >= 48) continue;
             byte m = AngelShape.mask(a)[py * 48 + px];
             if (m == 2) {
@@ -224,11 +224,12 @@ public final class AngelShape {
     public record Style(float reach, int scallops, float scallopDepth, float scallopPhase, float headRound, float leftBias, float rightBias, float legLen) {
     }
 
-    public record Angel(long seed, float arms, float legs, int sweeps, int cx, int cz, Direction head) {
-        public static final Codec<Angel> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.LONG.fieldOf("seed").forGetter(Angel::seed), Codec.FLOAT.fieldOf("arms").forGetter(Angel::arms), Codec.FLOAT.fieldOf("legs").forGetter(Angel::legs), Codec.INT.fieldOf("sweeps").forGetter(Angel::sweeps), Codec.INT.fieldOf("cx").forGetter(Angel::cx), Codec.INT.fieldOf("cz").forGetter(Angel::cz), Direction.CODEC.fieldOf("head").forGetter(Angel::head)).apply(i, Angel::new));
+    /** One angel: how far its arms and legs were swept, the block its middle is in, where its head lies, and how big whoever made it is (1: grown). */
+    public record Angel(long seed, float arms, float legs, int sweeps, int cx, int cz, Direction head, float size) {
+        public static final Codec<Angel> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.LONG.fieldOf("seed").forGetter(Angel::seed), Codec.FLOAT.fieldOf("arms").forGetter(Angel::arms), Codec.FLOAT.fieldOf("legs").forGetter(Angel::legs), Codec.INT.fieldOf("sweeps").forGetter(Angel::sweeps), Codec.INT.fieldOf("cx").forGetter(Angel::cx), Codec.INT.fieldOf("cz").forGetter(Angel::cz), Direction.CODEC.fieldOf("head").forGetter(Angel::head), Codec.FLOAT.optionalFieldOf("size", 1.0f).forGetter(Angel::size)).apply(i, Angel::new));
 
         public Angel swept(float arms, float legs, int sweeps) {
-            return new Angel(this.seed, arms, legs, sweeps, this.cx, this.cz, this.head);
+            return new Angel(this.seed, arms, legs, sweeps, this.cx, this.cz, this.head, this.size);
         }
     }
 }

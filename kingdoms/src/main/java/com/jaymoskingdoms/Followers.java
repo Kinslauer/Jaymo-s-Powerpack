@@ -175,10 +175,10 @@ public final class Followers {
 	/** How near (blocks) a companion stands to lend their arms to what {@code player} lifts. */
 	private static final double LIFT_REACH = 4.0;
 
-	/** How many of {@code player}'s companions stand by to help them lift something. */
+	/** How many of {@code player}'s companions, and townsfolk they asked ({@link SnowHands}), stand by to help them lift something. */
 	public static int lifters(net.minecraft.world.entity.player.Player player) {
 		return player instanceof ServerPlayer owner ? owner.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-			owner.getBoundingBox().inflate(LIFT_REACH), e -> e != owner && ridesAlong(e, owner)).size() : 0;
+			owner.getBoundingBox().inflate(LIFT_REACH), e -> e != owner && (ridesAlong(e, owner) || SnowHands.lends(e, owner))).size() : 0;
 	}
 
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */
