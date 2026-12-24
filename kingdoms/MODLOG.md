@@ -29990,3 +29990,10 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   Their leader blows a horn as the squad first comes into your sight and the charge as it closes. The horn calls are
   new and our own (`tools/gen_squad_horn.py`); the drum is the camps' drum. (`SquadCalls`, client `WaistDrum`)
 - Built; not played.
+
+## 0.25.1 (2026-12-24): Sorcerer's air jump waits for its own press when the steampunk leggings' jet took this one (#4051)
+
+- With Immersive Armors' steampunk leggings on, a sorcerer's second jump no longer fires on the same press as the steam
+  jet: the jet's press is its own and the sorcerer's jump waits for the next (`client/SorcererJumpClient`, asking Jaymo's
+  Powers' `SteamThrustClient`).
+- Built; not played.
