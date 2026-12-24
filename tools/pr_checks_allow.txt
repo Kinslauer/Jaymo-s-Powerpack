@@ -74,6 +74,8 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/items/harpy_eagle_egg.json  # 
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/philippine_eagle_egg.json  # the eagles' eggs share Primal's one egg icon (MIT), each with its own tint (Claude threads don't repaint art)
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/golden_eagle_egg.json  # the eagles' eggs share Primal's one egg icon (MIT), each with its own tint (Claude threads don't repaint art)
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/bald_eagle_egg.json  # the eagles' eggs share Primal's one egg icon (MIT), each with its own tint (Claude threads don't repaint art)
+kingdoms/src/main/resources/assets/jaymoskingdoms/items/cassowary_nest.json  # Primal has one nest icon for both nests (MIT; Claude threads don't repaint art)
+kingdoms/src/main/resources/assets/jaymoskingdoms/items/eagle_nest.json  # Primal has one nest icon for both nests (MIT; Claude threads don't repaint art)
 ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/textures/item/boiler.png  # Conczin's Immersive Aircraft art, unchanged in its 26.3 port (GPL-3.0-only, shipped as his own mod; Immersive mods picks, 2026-12-23)
 ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/textures/item/bomb_bay.png  # Conczin's Immersive Aircraft art, unchanged in its 26.3 port (GPL-3.0-only, shipped as his own mod; Immersive mods picks, 2026-12-23)
 ports/immersive-aircraft/common/src/main/resources/assets/immersive_aircraft/textures/item/cargo_airship.png  # Conczin's Immersive Aircraft art, unchanged in its 26.3 port (GPL-3.0-only, shipped as his own mod; Immersive mods picks, 2026-12-23)
