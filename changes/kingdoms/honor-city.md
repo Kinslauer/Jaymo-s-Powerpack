@@ -15,3 +15,4 @@
 - The island cathedral's guards keep their netherite when they dress for duty, and bandits or a pretender no longer seize the cathedral.
 - Game tests cover the guards' arms, the siege's rules, the three steps, the hints and the start. The city was looked at only as a
   picture, not played.
+- A leftover creature taken away as its chunk wakes can no longer stop the server (`ChunkWakesMixin`).
