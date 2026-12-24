@@ -1,0 +1,79 @@
+accessWidener v2 official
+accessible field net/minecraft/world/item/BucketItem content Lnet/minecraft/world/level/material/Fluid;
+
+# Combat helper: offhand attributes, spin attack damage, enchanted damage and knockback, as Player.attack works them out
+accessible field net/minecraft/world/entity/LivingEntity lastEquipmentItems Ljava/util/Map;
+accessible field net/minecraft/world/entity/LivingEntity autoSpinAttackDmg F
+accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance getModifiersOrEmpty (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)Ljava/util/Collection;
+accessible method net/minecraft/world/entity/player/Player getEnchantedDamage (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F
+accessible method net/minecraft/server/level/ServerPlayer getEnchantedDamage (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F
+accessible method net/minecraft/world/entity/LivingEntity getKnockback (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;)F
+
+# Living entity predicates: head under water
+accessible field net/minecraft/world/entity/Entity wasEyeInWater Z
+
+# Tag contents
+accessible method net/minecraft/core/HolderSet$Named contents ()Ljava/util/List;
+
+# Inverted fluid: FlowingFluid's spread helpers, so the upside down copy can reuse them
+accessible method net/minecraft/world/level/material/FlowingFluid affectsFlow (Lnet/minecraft/world/level/material/FluidState;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid spreadToSides (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/block/state/BlockState;)V
+accessible method net/minecraft/world/level/material/FlowingFluid canPassThroughWall (Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid canPassThrough (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid canMaybePassThrough (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid isSourceBlockOfThisType (Lnet/minecraft/world/level/material/FluidState;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid sourceNeighborCount (Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I
+accessible method net/minecraft/world/level/material/FlowingFluid canHoldFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
+accessible method net/minecraft/world/level/material/FlowingFluid canHoldSpecificFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
+
+# Retextured and fallback recipes extend vanilla's shaped and shapeless recipes
+accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
+accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/ShapedRecipePattern data Ljava/util/Optional;
+accessible method net/minecraft/world/item/crafting/ShapedRecipePattern unpack (Lnet/minecraft/world/item/crafting/ShapedRecipePattern$Data;)Lcom/mojang/serialization/DataResult;
+accessible field net/minecraft/world/item/crafting/ShapedRecipePattern$Data SYMBOL_CODEC Lcom/mojang/serialization/Codec;
+accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/ShapelessRecipe ingredients Ljava/util/List;
+
+# Deferred registers fill in item and block ids (ItemPropertiesMixin, BlockPropertiesMixin); block items use block names
+accessible field net/minecraft/world/item/Item$Properties id Lnet/minecraft/resources/ResourceKey;
+accessible field net/minecraft/world/item/Item$Properties descriptionId Lnet/minecraft/resources/DependantName;
+mutable field net/minecraft/world/item/Item$Properties descriptionId Lnet/minecraft/resources/DependantName;
+accessible field net/minecraft/world/item/Item$Properties BLOCK_DESCRIPTION_ID Lnet/minecraft/resources/DependantName;
+accessible field net/minecraft/world/item/Item$Properties ITEM_DESCRIPTION_ID Lnet/minecraft/resources/DependantName;
+accessible field net/minecraft/world/level/block/state/BlockBehaviour$Properties id Lnet/minecraft/resources/ResourceKey;
+accessible field net/minecraft/world/item/Item$Properties componentInitializer Lnet/minecraft/core/component/DataComponentInitializers$Initializer;
+mutable field net/minecraft/world/item/Item$Properties componentInitializer Lnet/minecraft/core/component/DataComponentInitializers$Initializer;
+
+# Commands trace what the player looks at like items do
+accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/BlockHitResult;
+
+# Books check the open menu's type without the getter's throw, and close the menu on the client to reopen as a book
+accessible field net/minecraft/world/inventory/AbstractContainerMenu menuType Lnet/minecraft/world/inventory/MenuType;
+accessible method net/minecraft/world/entity/player/Player closeContainer ()V
+
+# Mantle's data slots start from a chosen value
+accessible field net/minecraft/world/inventory/DataSlot prevValue I
+mutable field net/minecraft/world/inventory/DataSlot prevValue I
+
+# Argument type registers fill vanilla's class lookup themselves, as their entries already go in the registry
+accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
+
+# Loadables read the registry lookup from the ops they decode with; resource validators reuse a converter's folder and extension
+accessible field net/minecraft/resources/RegistryOps lookupProvider Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;
+accessible field net/minecraft/resources/FileToIdConverter prefix Ljava/lang/String;
+accessible field net/minecraft/resources/FileToIdConverter extension Ljava/lang/String;
+accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl connection Lnet/minecraft/network/Connection;
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
+extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
+accessible field net/minecraft/client/gui/Font provider Lnet/minecraft/client/gui/Font$Provider;
+mutable field net/minecraft/world/inventory/Slot x I
+mutable field net/minecraft/world/inventory/Slot y I
+accessible field net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate palettes Ljava/util/List;
+accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
+accessible field net/minecraft/client/renderer/fog/FogRenderer FOG_ENVIRONMENTS Ljava/util/List;
