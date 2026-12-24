@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
@@ -22,6 +23,8 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IIngredientVisibility;
+import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -700,6 +703,16 @@ public class JEIPlugin implements IModPlugin {
       visibility.unhideIngredients(VanillaTypes.ITEM_STACK, showItems, Set.of(UidContext.Ingredient));
     }
     manager.removeIngredientsAtRuntime(JeiFluids.TYPE, removeFluids);
+
+    // JEI makes a page of merging two of a kind on the anvil for everything that wears, but anvils don't mend these
+    IRecipeManager recipeManager = jeiRuntime.getRecipeManager();
+    List<IJeiAnvilRecipe> merges = recipeManager.createRecipeLookup(RecipeTypes.ANVIL).get()
+      .filter(recipe -> recipe.getUid() != null && recipe.getUid().getPath().startsWith("anvil.self_repair.")
+        && recipe.getLeftInputs().stream().anyMatch(stack -> stack.getItem() instanceof IItemExtension item && !item.isRepairable(stack)))
+      .toList();
+    if (!merges.isEmpty()) {
+      recipeManager.hideRecipes(RecipeTypes.ANVIL, merges);
+    }
 
     // hide easter egg recipes
     Level level = SafeClientAccess.getLevel();

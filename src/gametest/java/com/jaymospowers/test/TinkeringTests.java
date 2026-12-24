@@ -254,6 +254,33 @@ public final class TinkeringTests {
 		helper.succeed();
 	}
 
+	/** Tinkers' rod casts as the other rods do: use draws it back, and letting go after a full charge throws far. */
+	@GameTest(maxTicks = 100)
+	@SuppressWarnings("removal")
+	public void rodCastsOnRelease(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final TinkerMaterial flint = TinkerMaterial.byId("flint");
+		final ItemStack rod = tool(ToolType.FISHING_ROD, TinkerMaterial.WOOD, TinkerMaterial.byId("string"), flint);
+		check(helper, com.jaymospowers.fishing.Tackle.rodOf(rod) == com.jaymospowers.fishing.Tackle.Rod.VANILLA, "a flint hook fishes as a plain rod");
+		check(helper, com.jaymospowers.fishing.Tackle.rodOf(tool(ToolType.FISHING_ROD, TinkerMaterial.WOOD, TinkerMaterial.byId("string"),
+			TinkerMaterial.byId("iron"))) == com.jaymospowers.fishing.Tackle.Rod.SEA, "an iron hook makes a sea rod");
+		double[] thrown = new double[2];
+		for (int i = 0; i < 2; i++) {
+			player.setItemInHand(InteractionHand.MAIN_HAND, rod.copy());
+			final ItemStack held = player.getMainHandItem();
+			held.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+			check(helper, player.isUsingItem() && player.fishing == null, "using it draws it back, with no hook out yet");
+			held.releaseUsing(helper.getLevel(), player, player.getUseItemRemainingTicks() - i * com.jaymospowers.fishing.FishCast.CHARGE_TICKS);
+			player.stopUsingItem();
+			check(helper, player.fishing instanceof slimeknights.tconstruct.tools.entity.CombatFishingHook, "letting go throws Tinkers' hook");
+			thrown[i] = player.fishing.getDeltaMovement().length();
+			held.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+			check(helper, player.fishing == null && !player.isUsingItem(), "using it again brings the hook in");
+		}
+		check(helper, thrown[1] > thrown[0] * 1.8, "a full charge throws farther than a tap (%s, %s)", thrown[1], thrown[0]);
+		helper.succeed();
+	}
+
 	private static void strike(final GameTestHelper helper, final ServerPlayer player, final Mob mob, final ItemStack with) {
 		player.setItemInHand(InteractionHand.MAIN_HAND, with);
 		mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);

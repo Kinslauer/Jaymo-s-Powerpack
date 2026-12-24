@@ -14,7 +14,7 @@ DRAGON_BONE = dict(
 # id: everything about it
 MATERIALS = {
     "silver_steel": dict(
-        tier=3, head=(1100, 7, 3.5, "diamond"), handle=(.1, .05, .05, .05), limb=(560, -.1, .1, 0), grip=(.05, 0, 2.5),
+        tier=3, head=(650, 6.25, 2.5, "diamond"), handle=(.1, .05, .05, .05), limb=(560, -.1, .1, 0), grip=(.05, 0, 2.5),
         plating=((242, 2), (352, 6), (330, 5), (286, 2), 1, 0, 396), cast=True, temperature=1250,
         traits={"melee_harvest": ["tconstruct:smite"], "ranged": ["tconstruct:holy"], "armor": ["tconstruct:consecrated"]},
         ramp="2F353B 576069 7C8792 A5B2BC DDE9F2 EBF6FF"),

@@ -183,6 +183,9 @@ def fluids():
                     "type": "tconstruct:casting_table", "cast": "#tconstruct:casts/%s/%s" % (use, shape),
                     **({"cast_consumed": True} if cast == "sand" else {}),
                     "cooling_time": cooling(heat[name], amount), "fluid": {"amount": amount, "tag": fluid_tag(name)}, "result": item})
+    # What falls from the sky or off a dragon isn't found on an old tool.
+    tag(TC + "/tinkering/tags/materials/exclude_from_loot", [OURS + ":" + n for n in MATERIALS
+        if n in ("star_metal", "glimmer", "null_iron", "void_shard") or n.endswith("dragon_bone")])
     tag(TC + "/tags/fluid/tooltips/metal", [OURS + ":molten_" + n for n in heat if n != "ash"])
     for made, amount, parts in (
             ("deep_steel", 360, {"steel": 270, "lead": 90}), ("bright_steel", 360, {"steel": 270, "silver": 90}),
@@ -382,6 +385,26 @@ MODIFIERS = {
 }
 
 
+# What the encyclopedia says of throwing each fluid (its Fluid Effects pages)
+THROWN = {
+    "amber_bronze": "Pretty while it pours, and it burns as well as any.",
+    "ash": "Ash heated until it runs. It scalds like anything else.",
+    "ash_bronze": "Cheap enough to throw away, so throw it.",
+    "bog_iron": "Muddy, lumpy and hot. The last part is what counts.",
+    "bright_steel": "Too good to throw, but nobody will argue once you have.",
+    "cinder_bronze": "It was never quite cold, so it's hardly a change.",
+    "deep_steel": "Heavier than it looks. It doesn't splash so much as land.",
+    "glimmer": "It hums louder when it's molten, and it burns all the same.",
+    "ice_iron": "You'd think it would be cooler than the others. It isn't.",
+    "null_iron": "Nothing sticks to it, and it won't stick to them either. The burn does.",
+    "pale_alloy": "It pours like milk. Don't drink it.",
+    "rust_iron": "Red all the way through, and redder now.",
+    "silver_steel": "Better on the end of a blade, but it's hot either way.",
+    "star_metal": "It came down burning once already.",
+    "void_shard": "Hard to look at. Easy enough to feel.",
+}
+
+
 def lang(shaped):
     named = {}
     folder = os.path.join(RES, "assets/%s/lang/parts" % OURS)
@@ -403,7 +426,8 @@ def lang(shaped):
     for name in list(FLUIDS) + metals():
         title = "Molten Ash" if name == "ash" else "Molten " + named.get("material.jaymospowers." + name, name.replace("_", " ").title())
         out.update({"block.jaymospowers.molten_%s_fluid" % name: title, "fluid.jaymospowers.molten_" + name: title,
-                    "fluid.jaymospowers.flowing_molten_" + name: "Flowing " + title, "item.jaymospowers.molten_%s_bucket" % name: title + " Bucket"})
+                    "fluid.jaymospowers.flowing_molten_" + name: "Flowing " + title, "item.jaymospowers.molten_%s_bucket" % name: title + " Bucket",
+                    "fluid.jaymospowers.molten_%s.fluid_effect" % name: THROWN[name]})
     for part in shaped + ["crossguard"]:
         out["pattern.jaymospowers." + part] = named["item.jaymospowers." + part]
     out.update({
