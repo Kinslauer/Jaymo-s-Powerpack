@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What a game test leaves behind it. The realms and people of one that is done live on beside every test after it: a realm
@@ -23,7 +24,7 @@ final class Leftovers {
 		final AABB box = helper.getBounds().inflate(1.0);
 		final Map<String, CastleCourts.Court> courts = new HashMap<>(server.overworld().getAttachedOrElse(CastleCourts.COURTS, Map.of()));
 		for (final Faction f : Factions.all(server)) {
-			if (!f.fallen() && box.contains(f.seat().getCenter())) {
+			if (!f.fallen() && box.contains(Vec3.atCenterOf(f.seat()))) {
 				courts.remove(Integer.toString(f.id()));
 				Factions.update(server, f.id(), x -> x.withFallen(true).withLeader(Optional.empty()));
 			}
