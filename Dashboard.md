@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 04:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
+- [ ] #4062 The Unanswered Letter: the way to Solmere, and three endings (Powers, Kingdoms, 2026-12-24)
 - [ ] #4061 The worlds go round the sun (Powers, 2026-12-24)
 - [ ] #4059 Snow play: struggle bar and townsfolk (Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4058 The Solmeri come to test you, and measure arms with you (Powers, Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3990 What a mace, an elytra and a lightning rod do from inside your nanites (Powers, Kingdoms, 2026-12-22)
 - [ ] #3989 Your nanites take in your tools, weapons, shield, bows and a shulker box (Powers, 2026-12-22)
 - [ ] #3988 Throw a swarm of your nanites, and die into a cocoon that keeps your things (Powers, Kingdoms, 2026-12-22)
-- [ ] #3987 Cold stops your nanites, arrows slip through them, and they take a fall into lava (Powers, 2026-12-22)
-- …and 1643 older ones.
+- …and 1644 older ones.
 
 ## Health
 
