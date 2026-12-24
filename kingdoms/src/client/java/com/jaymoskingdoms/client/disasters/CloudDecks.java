@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -83,6 +84,10 @@ public final class CloudDecks {
 	private static final Identifier LIGHT = JaymosKingdoms.id("textures/skies/cloud_light.png");
 	private static final Identifier HEAVY = JaymosKingdoms.id("textures/skies/cloud_heavy.png");
 
+	/** Where each deck was drawn last frame (its base, how deep its slices and bumps run, and how thick it reads), and how
+	 * bright the clouds were, for the fog of flying into one ({@link CloudFog}); NaN for a deck not drawn. */
+	static final float[] BASE = {Float.NaN, Float.NaN, Float.NaN}, DEPTH = new float[3], DENSITY = new float[3];
+	static float LIGHT_NOW = 1.0F;
 	/** Whether the decks stand in for the game's clouds (set each tick; the cloud renderer asks). */
 	private static boolean active;
 	private static boolean shaders;
@@ -177,6 +182,7 @@ public final class CloudDecks {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (!active || level == null) {
+			java.util.Arrays.fill(BASE, Float.NaN);
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
@@ -193,14 +199,20 @@ public final class CloudDecks {
 		int decks = low ? 1 : DECKS;
 		PoseStack poseStack = context.poseStack();
 		float sea = level.getSeaLevel();
+		float ground = Math.max(sea, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(camera.x), Mth.floor(camera.z)));
+		java.util.Arrays.fill(BASE, Float.NaN);
+		LIGHT_NOW = light;
 		for (int deck = 0; deck < decks; deck++) {
 			boolean wisp = deck == DECKS - 1;
 			int slices = wisp ? HIGH_SLICES : low ? 2 : SLICES;
 			// the low deck is the one that fills with rain's grey; the higher ones stay thin and bright
 			float cover = wisp ? 0.0F : deck == 0 ? heavy : heavy * 0.5F;
 			float dx = (float)(driftX[deck] + speedX[deck] * partial), dz = (float)(driftZ[deck] + speedZ[deck] * partial);
-			// a deck is never put below the camera's own head on a mountain top
-			float base = Math.max(sea + DECK_HEIGHT[deck] + heightOff[deck] - (deck == 0 ? GLOOM_LOWER * gloom : 0.0F), (float)camera.y + 40.0F + deck * 30.0F);
+			// a deck is never put below a mountain top under the camera (but one flying up can rise into it: CloudFog)
+			float base = Math.max(sea + DECK_HEIGHT[deck] + heightOff[deck] - (deck == 0 ? GLOOM_LOWER * gloom : 0.0F), ground + 40.0F + deck * 30.0F);
+			BASE[deck] = base;
+			DEPTH[deck] = (slices + bumps) * SLICE_GAP;
+			DENSITY[deck] = wisp ? HIGH_ALPHA : Mth.lerp(cover, 0.55F, 1.0F) * (1.0F - gapChance * 0.5F);
 			float alpha = (wisp ? HIGH_ALPHA : SLICE_ALPHA * (slices <= 2 ? 1.6F : 1.0F)) * alphaMul[deck];
 			// bumps rise on the full decks; the wispy one and low-end mode stay flat
 			int bumps = wisp || low ? 0 : BUMP_SLICES;
