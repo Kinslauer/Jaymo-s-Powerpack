@@ -10,7 +10,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["com.jaymostinkering.JaymosTinkering"],
-		"client": ["com.jaymostinkering.client.JaymosTinkeringClient"]
+		"client": ["com.jaymostinkering.client.JaymosTinkeringClient"],
+		"jei_mod_plugin": ["slimeknights.mantle.plugin.jei.JEIPlugin", "slimeknights.tconstruct.plugin.jei.JEIPlugin"]
 	},
 	"mixins": [
 		"jaymostinkering.mixins.json",

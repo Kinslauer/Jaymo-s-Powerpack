@@ -154,6 +154,16 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
     }
   }
 
+  @Override
+  public List<Optional<Ingredient>> getGrid() {
+    return getIngredients();
+  }
+
+  @Override
+  public ItemStack getPlainResult() {
+    return result.create();
+  }
+
   /** Sets the material for the given stack */
   @Override
   public void setMaterial(ItemStack stack, MaterialVariant material) {

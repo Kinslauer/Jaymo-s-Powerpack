@@ -14,6 +14,7 @@ import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategor
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.recipe.tinkerstation.IDisplayCraftingTinkering;
 import slimeknights.tconstruct.plugin.jei.modifiers.AbstractTinkerStationCategory.RecipeLayout;
@@ -41,6 +42,12 @@ public class ToolTinkeringExtension implements ICraftingCategoryExtension<IDispl
     information = helper.createDrawable(AbstractTinkerStationCategory.BACKGROUND_LOC, 144, 16, 10, 9);
     errorArrow = helper.createDrawable(AbstractTinkerStationCategory.BACKGROUND_LOC, 144, 33, 22, 17);
     craftingGridHelper = helper.createCraftingGridHelper();
+  }
+
+  @Override
+  public List<SlotDisplay> getIngredients(RecipeHolder<IDisplayCraftingTinkering> holder) {
+    // the inputs depend on what is focused, so the slots are filled below instead
+    return List.of();
   }
 
   @Override

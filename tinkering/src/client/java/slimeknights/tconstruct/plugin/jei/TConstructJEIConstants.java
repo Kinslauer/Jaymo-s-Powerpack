@@ -2,7 +2,7 @@ package slimeknights.tconstruct.plugin.jei;
 
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.IIngredientTypeWithSubtypes;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import slimeknights.mantle.recipe.NamedRecipe;
@@ -83,33 +83,33 @@ public class TConstructJEIConstants {
   };
 
   // casting
-  public static final RecipeType<NamedRecipe<IDisplayableCastingRecipe>> CASTING_BASIN = type("casting_basin");
-  public static final RecipeType<NamedRecipe<IDisplayableCastingRecipe>> CASTING_TABLE = type("casting_table");
-  public static final RecipeType<NamedRecipe<MoldingRecipe>> MOLDING = type("molding");
+  public static final IRecipeType<NamedRecipe<IDisplayableCastingRecipe>> CASTING_BASIN = type("casting_basin");
+  public static final IRecipeType<NamedRecipe<IDisplayableCastingRecipe>> CASTING_TABLE = type("casting_table");
+  public static final IRecipeType<NamedRecipe<MoldingRecipe>> MOLDING = type("molding");
 
   // melting
-  public static final RecipeType<NamedRecipe<IDisplayableMeltingRecipe>> MELTING = type("melting");
-  public static final RecipeType<NamedRecipe<EntityMeltingRecipe>> ENTITY_MELTING = type("entity_melting");
-  public static final RecipeType<NamedRecipe<AlloyRecipe>> ALLOY = type("alloy");
-  public static final RecipeType<NamedRecipe<IDisplayableMeltingRecipe>> FOUNDRY = type("foundry");
+  public static final IRecipeType<NamedRecipe<IDisplayableMeltingRecipe>> MELTING = type("melting");
+  public static final IRecipeType<NamedRecipe<EntityMeltingRecipe>> ENTITY_MELTING = type("entity_melting");
+  public static final IRecipeType<NamedRecipe<AlloyRecipe>> ALLOY = type("alloy");
+  public static final IRecipeType<NamedRecipe<IDisplayableMeltingRecipe>> FOUNDRY = type("foundry");
   @SuppressWarnings("unchecked")
-  public static final RecipeType<RecipeHolder<MeltingFuel>> FUEL = RecipeType.create(TConstruct.MOD_ID, "fuel", (Class<RecipeHolder<MeltingFuel>>)(Class<?>)RecipeHolder.class);
+  public static final IRecipeType<RecipeHolder<MeltingFuel>> FUEL = IRecipeType.create(TConstruct.MOD_ID, "fuel", (Class<RecipeHolder<MeltingFuel>>)(Class<?>)RecipeHolder.class);
 
   // tinker station
-  public static final RecipeType<NamedRecipe<IDisplayModifierRecipe>> MODIFIERS = type("modifiers");
-  public static final RecipeType<NamedRecipe<SeveringRecipe>> SEVERING = type("severing");
-  public static final RecipeType<NamedRecipe<ToolBuildingRecipe>> TOOL_BUILDING = type("tool_recipes");
-  public static final RecipeType<NamedRecipe<IDisplayToolTinkering>> TOOL_MODIFICATION = type("tool_modification");
+  public static final IRecipeType<NamedRecipe<IDisplayModifierRecipe>> MODIFIERS = type("modifiers");
+  public static final IRecipeType<NamedRecipe<SeveringRecipe>> SEVERING = type("severing");
+  public static final IRecipeType<NamedRecipe<ToolBuildingRecipe>> TOOL_BUILDING = type("tool_recipes");
+  public static final IRecipeType<NamedRecipe<IDisplayToolTinkering>> TOOL_MODIFICATION = type("tool_modification");
 
   // part builder
   // TODO: migrate to named recipe with new material item/material fluid manager
-  public static final RecipeType<IDisplayMaterialRecipe> MATERIALS = RecipeType.create(TConstruct.MOD_ID, "materials", IDisplayMaterialRecipe.class);
-  public static final RecipeType<NamedRecipe<IDisplayPartBuilderRecipe>> PART_BUILDER = type("part_builder");
+  public static final IRecipeType<IDisplayMaterialRecipe> MATERIALS = IRecipeType.create(TConstruct.MOD_ID, "materials", IDisplayMaterialRecipe.class);
+  public static final IRecipeType<NamedRecipe<IDisplayPartBuilderRecipe>> PART_BUILDER = type("part_builder");
 
   // modifier workstation
-  public static final RecipeType<NamedRecipe<IModifierWorktableRecipe>> MODIFIER_WORKTABLE = type("worktable");
+  public static final IRecipeType<NamedRecipe<IModifierWorktableRecipe>> MODIFIER_WORKTABLE = type("worktable");
 
-  private static <T> RecipeType<NamedRecipe<T>> type(String name) {
-    return RecipeType.create(TConstruct.MOD_ID, name, NamedRecipe.<T>recipeClass());
+  private static <T> IRecipeType<NamedRecipe<T>> type(String name) {
+    return IRecipeType.create(TConstruct.MOD_ID, name, NamedRecipe.<T>recipeClass());
   }
 }

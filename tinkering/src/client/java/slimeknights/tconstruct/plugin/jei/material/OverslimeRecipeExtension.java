@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
@@ -12,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.TinkerData;
@@ -35,12 +37,17 @@ public class OverslimeRecipeExtension implements ICraftingCategoryExtension<Over
   private static final String KEY_TOOLTIP = TConstruct.makeTranslationKey("recipe", "overslime.tooltip");
 
   @Override
+  public List<SlotDisplay> getIngredients(RecipeHolder<OverslimeCraftingTableRecipe> holder) {
+    return List.of(holder.value().getTools().display(), holder.value().getIngredient().display());
+  }
+
+  @Override
   public void setRecipe(RecipeHolder<OverslimeCraftingTableRecipe> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
     builder.setShapeless();
     OverslimeCraftingTableRecipe recipe = holder.value();
     List<List<ItemStack>> inputStacks;
     List<ItemStack> resultStacks;
-    List<ItemStack> ingredient = List.of(recipe.getIngredient().getItems());
+    List<ItemStack> ingredient = IngredientStacks.of(recipe.getIngredient());
 
     // if focusing on a tool, make that tool the
     findFocus: {

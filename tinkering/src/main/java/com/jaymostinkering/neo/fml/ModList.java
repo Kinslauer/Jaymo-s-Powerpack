@@ -18,7 +18,11 @@ public final class ModList {
     return FabricLoader.getInstance().isModLoaded(modId);
   }
 
+  /** The mod of an ID. Tinkers' and Mantle's namespaces belong to this mod, though neither is its ID. */
   public Optional<ModContainer> getModContainerById(String modId) {
+    if (modId.equals("tconstruct") || modId.equals("mantle")) {
+      return Optional.of(ModContainer.self());
+    }
     return FabricLoader.getInstance().getModContainer(modId).map(ModContainer::new);
   }
 }

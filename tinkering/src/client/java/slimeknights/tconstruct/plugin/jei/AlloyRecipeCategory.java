@@ -7,11 +7,11 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.placement.HorizontalAlignment;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -73,7 +73,7 @@ public class AlloyRecipeCategory extends NamedRecipeCategory<AlloyRecipe> {
   }
 
   @Override
-  public void draw(NamedRecipe<AlloyRecipe> recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+  public void draw(NamedRecipe<AlloyRecipe> recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     background.draw(graphics);
   }
 
@@ -81,7 +81,7 @@ public class AlloyRecipeCategory extends NamedRecipeCategory<AlloyRecipe> {
   public void setRecipe(IRecipeLayoutBuilder builder, NamedRecipe<AlloyRecipe> holder, IFocusGroup focuses) {
     AlloyRecipe recipe = holder.recipe();
     // inputs
-    int maxAmount = CategoryUtil.drawMultipleFluids(builder, ingredient -> ingredient.catalyst() ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT,
+    int maxAmount = CategoryUtil.drawMultipleFluids(builder, ingredient -> ingredient.catalyst() ? RecipeIngredientRole.CRAFTING_STATION : RecipeIngredientRole.INPUT,
                                        19, 11, 48, 32, recipe.getInputs(), recipe.getOutput().getAmount(),
                                        ingredient -> Arrays.asList(ingredient.fluid().getFluids()),
                                        ingredient -> ingredient.catalyst() ? CATALYST_TOOLTIP : FluidTooltipCallback.UNITS);
@@ -89,14 +89,14 @@ public class AlloyRecipeCategory extends NamedRecipeCategory<AlloyRecipe> {
     // output
     builder.addOutputSlot(137, 11)
            .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(maxAmount, false, 16, 32)
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+           .setFluidRenderer(JeiFluids.capacity(maxAmount), false, 16, 32)
+           .addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getOutput()));
 
     // fuel
     builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43)
            .addRichTooltipCallback(FUEL_TOOLTIP)
            .setFluidRenderer(1, false, 16, 16)
            .setOverlay(tank, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 }

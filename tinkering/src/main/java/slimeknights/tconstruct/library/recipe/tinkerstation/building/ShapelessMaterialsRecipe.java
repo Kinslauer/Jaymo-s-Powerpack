@@ -31,6 +31,7 @@ import slimeknights.tconstruct.library.materials.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.TinkerRecipes;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Shapeless recipe with a number of {@link slimeknights.tconstruct.library.recipe.ingredient.MaterialIngredient} and
@@ -80,6 +81,16 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   @Override
   public List<Ingredient> getParts() {
     return ingredients;
+  }
+
+  @Override
+  public List<Optional<Ingredient>> getGrid() {
+    return ingredients.stream().map(Optional::of).toList();
+  }
+
+  @Override
+  public ItemStack getPlainResult() {
+    return result.create();
   }
 
   /** Sets the material for the given stack */

@@ -6,7 +6,7 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -50,7 +50,7 @@ public class ModifierRecipeCategory extends AbstractTinkerStationCategory<IDispl
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int xOffset, int yOffset) {
+    public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
       SlotIngredientRenderer.INPUT.render(graphics, null, xOffset, yOffset);
     }
   };

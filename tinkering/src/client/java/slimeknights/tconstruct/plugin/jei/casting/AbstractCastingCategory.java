@@ -11,12 +11,12 @@ import mezz.jei.api.gui.widgets.IDrawableWidget;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.gui.widgets.IRecipeWidgetTooltipCallback;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import net.minecraft.client.gui.GuiGraphics;
+import mezz.jei.api.recipe.types.IRecipeType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +29,7 @@ import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.casting.IDisplayableCastingRecipe;
 import slimeknights.tconstruct.library.recipe.display.RecipeSlot;
 import slimeknights.tconstruct.plugin.jei.util.CategoryUtil;
+import slimeknights.tconstruct.plugin.jei.util.FluidSlotWrapper;
 import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
 import slimeknights.tconstruct.plugin.jei.util.RecipeSlotWrapper;
 
@@ -53,7 +54,7 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
   private final IDrawable block;
   private final IGuiHelper guiHelper;
 
-  protected AbstractCastingCategory(IGuiHelper guiHelper, RecipeType<NamedRecipe<IDisplayableCastingRecipe>> recipeType, Component title, Block icon, IDrawable block) {
+  protected AbstractCastingCategory(IGuiHelper guiHelper, IRecipeType<NamedRecipe<IDisplayableCastingRecipe>> recipeType, Component title, Block icon, IDrawable block) {
     super(recipeType, title, guiHelper.createDrawableItemLike(icon), 117, 54);
     this.background = guiHelper.createDrawable(BACKGROUND_LOC, 0, 0, 117, 54);
     this.tankOverlay = guiHelper.createDrawable(BACKGROUND_LOC, 133, 0, 32, 32);
@@ -91,7 +92,7 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
   }
 
   @Override
-  public void draw(NamedRecipe<IDisplayableCastingRecipe> recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+  public void draw(NamedRecipe<IDisplayableCastingRecipe> recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     background.draw(graphics);
   }
 
@@ -118,7 +119,7 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
     // items
     List<ItemStack> casts = recipe.getCastItems(focusStack, focusOutput);
     if (!casts.isEmpty()) {
-      IRecipeSlotBuilder cast = builder.addSlot(recipe.isConsumed() ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CATALYST, 38, 19).addItemStacks(casts).setSlotName(CAST_SLOT);
+      IRecipeSlotBuilder cast = builder.addSlot(recipe.isConsumed() ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CRAFTING_STATION, 38, 19).addItemStacks(casts).setSlotName(CAST_SLOT);
       // if the same size, tie a focus link to the output and cast; means we have material variants on both
       if (recipe.linkCastToOutput() && !linked.isEmpty() && casts.size() == outputSize) {
         linked.add(cast);
@@ -131,9 +132,9 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
     List<FluidStack> inputs = recipe.getFluids(focusStack, focusOutput);
     IRecipeSlotBuilder tank = builder.addInputSlot(3, 3)
            .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(capacity, false, 32, 32)
+           .setFluidRenderer(JeiFluids.capacity(capacity), false, 32, 32)
            .setOverlay(tankOverlay, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(inputs))
       .setSlotName(FLUID_SLOT);
     // pouring fluid
     int h = 11;
@@ -143,7 +144,7 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
     IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8)
       .addRichTooltipCallback(FluidTooltipCallback.UNITS)
       .setFluidRenderer(1, false, 6, h)
-      .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
+      .addIngredients(JeiFluids.TYPE, JeiFluids.of(inputs))
       .setSlotName(FAUCET_SLOT);
 
     // if requested, and they are the same size, link output and fluid
@@ -171,9 +172,9 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
       if (fluid != null) {
         IRecipeSlotDrawable faucet = CategoryUtil.findSlot(recipeSlots, FAUCET_SLOT);
         if (faucet != null) {
-          fluidSlot = new RecipeSlotWrapper<>(fluid, NeoForgeTypes.FLUID_STACK, FluidStack.EMPTY, faucet);
+          fluidSlot = new FluidSlotWrapper(fluid, faucet);
         } else {
-          fluidSlot = new RecipeSlotWrapper<>(fluid, NeoForgeTypes.FLUID_STACK, FluidStack.EMPTY);
+          fluidSlot = new FluidSlotWrapper(fluid);
         }
       } else {
         fluidSlot = RecipeSlot.EMPTY_FLUID;
@@ -191,7 +192,7 @@ public abstract class AbstractCastingCategory extends NamedRecipeCategory<IDispl
   private record CoolingArrowTooltip(IDisplayableCastingRecipe recipe, IRecipeSlotDrawable fluidSlot) implements IRecipeWidgetTooltipCallback {
     @Override
     public void onTooltip(ITooltipBuilder tooltip) {
-      FluidStack fluid = fluidSlot.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+      FluidStack fluid = JeiFluids.displayed(fluidSlot);
       tooltip.add(Component.translatable(KEY_COOLING_TIME, recipe.getCoolingTime(fluid) / 20));
     }
   }

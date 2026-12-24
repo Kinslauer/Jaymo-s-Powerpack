@@ -8,7 +8,7 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
@@ -83,9 +83,9 @@ public class MeltingCategory extends AbstractMeltingCategory {
     List<FluidStack> outputs = recipe.getOutputs();
     IRecipeSlotBuilder outputSlot = builder.addOutputSlot(96, 4)
       .addRichTooltipCallback(tooltip)
-      .setFluidRenderer(FluidValues.METAL_BLOCK, false, 32, 32)
+      .setFluidRenderer(JeiFluids.capacity(FluidValues.METAL_BLOCK), false, 32, 32)
       .setOverlay(tankOverlay, 0, 0)
-      .addIngredients(NeoForgeTypes.FLUID_STACK, outputs)
+      .addIngredients(JeiFluids.TYPE, JeiFluids.of(outputs))
       .setSlotName(FLUID_SLOT);
     // apply focus link if the sizes match
     if (outputs.size() > 1 && outputs.size() == inputs.size()) {
@@ -107,7 +107,7 @@ public class MeltingCategory extends AbstractMeltingCategory {
     builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4)
            .addRichTooltipCallback(FUEL_TOOLTIP)
            .setFluidRenderer(1, false, 12, fuelHeight)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
   /** Adds amounts to outputs and temperatures to fuels */

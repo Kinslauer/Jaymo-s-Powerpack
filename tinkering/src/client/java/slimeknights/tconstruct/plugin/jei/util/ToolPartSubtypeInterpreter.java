@@ -21,8 +21,4 @@ public enum ToolPartSubtypeInterpreter implements ISubtypeInterpreter<ItemStack>
     return material;
   }
 
-  @Override
-  public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-    return getSubtypeData(ingredient, context).toString();
-  }
 }

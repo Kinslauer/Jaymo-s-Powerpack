@@ -1,5 +1,6 @@
 package com.jaymostinkering;
 
+import com.google.gson.JsonParser;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,8 +18,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.material.Fluid;
 
+import slimeknights.mantle.fluid.tooltip.FluidUnitList;
+import slimeknights.mantle.recipe.MultiNamedRecipe;
+import slimeknights.mantle.recipe.NamedRecipe;
 import slimeknights.mantle.recipe.helper.RecipeLookup;
+import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.mantle.recipe.input.SingleItemInput;
 import slimeknights.tconstruct.library.materials.MaterialId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -33,6 +39,11 @@ import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -259,6 +270,52 @@ public final class TinkerDataTests {
     RecipeHolder<IModifierWorktableRecipe> sponge = RecipeLookup.byKeyTyped(helper.getLevel().getServer().getRecipeManager(), TinkerRecipes.modifierWorktableType.get(), Identifier.fromNamespaceAndPath("tconstruct", "tools/modifiers/worktable/remove_modifier_sponge"));
     check(helper, sponge != null, "The wet sponge modifier removal recipe is not loaded");
     check(helper, sponge.value().getModifierOptions(null).stream().anyMatch(entry -> entry.id().equals(ModifierIds.haste)), "A wet sponge cannot remove haste: %s", sponge.value().getModifierOptions(null));
+    helper.succeed();
+  }
+
+  /**
+   * JEI shows recipes such as a modifier with several levels as one page each. A recipe that fails to split up is left
+   * out of JEI with only a line in the log.
+   */
+  @GameTest
+  public void multiRecipesSplitForJei(GameTestHelper helper) {
+    List<String> failures = new ArrayList<>();
+    int checked = 0;
+    for (RecipeHolder<?> holder : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
+      if (holder.value() instanceof MultiNamedRecipe<?> multi) {
+        checked++;
+        Identifier id = holder.id().identifier();
+        try {
+          List<? extends NamedRecipe<?>> pages = multi.getRecipes(id, helper.getLevel().registryAccess());
+          if (pages.stream().map(NamedRecipe::id).distinct().count() != pages.size()) {
+            failures.add(id + ": two pages share an ID");
+          }
+        } catch (RuntimeException e) {
+          failures.add(id + ": " + e);
+        }
+      }
+    }
+    check(helper, checked >= 100, "Only %s recipes with several pages are loaded", checked);
+    check(helper, failures.isEmpty(), "Recipes JEI cannot show: %s", failures);
+    helper.succeed();
+  }
+
+  /** Amounts of a fluid read in ingots, gems, slimeballs and so on only if its unit list names the fluid it is for */
+  @GameTest
+  public void fluidUnitsFindTheirFluids(GameTestHelper helper) {
+    Map<String, Fluid> examples = Map.of(
+      "metals", TinkerFluids.moltenIron.get(), "large_gems", TinkerFluids.moltenDiamond.get(), "small_gems", TinkerFluids.moltenQuartz.get(),
+      "glass", TinkerFluids.moltenGlass.get(), "clay", TinkerFluids.moltenClay.get(), "slime", TinkerFluids.earthSlime.get());
+    examples.forEach((name, fluid) -> {
+      String path = "/assets/tconstruct/mantle/fluid_tooltips/" + name + ".json";
+      try (InputStream stream = TinkerDataTests.class.getResourceAsStream(path)) {
+        check(helper, stream != null, "%s is missing", path);
+        FluidUnitList units = FluidUnitList.LOADABLE.convert(JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)), name);
+        check(helper, units.matches(fluid), "The unit list %s does not match %s", name, BuiltInRegistries.FLUID.getKey(fluid));
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    });
     helper.succeed();
   }
 

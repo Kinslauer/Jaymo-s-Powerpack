@@ -32,19 +32,13 @@ public class ModifierIngredientHelper implements IIngredientHelper<ModifierEntry
     return entry.getDisplayName().getString();
   }
 
-  @SuppressWarnings("removal")  // required API
-  @Override
-  public String getUniqueId(ModifierEntry entry, UidContext context) {
-    return entry.id().toString();
-  }
-
   @Override
   public Object getUid(ModifierEntry entry, UidContext context) {
     return entry.id();
   }
 
   @Override
-  public Identifier getResourceLocation(ModifierEntry entry) {
+  public Identifier getIdentifier(ModifierEntry entry) {
     return entry.id().id();
   }
 

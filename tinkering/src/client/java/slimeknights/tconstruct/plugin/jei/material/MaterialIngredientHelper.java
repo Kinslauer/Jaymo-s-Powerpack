@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
@@ -53,9 +54,9 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
   public ItemStack getCheatItemStack(MaterialVariant material) {
     MaterialRecipe recipe = MaterialRecipeCache.getRecipes(material.id()).stream().min(COMPARATOR).orElse(null);
     if (recipe != null) {
-      ItemStack[] items = recipe.getIngredient().getItems();
-      if (items.length > 0) {
-        return items[0].copy();
+      List<ItemStack> items = IngredientStacks.of(recipe.getIngredient());
+      if (!items.isEmpty()) {
+        return items.get(0).copy();
       }
     }
     // nothing? try repair kit
@@ -70,15 +71,6 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
 
   /* IDs */
 
-  @SuppressWarnings("removal")
-  @Override
-  public String getUniqueId(MaterialVariant material, UidContext context) {
-    if (context == UidContext.Recipe) {
-      return material.material().toString();
-    }
-    return material.id().toString();
-  }
-
   @Override
   public Object getUid(MaterialVariant material, UidContext context) {
     if (context == UidContext.Recipe) {
@@ -87,14 +79,8 @@ public class MaterialIngredientHelper implements IIngredientHelper<MaterialVaria
     return material.id();
   }
 
-  @SuppressWarnings("removal")
   @Override
-  public String getWildcardId(MaterialVariant material) {
-    return material.material().toString();
-  }
-
-  @Override
-  public Identifier getResourceLocation(MaterialVariant material) {
+  public Identifier getIdentifier(MaterialVariant material) {
     return material.material().id();
   }
 

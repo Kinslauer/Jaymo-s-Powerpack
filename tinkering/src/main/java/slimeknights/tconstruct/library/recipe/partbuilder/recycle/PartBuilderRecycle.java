@@ -186,7 +186,7 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, MultiNamedRecipe<
   public List<NamedRecipe<IDisplayPartBuilderRecipe>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (displayRecipes == null) {
       List<ItemStack> patternItems = List.of(Ingredients.getItems(pattern));
-      displayRecipes = Arrays.stream(Ingredients.getItems(tool)).map(tool -> DisplayPartRecipe.id(id)
+      displayRecipes = Arrays.stream(Ingredients.getItems(tool)).map(tool -> DisplayPartRecipe.id(NamedRecipe.idFor(id, tool.getItem()), List.of(id))
         .title(RECYCLING).tooltip(INSTRUCTIONS)
         .patterns(results.keySet().stream().toList())
         .patternItems(patternItems)

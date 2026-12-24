@@ -33,11 +33,6 @@ loom {
 
 // Mantle's custom block and item model loaders are ported in stage 2 with the tables and blocks that use them, on the
 // 26.3 model system; until then they stay in the tree but out of the build. The two helpers other client code needs stay in.
-// The JEI plugin stays in the tree but out of the build until it is ported
-def laterClientStages = [
-	'slimeknights/tconstruct/plugin/',
-]
-
 def mantleModels = [
 	'TextureColorHelper.java',
 	'util/ModelHelper.java',
@@ -57,15 +52,6 @@ sourceSets.client.java {
 		def path = element.relativePath.pathString
 		if (element.directory) {
 			return false
-		}
-		// the tool inventory screen shows a tank, so the tank classes build with the tools
-		if (path in ['slimeknights/tconstruct/smeltery/client/screen/IScreenWithFluidTank.java',
-								 'slimeknights/tconstruct/smeltery/client/screen/module/ClickableTankModule.java',
-								 'slimeknights/tconstruct/smeltery/client/screen/module/GuiTankModule.java']) {
-			return false
-		}
-		if (laterClientStages.any { path.startsWith(it) }) {
-			return true
 		}
 		// Mantle's NeoForge model loaders have no 26.3 counterpart: the classes listed are the ones rewritten on the 26.3
 		// item model and Fabric block model systems, the rest stay out of the build
@@ -88,7 +74,7 @@ dependencies {
 	clientCompileOnly "com.google.code.findbugs:jsr305:3.0.2"
 	clientCompileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
 	// JEI's pages for the tables, smeltery and casting; touched only through the jei_mod_plugin entrypoint
-	compileOnly "maven.modrinth:jei:QfoQJyPO"
+	clientCompileOnly "maven.modrinth:jei:QfoQJyPO"
 }
 
 processResources {

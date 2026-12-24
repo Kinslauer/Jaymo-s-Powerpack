@@ -9,8 +9,10 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.data.AtlasIds;
@@ -101,6 +103,14 @@ public class ModifierIconManager implements IEarlySafeManagerReloadListener {
     modifierIcons = icons;
   }
 
+  /** Gets the sprite for an icon. Icons may name an item's texture, and those are on an atlas of their own. */
+  private static TextureAtlasSprite getSprite(Identifier icon) {
+    AtlasManager atlases = Minecraft.getInstance().getAtlasManager();
+    TextureAtlas blocks = atlases.getAtlasOrThrow(AtlasIds.BLOCKS);
+    TextureAtlasSprite sprite = blocks.getSprite(icon);
+    return sprite == blocks.missingSprite() ? atlases.getAtlasOrThrow(AtlasIds.ITEMS).getSprite(icon) : sprite;
+  }
+
   /**
    * Renders a modifier icon at the given location
    * @param graphics  GuiGraphicsExtractor instance
@@ -111,16 +121,14 @@ public class ModifierIconManager implements IEarlySafeManagerReloadListener {
    * @param size      Size to render, 16 is default
    */
   public static void renderIcon(GuiGraphicsExtractor graphics, Modifier modifier, int x, int y, int z, int size) {
-    TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-
     List<Identifier> icons = modifierIcons.getOrDefault(modifier.id(), List.of());
     if (!icons.isEmpty()) {
       for (Identifier icon : icons) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, atlas.getSprite(icon), x, y, size, size);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(icon), x, y, size, size);
       }
     } else {
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, atlas.getSprite(DEFAULT_PAGES), x, y, size, size);
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, atlas.getSprite(DEFAULT_COVER), x, y, size, size, 0xFF000000 | modifier.getColor());
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(DEFAULT_PAGES), x, y, size, size);
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(DEFAULT_COVER), x, y, size, size, 0xFF000000 | modifier.getColor());
     }
   }
 }
