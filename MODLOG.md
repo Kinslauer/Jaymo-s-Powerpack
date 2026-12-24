@@ -18766,3 +18766,7 @@ Not tested in game: only built by the PR checks.
 - If she stayed on the farm she grows up there in 20 days; she can't be hurt and never fights.
 - `Perch.BACK`: a child on a player's back, which no blow and no key shakes off.
 - Game tests are in Kingdoms. Not played; the flight, the pod and everything that needs Solmere's map have no test.
+
+## 0.38.6 (2026-12-24): credits: baranhan, for Solmeri flight (#4075)
+
+- The credits screen names baranhan for Solmeri flight, ported from their Viltrumite Flight with their permission.
