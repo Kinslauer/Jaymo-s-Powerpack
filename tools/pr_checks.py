@@ -33,6 +33,7 @@ MODS = [  # (name, note folder, properties file, MODLOG, source folders whose ch
     ("Powers", "powers", "gradle.properties", "MODLOG.md", ["src/"]),
     ("Kingdoms", "kingdoms", "kingdoms/gradle.properties", "kingdoms/MODLOG.md", ["kingdoms/src/"]),
     ("Kitchen", "kitchen", "kitchen/gradle.properties", "kitchen/MODLOG.md", ["kitchen/src/"]),
+    ("Tinkering", "tinkering", "tinkering/gradle.properties", "tinkering/MODLOG.md", ["tinkering/src/"]),
 ]
 
 
@@ -112,9 +113,9 @@ def main():
             errors.append(f"{log}: don't add to the MODLOG. Put the entry in changes/{folder}/<branch-name>.md; "
                           f"the release step appends it with the new version after the merge.")
     for p in sorted(changed):
-        note_path = re.match(r"changes/(powers|kingdoms|kitchen)/[^/]+\.md$", p)
+        note_path = re.match(r"changes/(powers|kingdoms|kitchen|tinkering)/[^/]+\.md$", p)
         if p.startswith("changes/") and p != "changes/README.md" and not note_path:
-            errors.append(f"{p}: change notes go in changes/<powers|kingdoms|kitchen>/<name>.md.")
+            errors.append(f"{p}: change notes go in changes/<powers|kingdoms|kitchen|tinkering>/<name>.md.")
     if "tools/codemap.py" not in changed and any(p.startswith("docs/codemap/") for p in changed):
         errors.append("docs/codemap/ changed: leave it out of the PR (git checkout origin/master -- docs/codemap); "
                       "the release step regenerates it after the merge.")

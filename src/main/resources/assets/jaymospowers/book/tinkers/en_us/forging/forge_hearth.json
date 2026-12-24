@@ -1,0 +1,9 @@
+{
+  "title": "Forge Hearth",
+  "recipe": "jaymospowers:tinkering/forge_hearth",
+  "description": [
+    {
+      "text": "Feed it coal or charcoal and light it. Lay ingots in the coals and take them out when they glow."
+    }
+  ]
+}

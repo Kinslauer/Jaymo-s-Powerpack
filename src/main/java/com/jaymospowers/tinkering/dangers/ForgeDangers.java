@@ -5,6 +5,7 @@ import com.jaymospowers.tinkering.forge.ForgeHearthBlock;
 import com.jaymospowers.tinkering.kiln.Heat;
 import com.jaymospowers.tinkering.kiln.Kiln;
 import com.jaymospowers.tinkering.smithing.HotMetal;
+import com.jaymostinkering.dangers.HotWalls;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -81,6 +82,8 @@ public final class ForgeDangers {
 		Cracks.register();
 		SmithingGloves.register();
 		HotPots.init();
+		// a smeltery's and a foundry's walls are Tinkers' to heat: they spare whom ours spare
+		HotWalls.SPARED.register(HotMetal::spared);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if ((server.getTickCount() + player.getId()) % WALL_CHECK_TICKS == 0) {

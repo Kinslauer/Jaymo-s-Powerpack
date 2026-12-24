@@ -8,6 +8,8 @@ tools/gen_steel.py (those wipe or write the Tinkering textures this one adds bes
 
 The ids must match FarWorld / FarWorlds / PatrolWrit and the Molten and TinkerMaterial entries.
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import json
 import os
 import random

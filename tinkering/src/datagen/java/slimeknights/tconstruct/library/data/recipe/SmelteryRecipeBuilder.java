@@ -232,7 +232,8 @@ public class SmelteryRecipeBuilder {
   /* Melting helpers */
 
   /** Adds a recipe for melting a list of items. Never optional */
-  private void minecraftArmorMelting(int cost, String prefix, String name) {
+  @Internal
+  public SmelteryRecipeBuilder minecraftArmorMelting(int cost, String prefix, String name) {
     Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(prefix + '_' + name));
     if (item == Items.AIR) {
       throw new IllegalArgumentException("Unknown item name minecraft:" + name);
@@ -240,6 +241,7 @@ public class SmelteryRecipeBuilder {
     MeltingRecipeBuilder.melting(Ingredient.of(item), result(cost * baseUnit), temperature, (float)Math.sqrt(cost))
       .setDamagable(damageUnit)
       .save(output, location(meltingFolder, name));
+    return this;
   }
 
   /** Adds a recipe for melting an item by ID. Automatically optional */

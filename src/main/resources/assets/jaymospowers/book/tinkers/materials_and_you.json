@@ -1,0 +1,16 @@
+[
+  {
+    "name": "crude_tools",
+    "data": "sections/crude_tools.json",
+    "icon": {
+      "item": "minecraft:string"
+    }
+  },
+  {
+    "name": "forging",
+    "data": "sections/forging.json",
+    "icon": {
+      "item": "jaymospowers:copper_smithing_hammer"
+    }
+  }
+]

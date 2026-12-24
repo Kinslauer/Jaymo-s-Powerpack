@@ -21,6 +21,7 @@ public final class TinkeringClient {
 		ClientPlayNetworking.registerGlobalReceiver(Melting.Sync.TYPE, (payload, context) -> Melting.received(payload.items()));
 		com.jaymospowers.client.tinkering.smithing.SmithingClient.init();
 		HandcraftClient.init();
+		PackPages.init();
 		// the coke oven's creosote, lying where a bucket was poured
 		FluidRenderingRegistry.register(CokeAndSteel.CREOSOTE, CokeAndSteel.FLOWING_CREOSOTE, new FluidModel.Unbaked(
 			new Material(JaymosPowers.id("block/coke/creosote_still")), new Material(JaymosPowers.id("block/coke/creosote_flow")), null, null));

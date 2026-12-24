@@ -141,9 +141,14 @@ public final class TreeLocks {
 		}
 		station(Lock.SMITH, "jaymospowers:forge_hearth", "jaymospowers:bellows", "jaymospowers:stone_anvil", "jaymospowers:field_anvil",
 			"jaymospowers:smithing_anvil");
-		station(Lock.SMELTER, "jaymospowers:seared_melter", "jaymospowers:smeltery_controller", "jaymospowers:foundry_controller",
-			"jaymospowers:scorched_alloyer", "jaymospowers:seared_channel", "jaymospowers:seared_faucet", "jaymospowers:seared_drain",
-			"jaymospowers:scorched_drain", "jaymospowers:seared_tank", "jaymospowers:casting_table", "jaymospowers:casting_basin");
+		station(Lock.SMELTER, "tconstruct:seared_melter", "tconstruct:smeltery_controller", "tconstruct:foundry_controller",
+			"tconstruct:scorched_alloyer", "tconstruct:seared_channel", "tconstruct:seared_faucet", "tconstruct:seared_drain",
+			"tconstruct:scorched_drain", "tconstruct:seared_table", "tconstruct:seared_basin", "tconstruct:scorched_channel",
+			"tconstruct:scorched_faucet", "tconstruct:scorched_table", "tconstruct:scorched_basin", "tconstruct:seared_heater",
+			"tconstruct:seared_duct", "tconstruct:scorched_duct", "tconstruct:seared_chute", "tconstruct:scorched_chute",
+			"tconstruct:seared_fuel_tank", "tconstruct:seared_fuel_gauge", "tconstruct:seared_ingot_tank", "tconstruct:seared_ingot_gauge",
+			"tconstruct:scorched_fuel_tank", "tconstruct:scorched_fuel_gauge", "tconstruct:scorched_ingot_tank", "tconstruct:scorched_ingot_gauge",
+			"tconstruct:seared_casting_tank", "tconstruct:scorched_proxy_tank");
 		station(Lock.ALCHEMIST, "jaymospowers:crucible", "jaymospowers:alembic", "jaymospowers:brewers_alembic", "jaymospowers:infusion_matrix");
 		station(Lock.BREWER, "jaymoskitchen:cask", "jaymoskitchen:still");
 		station(Lock.MILLWRIGHT, "jaymoskitchen:windmill", "jaymoskitchen:waterwheel", "jaymoskitchen:gearbox", "jaymoskitchen:grindstone",

@@ -7,6 +7,8 @@ re-skinned), its recipe, the dragon bones tag and the lang. Run from the reposit
 
 The ids must match GreatParts and the TinkerMaterial entries.
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import json
 import os
 import sys

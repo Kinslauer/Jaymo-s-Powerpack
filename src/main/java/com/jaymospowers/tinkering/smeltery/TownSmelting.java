@@ -134,11 +134,23 @@ public final class TownSmelting {
 		return bottom != null && ingot(bottom) != null;
 	}
 
-	/** Tips {@code mb} of the liquid called {@code molten} (its id) into the pool; how much went in. */
-	public static int add(Level level, BlockPos controller, String molten, int mb) {
+	/**
+	 * A steel town's smith fines the iron in the pool: coal and as much iron again tipped in, so that half of {@code mb}
+	 * run out of it comes back as {@code mb} of steel. True if there was iron enough for it, and room.
+	 */
+	public static boolean fine(Level level, BlockPos controller, int mb) {
 		SmelteryBlockEntity s = smeltery(level, controller);
-		Molten m = Molten.byId(molten);
-		return m == null || !stands(s) ? 0 : s.getTank().fill(m.stack(mb), FluidAction.EXECUTE);
+		if (!stands(s)) {
+			return false;
+		}
+		FluidStack iron = Molten.IRON.stack(mb / 2), steel = Molten.STEEL.stack(mb);
+		if (s.getTank().drain(iron, FluidAction.SIMULATE).getAmount() < iron.getAmount()
+			|| s.getTank().fill(steel, FluidAction.SIMULATE) < mb) {
+			return false;
+		}
+		s.getTank().drain(iron, FluidAction.EXECUTE);
+		s.getTank().fill(steel, FluidAction.EXECUTE);
+		return true;
 	}
 
 	/** The inside of the smeltery at {@code controller}, as {low, high} packed positions; null if it doesn't stand. */
@@ -197,7 +209,7 @@ public final class TownSmelting {
 
 	/** Whether {@code stack} melts down in a smeltery. */
 	public static boolean meltable(ItemStack stack) {
-		return !stack.isEmpty() && !Melting.of(stack).isEmpty();
+		return !stack.isEmpty() && !Melting.all(stack).isEmpty();
 	}
 
 	/**
@@ -209,7 +221,7 @@ public final class TownSmelting {
 		if (stack.isEmpty()) {
 			return out;
 		}
-		for (FluidStack part : Melting.of(stack)) {
+		for (FluidStack part : Melting.all(stack)) {
 			Molten molten = Molten.of(part.getFluid());
 			Item ingot = molten == null ? null : ingot(molten);
 			if (ingot == null) {

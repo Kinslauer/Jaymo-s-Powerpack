@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -38,9 +37,8 @@ import org.jspecify.annotations.Nullable;
  * gunner's loose from the attack key ({@link Loose}).
  */
 public final class SiegeEngines {
-	/** Powers' forged parts: an engine's iron goes in as a forged iron plate. */
-	private static final Identifier LARGE_PLATE = Identifier.fromNamespaceAndPath("jaymospowers", "large_plate");
-	private static final Identifier PART_MATERIAL = Identifier.fromNamespaceAndPath("jaymospowers", "part_material");
+	/** Tinkers' forged parts: an engine's iron goes in as a forged iron plate. */
+	private static final Identifier LARGE_PLATE = Identifier.fromNamespaceAndPath(Tinkered.NAMESPACE, "large_plate");
 
 	/** Vanilla's stones for stone tools and stone crafting (cobblestone, cobbled deepslate, blackstone). */
 	private static final TagKey<Item> STONE_CRAFTING = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("stone_crafting_materials"));
@@ -107,7 +105,6 @@ public final class SiegeEngines {
 	 * An engine's iron: a forged iron plate from Powers' Tinker Station (a Large Plate of iron, pig iron, steel...), as iron
 	 * tools are forged and never crafted. Without Powers, an iron ingot.
 	 */
-	@SuppressWarnings("unchecked")
 	public static boolean ironFitting(ItemStack stack) {
 		Item plate = BuiltInRegistries.ITEM.getValue(LARGE_PLATE);
 		if (plate == Items.AIR) {
@@ -116,9 +113,8 @@ public final class SiegeEngines {
 		if (!stack.is(plate)) {
 			return false;
 		}
-		DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(PART_MATERIAL);
-		Object material = type == null ? null : stack.get((DataComponentType<Object>) type);
-		return material instanceof String id && (id.contains("iron") || id.contains("steel"));
+		String material = Tinkered.part(stack);
+		return material != null && (material.contains("iron") || material.contains("steel"));
 	}
 
 	/** What mends an engine: a plank, a log, or an iron plate. */

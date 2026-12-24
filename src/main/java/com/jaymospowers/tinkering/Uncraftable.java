@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.8.124) Andy: no craftable diamond weapons. Vanilla's and Armory's recipes are switched off in data
- * (tools/tinkering_assets.py, tools/armory_assets.py); another mod's data pack may load after ours and win, so its
+ * (data/minecraft/recipe, tools/armory_assets.py); another mod's data pack may load after ours and win, so its
  * recipes are dropped by id as the recipe map is built ({@code mixin/UncraftableRecipeMixin}). Ids of mods that aren't
  * loaded simply never match.
  */
@@ -121,7 +121,10 @@ public final class Uncraftable {
 	static final List<String> PREFIXES = List.of("tacz:gun/", "tacz:ammo/", "tacz:attachments/", "tacz:misc/",
 		// (0.20.85) Andy: "chemical X should not be acquirable": Mutant Monsters' four brewing recipes for it (the
 		// only way to get it; it's in no loot table), so no mob can be turned into a mutant
-		"mutantmonsters:brewing/");
+		"mutantmonsters:brewing/",
+		// Andy (Tinkers' picks): every metal melts except netherite. Ancient debris and its scrap still do, into the molten
+		// debris manyullyn is alloyed with
+		"tconstruct:smeltery/melting/metal/netherite/", "tconstruct:smeltery/alloys/molten_netherite");
 	static final Set<String> TACZ = Set.of("tacz:attachment_workbench", "tacz:ammo_workbench", "tacz:iron_ammo_box",
 		"tacz:gold_ammo_box", "tacz:diamond_ammo_box", "tacz:statue", "tacz:target", "tacz:target_minecart",
 		"tacz:gun_smith_table");

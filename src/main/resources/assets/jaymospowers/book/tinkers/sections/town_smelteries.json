@@ -1,0 +1,22 @@
+[
+  {
+    "name": "a_smiths_smeltery",
+    "type": "mantle:text",
+    "data": "town_smelteries/a_smiths_smeltery.json"
+  },
+  {
+    "name": "hiring_it",
+    "type": "mantle:text",
+    "data": "town_smelteries/hiring_it.json"
+  },
+  {
+    "name": "leaving_metal",
+    "type": "mantle:text",
+    "data": "town_smelteries/leaving_metal.json"
+  },
+  {
+    "name": "the_trade",
+    "type": "mantle:text",
+    "data": "town_smelteries/the_trade.json"
+  }
+]

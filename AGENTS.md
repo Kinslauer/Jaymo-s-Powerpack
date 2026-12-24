@@ -1,7 +1,7 @@
 # Jaymo's Powers, Kingdoms and Kitchen
 
 - Andy's words for things, and their names in the code, are in `docs/vault/Context/Glossary.md`.
-- Find code through `docs/codemap/<powers|kingdoms|kitchen>.md` (one line per class, rebuilt at every release) before grepping.
+- Find code through `docs/codemap/<powers|kingdoms|kitchen|tinkering>.md` (one line per class, rebuilt at every release) before grepping.
 - Not Claude Code? Before editing, open every `.claude/rules/*.md` whose `paths:` match the files you'll touch.
 - Planning or building something players see, walk through, feel or hear, or that runs every frame or tick? Read
   `docs/Craft-Guide.md` first (lighting, materials, places, feel, sound, performance, for this pack).

@@ -12,6 +12,8 @@ Run after tools/tinkering_assets.py and tools/gen_steel.py, pointing at a 26.3 c
 
 Safe to run again (every file is overwritten, every edit is idempotent).
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import colorsys
 import io
 import json

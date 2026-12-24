@@ -16,7 +16,7 @@ Written 2026-11-06, at Powers/pack 0.21.40, Kingdoms 0.7.642, Kitchen 0.5.84.
    particular tasks are skills in `.agents/skills/` (and Claude-only ones in `.claude/skills/`).
 2. `docs/HANDOFF.md`: folders, build, 26.3 API facts, Andy's preferences.
 3. This handbook: standing rulings and workflows.
-4. `docs/codemap/<powers|kingdoms|kitchen>.md`: one line per class (path, what it does, main methods). Grep it
+4. `docs/codemap/<powers|kingdoms|kitchen|tinkering>.md`: one line per class (path, what it does, main methods). Grep it
    before searching the code, then open only what you need. Regenerate with `python3 tools/codemap.py`.
 5. `MODLOG.md`, `kingdoms/MODLOG.md`, `kitchen/MODLOG.md`: recent design log. Older entries are in `docs/modlog/`.
 6. `docs/ai-bundle/`: the exported project memory (one file per topic), the reference notes and the modpack readout.
@@ -40,8 +40,10 @@ repo root already point here.
 
 - Owner: Andy (GitHub `Kinslauer`). Private repo `Kinslauer/jaymo-s-powerpack`, default branch `master`.
 - A Minecraft 26.3 Fabric modpack for Andy's friends' SMP server: **Jaymo's Powers** (repo root), **Jaymo's Kingdoms**
-  (`kingdoms/`) and **Jaymo's Kitchen** (`kitchen/`). Each is its own Gradle project (JDK 25). Kitchen is built from
-  source (its jar in `libs/` is what the pack ships).
+  (`kingdoms/`), **Jaymo's Kitchen** (`kitchen/`) and **Jaymo's Tinkering** (`tinkering/`: Tinkers' Construct and Mantle
+  ported, MIT; what we changed is in `tinkering/PORT.md`, and our pack-only additions to it live in Powers). Each is its
+  own Gradle project (JDK 25). Kitchen is built from source (its jar in `libs/` is what the pack ships); the root build
+  builds Tinkering first by itself.
 - The server runs on Andy's Steam Deck. Friends get `modpack/Jaymos-Powers-Modpack-<pack>.zip`.
 - Andy plays with friends and sends many feature and tuning requests, often in the middle of other work. Most merged
   work since about #941 has been built but not yet played; treat "merged" as "compiled", not "tested in game".
@@ -49,7 +51,7 @@ repo root already point here.
 ## 3. Building
 
 - JDK 25 and the Gradle wrapper. `gradlew` isn't executable in git: run `sh ./gradlew build`.
-- Root `sh ./gradlew build` builds Powers. Run it in `kingdoms/` and `kitchen/` for those mods.
+- Root `sh ./gradlew build` builds Powers. Run it in `kingdoms/`, `kitchen/` and `tinkering/` for those mods.
 - **Cloud build setup.** Use the cloud environment **Jaymo-s-Powerpack** (Andy's personal one, made 2026-11-09). It
   allows the hosts the build needs (`maven.fabricmc.net`, `api.modrinth.com`, `cdn.modrinth.com`,
   `piston-meta.mojang.com`, `piston-data.mojang.com`, `launchermeta.mojang.com`, `libraries.minecraft.net`,
@@ -105,7 +107,7 @@ units and signs, checking poses before Java, controllers).
 
 - **Versions and change notes.** A PR never changes `version=` (`gradle.properties` for pack/Powers,
   `kingdoms/gradle.properties`, `kitchen/gradle.properties`), never adds to a MODLOG and never commits
-  `docs/codemap/`. It adds one change note per mod it changes: `changes/<powers|kingdoms|kitchen>/<branch-name>.md`,
+  `docs/codemap/`. It adds one change note per mod it changes: `changes/<powers|kingdoms|kitchen|tinkering>/<branch-name>.md`,
   a `# <title>` line, then what the MODLOG entry would say (no version number). After Andy merges, the **Release**
   workflow (`.github/workflows/release.yml` running `tools/release.py`) bumps that mod's patch version once per note,
   appends `## <version> (<date>): <title> (#<PR>)` and the text to the MODLOG, deletes the note, updates the version
@@ -133,7 +135,7 @@ Every tool (Claude, Hermes, Codex, Cursor, anyone) goes through this list. PR #1
 stages, so it's not optional. The **PR checks** GitHub Action (`.github/workflows/pr-checks.yml`) re-checks items 1 to 4
 on every PR and builds all three mods; a red check means don't merge. Run `python3 tools/pr_checks.py` yourself first.
 
-1. **Change note** for every mod you touched: `changes/<powers|kingdoms|kitchen>/<branch-name>.md` (`# <title>`, then
+1. **Change note** for every mod you touched: `changes/<powers|kingdoms|kitchen|tinkering>/<branch-name>.md` (`# <title>`, then
    the entry). **Don't** change `version=` or the MODLOGs: the release step does both after the merge.
 2. **Builds pass**: `sh ./gradlew build` at the root, and in `kingdoms/` or `kitchen/` if you touched them.
 3. **libs/ jars**: never add a jar older than one already there (`libs/jaymos-kitchen-*`, `mca-fabric-*`). The Powers

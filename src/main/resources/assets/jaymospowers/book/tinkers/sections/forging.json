@@ -1,0 +1,57 @@
+[
+  {
+    "name": "why_forge",
+    "type": "mantle:text",
+    "data": "forging/why_forge.json"
+  },
+  {
+    "name": "forge_hearth",
+    "type": "mantle:crafting",
+    "data": "forging/forge_hearth.json"
+  },
+  {
+    "name": "bellows",
+    "type": "mantle:crafting",
+    "data": "forging/bellows.json"
+  },
+  {
+    "name": "tongs",
+    "type": "mantle:crafting",
+    "data": "forging/tongs.json"
+  },
+  {
+    "name": "hammer_and_anvil",
+    "type": "mantle:text",
+    "data": "forging/hammer_and_anvil.json"
+  },
+  {
+    "name": "the_blows",
+    "type": "mantle:text",
+    "data": "forging/the_blows.json"
+  },
+  {
+    "name": "grades",
+    "type": "mantle:text",
+    "data": "forging/grades.json"
+  },
+  {
+    "name": "quenching",
+    "type": "mantle:text",
+    "data": "forging/quenching.json"
+  },
+  {
+    "name": "honing",
+    "type": "mantle:text",
+    "data": "forging/honing.json"
+  },
+  {
+    "name": "drafting_table",
+    "type": "mantle:crafting",
+    "data": "forging/drafting_table.json"
+  },
+  {
+    "name": "realm_steels",
+    "type": "mantle:text",
+    "data": "forging/realm_steels.json"
+  }
+]

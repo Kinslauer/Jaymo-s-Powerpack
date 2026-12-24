@@ -116,9 +116,8 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 	private static final Map<Item, Float> HOE_STRENGTH = Map.of(Items.WOODEN_HOE, 1.0F, Items.STONE_HOE, 1.5F,
 		Items.COPPER_HOE, 1.75F, Items.GOLDEN_HOE, 2.0F, Items.IRON_HOE, 2.0F, Items.DIAMOND_HOE, 3.0F, Items.NETHERITE_HOE, 4.0F);
 	private static final float OTHER_HOE = 1.5F;
-	/** Jaymo's Powers' Tinkers tools' materials (the head first): a mattock tills as the hoe its head's like. */
-	private static final net.minecraft.resources.Identifier TOOL_MATERIALS = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers",
-		"tool_materials");
+	/** Jaymo's Tinkering's tools' materials (the head first): a mattock tills as the hoe its head's like. */
+	private static final net.minecraft.resources.Identifier TOOL_MATERIALS = net.minecraft.resources.Identifier.fromNamespaceAndPath("tconstruct", "materials");
 	/** The plow's arms, raised and lowered (radians, as NiftyCarts has them), and how fast they swing (per tick). */
 	public static final float ARMS_RAISED = Mth.PI / 2.5F, ARMS_LOWERED = Mth.PI / 4.0F;
 	private static final float ARM_SPEED = 0.06F;
@@ -543,7 +542,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 	}
 
 	/**
-	 * How well {@code hoe} tills ({@link #HOE_STRENGTH}). Stone and wooden hoes are Jaymo's Powers' Tinkers mattocks now: one
+	 * How well {@code hoe} tills ({@link #HOE_STRENGTH}). Stone and wooden hoes are Jaymo's Tinkering's mattocks now: one
 	 * with a wooden head tills as a wooden hoe, any other as the stone hoe's (or {@link #OTHER_HOE}, the same).
 	 */
 	private static float hoeStrength(ItemStack hoe) {
@@ -552,11 +551,15 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			return known;
 		}
 		net.minecraft.core.component.DataComponentType<?> kind = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(TOOL_MATERIALS);
-		if (kind != null && hoe.get(kind) instanceof java.util.List<?> made && !made.isEmpty() && made.get(0) instanceof String head
-			&& head.startsWith("wood")) {
-			return HOE_STRENGTH.get(Items.WOODEN_HOE);
-		}
-		return OTHER_HOE;
+		return kind != null && woodenHead(hoe, kind) ? HOE_STRENGTH.get(Items.WOODEN_HOE) : OTHER_HOE;
+	}
+
+	/** Whether the first of {@code hoe}'s Tinkers materials is a wood (read through its codec: Kitchen has none of its classes). */
+	private static <T> boolean woodenHead(ItemStack hoe, net.minecraft.core.component.DataComponentType<T> materials) {
+		T made = hoe.get(materials);
+		return made != null && materials.codec() != null
+			&& materials.codec().encodeStart(com.mojang.serialization.JavaOps.INSTANCE, made).result().orElse(null) instanceof java.util.List<?> list
+			&& !list.isEmpty() && list.getFirst() instanceof String head && head.startsWith("tconstruct:wood");
 	}
 
 	/**

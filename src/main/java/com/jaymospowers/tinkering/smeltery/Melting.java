@@ -10,6 +10,7 @@ import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.WeaponParts;
 import com.jaymostinkering.neo.fluids.FluidStack;
+import com.jaymostinkering.neo.fluids.capability.IFluidHandler;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -50,9 +51,11 @@ import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 import slimeknights.mantle.recipe.helper.RecipeLookup;
 import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.recipe.casting.material.MaterialCastingLookup;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe;
 import slimeknights.tconstruct.library.recipe.melting.MeltingRecipeInput;
+import slimeknights.tconstruct.library.recipe.melting.MeltingRecipeInput.OreRateType;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
@@ -116,6 +119,9 @@ public final class Melting {
 
 	/** What melts that no recipe of Tinkers' does: item to liquids (worked out on the server, or received from it). */
 	private static volatile Map<Item, Map<Fluid, Integer>> known = Map.of();
+
+	/** Tinkers' own melting recipes on the running server, for {@link #all}; null when none runs. */
+	private static volatile @Nullable Tinkers asked;
 
 	private Melting() {
 	}
@@ -193,6 +199,23 @@ public final class Melting {
 		return out;
 	}
 
+	/**
+	 * What one of {@code stack} gives in a smeltery, by whichever recipe takes it, Tinkers' or ours (largest first, ore at
+	 * the smeltery's rate); nothing if it doesn't melt. Server only.
+	 */
+	public static List<FluidStack> all(ItemStack stack) {
+		Tinkers tinkers = asked;
+		if (stack.isEmpty() || tinkers == null || SorasLineage.marked(stack)) {
+			return List.of();
+		}
+		List<FluidStack> theirs = tinkers.melt(stack);
+		if (!theirs.isEmpty()) {
+			return theirs;
+		}
+		List<FluidStack> ours = of(stack);
+		return ore(stack) ? ours.stream().map(f -> Config.COMMON.smelteryOreRate.applyOreBoost(OreRateType.METAL, f, true)).toList() : ours;
+	}
+
 	/** Every item {@link PackMelting} melts that isn't a tool or weapon head, for JEI. */
 	static Set<Item> items() {
 		return known.keySet();
@@ -238,6 +261,7 @@ public final class Melting {
 				logGaps(server);
 			}
 		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> asked = null);
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
 			if (success) {
 				rebuild(server, resources);
@@ -271,6 +295,7 @@ public final class Melting {
 		LISTED.forEach((item, form) -> fixed.put(item, Map.of(form.molten().fluid(), form.amount())));
 		readFiles(resources, fixed);
 		Tinkers tinkers = new Tinkers(server);
+		asked = tinkers;
 		// what Tinkers' melts itself is Tinkers' to say
 		fixed.keySet().removeIf(item -> tinkers.melts(item) != null);
 		forgedWeapons(fixed, tinkers);
@@ -306,8 +331,10 @@ public final class Melting {
 	private static final class Tinkers implements MeltingRecipeInput {
 		private final Level level;
 		private final List<IMeltingRecipe> recipes = new ArrayList<>();
-		private final Map<Item, Map<Fluid, Integer>> asked = new IdentityHashMap<>();
+		private final Map<Item, Map<Fluid, Integer>> known = new IdentityHashMap<>();
+		private static final OreRate PLAIN = (rate, amount) -> amount;
 		private ItemStack stack = ItemStack.EMPTY;
+		private OreRate rate = PLAIN;
 
 		Tinkers(MinecraftServer server) {
 			level = server.overworld();
@@ -320,7 +347,7 @@ public final class Melting {
 
 		/** The metal it gives (nothing if what it gives isn't metal), or null if no recipe takes it. */
 		@Nullable Map<Fluid, Integer> melts(Item item) {
-			Map<Fluid, Integer> known = asked.computeIfAbsent(item, i -> {
+			Map<Fluid, Integer> found = known.computeIfAbsent(item, i -> {
 				stack = new ItemStack(i);
 				for (IMeltingRecipe recipe : recipes) {
 					if (recipe.matches(this, level)) {
@@ -330,7 +357,26 @@ public final class Melting {
 				}
 				return UNMELTED;
 			});
-			return known == UNMELTED ? null : known;
+			return found == UNMELTED ? null : found;
+		}
+
+		/** All that one of {@code of} gives in a smeltery, as it is (worn, or made of parts): largest first, nothing if no recipe takes it. */
+		synchronized List<FluidStack> melt(ItemStack of) {
+			stack = of.copyWithCount(1);
+			for (IMeltingRecipe recipe : recipes) {
+				if (recipe.matches(this, level)) {
+					Pool pool = new Pool();
+					rate = Config.COMMON.smelteryOreRate;
+					pool.fill(recipe.getOutput(this), IFluidHandler.FluidAction.EXECUTE);
+					if (recipe.byproductsEverywhere()) {
+						recipe.handleByproducts(this, pool);
+					}
+					rate = PLAIN;
+					pool.held.sort(java.util.Comparator.comparingInt(FluidStack::getAmount).reversed());
+					return pool.held;
+				}
+			}
+			return List.of();
 		}
 
 		@Override
@@ -340,7 +386,50 @@ public final class Melting {
 
 		@Override
 		public OreRate getOreRate() {
-			return (rate, amount) -> amount;
+			return rate;
+		}
+	}
+
+	/** Takes whatever is poured in and keeps it all. */
+	private static final class Pool implements IFluidHandler {
+		private final List<FluidStack> held = new ArrayList<>();
+
+		@Override
+		public int getTanks() {
+			return held.size();
+		}
+
+		@Override
+		public FluidStack getFluidInTank(int tank) {
+			return held.get(tank);
+		}
+
+		@Override
+		public int getTankCapacity(int tank) {
+			return Integer.MAX_VALUE;
+		}
+
+		@Override
+		public boolean isFluidValid(int tank, FluidStack stack) {
+			return true;
+		}
+
+		@Override
+		public int fill(FluidStack resource, FluidAction action) {
+			if (action.execute() && !resource.isEmpty()) {
+				held.add(resource.copy());
+			}
+			return resource.getAmount();
+		}
+
+		@Override
+		public FluidStack drain(FluidStack resource, FluidAction action) {
+			return FluidStack.EMPTY;
+		}
+
+		@Override
+		public FluidStack drain(int maxDrain, FluidAction action) {
+			return FluidStack.EMPTY;
 		}
 	}
 

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Andy: "the dagger doesnt harvest the same way the other dagger does". The Tool Station dagger (a flint one is named
+ * Andy: "the dagger doesnt harvest the same way the other dagger does". The Tinker Station dagger (a flint one is named
  * "Flint Dagger") cuts what a hoe does (leaves, hay, moss, sponge, sculk...) at its head's speed, on top of a sword's
  * cuts ({@code ToolStats}). Rogues &amp; Warriors' daggers (Flint Dagger and the rest) only had the sword's. Now they cut the
  * same, at their own material's speed scaled by the Tinker Station dagger's {@link #SPEED_SHARE}.

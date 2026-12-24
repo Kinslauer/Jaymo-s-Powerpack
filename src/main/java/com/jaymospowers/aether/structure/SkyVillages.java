@@ -211,9 +211,9 @@ final class SkyVillages {
 			}
 			case 2 -> {
 				// the workshop: our Tinkers tables
-				s.set(row[0][0], f, row[0][1], Kit.b("crafting_station"));
-				s.set(row[1][0], f, row[1][1], Kit.b("part_chest"));
-				s.set(row[2][0], f, row[2][1], Kit.b("pattern_chest"));
+				s.set(row[0][0], f, row[0][1], Kit.tinkers("crafting_station"));
+				s.set(row[1][0], f, row[1][1], Kit.tinkers("part_chest"));
+				s.set(row[2][0], f, row[2][1], Kit.tinkers("pattern_chest"));
 				s.set(u0 + 1, f, v1 - 1, Kit.b("skyroot_planks_layer"));
 				s.set(u1 - 1, f, v1 - 1, Kit.b("holystone_layer"));
 				villager(s, mu, f, mv, false);
@@ -481,7 +481,7 @@ final class SkyVillages {
 		s.set(u1 - 1, upper, v0 + 2, Kit.with(Kit.other("jaymoskitchen:stove", Kit.v("smoker")), BlockStateProperties.HORIZONTAL_FACING, in));
 		s.set(u1 - 1, upper, v0 + 3, Kit.with(Kit.other("jaymoskitchen:oak_cabinet", Kit.v("barrel")), BlockStateProperties.HORIZONTAL_FACING, in));
 		s.set(u1 - 1, upper, v0 + 4, Kit.other("jaymoskitchen:cooking_pot", Kit.v("cauldron")));
-		s.set(u1 - 1, upper, v0 + 6, Kit.b("crafting_station"));
+		s.set(u1 - 1, upper, v0 + 6, Kit.tinkers("crafting_station"));
 		s.chest(u0 + 1, upper, v0 + 5, 1, "chests/sky_village/home");
 		s.set(c, roof - 2, (v0 + v1) / 2, Kit.lantern());
 		villager(s, c + 2, upper, v0 + 6, false);

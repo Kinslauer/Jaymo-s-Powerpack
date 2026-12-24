@@ -1,17 +1,6 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "jaymostinkering:conditions",
-      "conditions": [
-        {
-          "type": "mantle:tag_filled",
-          "tag": "c:armors/boots/copper"
-        }
-      ]
-    }
-  ],
   "type": "tconstruct:damageable_melting",
-  "ingredient": "#c:armors/boots/copper",
+  "ingredient": "minecraft:copper_boots",
   "result": {
     "amount": 360,
     "tag": "c:molten_copper",

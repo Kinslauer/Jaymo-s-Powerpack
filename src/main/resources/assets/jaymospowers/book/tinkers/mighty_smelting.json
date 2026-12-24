@@ -1,0 +1,9 @@
+[
+  {
+    "name": "forging",
+    "data": "sections/forging.json",
+    "icon": {
+      "item": "jaymospowers:copper_smithing_hammer"
+    }
+  }
+]

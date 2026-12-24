@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * the parts its {@link Assembly} names (mostly a Tool Handle and a Tool Binding). Stone heads are shaped at the Part
  * Builder; pour gold over any head on a casting table for its cast, then iron, gold or copper over the cast for a metal
  * head. Their crafting recipes are switched off in data
- * (tools/armory_assets.py, tools/tinkering_assets.py) and Balkon's by id ({@link Uncraftable}). Textures:
+ * (tools/armory_assets.py) and Balkon's by id ({@link Uncraftable}). Textures:
  * tools/weapon_parts_assets.py.
  */
 public final class WeaponParts {

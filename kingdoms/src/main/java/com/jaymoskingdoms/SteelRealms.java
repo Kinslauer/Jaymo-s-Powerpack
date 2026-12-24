@@ -213,9 +213,9 @@ public final class SteelRealms {
 		return mine != null && steel(server, mine);
 	}
 
-	/** Jaymo's Powers' steel ingot, or null without it. */
+	/** Jaymo's Tinkering's steel ingot, or null without it. */
 	static @Nullable Item ingot() {
-		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "steel_ingot")).orElse(null);
+		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(Tinkered.NAMESPACE, "steel_ingot")).orElse(null);
 	}
 
 	/** A steel realm's smith's batch ({@link Jobs}): iron and coal into steel (see the class note). True if one was made. */

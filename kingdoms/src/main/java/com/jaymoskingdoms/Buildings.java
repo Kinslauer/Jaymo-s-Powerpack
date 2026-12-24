@@ -2033,6 +2033,10 @@ final class Buildings {
 
 		static BlockState facing(Block block, Direction facing) {
 			BlockState state = block.defaultBlockState();
+			if (state.hasProperty(BlockStateProperties.FACING_HOPPER)) {
+				// (hoppers, and the smeltery's faucets)
+				return state.setValue(BlockStateProperties.FACING_HOPPER, facing);
+			}
 			return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing) : state;
 		}
 

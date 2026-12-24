@@ -109,7 +109,7 @@ public final class EarlyGunTests {
 		final StringBuilder failed = new StringBuilder();
 		for (final String name : new String[] {TaczFlintlocks.ARQUEBUS, TaczFlintlocks.HANDGONNE}) {
 			for (final String ball : new String[] {"minecraft:iron_nugget", "minecraft:gold_nugget", "jaymospowers:lead_nugget",
-				"jaymospowers:steel_nugget", "weaponmod:bullet"}) {
+				"tconstruct:steel_nugget", "weaponmod:bullet"}) {
 				final ItemStack shot = item(ball, 2);
 				if (shot.isEmpty()) {
 					continue;

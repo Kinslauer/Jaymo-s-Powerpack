@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MODS = {"powers": ("gradle.properties", "MODLOG.md"),
         "kingdoms": ("kingdoms/gradle.properties", "kingdoms/MODLOG.md"),
-        "kitchen": ("kitchen/gradle.properties", "kitchen/MODLOG.md")}
+        "kitchen": ("kitchen/gradle.properties", "kitchen/MODLOG.md"),
+        "tinkering": ("tinkering/gradle.properties", "tinkering/MODLOG.md")}
 HEADING = re.compile(r"^##\s*\d+(?:\.\d+)+\s*(?:\([^)]*\))?\s*:?\s*(.*)$")
 VERSION = re.compile(r"^(version\s*=\s*)(\S+)", re.M)
 

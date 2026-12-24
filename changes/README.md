@@ -5,6 +5,7 @@ A PR never changes a `version=` line, a MODLOG or `docs/codemap/`. Instead it ad
     changes/powers/<branch-name>.md      (Jaymo's Powers, root src/)
     changes/kingdoms/<branch-name>.md    (kingdoms/src/)
     changes/kitchen/<branch-name>.md     (kitchen/src/)
+    changes/tinkering/<branch-name>.md   (tinkering/src/)
 
 Use your branch name (or a short slug) so no two PRs pick the same file. The file is the MODLOG entry without the
 version: a `# <title>` first line, then the same text an entry has always had (what a player will see, the classes,

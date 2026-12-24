@@ -684,7 +684,7 @@ public class ItemTagProvider extends ItemTagProviderExtension {
     // melting tags //
     // ores
     Function<String,Identifier> ie = path -> Identifier.fromNamespaceAndPath(ModIds.IMMERSIVE_ENGINEERING, path);
-    moltenTools(TinkerFluids.moltenCopper).add(1, Items.BRUSH).toolTags().toolsComplement();
+    moltenTools(TinkerFluids.moltenCopper).add(1, Items.BRUSH, Items.COPPER_SHOVEL).add(2, Items.COPPER_SWORD, Items.COPPER_HOE).add(3, Items.COPPER_PICKAXE, Items.COPPER_AXE).toolTags().toolsComplement();
     moltenTools(TinkerFluids.moltenIron).minecraft()
       .add(1, Items.FLINT_AND_STEEL, Items.SHIELD).fdKnife()
       .add(2, Items.SHEARS)

@@ -9,7 +9,7 @@ The release workflow (.github/workflows/release.yml) runs this on every push to 
 nobody normally runs it by hand. It exists because every PR used to bump the same `version=` line and append to the
 end of the same MODLOG, and each squash merge made every later PR "conflict" on those lines.
 
-A PR now adds a note instead (see changes/README.md): `changes/<powers|kingdoms|kitchen>/<slug>.md`, first line
+A PR now adds a note instead (see changes/README.md): `changes/<powers|kingdoms|kitchen|tinkering>/<slug>.md`, first line
 `# <title>`, then the MODLOG text. For each note, oldest first, this script:
   1. raises that mod's patch version in its gradle.properties (0.21.64 -> 0.21.65), or, when the note has a
      `bump: minor` line, the minor version (0.21.109 -> 0.22.0; `bump: major` gives 1.0.0). Only when Andy asks;
@@ -30,6 +30,7 @@ MODS = {  # note folder -> (name, properties file, MODLOG, row name on docs/vaul
     "powers": ("Powers", "gradle.properties", "MODLOG.md", "Jaymo's Powers (and the pack)"),
     "kingdoms": ("Kingdoms", "kingdoms/gradle.properties", "kingdoms/MODLOG.md", "Jaymo's Kingdoms"),
     "kitchen": ("Kitchen", "kitchen/gradle.properties", "kitchen/MODLOG.md", "Jaymo's Kitchen"),
+    "tinkering": ("Tinkering", "tinkering/gradle.properties", "tinkering/MODLOG.md", "Jaymo's Tinkering"),
 }
 VERSION = re.compile(r"^(version\s*=\s*)(\S+)", re.M)
 # A patch number this high rolls over into the next minor version: x.y.99 -> x.(y+1).0, so 100 patch releases per minor.

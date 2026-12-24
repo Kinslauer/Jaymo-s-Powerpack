@@ -272,7 +272,7 @@ Behaviour that differs from Tinkers'
 
 Our dangers (`com.jaymostinkering.dangers`)
 - `HotWalls`: while fuel burns, leaning on any block of the structure burns for half a heart a second. The
-  `HotWalls.SPARED` event lets gear spare its wearer; Powers' gloves are to use it at the switch-over.
+  `HotWalls.SPARED` event lets gear spare its wearer.
 - `SmelteryDangers`: rain into an open top burns the fuel three times as fast. A thunderstorm puts the fire out for as
   long as it lasts and cracks one brick. Each melt has a 1 in 400 chance to crack a brick. Each cracked brick has a 1
   in 40 chance a second to leak a nugget's worth of metal.
@@ -403,9 +403,25 @@ fluid units. Checked in a cloud client: every page of all six books; each of the
 fills in a recipe at the crafting station and tinker station, and looking up the fluid in a melter. Not checked: JEI at
 the part builder and tool inventories, and the config options that show more variants in JEI.
 
+## In the pack
+
+Jaymo's Powers' remake of Tinkers' is gone; Powers and Kingdoms build on this mod (`docs/Tinkering.md` in the pack's repo
+lists what they add). What the pack does differently from this mod on its own, all of it from Powers' side:
+- Netherite does not melt: its melting recipes and the molten netherite alloy are dropped as recipes load. Ancient debris
+  still melts, for manyullyn.
+- Metal things no recipe of Tinkers' covers melt by `jaymospowers:pack_melting`, worked out from recipes and lists.
+- Tools have no levels and take no enchantments; only Tinkers' modifiers (Andy's pick). The Armory's forged weapons used to
+  take the remake's modifiers and levels, and now take neither.
+- `shouldSpawnWithTinkersBook` is off by default: the first book is crafted. A book handed to every new player clashed with
+  the pack's own starts.
+- Powers' gloves and its fire-proof players are spared by `HotWalls.SPARED`.
+- Two more hooks in `com.jaymostinkering.api`: `TinkerEvents` (what may go in a station, what a cast leaves, what comes out)
+  and `TinkerShots` (what a bow and an arrow are made of, for Powers' archery).
+- Vanilla's copper gear, copper golem statues, and copper horse and all nautilus armour melt here too. Tinkers' 1.21 branch
+  is older than they are.
+
 ## Still to do
 
-- Our forging, crude tools and town smelteries move over in stage 6, and get their book pages then.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
   apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.
