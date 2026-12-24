@@ -526,7 +526,8 @@ final class PirateCoves {
 		int extra = Math.min(CREW_MOST, stages / STAGES_PER_CREW);
 		boolean brig = random.nextFloat() < Math.min(GALLEON_MOST, 0.45F + GALLEON_PER_STAGE * stages);
 		Crew crew = new Crew(Crew.Side.PIRATE, camp.id(), Pirates.pirateShip(random), cove.mooring());
-		Fleet.Look look = new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+		Fleet.Look own = WonHolds.look(server, camp);
+		Fleet.Look look = own != null ? own : new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
 		Direction bow = cove.seaward().getClockWise();
 		// (0.7.112) the big ship's Jaki's galleon (was our brigantine); the small one our sloop or Jaki's drakkar
 		Fleet.Rig rig = brig ? Fleet.Rig.GALLEON : Galleys.maybe(level, cove.mooring(), random.nextFloat() < DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP, random);

@@ -1,0 +1,424 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/agnoia",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "over_sea": 1,
+  "sure": true,
+  "quarter": [
+    0,
+    0
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_0",
+      "ground": 3,
+      "dx": -133,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_0",
+      "ground": 3,
+      "dx": -85,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_0",
+      "ground": 3,
+      "dx": -37,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_0",
+      "ground": 3,
+      "dx": 11,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_0",
+      "ground": 3,
+      "dx": 59,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_0",
+      "ground": 3,
+      "dx": 107,
+      "dz": -183
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_1",
+      "ground": 3,
+      "dx": -133,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_1",
+      "ground": 3,
+      "dx": -85,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_1",
+      "ground": 3,
+      "dx": -37,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_1",
+      "ground": 3,
+      "dx": 11,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_1",
+      "ground": 3,
+      "dx": 59,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_1",
+      "ground": 3,
+      "dx": 107,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_1",
+      "ground": 3,
+      "dx": 155,
+      "dz": -135
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_2",
+      "ground": 3,
+      "dx": -181,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_2",
+      "ground": 3,
+      "dx": -133,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_2",
+      "ground": 3,
+      "dx": -85,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_2",
+      "ground": 3,
+      "dx": -37,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_2",
+      "ground": 3,
+      "dx": 11,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_2",
+      "ground": 3,
+      "dx": 59,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_2",
+      "ground": 3,
+      "dx": 107,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_2",
+      "ground": 3,
+      "dx": 155,
+      "dz": -87
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_3",
+      "ground": 3,
+      "dx": -181,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_3",
+      "ground": 3,
+      "dx": -133,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_3",
+      "ground": 3,
+      "dx": -85,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_3",
+      "ground": 3,
+      "dx": -37,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_3",
+      "ground": 3,
+      "dx": 11,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_3",
+      "ground": 3,
+      "dx": 59,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_3",
+      "ground": 3,
+      "dx": 107,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_3",
+      "ground": 3,
+      "dx": 155,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_4",
+      "ground": 3,
+      "dx": -181,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_4",
+      "ground": 3,
+      "dx": -133,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_4",
+      "ground": 3,
+      "dx": -85,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_4",
+      "ground": 3,
+      "dx": -37,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_4",
+      "ground": 3,
+      "dx": 11,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_4",
+      "ground": 3,
+      "dx": 59,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_4",
+      "ground": 3,
+      "dx": 107,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_4",
+      "ground": 3,
+      "dx": 155,
+      "dz": 9
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_5",
+      "ground": 3,
+      "dx": -181,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_5",
+      "ground": 3,
+      "dx": -133,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_5",
+      "ground": 3,
+      "dx": -85,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_5",
+      "ground": 3,
+      "dx": -37,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_5",
+      "ground": 3,
+      "dx": 11,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_5",
+      "ground": 3,
+      "dx": 59,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_5",
+      "ground": 3,
+      "dx": 107,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_5",
+      "ground": 3,
+      "dx": 155,
+      "dz": 57
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_6",
+      "ground": 3,
+      "dx": -181,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_6",
+      "ground": 3,
+      "dx": -133,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_6",
+      "ground": 3,
+      "dx": -85,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_6",
+      "ground": 3,
+      "dx": -37,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_6",
+      "ground": 3,
+      "dx": 11,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_6",
+      "ground": 3,
+      "dx": 59,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_6",
+      "ground": 3,
+      "dx": 107,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_6",
+      "ground": 3,
+      "dx": 155,
+      "dz": 105
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_7",
+      "ground": 3,
+      "dx": -181,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_7",
+      "ground": 3,
+      "dx": -133,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_7",
+      "ground": 3,
+      "dx": -85,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_3_7",
+      "ground": 3,
+      "dx": -37,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_7",
+      "ground": 3,
+      "dx": 11,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_7",
+      "ground": 3,
+      "dx": 59,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_7",
+      "ground": 3,
+      "dx": 107,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_7",
+      "ground": 3,
+      "dx": 155,
+      "dz": 153
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_0_8",
+      "ground": 3,
+      "dx": -181,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_1_8",
+      "ground": 3,
+      "dx": -133,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_2_8",
+      "ground": 3,
+      "dx": -85,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_4_8",
+      "ground": 3,
+      "dx": 11,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_5_8",
+      "ground": 3,
+      "dx": 59,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_6_8",
+      "ground": 3,
+      "dx": 107,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/agnoia/agnoia_7_8",
+      "ground": 3,
+      "dx": 155,
+      "dz": 192
+    }
+  ]
+}

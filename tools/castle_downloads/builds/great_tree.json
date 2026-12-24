@@ -1,0 +1,28 @@
+{
+ "area": "area/edo_tree",
+ "origin": [
+  -150,
+  -64,
+  105
+ ],
+ "box": [
+  -125,
+  0,
+  130,
+  255
+ ],
+ "bottom": 48,
+ "top": 187,
+ "ground": 71,
+ "id": "jaymoskingdoms:download/great_tree/",
+ "name": "great_tree",
+ "out": "out/great_tree",
+ "chunk_entities": [
+  "/tmp/svz/edo_tree/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "whole_box": true,
+ "blend": 14,
+ "rise": 6
+}

@@ -287,11 +287,12 @@ public final class ElementArts {
 			return false;
 		}
 		// rpg-classes-8: a full robe of their own element on top (SorcererRobes)
-		float power = ClassTrees.practice(player, PlayerClass.SORCERER) * ElementStaves.focusPower(player, element) * SorcererRobes.power(player, element);
+		float power = ClassTrees.practice(player, PlayerClass.SORCERER) * ElementStaves.focusPower(player, element) * SorcererRobes.power(player, element) * Academy.power(player);
 		if (!cast(spell, level, player, power)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
 			return false;
 		}
+		Academy.cast(player, spell);
 		if (!blood) {
 			Mana.cast(player, spell);
 		}
@@ -340,10 +341,11 @@ public final class ElementArts {
 			return false;
 		}
 		boolean mage = Classes.is(player, PlayerClass.MAGE);
-		if (!cast(spell, level, player, ClassCasters.power(player, mage, Spellcraft.ATTUNED_POWER) * kind.power())) {
+		if (!cast(spell, level, player, ClassCasters.power(player, mage, Spellcraft.ATTUNED_POWER) * kind.power() * Academy.power(player))) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
 			return false;
 		}
+		Academy.cast(player, spell);
 		SpellParts.spend(player, spell);
 		if (!paidInBlood) {
 			Mana.take(player, cost);

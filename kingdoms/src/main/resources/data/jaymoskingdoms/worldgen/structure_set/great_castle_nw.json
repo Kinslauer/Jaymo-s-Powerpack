@@ -1,0 +1,20 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:great_castle_nw",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:lone",
+    "x": 28000,
+    "z": 0,
+    "near": 0,
+    "far": 1900,
+    "biomes": "#jaymoskingdoms:has_structure/great_castle",
+    "round": 200,
+    "salt": 1224180101,
+    "dx": -6,
+    "dz": -6
+  }
+}

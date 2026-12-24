@@ -1006,6 +1006,11 @@ public final class McaCompat {
 			PinkCastle.shunned(player, sore);
 			return true;
 		}
+		if (LOADED && villager instanceof Villager shut && FarTowns.shuts(shut)) {
+			// (the red town's shops are shut by day)
+			FarTowns.shut(player, shut);
+			return true;
+		}
 		if (!LOADED || !(villager instanceof Villager v) || !Introductions.shuns(player, v)) {
 			return false;
 		}

@@ -1,0 +1,30 @@
+{
+ "area": "area/ki_isle",
+ "origin": [
+  -135,
+  -64,
+  -565
+ ],
+ "box": [
+  -108,
+  390,
+  -540,
+  30
+ ],
+ "bottom": 44,
+ "top": 249,
+ "ground": 63,
+ "id": "jaymoskingdoms:download/island_cathedral/",
+ "name": "island_cathedral",
+ "out": "out/island_cathedral",
+ "chunk_entities": [
+  "/tmp/svz/ki_isle/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "sea": 62,
+ "land": true,
+ "island": 2000,
+ "hollow": true,
+ "shell": 2
+}

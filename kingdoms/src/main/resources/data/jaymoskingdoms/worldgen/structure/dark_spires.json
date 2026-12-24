@@ -1,0 +1,96 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/dark_spires",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 14,
+  "dry": 0.5,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_0_0",
+      "ground": 16,
+      "dx": -67,
+      "dz": -59
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_1_0",
+      "ground": 16,
+      "dx": -19,
+      "dz": -59
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_2_0",
+      "ground": 16,
+      "dx": 29,
+      "dz": -59
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_0_1",
+      "ground": 16,
+      "dx": -67,
+      "dz": -11
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_1_1",
+      "ground": 16,
+      "dx": -19,
+      "dz": -11
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_2_1",
+      "ground": 16,
+      "dx": 29,
+      "dz": -11
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_3_1",
+      "ground": 16,
+      "dx": 72,
+      "dz": -11
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_0_2",
+      "ground": 16,
+      "dx": -67,
+      "dz": 37
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_1_2",
+      "ground": 16,
+      "dx": -19,
+      "dz": 37
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_2_2",
+      "ground": 16,
+      "dx": 29,
+      "dz": 37
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_3_2",
+      "ground": 16,
+      "dx": 72,
+      "dz": 37
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_1_3",
+      "ground": 16,
+      "dx": -19,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_2_3",
+      "ground": 16,
+      "dx": 29,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/dark_spires/dark_spires_3_3",
+      "ground": 16,
+      "dx": 72,
+      "dz": 72
+    }
+  ]
+}

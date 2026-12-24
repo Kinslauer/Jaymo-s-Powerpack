@@ -1,0 +1,28 @@
+{
+ "area": "area/mg_castle",
+ "origin": [
+  170,
+  -64,
+  95
+ ],
+ "box": [
+  205,
+  424,
+  128,
+  358
+ ],
+ "bottom": 36,
+ "top": 184,
+ "ground": 112,
+ "id": "jaymoskingdoms:download/quartz_palace/",
+ "name": "quartz_palace",
+ "out": "out/quartz_palace",
+ "chunk_entities": [
+  "/tmp/svz/mg_castle/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "hang": 40,
+ "blend": 0,
+ "swap": {}
+}

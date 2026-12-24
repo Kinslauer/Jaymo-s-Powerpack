@@ -111,6 +111,11 @@ final class Lodging {
 		return l != null && key != 0L && l.doorKey == key;
 	}
 
+	/** {@code player} has paid {@code v} for a bed: theirs till morning. */
+	static void guest(ServerLevel level, ServerPlayer player, Villager v) {
+		give(level, player, v);
+	}
+
 	private static void give(ServerLevel level, ServerPlayer player, Villager v) {
 		GlobalPos home = McaCompat.home(v).orElse(null);
 		BlockPos door = NightLocks.homeDoor(level, v);

@@ -195,6 +195,14 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.FarPlaces.ANSWER.equals(answer) && Languages.understands(player, villager)
+			&& com.jaymoskingdoms.FarPlaces.offers(player, villager)) {
+			// a far place: the way to the island cathedral asked, or the way to Ernmore sold
+			villager.sendChatMessage(com.jaymoskingdoms.FarPlaces.answer(player, villager), player);
+			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.HavenGates.VOUCH_ANSWER.equals(answer) && Languages.understands(player, villager)
 			&& com.jaymoskingdoms.HavenGates.offers(player, villager)) {
 			// (0.7.438) asked to vouch for a human at their haven's gate: a token, if they think well enough of you

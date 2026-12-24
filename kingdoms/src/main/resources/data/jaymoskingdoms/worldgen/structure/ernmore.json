@@ -1,0 +1,115 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/ernmore",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "sure": true,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_0_0",
+      "ground": 11,
+      "dx": -69,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_1_0",
+      "ground": 11,
+      "dx": -21,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_2_0",
+      "ground": 11,
+      "dx": 27,
+      "dz": -69,
+      "seat": [
+        -31,
+        -4,
+        -75,
+        42,
+        8,
+        -54
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_3_0",
+      "ground": 11,
+      "dx": 72,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_0_1",
+      "ground": 11,
+      "dx": -69,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_1_1",
+      "ground": 11,
+      "dx": -21,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_2_1",
+      "ground": 11,
+      "dx": 27,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_3_1",
+      "ground": 11,
+      "dx": 72,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_0_2",
+      "ground": 11,
+      "dx": -69,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_1_2",
+      "ground": 11,
+      "dx": -21,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_2_2",
+      "ground": 11,
+      "dx": 27,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_3_2",
+      "ground": 11,
+      "dx": 72,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_0_3",
+      "ground": 11,
+      "dx": -69,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_1_3",
+      "ground": 11,
+      "dx": -21,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_2_3",
+      "ground": 11,
+      "dx": 27,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/ernmore/ernmore_3_3",
+      "ground": 11,
+      "dx": 72,
+      "dz": 72
+    }
+  ]
+}

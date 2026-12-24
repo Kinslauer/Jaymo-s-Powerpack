@@ -101,6 +101,11 @@ import net.minecraft.world.phys.Vec3;
  * whole life story told anew, with every start he or his group has opened). The fortune teller asks once he has paid (or won);
  * paid and not yet gone, he goes free next time ({@link #PAID}). Let go by the wish or the long wait, he is asked as he wakes.
  * The Judge offers it any time during the stay, on his talk screen.
+ * <p>
+ * Andy: "one palace that the dead wake in and the living can only see from outside". Where Jaymo's Kingdoms has set the
+ * Judge's palace down over the site ({@link #palace}), its great hall is the Other World: the Judge, the master, the ring and
+ * the fortune teller stand down its length, nothing else is built, and one of the living who comes in under its roof is
+ * put back outside ({@link #keepOut}). A world whose Other World was built before the palace keeps the island it has.
  */
 public final class ZFighterAfterlife {
 	// ---- tuning ----
@@ -148,6 +153,17 @@ public final class ZFighterAfterlife {
 	/** (0.17.169) The Heavenly Mantle's pieces (Jaymo's Kingdoms' items), one to each champion in this order. */
 	static final String[] HEAVENLY = {"heavenly_helmet", "heavenly_chestplate", "heavenly_leggings", "heavenly_boots"};
 	static final int ROUND_TP = 60;
+	/** The palace's great hall, in site coordinates: its middle, half its length and width kept clear of the walls, and its ring. */
+	static final int HALL_CX = 2, HALL_CZ = 12, HALL_HX = 20, HALL_HZ = 40, HALL_RING_X = 2, HALL_RING_Z = 49;
+	/** Where the master and the fortune teller stand in the hall. */
+	static final double HALL_MASTER_X = -16.5, HALL_MASTER_Z = 33.5, HALL_TELLER_X = 2.5, HALL_TELLER_Z = 67.5;
+	/** Its lanterns: how far apart down the hall, and how far from its middle line (outside the ring). */
+	static final int HALL_LANTERNS = 10, HALL_LANTERN_X = 18;
+	/** The palace's walls, in site coordinates (west, north, east, south), and the lowest height that is still the palace. */
+	static final int[] WALLS = {-133, -123, 97, 96};
+	static final int WALLS_LOW = FLOOR - 60;
+	/** How often (ticks) the living near the palace are looked at. */
+	static final int KEEP_OUT_EVERY = 5;
 	static final double SPIRIT_HEALTH = 60.0;
 	static final double SPIRIT_HEALTH_PER_ROUND = 30.0;
 	static final double SPIRIT_DAMAGE = 3.0;
@@ -200,6 +216,9 @@ public final class ZFighterAfterlife {
 	/** Minutes the fortune teller lent him among the living: ticks left while he is alive (LASTING when a wish made them last). Saved. */
 	public static final AttachmentType<Long> BORROWED = AttachmentRegistry.create(JaymosPowers.id("zfighter_afterlife_borrowed"),
 		builder -> builder.persistent(Codec.LONG));
+	/** On the Aether's level: whether the Judge's palace stands over the site (unset: not looked at yet). Saved. */
+	public static final AttachmentType<Boolean> PALACE = AttachmentRegistry.create(JaymosPowers.id("zfighter_afterlife_palace"),
+		builder -> builder.persistent(Codec.BOOL));
 	/** On the Aether's level: the Other World's site has been built. Saved. */
 	public static final AttachmentType<Boolean> BUILT = AttachmentRegistry.create(JaymosPowers.id("zfighter_afterlife_built"),
 		builder -> builder.persistent(Codec.BOOL));
@@ -348,9 +367,68 @@ public final class ZFighterAfterlife {
 		if (level.dimension() != WindAether.AETHER) {
 			return false;
 		}
-		double dx = x - (SITE_X + PLATFORM_CX);
-		double dz = z - (SITE_Z + PLATFORM_CZ);
+		if (Math.abs(x - SITE_X) > SITE_RADIUS * 2 || Math.abs(z - SITE_Z) > SITE_RADIUS * 2) {
+			return false;
+		}
+		boolean palace = level instanceof ServerLevel world && palace(world);
+		double dx = x - (SITE_X + (palace ? HALL_CX : PLATFORM_CX));
+		double dz = z - (SITE_Z + (palace ? HALL_CZ : PLATFORM_CZ));
 		return dx * dx + dz * dz <= SITE_RADIUS * SITE_RADIUS;
+	}
+
+	/**
+	 * Whether the Judge's palace (Jaymo's Kingdoms' structure) stands over the site. Looked at once, when the dead or the
+	 * living first come near, and kept: the island built by hand before there was a palace stays as it is.
+	 */
+	static boolean palace(ServerLevel aether) {
+		Boolean known = aether.getAttached(PALACE);
+		if (known != null) {
+			return known;
+		}
+		boolean there = false;
+		if (!Boolean.TRUE.equals(aether.getAttached(BUILT))) {
+			var structure = aether.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+				.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "quartz_palace"));
+			there = structure.isPresent()
+				&& aether.structureManager().getStructureAt(new BlockPos(SITE_X, FLOOR, SITE_Z), structure.get()).isValid();
+		}
+		aether.setAttached(PALACE, there);
+		return there;
+	}
+
+	/** Where each of the living was last seen out of doors by the palace. */
+	private static final Map<UUID, Vec3> OUTSIDE = new HashMap<>();
+
+	/** The palace is for the dead: one of the living under its roof is put back where they last stood outside it. */
+	private static void keepOut(ServerLevel aether) {
+		for (ServerPlayer player : aether.players()) {
+			double x = player.getX() - SITE_X, z = player.getZ() - SITE_Z;
+			if (x < WALLS[0] - 32 || x > WALLS[2] + 32 || z < WALLS[1] - 32 || z > WALLS[3] + 32 || !palace(aether)) {
+				OUTSIDE.remove(player.getUUID());
+				continue;
+			}
+			if (among(player) || player.isCreative() || player.isSpectator() || !player.isAlive()) {
+				continue;
+			}
+			boolean under = x > WALLS[0] && x < WALLS[2] && z > WALLS[1] && z < WALLS[3] && player.getY() > WALLS_LOW
+				&& player.getY() < aether.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 1;
+			if (!under) {
+				OUTSIDE.put(player.getUUID(), player.position());
+				continue;
+			}
+			Vec3 out = OUTSIDE.get(player.getUUID());
+			if (out == null) {
+				// (come in some way that never passed the walls: set down on the roof over the great hall)
+				int hx = SITE_X + HALL_CX, hz = SITE_Z + HALL_CZ;
+				out = new Vec3(hx + 0.5, aether.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hx, hz), hz + 0.5);
+			}
+			player.stopRiding();
+			player.teleportTo(aether, out.x, out.y, out.z, Set.of(), player.getYRot(), player.getXRot(), true);
+			player.resetFallDistance();
+			player.setDeltaMovement(Vec3.ZERO);
+			aether.playSound(null, out.x, out.y, out.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 0.6F);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_not_yet").withStyle(ChatFormatting.AQUA));
+		}
 	}
 
 	/** Whether this entity is at the Other World: within {@link #SITE_RADIUS} of the site in the Aether. */
@@ -408,6 +486,12 @@ public final class ZFighterAfterlife {
 				if (player != null) {
 					askNow(player);
 				}
+			}
+		}
+		if (now % KEEP_OUT_EVERY == 0) {
+			ServerLevel aether = server.getLevel(WindAether.AETHER);
+			if (aether != null) {
+				keepOut(aether);
 			}
 		}
 		if (now % 20 != 0) {
@@ -512,8 +596,8 @@ public final class ZFighterAfterlife {
 		player.getFoodData().setFoodLevel(20);
 		world.sendParticles(MagicFx.LIGHT, ax, FLOOR + 1.0, az, 40, 0.4, 0.8, 0.4, 0.05);
 		world.playSound(null, ax, FLOOR, az, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.7F);
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_wake").withStyle(ChatFormatting.AQUA));
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_halo").withStyle(ChatFormatting.AQUA));
+		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_wake" + (palace(world) ? "_palace" : "")).withStyle(ChatFormatting.AQUA));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_halo" + (palace(world) ? "_palace" : "")).withStyle(ChatFormatting.AQUA));
 		if (weighed && first) {
 			// a life that ended and weighed just: told what it takes, and one who never trained is lent a blade for the ring
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.karma.just_wake").withStyle(ChatFormatting.GOLD));
@@ -560,9 +644,11 @@ public final class ZFighterAfterlife {
 		if (world != null && player.level() == world && !free.test(world, player.blockPosition())) {
 			net.minecraft.util.RandomSource random = player.getRandom();
 			for (int i = 0; i < FREE_TRIES; i++) {
-				// a spot inside the platform's ellipse, on its floor with room to stand
+				// a spot inside the platform's ellipse (or down the palace's hall), on its floor with room to stand
+				boolean palace = palace(world);
 				double angle = random.nextDouble() * Math.PI * 2.0, r = Math.sqrt(random.nextDouble()) * FREE_REACH;
-				int x = SITE_X + PLATFORM_CX + Mth.floor(Math.cos(angle) * PLATFORM_HX * r), z = SITE_Z + PLATFORM_CZ + Mth.floor(Math.sin(angle) * PLATFORM_HZ * r);
+				int x = SITE_X + (palace ? HALL_CX : PLATFORM_CX) + Mth.floor(Math.cos(angle) * (palace ? HALL_HX : PLATFORM_HX) * r),
+					z = SITE_Z + (palace ? HALL_CZ : PLATFORM_CZ) + Mth.floor(Math.sin(angle) * (palace ? HALL_HZ : PLATFORM_HZ) * r);
 				BlockPos at = new BlockPos(x, FLOOR, z);
 				if (free.test(world, at) && world.getBlockState(at.below()).isFaceSturdy(world, at.below(), net.minecraft.core.Direction.UP)
 					&& world.getBlockState(at).isAir() && world.getBlockState(at.above()).isAir()) {
@@ -1012,8 +1098,9 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 
 	// ---------------------------------------------------------------- the tournament of the dead
 
-	private static BlockPos ringCentre() {
-		return new BlockPos(SITE_X + RING_X, FLOOR - 1, SITE_Z + PAVILION_Z);
+	private static BlockPos ringCentre(ServerLevel level) {
+		return palace(level) ? new BlockPos(SITE_X + HALL_RING_X, FLOOR - 1, SITE_Z + HALL_RING_Z)
+			: new BlockPos(SITE_X + RING_X, FLOOR - 1, SITE_Z + PAVILION_Z);
 	}
 
 	private static void ring(ServerPlayer player, BlockPos bell) {
@@ -1035,7 +1122,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 		GAUNTLETS.put(player.getUUID(), gauntlet);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_ring_start", ROUNDS).withStyle(ChatFormatting.AQUA));
 		// (O4) the dead come to watch
-		ZFighterOtherWorldBeats.ringStarts(player, ringCentre());
+		ZFighterOtherWorldBeats.ringStarts(player, ringCentre(level));
 		spawnSpirit(level, player, gauntlet);
 	}
 
@@ -1046,7 +1133,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 			return;
 		}
 		double angle = level.getRandom().nextDouble() * Mth.TWO_PI;
-		BlockPos c = ringCentre();
+		BlockPos c = ringCentre(level);
 		spirit.snapTo(c.getX() + 0.5 + Math.cos(angle) * 8.0, FLOOR, c.getZ() + 0.5 + Math.sin(angle) * 8.0, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		spirit.getAttribute(Attributes.MAX_HEALTH).setBaseValue((SPIRIT_HEALTH + SPIRIT_HEALTH_PER_ROUND * (gauntlet.round - 1))
 			* (Powers.has(player, ZFighterPower.INSTANCE) ? 1.0 : UNTRAINED_SPIRIT));
@@ -1075,7 +1162,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 			Gauntlet gauntlet = entry.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			if (player == null || !player.isAlive() || player.level() != world || !inOtherWorld(player)
-				|| player.distanceToSqr(Vec3.atCenterOf(ringCentre())) > RING_LEASH * RING_LEASH) {
+				|| player.distanceToSqr(Vec3.atCenterOf(ringCentre(world))) > RING_LEASH * RING_LEASH) {
 				discardFoe(world, gauntlet);
 				it.remove();
 				if (player != null) {
@@ -1157,7 +1244,13 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 	private record Npc(String tag, String name, Vec3 at) {
 	}
 
-	private static List<Npc> npcs() {
+	private static List<Npc> npcs(ServerLevel world) {
+		if (palace(world)) {
+			return List.of(
+				new Npc(JUDGE_TAG, "entity.jaymospowers.afterlife_judge", new Vec3(SITE_X + 0.5, FLOOR, SITE_Z - 3.5)),
+				new Npc(MASTER_TAG, "entity.jaymospowers.afterlife_master", new Vec3(SITE_X + HALL_MASTER_X, FLOOR, SITE_Z + HALL_MASTER_Z)),
+				new Npc(TELLER_TAG, "entity.jaymospowers.fortune_teller", new Vec3(SITE_X + HALL_TELLER_X, FLOOR, SITE_Z + HALL_TELLER_Z)));
+		}
 		return List.of(
 			new Npc(JUDGE_TAG, "entity.jaymospowers.afterlife_judge", new Vec3(SITE_X + 0.5, FLOOR, SITE_Z - 3.5)),
 			new Npc(MASTER_TAG, "entity.jaymospowers.afterlife_master", new Vec3(SITE_X + 0.5, FLOOR, SITE_Z + PAVILION_Z - 3.5)),
@@ -1166,7 +1259,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 
 	/** Puts back any NPC missing from where a player is near (they never leave and cannot be hurt, but a chunk can lose them). */
 	private static void ensureNpcs(ServerLevel world) {
-		for (Npc npc : npcs()) {
+		for (Npc npc : npcs(world)) {
 			BlockPos spot = BlockPos.containing(npc.at());
 			// (0.20.94) Andy: "the judges keep multiplying": a chunk's blocks load before its creatures, so one looked for too
 			// soon was never there and another was made each time someone arrived. Only once its creatures are in; and any
@@ -1235,11 +1328,23 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 
 	/** The platform, the hall, the road, the pavilion, the ring and the tent: built once, the first time anyone wakes here. */
 	private static void build(ServerLevel level) {
-		platform(level);
 		BlockState quartz = Blocks.QUARTZ_BRICKS.defaultBlockState();
 		BlockState smooth = Blocks.SMOOTH_QUARTZ.defaultBlockState();
 		BlockState pillar = Blocks.QUARTZ_PILLAR.defaultBlockState();
 		BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState();
+		if (palace(level)) {
+			// the palace is built already: only the tournament's ring is marked out on its floor, with the bell on its plinth
+			// and soul lanterns light the way down the hall
+			tourneyRing(level, HALL_RING_X, HALL_RING_Z, smooth, chiseled);
+			for (int z = HALL_CZ - HALL_HZ; z <= HALL_CZ + HALL_HZ + 14; z += HALL_LANTERNS) {
+				for (int x : new int[] {HALL_CX - HALL_LANTERN_X, HALL_CX + HALL_LANTERN_X}) {
+					set(level, x, FLOOR, z, chiseled);
+					set(level, x, FLOOR + 1, z, Blocks.SOUL_LANTERN.defaultBlockState());
+				}
+			}
+			return;
+		}
+		platform(level);
 		BlockState slab = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
 		// the judge's hall: a smooth floor, a ring of pillars and a flat roof, open to the south
 		for (int x = -7; x <= 7; x++) {
@@ -1290,17 +1395,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 		}
 		set(level, 0, FLOOR + 4, PAVILION_Z, Blocks.SOUL_LANTERN.defaultBlockState());
 		// the tournament ring: a wide floor with a raised rim and the bell on a plinth
-		disc(level, RING_X, PAVILION_Z, RING_RADIUS, smooth);
-		for (int x = -RING_RADIUS; x <= RING_RADIUS; x++) {
-			for (int z = -RING_RADIUS; z <= RING_RADIUS; z++) {
-				double d = Math.sqrt(x * x + z * z);
-				if (d > RING_RADIUS - 1.0 && d <= RING_RADIUS + 0.5) {
-					set(level, RING_X + x, FLOOR - 1, PAVILION_Z + z, chiseled);
-				}
-			}
-		}
-		set(level, RING_X, FLOOR, PAVILION_Z, chiseled);
-		set(level, RING_X, FLOOR + 1, PAVILION_Z, Blocks.BELL.defaultBlockState());
+		tourneyRing(level, RING_X, PAVILION_Z, smooth, chiseled);
 		for (int x = 9; x <= RING_X - RING_RADIUS; x++) {
 			for (int z = -1; z <= 1; z++) {
 				set(level, x, FLOOR - 1, PAVILION_Z + z, quartz);
@@ -1325,6 +1420,20 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 				set(level, x, FLOOR - 1, PAVILION_Z + z, quartz);
 			}
 		}
+	}
+
+	private static void tourneyRing(ServerLevel level, int cx, int cz, BlockState smooth, BlockState chiseled) {
+		disc(level, cx, cz, RING_RADIUS, smooth);
+		for (int x = -RING_RADIUS; x <= RING_RADIUS; x++) {
+			for (int z = -RING_RADIUS; z <= RING_RADIUS; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d > RING_RADIUS - 1.0 && d <= RING_RADIUS + 0.5) {
+					set(level, cx + x, FLOOR - 1, cz + z, chiseled);
+				}
+			}
+		}
+		set(level, cx, FLOOR, cz, chiseled);
+		set(level, cx, FLOOR + 1, cz, Blocks.BELL.defaultBlockState());
 	}
 
 	private static void disc(ServerLevel level, int cx, int cz, int radius, BlockState floor) {

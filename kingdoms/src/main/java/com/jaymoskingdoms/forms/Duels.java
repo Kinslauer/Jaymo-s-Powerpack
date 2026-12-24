@@ -129,6 +129,9 @@ public final class Duels {
 		final @Nullable Consumer<Outcome> done;
 		long nextBlow;
 		int blows;
+		/** What each blow does, and how long between them (ticks). */
+		float harm;
+		int pace = STRIKE_EVERY;
 
 		Duel(UUID player, UUID foe, School school, boolean master, boolean ranked, long until, @Nullable Consumer<Outcome> done) {
 			this.player = player;
@@ -138,6 +141,7 @@ public final class Duels {
 			this.ranked = ranked;
 			this.until = until;
 			this.done = done;
+			this.harm = master ? MASTER_HARM : HARM;
 		}
 	}
 
@@ -359,6 +363,17 @@ public final class Duels {
 	}
 
 	/** The students who may challenge a player just now, asked of each player every {@link #OFFER_EVERY} ticks. */
+	/** {@link #feud} with a swordmaster of their own measure: {@code harm} a blow, one every {@code pace} ticks. */
+	public static boolean bout(ServerLevel level, ServerPlayer player, PathfinderMob foe, float harm, int pace, Consumer<Outcome> done) {
+		if (!begin(level, player, foe, School.BLADE, false, done)) {
+			return false;
+		}
+		Duel duel = DUELS.get(player.getUUID());
+		duel.harm = harm;
+		duel.pace = pace;
+		return true;
+	}
+
 	private static void challenge(MinecraftServer server, ServerPlayer player, ServerLevel level) {
 		long now = level.getGameTime();
 		Long next = NEXT_OFFER.get(player.getUUID());
@@ -487,13 +502,13 @@ public final class Duels {
 			return;
 		}
 		// (the school's style sets the rhythm: a wild one is quick and tires, Styles)
-		duel.nextBlow = now + Math.round(STRIKE_EVERY * Styles.tempo(duel.school, duel.blows));
+		duel.nextBlow = now + Math.round(duel.pace * Styles.tempo(duel.school, duel.blows));
 		duel.blows++;
 		if (level.getRandom().nextFloat() < FORM_CHANCE && SchooledGuards.showForm(level, foe, player, true)) {
 			return;
 		}
 		foe.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		player.hurtServer(level, level.damageSources().mobAttack(foe), duel.master ? MASTER_HARM : HARM);
+		player.hurtServer(level, level.damageSources().mobAttack(foe), duel.harm);
 	}
 
 	// ---- damage ------------------------------------------------------------------------------------------------------

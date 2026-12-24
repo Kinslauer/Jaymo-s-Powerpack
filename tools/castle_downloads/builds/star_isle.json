@@ -1,0 +1,28 @@
+{
+ "area": "area/mc_star",
+ "origin": [
+  -420,
+  -64,
+  320
+ ],
+ "box": [
+  -385,
+  -175,
+  360,
+  552
+ ],
+ "bottom": 44,
+ "top": 125,
+ "ground": 63,
+ "id": "jaymoskingdoms:download/star_isle/",
+ "name": "star_isle",
+ "out": "out/star_isle",
+ "chunk_entities": [
+  "/tmp/svz/mc_star/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "sea": 62,
+ "land": true,
+ "not_built": "ice|packed_ice|blue_ice"
+}

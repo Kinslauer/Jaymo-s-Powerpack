@@ -112,6 +112,10 @@ abstract class McaAnswersMixin {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.FarPlaces.offers(player, villager)) {
+			// only a priest is asked the way to the island cathedral, and only a mage or scholar sold the way to Ernmore
+			cir.getReturnValue().remove(com.jaymoskingdoms.FarPlaces.ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.ShipRounds.canAsk(villager)) {
 			// only someone aboard a crewed ship is asked where she is bound
 			cir.getReturnValue().remove(com.jaymoskingdoms.ShipRounds.ANSWER);

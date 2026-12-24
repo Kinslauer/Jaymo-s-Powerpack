@@ -37,7 +37,10 @@ Add this line once any of those effects is in the pack (Andy, 2026-12-01: usable
 
 > **Solmere and the Tower of Light by Silveran666.** The hidden world's homeland is
 > [Fantasy Universe](https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland) by Silveran666, and the tower on its
-> own island is from their Fantasy Medieval City, both with their permission. The ships that fly between its cities are theirs too. Thank you, Silveran666!
+> own island is from their Fantasy Medieval City, both with their permission. The ships that fly between its cities are theirs too.
+> So are fourteen castles, towns and halls at home: Mohknee's great castle, sword schools, great trees and bathhouses, the island
+> cathedral, the hill palace, the red town, the dark spires, the star forts, the fishing villages on stilts, an old town, and in
+> the high sky the Judge's palace, the Divine-born's city and the hanging town. Thank you, Silveran666!
 
 Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (2026-12-23) on condition of credit in the
 credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
@@ -52,6 +55,15 @@ names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.
 
 Why: the maps are All Rights Reserved. TryzzMC allowed Andy to use them (2026-12-23) on condition of credit to TryzzMC and
 FALLStudios with a link, never to be sold or uploaded again as a world. Every map's own page is in `MAP-BUILDS-CREDITS.md`.
+
+## VarunaLLC
+
+> **Ernmore, Agnoia, the cathedral town and Rustfall's factory by VarunaLLC.** [Ernmore Citadel](https://www.curseforge.com/projects/1085803),
+> Nomport, Agnoia Frieden (built by Chloriz) and the Steampunk Factory stand in the world with VarunaLLC's permission. Thank you!
+
+Why: VarunaLLC allowed Andy to use anything they upload (2026-12-23) for a credit in the pack's description or main menu. Andy
+promised a credit by name with a link, and that the maps would never be sold or uploaded again as a world. Every map's own page is
+in `MAP-BUILDS-CREDITS.md`.
 
 ## baranhan
 

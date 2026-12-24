@@ -1,0 +1,28 @@
+{
+ "area": "area/mc_palace",
+ "origin": [
+  -395,
+  -64,
+  165
+ ],
+ "box": [
+  -362,
+  -186,
+  205,
+  353
+ ],
+ "bottom": 50,
+ "top": 135,
+ "ground": 66,
+ "id": "jaymoskingdoms:download/bathhouse/",
+ "name": "bathhouse",
+ "out": "out/bathhouse",
+ "chunk_entities": [
+  "/tmp/svz/mc_palace/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "blend": 16,
+ "rise": 6,
+ "lift": 3
+}

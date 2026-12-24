@@ -1,0 +1,145 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/quartz_palace",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sky",
+  "over_sea": 190,
+  "sure": true,
+  "footing": "minecraft:air",
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_0_0",
+      "ground": 50,
+      "dx": -85,
+      "dz": -91
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_1_0",
+      "ground": 50,
+      "dx": -37,
+      "dz": -91
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_2_0",
+      "ground": 50,
+      "dx": 11,
+      "dz": -91
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_3_0",
+      "ground": 50,
+      "dx": 59,
+      "dz": -91
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_4_0",
+      "ground": 50,
+      "dx": 96,
+      "dz": -91
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_0_1",
+      "ground": 50,
+      "dx": -85,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_1_1",
+      "ground": 50,
+      "dx": -37,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_2_1",
+      "ground": 50,
+      "dx": 11,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_3_1",
+      "ground": 50,
+      "dx": 59,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_0_2",
+      "ground": 50,
+      "dx": -85,
+      "dz": 5
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_1_2",
+      "ground": 50,
+      "dx": -37,
+      "dz": 5
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_2_2",
+      "ground": 50,
+      "dx": 11,
+      "dz": 5
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_3_2",
+      "ground": 50,
+      "dx": 59,
+      "dz": 5
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_4_2",
+      "ground": 50,
+      "dx": 96,
+      "dz": 5
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_0_3",
+      "ground": 50,
+      "dx": -85,
+      "dz": 53
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_1_3",
+      "ground": 50,
+      "dx": -37,
+      "dz": 53
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_2_3",
+      "ground": 50,
+      "dx": 11,
+      "dz": 53
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_3_3",
+      "ground": 50,
+      "dx": 59,
+      "dz": 53
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_4_3",
+      "ground": 50,
+      "dx": 96,
+      "dz": 53
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_1_4",
+      "ground": 50,
+      "dx": -37,
+      "dz": 96
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_2_4",
+      "ground": 50,
+      "dx": 11,
+      "dz": 96
+    },
+    {
+      "template": "jaymoskingdoms:download/quartz_palace/quartz_palace_3_4",
+      "ground": 50,
+      "dx": 59,
+      "dz": 96
+    }
+  ]
+}
