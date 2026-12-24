@@ -35,6 +35,12 @@ and dragon/aetherion/hide_*.png, marks_*.png: Aetherion
   kingdoms/art/aetherion.bbmodel and kingdoms/tools/gen_aetherion_geo.py: idle, walk, fly, glide, landing, sitting,
   crashed, bite, Cataclysm and tail sweep; drawn at 1.25 size, hatchlings at the usual 0.35 of that.
 
+aether_dragon.png (textures/entity/), geckolib/models/entity/aether_dragon.geo.json and
+geckolib/animations/entity/aether_dragon.animation.json: the Aether Dragon
+  From the Aether Dragon mod by hp12138 (CurseForge "Aether Dragon", 1.5.3), its listing dedicated to the public domain;
+  it credits Aether bedrock mobs (Modrinth, CC0-1.0). Model, skin and animations used as they came, renamed; no code.
+  kingdoms/art/aether_dragon.bbmodel (from kingdoms/tools/gen_aether_dragon.py), -CREDITS.md and -LICENSE.txt beside it.
+
 clockwork_golem.png, clockwork_golem_1.png (bbmodels/clockwork_golem.json), and textures/item/clockwork_golem.png:
 the clockwork golem
   "Mech Golem" by octopusstudio, https://blockbenchworkshop.com/model/octopusstudio/mech-golem
