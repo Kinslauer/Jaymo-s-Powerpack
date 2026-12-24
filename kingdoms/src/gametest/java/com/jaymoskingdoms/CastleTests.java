@@ -120,6 +120,7 @@ public final class CastleTests {
 		for (final String set : List.of("pink_castles", "pink_castle_caves", "old_fallens", "castle_ruinss", "haunted_castles_nw", "fantasy_castles_se", "ice_castles_ne", "stonehills_sw")) {
 			check(helper, sets.containsKey(JaymosKingdoms.id(set)), "no set %s", set);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -135,6 +136,7 @@ public final class CastleTests {
 			}
 			check(helper, items >= 20, "%s gave %s things in twenty chests", room, items);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -157,6 +159,7 @@ public final class CastleTests {
 		check(helper, !level.getBlockState(b.offset(-3, -2, -3)).isAir(), "it breaks through the land");
 		final CaveHollow hollow = new CaveHollow(0, MapBuilds.CAVE_GROUND, 0);
 		check(helper, hollow.floor(0.0) == MapBuilds.CAVE_GROUND && hollow.floor(121.0) > MapBuilds.CAVE_GROUND + 8 && hollow.top(0.0) >= MapBuilds.CAVE_GROUND + 118, "its shape is wrong");
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -220,6 +223,7 @@ public final class CastleTests {
 			final Map<String, PinkCastle.Home> rest = new HashMap<>(PinkCastle.all(server));
 			rest.remove(key);
 			server.overworld().setAttached(PinkCastle.HOMES, Map.copyOf(rest));
+			Leftovers.clear(helper);
 			helper.succeed();
 		});
 	}
@@ -253,7 +257,7 @@ public final class CastleTests {
 			CastleCourts.end(server, f, null);
 			check(helper, guard.isRemoved() && !CastleCourts.vampires(server, Factions.get(server, f.id())), "the court stayed");
 			server.getPlayerList().remove(player);
-			Factions.put(server, Factions.get(server, f.id()).withLeader(Optional.empty()));
+			Leftovers.clear(helper);
 		});
 	}
 
@@ -277,6 +281,7 @@ public final class CastleTests {
 		check(helper, CastleCourts.thanked(f, player) && CastleCourts.markup(f, player) == CastleCourts.THANKED_PRICE - 1.0, "three deeds changed nothing");
 		check(helper, CastleCourts.barred(f, player), "the thanked may rule");
 		server.getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -304,6 +309,7 @@ public final class CastleTests {
 		helper.runAfterDelay(Stakes.CHECK_EVERY + 1, () -> {
 			check(helper, vampire.isOnFire(), "put out, and not alight again with %s in it", Stakes.count(vampire));
 			vampire.discard();
+			Leftovers.clear(helper);
 			helper.succeed();
 		});
 	}
