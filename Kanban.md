@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 15:23). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 15:24). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,6 +16,7 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · for any · open
 
 
 ## Being built
