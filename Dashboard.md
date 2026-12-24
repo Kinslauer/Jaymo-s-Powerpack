@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 23:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,33 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
+- [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
+- [ ] #4072 The Child Who Fell - Tavi, her mother and the warriors who meet you (Powers, Kingdoms, 2026-12-24)
+- [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
+- [ ] #4064 Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (Powers, Kingdoms, Kitchen, 2026-12-24)
+- [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
+- [ ] #4062 The Unanswered Letter: the way to Solmere, and three endings (Powers, Kingdoms, 2026-12-24)
+- [ ] #4061 The worlds go round the sun (Powers, 2026-12-24)
+- [ ] #4059 Snow play: struggle bar and townsfolk (Kingdoms, Kitchen, 2026-12-24)
+- [ ] #4058 The Solmeri come to test you, and measure arms with you (Powers, Kingdoms, 2026-12-24)
+- [ ] #4057 Far worlds turn in step with their own day (Powers, 2026-12-24)
+- [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
+- [ ] #4054 Your own golden arms: throws, carrying, ki and a longer pack (Powers, Kingdoms, 2026-12-24)
+- [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
+- [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
+- [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
+- [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
+- [ ] #4048 The Solmeri are proud of their golden arms (Powers, Kingdoms, 2026-12-24)
+- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
+- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
+- [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
+- [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
+- [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
+- [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
+- [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
+- [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
+- [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
 - [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
 - [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
@@ -55,38 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
 - [ ] #4001 Vanilla+: no butchering, an axe chops a carcass for its regular drops (Kitchen, 2026-12-23)
 - [ ] #4000 foes for every NPC - grudges, rivals, burials, habits, side coin and wars, truces (Kingdoms, 2026-12-23)
-- [ ] #3995 Nanites with friends (Powers, Kingdoms, 2026-12-23)
-- [ ] #3992 Nanites switch straight between forms, build from the air and ride Lattice (Powers, 2026-12-22)
-- [ ] #3990 What a mace, an elytra and a lightning rod do from inside your nanites (Powers, Kingdoms, 2026-12-22)
-- [ ] #3989 Your nanites take in your tools, weapons, shield, bows and a shulker box (Powers, 2026-12-22)
-- [ ] #3988 Throw a swarm of your nanites, and die into a cocoon that keeps your things (Powers, Kingdoms, 2026-12-22)
-- [ ] #3987 Cold stops your nanites, arrows slip through them, and they take a fall into lava (Powers, 2026-12-22)
-- [ ] #3985 The wild nanite suit shows, and each strain in its own colour (Powers, 2026-12-22)
-- [ ] #3984 Eight powers' abilities load for strings again (Powers, 2026-12-22)
-- [ ] #3983 The Unbound: the scout swarm's ultimate (Powers, 2026-12-22)
-- [ ] #3982 The nanite nest: Shardlings, Sentries and Lurkers at the crater, and cold that freezes nanites (Powers, 2026-12-22)
-- [ ] #3981 the crouch ring: who could spot you and where from, and a bigger stealth eye (Kingdoms, 2026-12-22)
-- [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
-- [ ] #3979 Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (Powers, Kingdoms, 2026-12-22)
-- [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
-- [ ] #3977 Chunky gives way while your land loads anywhere in view (Kingdoms, 2026-12-22)
-- [ ] #3976 free walled cities (Kingdoms, 2026-12-22)
-- [ ] #3975 fallen walled cities become ruins (Kingdoms, 2026-12-22)
-- [ ] #3974 siege camps before walled cities (Kingdoms, 2026-12-22)
-- [ ] #3972 city sieges - the wall, then the streets, then the keep (Kingdoms, 2026-12-22)
-- [ ] #3971 folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (Kingdoms, 2026-12-22)
-- [ ] #3970 realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (Kingdoms, 2026-12-22)
-- [ ] #3969 city gates - walled cities shut at night, manned towers, a watch on the walls (Kingdoms, 2026-12-22)
-- [ ] #3968 Swing-path arcs, parry by closeness (Powers, 2026-12-22)
-- [ ] #3967 carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (Kingdoms, 2026-12-22)
-- [ ] #3966 city walls - capitals ringed with a stone wall when the world is made (Kingdoms, 2026-12-22)
-- [ ] #3965 NPC blows come from their real swing (Powers, Kingdoms, 2026-12-22)
-- [ ] #3964 frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (Kingdoms, 2026-12-22)
-- …and 1658 older ones.
+- …and 1649 older ones.
 
 ## Health
 
-10 problems in the notes: [[Health]].
+9 problems in the notes: [[Health]].
 
 ## Last week
 
