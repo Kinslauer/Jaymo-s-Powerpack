@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 17:51
+updated: 2026-12-24 18:49
 ---
 # Open PRs
 
-2 open, as of 2026-12-24 17:51. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-24 18:49. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3963](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3963) Kitchen: hide the yellow interact box outside right-click and X reach
