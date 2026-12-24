@@ -826,9 +826,12 @@ public final class SolmeriTests {
 		check(helper, orrend.getHealth() == orrend.getMaxHealth(), "struck before it began");
 		final Map<?, ?> out = (Map<?, ?>)field(CAME_DOWN, "CAME_OUT");
 		helper.succeedWhen(() -> {
-			dob.hurtServer(level, blow, 1000.0F);
-			ilvane.hurtServer(level, blow, 1000.0F);
-			orrend.hurtServer(level, blow, 1000.0F);
+			// (once it is over they can be killed like anyone, and that isn't what is asked here)
+			if (!out.containsKey("test")) {
+				dob.hurtServer(level, blow, 1000.0F);
+				ilvane.hurtServer(level, blow, 1000.0F);
+				orrend.hurtServer(level, blow, 1000.0F);
+			}
 			check(helper, dob.isAlive() && ilvane.isAlive() && orrend.isAlive(), "one of them died of it");
 			check(helper, "won".equals(out.get("test")), "it came out as %s", out.get("test"));
 			out.remove("test");

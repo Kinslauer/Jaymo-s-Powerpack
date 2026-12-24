@@ -347,7 +347,10 @@ final class Uprisings {
 	private static void won(ServerLevel level, Faction f, Rising r, @Nullable LivingEntity tyrant) {
 		MinecraftServer server = level.getServer();
 		put(server, f.id(), null);
-		Crowns.crown(server, f, r.player());
+		// (high elves are nobody's but their own: the people choose one of theirs)
+		if (!CastleCourts.barred(server, f, r.player())) {
+			Crowns.crown(server, f, r.player());
+		}
 		// (a steward of the people's own by tomorrow; the old tyrant, if they live, is nobody now)
 		Factions.update(server, f.id(), x -> x.withLeader(Optional.empty()).withSuccessionAt(level.getGameTime() + KingdomEvents.SUCCESSION_TICKS));
 		disarm(level, f);

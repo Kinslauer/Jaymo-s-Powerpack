@@ -56,7 +56,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * (0.20.12, Andy 2026-11-04: Paxo's Pink Fairy "added as a bauble, super rare, and highly prized possessions among
  * players and villagers alike"). Paxo's mod is All Rights Reserved and Forge 1.20.1 only, so this is our own:
  * <ul>
- * <li>A {@link PinkFairy} comes, very rarely, to the flowers of a forest (or a meadow or a cherry grove) at night, near
+ * <li>A {@link PinkFairy} comes, very rarely, to the flowers of a forest (or a meadow, a cherry grove or a candy cave) at night, near
  * a player out there: {@link #SPAWN_ODDS} to one, every {@link #SPAWN_EVERY} ticks, so a night spent in the woods has
  * about a one in ten chance of one. Never more than one about ({@link #ALONE}).</li>
  * <li>Crept up on (sneaking) and caught in an empty glass bottle, she is a {@link #BOTTLED_FAIRY}: an epic bauble for the
@@ -81,6 +81,8 @@ public final class Fairies {
 	static final int RING_ODDS_DIVIDER = 5, RING_SEARCH = 16, RING_LEAST = 6;
 	static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> FAIRY_RING = net.minecraft.tags.TagKey.create(Registries.BLOCK,
 		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fairy_ring"));
+	/** Alex's Caves' candy caves: she comes to them too (by name, so nothing of Alex's is needed). */
+	static final ResourceKey<Biome> CANDY_CAVITY = ResourceKey.create(Registries.BIOME, net.minecraft.resources.Identifier.fromNamespaceAndPath("alexscaves", "candy_cavity"));
 	/** How far round a fairy no other may come (blocks). */
 	static final double ALONE = 128.0;
 	/** Where she turns up: this near and this far from the player, at a flower; tries to find one. */
@@ -158,7 +160,7 @@ public final class Fairies {
 			// a ring of mushrooms nearby draws her: likelier, and anywhere there's one
 			BlockPos ring = ringNear(level, player.blockPosition());
 			if (random.nextInt(ring != null ? SPAWN_ODDS / RING_ODDS_DIVIDER : SPAWN_ODDS) != 0
-				|| ring == null && !fairyCountry(level.getBiome(player.blockPosition()))) {
+				|| ring == null && !fairyCountry(level.getBiome(player.blockPosition())) && !level.getBiome(player.blockPosition()).is(CANDY_CAVITY)) {
 				continue;
 			}
 			if (ring != null) {
@@ -197,6 +199,17 @@ public final class Fairies {
 		return n >= RING_LEAST ? new BlockPos(sx / n, sy / n, sz / n) : null;
 	}
 
+	/** The open floor of a cave at {@code x}, {@code z} within eight blocks of {@code y}, or null. */
+	private static @org.jspecify.annotations.Nullable BlockPos caveFloor(ServerLevel level, int x, int y, int z) {
+		for (int dy = 8; dy >= -8; dy--) {
+			BlockPos at = new BlockPos(x, y + dy, z);
+			if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && !level.getBlockState(at.below()).isAir()) {
+				return at;
+			}
+		}
+		return null;
+	}
+
 	/** Forests (birch, dark, flower, old growth...), meadows and cherry groves. */
 	static boolean fairyCountry(Holder<Biome> biome) {
 		return biome.is(BiomeTags.IS_FOREST) || biome.is(Biomes.MEADOW) || biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.FLOWER_FOREST);
@@ -212,7 +225,13 @@ public final class Fairies {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-			if (!level.getBlockState(top).is(BlockTags.FLOWERS) && !level.getBlockState(top.below()).is(BlockTags.FLOWERS)) {
+			if (level.getBiome(player.blockPosition()).is(CANDY_CAVITY)) {
+				// (down in a candy cave: over its floor, flowers or none)
+				top = caveFloor(level, x, player.getBlockY(), z);
+				if (top == null) {
+					continue;
+				}
+			} else if (!level.getBlockState(top).is(BlockTags.FLOWERS) && !level.getBlockState(top.below()).is(BlockTags.FLOWERS)) {
 				continue;
 			}
 			PinkFairy fairy = PINK_FAIRY.create(level, EntitySpawnReason.EVENT);
@@ -224,12 +243,15 @@ public final class Fairies {
 		}
 	}
 
-	/** A fairy let go at a spot: she circles up and is gone. */
-	static void loose(ServerLevel level, double x, double y, double z) {
+	/** A fairy let go at a spot (by {@code by}, out of her bottle; or null): she circles up and is gone. */
+	static void loose(ServerLevel level, double x, double y, double z, @org.jspecify.annotations.Nullable Player by) {
 		PinkFairy fairy = PINK_FAIRY.create(level, EntitySpawnReason.EVENT);
 		if (fairy != null) {
 			fairy.snapTo(x, y, z, 0.0F, 0.0F);
 			fairy.free();
+			if (by != null) {
+				fairy.addTag(PinkFairy.LET_GO + by.getStringUUID());
+			}
 			level.addFreshEntity(fairy);
 		}
 		level.playSound(null, x, y, z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.5F);
@@ -342,7 +364,7 @@ public final class Fairies {
 		entity.resetFallDistance();
 		entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, SAVED_REGEN_TICKS, SAVED_REGEN_LEVEL));
 		crack(level, entity);
-		loose(level, entity.getX(), entity.getEyeY(), entity.getZ());
+		loose(level, entity.getX(), entity.getEyeY(), entity.getZ(), null);
 		return false;
 	}
 

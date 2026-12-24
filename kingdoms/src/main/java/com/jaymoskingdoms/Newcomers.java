@@ -73,7 +73,7 @@ final class Newcomers {
 	static final double SPEECH_RANGE = 12.0;
 	static final int LINES = 4;
 	/** The trades a lone settler may follow (else none). */
-	private static final List<net.minecraft.resources.ResourceKey<VillagerProfession>> TRADES = List.of(VillagerProfession.FARMER,
+	static final List<net.minecraft.resources.ResourceKey<VillagerProfession>> TRADES = List.of(VillagerProfession.FARMER,
 		VillagerProfession.FISHERMAN, VillagerProfession.SHEPHERD, VillagerProfession.FLETCHER, VillagerProfession.CLERIC,
 		VillagerProfession.TOOLSMITH, VillagerProfession.BUTCHER, VillagerProfession.LEATHERWORKER, VillagerProfession.MASON);
 
@@ -149,6 +149,10 @@ final class Newcomers {
 		Map<String, Long> next = level.getAttachedOrElse(NEXT, Map.of());
 		String key = Integer.toString(f.id());
 		long gap = (long)GAP_DAYS * CourtWizards.DAY_TICKS;
+		if (CastleCourts.vampires(level.getServer(), f) && room.free().size() < room.beds() * CastleCourts.EMPTY_SHARE) {
+			// (a town under a vampire court stays half empty: few come while it is so)
+			return;
+		}
 		if (!room.emptyish()) {
 			// (full enough: the clock starts again from the next time it empties)
 			if (next.containsKey(key)) {

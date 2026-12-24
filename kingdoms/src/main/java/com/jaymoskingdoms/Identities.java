@@ -526,6 +526,7 @@ public final class Identities {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.identity.exiled", f.name()).withStyle(ChatFormatting.DARK_RED));
 			EXILED_IN.remove(player.getUUID());
 		}
+		CastleCourts.caught(level, player, f);
 		return true;
 	}
 
@@ -647,7 +648,7 @@ public final class Identities {
 
 	/** A guard of {@code f} would stop {@code player}: masked, a stranger there, a paranoid king's realm, not stopped lately. */
 	static boolean challenges(MinecraftServer server, ServerPlayer player, Faction f, long now) {
-		if (!hidden(player, f.id()) || !paranoid(server, f)) {
+		if (!hidden(player, f.id()) || !paranoid(server, f) && !CastleCourts.elves(f)) {
 			return false;
 		}
 		Long last = CHALLENGED.get(player.getUUID() + "/" + f.id());

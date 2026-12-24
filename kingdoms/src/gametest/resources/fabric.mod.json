@@ -24,6 +24,7 @@
 			"com.jaymoskingdoms.MaxWorldTests",
 			"com.jaymoskingdoms.ShipHelmTests",
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
+			"com.jaymoskingdoms.CastleTests",
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",

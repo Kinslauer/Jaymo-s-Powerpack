@@ -1,0 +1,26 @@
+{
+ "area": "area/ruins",
+ "origin": [
+  450,
+  -20,
+  -210
+ ],
+ "box": [
+  512,
+  610,
+  -148,
+  -26
+ ],
+ "bottom": 50,
+ "top": 90,
+ "ground": 65,
+ "id": "jaymoskingdoms:download/castle_ruins/",
+ "name": "castle_ruins",
+ "out": "out/castle_ruins",
+ "chunk_entities": [
+  "/tmp/tzu/ruins/up_e"
+ ],
+ "blend": 12,
+ "close": 12,
+ "margin": 5
+}

@@ -23,6 +23,18 @@ https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland (this ma
 `structure/download/light_tower`, the tower of light on Solmere. Its dragon eggs are amethyst here.
 `structure/download/solmere_ships`, the three flying ships of Fantasy Universe, with a helm and boarding ladders added.
 
+**Seven castles** by **TryzzMC**, with **FALLStudios** (All Rights Reserved; used with TryzzMC's permission, 2026-12-23, for credit
+and a link, never to be sold or uploaded again as a world). Each map's page is `https://www.curseforge.com/projects/` and its number:
+- [Stonehill Castle](https://www.curseforge.com/minecraft/worlds/stonehill-castle-medieval-castle) (1377829, file 8817003):
+  `structure/download/stonehill`, a keep and its houses, a rare ready-made capital in hills and mountains.
+- [Old Fallen Castle](https://www.curseforge.com/projects/1314655) (file 8542406): `old_fallen`, on sea cliffs, held by pirates.
+- [Haunted Castle](https://www.curseforge.com/projects/1373979) (file 8113011): `haunted_castle`, a rare capital with a vampire court.
+- [Ice Castle](https://www.curseforge.com/projects/1396187) (file 8829359): `ice_castle`, a rare Frostborn capital in the snow.
+- [Fantasy Castle](https://www.curseforge.com/projects/1401274) (file 8838509): `fantasy_castle`, a rare Sylvan capital in old forests.
+- [Pink Castle](https://www.curseforge.com/projects/1387439) (file 8823615): `pink_castle`, where the fairies live, in the flower lands
+  and in the candy caves. Its cherry wood is birch here, and its rainbow and clouds were left out.
+- [Castle Ruins](https://www.curseforge.com/projects/1595386) (file 8357377): `castle_ruins`, on coasts and river banks, empty.
+
 The Greco-Roman castle and its town are GPL-3.0, so they ship apart from Jaymo's Kingdoms in their own jar with that
 licence (`ports/superfort`).
 

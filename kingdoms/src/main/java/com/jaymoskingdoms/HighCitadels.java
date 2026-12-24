@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <p>The crown castles ({@link CrownCastles}) are founded the same way, the castle their seat: each kind of ready-made
  * capital is a {@link Kind}. So are the capitals cut from downloaded maps ({@link MapBuilds}): the port on its harbour,
  * the hill castle, and the old hill town, whose four quarters are four structures (the one with the great hall is founded,
- * the rest are guarded for whoever holds it).
+ * the rest are guarded for whoever holds it), and TryzzMC's four, in quarters too, whose courts are {@link CastleCourts}'.
  */
 final class HighCitadels {
 	static final Identifier ID = JaymosKingdoms.id("high_citadel");
@@ -53,6 +53,16 @@ final class HighCitadels {
 	 * the prefix of its starts' keys in {@link #STATE} (the citadels' keys have none).
 	 */
 	record Kind(Identifier structure, String piece, String fief, String prefix) {
+		/** One quarter of a build that is four structures. */
+		boolean quarter() {
+			return this.prefix.indexOf('_') > 0;
+		}
+
+		/** One of the castles with a court of its own ({@link CastleCourts}). */
+		boolean court() {
+			return this.piece.startsWith("download/") && this.quarter();
+		}
+
 		boolean is(StructureStart start) {
 			return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains(this.piece)
 				|| p instanceof MapBuilds.Piece mp && mp.id().contains(this.piece));
@@ -63,12 +73,20 @@ final class HighCitadels {
 	/** The capitals cut from downloaded maps ({@link MapBuilds}; the last two in their own jar, {@code ports/superfort}). */
 	static final Kind PORT = new Kind(JaymosKingdoms.id("port_city"), "download/port_city", "port_city", "port:");
 	static final Kind HILL_CASTLE = new Kind(Identifier.fromNamespaceAndPath("superfort", "hill_castle"), "superfort:castle", "hill_castle", "hill:");
-	static final List<Kind> KINDS = List.of(CITADEL, CrownCastles.KIND, PORT, HILL_CASTLE, quarter("nw"), quarter("ne"), quarter("sw"), quarter("se"));
-	/** A quarter of the old hill town with no hall of its own is its realm's whose seat is this near (blocks). */
+	static final List<Kind> KINDS = kinds();
+	/** A quarter of a town with no hall of its own is its realm's whose seat is this near (blocks). */
 	static final double QUARTER_REACH = 320.0;
 
-	private static Kind quarter(String name) {
-		return new Kind(Identifier.fromNamespaceAndPath("superfort", "hill_town_" + name), "superfort:town", "hill_town", "town_" + name + ":");
+	private static List<Kind> kinds() {
+		List<Kind> all = new java.util.ArrayList<>(List.of(CITADEL, CrownCastles.KIND, PORT, HILL_CASTLE));
+		for (String quarter : List.of("nw", "ne", "sw", "se")) {
+			all.add(new Kind(Identifier.fromNamespaceAndPath("superfort", "hill_town_" + quarter), "superfort:town", "hill_town", "town_" + quarter + ":"));
+			// (TryzzMC's castles, each with a court of its own: CastleCourts)
+			for (String castle : List.of(CastleCourts.HAUNTED, CastleCourts.FANTASY, CastleCourts.ICE, CastleCourts.STONEHILL)) {
+				all.add(new Kind(JaymosKingdoms.id(castle + "_" + quarter), "download/" + castle, castle, castle + "_" + quarter + ":"));
+			}
+		}
+		return List.copyOf(all);
 	}
 
 	/** A player this near the citadel's middle (blocks) founds it; starts are looked for this far round each player. */
@@ -135,12 +153,15 @@ final class HighCitadels {
 		MinecraftServer server = level.getServer();
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle);
 		Faction founded;
-		if (kind.fief().equals("hill_town") && MapBuilds.seat(start) == null) {
+		if (kind.quarter() && MapBuilds.seat(start) == null) {
 			// (a quarter with houses only: kept from the builders of the realm in the town's hall, once there is one)
 			Faction holder = Factions.realmNear(server, middle, QUARTER_REACH);
 			if (holder != null) {
 				for (StructurePiece piece : start.getPieces()) {
 					Holds.guard(server, holder.id(), piece.getBoundingBox());
+				}
+				if (kind.court()) {
+					CastleCourts.settle(level, holder, start, kind.fief());
 				}
 				put(level, key, FOUNDED);
 			}
@@ -152,7 +173,8 @@ final class HighCitadels {
 		}
 		// (on a small island never a kingdom: a fief of the mainland's nearest, or it waits for one: Isles)
 		boolean isle = Isles.small(level, top);
-		if (!isle && Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING) == null) {
+		// (a court of its own bows to nobody standing near: it is a realm wherever the land under it is free)
+		if (!isle && (kind.court() ? Factions.near(server, top, KingdomEvents.TOWN_RADIUS) : Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING)) == null) {
 			founded = KingdomEvents.foundIn(level, top, start);
 		} else {
 			Faction lord = isle ? Isles.lord(level, top) : lord(server, top);
@@ -170,6 +192,9 @@ final class HighCitadels {
 		}
 		for (StructurePiece piece : start.getPieces()) {
 			Holds.guard(server, founded.id(), piece.getBoundingBox());
+		}
+		if (kind.court()) {
+			CastleCourts.settle(level, founded, start, kind.fief());
 		}
 		put(level, key, FOUNDED);
 		JaymosKingdoms.LOGGER.info("The {} at {} is {}'s ({})", kind.fief(), middle, founded.name(), founded.type());

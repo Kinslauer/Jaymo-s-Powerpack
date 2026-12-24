@@ -294,6 +294,7 @@ public final class Deeds {
 		captive.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		cheer(level, player, captive, "talk.jaymoskingdoms.deed.rescue.cheer", HOMECOMING_HEARTS);
 		record(player, home, Kind.RESCUE);
+		CastleCourts.deed(level, player, home, "captive");
 		Reputation.change(player, home, rep);
 	}
 

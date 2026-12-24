@@ -30348,3 +30348,41 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   speed), `PlayerFlightGhostMixin`, `ValorFlightMixin#solmeriCruise`, `GravitasPlayers#takeoff`, `BlockBudget.Of.FLIGHT`; three sounds
   under `sounds/solmeri_flight/`. Permission and credit: `licenses/viltrumite/PERMISSION.md`.
 - Not yet: Viltrumite Flight's poses, the sonic boom's ring, camera shake and speed blur (next PR). Built by CI; not played.
+
+## 0.25.25 (2026-12-24): TryzzMC's seven castles (#4065)
+
+- Seven castles by TryzzMC and FALLStudios stand in new land, used with permission (`MAP-BUILDS-CREDITS.md`). Stonehill, the haunted
+  castle, the ice castle and the fantasy castle are rare ready-made capitals with their houses as their town (one or two of each in a
+  world, `HighCitadels`). Old Fallen stands on sea cliffs, held by pirates. The ruins on coasts and river banks are empty, with a few
+  chests of old things and sometimes monsters at night. All that belong to a realm can be taken. Chests hold what their room would.
+- **The haunted castle** (`CastleCourts`): a vampire court. By day it trades and gives audiences; after dark strangers inside the walls
+  are hunted, by three at most, and whoever goes down is let be for that night. A few guards fly out to hunt round about. Its town is
+  half empty and afraid, and gives it one person a month. A vampire player is welcome at any hour. Take the crown and the court is gone,
+  unless you are a vampire and choose to keep it (`/kingdom court keep|free`, asked with two buttons).
+- **The fantasy castle**: high elves. Five times the price for anyone not Sylvan, a walk back out of the castle, no work, oath or crown.
+  A mask works until you are searched or caught. Three great deeds open the gate and bring the price down to one and a half times.
+- **The pink castle** (`PinkCastle`): eight fairy people half a villager's height, with names, families and trades (sweets, flowers,
+  potions), and six small fairies out at night. Friends after three days' visits. Catch or kill a small one and the rest flee, she is
+  never replaced, the fairy people are done with you, and Rubber-folk within 128 blocks won't talk or trade for ten days. Let her out of
+  the bottle at the castle and they forgive you, a little coolly.
+- **In the candy caves**: some of Alex's candy caves are dug higher and deeper round a pink castle (`CaveHollow`,
+  `MapBuilds.Where.CAVE`), where the land over it is high enough to hide its towers.
+- **Throwing sticks stake vampires** (`Stakes`): they stay in, burn until pulled out and hold at 70% of a stake, and a staked player is
+  told how to pull it.
+- Game tests cover the court, the elves, the fairies, the stakes, the chests, the hollow and every castle's files. Not played.
+
+## 0.25.26 (2026-12-24): Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (#4079)
+
+- **Flying poses** (ported from baranhan's Viltrumite Flight with their written leave): hovering, a Solmeri drifts through its
+  three idle loops, fading from one to the next every loop or two, leaning a little into where they drift with the arms and legs
+  trailing; using a hand brings back the first loop. Cruising, the body eases into the flying loop and lies along where they look,
+  banking into turns. At sonic speed both fists go out ahead; sinking slowly with Sneak in a hover, the arms spread. Every player
+  sees these on every flier.
+- **Sonic boom rings**: passing 60% throttle leaves three rings of pale light behind the flier, a few blocks apart, swelling out
+  to 25 blocks and fading in a little over a second (everyone near sees them).
+- **Your view**: it widens with the throttle (halved with every other speed widening), rolls a little into a bank at speed, and
+  shakes at the boom and the take-off, with a faint buffet held at sonic speed. Reduced motion drops the roll and the shake.
+- Code: `SolmeriPose` (hover idles, cruise lean, bank, sonic fists), `SolmeriRig` (the loops and the bones), `SolmeriRings`,
+  `SolmeriView`; mixins `SolmeriPoseRendererMixin`, `SolmeriPoseModelMixin`, `SolmeriViewMixin`, `SolmeriFovMixin`. The loops are
+  Viltrumite Flight's own, in `solmeri_flight/poses.json`.
+- Not ported: its chase camera, cape physics, take-off ground fissures and speed-blur shader. Built by CI; not played.

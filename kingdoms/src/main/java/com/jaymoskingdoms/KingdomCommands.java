@@ -103,6 +103,7 @@ final class KingdomCommands {
 			.then(Recollections.command())
 			.then(Temperaments.command())
 			.then(Identities.command())
+			.then(CastleCourts.command())
 			.then(Languages.command())
 			.then(Neighbours.command())
 			.then(WarCommands.command())
@@ -298,6 +299,10 @@ final class KingdomCommands {
 		}
 		if (Factions.of(server, player.getUUID()) != null || HordeCity.oathOf(server, player.getUUID()) != null) {
 			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.already_sworn"));
+			return 0;
+		}
+		if (CastleCourts.barred(k, player)) {
+			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.elves.barred"));
 			return 0;
 		}
 		if (Reputation.get(player, k.id()) < Reputation.WELCOME) {

@@ -44,7 +44,7 @@ public class BottledFairyItem extends BaubleItem {
 			if (!player.getInventory().add(bottle)) {
 				player.drop(bottle, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
-			Fairies.loose(serverLevel, player.getX(), player.getEyeY(), player.getZ());
+			Fairies.loose(serverLevel, player.getX(), player.getEyeY(), player.getZ(), player);
 		}
 		return InteractionResult.SUCCESS;
 	}

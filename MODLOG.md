@@ -18770,3 +18770,10 @@ Not tested in game: only built by the PR checks.
 ## 0.38.6 (2026-12-24): credits: baranhan, for Solmeri flight (#4075)
 
 - The credits screen names baranhan for Solmeri flight, ported from their Viltrumite Flight with their permission.
+
+## 0.38.7 (2026-12-24): throwing sticks lodge, fairies in candy caves (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`armory/Lodged`), as knives and hatchets do.
+- Pink fairies also come out in Alex's candy caves at night (`Fairies`). One caught, or let out of her bottle, carries a tag Jaymo's
+  Kingdoms reads for its pink castle, and the others there flee (`PinkFairy`).
+- TryzzMC and FALLStudios are on the credits screen for the seven castles Kingdoms places.

@@ -1,0 +1,90 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/old_fallen",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_0_0",
+      "ground": 13,
+      "dx": -67,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_1_0",
+      "ground": 13,
+      "dx": -19,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_2_0",
+      "ground": 13,
+      "dx": 29,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_3_0",
+      "ground": 13,
+      "dx": 72,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_0_1",
+      "ground": 13,
+      "dx": -67,
+      "dz": -4,
+      "seat": [
+        -63,
+        45,
+        -29,
+        -39,
+        55,
+        -7
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_1_1",
+      "ground": 13,
+      "dx": -19,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_2_1",
+      "ground": 13,
+      "dx": 29,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_3_1",
+      "ground": 13,
+      "dx": 72,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_2_2",
+      "ground": 13,
+      "dx": 29,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_3_2",
+      "ground": 13,
+      "dx": 72,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_2_3",
+      "ground": 13,
+      "dx": 29,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/old_fallen/old_fallen_3_3",
+      "ground": 13,
+      "dx": 72,
+      "dz": 72
+    }
+  ]
+}

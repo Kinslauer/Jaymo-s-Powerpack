@@ -1,0 +1,10 @@
+{
+ "castle": "fantasy_castle",
+ "spacing": 128,
+ "salt": 1224170103,
+ "structure": {
+  "where": "land",
+  "slope": 16
+ },
+ "houses": []
+}

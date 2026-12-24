@@ -1,0 +1,63 @@
+{
+ "area": "area/pink",
+ "origin": [
+  1420,
+  40,
+  100
+ ],
+ "box": [
+  1470,
+  1636,
+  168,
+  326
+ ],
+ "bottom": 62,
+ "top": 273,
+ "ground": 90,
+ "id": "jaymoskingdoms:download/pink_castle/",
+ "name": "pink_castle",
+ "out": "out/pink_castle",
+ "chunk_entities": [
+  "/tmp/tzu/pink/up_e"
+ ],
+ "blend": 16,
+ "sky": 90,
+ "close": 8,
+ "margin": 3,
+ "swap": {
+  "pink_petals": "air",
+  "stripped_cherry_wood": "stripped_birch_wood*",
+  "stripped_cherry_log": "stripped_birch_log*",
+  "cherry_wood": "birch_wood*",
+  "cherry_log": "birch_log*",
+  "cherry_planks": "birch_planks",
+  "cherry_leaves": "birch_leaves*",
+  "potted_cherry_sapling": "potted_birch_sapling",
+  "cherry_sapling": "birch_sapling*",
+  "cherry_stairs": "birch_stairs*",
+  "cherry_slab": "birch_slab*",
+  "cherry_fence": "birch_fence*",
+  "cherry_fence_gate": "birch_fence_gate*",
+  "cherry_trapdoor": "birch_trapdoor*",
+  "cherry_door": "birch_door*",
+  "cherry_button": "birch_button*",
+  "cherry_pressure_plate": "birch_pressure_plate*",
+  "cherry_sign": "birch_sign*",
+  "cherry_wall_sign": "birch_wall_sign*",
+  "cherry_hanging_sign": "birch_hanging_sign*",
+  "cherry_wall_hanging_sign": "birch_wall_hanging_sign*",
+  "cherry_shelf": "birch_shelf*"
+ },
+ "rise": 10,
+ "stays": [
+  "light"
+ ],
+ "seat": [
+  1526,
+  1570,
+  100,
+  112,
+  190,
+  282
+ ]
+}

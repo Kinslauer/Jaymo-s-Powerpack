@@ -40,6 +40,15 @@ for (ex0, ex1, ez0, ez1) in cfg.get('erase', []):
     sub[r] = 0; bsub[r] = False
 soft = AIR | WATER | PLANT | flag('lava')
 solid = ~soft[sub]
+if 'crag' in cfg:                                   # (a hillside behind a house stays on its hill: the ground is cut off this high over the floor)
+    lid = GROUND - BOTTOM + cfg['crag']
+    lost = solid & ~bsub; lost[:lid] = False
+    skin_at = lost[lid] & solid[lid] & solid[lid - 1] & ~bsub[lid - 1]
+    sub[lost] = 0
+    states.append(cfg.get('skin', 'minecraft:grass_block[snowy=false]')); names.append(states[-1].split('[')[0].split(':')[1])
+    AIR, WATER, PLANT, soft = (np.append(f, False) for f in (AIR, WATER, PLANT, soft))
+    sub[lid - 1][skin_at] = len(states) - 1
+    solid = ~soft[sub]
 top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
 ys = np.arange(H)[:, None, None]
 
@@ -78,6 +87,15 @@ if k:
 
 # ---- what is kept
 keep = np.broadcast_to(mask, sub.shape) & ~AIR[sub]
+if cfg.get('floating'):                             # (bits of trees whose trunks were left out: gone, if smaller than this)
+    lab, k = ndimage.label(keep, np.ones((3, 3, 3)))
+    size = ndimage.sum(keep, lab, range(k + 1))
+    foot = np.zeros(k + 1, bool); foot[np.unique(lab[:GROUND - BOTTOM + 1])] = True
+    keep &= ~((size < cfg['floating']) & ~foot)[lab]
+if cfg.get('sky'):                                  # (this high over the ground only the build itself stays: a cloud or a rainbow hung there goes)
+    lab, k = ndimage.label(keep, np.ones((3, 3, 3)))
+    size = np.bincount(lab.ravel()); size[0] = 0
+    keep[GROUND - BOTTOM + cfg['sky']:] &= (lab == size.argmax())[GROUND - BOTTOM + cfg['sky']:]
 ground = solid & ~bsub
 # (a natural cave nobody built in and that never meets the sky counts as rock)
 hollow_lab, k = ndimage.label(~solid)
@@ -110,6 +128,8 @@ if BLEND:
     w = ndimage.gaussian_filter(ring.astype(float), 3) + 1e-6
     edge = np.where(ring, ndimage.gaussian_filter(np.where(ring, edge, 0.0), 3) / w * np.clip(dist / 4, 0, 1) + edge * (1 - np.clip(dist / 4, 0, 1)), edge)
     t = dist / BLEND; t = t * t * (3 - 2 * t)
+    if 'rise' in cfg:                               # (a tree or a crag at the edge isn't the land's height: eased from this much over the floor at most)
+        edge = np.minimum(edge, GROUND - BOTTOM + cfg['rise'])
     want = np.rint(edge * (1 - t) + (GROUND - BOTTOM) * t).astype(int)
     sid = {s: i for i, s in enumerate(states)}
     def st(s):
@@ -146,7 +166,7 @@ for px, py, pz, ps in cfg.get('place', []):
     sub[q] = states.index(ps); keep[q] = True
 WATER = np.append(WATER, np.zeros(len(states) - len(WATER), bool))
 DROP = {'spawner', 'trial_spawner', 'vault', 'structure_block', 'jigsaw', 'command_block', 'chain_command_block', 'repeating_command_block', 'barrier', 'light', 'sculk_shrieker',
-        'sculk_sensor', 'calibrated_sculk_sensor', 'sculk_catalyst', 'suspicious_sand', 'suspicious_gravel', 'nether_portal', 'end_portal', 'end_gateway', 'structure_void', 'tnt'} | set(cfg.get('gone', []))
+        'sculk_sensor', 'calibrated_sculk_sensor', 'sculk_catalyst', 'suspicious_sand', 'suspicious_gravel', 'nether_portal', 'end_portal', 'end_gateway', 'structure_void', 'tnt'} - set(cfg.get('stays', [])) | set(cfg.get('gone', []))
 RICH = re.compile(r'(diamond|netherite|emerald|gold|iron|lapis|redstone|coal|copper)_(block|ore)|raw_\w+_block|ancient_debris|nether_gold_ore|beacon|enchanting_table|dragon_egg|conduit|\w*shulker_box|ender_chest')
 KEEP_RICH = re.compile(cfg.get('keep_rich', r'(coal|copper|redstone|lapis|gold)_block|(coal|copper|iron|redstone|lapis)_ore|enchanting_table'))
 def change(s):

@@ -1531,6 +1531,9 @@ public final class Careers {
 		if (f.fallen() || f.type() == FactionType.BARBARIAN) {
 			return "message.jaymoskingdoms.job.no_work";
 		}
+		if (CastleCourts.barred(f, player)) {
+			return "message.jaymoskingdoms.elves.barred";
+		}
 		Long until = of(player).barred().get(Integer.toString(f.id()));
 		if (until != null && player.level().getGameTime() < until) {
 			return "message.jaymoskingdoms.job.barred";
