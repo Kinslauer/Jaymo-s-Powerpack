@@ -31,8 +31,9 @@ LEFT_OUT = {"mohai_illager"}
 TEMPLATE = {"tipi": "tipi"}
 # which of the mod's chest tables each structure's containers used (for the junk they hold before anyone holds it)
 JUNK = {"soldier_chest": "unheld_camp", "pirate_chest": "unheld_sea", "monk_chest": "unheld_retreat"}
-# our own sites under illager_sites/ (not the mod's), kept in the structure tag: the arena (tools/arena_site.py)
-OURS = {"arena"}
+# our own sites under illager_sites/ (not the mod's), kept in the structure tag: the arena (tools/arena_site.py) and
+# Immersive Pillagers' places (tools/immersive_pillagers_sites.py)
+OURS = {"arena", "raider_camp", "raider_lab", "desert_raider_lab", "snow_raider_lab", "buried_remains", "desert_buried_remains"}
 SALT_SHIFT = 7  # our sets' salts, so a world with the mod as well doesn't stack them
 
 # ---- NBT ---------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.jaymostinkering.mixin.client",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["ScreenEffectRendererMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

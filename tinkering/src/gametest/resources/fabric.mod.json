@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymostinkering-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Tinkering game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.jaymostinkering.MantleHookTests"
+		]
+	},
+	"depends": {
+		"jaymostinkering": "*"
+	}
+}

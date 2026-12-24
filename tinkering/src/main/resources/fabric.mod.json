@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymostinkering",
+	"version": "${version}",
+	"name": "Jaymo's Tinkering",
+	"description": "A Fabric port of Tinkers' Construct and its library Mantle, both by SlimeKnights (Tinkers' Construct was started by mDiyo), made for Jaymo's Powers. Not made or supported by SlimeKnights; report problems to Jaymo's Powerpack, not to them.",
+	"authors": ["Jaymo's Powerpack contributors"],
+	"contributors": ["mDiyo", "Slime Knights: mDiyo, fuj1n, Sunstrike, progwml6, pillbox, alexbegt, KnightMiner (Tinkers' Construct and Mantle)"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.jaymostinkering.JaymosTinkering"],
+		"client": ["com.jaymostinkering.client.JaymosTinkeringClient"]
+	},
+	"mixins": [
+		"jaymostinkering.mixins.json",
+		{ "config": "jaymostinkering.client.mixins.json", "environment": "client" }
+	],
+	"accessWidener": "jaymostinkering.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"custom": {
+		"loom:injected_interfaces": {
+			"net/minecraft/world/item/ItemStack": ["com/jaymostinkering/neo/common/MutableDataComponentHolder"]
+		}
+	},
+	"suggests": {
+		"jei": "*"
+	}
+}

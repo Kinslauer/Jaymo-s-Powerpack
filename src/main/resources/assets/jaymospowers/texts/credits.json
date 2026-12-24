@@ -1,0 +1,47 @@
+[
+  {
+    "section": "Worlds, castles and towns",
+    "disciplines": [
+      {
+        "discipline": "",
+        "titles": [
+          {
+            "title": "Solmere and the Tower of Light",
+            "names": [
+              "Silveran666",
+              "curseforge.com/minecraft/worlds/fantasy-universe-megaisland"
+            ]
+          },
+          {
+            "title": "Port City, Piglin Castle, Cliff Haven and Cathedral",
+            "names": [
+              "ForgiaDeiBuilder",
+              "curseforge.com/minecraft/worlds/medieval-port-city"
+            ]
+          },
+          {
+            "title": "Netherwind",
+            "names": [
+              "Hardmuscle",
+              "curseforge.com/minecraft/worlds/netherwind"
+            ]
+          },
+          {
+            "title": "Castillo de Manzanares el Real",
+            "names": [
+              "MrPeponGOLD",
+              "curseforge.com/minecraft/worlds/castillo-manzanares-el-real"
+            ]
+          },
+          {
+            "title": "Greco-Roman Castle",
+            "names": [
+              "superyahoomama",
+              "curseforge.com/minecraft/worlds/greco-roman-castle"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

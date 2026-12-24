@@ -1,0 +1,388 @@
+package slimeknights.mantle.util;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.IdentifierException;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
+import com.jaymostinkering.neo.common.conditions.ICondition;
+import org.jetbrains.annotations.Contract;
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.data.loadable.ErrorFactory;
+import slimeknights.mantle.data.loadable.Loadable;
+
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+/**
+ * Utilities to help in parsing JSON
+ */
+@SuppressWarnings("unused")
+public class JsonHelper {
+  private JsonHelper() {}
+
+  /** Default GSON instance, use instead of creating a new instance unless you need additional type adapaters */
+  public static final Gson DEFAULT_GSON = (new GsonBuilder())
+    .registerTypeAdapter(Identifier.class, new com.google.gson.TypeAdapter<Identifier>() {
+      @Override
+      public void write(com.google.gson.stream.JsonWriter out, Identifier value) throws java.io.IOException {
+        out.value(value.toString());
+      }
+
+      @Override
+      public Identifier read(com.google.gson.stream.JsonReader in) throws java.io.IOException {
+        return Identifier.parse(in.nextString());
+      }
+    })
+    .setPrettyPrinting()
+    .disableHtmlEscaping()
+    .create();
+
+  /**
+   * Gets an element from JSON, throwing an exception if missing
+   * @param json        Object parent
+   * @param memberName  Name to get
+   * @return  JsonElement found
+   * @throws JsonSyntaxException if element is missing
+   */
+  public static JsonElement getElement(JsonObject json, String memberName) {
+    if (json.has(memberName)) {
+      return json.get(memberName);
+    } else {
+      throw new JsonSyntaxException("Missing " + memberName);
+    }
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param array   Json array
+   * @param name    Json key of the array
+   * @param mapper  Mapper from the element object and name to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   */
+  public static <T> List<T> parseList(JsonArray array, String name, Loadable<T> mapper) {
+    if (array.isEmpty()) {
+      throw new JsonSyntaxException(name + " must have at least 1 element");
+    }
+    // build the list
+    List<T> builder = new ArrayList<>(array.size());
+    for (int i = 0; i < array.size(); i++) {
+      builder.add(mapper.convert(array.get(i), name + "[" + i + "]"));
+    }
+    return List.copyOf(builder);
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param parent  Parent JSON object
+   * @param name    Json key of the array
+   * @param mapper  Mapper from raw type to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   */
+  public static <T> List<T> parseList(JsonObject parent, String name, Loadable<T> mapper) {
+    return parseList(GsonHelper.getAsJsonArray(parent, name), name, mapper);
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param array   Json array
+   * @param name    Json key of the array
+   * @param mapper  Mapper from the element object and name to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   */
+  public static <T> List<T> parseList(JsonArray array, String name, BiFunction<JsonElement,String,T> mapper) {
+    if (array.isEmpty()) {
+      throw new JsonSyntaxException(name + " must have at least 1 element");
+    }
+    // build the list
+    List<T> builder = new ArrayList<>(array.size());
+    for (int i = 0; i < array.size(); i++) {
+      builder.add(mapper.apply(array.get(i), name + "[" + i + "]"));
+    }
+    return List.copyOf(builder);
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param array   Json array
+   * @param name    Json key of the array
+   * @param mapper  Mapper from the json object to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   * @deprecated use {@link #parseList(JsonArray, String, Loadable)}
+   */
+  @Deprecated
+  public static <T> List<T> parseList(JsonArray array, String name, Function<JsonObject,T> mapper) {
+    return parseList(array, name, (element, s) -> mapper.apply(GsonHelper.convertToJsonObject(element, s)));
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param parent  Parent JSON object
+   * @param name    Json key of the array
+   * @param mapper  Mapper from raw type to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   */
+  public static <T> List<T> parseList(JsonObject parent, String name, BiFunction<JsonElement,String,T> mapper) {
+    return parseList(GsonHelper.getAsJsonArray(parent, name), name, mapper);
+  }
+
+  /**
+   * Parses a list from an JsonArray
+   * @param parent  Parent JSON object
+   * @param name    Json key of the array
+   * @param mapper  Mapper from json object to new object
+   * @param <T>     Output type
+   * @return  List of output objects
+   * @deprecated use {@link #parseList(JsonObject, String, Loadable)}
+   */
+  @Deprecated
+  public static <T> List<T> parseList(JsonObject parent, String name, Function<JsonObject,T> mapper) {
+    return parseList(GsonHelper.getAsJsonArray(parent, name), name, mapper);
+  }
+
+  /**
+   * Gets a resource location from JSON, throwing a nice exception if invalid
+   * @param text  Text to parse
+   * @param key   Key to fetch
+   * @return  Resource location parsed
+   */
+  public static Identifier parseResourceLocation(String text, String key) {
+    // basically Identifier#tryBySeparator, but with a JSON exception instead of being nullable for the sake of the wrapped exception
+    try {
+      return Identifier.bySeparator(text, ':');
+    } catch (IdentifierException ex) {
+      throw new JsonSyntaxException("Expected " + key + " to be a resource location, was '" + text + "'", ex);
+    }
+  }
+
+  /**
+   * Gets a resource location from JSON, throwing a nice exception if invalid
+   * @param json  JSON object
+   * @param key   Key to fetch
+   * @return  Resource location parsed
+   */
+  public static Identifier getResourceLocation(JsonObject json, String key) {
+    return parseResourceLocation(GsonHelper.getAsString(json, key), key);
+  }
+
+  /**
+   * Gets a resource location from JSON, throwing a nice exception if invalid
+   * @param json  JSON object
+   * @param key   Key to fetch
+   * @param fallback  Fallback if key is not present
+   * @return  Resource location parsed
+   */
+  @Contract("_,_,!null -> !null")
+  @Nullable
+  public static Identifier getResourceLocation(JsonObject json, String key, @Nullable Identifier fallback) {
+    if (json.has(key)) {
+      return getResourceLocation(json, key);
+    }
+    return fallback;
+  }
+
+  /**
+   * Gets a resource location from JSON, throwing a nice exception if invalid
+   * @param json  JSON object
+   * @param key   Key to fetch
+   * @return  Resource location parsed
+   */
+  public static Identifier convertToResourceLocation(JsonElement json, String key) {
+    return parseResourceLocation(GsonHelper.convertToString(json, key), key);
+  }
+
+  /** Parses an enum from its name */
+  private static <T extends Enum<T>> T enumByName(String name, Class<T> enumClass) {
+    for (T value : enumClass.getEnumConstants()) {
+      if (value.name().toLowerCase(Locale.ROOT).equals(name)) {
+        return value;
+      }
+    }
+    throw new JsonSyntaxException("Invalid " + enumClass.getSimpleName() + " " + name);
+  }
+
+
+  /* Resource loaders */
+
+  /**
+   * Converts the resource into a JSON file
+   * @param resource  Resource to read. Closed when done
+   * @return  JSON object, or null if failed to parse
+   */
+  @Nullable
+  public static JsonObject getJson(Resource resource, Identifier location) {
+    try (Reader reader = resource.openAsReader()) {
+      return GsonHelper.parse(reader);
+    } catch (JsonParseException | IOException e) {
+      Mantle.logger.error("Failed to load JSON from resource {} from pack '{}'", location, resource.sourcePackId(), e);
+      return null;
+    }
+  }
+
+  /** Gets a list of JSON objects for a single path in all domains and packs, for a language file like loader */
+  public static List<JsonObject> getFileInAllDomainsAndPacks(ResourceManager manager, String path, @Nullable String preferredPath) {
+    return manager
+      .getNamespaces().stream()
+      .filter(Identifier::isValidNamespace)
+      .flatMap(namespace -> {
+        Identifier location = Identifier.fromNamespaceAndPath(namespace, path);
+        return manager.getResourceStack(location).stream()
+          .map(preferredPath != null ? resource -> {
+            Mantle.logger.warn("Using deprecated path {} in pack {} - use {}:{} instead", location, resource.sourcePackId(), location.getNamespace(), preferredPath);
+            return getJson(resource, location);
+          } : resource -> JsonHelper.getJson(resource, location));
+      }).filter(Objects::nonNull).toList();
+  }
+
+  /**
+   * Localizes the given resource location to one within the folder
+   * @param path        Path to localize
+   * @param folder      Folder to trim (without trailing /), it is not validated so make sure you call correctly
+   * @param extension   Extension to trim
+   * @return  Localized location
+   */
+  public static String localize(String path, String folder, String extension) {
+    return path.substring(folder.length() + 1, path.length() - extension.length());
+  }
+
+  /**
+   * Localizes the given resource location to one within the folder
+   * @param location    Location to localize
+   * @param folder      Folder to trim (without trailing /), it is not validated so make sure you call correctly
+   * @param extension   Extension to trim
+   * @return  Localized location
+   */
+  public static Identifier localize(Identifier location, String folder, String extension) {
+    return location.withPath(localize(location.getPath(), folder, extension));
+  }
+
+  /** Wraps the given resource location in the given prefix and suffix */
+  public static Identifier wrap(Identifier location, String prefix, String suffix) {
+    return location.withPath(prefix + location.getPath() + suffix);
+  }
+
+
+  /* Conditions */
+
+  /** Default conditions key */
+  public static final String CONDITIONS_KEY = "neoforge:conditions";
+
+  /** Evaluates the conditions array at the given key, checking that all conditions pass */
+  public static boolean processConditions(JsonObject json, String memberName, ICondition.IContext context) {
+    return !json.has(memberName) || processConditions(GsonHelper.getAsJsonArray(json, memberName), context);
+  }
+
+  /** Evaluates the conditions array at {@link #CONDITIONS_KEY}, checking that all conditions pass */
+  public static boolean processConditions(JsonObject json, ICondition.IContext context) {
+    return processConditions(json, CONDITIONS_KEY, context);
+  }
+
+  /** Evaluates the conditions array, checking that all conditions pass */
+  public static boolean processConditions(JsonArray conditions, ICondition.IContext context) {
+    for (int i = 0; i < conditions.size(); i++) {
+      if (!parse(ICondition.CODEC, conditions.get(i)).test(context)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Serializes conditions into the default key of {@link #CONDITIONS_KEY} */
+  @Contract("_,_->param1")
+  public static JsonObject serializeConditions(JsonObject parent, ICondition... conditions) {
+    if (conditions.length > 0) {
+      parent.add(CONDITIONS_KEY, serializeArray(ICondition.CODEC, conditions));
+    }
+    return parent;
+  }
+
+  /** Serializes conditions into the default key of {@link #CONDITIONS_KEY} */
+  @Contract("_,_->param1")
+  public static JsonObject serializeConditions(JsonObject parent, List<ICondition> conditions) {
+    if (!conditions.isEmpty()) {
+      parent.add(CONDITIONS_KEY, serializeList(ICondition.CODEC, conditions));
+    }
+    return parent;
+  }
+
+
+  /* Codecs */
+
+  /** Parses the given JSON element using the passed codec */
+  public static <T> T parse(DynamicOps<JsonElement> ops, Codec<T> codec, JsonElement json) throws JsonParseException {
+    return codec.parse(ops, json).getOrThrow(ErrorFactory.JSON_SYNTAX_ERROR);
+  }
+
+  /** Parses the given JSON element using the passed codec */
+  public static <T> T parse(Codec<T> codec, JsonElement json) throws JsonParseException {
+    return parse(JsonOps.INSTANCE, codec, json);
+  }
+
+  /** Parses the given JSON element using the passed codec */
+  public static <T> T parse(Codec<T> codec, Reader reader) throws JsonParseException {
+    return parse(codec, GsonHelper.parse(reader));
+  }
+
+  /** Serializes the given object using the passed codec */
+  public static <T> JsonElement serialize(DynamicOps<JsonElement> ops, Codec<T> codec, T object) {
+    return codec.encodeStart(ops, object).getOrThrow(ErrorFactory.RUNTIME);
+  }
+
+  /** Serializes the given object using the passed codec */
+  public static <T> JsonElement serialize(Codec<T> codec, T object) {
+    return serialize(JsonOps.INSTANCE, codec, object);
+  }
+
+  /** Serializes the given list of objects using the passed codec */
+  @SafeVarargs
+  public static <T> JsonArray serializeArray(DynamicOps<JsonElement> ops, Codec<T> codec, T... objects) {
+    JsonArray array = new JsonArray();
+    for (T object : objects) {
+      array.add(serialize(ops, codec, object));
+    }
+    return array;
+  }
+
+  /** Serializes the given list of objects using the passed codec */
+  @SafeVarargs
+  public static <T> JsonArray serializeArray(Codec<T> codec, T... objects) {
+    return serializeArray(JsonOps.INSTANCE, codec, objects);
+  }
+
+  /** Serializes the given list of objects using the passed codec */
+  public static <T> JsonArray serializeList(DynamicOps<JsonElement> ops, Codec<T> codec, Collection<T> objects) {
+    JsonArray array = new JsonArray();
+    for (T object : objects) {
+      array.add(serialize(ops, codec, object));
+    }
+    return array;
+  }
+
+  /** Serializes the given list of objects using the passed codec */
+  public static <T> JsonArray serializeList(Codec<T> codec, Collection<T> objects) {
+    return serializeList(JsonOps.INSTANCE, codec, objects);
+  }
+}

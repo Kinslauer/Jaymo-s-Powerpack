@@ -19,5 +19,19 @@
   "illager_talk.jaymoskingdoms.buy_off": "Pay to have your posters taken down (%s)",
   "illager_talk.jaymoskingdoms.line.bought_off.0": "Done. By morning nobody remembers the face. Do not make us draw it again.",
   "illager_talk.jaymoskingdoms.line.bought_off.1": "Coin is a good eraser. The posters come down tonight.",
-  "illager_talk.jaymoskingdoms.line.bought_off.2": "Paid. You were never here. Neither was I."
+  "illager_talk.jaymoskingdoms.line.bought_off.2": "Paid. You were never here. Neither was I.",
+  "block.jaymoskingdoms.reinforced_chest": "Reinforced Chest",
+  "subtitles.jaymoskingdoms.reinforced_chest.unlock": "Reinforced chest unlocks",
+  "book.jaymoskingdoms.evoker_notes.military.title": "Military Doctrine",
+  "book.jaymoskingdoms.evoker_notes.military.text": "Let the horn gather the scattered, let the banner name the target, and let no conquered ground be left unguarded.",
+  "book.jaymoskingdoms.evoker_notes.death.title": "On Death",
+  "book.jaymoskingdoms.evoker_notes.death.text": "The fallen do not answer the horn. If the body cannot return to service, then we must find a vessel that will.",
+  "book.jaymoskingdoms.evoker_notes.experimentation.title": "Experiment Seven",
+  "book.jaymoskingdoms.evoker_notes.experimentation.text": "The emerald lattice restored motion. The subject stood and walked, but remembered neither order nor name.",
+  "book.jaymoskingdoms.evoker_notes.undeath.title": "Undeath",
+  "book.jaymoskingdoms.evoker_notes.undeath.text": "Dry sand preserved what water and soil consumed. The body endured. Whatever had guided it did not.",
+  "book.jaymoskingdoms.evoker_notes.totem.title": "Totem Prototype",
+  "book.jaymoskingdoms.evoker_notes.totem.text": "Gold shapes the vessel, copper binds it, emerald carries the charge. Only a soul taken at the moment of victory can wake it.",
+  "subtitles.jaymoskingdoms.squad.horn": "Raiders' horn sounds",
+  "subtitles.jaymoskingdoms.squad.charge": "Raiders charge"
 }

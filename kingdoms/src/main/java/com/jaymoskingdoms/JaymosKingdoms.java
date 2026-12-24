@@ -1026,6 +1026,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerSites.register();
 		ReapedHolds.register();
 		RaiderGear.register();
+		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
+		ReinforcedChest.register();
 		// 0.5.1: a night slept through made up at once (building, fields), farmers, rulers' days out
 		LOGGER.debug("warden attachment: {}", Wardens.WARDENS);
 		// (0.7.225) players on the throne: usurpers, heirs by marriage, conquerors, founders (and their attachment)
@@ -1485,6 +1487,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		ChasmTideborn.register();
 		IllagerHolds.register();
 		BlastMend.register();
+		// (Andy's destruction picks) a player's blasts on a town answered, and a seat's own plan
+		Strikes.register();
+		SeatPlans.register();
 		GlassMend.register();
 		Craters.register();
 		WardMend.register();
@@ -1598,12 +1603,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the steam towns' gas lamps, lit at dusk
 		GasLamps.register();
 		SteamTrades.register();
+		AircraftCompat.register();
+		MachineryCompat.register();
 		SteamHarnesses.register();
 		SteamAirships.register();
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
 		SkyPirates.register();
 		AirPatrols.register();
 		SkyFleets.register();
+		SolmereShips.register();
 		WarDrums.register();
 		SkyWrecks.register();
 		SkyTrades.register();
@@ -1676,6 +1684,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a camp struck sends a runner to its fire to blow the horn, then patrols and defends until it's safe
 		CampAlarm.register();
 		Drummers.register();
+		SquadCalls.register();
 		CampRacket.register();
 		// (the wild goose, its roast and its calls: Andy's migration picks)
 		com.jaymoskingdoms.geese.Geese.register();
@@ -1813,6 +1822,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TownsTowersShips.register();
 		Anglers.register();
 		GolemLivery.register();
+		GolemGear.register();
+		GolemOrders.register();
 		PillagerShips.register();
 		SeaPassers.register();
 		SeaTrade.register();
@@ -1902,6 +1913,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the gone-before: remains in the wild, their last camps, the ruins' traps, the headless rider
 		Remains.register();
 		com.jaymoskingdoms.creatures.Creatures.register();
+		com.jaymoskingdoms.wild.SolmereBeasts.register();
 		Necropolis.register();
 		Presence.register();
 		AttributePractice.register();

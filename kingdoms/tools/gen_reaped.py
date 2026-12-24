@@ -2,7 +2,10 @@
 own, painted here for our own model (the client's ReapedModel: an illager's frame gone to bone, its arms hanging, an
 illager's skull with its heavy brow, the clothes it died in hanging off it in rags; 96x64): the reaped pillager, vindicator
 and evoker, and their three spawn eggs' icons. The outfits follow vanilla's three illagers so each can be told at a glance.
-(Immersive Pillagers, whose undead illagers gave the idea, is GPL-3.0: nothing of it is used.)
+(Immersive Pillagers, whose undead illagers gave the idea, is GPL-3.0.)
+Since Andy's Immersive Pillagers picks (2026-12-24, "Give the Reaper's host his looks and voices") the reaped wear
+Conczin's undead illager skins and model (64x64, textures/entity/reaped/, ReapedModel), so this no longer writes the
+skins, only the spawn eggs and the preview of our old look.
 Run from kingdoms/: python3 tools/gen_reaped.py [preview.png]"""
 import math, os, random, sys
 from PIL import Image
@@ -222,7 +225,7 @@ def reaped(name, seed):
             return jitter(BONE, 5, rnd)  # a toe through the leather
         return jitter(look['boot'], 6, rnd)
     box(img, 'boot', boot)
-    img.save(ENT + name + '.png')
+    # (the skins are Conczin's now: see the docstring)
     return img
 
 

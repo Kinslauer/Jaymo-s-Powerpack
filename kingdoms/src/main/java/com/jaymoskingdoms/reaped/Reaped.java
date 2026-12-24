@@ -69,8 +69,6 @@ public interface Reaped {
 	double PILLAGER_HEALTH = 30.0, PILLAGER_SPEED = 0.3, VINDICATOR_HEALTH = 32.0, VINDICATOR_SPEED = 0.31, EVOKER_HEALTH = 30.0, EVOKER_SPEED = 0.42;
 	/** Villagers keep this far from them (blocks), as from a living pillager. */
 	double FRIGHT_RANGE = 14.0;
-	/** How low their voices are. */
-	float VOICE_PITCH = 0.55F;
 	/** A living illager they kill gets up this long after (ticks). */
 	int RISE_TICKS = 60;
 	/** A kill within this many blocks of a Reaper's keeper pays it this much Toll. */
@@ -102,6 +100,7 @@ public interface Reaped {
 	}
 
 	static void register() {
+		ReapedVoices.register();
 		TYPES[0] = type("reaped_pillager", EntityType.Builder.<ReapedPillager>of(ReapedPillager::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));
 		TYPES[1] = type("reaped_vindicator", EntityType.Builder.<ReapedVindicator>of(ReapedVindicator::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));
 		TYPES[2] = type("reaped_evoker", EntityType.Builder.<ReapedEvoker>of(ReapedEvoker::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));

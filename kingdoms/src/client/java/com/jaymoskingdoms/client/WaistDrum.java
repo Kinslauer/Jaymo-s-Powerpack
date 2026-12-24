@@ -1,11 +1,13 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Drummers;
+import com.jaymoskingdoms.SquadCalls;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -15,6 +17,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
  * drum hung in front of the belt, tipped up toward the hands, with a hide head and a strap over the shoulder. It is built
  * here from boxes and wears the game's own textures (a barrel's staves, a mushroom stem's pale skin for the hide, dark
  * leather-brown wool for the strap), so there is no painted art of ours in it.
+ * <p>An illager hit squad's drummer ({@link SquadCalls}) wears the same drum over his robe ({@link IllagerLayer}).
  */
 public final class WaistDrum {
 	/** The shell, its head and its strap: vanilla block textures. */
@@ -46,18 +50,25 @@ public final class WaistDrum {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer.getModel() instanceof HumanoidModel<?> && !(renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?>)) {
 				helper.register(layer(renderer));
+			} else if (renderer.getModel() instanceof IllagerModel<?>) {
+				helper.register(illagerLayer(renderer));
 			}
 		});
 	}
 
 	/** From the living renderer's extractRenderState. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		state.setData(WORN, Drummers.is(entity) ? Boolean.TRUE : null);
+		state.setData(WORN, Drummers.is(entity) || SquadCalls.drummer(entity) ? Boolean.TRUE : null);
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static Layer<?> layer(LivingEntityRenderer<?, ?, ?> renderer) {
 		return new Layer((RenderLayerParent) renderer);
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static IllagerLayer<?> illagerLayer(LivingEntityRenderer<?, ?, ?> renderer) {
+		return new IllagerLayer((RenderLayerParent) renderer);
 	}
 
 	/** One box, its texture spread once over its unfolded faces. */
@@ -112,6 +123,36 @@ public final class WaistDrum {
 			collector.order(1).submitModelPart(shell, poseStack, RenderTypes.entityCutout(SHELL), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
 			collector.order(1).submitModelPart(hide, poseStack, RenderTypes.entityCutout(HIDE), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
 			collector.order(1).submitModelPart(strap, poseStack, RenderTypes.entityCutout(STRAP), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
+			poseStack.popPose();
+		}
+	}
+
+	/**
+	 * The drum on an illager: his body hangs from the neck like a player's, but is a pixel deeper and wears a robe half a
+	 * pixel over it, so the drum hangs that much farther out.
+	 */
+	static final class IllagerLayer<S extends IllagerRenderState> extends RenderLayer<S, IllagerModel<S>> {
+		/** How much farther out than on a player's body (model pixels). */
+		static final float ROBE = 1.5F;
+
+		IllagerLayer(RenderLayerParent<S, IllagerModel<S>> renderer) {
+			super(renderer);
+		}
+
+		@Override
+		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+			if (state.getData(WORN) == null || state.isInvisible) {
+				return;
+			}
+			ModelPart root = this.getParentModel().root();
+			if (!root.hasChild("body") || !root.getChild("body").visible) {
+				return;
+			}
+			poseStack.pushPose();
+			root.translateAndRotate(poseStack);
+			root.getChild("body").translateAndRotate(poseStack);
+			poseStack.translate(0.0F, 0.0F, -ROBE / 16.0F);
+			WaistDrum.submit(poseStack, collector, lightCoords);
 			poseStack.popPose();
 		}
 	}

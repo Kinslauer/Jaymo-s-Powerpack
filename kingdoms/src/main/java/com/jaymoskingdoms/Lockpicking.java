@@ -240,7 +240,12 @@ public final class Lockpicking {
 					be.setChanged();
 				}
 			}
-			server.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1.2F);
+			if (server.getBlockState(lockPos).is(ReinforcedChest.BLOCK)) {
+				// (Immersive Pillagers) a reinforced chest's own unlock
+				server.playSound(null, pos, ReinforcedChest.UNLOCK, SoundSource.BLOCKS, 1.0F, 1.0F);
+			} else {
+				server.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1.2F);
+			}
 			return InteractionResult.PASS;
 		}
 		server.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);

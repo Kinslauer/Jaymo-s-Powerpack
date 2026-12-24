@@ -9281,5 +9281,101 @@
 		"sounds": [
 			"jaymoskingdoms:wild_goose/death"
 		]
+	},
+	"entity.reaped_pillager.ambient": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.ambient",
+		"sounds": [
+			"jaymoskingdoms:reaped/pillager/idle1",
+			"jaymoskingdoms:reaped/pillager/idle2",
+			"jaymoskingdoms:reaped/pillager/idle3",
+			"jaymoskingdoms:reaped/pillager/idle4"
+		]
+	},
+	"entity.reaped_pillager.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.hurt",
+		"sounds": [
+			"jaymoskingdoms:reaped/pillager/hurt1",
+			"jaymoskingdoms:reaped/pillager/hurt2",
+			"jaymoskingdoms:reaped/pillager/hurt3",
+			"jaymoskingdoms:reaped/pillager/hurt4"
+		]
+	},
+	"entity.reaped_pillager.death": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.death",
+		"sounds": [
+			"jaymoskingdoms:reaped/pillager/death1",
+			"jaymoskingdoms:reaped/pillager/death2"
+		]
+	},
+	"entity.reaped_vindicator.ambient": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.ambient",
+		"sounds": [
+			"jaymoskingdoms:reaped/vindicator/idle1",
+			"jaymoskingdoms:reaped/vindicator/idle2",
+			"jaymoskingdoms:reaped/vindicator/idle3",
+			"jaymoskingdoms:reaped/vindicator/idle4",
+			"jaymoskingdoms:reaped/vindicator/idle5"
+		]
+	},
+	"entity.reaped_vindicator.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.hurt",
+		"sounds": [
+			"jaymoskingdoms:reaped/vindicator/hurt1",
+			"jaymoskingdoms:reaped/vindicator/hurt2",
+			"jaymoskingdoms:reaped/vindicator/hurt3",
+			"jaymoskingdoms:reaped/vindicator/hurt4"
+		]
+	},
+	"entity.reaped_vindicator.death": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.death",
+		"sounds": [
+			"jaymoskingdoms:reaped/vindicator/death1",
+			"jaymoskingdoms:reaped/vindicator/death2"
+		]
+	},
+	"entity.reaped_evoker.ambient": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.ambient",
+		"sounds": [
+			"jaymoskingdoms:reaped/evoker/idle1",
+			"jaymoskingdoms:reaped/evoker/idle2",
+			"jaymoskingdoms:reaped/evoker/idle3",
+			"jaymoskingdoms:reaped/evoker/idle4"
+		]
+	},
+	"entity.reaped_evoker.hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.hurt",
+		"sounds": [
+			"jaymoskingdoms:reaped/evoker/hurt1",
+			"jaymoskingdoms:reaped/evoker/hurt2",
+			"jaymoskingdoms:reaped/evoker/hurt3",
+			"jaymoskingdoms:reaped/evoker/hurt4"
+		]
+	},
+	"entity.reaped_evoker.death": {
+		"subtitle": "subtitles.jaymoskingdoms.reaped.death",
+		"sounds": [
+			"jaymoskingdoms:reaped/evoker/death1",
+			"jaymoskingdoms:reaped/evoker/death2"
+		]
+	},
+	"block.reinforced_chest.unlock": {
+		"subtitle": "subtitles.jaymoskingdoms.reinforced_chest.unlock",
+		"sounds": [
+			"jaymoskingdoms:block/reinforced_chest_unlock"
+		]
+	},
+	"squad.horn": {
+		"sounds": [
+			"jaymoskingdoms:squad/horn_1",
+			"jaymoskingdoms:squad/horn_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.squad.horn"
+	},
+	"squad.charge": {
+		"sounds": [
+			"jaymoskingdoms:squad/charge_1",
+			"jaymoskingdoms:squad/charge_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.squad.charge"
 	}
 }

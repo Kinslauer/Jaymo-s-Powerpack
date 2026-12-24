@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -35,12 +36,18 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Water near by:</b> two to a boat, rowed in ({@link #row}); they shoot from it and step out where it grounds.</li>
  * <li><b>Now and then, anywhere under open sky:</b> two to a hot air balloon (Jaymo's Powers', if it is loaded), let down
  * from {@link #DROP_HEIGHT} blocks up; they climb out where it lands and leave it there.</li>
+ * <li><b>Now and then, under open sky, with Immersive Aircraft:</b> a gyrodyne or two overhead, two pillagers to each,
+ * that make runs at the player the squad came for ({@link AircraftFlights#raider}; Immersive Pillagers' pick p5). The
+ * rest come as the land has it.</li>
  * </ul>
  * A mount whose rider dies is left for whoever wants it.
  */
 final class SquadMounts {
 	/** How often a squad comes by balloon, and by boat when there is water by. */
 	static final float BALLOON_CHANCE = 0.2F, BOAT_CHANCE = 0.6F;
+	/** How often a squad comes with gyrodynes over it (Immersive Aircraft), and the most it brings. */
+	static final float GYRO_CHANCE = 0.25F;
+	static final int GYROS = 2;
 	/** A balloon starts this far up; boats are looked for this far round the squad's ground, and rowed this fast (blocks a tick). */
 	static final int DROP_HEIGHT = 26, WATER_REACH = 20;
 	static final double ROW_SPEED = 0.14;
@@ -49,8 +56,8 @@ final class SquadMounts {
 	private SquadMounts() {
 	}
 
-	/** The squad {@code members}, just mustered round {@code centre}, mount up as the land has it. */
-	static void mount(ServerLevel level, List<Mob> members, BlockPos centre, RandomSource random) {
+	/** The squad {@code members}, just mustered round {@code centre} to come for {@code wanted}, mount up as the land has it. */
+	static void mount(ServerLevel level, List<Mob> members, BlockPos centre, ServerPlayer wanted, RandomSource random) {
 		List<Mob> foot = new ArrayList<>();
 		for (Mob m : members) {
 			if (!(m instanceof Reaped) && !m.isPassenger() && m instanceof net.minecraft.world.entity.monster.illager.AbstractIllager) {
@@ -59,6 +66,19 @@ final class SquadMounts {
 		}
 		if (foot.isEmpty()) {
 			return;
+		}
+		if (AircraftCompat.LOADED && level.canSeeSky(centre.above()) && random.nextFloat() < GYRO_CHANCE) {
+			// (pillagers fly them: the crossbows; the leader with the poster stays on the ground)
+			List<Mob> crews = new ArrayList<>(foot.stream().filter(m -> m instanceof Pillager && m != members.getFirst() && !SquadCalls.drummer(m)).toList());
+			for (int g = 0; g < GYROS && crews.size() >= 2; g++) {
+				List<Mob> crew = List.of(crews.removeFirst(), crews.removeFirst());
+				if (AircraftFlights.raider(level, crew, wanted, random)) {
+					foot.removeAll(crew);
+				}
+			}
+			if (foot.isEmpty()) {
+				return;
+			}
 		}
 		var biome = level.getBiome(centre);
 		EntityType<?> balloon = BuiltInRegistries.ENTITY_TYPE.getOptional(BALLOON).orElse(null);

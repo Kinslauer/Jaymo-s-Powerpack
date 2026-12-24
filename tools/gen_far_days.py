@@ -23,6 +23,7 @@ WORLDS = {
     "giant_ring": (52800, True),
     "rustfall": (7200, True),
     "glacia": (8160, True),
+    "solmere": (36000, True),
 }
 # the Pale Moon's noon (tick 48,000 of its stretched day) moved to home's full-moon midnight (18,000)
 MOON_SHIFT = 18000 - 6000 * 192000 // HOME

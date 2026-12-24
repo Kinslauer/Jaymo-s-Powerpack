@@ -29678,3 +29678,322 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   the drawn film at 16 moments (the camera and the timing have not changed since). The Second Defence was played from
   its recording as well. Not tested: under a shader pack, by ear (the
   cloud has no sound), on a kingdom's seat, in multiplayer, in the full pack, or on a real graphics card.
+
+## 0.24.88 (2026-12-23): The Reason teaser in the game, part 1 - the frozen field: two hosts, a stopped clock, one knight walking through it (#4035)
+
+- Andy (2026-12-23), of the drawn teaser: "this. was. incredible. can you do an in game render for both now?". His
+  answers on the questions pages: "Staged: the same shots and timing as the drawn films, acted by the game's real
+  models, animations and effects"; the teaser plays "Only by a command, for recording. Players don't run into it", "In
+  parts, each merged so you can watch it: the frozen field's opening and ending first"; for where: "Both: it plays
+  where I stand, and a second command finds a fitting place and takes me there"; "About 300: the front ranks as thick
+  as I drew them, thinner behind, and the orcs still coming over the hill"; "The film's own actor bodies, as in The
+  Long Defence, wearing the pack's real harness, helms, weapons and shields"; "Always a clear dawn on my screen,
+  whatever the world's own time and weather". From his notes on the drawn film: "Have him remove the plume helmet
+  sheate the sword, and drop the shield. The glyphs should follow him as he moves".
+- **`/kingdom film teaser [players]`** (op) plays it where you stand, on the world's own ground, facing the way you
+  face: the blue lion's men come from behind you, the orcs from ahead. 36 seconds, no words, no voice. Until the
+  middle parts exist it plays the opening and then the ending. No book and nobody in the world plays it.
+- **`/kingdom film place teaser`** (op) looks for open ground for it and takes you there, facing east so the sun comes
+  up behind the orcs. It plays nothing: look the place over, then run the first command. It reads the land as the
+  world would make it, out to 1,536 blocks, without loading any of it: dry, level within 3 blocks where the lines
+  fight, no forest, swamp, shore or realm's land. It can't see what was built or has grown there, and the film leaves
+  anything on its ground standing, so it looks for bare country first (grassland, a snowfield, desert) and takes country
+  where scattered trees grow (a savanna, a mountain meadow) only when it finds none, saying so. In either it prefers
+  a place whose far end rises 5 blocks or more (the orcs' hill).
+- **The opening** (26 s): the orcs come over the far end at a march, drums and horns going; both hosts break into a
+  run; ten knights ride in with couched lances, one of them over the front rank; arrows fill the air. A step before
+  the lines meet, time stops, with Time Stop's own look and sound from Jaymo's Powers when it is loaded: the drums and
+  horns cut dead, every man, horse and arrow hangs where it was, the front ranks caught in the middle of their blows.
+  One knight walks out between the lines with the glyphs about him, lifts off his plumed helm, sheathes his sword and
+  lets his shield fall, and walks down the gap to a farmer with a hoe. White.
+- **The ending** (10 s): out of the white he walks clear of the last of them; time starts; every arrow comes down
+  (one that lands on a man kills him, the rest stand in the turf); the lines meet, the horse comes down among the
+  orcs; Notus passes low overhead at its true size with a rider; black; the title and "what's yours".
+- **Who is in it**: 236 on foot in the two lines (thick in front, thinner behind) with the orcs' warlord and the
+  farmer, 40 more orcs on the march with 5 drummers wearing the game's waist drums, 3 horn blowers and 4 bearers, 10
+  knights on destriers and coursers of the pack's own breeds, 12 standards, 335 arrows. The men wear the pack's mail,
+  tabards with the lion, helms, plate and lion shields; the orcs their own gear and red shields. Low-end mode: 130
+  in the lines, 27 on the march and half of the arrows.
+- **The harness bends**: the pack's worn pieces are laid on the film's actors bone by bone, cut at the elbow, knee and
+  waist so a sleeve or a greave follows the arm or the leg (`FilmHarnessLayer`).
+- **On the land as it lies**: every figure stands on the ground under it, steps and banks included, under the crowns
+  of trees. The knight's close shots, his shield and what the camera looks at keep their heights by the ground under
+  his feet (within 4 blocks of him, easing to the land's own by 10), so a bank beside him doesn't leave the camera
+  looking up at his belt.
+- **Skipping** (hold sneak, or the Skip Film key) goes to the title's last second from anywhere, the stopped clock
+  included: the clock is started again and Time Stop's look taken off as it goes.
+- **Always a clear dawn**, on your screen only, whatever the world's hour and weather. Shader packs light the world
+  themselves and take none of the film's own light.
+- **Different from the drawn film**, each because of how the game works: the camera never changes its field of view
+  (a rule for every film here), so the drawn film's long-lens close shots of the knight are seen from about two
+  blocks, head to waist; standards are the game's banners and their cloth doesn't move in the wind; the knight's helm
+  has no glowing eye slit; without a rise at the far end the orcs come across the flat.
+- **Cost**: staging reads the ground once (about 11,000 columns) and makes the cast, before the first frame. While
+  the hosts run and after time starts, each tick sets about 300 figures' places and gaits and the arrows' places;
+  while the clock is stopped, only the knight and his shield. Each frame: the camera from its table and two ground
+  readings, and each actor's harness (4 to 12 baked pieces, turned into the actor's measure once and kept). Particles:
+  turf at most 6 a tick (120 a second) while the lines run and for a second and a half as they meet, blood where a man
+  falls; low-end mode shows every other one. Nothing runs when no film is playing, and the server only sends the one
+  packet that starts it.
+- For filming: `-Djaymoskingdoms.filmSlow=N` on a dev client plays any film N times slower by its own clock, so a
+  slow machine can capture every frame (the game's `/tick rate` can't slow the stopped part: a frozen game ticks at
+  full speed).
+- Classes: client `films/TeaserField` (new: the script), `TeaserKnight` (new: the knight's walk and his shield's
+  track, written by `tools/bake_teaser_knight.py` from the drawn film), `FilmHarnessLayer` (new), `FilmArrow` (new),
+  `FilmCamera`, `FilmActorRenderer`, `FilmGear`, `LoreFilmClient`, `WaistDrum`, mixins `FilmNoFiltersMixin`,
+  `FilmSlowClockMixin` (new); `films/FilmFields` (new: the finder), `LoreFilms`, `FilmActor`, `Moves`, mixin
+  `FilmFreeActorMixin` (new); `tools/teaser_moves.py` (new) and the film actor's model and animation files.
+- Played in a dev game in the cloud (Kingdoms, Powers and Kitchen, software drawing, no sound): on the flat test world
+  and on normal land, on open plains the second command chose 576 blocks from where it was asked (its first pick,
+  before it learned to look for bare country, was a savanna with trees all over the field). To the title card each
+  time; in low-end mode; skipped from inside the stopped clock, which left the world running and nothing of the film
+  behind.
+- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack, on a field
+  with a hill at its far end (none was within the search on the test world) and among trees.
+
+## 0.24.89 (2026-12-23): Immersive Paintings in the art trade - easel canvases for your own pictures, sold, stolen and fenced like any work; graffiti is vandalism (#4037)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods, and picked on the picks page: Immersive
+  Paintings (GPL-3.0-only, by Conczin / Luke100000) ships unchanged, tied into the art trade. Its picks: "Only at our
+  easel: using it with a blank canvas and dyes opens his upload screen, and painting it takes the time and dyes it takes
+  now" (i1); "A player's upload is a signed work like a painter's, so it sells, can be stolen and can be fenced" (i2);
+  "Keep. Graffiti on a realm's walls is vandalism: a crime, and guards scrub it off" (i3); his 25 bundled pictures
+  "Switch them off. They aren't Conczin's to give" (i4); frames and depth "Keep" (i5); his server settings as they are:
+  anyone can upload, everyone sees everyone's pictures, unsafe pictures blurred (i6).
+- **The easel** (i1): his painting and glowing painting are no longer crafted. With his mod loaded, our easel stretches
+  a canvas instead of painting a random picture: the same hold-use, 5 seconds and one dye a block, and the same grade
+  by Painter rank, now in sizes up to 4x4 (sneak and use the easel to pick). A glow ink sac in the pack makes it a
+  glowing canvas. Hung, the canvas opens his screen as usual; only its painter can put a picture on it, only their own
+  upload, and only one that fits the canvas. Then the picture is set for good (frame, material and depth can still be
+  changed). His screen opens once the canvas is hung rather than at the easel itself, because his screen works on a
+  hung picture.
+- **Works of art** (i2): the canvas carries the painter's signed work, so the tooltip shows its grade and painter, it
+  sells to nobles (who hang it on the walls round their seat), and on a realm's wall it can't be knocked off or
+  changed: sneak and hold use to lift it, the same theft, stolen mark, masterwork cry, swap and fence as a vanilla work.
+  Sneaking at one of his pictures no longer opens his screen.
+- **Taken down** (i5): any of his pictures comes down as itself, with its work, picture, frame, material and depth,
+  and goes back up the same.
+- **Graffiti** (i3): spraying a picture on where a realm's law holds is vandalism (`Theft.Crime.GRAFFITI`, light, cried
+  as vandalism). Seen or not, the nearest free guard of that realm walks over and scrubs it off: four seconds of
+  brushing and splashes, and it is gone. Creative players and those who may take the realm's things aren't charged.
+- **Bundled pictures off** (i4): set in his config at start and before every data pack load (by reflection).
+- Cost: nothing per tick unless graffiti is waiting on a realm's wall; then every half second, for each one loaded, a
+  look for guards within 24 blocks and a path. The waiting list only holds loaded graffiti.
+- Classes: `ImmersiveArt` (new), `ImmersiveLink` (new: the only class that uses his), `Artworks` (canvas component, works
+  on any hung picture), `EaselPainting`, `PaintingTheft`, `ArtDealing`, `Painters`, `Theft`, `Commandments`, `Echoes`,
+  client `ProvenanceTooltips`; mixins `paintings/ImmersivePaintingItemMixin`, `PaintingEditPayloadMixin`,
+  `ImmersivePaintingEntityMixin` (optional, only with his mod); recipe overrides for his painting and glowing painting.
+- Built; not played. Not checked in a running game: the mixins applying, his screen refusing a picture with our
+  message, nobles hanging a canvas, guards scrubbing graffiti, his bundled pictures being gone.
+
+## 0.24.90 (2026-12-23): the tower of light, and Solmere's beasts (#4038)
+
+- **The tower of light** (Silveran666's, with their permission) stands on its own small island in Solmere's sea, with its floating platforms and the great seal over it.
+- **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
+- For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
+- Game tests pass; not played.
+
+## 0.24.91 (2026-12-24): town golems in 3D armour and arms (#4039)
+
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
+
+## 0.24.92 (2026-12-24): Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane (#4041)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods. Immersive Aircraft (GPL-3.0-only, by
+  Conczin / Luke100000) has no 26.3 build yet, so the pack ships its 1.7.0 source ported to 26.3 under its own name and
+  with Conczin credited (ports/immersive-aircraft, PORT.md lists every change). Everything the pack changes sits in
+  Jaymo's Kingdoms (AircraftCompat) and Jaymo's Powers, so his own jar can take over once he releases for 26.3.
+- **No biplane** ("Cut: too modern for the pack"): it has no recipe, isn't in the creative tab (whose icon is now the
+  gyrodyne), and nobody sells it. The bamboo hopper, which took two biplanes, takes two propellers instead.
+- **Gyrodyne at steam town tier**, with the rest: steam town aeronauts sell the gyrodyne (18 emeralds' worth), the
+  quadrocopter, a builder's hover (24), the bamboo hopper (28) and the airship (32), one of each a day. The cargo
+  airship and the warship are built.
+- **The bamboo hopper by the water**: fishermen in towns by the sea or a river, and on island and raft havens, sell it too
+  (32), since it lands on water.
+- **Iron parts from Tinkers or the steam towns**: the hull, propeller, bomb bay, hull plating, landing gear, industrial
+  gears, steel boiler and sturdy pipes are forged at the Tool Station (see Jaymo's Powers) or bought from a steam town's
+  tinkers (5 to 16). The wood, copper and cloth parts (boiler, engine, sail, gyroscopes, engines' upgrades) stay on the
+  grid.
+- **Coke is the best fuel**: coal coke runs an engine for 3,200 ticks (twice coal), a block of it 32,000. Steam town
+  engineers already sell both.
+- **Bombs break blocks**, as the ships' bomb hatches do.
+- **Where they fly**: the Overworld, the Nether, the Cloud Sea and the Aether. Every other dimension (deep space, the
+  Moon, the End...) refuses them: "there's no air to fly on".
+- **HUD**: the electronic gyroscope's HUD is drawn only while flying, not while standing on the ground or floating.
+- **Keys**: his defaults that clashed with the pack's are moved: leave the aircraft on U (was R, a power's first ability),
+  boost on N (was B, a power's fourth ability), mouse steering on P (was `, combat mode and the backpack) and look
+  around on J (was Left Alt, the dodge). His keys only count for the key clash window while you're aboard one of his
+  aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
+- Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
+  haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.94 (2026-12-24): towns answer a player's blasts: crime, disaster, rebuilt seats, fear (#4036)
+
+- **A crime** (Andy's destruction picks, 2026-12-23): a player's blast that wrecks a realm's buildings (a meteor, a power,
+  TNT they set off) is now Wrecking the Town, weighed by how much broke (light, middling, heavy), cried out by anyone who
+  saw it, and found out anyway when 200 blocks or more go. Not a crime against a realm at war with yours, or your own.
+  Siege engines stay the wall-breaking crime (`Strikes`, `Theft.Crime.WRECKING`).
+- **Who did it**: folk who had you in sight while the rock was coming down, or saw it come from you, tie it to you; the
+  talk of the meteor then names you ("That crater 40 blocks north of here? Aldric did that.") (`Oddities`).
+- **Guards come**: a blast now draws the guard to look, like a gunshot (`BlastFright` through `Uproar.loud`).
+- **A disaster**: a strike of 200 blocks, 3 dead, or 60 blocks out of the castle seat is a great strike: the news goes out,
+  the treasury pays, the ruler answers by temper, relief quests appear, and the town remembers it for years, naming you if
+  it knows (`DisasterRelief.strike`, `DisasterMemory`).
+- **The bill**: the town pays for its mending, then sets the cost on whoever it blames as a bounty (`Bounties.bill`).
+- **Castle seats rebuilt**: a seat is written down block by block once its chunks are loaded (`SeatPlans`, files in
+  `jaymoskingdoms_seats/`); what a strike broke of it goes to the realm's builders to lay back, like a siege breach
+  (`CityMending.seat`).
+- **Court moves**: if the seat has no room left to hold court, court moves to the best room left in another of the realm's
+  buildings, or to a vassal's keep, and comes home once the builders are done.
+- **Fear**: a new reason to leave, building for a few days after a great strike, stronger for those whose own home was
+  hit, fading as the town is mended ("Not staying where the sky falls on us") (`Emigrants`).
+- **Standing**: after a great strike your standing there drops hard, the timid run from you on sight for a few days, and a
+  ruler of a warlike temper may call it an act of war if you rule or serve a realm.
+- Game tests: `StrikeTests` (weights, disaster marks, a seat's plan and what a blast took). Built; not played.
+
+## 0.24.95 (2026-12-24): Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (#4044)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "NPCs flying them": steam town aeronauts, sky pirates and realm air
+  patrols fly gyrodynes on patrol and into fights, and kill the pilot and it goes down (biplanes are cut from the pack,
+  so gyrodynes and warships it is).
+  - A steam town with a player about keeps one of its folk up in a gyrodyne, circling the town. He goes for sky
+    pirates in reach, and for anyone who shoots at him.
+  - A realm's patrol airship, or a sky cove's airship, under way with a player about takes on a wing: a gyrodyne, or a
+    warship one time in three. It keeps station off her quarter and goes for whatever she is fighting, or for what is
+    in its own reach (for the pirates any player and the realm's flyers; for the realm the pirates). With her gone it
+    makes for home. A wing shot down is replaced only after five minutes.
+  - Gyrodynes make runs at a foe with a heavy crossbow on the nose, firing when the foe is off the nose, breaking off
+    and coming round again. Warships circle a foe while the gunner in the turret and the two mounted crossbows shoot.
+    They carry arrows for it, and coke in the boilers.
+  - With nobody of ours at the controls (pilot dead, downed or thrown out) the engine is cut and it sinks or falls. A
+    player who climbs into the empty pilot's seat has a craft of their own.
+- "Cargo Airship": with two steam towns or more, now and then a cargo airship comes in from another town, hangs over
+  the town's bell for half a minute, then sets off for the next town. Its hold carries a chest's worth of the steam
+  towns' goods (coke, iron, copper, coal, glass, bricks...), which fall where it comes down if it is shot down.
+- "Banners and dyes": a realm's or steam town's craft fly its banner and its colour on bags and hull; a sky pirate's
+  are black with a white skull banner. A player's own craft fly whatever banner they hang, as before.
+- They come and go out of every player's sight: none is put out with a player within 56 blocks of where it appears,
+  and one with no player within 176 blocks is put away.
+- Cost: each flight does a few sums a tick, one search of its surroundings a second and a ground check ahead every
+  half second, in loaded chunks only. Every ten seconds, a check over the steam towns and the patrol and pirate
+  airships. Nothing is held in memory past a craft's unloading.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.96 (2026-12-24): The Solmeri and their ships (#4043)
+
+- **Solmere's people** are villagers dressed in one uniform of three cuts (a long coat, a flying suit, old court dress): warriors with bronze plates, children without the bronze, the ruler in its colours turned round. Drawn by Codex.
+- **Three ships** fly between the round town, the great castle, the desert town, the white city and the harbour with crews of their own, and lie three minutes at each. Climb aboard by the ladders at her sides and ride along; her captain keeps the wheel. Kill him and she drifts, and it is three days before another crew takes her out.
+- For us: `SolmereShips`, `ZFighterFolk#solmeri`, `tools/castle_downloads/cut_ships.py`; a ship borne up whatever her cloth may have 12,000 blocks; `SolmeriTests`.
+
+## 0.24.97 (2026-12-24): Immersive Machinery joins the pack: steam towns dig, keep a storehouse bee and a field sheep; Tideborn sell the copperfin (#4046)
+
+- Andy's Immersive Machinery picks (2026-12-23). Conczin's Immersive Machinery 0.2.3 (GPL-3.0, his permission to port)
+  is ported to 26.3 as its own jar (`ports/immersive-machinery`, name kept, Conczin credited; it needs Immersive
+  Aircraft, which the pack already has). The tunnel digger's sound uses freesound.org sound 555048 by GregorQuendel
+  (CC BY 4.0), credited in the port's PORT.md and in the jar.
+- "Tunnel Digger" (m1): a steam town machine for mines. Steam town engineers sell the tunnel digger (and the iron drill
+  for it). What it digs goes into its hold, as it always did. Its tunnels can bring the roof down: now and then a block
+  it digs out of stone with stone overhead sets the roof shaking, the same cave-in as a player's pick, never two within
+  six blocks of each other.
+- "Bamboo Bee" (m2): kept for players. A steam town with two storehouse chests or more keeps a bamboo bee in its
+  storehouse, set to carry from the first chest to the others.
+- "Redstone Sheep" (m3): kept for players. Each steam town lays a small field on free deck (seven by seven, watered,
+  sown) and keeps a redstone sheep on it. The town keeps its boiler fed and empties its harvest into the storehouse.
+  Steam town tinkers sell the redstone mechanism for building your own.
+- A steam town's bee or sheep that goes missing (taken or killed) is replaced only after a day.
+- "Copperfin" (m4): Tideborn havens' fishermen sell the copperfin, for the drowned courts, sunken ships and wrecks.
+- Not played yet: none of the machines has been seen working in the pack.
+
+## 0.24.98 (2026-12-24): Steam town flyers keep to the Cloud Sea's own height (#4045)
+
+- The steam towns' gyrodyne patrols and cargo airships (they fly over the Cloud Sea, where the steam towns stand)
+  judged the ground under them by the whole world's height there, which over the Cloud Sea can be an Aether island
+  overhead. They would have climbed toward it instead of circling the town. They now read the ground of the band they
+  fly in, as the steam towns' own airships do, both where they appear and as they fly.
+- Not played: built only.
+
+## 0.24.99 (2026-12-24): Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (#4049)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 1. Conczin's Immersive Pillagers (GPL-3.0, his permission to port)
+  is carried into Kingdoms, credited in `licenses/immersive-pillagers/NOTICE`.
+- "Undead illager looks and voices" (p1): the Reaper's host (reaped pillagers, vindicators and evokers) now look like his
+  undead illagers: his model and skins, a quicker, jerkier stride, the vindicator drawing its axe only to fight and the
+  evoker holding what it has only while it casts. They speak with his idle, hurt and death sounds instead of a lowered
+  living illager's. (`client/reaped/ReapedModel`, `ReapedClient`, `reaped/ReapedVoices`; tools/gen_reaped.py no longer
+  writes the skins.)
+- "Item art" (p2): the blank/wanted poster, raider's horn, rusty key, evoker's notes and crude totem wear his item art.
+- "Reinforced Chest" (p3): the chest in an illager camp's lab is a Reinforced Chest, an iron-bound chest that shrugs off
+  blasts and never joins a neighbour. Its lock is the same as before: a rusty key turns it (with its own unlock sound),
+  or a lockpick picks it at the same level. Broken once open, it drops itself. (`ReinforcedChest`,
+  `client/ReinforcedChestRenderer`)
+- "His five documents" (p7): evoker's notes open as a book of his five papers (Military Doctrine, On Death, Experiment
+  Seven, Undeath, Totem Prototype), one a page. Every sheaf holds all five, so they still stack for the totem working,
+  and reading still teaches a little of the illager tongue once a day.
+- Built; not played.
+
+## 0.25.0 (2026-12-24): Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (#4050)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 2. Conczin's Immersive Pillagers (GPL-3.0, his permission to port),
+  credited in `licenses/immersive-pillagers/NOTICE`.
+- "His places" (p4): his raider camp (plains, meadows, light forests), raider lab (dark forest, old taigas), desert lab
+  and snow lab now stand in the world as illager sites. His blocks are kept; his mobs are swapped for posts of our own
+  illagers (a camp keeps a captive), held like the other illager sites by world tier, and his loot for ours. The labs'
+  iron-bound caches are Reinforced Chests with the lab's loot, locked: a rusty key or a lockpick at the same level.
+  His buried remains (five, and a desert one) lie under plains, meadows and deserts: a dig site with bones, a little
+  of the old illagers' things, now and then a rusty key or evoker's notes. (`IllagerSites`, `RaiderSitePosts`,
+  `tools/immersive_pillagers_sites.py`)
+- "Gyrodyne raiders" (p5): with Immersive Aircraft in the pack, about one illager hit squad in four comes with a gyrodyne
+  or two overhead, two pillagers to each: one flies, one shoots. One in three carries a rotary cannon on its turret,
+  the rest a heavy crossbow on the nose. They make runs at the player the squad came for and at whoever shoots at
+  them; a town's flyers go for them. Kill the pilot and it falls; climb in and it's yours. (`AircraftFlights`,
+  `SquadMounts`)
+- "Horns and drums" (p6, our own version and sounds): about half the hit squads come loud. One pillager slings a drum
+  and beats it with two bones as they march, quicker once they're on you; struck or crowded he takes his crossbow up.
+  Their leader blows a horn as the squad first comes into your sight and the charge as it closes. The horn calls are
+  new and our own (`tools/gen_squad_horn.py`); the drum is the camps' drum. (`SquadCalls`, client `WaistDrum`)
+- Built; not played.
+
+## 0.25.1 (2026-12-24): Sorcerer's air jump waits for its own press when the steampunk leggings' jet took this one (#4051)
+
+- With Immersive Armors' steampunk leggings on, a sorcerer's second jump no longer fires on the same press as the steam
+  jet: the jet's press is its own and the sorcerer's jump waits for the next (`client/SorcererJumpClient`, asking Jaymo's
+  Powers' `SteamThrustClient`).
+- Built; not played.
