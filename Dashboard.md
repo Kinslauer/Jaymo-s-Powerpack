@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 02:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 07:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
 - [ ] #4054 Your own golden arms: throws, carrying, ki and a longer pack (Powers, Kingdoms, 2026-12-24)
 - [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
 - [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3983 The Unbound: the scout swarm's ultimate (Powers, 2026-12-22)
 - [ ] #3982 The nanite nest: Shardlings, Sentries and Lurkers at the crater, and cold that freezes nanites (Powers, 2026-12-22)
 - [ ] #3981 the crouch ring: who could spot you and where from, and a bigger stealth eye (Kingdoms, 2026-12-22)
-- [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
-- …and 1637 older ones.
+- …and 1638 older ones.
 
 ## Health
 
