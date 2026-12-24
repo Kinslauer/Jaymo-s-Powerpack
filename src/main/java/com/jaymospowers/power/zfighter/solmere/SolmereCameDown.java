@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class SolmereCameDown {
+	static final String TALE = "the_one_who_came_down";
 	/** On whoever of them is by a door on Solmere: there while a player who knows them is, never kept. */
 	static final String GUEST_TAG = "jaymospowers_solmeri_guest";
 	/** Each is out of the fight at this share of their health. */
@@ -199,16 +200,23 @@ public final class SolmereCameDown {
 
 	// ---- asked of Kingdoms --------------------------------------------------------------------------------------------------
 
-	private static @Nullable PathfinderMob who(ServerPlayer player, String method, String role) {
-		return KingdomsCompat.call("CameDown", method, new Class<?>[] {ServerPlayer.class, String.class}, null, player, role) instanceof PathfinderMob mob ? mob : null;
+	static @Nullable PathfinderMob who(ServerPlayer player, String tale, String role) {
+		return KingdomsCompat.call("CameDown", "who", new Class<?>[] {ServerPlayer.class, String.class, String.class}, null, player, tale, role) instanceof PathfinderMob mob ? mob : null;
 	}
 
-	private static @Nullable BlockPos place(ServerPlayer player, String key) {
-		return KingdomsCompat.call("CameDown", "place", new Class<?>[] {ServerPlayer.class, String.class}, null, player, key) instanceof BlockPos at ? at : null;
+	/** {@link #who}; there again if they went missing and {@code player} is by the tale's place {@code key}. */
+	static @Nullable PathfinderMob needed(ServerPlayer player, String tale, String role, String key) {
+		return KingdomsCompat.call("CameDown", "needed", new Class<?>[] {ServerPlayer.class, String.class, String.class, String.class}, null, player, tale, role, key)
+			instanceof PathfinderMob mob ? mob : null;
 	}
 
-	private static String told(ServerPlayer player, String what) {
-		return KingdomsCompat.call("CameDown", what, new Class<?>[] {ServerPlayer.class}, "", player) instanceof String s ? s : "";
+	static @Nullable BlockPos place(ServerPlayer player, String tale, String key) {
+		return KingdomsCompat.call("CameDown", "place", new Class<?>[] {ServerPlayer.class, String.class, String.class}, null, player, tale, key) instanceof BlockPos at ? at : null;
+	}
+
+	/** {@code what} ({@code instance} or {@code giver}) of {@code player}'s {@code tale}; empty if they aren't in it. */
+	static String told(ServerPlayer player, String tale, String what) {
+		return KingdomsCompat.call("CameDown", what, new Class<?>[] {ServerPlayer.class, String.class}, "", player, tale) instanceof String s ? s : "";
 	}
 
 	private static void fights(PathfinderMob mob, boolean on) {
@@ -223,7 +231,7 @@ public final class SolmereCameDown {
 		}
 	}
 
-	private static CompoundTag look(PathfinderMob mob) {
+	static CompoundTag look(PathfinderMob mob) {
 		// (with his clothes: a farmhand's are his own)
 		return KingdomsCompat.call("ZFighterFolk", "look", new Class<?>[] {Entity.class}, null, mob) instanceof CompoundTag tag ? tag.copy() : new CompoundTag();
 	}
@@ -241,7 +249,7 @@ public final class SolmereCameDown {
 	}
 
 	public static @Nullable String check(ServerPlayer player, String op, String arg) {
-		String instance = told(player, "instance");
+		String instance = told(player, TALE, "instance");
 		if (instance.isEmpty()) {
 			return null;
 		}
@@ -249,7 +257,7 @@ public final class SolmereCameDown {
 			// (for everyone who shares it: the step is over for them all at once)
 			End how = End.valueOf(arg.toUpperCase(Locale.ROOT));
 			for (ServerPlayer p : player.level().getServer().getPlayerList().getPlayers()) {
-				if (p == player || told(p, "instance").equals(instance)) {
+				if (p == player || told(p, TALE, "instance").equals(instance)) {
 					end(p, instance, how);
 				}
 			}
@@ -265,8 +273,8 @@ public final class SolmereCameDown {
 	}
 
 	private static void begin(ServerPlayer player, String instance) {
-		BlockPos at = place(player, "field");
-		PathfinderMob dob = who(player, "needed", "dob"), ilvane = who(player, "needed", "ilvane"), orrend = who(player, "needed", "orrend");
+		BlockPos at = place(player, TALE, "field");
+		PathfinderMob dob = needed(player, TALE, "dob", "barn"), ilvane = needed(player, TALE, "ilvane", "barn"), orrend = needed(player, TALE, "orrend", "barn");
 		if (at != null && dob != null && ilvane != null && orrend != null && player.isAlive() && player.level() == dob.level() && player.distanceTo(dob) < LEFT) {
 			begin(player, instance, dob, ilvane, orrend, Vec3.atBottomCenterOf(at));
 		}
@@ -290,11 +298,11 @@ public final class SolmereCameDown {
 		}
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = server.overworld();
-		PathfinderMob dob = who(player, "who", "dob");
+		PathfinderMob dob = who(player, TALE, "dob");
 		PathfinderMob home = Solmeri.in(level).stream().filter(m -> m.hasAttached(HAND) && m.getAttached(HAND).instance().equals(instance)).findFirst().orElse(null);
 		Map<String, Someone> them = new HashMap<>();
 		for (String role : List.of("dob", "ilvane", "orrend")) {
-			PathfinderMob mob = role.equals("dob") && home != null ? home : who(player, "who", role);
+			PathfinderMob mob = role.equals("dob") && home != null ? home : who(player, TALE, role);
 			if (mob != null) {
 				them.put(role, new Someone(mob.getName().getString(), look(mob)));
 			}
@@ -303,7 +311,7 @@ public final class SolmereCameDown {
 		if (how == End.HANDED) {
 			SolmereVisitors.earn(player);
 		}
-		BlockPos wall = place(player, "barn");
+		BlockPos wall = place(player, TALE, "barn");
 		if (how.stays()) {
 			if (home != null) {
 				Hand h = home.getAttached(HAND);
@@ -312,8 +320,8 @@ public final class SolmereCameDown {
 				home.setAttached(HAND, new Hand(List.copyOf(friends), h.instance(), h.wall(), h.farmer()));
 			} else if (dob != null && wall != null) {
 				// (hidden, he comes back up the lane)
-				BlockPos lane = how == End.HID ? place(player, "lane") : null;
-				settle(dob, new Hand(List.of(player.getUUID()), instance, wall, told(player, "giver")), lane == null ? wall : lane);
+				BlockPos lane = how == End.HID ? place(player, TALE, "lane") : null;
+				settle(dob, new Hand(List.of(player.getUUID()), instance, wall, told(player, TALE, "giver")), lane == null ? wall : lane);
 			}
 		} else if (dob != null) {
 			turn(dob);
@@ -321,7 +329,7 @@ public final class SolmereCameDown {
 			SolmereThrone.go(dob, level.getGameTime());
 		}
 		for (String role : List.of("ilvane", "orrend")) {
-			PathfinderMob mob = who(player, "who", role);
+			PathfinderMob mob = who(player, TALE, role);
 			if (mob != null) {
 				SolmereThrone.go(mob, level.getGameTime());
 			}
@@ -356,7 +364,7 @@ public final class SolmereCameDown {
 			|| mob instanceof PathfinderMob && Solmeri.home((PathfinderMob)mob) == null && cast(mob);
 	}
 
-	private static boolean cast(Entity mob) {
+	static boolean cast(Entity mob) {
 		return Boolean.TRUE.equals(KingdomsCompat.call("CameDown", "tales", new Class<?>[] {Entity.class}, false, mob));
 	}
 
@@ -696,30 +704,40 @@ public final class SolmereCameDown {
 	}
 
 	/** A place to stand beside somebody's door near {@code player}, not taken by another of them; null if none is near. */
-	private static @Nullable BlockPos door(ServerLevel level, ServerPlayer player, String role) {
+	static @Nullable BlockPos door(ServerLevel level, ServerPlayer player, String role) {
 		int skip = role.equals("orrend") ? 1 : 0;
 		for (Solmeri.Home home : Solmeri.HOMES) {
 			if (home.standing() > Solmeri.WARRIOR || home.at().distToCenterSqr(player.position()) > DOORS_NEAR * DOORS_NEAR || SolmereVisitors.inCastle(home.at())
 				|| !level.isPositionEntityTicking(home.at())) {
 				continue;
 			}
-			for (BlockPos p : BlockPos.betweenClosed(home.at().offset(-DOOR, -2, -DOOR), home.at().offset(DOOR, 2, DOOR))) {
-				if (!(level.getBlockState(p).getBlock() instanceof DoorBlock) || level.getBlockState(p.below()).getBlock() instanceof DoorBlock) {
-					continue;
-				}
-				Direction facing = level.getBlockState(p).getValue(DoorBlock.FACING);
-				for (Direction out : List.of(facing.getOpposite(), facing)) {
-					BlockPos beside = p.relative(out).relative(out.getClockWise());
-					if (stands(level, beside) && GUESTS.values().stream().noneMatch(m -> m.blockPosition().closerThan(beside, 2.0)) && skip-- <= 0) {
-						return beside.immutable();
-					}
+			BlockPos at = door(level, home, skip);
+			if (at != null) {
+				return at;
+			}
+			skip = 0;
+		}
+		return null;
+	}
+
+	/** Beside {@code home}'s door, clear of any of them; the next such place after {@code skip} of them. */
+	static @Nullable BlockPos door(ServerLevel level, Solmeri.Home home, int skip) {
+		for (BlockPos p : BlockPos.betweenClosed(home.at().offset(-DOOR, -2, -DOOR), home.at().offset(DOOR, 2, DOOR))) {
+			if (!(level.getBlockState(p).getBlock() instanceof DoorBlock) || level.getBlockState(p.below()).getBlock() instanceof DoorBlock) {
+				continue;
+			}
+			Direction facing = level.getBlockState(p).getValue(DoorBlock.FACING);
+			for (Direction out : List.of(facing.getOpposite(), facing)) {
+				BlockPos beside = p.relative(out).relative(out.getClockWise());
+				if (stands(level, beside) && GUESTS.values().stream().noneMatch(m -> m.blockPosition().closerThan(beside, 2.0)) && skip-- <= 0) {
+					return beside.immutable();
 				}
 			}
 		}
 		return null;
 	}
 
-	private static boolean stands(ServerLevel level, BlockPos at) {
+	static boolean stands(ServerLevel level, BlockPos at) {
 		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()
 			&& level.getFluidState(at).isEmpty() && !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty();
 	}

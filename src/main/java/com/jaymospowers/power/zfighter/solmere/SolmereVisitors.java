@@ -140,7 +140,7 @@ public final class SolmereVisitors {
 
 	/** Whether the Solmeri are after {@code player}. */
 	static boolean crossed(ServerPlayer player) {
-		return of(player).crossed() && !SolmereThrone.holds(player);
+		return of(player).crossed() && !SolmereThrone.holds(player) && !SolmereChild.carries(player);
 	}
 
 	/** Kingdoms' tag on a player born Solmeri: one of their own, who needs nobody's leave. */
@@ -172,6 +172,10 @@ public final class SolmereVisitors {
 	/** {@code player} has crossed them; {@code key}: what the nearest of them says to it. */
 	static void cross(ServerPlayer player, String key) {
 		Visit v = of(player);
+		if (SolmereChild.carries(player)) {
+			// (nobody lifts a hand to whoever has the child with them)
+			return;
+		}
 		if (SolmereHearing.carries(player) && !key.equals("struck") && !key.equals("child")) {
 			return;
 		}
@@ -271,8 +275,8 @@ public final class SolmereVisitors {
 			// (a new day of theirs)
 			v = new Visit(0, now, 0, false, v.earned());
 		}
-		if (SolmereHearing.carries(player) && !v.crossed()) {
-			// (whoever brings the letter is heard first: their day waits)
+		if (SolmereChild.carries(player) || SolmereHearing.carries(player) && !v.crossed()) {
+			// (whoever brings the letter is heard first, and whoever brings the child sees her home: their day waits)
 			player.setAttached(VISIT, new Visit(v.here(), now, v.told(), false, v.earned()));
 			return;
 		}
@@ -337,7 +341,7 @@ public final class SolmereVisitors {
 			if (!e.getValue().equals(mob.getUUID())) {
 				continue;
 			}
-			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || SolmereHearing.carries(player) || mob.distanceTo(player) > SENT * 1.5) {
+			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || SolmereHearing.carries(player) || SolmereChild.carries(player) || mob.distanceTo(player) > SENT * 1.5) {
 				SENT_TO.remove(e.getKey());
 				return false;
 			}

@@ -144,13 +144,13 @@ final class DobsWall {
 	}
 
 	/** With no ground for it: somewhere to stand a little way off. */
-	private static BlockPos spot(ServerLevel level, BlockPos home) {
+	static BlockPos spot(ServerLevel level, BlockPos home) {
 		BlockPos off = home.offset(NEAREST, 0, 0);
 		return Loaded.made(level, off) ? Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, off), 6) : home;
 	}
 
 	/** The evenest open ground near {@code home} nobody has built on, not too far off; null if there is none. */
-	private static @Nullable BlockPos choose(ServerLevel level, BlockPos home) {
+	static @Nullable BlockPos choose(ServerLevel level, BlockPos home) {
 		record Try(BlockPos at, int score) {
 		}
 		List<Try> tries = new ArrayList<>();
@@ -205,12 +205,19 @@ final class DobsWall {
 
 	// ---- laid out -----------------------------------------------------------------------------------------------------------
 
-	private static void set(ServerLevel level, BlockPos at, int x, int y, int z, BlockState state) {
+	static void set(ServerLevel level, BlockPos at, int x, int y, int z, BlockState state) {
 		level.setBlock(at.offset(x, y, z), state, FLAGS);
 	}
 
 	/** The ground evened, the barn put up and the wall begun, with {@code at} its middle. */
 	static void build(ServerLevel level, BlockPos at) {
+		even(level, at);
+		barn(level, at);
+		wall(level, at, BEGUN);
+	}
+
+	/** The ground of one with {@code at} its middle, cleared and level. */
+	static void even(ServerLevel level, BlockPos at) {
 		for (int x = X0; x <= X1; x++) {
 			for (int z = Z0; z <= Z1; z++) {
 				BlockPos column = at.offset(x, 0, z);
@@ -230,11 +237,9 @@ final class DobsWall {
 				}
 			}
 		}
-		barn(level, at);
-		wall(level, at, BEGUN);
 	}
 
-	private static void barn(ServerLevel level, BlockPos at) {
+	static void barn(ServerLevel level, BlockPos at) {
 		BlockState boards = Blocks.SPRUCE_PLANKS.defaultBlockState(), post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
 		BlockState slope = Blocks.DARK_OAK_STAIRS.defaultBlockState();
 		for (int x = BARN_X0; x <= BARN_X1; x++) {
@@ -332,7 +337,7 @@ final class DobsWall {
 		}
 		for (ServerPlayer player : level.players()) {
 			// (he has the cart up for as long as he is looking for its wheel)
-			Mob dob = Tales.atStep(player, TALE, "cart") ? CameDown.who(player, "dob") : null;
+			Mob dob = Tales.atStep(player, TALE, "cart") ? CameDown.who(player, TALE, "dob") : null;
 			if (dob != null && dob.distanceToSqr(player) < 64.0 * 64.0) {
 				lift(level, dob);
 			}
@@ -347,7 +352,7 @@ final class DobsWall {
 	static final int LEFT = 20 * 60 * 10;
 
 	/** One piece: its block, its middle in the cart (across, up, along), its size, and how far it is turned about the axle (degrees). */
-	private record Piece(BlockState state, Vector3f at, Vector3f size, float turn) {
+	record Piece(BlockState state, Vector3f at, Vector3f size, float turn) {
 	}
 
 	private static final List<Piece> CART = List.of(
@@ -378,7 +383,15 @@ final class DobsWall {
 		}
 		Cart cart = new Cart();
 		CARTS.put(dob, cart);
-		for (Piece p : CART) {
+		cart.pieces.addAll(made(level, CART));
+		follow(dob, cart);
+		cart.pieces.forEach(level::addFreshEntity);
+	}
+
+	/** The pieces of a cart, not in the world yet; never kept with it. */
+	static List<Display.BlockDisplay> made(ServerLevel level, List<Piece> of) {
+		List<Display.BlockDisplay> out = new ArrayList<>();
+		for (Piece p : of) {
 			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
 			d.setBlockState(p.state());
 			d.addTag(CART_TAG);
@@ -387,10 +400,16 @@ final class DobsWall {
 			Vector3f corner = new Vector3f(p.size()).mul(-0.5F).rotate(turn).add(p.at());
 			d.setTransformation(new Transformation(corner, turn, new Vector3f(p.size()), new Quaternionf()));
 			PIECES.add(d.getUUID());
-			cart.pieces.add(d);
+			out.add(d);
 		}
-		follow(dob, cart);
-		cart.pieces.forEach(level::addFreshEntity);
+		return out;
+	}
+
+	static void gone(List<Display.BlockDisplay> pieces) {
+		for (Display.BlockDisplay d : pieces) {
+			PIECES.remove(d.getUUID());
+			d.discard();
+		}
 	}
 
 	private static void follow(Mob dob, Cart cart) {
@@ -415,10 +434,7 @@ final class DobsWall {
 			}
 			long now = level.getGameTime();
 			if (dob.isRemoved() || cart.until != 0L && now > cart.until || cart.pieces.stream().anyMatch(Display.BlockDisplay::isRemoved)) {
-				for (Display.BlockDisplay d : cart.pieces) {
-					PIECES.remove(d.getUUID());
-					d.discard();
-				}
+				gone(cart.pieces);
 				it.remove();
 			} else if (cart.until == 0L) {
 				follow(dob, cart);

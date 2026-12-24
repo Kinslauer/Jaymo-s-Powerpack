@@ -25,7 +25,7 @@ public final class SolmereTalk {
 		if (!(npc instanceof PathfinderMob mob)) {
 			return false;
 		}
-		if (SolmereCameDown.talk(player, mob) || SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
+		if (SolmereChild.talk(player, mob) || SolmereCameDown.talk(player, mob) || SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
 			return true;
 		}
 		if (SolmereVisitors.crossed(player)) {
