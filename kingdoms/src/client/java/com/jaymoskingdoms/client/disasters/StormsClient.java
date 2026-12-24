@@ -14,10 +14,12 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.6.12) The client's side of the storms: keeps its copy of the cells and tornadoes ({@link StormNet.Sync}) moving
@@ -54,6 +56,8 @@ public final class StormsClient {
 	static SpriteSet cloudSprites;
 	private static SpriteSet funnelSprites;
 	private static float cloudCarry;
+	/** The world the cells we hold are for (the Overworld's or Solmere's). */
+	private static @Nullable ResourceKey<Level> lastWorld;
 
 	private StormsClient() {
 	}
@@ -88,7 +92,13 @@ public final class StormsClient {
 		if (level == null || minecraft.isPaused()) {
 			return;
 		}
-		if (level.dimension() != Level.OVERWORLD) {
+		if (level.dimension() != lastWorld) {
+			// (the cells we hold are the last world's: the new one's come with its next update)
+			lastWorld = level.dimension();
+			Storms.CLIENT = List.of();
+			Storms.CLIENT_TORNADOES = List.of();
+		}
+		if (!Storms.stormy(level)) {
 			Storms.clientRain = Math.max(0.0F, Storms.clientRain - EASE * 4.0F);
 			Storms.clientThunder = Math.max(0.0F, Storms.clientThunder - EASE * 4.0F);
 			return;

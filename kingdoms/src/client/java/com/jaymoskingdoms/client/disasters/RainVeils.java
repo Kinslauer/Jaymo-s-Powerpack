@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -58,7 +57,7 @@ public final class RainVeils {
 	private static void render(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
-		if (level == null || shaders || level.dimension() != Level.OVERWORLD || Storms.CLIENT.isEmpty()) {
+		if (level == null || shaders || !Storms.stormy(level) || Storms.CLIENT.isEmpty()) {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;

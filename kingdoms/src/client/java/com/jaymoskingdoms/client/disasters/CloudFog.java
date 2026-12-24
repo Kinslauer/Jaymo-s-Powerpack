@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -35,7 +34,7 @@ public final class CloudFog {
 
 	private static void tick(Minecraft minecraft) {
 		ClientLevel level = minecraft.level;
-		if (level == null || level.dimension() != Level.OVERWORLD) {
+		if (level == null || !Storms.stormy(level)) {
 			thick = grey = 0.0F;
 			return;
 		}

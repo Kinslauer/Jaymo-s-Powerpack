@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,6 +85,10 @@ public final class Storms {
 	static final float WET_THUNDER = 0.85F;
 
 	static final List<Storm> SERVER = new ArrayList<>();
+	/** Solmere's own cells (rain and thunder only: no supercells, tornadoes or dust devils there). */
+	static final List<Storm> SOLMERE_SERVER = new ArrayList<>();
+	/** The Solmeri's homeworld (Jaymo's Powers'), which has its own storm cells under the same wind. */
+	public static final ResourceKey<Level> SOLMERE = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymospowers", "solmere"));
 	/** The client's copy (set by the client from {@link StormNet.Sync}, moved on each tick). */
 	public static volatile List<Storm> CLIENT = List.of();
 	public static volatile List<Tornado> CLIENT_TORNADOES = List.of();
@@ -120,6 +127,7 @@ public final class Storms {
 
 	static void clear() {
 		SERVER.clear();
+		SOLMERE_SERVER.clear();
 		Tornadoes.clear();
 	}
 
@@ -130,6 +138,10 @@ public final class Storms {
 	 * client, as the server last said). Then vanilla's own rain, snow and thunder don't fall there.
 	 */
 	public static boolean frontsOnly(Level level) {
+		if (level.dimension() == SOLMERE) {
+			// (Solmere has no weather of its own: its cells are all of it)
+			return true;
+		}
 		if (level.dimension() != Level.OVERWORLD) {
 			return false;
 		}
@@ -139,12 +151,25 @@ public final class Storms {
 		return clientFronts;
 	}
 
-	/** How much of a storm cell lies over (x, z), 0..1 (on the client, its copy). The Overworld only. */
+	/** Whether {@code level} has storm cells: the Overworld and Solmere. */
+	public static boolean stormy(Level level) {
+		return level.dimension() == Level.OVERWORLD || level.dimension() == SOLMERE;
+	}
+
+	/** The cells over {@code level} (on the client, its copy, which is the cells of the world the player is in). */
+	static List<Storm> cells(Level level) {
+		if (level.isClientSide()) {
+			return CLIENT;
+		}
+		return level.dimension() == SOLMERE ? SOLMERE_SERVER : SERVER;
+	}
+
+	/** How much of a storm cell lies over (x, z), 0..1 (on the client, its copy). The Overworld and Solmere. */
 	public static float cover(Level level, double x, double z) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!stormy(level)) {
 			return 0.0F;
 		}
-		List<Storm> storms = level.isClientSide() ? CLIENT : SERVER;
+		List<Storm> storms = cells(level);
 		float best = 0.0F;
 		for (Storm s : storms) {
 			best = Math.max(best, s.over(x, z));
@@ -154,10 +179,10 @@ public final class Storms {
 
 	/** How hard a downpour falls at (x, z), 0..1 ({@link Storm#downpour}; on the client, its copy). The Overworld only. */
 	public static float downpour(Level level, double x, double z) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!stormy(level)) {
 			return 0.0F;
 		}
-		List<Storm> storms = level.isClientSide() ? CLIENT : SERVER;
+		List<Storm> storms = cells(level);
 		float best = 0.0F;
 		for (Storm s : storms) {
 			best = Math.max(best, s.downpour(x, z));
@@ -167,10 +192,10 @@ public final class Storms {
 
 	/** How much thunder there is over (x, z), 0..1 (a thunderstorm's or supercell's cover). */
 	public static float thunder(Level level, double x, double z) {
-		if (level.dimension() != Level.OVERWORLD) {
+		if (!stormy(level)) {
 			return 0.0F;
 		}
-		List<Storm> storms = level.isClientSide() ? CLIENT : SERVER;
+		List<Storm> storms = cells(level);
 		float best = 0.0F;
 		for (Storm s : storms) {
 			if (s.kind != Storm.RAIN) {
@@ -213,6 +238,36 @@ public final class Storms {
 		}
 		if (now % 20 == 0) {
 			Instruments.readBarometers(level);
+		}
+		ServerLevel solmere = server.getLevel(SOLMERE);
+		if (solmere != null) {
+			tickSolmere(solmere, now);
+		}
+	}
+
+	/**
+	 * Solmere's weather, under the same wind: ordinary rain cells and thunderstorms only, formed upwind of whoever is there
+	 * about as often as the Overworld's (it has no weather clock, so no wet spells), striking as the Overworld's do.
+	 */
+	private static void tickSolmere(ServerLevel level, long now) {
+		RandomSource random = level.getRandom();
+		if (now % ROLL_TICKS == 0 && SOLMERE_SERVER.size() < MOST && !level.players().isEmpty()
+			&& random.nextDouble() < ROLL_TICKS / (RAIN_CELL_DAYS * 24000.0)) {
+			ServerPlayer target = someone(level, random);
+			if (target != null && !dry(level, target.blockPosition())) {
+				form(level, target.position(), random.nextFloat() < 0.4F ? Storm.THUNDER : Storm.RAIN, random, true);
+			}
+		}
+		for (Storm s : SOLMERE_SERVER) {
+			s.move();
+			strike(level, s, random);
+		}
+		SOLMERE_SERVER.removeIf(s -> s.age >= s.life);
+		if (now % 10 == 0) {
+			StormNet.Sync sync = new StormNet.Sync(windAngle, windSpeed, true, List.copyOf(SOLMERE_SERVER), List.of());
+			for (ServerPlayer player : level.players()) {
+				ServerPlayNetworking.send(player, sync);
+			}
 		}
 	}
 
@@ -278,7 +333,7 @@ public final class Storms {
 		// long enough to cross the land it was made for and on past it
 		int life = (int)((back * 2.0 + radius * 2.0) / speed) + GATHER_TICKS;
 		Storm s = new Storm(nextId(), kind, x, z, wx * speed, wz * speed, radius, upwind ? 0 : GATHER_TICKS, life);
-		SERVER.add(s);
+		cells(level).add(s);
 		if (kind == Storm.SUPERCELL) {
 			// (no words in chat: whoever's by a player sees it building and says so)
 			java.util.List<ServerPlayer> saw = level.players().stream().filter(p -> p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE).toList();
