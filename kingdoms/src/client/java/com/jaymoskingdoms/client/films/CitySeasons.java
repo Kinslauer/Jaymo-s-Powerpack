@@ -35,7 +35,7 @@ final class CitySeasons extends Scene {
 	/** Whether the ground in the column {@code x, z} under feet at {@code feet} is a street's (laid, or trodden: not grass, earth or sand). */
 	private boolean paved(double x, double z, double feet) {
 		BlockState state = this.city.state(Mth.floor(x), Mth.floor(feet - 0.5), Mth.floor(z));
-		return !state.isAir() && !state.is(BlockTags.DIRT) && !state.is(BlockTags.SAND) && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.SNOW);
+		return !state.isAir() && !state.is(BlockTags.SUBSTRATE_OVERWORLD) && !state.is(BlockTags.SAND) && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.SNOW);
 	}
 
 	/** Whether a building stands beside the street at {@code x, z}: within eight blocks the way {@code sx, sz}, something three blocks over the street that isn't a tree. */

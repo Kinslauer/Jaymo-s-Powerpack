@@ -30,12 +30,16 @@ public final class Moves {
 	public static final String[] HOLD = {"overhead", "chop", "wind_side", "behead", "wind_high", "hew", "thrust", "kneel", "kneel_up", "kneel_bow", "maimed", "impaled", "death_back",
 		"death_front", "death_drop", "death_headless", "summon", "cast_both", "cast_ward", "cast_high", "cast_blade", "cast_raise", "cast_ground", "cast_give", "point", "disarm",
 		"disarmed", "lunge", "look_about", "look_round", "sling", "glide", "charge_fork", "drum_right", "drum_left", "horn_blow", "bear_standard", "ride",
-		"ride_leap", "teaser_knight", "teaser_knight_out"};
+		"ride_leap", "teaser_knight", "teaser_knight_out", "town_sit", "town_sit_hand", "town_bow", "town_read", "town_lead", "town_carry", "town_look_up",
+		"town_chained", "town_leap", "town_tame"};
 	/**
 	 * Moves that go round until they are let go of (the teaser's hosts, tools/teaser_moves.py): a spear levelled at the
-	 * run, a weapon held high and shaken, a weapon shaken overhead on the march. Each is the upper body's alone.
+	 * run, a weapon held high and shaken, a weapon shaken overhead on the march. Each is the upper body's alone. And the
+	 * city's people at their work and their feast ("town_": hoeing, talking, selling, hammering, cheering, clapping, the
+	 * dance round the fire, the fool's caper).
 	 */
-	public static final String[] ROUND = {"charge_level", "charge_level_low", "charge_raise", "host_shake"};
+	public static final String[] ROUND = {"charge_level", "charge_level_low", "charge_raise", "host_shake", "town_hoe", "town_talk", "town_sell", "town_hammer",
+		"town_cheer", "town_clap", "town_dance", "town_caper"};
 	/** How fast each moving loop carries a body of ordinary size at its own pace (blocks a second). */
 	private static final Map<String, Double> PACE = Map.of(WALK, 1.4, RUN, 3.5, SPRINT, 5.6, SHAMBLE, 1.6, FLEE, 4.0);
 	private static final Map<String, RawAnimation> LOOPS = new HashMap<>();

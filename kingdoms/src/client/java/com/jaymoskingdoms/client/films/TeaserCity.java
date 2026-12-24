@@ -10,17 +10,32 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.mojang.math.Transformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -136,6 +151,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 		float lifts = 8.0F, falls = 6.0F;
 		final List<Flight> flights = new ArrayList<>();
 		final List<Actor> cast = new ArrayList<>();
+		final List<CityFolk.Folk> folk = new ArrayList<>();
 		final List<Entity> props = new ArrayList<>();
 		boolean fitted, entered, left;
 
@@ -171,7 +187,69 @@ final class TeaserCity implements LoreFilmClient.Script {
 				this.f.props.remove(prop);
 			}
 			this.cast.clear();
+			this.folk.clear();
 			this.props.clear();
+		}
+
+		/** One more of its people (null: the game couldn't make them). */
+		CityFolk.@Nullable Folk add(CityFolk.@Nullable Folk p) {
+			if (p != null) {
+				this.folk.add(p);
+			}
+			return p;
+		}
+
+		/** Everyone it has walks a tick. */
+		void walk() {
+			for (CityFolk.Folk p : this.folk) {
+				CityFolk.step(this.city, p);
+			}
+		}
+
+		void act(CityFolk.@Nullable Folk p, String move) {
+			if (p != null) {
+				LoreFilmClient.act(this.f, p.a, move);
+			}
+		}
+
+		void rest(CityFolk.@Nullable Folk p) {
+			if (p != null) {
+				LoreFilmClient.rest(this.f, p.a);
+			}
+		}
+
+		/** As many as {@code n} on a game with room for them, half that in low-end mode. */
+		static int many(int n) {
+			return LoreFilmClient.lowEnd() ? (n + 1) / 2 : n;
+		}
+
+		/** A block shown at {@code x, y, z} (its corner there) that is no block of the world: something the film moves. */
+		Display.BlockDisplay block(BlockState state, double x, double y, double z) {
+			Display.BlockDisplay e = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, this.f.level);
+			e.setBlockState(state);
+			e.setViewRange(6.0F);
+			e.setId(LoreFilmClient.propId());
+			e.snapTo(x, y, z, 0.0F, 0.0F);
+			this.f.level.addEntity(e);
+			this.f.props.add(e);
+			this.props.add(e);
+			return e;
+		}
+
+		/** The blue lion's banner on its staff, stood at {@code feet}, {@code tall} high, its cloth facing {@code yaw}. */
+		Display.ItemDisplay standard(Vec3 feet, float yaw, float tall) {
+			Display.ItemDisplay e = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, this.f.level);
+			float size = tall / TeaserField.BANNER_TALL;
+			e.setItemStack(this.city.lion());
+			e.setItemTransform(ItemDisplayContext.NONE);
+			e.setTransformation(new Transformation(new Vector3f(0.0F, tall * 0.5F, 0.0F), null, new Vector3f(size), null));
+			e.setViewRange(6.0F);
+			e.setId(LoreFilmClient.propId());
+			e.snapTo(feet.x, feet.y, feet.z, yaw, 0.0F);
+			this.f.level.addEntity(e);
+			this.f.props.add(e);
+			this.props.add(e);
+			return e;
 		}
 
 		/** The hour this game's clocks read while it plays. */
@@ -471,6 +549,22 @@ final class TeaserCity implements LoreFilmClient.Script {
 		Vec3 b = middle(this.bell), d = middle(this.door);
 		double far = Math.max(1.0E-3, Math.hypot(d.x - b.x, d.z - b.z));
 		return new Vec3(b.x - (d.x - b.x) / far * 40.0, b.y, b.z - (d.z - b.z) / far * 40.0);
+	}
+
+	private @Nullable ItemStack lion;
+
+	/** The realm's banner as the film has it: the blue lion's, gold on blue with a gold border. */
+	ItemStack lion() {
+		if (this.lion == null) {
+			ItemStack banner = new ItemStack(Items.BANNER.pick(DyeColor.BLUE));
+			Registry<BannerPattern> patterns = this.f.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+			BannerPatternLayers.Builder layers = new BannerPatternLayers.Builder();
+			patterns.get(ResourceKey.create(Registries.BANNER_PATTERN, Identifier.fromNamespaceAndPath(JaymosKingdoms.MOD_ID, "lion"))).ifPresent(pattern -> layers.add(pattern, DyeColor.YELLOW));
+			patterns.get(BannerPatterns.BORDER).ifPresent(pattern -> layers.add(pattern, DyeColor.YELLOW));
+			banner.set(DataComponents.BANNER_PATTERNS, layers.build());
+			this.lion = banner;
+		}
+		return this.lion.copy();
 	}
 
 	/** A block changed on this screen only (put back when the film ends). */

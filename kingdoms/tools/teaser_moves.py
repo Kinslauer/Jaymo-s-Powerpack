@@ -15,8 +15,10 @@ from humanoid_moves import anim, v
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # moves that go round, that end held, and that are over when they're done: films/Moves.java lists them the same way
-LOOPS = ("charge_level", "charge_level_low", "charge_raise", "host_shake")
-HOLDS = ("charge_fork", "drum_right", "drum_left", "horn_blow", "bear_standard", "ride", "ride_leap", "teaser_knight", "teaser_knight_out")
+LOOPS = ("charge_level", "charge_level_low", "charge_raise", "host_shake", "town_hoe", "town_talk", "town_sell", "town_hammer", "town_cheer",
+		 "town_clap", "town_dance", "town_caper")
+HOLDS = ("charge_fork", "drum_right", "drum_left", "horn_blow", "bear_standard", "ride", "ride_leap", "teaser_knight", "teaser_knight_out", "town_sit",
+		 "town_sit_hand", "town_bow", "town_read", "town_lead", "town_carry", "town_look_up", "town_chained", "town_leap", "town_tame")
 
 
 def clip(name, loop, frames):
@@ -85,7 +87,108 @@ def moves():
 	out.append(ride("ride", 12.0))
 	out.append(ride("ride_leap", 20.0))
 	baked, _ = knight()
-	return out + baked
+	return out + town() + baked
+
+
+def wave(length, steps, pose):
+	"""A loop: pose(a) at steps + 1 moments round the circle (a from 0 to 2 pi)."""
+	return [(length * i / steps, pose(2 * math.pi * i / steps)) for i in range(steps + 1)]
+
+
+def town():
+	"""
+	The city's people (the teaser's Kingdoms part). Most are the upper body's alone, so a man talks, sells or carries
+	standing or walking; the seats, the bow, the chains, the fool's caper and his leap are the whole body's.
+	"""
+	sin = math.sin
+	out = []
+	# a hoe swung up in both fists and chopped into the row, the back bent to it
+	out.append(clip("town_hoe", "loop", [
+		(0, {"right_arm": (40, -8, 0), "right_forearm": 30, "left_arm": (32, 18, 0), "left_forearm": 36, "waist": -28, "body": -10, "head": 8}),
+		(0.35, {"right_arm": (58, -8, 0), "right_forearm": 44, "left_arm": (50, 18, 0), "left_forearm": 50, "waist": -18, "body": -6, "head": 4}),
+		(0.75, {"right_arm": (104, -8, 0), "right_forearm": 42, "left_arm": (88, 18, 0), "left_forearm": 52, "waist": -4, "body": 0, "head": -4}),
+		(0.95, {"right_arm": (70, -8, 0), "right_forearm": 30, "left_arm": (60, 18, 0), "left_forearm": 38, "waist": -20, "body": -8, "head": 4}),
+		(1.1, {"right_arm": (38, -8, 0), "right_forearm": 28, "left_arm": (30, 18, 0), "left_forearm": 34, "waist": -30, "body": -10, "head": 8}),
+		(1.4, {"right_arm": (40, -8, 0), "right_forearm": 30, "left_arm": (32, 18, 0), "left_forearm": 36, "waist": -28, "body": -10, "head": 8})]))
+	# talking: a hand that says it too, a nod now and then
+	out.append(clip("town_talk", "loop", wave(2.4, 8, lambda a: {
+		"right_arm": (34 + 12 * sin(a), 0, 8 + 4 * sin(2 * a)), "right_forearm": 62 + 18 * sin(2 * a + 0.6), "left_arm": (10, 0, -6),
+		"left_forearm": 24 + 6 * sin(a), "head": (-3 + 4 * sin(2 * a), 6 * sin(a), 0), "body": (0, 4 * sin(a), 0)})))
+	# selling: his goods held out to whoever passes, weighed in the hand
+	out.append(clip("town_sell", "loop", wave(3.0, 8, lambda a: {
+		"right_arm": (62 + 8 * sin(a), -10 + 8 * sin(a / 1.0), 6), "right_forearm": 30 + 10 * sin(2 * a), "left_arm": (26, 0, -4), "left_forearm": 78,
+		"waist": -5 + 2 * sin(a), "head": (-2, 10 * sin(a), 0)})))
+	# a hammer brought down on the work his other hand holds
+	out.append(clip("town_hammer", "loop", [
+		(0, {"right_arm": (48, 0, 6), "right_forearm": 34, "left_arm": (40, 6, -6), "left_forearm": 58, "waist": -16, "head": -6}),
+		(0.3, {"right_arm": (122, 0, 8), "right_forearm": 64, "left_arm": (40, 6, -6), "left_forearm": 58, "waist": -8, "head": -2}),
+		(0.44, {"right_arm": (44, 0, 6), "right_forearm": 30, "left_arm": (40, 6, -6), "left_forearm": 58, "waist": -17, "head": -6}),
+		(0.52, {"right_arm": (52, 0, 6), "right_forearm": 38, "left_arm": (40, 6, -6), "left_forearm": 58, "waist": -15, "head": -6}),
+		(0.8, {"right_arm": (48, 0, 6), "right_forearm": 34, "left_arm": (40, 6, -6), "left_forearm": 58, "waist": -16, "head": -6})]))
+	# both fists in the air
+	out.append(clip("town_cheer", "loop", wave(0.9, 6, lambda a: {
+		"right_arm": (152 + 10 * sin(a), 0, 14), "right_forearm": 22 + 12 * sin(a), "left_arm": (150 + 10 * sin(a + 0.8), 0, -14),
+		"left_forearm": 22 + 12 * sin(a + 0.8), "head": 10, "body": 3})))
+	# clapping in time
+	out.append(clip("town_clap", "loop", wave(0.5, 4, lambda a: {
+		"right_arm": (62, -20 - 10 * sin(a), 0), "right_forearm": 62, "left_arm": (62, 20 + 10 * sin(a), 0), "left_forearm": 62,
+		"head": (2, 0, 3 * sin(a))})))
+	# round the fire: the arms out to the neighbours on either hand, the shoulders swung with the step
+	out.append(clip("town_dance", "loop", wave(1.0, 8, lambda a: {
+		"right_arm": (14, 0, 72 + 10 * sin(2 * a)), "right_forearm": 26, "left_arm": (14, 0, -72 - 10 * sin(2 * a)), "left_forearm": 26,
+		"waist": (0, 10 * sin(a), 3 * sin(a)), "head": (4, -8 * sin(a), 0)})))
+	# the fool: a knee up and the other, the arms thrown about, the head on one side and then the other
+	out.append(clip("town_caper", "loop", wave(0.8, 8, lambda a: {
+		"right_leg": (36 + 36 * sin(a), 0, 0), "right_shin": -40 - 40 * sin(a), "left_leg": (36 - 36 * sin(a), 0, 0), "left_shin": -40 + 40 * sin(a),
+		"right_arm": (70 - 70 * sin(a), 0, 30), "right_forearm": 40, "left_arm": (70 + 70 * sin(a), 0, -30), "left_forearm": 40,
+		"waist": (-4, 0, 8 * sin(a)), "head": (0, 0, 14 * sin(a)), "root@": (0, 1.2 + 1.2 * sin(2 * a - 1.2), 0)})))
+	# sat: the thighs forward on the seat, the shins down, the hands on the knees
+	sat = {"right_leg": (86, -7, 2), "left_leg": (86, 7, -2), "right_shin": -86, "left_shin": -86, "root@": (0, -5, 0), "left_arm": (34, 0, -6),
+		   "left_forearm": 46, "waist": 4}
+	out.append(clip("town_sit", "hold", [(t, dict(sat, right_arm=(34, 0, 6), right_forearm=46)) for t in (0, 0.4)]))
+	# sat, a hand lifted: he has heard enough, or grants it
+	out.append(clip("town_sit_hand", "hold", [
+		(0, dict(sat, right_arm=(34, 0, 6), right_forearm=46)), (0.5, dict(sat, right_arm=(74, 0, 16), right_forearm=72, head=(2, -4, 0))),
+		(0.9, dict(sat, right_arm=(72, 0, 16), right_forearm=70, head=(2, -4, 0)))]))
+	# a bow from the waist, a hand to the breast
+	out.append(clip("town_bow", "hold", [
+		(0, {"waist": 0, "body": 0, "head": 0, "right_arm": 0, "right_forearm": 0, "left_arm": 0}),
+		(0.45, {"waist": -34, "body": -18, "head": -16, "right_arm": (34, -22, 0), "right_forearm": 96, "left_arm": (-16, 0, -8)}),
+		(0.8, {"waist": -32, "body": -17, "head": -15, "right_arm": (34, -22, 0), "right_forearm": 96, "left_arm": (-16, 0, -8)})]))
+	# a book or a roll held open in both hands and read from
+	read = {"right_arm": (40, -8, 0), "right_forearm": 66, "left_arm": (40, 8, 0), "left_forearm": 66, "head": -14}
+	out.append(clip("town_read", "hold", [(0, read), (0.4, read)]))
+	# a beast led: the arm back to its halter
+	lead = {"right_arm": (-30, 0, 12), "right_forearm": 12, "body": (0, 6, 0)}
+	out.append(clip("town_lead", "hold", [(0, lead), (0.4, lead)]))
+	# a sack or a crate carried before him in both arms
+	carry = {"right_arm": (44, -10, 0), "right_forearm": 72, "left_arm": (44, 10, 0), "left_forearm": 72, "waist": 4}
+	out.append(clip("town_carry", "hold", [(0, carry), (0.4, carry)]))
+	# he looks up from his row: the hoe grounded at his side like a staff, his sleeve across his brow, then his head round to the gate
+	staff = {"right_arm": (24, 0, 10), "right_forearm": 58, "left_forearm": 0}
+	out.append(clip("town_look_up", "hold", [
+		(0, dict(staff, left_arm=(0, 0, 0), waist=-5, head=(-3, 0, 0))),
+		(0.3, dict(staff, left_arm=(40, 8, 0), left_forearm=40, waist=-4, head=(-2, 2, 0))),
+		(0.65, dict(staff, left_arm=(122, 24, 0), left_forearm=92, waist=-3, head=(0, 8, 0))),
+		(0.95, dict(staff, left_arm=(118, 14, 0), left_forearm=96, waist=-2, head=(1, 12, 0))),
+		(1.3, dict(staff, left_arm=(50, 6, 0), left_forearm=40, waist=-2, head=(2, 20, 0))),
+		(1.7, dict(staff, left_arm=(0, 0, 0), left_forearm=0, waist=-1, head=(2, 24, 0))),
+		(2.1, dict(staff, left_arm=(0, 0, 0), left_forearm=0, waist=-1, head=(2, 24, 0)))]))
+	# on his knees, hung from the wall by both wrists, the head down
+	chained = {"right_leg": 50, "right_shin": -140, "left_leg": 50, "left_shin": -140, "root@": (0, -6, 0), "right_arm": (8, 0, 128), "right_forearm": 10,
+			   "left_arm": (8, 0, -128), "left_forearm": 10, "waist": -12, "body": -6, "head": -30}
+	out.append(clip("town_chained", "hold", [(0, chained), (1.6, dict(chained, head=-26, waist=-10)), (3.2, chained)]))
+	# the fool's leap at whoever watches: flung up and out, the arms wide, the knees tucked
+	out.append(clip("town_leap", "hold", [
+		(0, {"right_leg": 30, "right_shin": -70, "left_leg": 30, "left_shin": -70, "right_arm": (-30, 0, 16), "left_arm": (-30, 0, -16), "waist": -16, "head": 10}),
+		(0.18, {"right_leg": 66, "right_shin": -104, "left_leg": 40, "left_shin": -96, "right_arm": (150, 0, 44), "right_forearm": 14,
+				"left_arm": (150, 0, -44), "left_forearm": 14, "waist": -10, "head": 18}),
+		(0.5, {"right_leg": 70, "right_shin": -108, "left_leg": 44, "left_shin": -100, "right_arm": (154, 0, 48), "right_forearm": 12,
+			   "left_arm": (154, 0, -48), "left_forearm": 12, "waist": -8, "head": 20})]))
+	# a hand held out to a beast, low and open
+	tame = {"right_arm": (58, 0, 8), "right_forearm": 20, "head": 8, "left_arm": (6, 0, -8)}
+	out.append(clip("town_tame", "hold", [(0, {"right_arm": 0, "right_forearm": 0, "head": 0, "left_arm": 0}), (0.7, tame), (1.1, tame)]))
+	return out
 
 
 def sheath():

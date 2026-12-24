@@ -21,6 +21,8 @@ final class CityHall {
 	static final int LONG = 48, WIDE = 14;
 	/** How high a seated king's face is over his chair's foot. */
 	static final double KING_FACE = 1.12;
+	/** The king as the film has him: one of the pack's faces in the pack's royal clothes, a full beard; and his crown. */
+	static final String KING = TeaserField.FACES[4] + "+royal/king_1+full", CROWN = "jaymoskingdoms:royal_crown";
 
 	private final TeaserCity city;
 	private boolean read;
@@ -98,6 +100,11 @@ final class CityHall {
 		this.court = new Place(this.seat.getX() + 0.5, this.seat.getY(), this.seat.getZ() + 0.5, sx, sz);
 		JaymosKingdoms.LOGGER.info("lore film teaser_city: chair {} facing {}, hall {} long, {} wide, {} high", this.seat.toShortString(), this.into, n,
 			n == 0 ? 0 : this.roomLeft[n / 2] + this.roomRight[n / 2], n == 0 ? 0 : this.ceiling[n / 2]);
+	}
+
+	/** Where someone sat on the throne has their feet: the chair's middle, a little forward on it. */
+	Vec3 throne() {
+		return this.court.at(0.14, 0.0, 0.0);
 	}
 
 	/** How long the hall is from the chair (blocks). */
