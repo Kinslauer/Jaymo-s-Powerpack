@@ -3,6 +3,19 @@
 Lines for the modpack's CurseForge page (and any other page the pack is posted on) that a licence or a permission asks
 for. The page itself isn't in this repo: paste these into its description when they change.
 
+## Cold Sweat (Mikul)
+
+> **Cold Sweat by Mikul.** Our temperature survival takes ideas, and some code and art, from
+> [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat) by Mikul (Momo-Softworks), with his blessing. This
+> is an unofficial port: it isn't made or supported by Mikul or Momo-Softworks, and bug reports come to us, never to them.
+> Cold Sweat's code is GPL-3.0, and every part taken from it stays GPL-3.0.
+
+Why: Mikul gave his blessing on 2026-12-24 for an unofficial Fabric port, "strictly unofficial", and said his code may go
+into Kitchen and Vanilla+ as long as the licence tags are right (screenshots in the project's reference/cold-sweat folder).
+Andy offered him credit, a link and the original licence on everything, and that ported code stays GPL-3.0 with its source
+public. The body-heat rules of the Cold Sweat picks are written afresh from its ideas; ported files (later waves) carry a
+GPL-3.0 header naming Mikul and what was changed, and are listed in `LICENSE` section 4.
+
 ## Saint's Dragons (Leon Saint)
 
 > **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx use the models, animations, textures and sounds of

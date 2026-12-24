@@ -15,6 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ShiverCameraMixin {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
 	private void jaymoskitchen$shiverTremble(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
-		ShiverView.applyCamera(poseStack, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		ShiverView.applyCamera(poseStack, partial);
+		// (Cold Sweat picks) and heatstroke's slow drift
+		com.jaymoskitchen.client.climate.HeatSway.applyCamera(poseStack, partial);
 	}
 }

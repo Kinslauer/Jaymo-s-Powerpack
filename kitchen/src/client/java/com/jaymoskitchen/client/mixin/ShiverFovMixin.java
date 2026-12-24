@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 abstract class ShiverFovMixin {
 	@ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setupPerspective(FFFFF)V"), index = 2)
 	private float jaymoskitchen$shiverFov(float fov) {
-		return ShiverView.fov(fov, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		// (Cold Sweat picks) heatstroke's slow swell, then the shiver's twitch
+		return ShiverView.fov(com.jaymoskitchen.client.climate.HeatSway.fov(fov, partial), partial);
 	}
 }

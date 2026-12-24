@@ -494,7 +494,9 @@ public final class Stomach {
 		if (now - LAST_HURT.getOrDefault(id, Long.MIN_VALUE / 2) < REGEN_DELAY) {
 			return;
 		}
-		float rate = regenRate(meals) * mealBoost(player) * (player.entityTags().contains(UNPATCHED_TAG) ? UNPATCHED_REGEN : 1.0F);
+		float rate = regenRate(meals) * mealBoost(player) * (player.entityTags().contains(UNPATCHED_TAG) ? UNPATCHED_REGEN : 1.0F)
+			// (Cold Sweat picks) freezing: iced hearts heal slower
+			* com.jaymoskitchen.climate.ColdHands.healing(player);
 		float progress = REGEN_PROGRESS.getOrDefault(id, 0.0F) + rate / REGEN_INTERVAL;
 		if (progress >= 1.0F) {
 			player.heal(1.0F);

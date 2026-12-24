@@ -70,6 +70,9 @@ public final class Warmth {
 	public static final int FRESH_TICKS = 3 * 60 * 20;
 	/** The stamp is rounded to this many ticks (a minute), so pieces torn off one roast stack. */
 	static final long FRESH_BUCKET = 60L * 20L;
+	/** (Cold Sweat picks) A hot or cold waterskin poured over you: what it does to body heat at once, and how wet a hot one leaves you. */
+	static final float POUR = 20.0F;
+	static final int POUR_WET = 45;
 	/** How long water stays hot off the fire, or cold out of the snow, in the waterskin. */
 	static final int SKIN_KEEPS = 5 * 60 * 20;
 	/** The land's cold per thousand blocks north of the world's spawn (warmth to the south), and its most. */
@@ -225,6 +228,45 @@ public final class Warmth {
 		if (rooms != null) {
 			rooms.remove(hearth.asLong());
 		}
+	}
+
+	/** (Cold Sweat picks) The rooms shown to someone holding fuel: within this many blocks of the hearth, motes a second each. */
+	static final int SHOW_REACH = 16, SHOW_MOTES = 10;
+
+	/**
+	 * (Andy's Cold Sweat picks, 2026-12-24; Cold Sweat's hearth particles, by Mikul, written afresh) Holding a hearth's fuel
+	 * (or an icebox's) near a lit one shows the air it fills: a few slow motes of ash in a warmed room, snowflakes in a cooled
+	 * one, seen only by whoever holds it. Each second, from {@link BodyHeat#second}.
+	 */
+	static void showRooms(ServerPlayer player) {
+		Map<Long, Room> rooms = ROOMS.get(player.level().dimension());
+		if (rooms == null || rooms.isEmpty() || !holdsFuel(player)) {
+			return;
+		}
+		BlockPos at = player.blockPosition();
+		net.minecraft.util.RandomSource random = player.getRandom();
+		for (Map.Entry<Long, Room> entry : rooms.entrySet()) {
+			if (BlockPos.of(entry.getKey()).distManhattan(at) > SHOW_REACH * 2 || entry.getValue().cells().isEmpty()) {
+				continue;
+			}
+			long[] cells = entry.getValue().cells().toLongArray();
+			var mote = entry.getValue().cold() ? net.minecraft.core.particles.ParticleTypes.SNOWFLAKE : net.minecraft.core.particles.ParticleTypes.WHITE_ASH;
+			for (int i = 0; i < SHOW_MOTES; i++) {
+				BlockPos cell = BlockPos.of(cells[random.nextInt(cells.length)]);
+				player.level().sendParticles(player, mote, false, false, cell.getX() + random.nextDouble(), cell.getY() + random.nextDouble(),
+					cell.getZ() + random.nextDouble(), 1, 0.0, 0.0, 0.0, 0.0);
+			}
+		}
+	}
+
+	/** A hearth's or an icebox's fuel in either hand. */
+	private static boolean holdsFuel(ServerPlayer player) {
+		for (ItemStack stack : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
+			if (!stack.isEmpty() && (burnTicks(stack, false) > 0 || burnTicks(stack, true) > 0)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code air} (the world's push on {@code player}, in body heat) as a warmed or cooled room they stand in has it. */
