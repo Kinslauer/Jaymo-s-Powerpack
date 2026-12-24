@@ -63,6 +63,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Homes.</b> Everyone lives at a place in the homeland ({@code solmere/homes.json}, read off the beds, doors and people of
  * the map), and comes to it the first time a player is near ({@link #fill}). One who is killed is not replaced: the home stands
  * empty until a child is born to it ({@link #BIRTH_EVERY}), who grows up there.</li>
+ * <li><b>Golden arms.</b> Every one of them has Gravitas, some more of it than others ({@link SolmereArms}, Kingdoms' {@code Gravitas}).</li>
  * <li><b>Children</b> fly, and nothing hurts them.</li>
  * <li><b>Whom they fight</b> ({@link #foe}): a visitor who crossed them ({@link SolmereVisitors}), whoever struck them, the one
  * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}). Never one of their own.</li>
@@ -183,6 +184,7 @@ public final class Solmeri {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LOADED.clear();
 			FLIGHTS.clear();
+			SolmereArms.clear();
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Solmeri::allowDamage);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> died(entity));
@@ -465,10 +467,12 @@ public final class Solmeri {
 			growUp(mob);
 		}
 		if (child(mob)) {
+			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 			return;
 		}
 		SolmereThrone.unseated(level, mob);
+		SolmereArms.lines(level, mob);
 		LivingEntity foe = foe(level, mob, hunted);
 		if (foe != null) {
 			FLIGHTS.remove(mob);
@@ -493,6 +497,7 @@ public final class Solmeri {
 			return;
 		}
 		if (!SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
+			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}
 	}

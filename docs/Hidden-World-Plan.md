@@ -25,6 +25,9 @@ pull requests: the world, its people, their coming to ours.
 ## Lore
 **The Ones Who Left** (Andy picked it 2026-12-23; the carved sea is his own note; the whole paragraph approved by him 2026-12-23). In the old age, when the raiders and the orcs came over the Overworld, one city had the strongest fighters of all. The old peoples sent to it for help. By the time the riders reached its gates, the city was empty. Its people had gone up into the sky with everything they owned, and they left the rest to burn. They found a heavier world a long way off and built their towns there the way they remembered them. Its ground made them strong, generation after generation, until a blow that would break a wall did not make them blink. They call it **Solmere**, and themselves the **Solmeri**. They teach their children that the ones left behind were weak and that weakness is catching. They do not teach them that anyone asked for help. That is why no stranger may learn where they are. The sea round their homeland is no true sea. A band of the Solmeri carved it out of the rock by hand, all the way round, and let the water in, so that nothing could walk to them and anyone looking down would see only one more island.
 
+Three more paragraphs, approved 2026-12-24 (Gravitas, the island-born, the blood that stayed), are at the end of
+`docs/Solmeri-Heritage-Plan.md`; the quests are in `docs/Solmeri-Quests-Plan.md`.
+
 ## 1. The world
 - `power/zfighter/solmere/`: `Solmere` (where it is in the sky, who knows of it, when it can be entered), `SolmereMap` (fetches the
   104 MB map from Silveran666's CurseForge page once a world needs it), `SolmereRegions` (makes its chunks fit).

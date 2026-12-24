@@ -2,7 +2,7 @@
 
 Andy, 2026-12-24: "they should all have a similar valor", "similar to the gold warrior plate"; "it's part of why they are so
 strong, scratch that they are z fighters, the power is just similar. maybe another list on how we can flesh solmeri out into a
-heritage with more to the valor power". Nothing is built yet. The people themselves: `docs/Hidden-World-Plan.md`. The art:
+heritage with more to the valor power". Built so far: step 1 below. The people themselves: `docs/Hidden-World-Plan.md`. The art:
 `docs/Solmere-Art-Brief.md`, part 3.
 
 ## Andy's answers
@@ -55,7 +55,8 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 - Ki cost and strength: the way `ZFighterDivineGrace` is hooked from `ZFighterPower`. Walls: `WallBreak`. The throne: `SolmereThrone`.
 
 ## Order (one pull request each)
-1. Gravitas on the Solmeri: the look, the strength, cracking, the ruler's lines, and their talk about it.
+1. (Built) Gravitas on the Solmeri: the look, the strength, cracking, the ruler's lines, and their talk about it. `Gravitas` (Kingdoms)
+   holds and gives it, `ValorLook` and `ValorPlates` draw it, `SolmereArms` and `SolmereTalk` (Powers) are their pride in it.
 2. Gravitas on a player who holds the throne: growth, setbacks, flight, walls, the key move.
 3. The heritage: the blood, its body and flaws, the wake at the throne, the next life, marriage and children.
 4. The three kinds, the start, the three paths, the ones who come to test you.
@@ -63,6 +64,13 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 
 ## Settle before building
 - "Carry more": no carry-weight system was found in the code map, so this needs a meaning (lifting bodies and blocks, most likely).
-- The size of each number a player feels: jump, mending, wall count, ki cost, how long "long away" is.
+- The size of each number a player feels is on https://claude.ai/artifact/VuMZcEmymuEmf2BHRGjfQS (not answered yet). Step 1 is built on
+  that page's suggestions.
 - More art for Codex: the island-born and stayed-blood plates, the weapon and chest covers.
-- Lore for Gravitas, the island-born and the blood that stayed is with Andy.
+
+## Lore (all three approved by Andy, 2026-12-24)
+**Gravitas.** The Solmeri do not call it Valor. Their word is Gravitas, and they say it the way other people say a family name. The first of them to stand upright on the heavy ground found their hands had gone the colour of old gold, and that the gold did not break. It has come to every one of them since, before they can walk. How far it climbs is nobody's gift. They say the ground only weighs what a person is worth. So they look at each other's arms before they look at each other's faces, and nobody on Solmere has ever been told that it might be only the ground.
+
+**The island-born.** Past the ring of sea live the island-born. When the sea was carved, some of those who carved it had their homes on the wrong side of it, and the city did not send for them. They have hunted the great beasts out there ever since. Their gold is dark and rough, like metal nobody has polished. In the city they are called ringward, which is not a kind word. The island-born call the city people dry.
+
+**The blood that stayed.** Not everyone went up. There were some who would not leave a sick mother or a field half cut, and the city went without them and did not say goodbye. They took other names and told nobody. The gold thins without the heavy ground. In most of their line it never shows at all. But now and then, in some town that has never heard of Solmere, a frightened child's hand shines through the cracks of something that was once whole. The old ones cover it with a sleeve and say it is nothing.

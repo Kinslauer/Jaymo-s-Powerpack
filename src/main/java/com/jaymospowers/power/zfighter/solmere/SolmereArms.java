@@ -1,0 +1,155 @@
+package com.jaymospowers.power.zfighter.solmere;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.brawl.Brawl;
+import java.lang.reflect.Method;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The {@link Solmeri}'s golden arms, and their pride in them (Andy, 2026-12-24: "they comment on it often, the one source of
+ * pride and ego among solmeri"). The power itself, Gravitas, is Kingdoms' ({@code Gravitas}: who has how much, what it is worth,
+ * when it shows), reached here by reflection; without Kingdoms there are no Solmeri either.
+ * <ul>
+ * <li>Two who meet hold out their arms, and the lesser of them looks away or picks a quarrel ({@link #meet});</li>
+ * <li>children show theirs off to a visitor;</li>
+ * <li>a kind word about them makes the plates catch the light ({@link SolmereTalk}), as winning does.</li>
+ * </ul>
+ */
+final class SolmereArms {
+	/** How near two have to pass to look at each other's arms, and how near a visitor must be for it to be worth doing. */
+	static final double PASS = 4.5, SEEN = 16.0, CHILD_SHOWS = 6.0;
+	/** Out of this many of their steps, one is a try at it; no two such meetings in the homeland within this many ticks. */
+	static final int EVERY = 100, APART = 500;
+	/** How long the arms stay out for it, and how long before the other one answers (ticks). */
+	static final int OUT = 90, ANSWER = 45;
+	/** How often the lesser one picks a quarrel instead of looking away. */
+	static final float SOUR = 0.35F;
+
+	private static @Nullable Method reach, show, glint, rules;
+
+	static {
+		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+			try {
+				Class<?> gravitas = Class.forName("com.jaymoskingdoms.Gravitas");
+				rules = gravitas.getMethod("rules", LivingEntity.class, boolean.class);
+				show = gravitas.getMethod("show", LivingEntity.class, int.class);
+				glint = gravitas.getMethod("glint", LivingEntity.class);
+				reach = gravitas.getMethod("reach", LivingEntity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
+			}
+		}
+	}
+
+	/** Someone who has still to answer the one who held out their arms: who, what, when (game time). */
+	private record Reply(PathfinderMob by, PathfinderMob to, String line, long at) {
+	}
+
+	private static @Nullable Reply reply;
+	private static long next;
+
+	private SolmereArms() {
+	}
+
+	/** The server stopped. */
+	static void clear() {
+		reply = null;
+		next = 0L;
+	}
+
+	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. */
+	static int reach(LivingEntity e) {
+		return call(reach, e) instanceof Integer i ? i : -1;
+	}
+
+	static void show(LivingEntity e, int ticks) {
+		call(show, e, ticks);
+	}
+
+	static void glint(LivingEntity e) {
+		call(glint, e);
+	}
+
+	/** The ruler's lines glow while they rule, and go dark while a player holds the throne. */
+	static void lines(ServerLevel level, PathfinderMob mob) {
+		if (Solmeri.standing(mob) == Solmeri.RULER) {
+			call(rules, mob, SolmereThrone.reign(level.getServer()).holder().isEmpty() && !mob.entityTags().contains(SolmereThrone.CALLED_TAG));
+		} else {
+			call(rules, mob, false);
+		}
+	}
+
+	private static @Nullable Object call(@Nullable Method method, Object... with) {
+		if (method == null) {
+			return null;
+		}
+		try {
+			return method.invoke(null, with);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.debug("The Solmeri's arms", e);
+			return null;
+		}
+	}
+
+	/** {@code mob}, with nothing else to do: now and then they hold their arms out to whoever is passing, and the other answers. */
+	static void meet(ServerLevel level, PathfinderMob mob, long now) {
+		Reply r = reply;
+		if (r != null && (now > r.at() + APART || r.by().isRemoved())) {
+			// (called away before they could answer)
+			reply = null;
+		} else if (r != null && r.by() == mob && now >= r.at()) {
+			reply = null;
+			if (r.to().isAlive() && r.to().level() == level) {
+				Solmeri.say(mob, Solmeri.line(mob, r.line(), 4));
+				if (r.line().equals("arms.away")) {
+					// (they'd rather look at the ground)
+					mob.getLookControl().setLookAt(mob.getX() * 2.0 - r.to().getX(), mob.getY(), mob.getZ() * 2.0 - r.to().getZ());
+				} else {
+					mob.getLookControl().setLookAt(r.to(), 30.0F, 30.0F);
+				}
+			}
+			return;
+		}
+		if (now < next && next - now <= APART || mob.getRandom().nextInt(EVERY) != 0 || Brawl.flying(mob) || mob.isSleeping()) {
+			return;
+		}
+		Player seen = level.getNearestPlayer(mob, SEEN);
+		int mine = reach(mob);
+		if (seen == null || mine < 0) {
+			return;
+		}
+		if (Solmeri.child(mob)) {
+			if (mob.distanceTo(seen) <= CHILD_SHOWS) {
+				next = now + APART;
+				mob.getLookControl().setLookAt(seen, 30.0F, 30.0F);
+				show(mob, OUT);
+				Solmeri.say(mob, Solmeri.line(mob, "arms.child", 4));
+			}
+			return;
+		}
+		for (PathfinderMob other : Solmeri.in(level)) {
+			if (other == mob || Solmeri.child(other) || other.isSleeping() || other.getTarget() != null || Brawl.flying(other) || other.distanceTo(mob) > PASS
+				|| !other.hasLineOfSight(mob)) {
+				continue;
+			}
+			int theirs = reach(other);
+			// (the prouder one begins)
+			PathfinderMob proud = theirs > mine ? other : mob, lesser = proud == mob ? other : mob;
+			boolean even = theirs == mine;
+			next = now + APART;
+			for (PathfinderMob one : new PathfinderMob[] {proud, lesser}) {
+				one.getNavigation().stop();
+				one.getLookControl().setLookAt(one == proud ? lesser : proud, 30.0F, 30.0F);
+				show(one, OUT);
+			}
+			Solmeri.say(proud, Solmeri.line(proud, even ? "arms.even" : "arms.proud", 4));
+			reply = new Reply(lesser, proud, even ? "arms.evenly" : mob.getRandom().nextFloat() < SOUR ? "arms.sour" : "arms.away", now + ANSWER);
+			return;
+		}
+	}
+}

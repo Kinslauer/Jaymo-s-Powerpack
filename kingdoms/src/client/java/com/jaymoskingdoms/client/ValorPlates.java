@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.Gravitas;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Valor;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.LivingEntity;
  * shooting up from under the feet, shortening into its sheet as it slams home), several rising at once, the hand's first;</li>
  * <li>Haze has none: it's a shimmer, not a shell.</li>
  * </ul>
+ * The Solmeri's {@link Gravitas} has three sets of its own, in one gold: bands, scales and long plates ({@link #solmeri(int)}).
  * Under King's coating the plates glint in the soul colour. Textures from {@code tools/gen_valor_coats.py}.
  */
 public final class ValorPlates {
@@ -53,6 +55,9 @@ public final class ValorPlates {
 	static final float PILLAR_DROP = 24.0F, PILLAR_STRETCH = 3.0F, PILLAR_OVERLAP = 0.5F;
 	/** Concrete's slabs: vanilla's own light grey concrete (no new art), the King's glint on Stone's cracks. */
 	static final Identifier CONCRETE_TEXTURE = Identifier.withDefaultNamespace("textures/block/light_gray_concrete.png");
+
+	/** The Solmeri's long plates: each row's top and length (the arm's own pixels; the last only shows over the shoulder). */
+	static final float[] LONG_TOPS = {7.2F, 3.6F, 0.2F, -2.6F}, LONG_LENGTHS = {2.6F, 4.4F, 4.4F, 4.0F};
 
 	/** The plate box's size (pixels): across and down, and its thickness. */
 	static final float BOX_W = 8.0F, BOX_T = 2.0F;
@@ -77,7 +82,7 @@ public final class ValorPlates {
 	record Set(List<Plate> plates, ModelPart box, Identifier texture, Identifier glow) {
 	}
 
-	private static final Map<Integer, Set> SETS = new HashMap<>();
+	private static final Map<Integer, Set> SETS = new HashMap<>(), SOLMERI = new HashMap<>();
 	/** When each one's coat went up (their tickCount), while it stays up. */
 	private static final Map<Integer, Integer> SINCE = new HashMap<>();
 
@@ -106,7 +111,7 @@ public final class ValorPlates {
 	 */
 	static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, boolean right, boolean slim, ValorLook.Coat coat,
 		float out, int glow) {
-		Set set = set(coat.look());
+		Set set = coat.gravitas() ? solmeri(coat.shape()) : set(coat.look());
 		if (set == null || coat.grow() <= 0.0F) {
 			return;
 		}
@@ -127,7 +132,7 @@ public final class ValorPlates {
 			poseStack.scale(SLIM, 1.0F, 1.0F);
 			poseStack.translate(-side * CENTRE / 16.0F, 0.0F, 0.0F);
 		}
-		boolean concrete = coat.look() == Valor.Look.CONCRETE.ordinal();
+		boolean concrete = !coat.gravitas() && coat.look() == Valor.Look.CONCRETE.ordinal();
 		int i = 0;
 		for (Plate p : plates) {
 			boolean pauldron = p.y() < TOP;
@@ -190,6 +195,40 @@ public final class ValorPlates {
 			JaymosKingdoms.id("textures/entity/valor/plate_" + kind.artKey() + "_glow.png")));
 	}
 
+	/** The Solmeri's plates of one shape ({@link Gravitas.Shape}), made once. */
+	private static Set solmeri(int shape) {
+		Gravitas.Shape kind = Gravitas.Shape.values()[Mth.clamp(shape, 0, Gravitas.Shape.values().length - 1)];
+		return SOLMERI.computeIfAbsent(kind.ordinal(), k -> new Set(plates(kind), box(), JaymosKingdoms.id("textures/entity/valor/plate_solmeri_" + kind.key() + ".png"),
+			JaymosKingdoms.id("textures/entity/valor/plate_solmeri_" + kind.key() + "_glow.png")));
+	}
+
+	/** Where the Solmeri's plates of one shape go, the hand's first ({@code tools/valor_check.py} draws them so too). */
+	static List<Plate> plates(Gravitas.Shape shape) {
+		List<Plate> out = new ArrayList<>();
+		switch (shape) {
+			case BANDS -> {
+				for (float y = HAND - 1.4F; y >= TOP; y -= 2.6F) {
+					for (Face f : Face.values()) {
+						out.add(new Plate(f, 0.0F, y, 4.4F, 1.3F, 0.45F, 0.04F));
+					}
+				}
+			}
+			case SCALES -> scales(out);
+			case LONG -> {
+				// (their tops, from the hand's: each row's points lie over the next one's tops)
+				for (int row = 0; row < LONG_TOPS.length; row++) {
+					for (Face f : Face.values()) {
+						for (float u = -1.0F; u <= 1.0F; u += 2.0F) {
+							out.add(new Plate(f, u, LONG_TOPS[row], 2.1F, LONG_LENGTHS[row], 0.45F, 0.08F));
+						}
+					}
+				}
+			}
+		}
+		shoulder(out);
+		return out;
+	}
+
 	/** The plate box: {@link #BOX_W} across and down, {@link #BOX_T} out from its top edge's middle (each plate is this, scaled), so its faces show the texture's 8x8 pattern. */
 	private static ModelPart box() {
 		MeshDefinition mesh = new MeshDefinition();
@@ -203,16 +242,7 @@ public final class ValorPlates {
 		Random r = new Random(41L + look.ordinal());
 		switch (look) {
 			case SCALE -> {
-				// rows of three a face, staggered, each overlapping the one below
-				int row = 0;
-				for (float y = HAND - 1.6F; y >= TOP - 0.2F; y -= 1.1F, row++) {
-					float off = row % 2 == 0 ? 0.0F : 0.65F;
-					for (Face f : Face.values()) {
-						for (float u = -1.3F + off; u <= 1.35F; u += 1.3F) {
-							out.add(new Plate(f, u, y, 1.6F, 1.6F, 0.35F, 0.45F));
-						}
-					}
-				}
+				scales(out);
 			}
 			case IRON -> {
 				for (float y = HAND - 1.4F; y >= TOP; y -= 2.6F) {
@@ -259,9 +289,26 @@ public final class ValorPlates {
 				return out;
 			}
 		}
-		// Unbroken: a pauldron over the shoulder's outer face, in two tiers
+		shoulder(out);
+		return out;
+	}
+
+	/** Rows of three scales a face, staggered, each overlapping the one below. */
+	private static void scales(List<Plate> out) {
+		int row = 0;
+		for (float y = HAND - 1.6F; y >= TOP - 0.2F; y -= 1.1F, row++) {
+			float off = row % 2 == 0 ? 0.0F : 0.65F;
+			for (Face f : Face.values()) {
+				for (float u = -1.3F + off; u <= 1.35F; u += 1.3F) {
+					out.add(new Plate(f, u, y, 1.6F, 1.6F, 0.35F, 0.45F));
+				}
+			}
+		}
+	}
+
+	/** Unbroken: a pauldron over the shoulder's outer face, in two tiers. */
+	private static void shoulder(List<Plate> out) {
 		out.add(new Plate(Face.OUTER, 0.0F, TOP - 0.6F, 4.8F, 2.6F, 0.6F, 0.7F));
 		out.add(new Plate(Face.OUTER, 0.0F, TOP - 1.6F, 4.2F, 2.0F, 0.6F, 0.9F));
-		return out;
 	}
 }

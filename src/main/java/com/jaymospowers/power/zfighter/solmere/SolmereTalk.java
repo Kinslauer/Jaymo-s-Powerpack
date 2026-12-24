@@ -8,11 +8,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Talking to the {@link Solmeri}: they look down on whoever asks, give away as little as they can, and let slip that a warrior
  * will fight for the right to stay ({@link SolmereDuel}). A warrior is asked for that duel here, the ruler for the throne
- * ({@link SolmereThrone}). To whoever holds it they speak otherwise.
+ * ({@link SolmereThrone}); to whoever holds it they speak otherwise. A kind word about their golden arms is the one thing any of
+ * them will warm to ({@link SolmereArms}).
  */
 public final class SolmereTalk {
 	private SolmereTalk() {
@@ -28,7 +30,7 @@ public final class SolmereTalk {
 			return true;
 		}
 		if (Solmeri.child(npc)) {
-			ask(player, mob, "talk.child", 4, List.of());
+			ask(player, mob, "talk.child", 4, List.of(arms(player, mob, "hands", "child")));
 			return true;
 		}
 		int standing = Solmeri.standing(npc);
@@ -38,6 +40,7 @@ public final class SolmereTalk {
 				options.add(answer(player, mob, "horn"));
 				options.add(answer(player, mob, "rivals"));
 			}
+			options.add(arms(player, mob, "arms", null));
 			ask(player, mob, standing == Solmeri.RULER ? "talk.kneels" : "talk.obeys", standing == Solmeri.RULER ? 2 : 4, options);
 			return true;
 		}
@@ -51,12 +54,14 @@ public final class SolmereTalk {
 						SolmereThrone.begin(player, mob);
 					}
 				}));
+				options.add(arms(player, mob, "arms", null));
 			}
 			ask(player, mob, earned ? "talk.ruler" : "talk.ruler_stranger", 2, options);
 			return true;
 		}
 		options.add(answer(player, mob, "who"));
 		options.add(answer(player, mob, "hidden"));
+		options.add(arms(player, mob, "arms", null));
 		if (!earned) {
 			options.add(answer(player, mob, "stay"));
 			if (standing == Solmeri.WARRIOR) {
@@ -76,6 +81,18 @@ public final class SolmereTalk {
 	private static Option answer(ServerPlayer player, PathfinderMob npc, String about) {
 		return Option.of("talk.jaymospowers.solmeri.ask." + about, true, () -> ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer." + about, 3),
 			List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc)))));
+	}
+
+	/**
+	 * A kind word about {@code npc}'s arms: they hold them out, the gold catches the light, and what they say goes by how far it
+	 * reaches ({@code as}: this, however far).
+	 */
+	private static Option arms(ServerPlayer player, PathfinderMob npc, String asked, @Nullable String as) {
+		return Option.of("talk.jaymospowers.solmeri.ask." + asked, SolmereArms.reach(npc) >= 0, () -> {
+			SolmereArms.glint(npc);
+			ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer.arms." + (as != null ? as : Math.max(0, SolmereArms.reach(npc))), 3),
+				List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc))));
+		});
 	}
 
 	private static void ask(ServerPlayer player, PathfinderMob npc, String key, int n, List<Option> options) {

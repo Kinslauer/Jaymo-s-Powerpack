@@ -244,6 +244,9 @@ final class SolmereDuel {
 		over(player.getUUID(), d);
 		player.setAttached(NEXT, d.level.getGameTime() + AGAIN);
 		Solmeri.say(d.warrior, Solmeri.line(d.warrior, line, 2));
+		if (line.equals("duel.lost")) {
+			SolmereArms.glint(d.warrior);
+		}
 	}
 
 	/** {@code player} crossed the Solmeri some other way: no duel any more. */
