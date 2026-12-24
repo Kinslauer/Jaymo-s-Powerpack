@@ -39,6 +39,7 @@ public final class SolmereTalk {
 		int standing = Solmeri.standing(npc);
 		if (SolmereThrone.holds(player)) {
 			List<Option> options = new ArrayList<>();
+			seal(player, mob, options);
 			if (standing == Solmeri.RULER) {
 				if (SolmereCampaign.asksOf(player, mob)) {
 					return true;
@@ -54,6 +55,7 @@ public final class SolmereTalk {
 		}
 		boolean earned = SolmereVisitors.earned(player);
 		List<Option> options = new ArrayList<>();
+		seal(player, mob, options);
 		if (standing == Solmeri.RULER) {
 			if (earned) {
 				options.add(Option.of("talk.jaymospowers.solmeri.ask.throne", SolmereThrone.mayAsk(player, npc), () -> {
@@ -82,10 +84,23 @@ public final class SolmereTalk {
 				}));
 			}
 		}
+		Component letter = SolmereHearing.after(player, mob);
+		if (letter != null) {
+			ZFighterNpcs.ask(player, mob, letter, options);
+			return true;
+		}
 		// (what is on everyone's mind: that you turned one of them away, or were born past the ring)
 		String said = SolmereTesters.refused(player) && npc.getRandom().nextBoolean() ? "talk.refused" : earned && SolmereArms.ringward(player) ? "talk.ringward" : null;
 		ask(player, mob, said != null ? said : earned ? "talk.earned" : standing == Solmeri.WARRIOR ? "talk.warrior" : "talk.stranger", 4, options);
 		return true;
+	}
+
+	/** The unanswered letter, held up by whoever carries it. */
+	private static void seal(ServerPlayer player, PathfinderMob npc, List<Option> options) {
+		Option seal = SolmereHearing.seal(player, npc);
+		if (seal != null) {
+			options.add(seal);
+		}
 	}
 
 	/** Measuring arms, offered to a player who has the gold too. */

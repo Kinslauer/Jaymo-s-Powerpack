@@ -91,6 +91,7 @@ public final class Solmere {
 		SolmereDuel.init();
 		SolmereThrone.init();
 		SolmereTesters.init();
+		SolmereHearing.init();
 		SolmereCampaign.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}

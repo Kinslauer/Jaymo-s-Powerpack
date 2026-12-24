@@ -41,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * crosses them by striking one of them, by stealing (what is in their chests, or the gold and gems out of their walls) within
  * sight of one, or by setting foot in the great castle uninvited; elsewhere they are only warned off. Once crossed, the city is
  * after them until they leave Solmere or die. Whoever has beaten a warrior in a fair duel ({@link SolmereDuel}) may stay as long
- * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey. One
+ * as they like and walk into the castle; whoever holds the throne ({@link SolmereThrone}) is one they obey. Whoever
+ * carries the unanswered letter ({@link SolmereHearing}) gets a hearing: only a blow crosses them. One
  * born Solmeri is one of their own, and may do all that from the start.
  */
 public final class SolmereVisitors {
@@ -171,6 +172,9 @@ public final class SolmereVisitors {
 	/** {@code player} has crossed them; {@code key}: what the nearest of them says to it. */
 	static void cross(ServerPlayer player, String key) {
 		Visit v = of(player);
+		if (SolmereHearing.carries(player) && !key.equals("struck") && !key.equals("child")) {
+			return;
+		}
 		if (v.crossed() || SolmereThrone.holds(player) || player.isCreative() || player.isSpectator()) {
 			return;
 		}
@@ -267,6 +271,11 @@ public final class SolmereVisitors {
 			// (a new day of theirs)
 			v = new Visit(0, now, 0, false, v.earned());
 		}
+		if (SolmereHearing.carries(player) && !v.crossed()) {
+			// (whoever brings the letter is heard first: their day waits)
+			player.setAttached(VISIT, new Visit(v.here(), now, v.told(), false, v.earned()));
+			return;
+		}
 		v = new Visit(Math.min(v.here() + 20, DAY * 2), now, v.told(), v.crossed(), v.earned());
 		player.setAttached(VISIT, v);
 		if (player.isCreative() || v.crossed()) {
@@ -328,7 +337,7 @@ public final class SolmereVisitors {
 			if (!e.getValue().equals(mob.getUUID())) {
 				continue;
 			}
-			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || mob.distanceTo(player) > SENT * 1.5) {
+			if (!(level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer player) || !player.isAlive() || SolmereHearing.carries(player) || mob.distanceTo(player) > SENT * 1.5) {
 				SENT_TO.remove(e.getKey());
 				return false;
 			}

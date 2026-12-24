@@ -1115,7 +1115,7 @@ final class TaleCast {
 	}
 
 	/** Open ground between {@code least} and {@code most} blocks from {@code player}, under the sky; null if there's none just now. */
-	private static @Nullable BlockPos visitSpot(ServerLevel level, ServerPlayer player, int least, int most) {
+	static @Nullable BlockPos visitSpot(ServerLevel level, ServerPlayer player, int least, int most) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 12; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0;
