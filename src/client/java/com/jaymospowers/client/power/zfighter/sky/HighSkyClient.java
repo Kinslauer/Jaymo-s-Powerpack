@@ -8,8 +8,11 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Random;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -86,9 +89,9 @@ public final class HighSkyClient {
 	 */
 	static final int[][] FAR_CELLS = {{2, 0}, {3, 0}, {2, 1}, {2, 2}, {3, 2}, {2, 3}};
 	static final int[] HOME_CELL = {3, 3};
-	/** The worlds beside the six (the Blue Giant, the Black Reef, Solmere), by destination index, and each one's atlas cell. Solmere wears home's picture till it has its own. */
+	/** The worlds beside the six (the Blue Giant, the Black Reef, Solmere), by destination index, and each one's atlas cell. */
 	static final int[] POD_WORLDS = {ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE};
-	static final int[][] POD_CELLS = {{1, 2}, {0, 3}, {3, 3}};
+	static final int[][] POD_CELLS = {{1, 2}, {0, 3}, {1, 3}};
 	/**
 	 * In deep space the sky is spread out to this share of the render distance (but never nearer than {@link #DOME}), so the rocks,
 	 * wrecks and raiders a pod flies past are drawn in front of it however far off they are, and the fog never reaches it.
@@ -139,6 +142,28 @@ public final class HighSkyClient {
 	static final double SUNSET_WIDE = 0.16;
 
 	static final Identifier ATLAS = JaymosPowers.id("textures/environment/high_sky.png");
+	/** Solmere's picture, read once from the atlas for the star map: its cells row by row (ARGB). */
+	private static int @Nullable [] solmere;
+	/** A world's picture is this many pixels a side. */
+	private static final int PICTURE = 16;
+
+	/** Solmere's colour at ({@code x}, {@code y}) across its disc (each -1 to 1), as in the sky, for the flat pictures of it; 0 where it has none. */
+	public static int solmere(float x, float y) {
+		if (solmere == null) {
+			int[] cells = new int[PICTURE * PICTURE];
+			try (InputStream in = Minecraft.getInstance().getResourceManager().open(ATLAS); NativeImage image = NativeImage.read(in)) {
+				for (int i = 0; i < cells.length; i++) {
+					cells[i] = image.getPixel(POD_CELLS[2][0] * PICTURE + i % PICTURE, POD_CELLS[2][1] * PICTURE + i / PICTURE);
+				}
+			} catch (IOException | RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Solmere's picture couldn't be read", e);
+			}
+			solmere = cells;
+		}
+		int i = Mth.clamp((int) ((x * 0.5F + 0.5F) * PICTURE), 0, PICTURE - 1), j = Mth.clamp((int) ((y * 0.5F + 0.5F) * PICTURE), 0, PICTURE - 1);
+		int colour = solmere[j * PICTURE + i];
+		return colour >>> 24 == 0 ? 0 : colour;
+	}
 	/** The atlas's plain white cell (u, v of its middle). */
 	private static final float WHITE_U = 4.0F / 64.0F, WHITE_V = 36.0F / 64.0F;
 	private static final float[][] STAR_DIRS = new float[STARS][4];

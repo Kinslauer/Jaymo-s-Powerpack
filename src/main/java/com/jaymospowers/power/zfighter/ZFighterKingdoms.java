@@ -249,7 +249,7 @@ public final class ZFighterKingdoms {
 	 * scene: they keep its mood a while, with no everyday line of Kingdoms' breaking it. False without Kingdoms, and the
 	 * caller says it its own way.
 	 */
-	static boolean say(Entity speaker, net.minecraft.network.chat.Component words, int color, double range) {
+	public static boolean say(Entity speaker, net.minecraft.network.chat.Component words, int color, double range) {
 		if (SAY == null || !(speaker.level() instanceof ServerLevel level)) {
 			return false;
 		}

@@ -79,6 +79,10 @@ public final class Solmere {
 		ServerLifecycleEvents.SERVER_STARTED.register(SolmereMap::started);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SolmereMap.stopped());
 		ServerTickEvents.END_SERVER_TICK.register(Solmere::tick);
+		Solmeri.init();
+		SolmereVisitors.init();
+		SolmereDuel.init();
+		SolmereThrone.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 
@@ -175,6 +179,11 @@ public final class Solmere {
 			.then(Commands.literal("status").executes(c -> status(c.getSource())))
 			.then(Commands.literal("chart").then(Commands.argument("player", EntityArgument.player()).executes(c ->
 				chart(EntityArgument.getPlayer(c, "player")) ? 1 : 0)))
+			.then(Commands.literal("throne").executes(c -> {
+				SolmereThrone.crown(c.getSource().getPlayerOrException());
+				return 1;
+			}))
+			.then(Commands.literal("challenger").executes(c -> SolmereThrone.hasten(c.getSource().getServer()) ? 1 : 0))
 			.then(Commands.literal("go").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				ServerLevel level = c.getSource().getServer().getLevel(LEVEL);

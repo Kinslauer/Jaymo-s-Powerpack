@@ -206,6 +206,10 @@ public final class ZFighterNpcs {
 				com.jaymospowers.power.xenoform.StarReaders.talk(player, npc);
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.solmere.Solmeri.is(npc)) {
+				// one of the Solmeri
+				return com.jaymospowers.power.zfighter.solmere.SolmereTalk.talk(player, npc);
+			}
 			if (npc.entityTags().contains(ZFighterPatrol.TAG)) {
 				// (0.18.6) a galactic patrolman
 				ZFighterPatrol.talk(player, npc);
