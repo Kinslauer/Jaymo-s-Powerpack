@@ -259,7 +259,10 @@ public final class CastleTests {
 		helper.succeed();
 	}
 
-	/** A thrown stick stays in a vampire and burns it; it has a stake's work to come out, less three parts in ten. */
+	/**
+	 * A thrown stick stays in a vampire and burns it, and lights it again if something puts it out (as going down does). It
+	 * lands on the chest: in the head it would put them down, which puts them out for a moment.
+	 */
 	@GameTest(maxTicks = 100)
 	public void aThrownStickStakes(final GameTestHelper helper) {
 		floor(helper);
@@ -271,11 +274,16 @@ public final class CastleTests {
 		final ItemStack stick = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(Vampires.STICK_ITEM)));
 		check(helper, !stick.isEmpty(), "no %s", Vampires.STICK_ITEM);
 		final var thrown = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(level, thrower, stick);
+		thrown.setPos(vampire.getX(), vampire.getY(0.6), vampire.getZ() - 0.5);
 		level.addFreshEntity(thrown);
 		vampire.hurtServer(level, level.damageSources().thrown(thrown, thrower), 2.0F);
 		check(helper, Stakes.count(vampire) == 1, "%s in it", Stakes.count(vampire));
 		check(helper, vampire.isOnFire() && thrown.isRemoved(), "burning %s, the stick gone %s", vampire.isOnFire(), thrown.isRemoved());
-		vampire.discard();
-		helper.succeed();
+		vampire.clearFire();
+		helper.runAfterDelay(Stakes.CHECK_EVERY + 1, () -> {
+			check(helper, vampire.isOnFire(), "put out, and not alight again with %s in it", Stakes.count(vampire));
+			vampire.discard();
+			helper.succeed();
+		});
 	}
 }
