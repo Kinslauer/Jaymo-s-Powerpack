@@ -141,8 +141,9 @@ final class FilmGear {
 	 * game's own ("minecraft:player/wide/alex"): its head is kept, and its skin's colour is what shows at a cuff or a
 	 * collar. The clothes are from the wardrobe the game's
 	 * own villagers are dressed from ({@code skins/clothing}); the hair is a layer of {@code skins/layered_hair} or a
-	 * beard of {@code skins/beard}, in the colour of the hair the face has. A "+mask:" part lays another of the pack's
-	 * skins over the head, that much of it (0-100): "+mask:creatures/shapeshifter:40" is a face partly gone.
+	 * beard of {@code skins/beard}, in the colour of the hair the face has. A "+mask:" part gives that much of the head
+	 * (0-100) to another of the pack's skins, whose head lies so many rows down its sheet:
+	 * "+mask:creatures/shapeshifter:40:19" is a face partly gone ({@link #slip}).
 	 */
 	static final char DRESSED = '+';
 	static final String MASK = "mask:";
@@ -179,6 +180,27 @@ final class FilmGear {
 				int ink = ARGB.opaque(tint == -1 ? pixel : ARGB.multiply(ARGB.opaque(pixel), ARGB.opaque(tint))), under = img.getPixel(x, y);
 				float much = alpha / 255.0F * share;
 				img.setPixel(x, y, ARGB.alpha(under) < SOLID ? ARGB.color(Math.round(255.0F * much), ink) : ARGB.color(ARGB.alpha(under), ARGB.srgbLerp(much, ARGB.opaque(under), ink)));
+			}
+		}
+	}
+
+	/**
+	 * {@code share} of {@code img}'s face gone to {@code other}'s, a few squares at a time and always the same ones first
+	 * (so a face shown at 30 and then at 50 only loses more): each square of the head that goes takes the other's, whose head
+	 * lies {@code down} rows down its sheet, and loses whatever hair or hat lay over it.
+	 */
+	private static void slip(NativeImage img, NativeImage other, int down, float share) {
+		int[] head = HEAD[0], hat = HEAD[1];
+		for (int y = 0; y < head[3]; y++) {
+			for (int x = 0; x < head[2]; x++) {
+				int mix = x * 374761393 + y * 668265263;
+				mix = (mix ^ mix >>> 13) * 1274126177;
+				int theirs = other.getPixel(x, down + y);
+				if (((mix ^ mix >>> 16) & 0xFFFF) / 65536.0F >= share || ARGB.alpha(theirs) < SOLID) {
+					continue;
+				}
+				img.setPixel(head[0] + x, head[1] + y, ARGB.opaque(theirs));
+				img.setPixel(hat[0] + x, hat[1] + y, 0);
 			}
 		}
 	}
@@ -225,11 +247,9 @@ final class FilmGear {
 			if (parts[i].startsWith(MASK)) {
 				String[] mask = parts[i].substring(MASK.length()).split(":");
 				NativeImage other = read(skinOf(mask[0]));
-				if (other != null && other.getWidth() >= 64 && other.getHeight() >= 16) {
-					float share = mask.length > 1 ? Mth.clamp(Integer.parseInt(mask[1]) / 100.0F, 0.0F, 1.0F) : 1.0F;
-					for (int[] box : HEAD) {
-						lay(img, other, -1, box[0], box[1], box[2], box[3], share);
-					}
+				int down = mask.length > 2 ? Integer.parseInt(mask[2]) : 0;
+				if (other != null && other.getWidth() >= HEAD[0][2] && other.getHeight() >= down + HEAD[0][3]) {
+					slip(img, other, down, mask.length > 1 ? Mth.clamp(Integer.parseInt(mask[1]) / 100.0F, 0.0F, 1.0F) : 1.0F);
 				}
 				if (other != null) {
 					other.close();

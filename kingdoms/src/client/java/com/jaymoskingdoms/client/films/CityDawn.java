@@ -132,7 +132,12 @@ final class CityDawn {
 			TeaserCity c = this.city;
 			Place a = c.wayIn(), me = this.farmer;
 			// the man from the field, at home: his hoe grounded, his sleeve across his brow, his head round to the gate
-			this.man = this.add(CityFolk.put(this, CityFolk.MEN[3] + "+wayfarer/odo", new Vec3(me.x, me.y, me.z), a.yaw(1.0, 0.0), 1.0F, "minecraft:iron_hoe", ""));
+			this.man = this.add(CityFolk.put(this, CityFolk.MEN[3], new Vec3(me.x, me.y, me.z), a.yaw(1.0, 0.0), 1.0F, "minecraft:iron_hoe", ""));
+			if (this.man != null) {
+				// (as he stands in the line on the frozen field)
+				this.man.e.harness = new String[] {"wool_tunic::6B5740", "leg_wraps::998766"};
+				this.man.e.close = true;
+			}
 			this.act(this.man, "town_look_up");
 			// the others at their rows
 			double[][] rows = {{-8, -5}, {-8, 6}, {-4, -7}, {-5, 4}, {4, 7}, {5, -4}};
@@ -151,23 +156,22 @@ final class CityDawn {
 			if (!c.walled()) {
 				return;
 			}
-			// the gate's guards: two before it, two within; and the wall's, on its walk
+			// the gate's guards: two before it, two within (never in the camera's way through)
 			for (int i = 0; i < 4; i++) {
 				boolean before = i < 2;
-				Vec3 p = a.at(before ? -2.6 : TeaserCity.PASSAGE + 1.6, i % 2 == 0 ? -3.6 : 3.6, 0.0);
-				double feet = c.footing(p.x, p.z, a.y, 3);
-				if (!Double.isNaN(feet)) {
-					this.add(CityFolk.guard(this, i, new Vec3(p.x, feet, p.z), a.yaw(before ? -1.0 : 1.0, i % 2 == 0 ? 0.25 : -0.25)));
+				Vec3 p = c.standing(a.at(before ? -3.4 : TeaserCity.PASSAGE + 1.6, i % 2 == 0 ? -3.4 : 3.4, 0.0), a.y, 6, 2);
+				if (p != null && Math.abs(-(p.x - a.x) * a.fz + (p.z - a.z) * a.fx) >= 2.0) {
+					this.add(CityFolk.guard(this, i, p, a.yaw(before ? -1.0 : 1.0, i % 2 == 0 ? 0.25 : -0.25)));
 				}
 			}
+			// and the wall's, on its walk: the lowest of the wall's top there, its merlons standing over it
 			double[] along = {-10.0, 10.0, -17.0, 17.0, 0.0};
 			for (int i = 0; i < Scene.many(along.length); i++) {
-				// (the walk: the lowest of the wall's top there, its merlons standing over it)
 				Vec3 best = null;
-				for (double in = 1.5; in <= 4.5; in += 1.0) {
+				for (double in = -1.5; in <= TeaserCity.PASSAGE + 1.5; in += 1.0) {
 					Vec3 p = a.at(in, along[i], 0.0);
 					double top = c.footing(p.x, p.z, c.land(p.x, p.z), 1);
-					if (!Double.isNaN(top) && top >= a.y + 5.0 && (best == null || top < best.y)) {
+					if (!Double.isNaN(top) && top >= a.y + 4.0 && (best == null || top < best.y - 0.01)) {
 						best = new Vec3(Mth.floor(p.x) + 0.5, top, Mth.floor(p.z) + 0.5);
 					}
 				}
@@ -310,14 +314,19 @@ final class CityDawn {
 		/** How far the lane's camera starts before the bell, and how far the door is past it. */
 		double back, far;
 
+		/** Whether the castle is no walk from the square: this leg ends in the sky over the square, and {@link Approach} comes down before the castle. */
+		final boolean sky;
+
 		Market(TeaserCity city) {
-			super(city, TeaserCity.GATE_CUT, TeaserCity.DOOR_CUT);
+			super(city, TeaserCity.GATE_CUT, city.farCastle() ? TeaserCity.SKY_CUT : TeaserCity.DOOR_CUT);
+			this.sky = city.farCastle();
 		}
 
 		@Override
 		List<Vec3> needs() {
 			Vec3 bell = TeaserCity.middle(this.city.bell), door = TeaserCity.middle(this.city.door), in = this.city.wayInAbout();
-			return List.of(bell, door, new Vec3((bell.x + door.x) / 2.0, bell.y, (bell.z + door.z) / 2.0), new Vec3((bell.x + in.x) / 2.0, bell.y, (bell.z + in.z) / 2.0));
+			Vec3 lane = new Vec3((bell.x + in.x) / 2.0, bell.y, (bell.z + in.z) / 2.0);
+			return this.sky ? List.of(bell, lane) : List.of(bell, door, new Vec3((bell.x + door.x) / 2.0, bell.y, (bell.z + door.z) / 2.0), lane);
 		}
 
 		@Override
@@ -333,18 +342,22 @@ final class CityDawn {
 			double ix = q.x - from.x, iz = q.z - from.z, in = Math.max(1.0E-3, Math.hypot(ix, iz));
 			this.back = Mth.clamp(in - 6.0, 10.0, 34.0);
 			Place lane = this.lane = new Place(q.x, q.y, q.z, ix / in, iz / in);
-			// the door: the way in through it is the way on to the hall, squared to the wall it is in
-			double dx = c.door.getX() + 0.5, dz = c.door.getZ() + 0.5;
-			Direction inward = Direction.getApproximateNearest(c.hallMid.getX() - c.door.getX(), 0, c.hallMid.getZ() - c.door.getZ());
-			if (inward.getAxis() == Direction.Axis.Y) {
-				inward = Direction.getApproximateNearest((float)q.fx, 0.0F, (float)q.fz);
-			}
-			Place porch = this.porch = new Place(dx, c.footingNear(dx, dz, c.door.getY()), dz, inward.getStepX(), inward.getStepZ());
-			double far = this.far = Math.hypot(dx - q.x, dz - q.z), rise = porch.y - q.y, high = Mth.clamp(far * 0.14, 8.2, 18.0);
-			// (a castle far from its square takes more of the leg to reach)
-			double turn = Mth.clamp(0.47 - (far - 45.0) / 600.0, 0.36, 0.47);
 			int span = this.to - this.from;
 			Flight market = this.flight(this.from, this.to);
+			if (this.sky) {
+				// up the lane and over the square, then up off it into the morning sky toward where the castle stands
+				market.key(this.from, c.over(lane, -this.back, 0.0, 2.3), c.over(lane, -this.back + 28.0, 0.0, 2.6), 62);
+				market.key(this.from + 0.36 * span, c.over(lane, -this.back * 0.45, 0.4, 2.5), c.over(lane, 12.0, 0.0, 2.7), 60);
+				market.key(this.from + 0.7 * span, c.over(lane, -6.0, 1.0, 3.3), q.at(16.0, 0.0, 4.6), 60);
+				Vec3 up = c.over(lane, 0.5, 1.2, 5.4);
+				market.key(this.to + 3, up, up.add(q.fx * 3.0, 9.0, q.fz * 3.0), 60, 0.0);
+				market.flyOver(this.to);
+				return;
+			}
+			Place porch = this.porch = c.porch();
+			double far = this.far = Math.hypot(porch.x - q.x, porch.z - q.z), rise = porch.y - q.y, high = Mth.clamp(far * 0.14, 8.2, 18.0);
+			// (a castle far from its square takes more of the leg to reach)
+			double turn = Mth.clamp(0.47 - (far - 45.0) / 600.0, 0.36, 0.47);
 			market.key(this.from, c.over(lane, -this.back, 0.0, 2.3), c.over(lane, -this.back + 28.0, 0.0, 2.6), 62);
 			market.key(this.from + 0.6 * turn * span, c.over(lane, -this.back * 0.45, 0.4, 2.5), c.over(lane, 12.0, 0.0, 2.7), 60);
 			market.key(this.from + turn * span, c.over(lane, -4.0, 1.2, 4.2), q.at(22.0, 0.0, 2.6 + rise * 0.4), 60);
@@ -445,16 +458,16 @@ final class CityDawn {
 					this.act(this.groom, "town_lead");
 				}
 			}
-			// the lion's standards where the lane comes into the square, and either side of the castle's door
+			// the lion's standards where the lane comes into the square
 			for (int side = -1; side <= 1; side += 2) {
-				Vec3 by = lane.at(-7.0, side * 4.6, 0.0), door = this.porch.at(-2.2, side * 3.2, 0.0);
-				double low = c.footing(by.x, by.z, lane.y, 3), sill = c.footing(door.x, door.z, this.porch.y, 2);
+				Vec3 by = lane.at(-7.0, side * 4.6, 0.0);
+				double low = c.footing(by.x, by.z, lane.y, 3);
 				if (!Double.isNaN(low)) {
 					this.standard(new Vec3(by.x, low, by.z), lane.yaw(-1.0, 0.0), TeaserField.STANDARD);
 				}
-				if (!Double.isNaN(sill)) {
-					this.standard(new Vec3(door.x, sill, door.z), this.porch.yaw(-1.0, 0.0), TeaserField.STANDARD);
-				}
+			}
+			if (!this.sky) {
+				doorway(this, this.porch);
 			}
 		}
 
@@ -486,6 +499,74 @@ final class CityDawn {
 	}
 
 	/** Up the aisle to the king. */
+	/** The castle's door dressed for the film: the lion's standards either side of it, and its two guards. */
+	static void doorway(Scene scene, Place porch) {
+		TeaserCity c = scene.city;
+		for (int side = -1; side <= 1; side += 2) {
+			Vec3 flag = c.standing(porch.at(-2.2, side * 3.4, 0.0), porch.y, 2, 1), post = c.standing(porch.at(-1.4, side * 2.2, 0.0), porch.y, 2, 1);
+			if (flag != null) {
+				scene.standard(flag, porch.yaw(-1.0, 0.0), TeaserField.STANDARD);
+			}
+			if (post != null && Math.abs(-(post.x - porch.x) * porch.fz + (post.z - porch.z) * porch.fx) >= 1.6) {
+				scene.add(CityFolk.guard(scene, side + 9, post, porch.yaw(-1.0, side * -0.2)));
+			}
+		}
+	}
+
+	/**
+	 * The castle that stands off from its town (further than {@link TeaserCity#FAR_CASTLE} from the bell): out of the
+	 * morning sky the market leg went up into, down before its door and in at it. The cut between the two is hidden in
+	 * the sky, under a moment of the sun's white.
+	 */
+	static final class Approach extends Scene {
+		Place porch;
+
+		Approach(TeaserCity city) {
+			super(city, TeaserCity.SKY_CUT, TeaserCity.DOOR_CUT);
+			this.veilIn = this.veilOut = TeaserCity.WHITE;
+			this.lifts = 6.0F;
+			this.falls = 5.0F;
+		}
+
+		@Override
+		List<Vec3> needs() {
+			Vec3 door = TeaserCity.middle(this.city.door), hall = TeaserCity.middle(this.city.hallMid);
+			double far = Math.max(1.0E-3, Math.hypot(door.x - hall.x, door.z - hall.z));
+			return List.of(door, new Vec3(door.x + (door.x - hall.x) / far * 24.0, door.y, door.z + (door.z - hall.z) / far * 24.0));
+		}
+
+		@Override
+		long hour() {
+			return TeaserCity.MORNING;
+		}
+
+		@Override
+		void fit() {
+			TeaserCity c = this.city;
+			Place porch = this.porch = c.porch();
+			int span = this.to - this.from;
+			Flight down = this.flight(this.from, this.to);
+			// (down out of the sky from over whatever stands before the castle: a town's wall, an outwork)
+			double crest = porch.y, nearer = porch.y;
+			for (int back = 6; back <= 32; back++) {
+				Vec3 p = porch.at(-back, 0.0, 0.0);
+				crest = Math.max(crest, c.land(p.x, p.z));
+				nearer = back <= 20 ? Math.max(nearer, c.land(p.x, p.z)) : nearer;
+			}
+			Vec3 high = porch.at(-30.0, 0.0, Math.max(13.0, crest - porch.y + 5.0));
+			down.key(this.from - 3, high, high.add(porch.fx * 3.0, 9.0, porch.fz * 3.0), 60, 0.0);
+			down.key(this.from + 0.42 * span, porch.at(-20.0, 0.4, Math.max(7.0, nearer - porch.y + 3.5)), porch.at(4.0, 0.0, 3.6), 60);
+			down.key(this.from + 0.8 * span, porch.at(-10.0, 0.0, 3.2), porch.at(10.0, 0.0, 1.8), 60, 1.0);
+			down.key(this.to, porch.at(-1.0, 0.0, 1.75), porch.at(14.0, 0.0, 1.7), 60, 0.0);
+			down.flyOver(this.to - 18);
+		}
+
+		@Override
+		void enter() {
+			doorway(this, this.porch);
+		}
+	}
+
 	static final class Court extends Scene {
 		Court(TeaserCity city) {
 			super(city, TeaserCity.DOOR_CUT, TeaserCity.FEST);
@@ -505,32 +586,49 @@ final class CityDawn {
 		void fit() {
 			CityHall hall = this.city.hall;
 			hall.read();
-			// the drawn film's came 29 blocks up the aisle; a shorter hall's is walked from its far end, and ends as near as leaves the court in the frame
+			boolean table = hall.table();
+			this.side = hall.room(2.0, 1) >= hall.room(2.0, -1) ? 1 : -1;
+			// the drawn film's came 29 blocks up the aisle to end nine from the king; a shorter hall's is walked from its far end, and ends with room before it for those who come to ask
 			int span = this.to - this.from;
-			double room = Math.max(2.0, hall.length() - 1.2), near = Math.min(9.05, Math.max(3.0, room * 0.45)), start = Math.min(29.35, room);
-			double[] along = {29.35, 17.85, 10.75, 9.05}, when = {0.0, 0.375, 0.66, 1.0}, high = {1.5, 1.55, 1.7, 1.75}, aside = {0.0, -0.5, -1.2, -1.0};
-			double[] lens = {60, 56, 50, 40};
+			double room = Math.max(2.0, hall.length() - 0.6), start = Math.min(29.35, room);
+			double near = this.near = table ? Mth.clamp(room - 2.4, 3.2, 5.0) : Math.min(9.05, Math.max(4.2, room * 0.55));
+			this.starts = start;
+			double[] along = {29.35, 17.85, 10.75, 9.05}, when = {0.0, 0.375, 0.66, 1.0}, lens = {60, 56, 50, 40}, most = {FilmCamera.DOLLY_MOST, FilmCamera.DOLLY_MOST, 1.2, 0.5};
+			// (over the board of a king who sits at the head of his table, at a seated man's eye; else up the aisle's one side, his people keeping the other)
+			double[] high = table ? new double[] {1.3, 1.25, 1.15, 1.1} : new double[] {1.5, 1.55, 1.7, 1.75};
+			double[] aside = table ? new double[] {0.0, -0.05, -0.2, -0.15} : new double[] {0.3, 0.7, 1.2, 1.0};
 			Flight up = this.flight(this.from, this.to);
 			for (int i = 0; i < along.length; i++) {
 				double d = near + (along[i] - 9.05) / (29.35 - 9.05) * (start - near), head = Math.min(high[i], hall.headroom(d) - 0.7);
-				up.key(this.from + when[i] * span, hall.at(d, hall.within(d, aside[i]), head), hall.court.at(0.3, -0.1, CityHall.KING_FACE), lens[i]);
+				double s = table ? hall.boardMid() + aside[i] * this.side : hall.within(d, -this.side * aside[i]);
+				up.key(this.from + when[i] * span, hall.at(d, s, head), hall.court.at(0.3, -0.1, CityHall.KING_FACE), lens[i], most[i]);
 			}
 			up.fly();
 		}
 
 		/** The court's beats (ticks): the man who has had his answer goes, the woman comes up, the king's hand is lifted and let fall, the fool leaps. */
 		static final int ANSWERED = 250, COMES_UP = 268, HAND_UP = 272, HAND_DOWN = 320, LEAPS = 345;
+		/** At a board the fool vaults up onto it this long before he leaps (ticks). */
+		static final int VAULTS = 13;
 		private CityFolk.@Nullable Folk king, asked, asks, fool;
-		private Vec3 caper = Vec3.ZERO, leapFrom = Vec3.ZERO, leapTo = Vec3.ZERO;
-		private boolean knelt;
+		private Vec3 caper = Vec3.ZERO, hop = Vec3.ZERO, hopFrom = Vec3.ZERO, leapFrom = Vec3.ZERO, leapTo = Vec3.ZERO, kneels = Vec3.ZERO;
+		private boolean knelt, onBoard;
+		/** How far from the king the camera sets out. */
+		private double starts = 29.35;
+		/** The side of the aisle the king's people keep to (1: the right of someone walking up to him), the camera keeping the other; and how near him the camera ends. */
+		private int side = 1;
+		private double near = 9.05;
 
 		@Override
 		void enter() {
 			TeaserCity c = this.city;
 			CityHall hall = c.hall;
 			Place k = hall.court;
+			boolean table = hall.table();
+			int side = this.side;
 			double room = Math.max(2.0, hall.length() - 0.4);
 			float out = k.yaw(1.0, 0.0);
+			List<Vec3> taken = new ArrayList<>();
 			// the king on his throne, crowned
 			this.king = this.add(CityFolk.put(this, CityHall.KING, hall.throne(), out, 1.0F));
 			if (this.king != null) {
@@ -538,69 +636,97 @@ final class CityDawn {
 				this.act(this.king, "town_sit");
 			}
 			// his steward at his shoulder, the roll open in his hands
-			int side = hall.room(1.0, 1) >= hall.room(1.0, -1) ? 1 : -1;
-			Vec3 by = hall.at(0.45, side * Math.min(1.6, hall.room(0.5, side) - 0.6), 0.0);
-			this.act(this.add(CityFolk.put(this, CityFolk.MEN[1] + "+wayfarer/aldous", by, k.yaw(1.0, side * 0.3), 1.0F, "", "minecraft:writable_book")), "town_read");
-			// those who have come to ask: one has had his answer and bows; one will come up and kneel; one waits
-			Vec3 before = hall.at(Math.min(2.9, room), 0.2, 0.0);
-			this.asked = this.add(CityFolk.put(this, CityFolk.MEN[7] + "+poor/rags_4", before, CityFolk.yawTo(k.x - before.x, k.z - before.z), 1.0F));
-			this.act(this.asked, "town_bow");
-			Vec3 back = hall.at(Math.min(7.0, room - 0.4), -0.4, 0.0);
-			this.asks = this.add(CityFolk.put(this, CityFolk.WOMEN[3] + "+poor/rags_2", back, CityFolk.yawTo(k.x - back.x, k.z - back.z), 0.95F));
-			Vec3 last = hall.at(Math.min(8.8, room), 0.6, 0.0);
-			this.add(CityFolk.put(this, CityFolk.MEN[9] + "+wayfarer/silas", last, CityFolk.yawTo(k.x - last.x, k.z - last.z), 1.0F));
-			// the fool, in motley, capering along the carpet's edge
-			double edge = -Mth.clamp(hall.room(4.4, -1) - 1.3, 1.2, 2.1);
-			this.caper = hall.at(Math.min(4.4, room - 1.0), edge, 0.0);
-			this.fool = this.add(CityFolk.put(this, CityFolk.MEN[10] + "+wayfarer/linnet", this.caper, out, 0.96F));
+			Vec3 by = hall.stand(table ? 0.0 : 0.45, -side * (table ? hall.room(0.0, -side) > 1.6 ? 1.3 : -1.3 : 1.5));
+			if (by != null) {
+				taken.add(by);
+				this.act(this.add(CityFolk.put(this, CityFolk.MEN[1] + "+wayfarer/aldous", by, CityFolk.yawTo(hall.at(3.0, 0.0, 0.0).x - by.x, hall.at(3.0, 0.0, 0.0).z - by.z), 1.0F, "",
+					"minecraft:writable_book")), "town_read");
+			}
+			// those who have come to ask: one has had his answer and bows; one will come up and kneel; one waits. They keep their side
+			// of the aisle (or stand along one side of the board, where the king can turn to them), and the camera the other
+			double mid = table ? hall.boardMid() : 0.0, bows = table ? 1.9 : Mth.clamp(this.near - 3.3, 1.9, 5.75);
+			Vec3 before = hall.stand(bows, table ? mid + side * 2.6 : side * 0.9);
+			if (before != null) {
+				taken.add(before);
+				this.asked = this.add(CityFolk.put(this, CityFolk.MEN[7] + "+poor/rags_4", before, CityFolk.yawTo(k.x - before.x, k.z - before.z), 1.0F));
+				this.act(this.asked, "town_bow");
+			}
+			// (beside a board no one stands level with the camera's way or behind it: they would fill its picture)
+			double waits = table ? Math.min(this.near - 1.6, bows + 1.5) : Math.min(room, bows + 2.4), last = table ? Math.min(this.near - 0.5, bows + 2.6) : Math.min(room, bows + 4.2);
+			Vec3 kneels = hall.stand(bows + 0.3, table ? mid + side * 2.5 : side * 0.5), back = hall.stand(waits, table ? mid + side * 3.0 : side * 1.5);
+			if (kneels != null && back != null) {
+				this.kneels = kneels;
+				taken.add(kneels);
+				taken.add(back);
+				this.asks = this.add(CityFolk.put(this, CityFolk.WOMEN[3] + "+poor/rags_2", back, CityFolk.yawTo(k.x - back.x, k.z - back.z), 0.95F));
+			}
+			Vec3 third = hall.stand(last, table ? mid + side * 3.7 : side * 2.3);
+			if (third != null && (back == null || third.distanceTo(back) >= 1.2)) {
+				taken.add(third);
+				this.add(CityFolk.put(this, CityFolk.MEN[9] + "+wayfarer/silas", third, CityFolk.yawTo(k.x - third.x, k.z - third.z), 1.0F));
+			}
+			// the fool, in motley: capering along the carpet's edge on the camera's side; at a board, in the room behind its chairs
+			// across from those who ask, till he vaults onto it
+			Vec3 floor = table ? hall.stand(2.2, mid - side * 2.6) : null;
+			this.onBoard = table && floor == null;
+			this.caper = floor != null ? floor : table ? hall.at(Math.min(1.5, hall.board() - 0.6), mid, 0.0)
+				: hall.at(Math.max(1.6, this.near - 1.4), -side * Mth.clamp(hall.room(this.near - 1.4, -side) - 0.9, 1.9, 2.6), 0.0);
+			this.hop = table ? hall.at(Math.min(2.0, hall.board() - 0.4), mid, 0.0) : this.caper;
+			for (double along = -1.0; along <= 1.0; along += 1.0) {
+				taken.add(this.caper.add(k.fx * along, 0.0, k.fz * along));
+			}
+			this.fool = this.add(CityFolk.put(this, CityFolk.MEN[10], this.caper, out, 0.96F));
 			if (this.fool != null) {
 				this.fool.e.harness = MOTLEY;
+				this.fool.e.close = true;
 				this.fool.led = true;
 				this.act(this.fool, "town_caper");
 			}
-			// the court down both sides: on the hall's benches where it has them, standing where it hasn't; and the guard along the walls
+			// the court: sat wherever the hall has seats (its benches, the chairs at the king's board)...
 			int courtiers = 0, guards = 0, most = Scene.many(16);
-			List<Vec3> stood = new ArrayList<>();
-			for (int d = 1; d <= hall.length() && courtiers < most; d++) {
-				for (int way = -1; way <= 1 && courtiers < most; way += 2) {
-					int wide = (int)Math.floor(hall.room(d, way));
-					for (int over = 1; over <= wide && courtiers < most; over++) {
-						Vec3 p = hall.at(d, way * over, 0.0);
-						BlockState bench = c.state(Mth.floor(p.x), TeaserCity.cell(p.y), Mth.floor(p.z));
-						if (bench.getBlock() instanceof StairBlock && bench.getValue(StairBlock.HALF) == Half.BOTTOM) {
-							Direction faces = bench.getValue(StairBlock.FACING).getOpposite();
-							CityFolk.Folk sat = this.add(CityFolk.put(this, CityFolk.courtier(courtiers), new Vec3(Mth.floor(p.x) + 0.5 + faces.getStepX() * 0.18, TeaserCity.cell(p.y),
-								Mth.floor(p.z) + 0.5 + faces.getStepZ() * 0.18), faces.toYRot(), courtiers % 2 == 1 ? 0.95F : 1.0F));
-							this.act(sat, "town_sit");
-							courtiers++;
-						}
+			for (int d = 0; d <= hall.length() + 1 && courtiers < most; d++) {
+				for (int over = -6; over <= 6 && courtiers < most; over++) {
+					Vec3 p = hall.at(d, over, 0.0);
+					int x = Mth.floor(p.x), y = TeaserCity.cell(hall.ground()), z = Mth.floor(p.z);
+					BlockState seat = c.state(x, y, z);
+					if (!(seat.getBlock() instanceof StairBlock) || seat.getValue(StairBlock.HALF) != Half.BOTTOM || c.top(x, y + 1, z) > 0.0 || c.top(x, y + 2, z) > 0.0
+						|| over < -hall.room(d, -1) - 1.0 || over > hall.room(d, 1) + 1.0 || table && d >= this.starts - 1.2 && Math.abs(over - mid) < 2.2) {
+						// (not a seat, or one right under the camera where it sets out)
+						continue;
 					}
+					Direction faces = seat.getValue(StairBlock.FACING).getOpposite();
+					Vec3 sits = new Vec3(x + 0.5 + faces.getStepX() * 0.18, y, z + 0.5 + faces.getStepZ() * 0.18);
+					taken.add(sits);
+					this.act(this.add(CityFolk.put(this, CityFolk.courtier(courtiers), sits, faces.toYRot(), courtiers % 2 == 1 ? 0.95F : 1.0F)), "town_sit");
+					courtiers++;
 				}
 			}
+			// ...and stood down both its sides, a step off the aisle; and the guard along its walls
 			for (int pass = 0; pass < 2; pass++) {
-				for (int d = hall.length(); d >= 2; d--) {
+				for (int d = hall.length(); d >= 1; d--) {
 					for (int way = -1; way <= 1; way += 2) {
 						double wide = hall.room(d, way);
-						// (pass 0: the guard, hard by the wall at the hall's ends and its middle; pass 1: the court, a step off the carpet)
-						double over = pass == 0 ? wide - 0.7 : Math.min(wide - 0.9, 2.6 + (d % 2) * 1.1);
-						if (over < 1.6 || pass == 0 && d != hall.length() && d != 2 && d != (hall.length() + 2) / 2 || pass == 1 && (courtiers >= most || d % 2 == 1 && hall.length() > 10)) {
+						// (pass 0: the guard, hard by the wall at the hall's ends and its middle; pass 1: the court)
+						double over = pass == 0 ? wide - 0.7 : Math.min(wide - 0.9, (table ? Math.abs(way * 2.7 + mid) : 2.6) + (d % 2) * 1.1);
+						boolean post = table ? d == 1 : d == hall.length() || d == 2 || d == (hall.length() + 2) / 2;
+						if (over < 1.6 || pass == 0 && !post || pass == 1 && (courtiers >= most || d % 2 == 1 && hall.length() > 10) || table && d > this.near - 1.5) {
 							continue;
 						}
-						Vec3 p = hall.at(d, way * over, 0.0);
-						double feet = c.footing(p.x, p.z, p.y, 1);
-						boolean taken = Double.isNaN(feet) || Math.abs(feet - p.y) > 0.6 || p.distanceTo(this.caper) < 2.3 || p.distanceTo(by) < 1.3;
-						for (Vec3 other : stood) {
-							taken |= other.distanceTo(p) < 1.3;
+						Vec3 p = hall.stand(d, way * over);
+						boolean free = p != null;
+						for (Vec3 other : taken) {
+							free &= p != null && other.distanceTo(p) >= 1.2;
 						}
-						if (taken) {
+						if (!free) {
 							continue;
 						}
-						stood.add(p);
+						taken.add(p);
 						Vec3 looks = hall.at(Math.max(0.0, d - 2.0), 0.0, 0.0);
 						if (pass == 0) {
-							this.add(CityFolk.guard(this, guards++, new Vec3(p.x, feet, p.z), CityFolk.yawTo(-way * k.fz * -1.0, -way * k.fx)));
+							Vec3 across = hall.at(d, 0.0, 0.0);
+							this.add(CityFolk.guard(this, guards++, p, CityFolk.yawTo(across.x - p.x, across.z - p.z)));
 						} else {
-							CityFolk.Folk one = this.add(CityFolk.put(this, CityFolk.courtier(courtiers), new Vec3(p.x, feet, p.z), CityFolk.yawTo(looks.x - p.x, looks.z - p.z), courtiers % 2 == 1 ? 0.95F : 1.0F));
+							CityFolk.Folk one = this.add(CityFolk.put(this, CityFolk.courtier(courtiers), p, CityFolk.yawTo(looks.x - p.x, looks.z - p.z), courtiers % 2 == 1 ? 0.95F : 1.0F));
 							if (courtiers % 3 == 0) {
 								this.act(one, "town_talk");
 							}
@@ -611,10 +737,13 @@ final class CityDawn {
 			}
 			// the lion's standards either side of the throne, where there is room for them
 			for (int way = -1; way <= 1; way += 2) {
-				Vec3 p = hall.at(-0.1, way * 1.9, 0.0);
-				double feet = c.footing(p.x, p.z, k.y, 1);
-				if (!Double.isNaN(feet) && hall.room(0.5, way) > 2.3 && p.distanceTo(by) > 0.9) {
-					this.standard(new Vec3(p.x, feet, p.z), out, (float)Math.min(TeaserField.STANDARD, hall.headroom(1.0) - 0.4));
+				Vec3 p = hall.stand(-0.1, way * (table ? 2.4 : 1.9));
+				boolean free = p != null;
+				for (Vec3 other : taken) {
+					free &= p != null && other.distanceTo(p) >= 0.9;
+				}
+				if (free) {
+					this.standard(p, out, (float)Math.min(TeaserField.STANDARD, hall.headroom(1.0) + hall.court.y + hall.floor(1.0) - hall.ground() - 0.4));
 				}
 			}
 		}
@@ -628,12 +757,16 @@ final class CityDawn {
 			CityHall hall = this.city.hall;
 			double room = Math.max(2.0, hall.length() - 0.4);
 			if (t == ANSWERED && this.asked != null) {
-				// his answer given, he goes: off the carpet and down the hall
+				// his answer given, he goes: away from the king's side and down the hall by its wall
 				this.rest(this.asked);
-				this.asked.go(CityFolk.WALK * 1.05, hall.at(Math.min(3.6, room), 1.25, 0.0), hall.at(room, 1.25, 0.0));
+				double mine = -(this.asked.x - hall.court.x) * hall.court.fz + (this.asked.z - hall.court.z) * hall.court.fx, wall = -Math.signum(mine) * (hall.room(room, mine < 0.0 ? 1 : -1) - 0.9);
+				// (at a board: down his own side of it, by the wall behind those still waiting)
+				double out = hall.table() ? Math.signum(mine) * (hall.room(Math.min(room, 3.2), mine > 0.0 ? 1 : -1) - 0.7) : wall;
+				Vec3 off = hall.at(Math.min(room, 3.2), out, 0.0), gone = hall.at(room, out, 0.0);
+				this.asked.go(CityFolk.WALK * 1.05, new Vec3(off.x, this.asked.y, off.z), new Vec3(gone.x, this.asked.y, gone.z));
 			}
 			if (t == COMES_UP && this.asks != null) {
-				this.asks.go(CityFolk.WALK * 0.96, hall.at(Math.min(3.2, room), -0.2, 0.0));
+				this.asks.go(CityFolk.WALK * 0.96, this.kneels);
 			}
 			if (this.asks != null && !this.knelt && t > COMES_UP && this.asks.way != null && this.asks.way.isEmpty()) {
 				this.knelt = true;
@@ -646,16 +779,29 @@ final class CityDawn {
 			}
 			if (this.fool != null) {
 				double s = t / 20.0;
-				if (t < LEAPS) {
+				boolean table = hall.table();
+				int vaults = table && !this.onBoard ? LEAPS - VAULTS : LEAPS;
+				if (t < vaults) {
 					Place k = hall.court;
-					// (along the carpet's edge and back, turning as he goes)
-					Vec3 p = this.caper.add(k.fx * 1.2 * Math.sin(s * 0.9) - k.fz * 0.5 * Math.sin(s * 1.3), 0.0, k.fz * 1.2 * Math.sin(s * 0.9) + k.fx * 0.5 * Math.sin(s * 1.3));
+					// (along the carpet's edge and back, turning as he goes; behind a board's chairs there is only room to go up and down)
+					double along = (table ? 0.8 : 1.2) * Math.sin(s * 0.9), over = table ? 0.0 : 0.5 * Math.sin(s * 1.3);
+					Vec3 p = this.caper.add(k.fx * along - k.fz * over, 0.0, k.fz * along + k.fx * over);
 					this.fool.x = p.x;
 					this.fool.z = p.z;
 					this.fool.yaw = (float)Math.toDegrees(s * 2.2);
+				} else if (t < LEAPS) {
+					// up onto the king's own board, between him and whoever watches
+					if (t == vaults) {
+						this.hopFrom = this.fool.at();
+					}
+					double v = (t - vaults + 1) / (double)VAULTS, ease = v * v * (3.0 - 2.0 * v);
+					this.fool.x = Mth.lerp(ease, this.hopFrom.x, this.hop.x);
+					this.fool.z = Mth.lerp(ease, this.hopFrom.z, this.hop.z);
+					this.fool.y = Mth.lerp(Math.min(1.0, v * 1.6), this.hopFrom.y, this.hop.y) + 0.45 * Math.sin(Math.PI * Math.min(1.0, v * 1.6));
+					this.fool.yaw = CityFolk.yawTo(hall.court.fx, hall.court.fz);
 				} else {
 					if (t == LEAPS) {
-						// at whoever is watching: up off the floor and into the lens
+						// at whoever is watching: up and into the lens
 						this.act(this.fool, "town_leap");
 						double[] shot = this.flights.get(0).shot(this.to);
 						this.leapFrom = this.fool.at();

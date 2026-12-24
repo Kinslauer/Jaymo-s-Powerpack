@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -31,6 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -57,10 +60,11 @@ import org.jspecify.annotations.Nullable;
  */
 final class TeaserCity implements LoreFilmClient.Script {
 	/**
-	 * The film's beats (ticks): the cut hidden in the gate's dark, the one at the castle door, then each shot's first
+	 * The film's beats (ticks): the cut hidden in the gate's dark, the one hidden in the sky where the castle stands off
+	 * from its town ({@link #farCastle}), the one at the castle door, then each shot's first
 	 * tick: the festival, the four seasons, the king alone, the vault under the keep, the dragon; and the end.
 	 */
-	static final int GATE_CUT = 107, DOOR_CUT = 224, FEST = 352, STREET = 484, CROWN_A = 614, CROWN_B = 680, ROOST = 780, END = LoreFilms.TEASER_CITY_TICKS;
+	static final int GATE_CUT = 107, SKY_CUT = 170, DOOR_CUT = 224, FEST = 352, STREET = 484, CROWN_A = 614, CROWN_B = 680, ROOST = 780, END = LoreFilms.TEASER_CITY_TICKS;
 	/** The hours this game's clocks read: a low sun in the east or in the west, the festival's night, the street's day. */
 	static final long MORNING = 1200L, EVENING = 10900L, NIGHT = 16000L, DAY = 4500L;
 	/** What is drawn of the cast is two ticks behind the film's clock (set at a tick's end, moved there over the next): the camera keeps to that. */
@@ -153,6 +157,8 @@ final class TeaserCity implements LoreFilmClient.Script {
 		final List<Actor> cast = new ArrayList<>();
 		final List<CityFolk.Folk> folk = new ArrayList<>();
 		final List<Entity> props = new ArrayList<>();
+		/** The blocks it put on this screen for its own time only (a fire), and what stood there. */
+		private final java.util.Map<BlockPos, BlockState> lent = new java.util.LinkedHashMap<>();
 		boolean fitted, entered, left;
 
 		Scene(TeaserCity city, int from, int to) {
@@ -189,6 +195,25 @@ final class TeaserCity implements LoreFilmClient.Script {
 			this.cast.clear();
 			this.folk.clear();
 			this.props.clear();
+			for (java.util.Map.Entry<BlockPos, BlockState> was : this.lent.entrySet()) {
+				LoreFilmClient.put(this.f, was.getKey(), was.getValue());
+			}
+			this.lent.clear();
+		}
+
+		/** A block on this screen for this scene's time only: what stood there is back when the scene goes. */
+		void lend(int x, int y, int z, BlockState state) {
+			BlockPos pos = new BlockPos(x, y, z);
+			this.lent.putIfAbsent(pos, this.f.level.getBlockState(pos));
+			LoreFilmClient.put(this.f, pos, state);
+		}
+
+		/** Takes back a block it lent before the scene is over. */
+		void unlend(BlockPos pos) {
+			BlockState was = this.lent.remove(pos);
+			if (was != null) {
+				LoreFilmClient.put(this.f, pos, was);
+			}
 		}
 
 		/** One more of its people (null: the game couldn't make them). */
@@ -311,6 +336,121 @@ final class TeaserCity implements LoreFilmClient.Script {
 		return this.gateOut != FilmCity.NO_WALL;
 	}
 
+	/** A castle this far from its town's bell (blocks) is no walk up the street from the square: the film goes up into the morning sky over the square and comes down before the castle. */
+	static final double FAR_CASTLE = 64.0;
+
+	boolean farCastle() {
+		return Math.hypot(this.door.getX() - this.bell.getX(), this.door.getZ() - this.bell.getZ()) > FAR_CASTLE;
+	}
+
+	private @Nullable Place porch;
+	/** The castle's door is looked for this far in from the place before the castle that the realm keeps, this far to either side of it, and this far under and over it. */
+	static final int DOOR_IN = 40, DOOR_ASIDE = 12, DOOR_UNDER = 4, DOOR_OVER = 14;
+
+	/**
+	 * The keep's door, facing in (read from the land, so only once the door's land is here). The realm keeps only a
+	 * place to stand before its castle, so the way in is looked for from there on toward the hall: the first doorway or
+	 * gateway in a wall (a floor, walls either side, a lintel, and a way on under a roof), the widest and nearest of
+	 * them. A door, a gate or bars shut in it are opened on this screen. Where none is found it is that place before
+	 * the castle, facing the hall.
+	 */
+	Place porch() {
+		if (this.porch != null) {
+			return this.porch;
+		}
+		double dx = this.door.getX() + 0.5, dz = this.door.getZ() + 0.5;
+		Direction inward = Direction.getApproximateNearest(this.hallMid.getX() - this.door.getX(), 0, this.hallMid.getZ() - this.door.getZ());
+		if (inward.getAxis() == Direction.Axis.Y) {
+			inward = Direction.getApproximateNearest(this.door.getX() - this.bell.getX(), 0, this.door.getZ() - this.bell.getZ());
+		}
+		int ix = inward.getStepX(), iz = inward.getStepZ(), base = cell(this.footingNear(dx, dz, this.door.getY()));
+		double best = Double.MAX_VALUE;
+		int[] found = null;
+		for (int f = 0; f <= DOOR_IN; f++) {
+			for (int aside = -DOOR_ASIDE; aside <= DOOR_ASIDE; aside++) {
+				for (int y = base - DOOR_UNDER; y <= base + DOOR_OVER; y++) {
+					if (!this.doorway(this.door.getX() + ix * f - iz * aside, y, this.door.getZ() + iz * f + ix * aside, ix, iz)) {
+						continue;
+					}
+					// (as wide as it is: the cells of the same doorway to either hand)
+					int left = 0, right = 0;
+					while (left < 4 && this.doorway(this.door.getX() + ix * f - iz * (aside - left - 1), y, this.door.getZ() + iz * f + ix * (aside - left - 1), ix, iz)) {
+						left++;
+					}
+					while (right < 4 && this.doorway(this.door.getX() + ix * f - iz * (aside + right + 1), y, this.door.getZ() + iz * f + ix * (aside + right + 1), ix, iz)) {
+						right++;
+					}
+					double score = f + 0.7 * Math.abs(aside) + 0.5 * Math.abs(y - base) - 4.0 * Math.min(3, left + right) + 0.6 * Math.abs(left - right);
+					if (score < best) {
+						best = score;
+						found = new int[] {f, aside, y};
+					}
+				}
+			}
+		}
+		if (found == null) {
+			JaymosKingdoms.LOGGER.info("lore film teaser_city: no doorway found in the castle's front, the place before it stands in");
+			return this.porch = new Place(dx, this.footingNear(dx, dz, this.door.getY()), dz, ix, iz);
+		}
+		int x = this.door.getX() + ix * found[0] - iz * found[1], y = found[2], z = this.door.getZ() + iz * found[0] + ix * found[1];
+		JaymosKingdoms.LOGGER.info("lore film teaser_city: the castle's door at {} {} {}, {} in from the place before it", x, y, z, found[0]);
+		// whatever is shut in it stands open on this screen
+		for (int f = -1; f <= 4; f++) {
+			for (int aside = -3; aside <= 3; aside++) {
+				for (int up = 0; up < 5; up++) {
+					int px = x + ix * f - iz * aside, pz = z + iz * f + ix * aside;
+					if (shuts(this.state(px, y + up, pz))) {
+						this.put(px, y + up, pz, Blocks.AIR.defaultBlockState());
+					}
+				}
+			}
+		}
+		return this.porch = new Place(x + 0.5, y, z + 0.5, ix, iz);
+	}
+
+	/** A door, a gate or bars: what a way in is shut with, and the film opens on its screen. */
+	static boolean shuts(BlockState state) {
+		return state.getBlock() instanceof IronBarsBlock || state.is(BlockTags.DOORS) || state.is(BlockTags.FENCE_GATES);
+	}
+
+	private boolean through(int x, int y, int z) {
+		return this.top(x, y, z) <= 0.0 || shuts(this.state(x, y, z));
+	}
+
+	/** Whether the cell {@code x, y, z} is the outer face of a doorway that leads on the way {@code ix, iz}: see {@link #porch}. */
+	private boolean doorway(int x, int y, int z, int ix, int iz) {
+		if (!this.through(x, y, z) || !this.through(x, y + 1, z) || this.through(x, y - 1, z)) {
+			return false;
+		}
+		// a lintel over it, and none over the step before it (the outermost of an arch's cells, not one deep in it)
+		boolean lintel = false, before = false;
+		for (int up = 2; up <= 7; up++) {
+			lintel |= !this.through(x, y + up, z);
+			before |= !this.through(x - ix, y + up, z - iz);
+		}
+		if (!lintel || before && this.through(x - ix, y, z - iz) && this.through(x - ix, y + 1, z - iz)) {
+			return false;
+		}
+		// a wall to either hand
+		for (int side = -1; side <= 1; side += 2) {
+			boolean wall = false;
+			for (int k = 1; k <= 4; k++) {
+				wall |= !this.through(x - iz * k * side, y + 1, z + ix * k * side);
+			}
+			if (!wall) {
+				return false;
+			}
+		}
+		// and a way on, on a floor (level, or a step up or down), under a roof
+		for (int step = -1; step <= 1; step++) {
+			if (this.through(x + ix, y + step, z + iz) && this.through(x + ix, y + step + 1, z + iz) && !this.through(x + ix, y + step - 1, z + iz)
+				&& this.through(x + ix * 2, y + step, z + iz * 2) && this.through(x + ix * 2, y + step + 1, z + iz * 2) && this.roofed(x + ix, y + step, z + iz, 8)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	static Vec3 middle(BlockPos pos) {
 		return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 	}
@@ -414,6 +554,30 @@ final class TeaserCity implements LoreFilmClient.Script {
 			return this.land(x, z);
 		}
 		return feet;
+	}
+
+	/** Somewhere to stand by {@code about}: in its column, or in the nearest column round it (no more than {@code far} blocks off) with standing room no more than {@code reach} over or under the height {@code y}. Null where there is none. */
+	@Nullable Vec3 standing(Vec3 about, double y, int reach, int far) {
+		for (int ring = 0; ring <= far; ring++) {
+			Vec3 best = null;
+			double least = Double.MAX_VALUE;
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+						continue;
+					}
+					double x = Mth.floor(about.x) + dx + 0.5, z = Mth.floor(about.z) + dz + 0.5, feet = this.footing(x, z, y, reach);
+					if (!Double.isNaN(feet) && Math.abs(feet - y) < least) {
+						least = Math.abs(feet - y);
+						best = new Vec3(x, feet, z);
+					}
+				}
+			}
+			if (best != null) {
+				return best;
+			}
+		}
+		return null;
 	}
 
 	/** A point {@code f} ahead and {@code s} to the right of {@code place}, {@code up} over the land there or over the place's own height, whichever is higher. */
@@ -578,6 +742,9 @@ final class TeaserCity implements LoreFilmClient.Script {
 	void stage() {
 		this.scenes.add(new CityDawn.Outside(this));
 		this.scenes.add(new CityDawn.Market(this));
+		if (this.farCastle()) {
+			this.scenes.add(new CityDawn.Approach(this));
+		}
 		this.scenes.add(new CityDawn.Court(this));
 		this.scenes.add(new CityFest(this));
 		this.scenes.add(new CitySeasons(this));
@@ -630,16 +797,19 @@ final class TeaserCity implements LoreFilmClient.Script {
 	 * The film asks for its viewer to be stood where its camera is, and, from {@link #CARRY_LEAD} ticks before a cut, more
 	 * and more of the way toward the place it cuts to (as far as leaves the camera's own land on this game): so the next
 	 * place is on its way before the cut. It asks every {@link #CARRY_EVERY} ticks if that has moved {@link #CARRY_STEP}
-	 * blocks, and at least every {@link #CARRY_ALIVE} ticks, which also tells the server the film still plays
+	 * blocks, and at least every {@link #CARRY_ALIVE} milliseconds, which also tells the server the film still plays
 	 * ({@code LoreFilms.Stand}).
 	 */
-	static final int CARRY_EVERY = 10, CARRY_LEAD = 80, CARRY_STEP = 12, CARRY_ALIVE = 80;
+	static final int CARRY_EVERY = 10, CARRY_LEAD = 80, CARRY_STEP = 12;
+	/** It asks at least this often by the wall's clock (milliseconds), however slowly this game's own ticks come: the server sends a viewer it hasn't heard from home. */
+	static final long CARRY_ALIVE = 3000L;
 	/** At a cut the film's clock stands under the cut's veil for land that is late, this long at the most (ticks). */
 	static final int HOLD_MOST = 200;
 	/** The land a shot shows round its camera (blocks): the viewer is never stood so far off that this is dropped. */
 	static final double SHOWN = 56.0;
 	private @Nullable BlockPos asked;
-	private int clock, askedAt, waited;
+	private int clock, waited;
+	private long askedAt;
 
 	/** Where the viewer should be stood at the film's tick {@code t}. */
 	private Vec3 wanted(int t) {
@@ -665,7 +835,9 @@ final class TeaserCity implements LoreFilmClient.Script {
 	private void carry(int t) {
 		this.clock++;
 		Minecraft minecraft = Minecraft.getInstance();
-		if (this.clock % CARRY_EVERY != 1 || minecraft.player == null || this.skipped) {
+		long clock = Util.getMillis();
+		boolean due = clock - this.askedAt >= CARRY_ALIVE;
+		if (this.clock % CARRY_EVERY != 1 && !due || minecraft.player == null || this.skipped) {
 			return;
 		}
 		Vec3 want = this.wanted(t), me = minecraft.player.position();
@@ -681,9 +853,9 @@ final class TeaserCity implements LoreFilmClient.Script {
 			z = me.z + (z - me.z) / far * reach;
 		}
 		BlockPos at = new BlockPos(Mth.floor(x), this.f.level.getHeight(Heightmap.Types.WORLD_SURFACE, Mth.floor(x), Mth.floor(z)), Mth.floor(z));
-		if (this.asked == null || this.clock - this.askedAt >= CARRY_ALIVE || Math.hypot(at.getX() - this.asked.getX(), at.getZ() - this.asked.getZ()) >= CARRY_STEP) {
+		if (this.asked == null || due || Math.hypot(at.getX() - this.asked.getX(), at.getZ() - this.asked.getZ()) >= CARRY_STEP) {
 			this.asked = at;
-			this.askedAt = this.clock;
+			this.askedAt = clock;
 			ClientPlayNetworking.send(new LoreFilms.Stand(at, false));
 		}
 	}
@@ -747,6 +919,53 @@ final class TeaserCity implements LoreFilmClient.Script {
 		if (Minecraft.getInstance().getConnection() != null) {
 			ClientPlayNetworking.send(new LoreFilms.Stand(BlockPos.ZERO, true));
 		}
+		if (this.yearShown) {
+			// today's colours again, everywhere this screen can see
+			year(-1);
+			this.yearShown = false;
+			Vec3 eye = this.f.eye != null ? this.f.eye : middle(this.bell);
+			this.redraw(eye.x, eye.z, Minecraft.getInstance().options.getEffectiveRenderDistance(), this.f.level.getMinY(), this.f.level.getMaxY());
+		}
+	}
+
+	/** Whether this film has the year's colours in its own hands just now ({@link #year}). */
+	boolean yearShown;
+	private static java.lang.reflect.@Nullable Method showYear;
+	private static boolean yearSought;
+
+	/**
+	 * Shows a part of the game's year on this screen (season * 3 + part, 0 early spring to 11 late winter), or today's
+	 * again at -1: Kitchen's seasonal colours of leaf and grass, reached as Kingdoms reaches the rest of Kitchen, by name.
+	 * What is already drawn keeps its colours until {@link #redraw} has it drawn again. Without Kitchen nothing happens.
+	 */
+	static void year(int part) {
+		if (!yearSought) {
+			yearSought = true;
+			try {
+				showYear = Class.forName("com.jaymoskitchen.client.season.SeasonTints").getMethod("show", int.class);
+			} catch (ReflectiveOperationException | LinkageError none) {
+				showYear = null;
+			}
+		}
+		if (showYear != null) {
+			try {
+				showYear.invoke(null, part);
+			} catch (ReflectiveOperationException failed) {
+				showYear = null;
+			}
+		}
+	}
+
+	/** Has every chunk within {@code chunks} of {@code x, z}, between the heights {@code low} and {@code high}, drawn again (what is on screen stays until each is ready). */
+	void redraw(double x, double z, int chunks, int low, int high) {
+		int cx = Mth.floor(x) >> 4, cz = Mth.floor(z) >> 4;
+		for (int dx = -chunks; dx <= chunks; dx++) {
+			for (int dz = -chunks; dz <= chunks; dz++) {
+				for (int y = Math.max(low, this.f.level.getMinY()) >> 4; y <= Math.min(high, this.f.level.getMaxY()) >> 4; y++) {
+					Minecraft.getInstance().levelExtractor.setSectionDirty(cx + dx, y, cz + dz);
+				}
+			}
+		}
 	}
 
 	@Override
@@ -757,6 +976,11 @@ final class TeaserCity implements LoreFilmClient.Script {
 	@Override
 	public boolean keeps(Identifier id) {
 		return false;
+	}
+
+	@Override
+	public boolean alone() {
+		return true;
 	}
 
 	// ---- the camera -----------------------------------------------------------------------------------------------------------

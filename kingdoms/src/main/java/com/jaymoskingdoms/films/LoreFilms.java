@@ -143,7 +143,7 @@ public final class LoreFilms {
 	private static final Map<java.util.UUID, Carried> CARRIED = new java.util.HashMap<>();
 	/** A film may stand its viewer this far from the capital's bell at the most (blocks); one whose game hasn't asked for this long (ticks) is taken to be done. */
 	static final double CARRY_REACH = 420.0;
-	static final int CARRY_QUIET = 200;
+	static final int CARRY_QUIET = 400;
 
 	private LoreFilms() {
 	}

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LOOPS = ("charge_level", "charge_level_low", "charge_raise", "host_shake", "town_hoe", "town_talk", "town_sell", "town_hammer", "town_cheer",
 		 "town_clap", "town_dance", "town_caper")
 HOLDS = ("charge_fork", "drum_right", "drum_left", "horn_blow", "bear_standard", "ride", "ride_leap", "teaser_knight", "teaser_knight_out", "town_sit",
-		 "town_sit_hand", "town_bow", "town_read", "town_lead", "town_carry", "town_look_up", "town_chained", "town_leap", "town_tame")
+		 "town_sit_hand", "town_sit_slip", "town_bow", "town_read", "town_lead", "town_carry", "town_look_up", "town_chained", "town_leap", "town_tame")
 
 
 def clip(name, loop, frames):
@@ -150,13 +150,18 @@ def town():
 	out.append(clip("town_sit_hand", "hold", [
 		(0, dict(sat, right_arm=(34, 0, 6), right_forearm=46)), (0.5, dict(sat, right_arm=(74, 0, 16), right_forearm=72, head=(2, -4, 0))),
 		(0.9, dict(sat, right_arm=(72, 0, 16), right_forearm=70, head=(2, -4, 0)))]))
+	# sat, and something under his face gives: a shiver through the head, then it hangs to one side
+	still = dict(sat, right_arm=(34, 0, 6), right_forearm=46)
+	out.append(clip("town_sit_slip", "hold", [
+		(0, dict(still, head=(0, 0, 0))), (0.1, dict(still, head=(0, 0, 3))), (0.2, dict(still, head=(0, 0, -3))), (0.3, dict(still, head=(0, 0, 3))),
+		(0.45, dict(still, head=(0, 0, -2))), (1.05, dict(still, head=(-4, 0, 15))), (1.7, dict(still, head=(-4, 0, 15)))]))
 	# a bow from the waist, a hand to the breast
 	out.append(clip("town_bow", "hold", [
 		(0, {"waist": 0, "body": 0, "head": 0, "right_arm": 0, "right_forearm": 0, "left_arm": 0}),
 		(0.45, {"waist": -34, "body": -18, "head": -16, "right_arm": (34, -22, 0), "right_forearm": 96, "left_arm": (-16, 0, -8)}),
 		(0.8, {"waist": -32, "body": -17, "head": -15, "right_arm": (34, -22, 0), "right_forearm": 96, "left_arm": (-16, 0, -8)})]))
 	# a book or a roll held open in both hands and read from
-	read = {"right_arm": (40, -8, 0), "right_forearm": 66, "left_arm": (40, 8, 0), "left_forearm": 66, "head": -14}
+	read = {"right_arm": (26, -8, 0), "right_forearm": 52, "left_arm": (26, 8, 0), "left_forearm": 52, "head": -16}
 	out.append(clip("town_read", "hold", [(0, read), (0.4, read)]))
 	# a beast led: the arm back to its halter
 	lead = {"right_arm": (-30, 0, 12), "right_forearm": 12, "body": (0, 6, 0)}
@@ -165,7 +170,7 @@ def town():
 	carry = {"right_arm": (44, -10, 0), "right_forearm": 72, "left_arm": (44, 10, 0), "left_forearm": 72, "waist": 4}
 	out.append(clip("town_carry", "hold", [(0, carry), (0.4, carry)]))
 	# he looks up from his row: the hoe grounded at his side like a staff, his sleeve across his brow, then his head round to the gate
-	staff = {"right_arm": (24, 0, 10), "right_forearm": 58, "left_forearm": 0}
+	staff = {"right_arm": (4, 0, 14), "right_forearm": 16, "right_hand": 30, "left_forearm": 0}
 	out.append(clip("town_look_up", "hold", [
 		(0, dict(staff, left_arm=(0, 0, 0), waist=-5, head=(-3, 0, 0))),
 		(0.3, dict(staff, left_arm=(40, 8, 0), left_forearm=40, waist=-4, head=(-2, 2, 0))),

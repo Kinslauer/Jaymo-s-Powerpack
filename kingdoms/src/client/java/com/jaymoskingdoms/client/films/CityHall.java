@@ -33,6 +33,10 @@ final class CityHall {
 	private double[] aisle = new double[0], roomLeft = new double[0], roomRight = new double[0], ceiling = new double[0];
 	/** The hall's own place: the chair's middle, ahead down the aisle, heights from the chair's foot. */
 	Place court;
+	/** The room's own floor (where its people stand), and how many blocks out from the chair the aisle is no floor but a board: a table the chair stands at the head of. */
+	private double ground;
+	private int board;
+	private double boardMid;
 
 	CityHall(TeaserCity city) {
 		this.city = city;
@@ -98,8 +102,67 @@ final class CityHall {
 			this.ceiling[i] = rows.get(i)[3];
 		}
 		this.court = new Place(this.seat.getX() + 0.5, this.seat.getY(), this.seat.getZ() + 0.5, sx, sz);
-		JaymosKingdoms.LOGGER.info("lore film teaser_city: chair {} facing {}, hall {} long, {} wide, {} high", this.seat.toShortString(), this.into, n,
-			n == 0 ? 0 : this.roomLeft[n / 2] + this.roomRight[n / 2], n == 0 ? 0 : this.ceiling[n / 2]);
+		// the room's own floor: the lowest level a good part of the room beside the aisle stands at
+		java.util.TreeMap<Integer, Integer> levels = new java.util.TreeMap<>();
+		int cells = 0;
+		for (int d = 1; d <= Math.min(n, 8); d++) {
+			for (int k = -4; k <= 4; k++) {
+				double feet = k == 0 ? Double.NaN : c.footing(this.seat.getX() + sx * d - sz * k, this.seat.getZ() + sz * d + sx * k, this.seat.getY(), 3);
+				if (!Double.isNaN(feet)) {
+					levels.merge((int)Math.round(feet * 2.0), 1, Integer::sum);
+					cells++;
+				}
+			}
+		}
+		this.ground = n == 0 ? this.seat.getY() : this.aisle[0];
+		for (java.util.Map.Entry<Integer, Integer> level : levels.entrySet()) {
+			if (level.getValue() >= Math.max(3, cells / 5)) {
+				this.ground = Math.min(this.ground, level.getKey() / 2.0);
+				break;
+			}
+		}
+		// a chair at the head of a table: the "aisle" out from it is the board, well over the floor to either side of it
+		while (this.board < n && this.aisle[this.board] >= this.ground + 0.6) {
+			this.board++;
+		}
+		if (this.table()) {
+			int left = 0, right = 0, x = this.seat.getX() + sx * 2, z = this.seat.getZ() + sz * 2, top = TeaserCity.cell(this.aisle[1]);
+			while (left < 3 && c.top(x - sz * (left + 1), top - 1, z + sx * (left + 1)) >= 0.9 && c.top(x - sz * (left + 1), top + 1, z + sx * (left + 1)) <= 0.0) {
+				left++;
+			}
+			while (right < 3 && c.top(x + sz * (right + 1), top - 1, z - sx * (right + 1)) >= 0.9 && c.top(x + sz * (right + 1), top + 1, z - sx * (right + 1)) <= 0.0) {
+				right++;
+			}
+			// (to the right of someone walking up to the chair: the chair's own left)
+			this.boardMid = (left - right) / 2.0;
+		}
+		JaymosKingdoms.LOGGER.info("lore film teaser_city: chair {} facing {}, hall {} long, {} wide, {} high, floor {}{}", this.seat.toShortString(), this.into, n,
+			n == 0 ? 0 : this.roomLeft[n / 2] + this.roomRight[n / 2], n == 0 ? 0 : this.ceiling[n / 2], this.ground,
+			this.table() ? ", the chair at the head of a table " + this.board + " long" : "");
+	}
+
+	/** Whether the chair stands at the head of a table: the way out from it is a board {@link #board} long, not the room's floor. */
+	boolean table() {
+		return this.board >= 3;
+	}
+
+	int board() {
+		return this.board;
+	}
+
+	/** Where the table's middle runs: blocks to the right of someone walking up to the chair. */
+	double boardMid() {
+		return this.boardMid;
+	}
+
+	/** The room's floor: where its people stand. */
+	double ground() {
+		return this.ground;
+	}
+
+	/** Somewhere on the room's floor to stand, as near as there is to {@code d} out from the chair and {@code s} to the right of someone walking up to it; null if there is none within a block. */
+	@org.jspecify.annotations.Nullable Vec3 stand(double d, double s) {
+		return this.city.standing(this.at(d, s, 0.0), this.ground, 1, 1);
 	}
 
 	/** Where someone sat on the throne has their feet: the chair's middle, a little forward on it. */

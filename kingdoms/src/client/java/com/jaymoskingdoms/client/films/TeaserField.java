@@ -1354,6 +1354,11 @@ final class TeaserField implements LoreFilmClient.Script {
 		return "jaymospowers".equals(id.getNamespace()) && id.getPath().equals("chrono_slow");
 	}
 
+	@Override
+	public boolean alone() {
+		return true;
+	}
+
 	// ---- the camera -------------------------------------------------------------------------------------------------------
 
 	/**

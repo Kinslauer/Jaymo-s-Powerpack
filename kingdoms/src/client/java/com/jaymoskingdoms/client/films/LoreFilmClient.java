@@ -450,6 +450,15 @@ public final class LoreFilmClient {
 		default boolean waits(int t) {
 			return false;
 		}
+
+		/**
+		 * Whether nothing but the film is drawn over its picture: none of the game's readouts or anyone else's (a map,
+		 * a quest's tracker, chat, a title), and its fades still drawn with the readouts switched off (F1). A film made
+		 * to be recorded says yes.
+		 */
+		default boolean alone() {
+			return false;
+		}
 	}
 
 	/** A film playing: the stage (where you stood, which way you faced), how far in, its actors and its set. */
@@ -2913,6 +2922,9 @@ public final class LoreFilmClient {
 		if (f == null || minecraft.player == null || minecraft.getCameraEntity() != minecraft.player || minecraft.level != f.level) {
 			return null;
 		}
+		// (clear on this screen at every frame: the weather's own news comes in between the film's ticks)
+		f.level.setRainLevel(0.0F);
+		f.level.setThunderLevel(0.0F);
 		float t = Math.min(f.tick + (f.held ? 0.0F : partialTicks), f.length);
 		Vec3 pos;
 		Vec3 look;
@@ -2959,6 +2971,16 @@ public final class LoreFilmClient {
 	// ---- the screen ---------------------------------------------------------------------------------------------------------
 
 	/** The bars, the dark (dim as a memory, deeper as the sorcerer calls), lightning and Ambrose's light, and the fades. */
+	/** A film that has the screen to itself ({@link Script#alone}) draws what it lays over its picture, and says so: nothing else is to be drawn there. */
+	public static boolean alone(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Film f = film;
+		if (f == null || f.script == null || !f.script.alone()) {
+			return false;
+		}
+		render(graphics, delta);
+		return true;
+	}
+
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float shown = Mth.lerp(partial, barsO, bars);
