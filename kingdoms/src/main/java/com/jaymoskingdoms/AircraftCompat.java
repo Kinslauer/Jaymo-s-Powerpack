@@ -86,6 +86,7 @@ public final class AircraftCompat {
 			return;
 		}
 		tune();
+		AircraftFlights.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(AircraftCompat::skies);
 		CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, TAB)).register(output -> {
 			output.getDisplayStacks().removeIf(AircraftCompat::biplane);
