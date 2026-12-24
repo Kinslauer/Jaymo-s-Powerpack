@@ -1459,7 +1459,7 @@ tasks.register("checkPackMods") {
 	// (Planeshift ships patched from ports/planeshift, not from a maven: One Dimension needs it)
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(superfortJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
+	def own = ["src", "kingdoms/src", "kitchen/src", "tinkering/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
 		"ports/ancient-remnants/fabric/src", "ports/immersive-aircraft/fabric/src", "ports/immersive-machinery/fabric/src",
 		"ports/yungs/api/src", "ports/yungs/betterdungeons/src", "ports/yungs/betteroceanmonuments/src", "ports/yungs/yungsextras/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
