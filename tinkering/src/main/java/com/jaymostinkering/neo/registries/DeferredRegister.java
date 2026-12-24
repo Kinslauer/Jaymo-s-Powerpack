@@ -1,5 +1,6 @@
 package com.jaymostinkering.neo.registries;
 
+import com.jaymostinkering.neo.common.crafting.IngredientType;
 import com.jaymostinkering.neo.bus.IEventBus;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -135,6 +136,10 @@ public class DeferredRegister<T> {
       T value = PendingIds.with(key, entry.getValue());
       Registry.register(registry, key, value);
       entry.getKey().bind(false);
+      // custom ingredient types only load in recipes once Fabric knows their serializer
+      if (value instanceof IngredientType<?> ingredientType) {
+        ingredientType.bind(key.identifier());
+      }
     }
     aliases.forEach(registry::addAlias);
   }

@@ -4,8 +4,6 @@
     "amount": 1000,
     "tag": "c:water"
   },
-  "input": {
-    "item": "minecraft:sponge"
-  },
+  "input": "minecraft:sponge",
   "result": "minecraft:wet_sponge"
 }

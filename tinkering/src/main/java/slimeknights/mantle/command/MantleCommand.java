@@ -3,6 +3,7 @@ package slimeknights.mantle.command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.Registries;
@@ -95,6 +96,8 @@ public class MantleCommand {
    * @return  True if the command can be run
    */
   public static boolean requiresDebugInfoOrOp(CommandSourceStack source, PermissionCheck reducedDebugLevel) {
-    return !source.getLevel().getGameRules().get(GameRules.REDUCED_DEBUG_INFO) || reducedDebugLevel.check(source.permissions());
+    // the server asks with a source in no level when it marks which commands need permission: count those as needing it
+    ServerLevel level = source.getLevel();
+    return (level != null && !level.getGameRules().get(GameRules.REDUCED_DEBUG_INFO)) || reducedDebugLevel.check(source.permissions());
   }
 }

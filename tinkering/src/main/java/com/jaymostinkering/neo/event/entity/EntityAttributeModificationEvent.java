@@ -17,7 +17,8 @@ import java.util.function.Supplier;
 
 /**
  * Adds attributes to entity types that already have attributes, as NeoForge's EntityAttributeModificationEvent. Posted
- * on the start-up bus once registration is done; the additions are folded into the default attributes by a mixin.
+ * on the start-up bus when the game freezes its registries, from Fabric's default attribute MODIFY event, so every
+ * mod's entities are listed; the additions are then added to those entities' default attributes.
  */
 public class EntityAttributeModificationEvent extends Event {
   /** Additions per entity type, read when default attributes are looked up */

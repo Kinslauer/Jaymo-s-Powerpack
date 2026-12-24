@@ -1,5 +1,6 @@
 package com.jaymostinkering.neo;
 
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import com.jaymostinkering.neo.bus.IEventBus;
 import com.jaymostinkering.neo.capabilities.RegisterCapabilitiesEvent;
 import com.jaymostinkering.neo.common.NeoForge;
@@ -46,7 +47,15 @@ public final class NeoShim {
     bus.runAfterRegistration();
     bus.post(new RegisterCapabilitiesEvent());
     bus.post(new RegisterPayloadHandlersEvent());
-    bus.post(new EntityAttributeModificationEvent());
+    // attribute additions go out when the game freezes its registries, once every mod has registered its entities
+    FabricDefaultAttributeRegistry.MODIFY.register(context -> {
+      bus.post(new EntityAttributeModificationEvent());
+      EntityAttributeModificationEvent.ADDITIONS.forEach((type, additions) -> context.modify(type, (entity, builder) -> {
+        for (EntityAttributeModificationEvent.Addition addition : additions) {
+          builder.add(addition.attribute(), addition.value());
+        }
+      }));
+    });
     bus.post(new RegisterCauldronFluidContentEvent());
     bus.post(new FMLCommonSetupEvent());
     NeoForge.EVENT_BUS.post(new AddReloadListenerEvent());

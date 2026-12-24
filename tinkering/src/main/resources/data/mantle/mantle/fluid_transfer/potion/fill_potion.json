@@ -16,8 +16,6 @@
       "value": "minecraft:water"
     }
   },
-  "input": {
-    "item": "minecraft:glass_bottle"
-  },
+  "input": "minecraft:glass_bottle",
   "result": "minecraft:potion"
 }
