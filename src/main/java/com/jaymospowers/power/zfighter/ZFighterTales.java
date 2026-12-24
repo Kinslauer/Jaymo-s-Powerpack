@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.zfighter.solmere.SolmereBell;
 import com.jaymospowers.power.zfighter.solmere.SolmereCameDown;
 import com.jaymospowers.power.zfighter.solmere.SolmereChild;
 import com.jaymospowers.power.zfighter.solmere.SolmereHearing;
@@ -175,6 +176,11 @@ public final class ZFighterTales {
 		};
 	}
 
+	/** The tale {@code tale}, told by finding {@code giver}, starts for {@code player}. False if it can't. */
+	public static boolean found(ServerPlayer player, String tale, LivingEntity giver) {
+		return ZFighterKingdoms.foundTale(player, tale, giver);
+	}
+
 	// ---- a tale's "zfighter" steps --------------------------------------------------------------------------------------
 
 	/** A tale's {@code "do": "zfighter"} step opens: its beat begins ({@code giver}: the tale's asker, a master or the Keeper). */
@@ -195,6 +201,10 @@ public final class ZFighterTales {
 		}
 		if (SolmereChild.op(op)) {
 			// (and The Child Who Fell, the same)
+			return;
+		}
+		if (SolmereBell.op(op)) {
+			// (and The Ones Who Carved the Sea, the same)
 			return;
 		}
 		if (SolmereCameDown.op(op)) {
@@ -229,6 +239,9 @@ public final class ZFighterTales {
 		}
 		if (SolmereChild.op(op)) {
 			return SolmereChild.check(player, op, arg);
+		}
+		if (SolmereBell.op(op)) {
+			return SolmereBell.check(player, op);
 		}
 		if (SolmereCameDown.op(op)) {
 			return SolmereCameDown.check(player, op, arg);

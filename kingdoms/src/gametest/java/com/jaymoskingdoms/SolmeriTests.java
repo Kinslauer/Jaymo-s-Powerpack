@@ -1014,6 +1014,213 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	private static final String BELL = SOLMERE + "SolmereBell", STREET = SOLMERE + "SolmereStreet", CARVED = "the_ones_who_carved_the_sea";
+
+	/** The street under the sea: a bell on its post, room to swim to it, and air left in just two of the houses. */
+	@GameTest
+	public void theDrownedStreetIsCut(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		// (high over the other tests, and taken away again at once)
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 100, 0));
+		final int wide = (int)field(STREET, "WIDE"), length = (int)field(STREET, "LONG");
+		powers(STREET, "lay", level, at, 0, (int)field(STREET, "DONE"));
+		final BlockPos bell = at.offset((BlockPos)field(STREET, "BELL"));
+		int air = 0;
+		final boolean hung = level.getBlockState(bell).is(Blocks.BELL);
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(0, 1, 0), at.offset(length, 6, wide))) {
+			if (level.getBlockState(p).isAir()) {
+				air++;
+			}
+		}
+		final var box = new net.minecraft.world.phys.AABB(at).inflate(80.0);
+		final int hands = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, box).size();
+		level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box, e -> e instanceof net.minecraft.world.entity.Display
+			|| e instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity).forEach(net.minecraft.world.entity.Entity::discard);
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(length + 4, 45, wide + 4))) {
+			if (!level.getBlockState(p).isAir()) {
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+			}
+		}
+		check(helper, hung, "there is no bell at the end of it");
+		check(helper, air > 20, "no house holds air: %s", air);
+		check(helper, hands > 0, "nobody signed the walls");
+		helper.succeed();
+	}
+
+	/** Whoever has the bell is dragged down by it, gets it back once it is up, and has it no longer when it is his. */
+	@GameTest
+	public void theBellIsHeavy(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(3.5, 1.0, 3.5));
+		final var gravity = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY);
+		final double was = gravity.getValue();
+		powers(BELL, "give", player);
+		check(helper, (boolean)powers(BELL, "has", player), "it isn't in their hands");
+		powers(BELL, "weigh", player, true);
+		check(helper, gravity.getValue() > was + 0.5, "it weighs nothing");
+		story(level, "UP", null);
+		player.getInventory().clearContent();
+		powers(BELL, "hands", level, player);
+		check(helper, (boolean)powers(BELL, "has", player), "it is lost for good");
+		story(level, "NIGHT", null);
+		powers(BELL, "hands", level, player);
+		check(helper, !(boolean)powers(BELL, "has", player) && gravity.getValue() == was, "they have it yet");
+		level.removeAttached(stories());
+		player.discard();
+		helper.succeed();
+	}
+
+	/** He goes up on their back, and over there Kessa and her hunters come to the bell with spears. */
+	@GameTest
+	public void theBellIsRungAcross(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final PathfinderMob asker = make(helper, new Vec3(6.5, 1.0, 6.5), ORDINARY);
+		check(helper, Tales.found(level, player, CARVED, asker), "the tale doesn't start");
+		story(level, "ACROSS", "ACROSS");
+		powers(BELL, "up", player);
+		final PathfinderMob harrod = (PathfinderMob)field(BELL, "harrod");
+		check(helper, harrod != null && harrod.getVehicle() == player, "he isn't on their back");
+		check(helper, harrod.getName().getString().equals("Harrod"), "he is called %s", harrod.getName().getString());
+		check(helper, Gravitas.of(harrod).reach() == Gravitas.SHOULDER, "his gold stops short");
+		final BlockPos bell = helper.absolutePos(new BlockPos(4, 3, 4));
+		level.setBlock(bell.above(), Blocks.OAK_LOG.defaultBlockState(), 3);
+		powers(BELL, "arrive", level, player, bell);
+		beats(helper);
+		final PathfinderMob kessa = (PathfinderMob)field(BELL, "kessa");
+		check(helper, level.getBlockState(bell).is(Blocks.BELL), "the bell doesn't hang there");
+		check(helper, harrod.getVehicle() == null, "he never got down");
+		check(helper, kessa != null && kessa.getName().getString().equals("Kessa") && kessa.getMainHandItem().is(Items.STONE_SPEAR), "Kessa didn't come");
+		check(helper, ((Collection<?>)field(BELL, "HUNTING")).size() == 3, "she came alone");
+		kessa.hurtServer(level, level.damageSources().generic(), 50.0F);
+		check(helper, kessa.getHealth() == kessa.getMaxHealth(), "she was hurt");
+		ends(helper, level, player, asker);
+	}
+
+	/** It is hung in the square with the ruler looking on, and whoever holds the throne would be spoken to instead. */
+	@GameTest
+	public void theBellIsHungInTheSquare(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 6.5));
+		story(level, "SQUARE", "SQUARE");
+		powers(BELL, "square", level, player, helper.absolutePos(new BlockPos(4, 1, 3)));
+		final int came = ((Collection<?>)field(BELL, "CITY")).size();
+		beats(helper);
+		helper.assertBlockPresent(Blocks.BELL, new BlockPos(4, 4, 3));
+		check(helper, came == 3, "%s came to hear it", came);
+		ends(helper, level, player, null);
+	}
+
+	/** It is by his bed under a cloth, and his pick is theirs. */
+	@GameTest
+	public void theBellIsLeftWithHim(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		story(level, "LEFT", "LEFT");
+		powers(BELL, "bedside", level, player, helper.absolutePos(new BlockPos(4, 1, 4)));
+		beats(helper);
+		check(helper, player.getInventory().contains(s -> s.is(Items.NETHERITE_PICKAXE) && s.isEnchanted()), "he kept his pick");
+		powers(BELL, "clear", level);
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, helper.getBounds(), d -> d.entityTags().contains("jaymospowers_solmere_cloth")).isEmpty(),
+			"the cloth is there yet");
+		ends(helper, level, player, null);
+	}
+
+	/** The tale itself, by each of its three ways, as the story on Solmere moves on. */
+	@GameTest(maxTicks = 900)
+	public void theOnesWhoCarvedTheSeaIsTold(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerLevel solmere = level.getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "solmere")));
+		check(helper, solmere != null, "there is no Solmere");
+		final PathfinderMob asker = make(helper, new Vec3(6.5, 1.0, 6.5), ORDINARY);
+		final List<String> ways = List.of("ACROSS", "SQUARE", "LEFT");
+		final ServerPlayer[] who = {null};
+		final int[] at = {0, 0};
+		solmere.removeAttached(stories());
+		helper.succeedWhen(() -> {
+			if (who[0] == null) {
+				story(solmere, "SITS", null);
+				who[0] = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+				check(helper, Tales.found(level, who[0], CARVED, asker), "the tale doesn't start");
+				at[1] = 0;
+			}
+			final String way = ways.get(at[0]);
+			if (at[1] == 0) {
+				check(helper, Tales.atStep(who[0], CARVED, "down"), "he hasn't asked");
+				story(solmere, "UP", null);
+				at[1]++;
+			}
+			if (at[1] == 1) {
+				check(helper, Tales.atStep(who[0], CARVED, "told"), "the bell isn't up");
+				story(solmere, "ASKS", null);
+				at[1]++;
+			}
+			if (at[1] == 2) {
+				check(helper, Tales.atStep(who[0], CARVED, "say"), "he hasn't told it");
+				story(solmere, way, way);
+				at[1]++;
+			}
+			if (at[1] == 3) {
+				check(helper, Tales.atStep(who[0], CARVED, way.toLowerCase(java.util.Locale.ROOT)), "it isn't going by %s", way);
+				story(solmere, "SETTLED", way);
+				at[1]++;
+			}
+			check(helper, CameDown.instance(who[0], CARVED).isEmpty(), "%s isn't over", way);
+			check(helper, !Tales.found(level, who[0], CARVED, asker), "it is told twice");
+			who[0].discard();
+			who[0] = null;
+			check(helper, ++at[0] == ways.size(), "one way more");
+			solmere.removeAttached(stories());
+			asker.discard();
+		});
+	}
+
+	@SuppressWarnings("unchecked")
+	private static net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object> stories() {
+		return (net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object>)field(BELL, "STORY");
+	}
+
+	private static void story(final ServerLevel level, final String stage, final String how) {
+		Object story = field(BELL + "$Story", "NEW");
+		if (how != null) {
+			story = powersOn(story, "chose", constant(BELL + "$How", how));
+		}
+		level.setAttached(stories(), powersOn(story, "at", constant(BELL + "$Stage", stage), Long.MAX_VALUE));
+	}
+
+	/** Everything that is said and done, all at once. */
+	private static void beats(final GameTestHelper helper) {
+		final Object scene = field(BELL, "scene");
+		check(helper, scene != null, "nothing happens");
+		try {
+			final var beats = scene.getClass().getDeclaredField("beats");
+			beats.setAccessible(true);
+			for (final Object beat : List.copyOf((List<?>)beats.get(scene))) {
+				((Runnable)beat).run();
+			}
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static void ends(final GameTestHelper helper, final ServerLevel level, final ServerPlayer player, final PathfinderMob asker) {
+		final String stage = powersOn(level.getAttached(stories()), "stage").toString();
+		powers(BELL, "nobody");
+		level.removeAttached(stories());
+		player.discard();
+		if (asker != null) {
+			asker.discard();
+		}
+		check(helper, stage.equals("SETTLED"), "it isn't settled but %s", stage);
+		helper.succeed();
+	}
+
 	private static Object notYet() {
 		return constant(SOLMERE + "SolmereLetter$Fate", "NOT_YET");
 	}
