@@ -151,12 +151,16 @@
   pad 42 blocks east of the bell and a lingering potion cloud hung at the bell, a tall dark plume and the cloud's
   swirls show with no film playing, neither shows in the film's market shot, and both are back within half a minute
   of the film's end.
+- The last take was recorded after all of this, on the build with every rule above: 43 seconds, 54 to 60 new frames
+  in every second (59 on average), all nine shots fitted, no errors from the film, every shot looked through, the
+  market and the street closely. The Long Defence was then played to its end on the same build: its fires burn with
+  their dark smoke and ground haze as before, and none of it hangs over the place after the film ends.
 - Not tested: a tornado, sandstorm, blizzard, ash fall or quake during a film (a hail shower was called and was not
   seen even with no film playing, so its hiding is unproven); under a shader pack, on a real graphics card, by ear,
   with a second player, in the full pack; a capital no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle and no
   table; a keep with no flat roof; without Jaymo's Kitchen; a signal fire (hay under it, taller smoke), a cooking fire
-  more than 5 blocks from the camera's way whose smoke leans in on the wind, or smoke that is not a campfire's (a
-  chimney's). Experience orbs and arrows stuck in the ground are still picked up by a carried viewer; only items are
+  more than 5 blocks from the camera's way whose smoke leans in on the wind. A house chimney's thin wisp far down the
+  street still shows in the four seasons, as the place's own. Experience orbs and arrows stuck in the ground are still picked up by a carried viewer; only items are
   held back. Of the things that name a maker only a lingering potion cloud was tried: the storm mages' Thunderstorm
   cloud needs Spell Engine, which the test game does not load, and an evoker's fangs and lit powder were not tried. The dragons' clip fix was seen on Boreas sitting and crashed in the film; gliding and Notus were not
   looked at again.

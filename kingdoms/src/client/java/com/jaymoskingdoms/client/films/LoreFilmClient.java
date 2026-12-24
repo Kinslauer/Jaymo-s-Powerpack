@@ -682,10 +682,9 @@ public final class LoreFilmClient {
 	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the
 	 * server's ever has. Armour stands are furniture, and stay. What the hidden loose or throw goes with them (a guard's
 	 * arrow at a hidden foe would cross the shot from nobody's bow), and so does whatever else names a maker
-	 * ({@link net.minecraft.world.entity.TraceableEntity}): a spell's cloud (a town wizard's thunderstorm hung dark over
-	 * the market in a take, lightning and all), a lingering potion's, an evoker's fangs, lit powder. What merely lies
-	 * dropped names one too, and stays where it lies. So does the world's own lightning go: a film's sky is its own (its
-	 * own bolts carry numbers under zero).
+	 * ({@link net.minecraft.world.entity.TraceableEntity}): a spell's cloud (it would hang over a shot with nobody under
+	 * it), a lingering potion's, an evoker's fangs, lit powder. What merely lies dropped names one too, and stays where
+	 * it lies. So does the world's own lightning go: a film's sky is its own (its own bolts carry numbers under zero).
 	 */
 	public static boolean hides(Entity entity) {
 		return film != null && entity.getId() >= 0 && (entity instanceof LivingEntity && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand)
