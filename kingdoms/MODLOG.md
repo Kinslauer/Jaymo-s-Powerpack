@@ -30006,3 +30006,145 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **Clear of the skin**: his lightest body and leg layers (0.125 and 0.25 out) sat inside a skin's outer layer (and under MCA clothes' outer layer), so light sets flickered or vanished. On players and MCA's people his layers are drawn a quarter pixel further out, keeping their order; mobs keep his sizes.
 - Kingdoms client: `ArmourFit`, `McaArmourFit`, `mixin/armors` (`ArmourPieceMixin`, `LayerPieceMixin`, optional). Box renders of before and after in project files (immersive-mods/armour-fit).
 - Built; not played.
+
+## 0.25.3 (2026-12-24): the cassowary and the log snake, Primal's last two (#4040)
+
+- Andy's picks (2026-12-23, `docs/Primal-Plan.md`, patch 5). Models, coats, moves, sounds and art are Primal's (MIT,
+  `licenses/primal/`); how they behave is our own code, after Primal's.
+- **Cassowary** (jungle, sparse jungle, bamboo jungle; the bamboo one has the sunset coat). It goes for people and snakes
+  within 8 blocks, 12 at its nest, half that if you sneak, in leaps with its claws out. A hit wears 10 off every piece of
+  armour, or off the shield that stopped it. With a litchi, kiwano or starfruit in your hand it lets you be.
+- **Rivals**: two grown ones within 12 blocks fight, once a day at most, till one is under a third of its health and runs.
+  Neither dies of it. Breeding ones and freshly fed ones don't.
+- **Its nest**: on level jungle ground, tried in one chunk of every 6 by 6, only in land made after this update. A cross of
+  sticks with one egg, a grown bird and up to two chicks. Most of the earth under it is suspicious gravel, with a petrified
+  fruit, a gold nugget, seeds or a stick. Taking the egg or breaking the nest angers it. Two bred with an odd fruit lay an egg.
+- **Odd fruit**: throw a petrified fruit (or a glistering melon) down and it leaves off whatever it was after to eat it, and
+  is calm for ten seconds. From a petrified one it leaves a litchi, kiwano or starfruit seed. They grow on dirt, faster on
+  farmland or with bone meal. Litchi: 10 s of Resistance. Kiwano: 30 s of Thorned, which pricks whoever strikes you by hand.
+  Starfruit: 30 s of Haste.
+- **Log Snake** in Primal's eleven colours, each in its own country. It lies flat and slithers over open ground, stands up on
+  broken ground, and swims. Within 4 blocks of a person or a predator it rears; within 2, or after 3 seconds, it bites once,
+  with poison, weakness or slowness for 10 s. A fox does it six times the harm. It eats chickens, rabbits and eggs.
+- **Hollow logs**: one chunk in about twelve of woodland has a tree with a hole near its foot, six in ten with a snake or two in
+  it. Snakes sleep in them from dawn to early afternoon and in the rain; you can hear them snore. Cut the log and they come
+  out. Hollow logs can be moved, and give two planks. In deserts, badlands, beaches and soul sand valleys a few just roam.
+- **Taming**: play it music, and while it sways give it raw rabbit (1 in 5). A tame one follows, sits at an empty hand, fights
+  for you, takes a dye for its marks (a water bucket takes them off) and mends on raw rabbit or chicken. An egg makes it shed:
+  shears or a minute later its new skin has the colours of where you are. Any gives a potion of its venom for a glass bottle.
+- **Round your neck**: stand against your tame snake a moment and it climbs up. It bites whomever you strike with its venom,
+  and comes down when you sneak, swim, sleep or die.
+- An eagle's nest or a hollow log no longer counts as a people's place that deer keep away from.
+- Cost: a cassowary looks for foes and treats about twice a second and for rivals every five; a snake looks round itself four
+  times a second and for a log about every five seconds by day. A hollow log does nothing until there's a snake in it, then
+  looks once a second. Per frame, one lookup per living thing drawn, and up to three small models for a snake on a neck.
+- Built, with twelve game tests; not played.
+
+## 0.25.4 (2026-12-24): Primal's deer: four breeds, the leap, antlers and the dreamcatcher (#4040)
+
+- Andy (2026-12-23): "can we get these eagles and deer / other behaviors?" He picked all 26 rows; this is the deer
+  (`docs/Primal-Plan.md`, patch 1). Models, coats, sounds and art are Primal's (MIT, `licenses/primal/`).
+- **Four breeds**, each with its own name, coat, size and voice: the Fallow Deer (birch woods, flower forests, meadows,
+  cherry groves), the White-tailed Deer (wooded badlands), the big Forest Reindeer (snowy plains and woods, groves, ice
+  spikes) and the little tusked Musk Deer (old pine and spruce woods, windswept hills). Where they live they come in half
+  of the herds that land already had. A few of those lands had no deer at all and now get a few.
+- **All shy deer** (Naturalist's and Cube Animals' too) now watch you from 10 blocks and run at 6, or at 16 if you come
+  sprinting, in place of bolting at 40. They no longer smell you or your trail. One that runs takes those within 12 blocks
+  along. Naturalist's deer lose their own run at 8 blocks.
+- **Trust**: a deer lets you near while you hold an apple, and an apple by hand wins that one over for good, until a player
+  hurts it.
+- **The leap**: a running deer clears fences, logs and walls up to two blocks high and streams up to three across. So does
+  one stealing into a field; a scarecrow still keeps it off.
+- **Noise**: shots, blasts and lightning as far as they carry; horns, landing arrows and lit fuses within 16 blocks.
+- **Antlers**: about half carry a pair. In the autumn rut each antler has a 15% chance to snap in a clash; in the last week
+  of winter they fall and lie where the stag stood. Grazing grows them back from spring, or a golden apple at once.
+- **Antler uses**: set down, one or a pair, or on a wall; on a helmet's left or right side (crafted beside it, and off again
+  alone); nine bone meal; or a dreamcatcher (three antlers, a cobweb, three feathers), which strikes a phantom within 12
+  blocks every two seconds and shivers when a monster is near.
+- Cost: the leap looks at a dozen blocks a tick, only for deer running; each deer looks about twice a second as before,
+  over half the distance; a dreamcatcher looks for phantoms every two seconds.
+- Built; not played.
+
+## 0.25.5 (2026-12-24): the golden and bald eagles live like Primal's, and any eagle can be raised (#4040)
+
+- Andy (2026-12-23): "Put the behaviours on the two eagles we have" (`docs/Primal-Plan.md`, patch 3). Cube Animals' eagle (our
+  golden eagle) and Alex's Mobs' bald eagle now fly, hunt, nest, guard and rest as the harpy and Philippine eagles do
+  (`primal-eagles.md`), in place of their own mods' ways. They still wheel over bodies and dive for fish, unless they have a
+  nest, a quarry or an owner to see to; a fed one leaves fish be.
+- **Where**: golden on bare peaks, windswept hills and savannas; bald on snowy peaks and in taiga and windswept forest, there
+  with a nest only by open water. Nests as for the others, in new land only, and a few loose birds in the same lands. Cube's
+  eagle no longer sets a nest down wherever it first stands; nests it had made become ours, egg and all, and nests a player
+  set down stay Cube's.
+- **Raising one**: a chick of any of the four eats raw chicken from your hand, and each piece has a one in six chance to win it
+  over. Raw chicken or rabbit makes it grow. A grown wild one is never tamed; Alex's fish oil no longer works.
+- **A raised eagle** follows you, flies beside you when you fly (as fast as 60 blocks a second, and it's brought to you past
+  48 blocks), and goes for what you fight or what fights you. It leaves your own animals, creepers and people you can't
+  harm alone. An empty hand or the hail wheel tells it to sit, and the wheel calls it over. Meat heals it.
+- **The leg band** shows it's someone's: red at first, and any dye changes it.
+- **A raised bald eagle** goes by Alex's own falconry (glove, hood, his orders) and follows at his pace, not ours; only the
+  band and the raising are new.
+- **Breeding**: two raised ones fed when they're healthy lay in an eagle nest within 64 blocks. A nest is a feather between two
+  sticks over three sticks.
+- **Hens and rabbits in an open pen** are fair game to a hungry wild eagle; a roof, a tamed dog or a scarecrow keeps it off.
+- Eagles come down from well over their perch and stoop more steeply when there are walls or trees about.
+- Cost: as for the other eagles, per bird. The band is one lookup per living thing drawn and one small part per raised eagle.
+- Built, with four more game tests on the harpy (winning over a chick and dyeing its band, a grown one refusing, sitting,
+  a pair laying). The two other mods aren't in the test run, so their eagles are checked only against their code. Not played.
+
+## 0.25.6 (2026-12-24): Primal's harpy and Philippine eagles, their nests and eggs (#4040)
+
+- Andy (2026-12-23): of Primal's eagles, "Bring in just those two" (`docs/Primal-Plan.md`, patch 2). Models, coats, chick,
+  nest, eggs and calls are Primal's (MIT, `licenses/primal/`). How they fly, hunt and nest is our own code, after Primal's,
+  written so that the two eagles we already have can take it too (`primal-eagles-raised.md`).
+- **Harpy Eagle** (jungle, sparse jungle) and **Philippine Eagle** (bamboo jungle). They don't spawn loose: they come with a
+  nest, on the highest treetop or ground of its chunk, 20 blocks or more over the sea, tried in one chunk of every 8 by 8.
+  One to three birds; a third of the nests have one or two eggs. Only in land made after this update.
+- **Flight**: they beat their wings to climb, glide on the level and stoop with folded wings at three times their pace. The
+  blow grows with the speed.
+- **Snatch and drop**: hungry, by day, they take chickens, rabbits, parrots and small wild things they can see from the air.
+  They lift what is a fifth smaller than themselves or less 20 blocks up and drop it, or carry it to the nest if chicks wait there, who
+  grow by two minutes from the meal. What has been dropped once and lived is struck the next time. A roof, a tamed dog
+  within 16 blocks or a scarecrow keeps them off.
+- **People** are attacked only within 7 blocks of the nest (half that sneaking; screeched at from 14), over an egg, or when
+  they hit one. A player shrunk small enough is lifted too; sneaking gets out of the talons, and 2 health of harm to the bird
+  makes it let go.
+- **Nests and eggs**: an empty hand takes an egg and an egg in hand goes into a nest. Its birds hold a theft, or a broken
+  nest, against the thief for a minute. Eggs hatch in the nest or on the ground, where they can be trodden on. A bird whose
+  nest is gone takes another within 64 blocks or, after a day without, builds one (mob griefing on). A fed pair lays now and
+  then. Shears or silk touch take the nest whole; otherwise it gives sticks.
+- **Lookout**: one that sees a monster within 24 blocks screeches and wheels over it for five seconds, at most every 15.
+- **At rest** they fold up, preen and look about, and they keep to the perch at night and in rain.
+- Cost: each bird thinks twice a second (one look for monsters within 24 blocks at most, one for prey within 32 a quarter of
+  the time) and about its nest every ten seconds. Paths through trees are looked for at most every two seconds, only when the
+  straight way is blocked. Nests are plain block models with no block entity. Nothing runs per frame but the birds' own poses.
+- Built, with game tests (the snatch and drop, coming home, the theft, hatching, what a nest gives); not played.
+
+## 0.25.7 (2026-12-24): bears, lions, snakes, sharks and walruses take on Primal's ways (#4040)
+
+- Andy's picks (2026-12-23, `docs/Primal-Plan.md`, patch 4), on the animals the pack already has. No new animals or art.
+- **Bears** (Naturalist, Cube Animals, Alex's Mobs, Bear Minimum and our grizzly; not polar bears): a hungry one goes for a hive
+  or nest full of honey within 24 blocks and tears it down, with the bees after it. A hive someone made drops as an item, a wild
+  nest is lost. Between meals it strips ripe berry bushes. A lit campfire within 5 blocks keeps it off, Naturalist's bear too.
+- **Worn out**: any bear but our grizzly slows from half health, and under a fifth goes down on its side and sleeps till it has
+  mended to three fifths. Struck when it's part mended, it gets up and goes for you.
+- **Lions** (Naturalist): the lionesses hold back until the maned lion has roared, or until one of the pride is hit. With no
+  hungry maned lion near they hunt as before. A lion leaps from 3 to 7 blocks off and holds down what is up to half its bulk,
+  biting, till it takes one blow of 4 or 8 in all. A person is flung off after 3 seconds.
+- **Snakes** (Naturalist, Cube Animals, Alex's Mobs): a jukebox, note block, horn, bard or the whistle emote within 12 blocks
+  makes one sway, forget who it was after and bite nobody. A blow breaks it, and it's deaf to music for 10 seconds.
+- **In chests**: one old chest in ten in the Overworld's temples, ruins, tombs, dungeons and mines has a snake in it, the first
+  time it's opened. Never in villages, towns, homes or camps.
+- **Eggs**: a hungry snake creeps to an eagle's nest, turtle eggs or an egg lying about, and swallows one. An eagle goes for it.
+- **Sharks** (Naturalist, Cube Animals, Alex's Mobs): they go for whatever is worst hurt within 24 blocks in the water. Cube's shark had no
+  bite; now it bites, circles and bites again, but only the wounded and whoever hit it. Near the surface they leap up to 6
+  blocks at prey on the shore, and flop back in.
+- **Conduits**: someone with a conduit's power is a friend to sharks: never bitten, followed, and helped in a fight. Hitting a
+  shark ends that for a minute.
+- **Walrus** (Cube Animals): hurt one and it turns on you while the herd flees. On land it rears and slams, throwing up those
+  near and breaking plain ice over water; in the water it spins through you.
+- What breaks blocks (hives, bushes, eggs, ice) keeps to the mob griefing rule.
+- A chick in a high eagle nest is no longer put on the ground by the rule that nobody spawns on roofs.
+- Cost: bears are looked at once a second and look for food every 5 (hives from the game's own list); snakes look for eggs every
+  5, sharks for blood twice a second, lions for a leap four times. Per frame, one lookup per living thing drawn.
+- Built, with nine game tests on stand-in animals. The other mods aren't in the test run, so their animals are checked
+  only against their code. Not played.

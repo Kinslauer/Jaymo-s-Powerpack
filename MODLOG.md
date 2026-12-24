@@ -18602,3 +18602,15 @@ Not tested in game: only built by the PR checks.
   HUD's hotbar instead of staying on screen. Without Auto HUD they show as before. (`client/compat/immersivearmors/
   SteamGauges`)
 - Built; not played.
+
+## 0.37.87 (2026-12-24): the log snake bites when it's held, and tracks blood (#4040)
+
+- Kingdoms' new Log Snake joins the other snakes in both lists. Tags only; not played.
+
+## 0.37.88 (2026-12-24): deer breeds: four-legged bodies (#4040)
+
+- Kingdoms' four new deer breeds are tagged as four-legged for the body powers read. Built; not played.
+
+## 0.37.89 (2026-12-24): harpy and Philippine eagles: winged bodies (#4040)
+
+- Kingdoms' two new eagles are tagged as flyers for the body powers read. Built; not played.

@@ -5298,3 +5298,18 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - HudZones gets reserveRail (same as the Powers and Kingdoms copies): the top-left rail starts under Ember's Atlas's minimap while it shows there.
 - Built; not played.
+
+## 0.10.1 (2026-12-24): the cassowary's egg, the odd fruits and the log snake in the kitchen (#4040)
+
+- Litchi, kiwano and starfruit cook as fruit and a cassowary's egg as an egg. Their plants grow by the tropical season.
+- The cassowary counts among the birds, and the log snake among the legless (Kingdoms' `primal-cassowary-snake`).
+- Tags only; not played.
+
+## 0.10.2 (2026-12-24): deer breeds: carcasses, hides and bones (#4040)
+
+- Kingdoms' four new deer breeds butcher, leave droppings, scavenge and come to salt licks as Naturalist's deer do; their
+  hides count as deer hides and their bones stand as the deer skeleton. Built; not played.
+
+## 0.10.3 (2026-12-24): harpy and Philippine eagles: birds and eggs (#4040)
+
+- Kingdoms' two new eagles leave a bird's carcass, and their eggs cook as eggs. Built; not played.
