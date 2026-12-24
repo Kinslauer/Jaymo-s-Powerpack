@@ -55,14 +55,14 @@
   settles into it, so on a screen drawing under 20 frames a second a sitting dragon stood in its modelling pose,
   wings spread. The three clips are 2 s long now (`tools/gen_fire_dragon_geo.py`); the poses are unchanged.
 - **Only the film's cast is seen** in every lore film now: while one plays, the people and animals of the place are
-  not drawn on your screen (armour stands stay), nor is what would give them away: the sparkles, hearts and puffs
-  the world sends to be shown round them, the puff of a compost bin filled or a block broken, their arrows and other
+  not drawn on your screen (armour stands stay), nor is what would give them away: the sparkles, hearts and puffs the
+  world sends to be shown round them, the puff of a compost bin filled or a block broken, their arrows and other
   thrown things, their thought bubbles, the flames, smoke and swirls this game draws round them itself (a smith's
-  forge hand, a burning body, a potion), and (with Jaymo's Powers) the magic effects the world sends, such as the
-  gold ring when a lookout rings the alarm bell. Nothing happens to them in the world, and they are back when it ends.
-  What they change still shows (a door opens, the bell swings) and they are still heard. The teaser's two parts also
-  take the whole screen (no hotbar, map or hints); The Long Defence keeps its screen as it was. No lore film shows
-  rain.
+  forge hand, a burning body, a potion), and (with Jaymo's Powers) the magic effects the world sends, such as the gold
+  ring when a lookout rings the alarm bell. Nothing happens to them in the world, and they are back when it ends. What
+  they change still shows (a door opens, the bell swings) and they are still heard. The teaser's two parts also take
+  the whole screen (no hotbar, map or hints, nor the game's "Saving world" note); The Long Defence keeps its screen as
+  it was. No lore film shows rain.
 - **You are carried with the camera**, unseen, so the land it flies over is loaded for you, and put back where you
   stood when the film ends or is skipped (hold sneak, or the Skip Film key).
 - **Different from the drawn film**, each because of how the game works or what the real place gave: the camera
@@ -87,18 +87,23 @@
 - Classes: client `films/TeaserCity` (new: the shots' engine, the site, the camera's flights, what is lent to the
   screen), `CityDawn`, `CityHall`, `CityFest`, `CitySeasons`, `CityCrown`, `CityRoost`, `CityFolk` (all new),
   `FilmGear` (a face slipping to another skin), `LoreFilmClient`, `TeaserField`, mixins `FilmOwnScreenMixin` and
-  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmHidesViewerMixin`, `ThoughtBubblesClient`; `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`;
-  `tools/teaser_moves.py` and the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the
-  fire dragon's animation files.
+  `FilmOwnParticlesMixin` and `FilmHiddenDoingsMixin` (both new), `FilmHidesViewerMixin`, `ThoughtBubblesClient`;
+  `FilmCity` (new: the finder and a capital's places), `films/LoreFilms`, `films/Moves`; `tools/teaser_moves.py` and
+  the film actor's model and animation files; `tools/gen_fire_dragon_geo.py` and the fire dragon's animation files.
 - Played in a dev game in the cloud (Kingdoms, Powers, Kitchen and the pack's castle and town mods, software
   drawing, no sound) in one capital: Bramreach, a walled farm town whose castle (a sandstone one from ATi
   Structures) stands 114 blocks outside its wall, its throne at the head of a banquet table. To the end each time;
   in low-end mode; skipped in the middle of winter, which put the viewer back at the bell with summer's colours, no
   snow and the town's own people on screen again.
-- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack; a
-  capital no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle
-  and no table; a keep with no flat roof; without Jaymo's Kitchen. The dragons' clip fix was seen on Boreas sitting
-  and crashed in the film; gliding and Notus were not looked at again.
+- The hiding was checked by force, with the film slowed: eight glass blocks broken round the camera while the film
+  played threw no shards (with no film playing the same break throws them); a husk put over the bell brought out the
+  town's guards and wizards, whose shouts, sparks, spell flashes and fire all show with no film playing, and none of
+  it showed during the film, over the square or at the festival, nor did the bell's ring.
+- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack; a capital
+  no wall rings; a castle inside its town's wall (the leg without the cut in the sky); a hall with an aisle and no
+  table; a keep with no flat roof; without Jaymo's Kitchen; The Long Defence and the frozen field after the changes to
+  what a film hides (they compile; neither was played again). The dragons' clip fix was seen on Boreas sitting and
+  crashed in the film; gliding and Notus were not looked at again.
 - Seen while testing, not changed here: in the test game `/season set` turned the leaves but left the grass the same
   green in every season (measured on screen: 69, 106, 51 in summer against 72, 110, 54 in midwinter); not checked in
   the full pack. The court wizard's ward, the blue ring the game draws 40 blocks over a kingdom's seat, shows in the
