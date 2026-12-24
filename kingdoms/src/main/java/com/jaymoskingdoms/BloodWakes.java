@@ -53,10 +53,10 @@ public final class BloodWakes {
 		return bloodlineOpen(player, kind) ? kind : null;
 	}
 
-	/** Whether any row of the page is open to {@code player} (the card's deed). */
+	/** Whether any blood of the page has woken in {@code player} (the card's deed; the card itself is always open, {@link RoadLocks#OPEN}). */
 	static boolean anyBloodline(Player player) {
 		for (Heritage.Kind k : BLOODLINE) {
-			if (Heritage.unlocked(player, k)) {
+			if (Heritage.woken(player, k)) {
 				return true;
 			}
 		}

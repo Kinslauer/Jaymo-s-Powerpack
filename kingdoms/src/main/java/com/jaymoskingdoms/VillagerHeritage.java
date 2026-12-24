@@ -468,7 +468,7 @@ public final class VillagerHeritage {
 			pool.add(own);
 		}
 		for (Heritage.Kind kind : Heritage.Kind.values()) {
-			if (kind.earned && kind != own && kind != Heritage.Kind.SWARM && Heritage.unlocked(player, kind)) {
+			if (kind.earned && kind != own && kind != Heritage.Kind.SWARM && Heritage.woken(player, kind)) {
 				pool.add(kind);
 			}
 		}

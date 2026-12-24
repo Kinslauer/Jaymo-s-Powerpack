@@ -68,7 +68,8 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
   have some Solmeri-born children.
 - Body: built like anyone; nobody can tell until the arms show. Points: Might and Grit.
 - Towns don't mind until they see the gold, then keep their distance for a while; nobody knows what it is.
-- Starts, pickable once you have won the throne in an earlier life: city-born in the great city, island-born on the wild islands, stayed
+- Starts, pickable from your first life (Andy, 2026-12-24: "make it accessible from the start"; before that, only after winning the
+  throne in an earlier life): city-born in the great city, island-born on the wild islands, stayed
   blood in an ordinary town. Born on Solmere you are one of them and may stay; the throne must still be won.
 - Kinds: city-born as built; island-born start a step further up, but the city treats them as ringward; stayed blood never gets past the
   forearm, but time away from heavy ground costs it nothing.
