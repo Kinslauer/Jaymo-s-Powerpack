@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * nears people it can put down a {@link Tornado}. In a dry land it's a dust devil instead.
  *
  * <p>With {@link Disasters#WEATHER_FRONTS} on (the default) these cells are all the weather there is: vanilla's world-wide
- * rain, snow and thunder no longer fall ({@code LevelWeatherMixin}, {@code ServerLevelFrontsMixin}). Vanilla's weather clock
+ * rain, snow and thunder fall only under a cell ({@code LevelWeatherMixin}, {@code ServerLevelFrontsMixin}). Vanilla's weather clock
  * still runs, and the seasons still stretch it (Kitchen's {@code SeasonalWeather}), but a spell of its rain now means a
  * wet spell ({@link #WET_SPELL}): cells form far more often while it lasts, and mostly thunderstorms while it thunders. Rain
  * comes in from upwind, so a clear sky overhead is really clear, and a storm can be watched coming.

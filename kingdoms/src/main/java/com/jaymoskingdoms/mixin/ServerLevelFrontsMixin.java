@@ -9,19 +9,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Fronts only ({@link Storms#frontsOnly}, Andy's pick on the four-mods page, 2026-12-24): the server's own weather stops
- * falling everywhere at once. Vanilla's thunder no longer strikes at random all over the loaded land while its clock says
- * it thunders (only the cells' bolts fall, {@code Storms#strike}), and snow settles and cauldrons fill only under a cell.
- * Where it rains for everything else is {@code precipitationAt} ({@link LevelWeatherMixin}).
+ * Fronts only ({@link Storms#frontsOnly}, Andy's pick on the four-mods page, 2026-12-24): snow settles and cauldrons fill only
+ * under a cell, where the precipitation tick asks the world's weather flag. Optional ({@code require = 0}): where the game's
+ * precipitation tick asks where it rains instead ({@code precipitationAt}, which {@link LevelWeatherMixin} already makes the
+ * cells'), there is nothing to change. Vanilla's own thunder needs nothing either: it strikes only where it rains, which with
+ * fronts only is under a cell.
  */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelFrontsMixin {
-	@WrapOperation(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;isRaining()Z"))
-	private boolean jaymoskingdoms$noStrayThunder(ServerLevel level, Operation<Boolean> original) {
-		return original.call(level) && !Storms.frontsOnly(level);
-	}
-
-	@WrapOperation(method = "tickPrecipitation", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;isRaining()Z"))
+	@WrapOperation(method = "tickPrecipitation", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;isRaining()Z"))
 	private boolean jaymoskingdoms$snowUnderCells(ServerLevel level, Operation<Boolean> original, BlockPos pos) {
 		if (!Storms.frontsOnly(level)) {
 			return original.call(level);
