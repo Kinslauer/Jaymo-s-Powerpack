@@ -303,7 +303,11 @@ public final class Heritage {
 		// (IllagerBlood). Earned: never offered on the first page; the road makes you one and they pass to your children.
 		// Appended last: ordinals are in packets and life stories.
 		HORNKIN(true, 0, Items.GOAT_HORN, Stats.Stat.MIGHT, Stats.Stat.ENDURANCE),
-		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE);
+		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE),
+		// (Andy, 2026-12-24) the Solmeri, who left for a heavier world: golden arms from birth ({@link Gravitas}, whose gifts and
+		// flaws are the blood's). Earned: it wakes in whoever takes their throne ({@link GravitasPlayers#wake}). Appended last:
+		// ordinals are in packets and life stories.
+		SOLMERI(true, 0, Items.GOLD_INGOT, Stats.Stat.MIGHT, Stats.Stat.GRIT);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;
@@ -726,6 +730,10 @@ public final class Heritage {
 		IllagerBlood.attributes(player, kind);
 		// a born orc's bigger body
 		RaisedPeoples.attributes(player, kind);
+		// a Solmeri's golden hands
+		if (kind == Kind.SOLMERI) {
+			GravitasPlayers.born(player, 0);
+		}
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes

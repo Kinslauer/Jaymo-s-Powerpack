@@ -1296,6 +1296,20 @@ final class McaBridge {
 		return villager;
 	}
 
+	/** {@link SolmeriKin#move}: one of the Solmeri lives as any villager does, with their husband or wife. */
+	static void leaveSolmere(LivingEntity e) {
+		if (e instanceof VillagerEntityMCA villager) {
+			worker(villager).discharge();
+		}
+	}
+
+	/** {@link SolmeriKin#move}: and is back in Powers' hands, on Solmere. */
+	static void backToSolmere(LivingEntity e) {
+		if (e instanceof VillagerEntityMCA villager) {
+			worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		}
+	}
+
 	/** {@link ZFighterFolk#solmeriStanding}. */
 	static void solmeriStanding(LivingEntity e, boolean child) {
 		if (e instanceof VillagerEntityMCA villager) {

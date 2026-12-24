@@ -364,8 +364,12 @@ public final class Household {
 		return l != null ? l : new Ledger(want, today + WEEK, 0, today, false, 0, today);
 	}
 
-	/** {@code player} is within {@link #NEAR} blocks of their home, in the overworld. */
+	/** {@code player} is within {@link #NEAR} blocks of their home, in the overworld, or of a husband or wife who lives on Solmere. */
 	static boolean atHome(ServerPlayer player) {
+		UUID id = McaCompat.spouse(player);
+		if (id != null && player.level().getEntity(id) instanceof Entity e && SolmeriKin.solmeri(e) && e.distanceTo(player) <= NEAR) {
+			return true;
+		}
 		BlockPos home = homeSpot(player);
 		return home != null && player.level().dimension() == Level.OVERWORLD && player.blockPosition().distSqr(home) <= (double)NEAR * NEAR;
 	}

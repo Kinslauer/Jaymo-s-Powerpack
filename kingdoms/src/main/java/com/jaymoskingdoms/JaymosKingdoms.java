@@ -726,7 +726,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("forms attachment: {}", com.jaymoskingdoms.forms.Forms.BOOK);
 		LOGGER.debug("skill attachments: {} {} {} {}", Skills.PROGRESS, SurvivalSkill.LAST_STAND, Renown.TITLE, Renown.KNOWN);
 		LOGGER.debug("will attachments: {} {} {}", Will.ROAR_READY, Will.REFUSE_READY, WillClash.READY);
-		// the Solmeri's golden arms
+		// the Solmeri's golden arms, and their kin
+		SolmeriKin.register();
 		Gravitas.register();
 		GravitasPlayers.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE);

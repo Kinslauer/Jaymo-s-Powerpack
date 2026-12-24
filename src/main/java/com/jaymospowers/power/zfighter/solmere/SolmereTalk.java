@@ -44,7 +44,7 @@ public final class SolmereTalk {
 			ask(player, mob, standing == Solmeri.RULER ? "talk.kneels" : "talk.obeys", standing == Solmeri.RULER ? 2 : 4, options);
 			return true;
 		}
-		boolean earned = SolmereVisitors.of(player).earned();
+		boolean earned = SolmereVisitors.earned(player);
 		List<Option> options = new ArrayList<>();
 		if (standing == Solmeri.RULER) {
 			if (earned) {
@@ -90,6 +90,7 @@ public final class SolmereTalk {
 	private static Option arms(ServerPlayer player, PathfinderMob npc, String asked, @Nullable String as) {
 		return Option.of("talk.jaymospowers.solmeri.ask." + asked, SolmereArms.reach(npc) >= 0, () -> {
 			SolmereArms.glint(npc);
+			SolmereArms.kindWord(player, npc);
 			ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer.arms." + (as != null ? as : SolmereArms.broken(npc) ? "broken" : Math.max(0, SolmereArms.reach(npc))), 3),
 				List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc))));
 		});
