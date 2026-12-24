@@ -5328,3 +5328,11 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - Ported from Snownanigans (Anteryo Mods, MIT, `LICENSE_snownanigans`): `com.jaymoskitchen.snow` and `client.snow`. `SnowHooks`
   leaves freezing solid, balls past 2 blocks, riding snowmen, clashes and avalanches for Cryo (docs/Snownanigans-Plan.md).
 - Built, with game tests for the 2 block limit, no freezing and no killing; not played.
+
+## 0.10.5 (2026-12-24): Snow play: what Cryokinesis switches on (#4064)
+
+- With Jaymo's Powers, Cryokinesis' snow ices people over and freezes them solid. Everyone else's snow still only coats.
+- Being frozen solid never hurts: the cold stays short of the point where the game's own freezing starts to bite. Someone
+  who breaks out is no longer frozen again twenty seconds later; the snow left on them falls away by itself.
+- Ice and snow are drawn separately on a body, so Frostbite can show as ice alone.
+- `SnowHooks`, `SnowFrost`, `ColdLook`, `BigSnowballEntity`, `SnowNetworking`. Not played.
