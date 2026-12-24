@@ -30577,3 +30577,9 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **The count is honest**: the daily `[board]` line's "fires shared" (and the noted meetings) only counts a fire that a
   band stopped for.
 - `Bands.wouldStop`, `Bands.shareFire`, `Meetings.gather`.
+
+## 0.25.40 (2026-12-24): Solmeri blood never takes Valor (#4100)
+
+- The Solmeri blood can't hold Valor (`Valor.unbound`): Gravitas is theirs instead (Andy's picks, 2026-12-24).
+- The blood's flaw line on the heritage and life story pages now says nothing other folk call a power will ever come to them, and that only the Xeno-Band still closes on them. It no longer mentions ki costing double, since one of the blood can't have ki.
+- Built; not played.
