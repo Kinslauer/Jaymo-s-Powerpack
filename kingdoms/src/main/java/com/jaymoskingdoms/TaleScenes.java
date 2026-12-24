@@ -81,6 +81,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code page} (title, by, lines): a written page, opened in your hand (if it's free) or given.</li>
  * <li>{@code extra} (as, name, at, ticks, female or male, hooded): someone brought on for the scene, aimed at after as
  * {@code +as}, and gone again after.</li>
+ * <li>{@code gold} (who, ticks): the gold comes up their arms, and stays out that long ({@link Gravitas}); {@code wall} (stage): Dob's wall
+ * is to be so far along, {@code wall_top} (who): they are sat on it ({@link DobsWall}).</li>
  * <li>{@code effect} (who, effect, ticks, level), {@code item} (item, name, at): an effect on them; a thing left lying there.</li>
  * </ul>
  * An {@code extra} can be a {@code child}. More moves, the ones that answer what you do, are {@link TaleBeats}'s.
@@ -472,6 +474,22 @@ final class TaleScenes {
 					if (e instanceof Mob mob && watch != null) {
 						ErrandScenes.later(level, 10, () -> mob.getLookControl().setLookAt(watch.x, watch.y, watch.z, 30.0F, 30.0F));
 					}
+				}
+			}
+			case "gold" -> {
+				if (who instanceof LivingEntity l && who != player) {
+					Gravitas.give(l, 1);
+					Gravitas.show(l, ticks);
+				}
+			}
+			case "wall" -> DobsWall.stage(level, BlockPos.of(run.home), Tale.number(m, "stage", DobsWall.BEGUN));
+			case "wall_top" -> {
+				DobsWall.Farm farm = DobsWall.of(level, BlockPos.of(run.home));
+				if (who instanceof Mob mob && who != player && farm != null) {
+					BlockPos top = DobsWall.mark(farm, "top");
+					TaleCast.send(mob, DobsWall.mark(farm, "wall"));
+					mob.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0.0F, 0.0F);
+					GroundSeats.sitDown(mob, Vec3.atCenterOf(top.south(4)));
 				}
 			}
 			case "tree" -> BoardScenes.treeAcross(level, player);

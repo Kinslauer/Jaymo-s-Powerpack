@@ -182,6 +182,11 @@ final class TaleWays {
 		if (c.equals("night")) {
 			return Approaches.night(world);
 		}
+		if (c.equals("evening")) {
+			// (from when the sun is low till the night is over)
+			long time = Math.floorMod(world.getOverworldClockTime(), 24000L);
+			return time >= 11000L && time < 23000L;
+		}
 		if (c.equals("day")) {
 			return !Approaches.night(world);
 		}

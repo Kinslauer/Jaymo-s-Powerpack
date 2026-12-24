@@ -152,6 +152,10 @@ public final class Uniforms {
 
 	/** What {@code villager} may wear, or nothing for anyone who isn't one of our named characters (MCA dresses them). */
 	public static List<String> outfits(VillagerEntityMCA villager) {
+		if (CameDown.isPlain(villager)) {
+			// one of the Solmeri who went to work on a farm: in the clothes he has on
+			return List.of(villager.getClothes());
+		}
 		if (villager.entityTags().contains(ZFighterFolk.SOLMERI_TAG)) {
 			// one of the Solmeri: the one uniform, for their standing (their children wear it too, without its bronze)
 			return solmeri(ZFighterFolk.solmeriStanding(villager), villager.getGenetics().getGender() == Gender.FEMALE);

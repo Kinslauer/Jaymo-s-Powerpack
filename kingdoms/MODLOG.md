@@ -30288,3 +30288,13 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - At Midwinter and Christmas somebody calls a snowball fight in the square. Stand in the ring when it starts and you're in; the last one standing takes the purse.
 - There's a snowman contest too. Build one in the square, and the best is picked at dusk, with a purse if you're there. A townsperson gifted with cold may wake the winner.
 - Lift a big snowball and tell somebody "Give me a hand": they stand by and your throw goes farther. Friends come for nothing, others may want a coin.
+
+## 0.25.21 (2026-12-24): The One Who Came Down - a quest about a farmhand who is too strong (#4070)
+
+- A farmer who is a woman may ask a player with a power to find out about her hand, Dob: `the_one_who_came_down`, about two game days.
+  He can be hidden, told to go, stood by, or (if the unanswered letter was read aloud on Solmere) argued free.
+- `DobsWall`: a small barn and a wall of heavy stones go up on open ground near the farm. The wall is begun, then whole, or a course lower
+  if he hides whose it is. He carries a loaded cart (block displays) on his shoulder until he is told who is looking for him.
+- `CameDown`: what the tale and Jaymo's Powers ask each other. Whoever attacks the town by the farm is who he goes for if he stays.
+- Tales: `"body": "solmeri"`, `"at": "wall"`, `speaks_up`, `evening`, `"female"` on a start, the scene moves `gold`, `wall` and `wall_top`.
+- Game tests: the wall's stages, the fight, his staying, two of the endings. Not played.

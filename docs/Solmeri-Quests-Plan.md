@@ -2,7 +2,8 @@
 
 Andy, 2026-12-24: "can you make a quest revolving around the solmeri?" Answers from
 https://claude.ai/artifact/5Vuuys1TamBdKqkQdj5Q9f (all four stories ticked, no notes). Built: The Unanswered Letter
-(its words: https://claude.ai/artifact/X3jEoBpZsjsQPgQkSfFAKu); the other three aren't. The people:
+(its words: https://claude.ai/artifact/X3jEoBpZsjsQPgQkSfFAKu) and The One Who Came Down
+(https://claude.ai/artifact/N3MBdvGmku9KuZ6T6PnxT1); the other two aren't. The people:
 `docs/Hidden-World-Plan.md`. Their golden arms and heritage: `docs/Solmeri-Heritage-Plan.md`. The tale format:
 `docs/StoryQuests-Plan.md`, section 3.
 
@@ -37,6 +38,10 @@ On Solmere. Someone who helped carve the ring wants one last thing brought up fr
 ## How they are built
 - The Unanswered Letter: `the_unanswered_letter.json`; `GoldenHand` (Tamsin's hand, where she is, what becomes of her), `BurntCity` (the
   gate, tower, stone table and riders' camp, one a world) in Kingdoms; `SolmereHearing` (the way there, the hearing, the ruler, the endings) in Powers.
+- The One Who Came Down: `the_one_who_came_down.json`; `DobsWall` (the barn, the wall and how far along it is, the cart on his shoulder) and
+  `CameDown` (what the two mods ask each other) in Kingdoms; `SolmereCameDown` (the bodies of the two, the fight in the field, the four
+  endings, Dob at home on the farm, his throw, who is met on Solmere) in Powers. He is an ordinary villager until the fight or the ending,
+  then one of the Solmeri in his own clothes (`CameDown.PLAIN_TAG`). A farmer who is a woman tells it, to a player with a power.
 - The Overworld parts are tales of the usual kind (`data/jaymoskingdoms/tales/`). Names already taken: `the_deserters_coat`,
   `the_deserters_toll`.
 - Steps on Solmere need new code: `Tales.place` finds only Overworld places. Powers answers places that start with `zf:`

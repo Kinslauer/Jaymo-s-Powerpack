@@ -1102,10 +1102,18 @@ public final class Seize {
 		double bulk = Mth.clamp(BlastGore.MAN_BULK / Math.max(0.1, BlastGore.bulk(foe)), 0.6, 1.5);
 		// a Z Fighter's fists throw harder (ZFighterGrab)
 		double fists = com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrowScale(holder);
+		boolean taught = com.jaymospowers.power.zfighter.solmere.SolmereCameDown.taught(holder);
+		if (taught) {
+			// (and so does anyone Dob taught)
+			fists *= com.jaymospowers.power.zfighter.solmere.SolmereCameDown.THROW;
+		}
 		double speed = Math.min(THROW_CAP * fists, Mth.lerp(power, THROW_MIN, THROW_MAX) * strength * bulk * fists);
 		Vec3 look = holder.getLookAngle();
 		release(holder, foe, state, look.x * speed, Math.max(look.y * speed, 0.0) + THROW_LIFT, look.z * speed);
 		com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrow(holder, foe, power);
+		if (taught) {
+			com.jaymospowers.power.zfighter.ZFighterImpact.thrown(foe, holder);
+		}
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.6F + 0.3F * (1.0F - power));
 		end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
 	}
