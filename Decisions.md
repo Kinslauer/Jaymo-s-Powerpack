@@ -1535,3 +1535,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-24 Andy (solar day, "finish this"): "Leftovers, then orbits": fix the far worlds' deep-space turn drifting from their own clocks and close out the plan doc, then build step 9 (the worlds on their orbits, A3).
 
 - 2026-12-24 Andy (solar step 9, through the app): sun at the middle of deep space (home moves); orbits ten times real speed; real distance and fuel; the Maw, Hollow, Black Reef and Solmere still against the sun.
+- 2026-12-24 Andy (solar day): "merge": #4057 (turn in step) and #4061 (the worlds on their orbits) merged.
