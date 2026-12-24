@@ -12,17 +12,15 @@ read by 26.3 unchanged and is copied as it is. What 26.3 reads differently is re
   and display transforms.
 * Models lose `loader` and `render_type` (26.3 picks the render layer from the texture), and
   NeoForge's built-in parents become the vanilla ones.
-* Table and anvil models that take the look of another block are named in their block state with
-  "fabric:type": "mantle:retextured".
+* Block models that change with the world around them (textures taken from another block, connected
+  textures, tanks and windows showing a fluid, material blocks) are named in their block state with
+  "fabric:type", and their settings move from the model file to the block state and the item
+  definition. The shape a tank has in menus becomes a model of its own, `<model>_gui`.
 * `forge:composite` models become one model per child, shown together by a multipart block state
   and a composite item definition.
 * Per element colours and glow (`colors`) are written into the elements: glow as `light_emission`,
   a colour as a recoloured copy of the texture.
 * A root `transform` that only moves the model is applied to the element positions.
-
-Loaders that later stages of the port bring over (connected textures, tanks, fluid textures,
-material blocks, the gui model) are left as plain models for now. Their `loader` key and settings
-stay in the file, where 26.3 ignores them, so the stage that ports them can find them.
 
 Books (assets/tconstruct/book) and the debug folder are not copied.
 
@@ -79,13 +77,15 @@ CONVERTED = {
     "mantle:item_key": ("item_key", "extra_textures_key"),
     "forge:composite": ("children",),
     "mantle:colored_block": ("colors",),
+    "mantle:connected": ("connection", "colors"),
+    "mantle:retextured": ("retextured", "colors"),
+    "tconstruct:fluid_texture": ("fluids", "retextured", "colors"),
+    "tconstruct:tank": ("fluid", "gui", "render_fluid_in_model"),
+    "tconstruct:gui": ("gui",),
+    "tconstruct:material_block": ("material", "retextured"),
 }
-# loaders left for a later stage of the port
-LATER = {"mantle:connected", "tconstruct:tank", "tconstruct:gui", "tconstruct:fluid_texture", "tconstruct:material_block"}
 # data components named by keyed item models, where the name changed
 COMPONENTS = {"tconstruct:slot": "tconstruct:modifier_slot"}
-# folder of the block models that are retextured through their block state
-RETEXTURED_PREFIX = "tconstruct:block/table/"
 # colour a tinker's chest has before it is dyed
 CHEST_COLOR = 0xFF407686 - (1 << 32)  # tint colours carry their alpha
 TOOL_PROPERTIES = {"tconstruct:broken", "tconstruct:ammo", "tconstruct:charging", "tconstruct:charge", "tconstruct:cast"}
@@ -222,17 +222,10 @@ class Converter:
                 model.pop("loader")
                 for key in CONVERTED[loader]:
                     model.pop(key, None)
-            elif loader == "mantle:retextured" and model_id.startswith(RETEXTURED_PREFIX):
-                model.pop("loader")
-                model.pop("retextured")
-            elif loader == "tconstruct:material_block" and model_id.startswith(RETEXTURED_PREFIX) and "retextured" in model:
-                # the anvils: a material block model that is only ever retextured by block
-                model.pop("loader")
-                model.pop("retextured")
             elif loader is not None:
-                if loader not in LATER and loader != "mantle:retextured":
-                    self.notes.append(f"unknown loader {loader} in {model_id}")
-                self.report[f"left for a later stage: {loader}"] += 1
+                self.notes.append(f"unknown loader {loader} in {model_id}")
+            if loader in ("tconstruct:tank", "tconstruct:gui"):
+                self.gui_model(model_id, source)
             if loader == "mantle:item_key":
                 self.keyed_models(model_id, source)
                 continue
@@ -240,6 +233,8 @@ class Converter:
                 self.composite_models(model_id, source)
                 continue
             self.apply_colors(model_id, source, model)
+            if loader == "mantle:connected":
+                self.connected_textures(model_id, source, model)
             self.apply_transform(model_id, source, model)
             self.write_model(model_id, model)
 
@@ -335,14 +330,15 @@ class Converter:
         model.pop("colors", None)
         model["elements"] = elements
 
-    def tinted_texture(self, texture: str, color: str) -> str | None:
+    def tinted_texture(self, texture: str, color: str, name: str | None = None) -> str | None:
         """Writes a copy of a texture multiplied by an AARRGGBB (or RRGGBB) colour, and returns its name."""
         namespace, path = texture.split(":", 1)
         color = color.upper()
         if len(color) == 6:
             color = "FF" + color
         alpha, red, green, blue = (int(color[i:i + 2], 16) for i in (0, 2, 4, 6))
-        name = f"{path.replace('block/', 'block/tinted/', 1)}_{color[2:].lower()}"
+        if name is None:
+            name = f"{path.replace('block/', 'block/tinted/', 1)}_{color[2:].lower()}"
         target = self.out / "textures" / (name + ".png")
         if not target.is_file():
             source = self.find_texture(namespace, path)
@@ -392,6 +388,38 @@ class Converter:
 
     # ---------- item definitions
 
+    def gui_model(self, model_id: str, source: dict):
+        """The shape a tank has in menus becomes a model of its own, drawn with the textures of the tank."""
+        gui = source.get("gui")
+        if gui and "elements" in gui:
+            self.write_model(f"{model_id}_gui", {"elements": gui["elements"]})
+            self.report["menu shapes split off"] += 1
+
+    def gui_shape(self, found: str, source: dict) -> str | None:
+        """The model holding the shape a tank has in menus."""
+        gui = source.get("gui")
+        if not gui:
+            return None
+        return f"{found}_gui" if "elements" in gui else full_id(gui["parent"])
+
+    def connected_textures(self, model_id: str, source: dict, model: dict):
+        """Recoloured connected textures need their joined forms recoloured too, and the connection to follow them."""
+        for name in source["connection"]["textures"]:
+            texture = self.texture(model_id, name)
+            tinted = model.get("textures", {}).get(f"{name}_tinted")
+            if tinted is None:
+                continue
+            color = tinted.rsplit("_", 1)[1]
+            namespace, path = texture.split(":", 1)
+            folder = self.find_texture(namespace, path).with_suffix("")
+            for file in sorted(folder.glob("*.png")):
+                self.tinted_texture(f"{texture}/{file.stem}", color, tinted.split(":", 1)[1] + "/" + file.stem)
+
+    def uv_locked(self, source: dict) -> dict:
+        """The elements whose texture stays put as the block turns, for a block state entry."""
+        locked = [index for index, entry in enumerate(source.get("colors", [])) if entry.get("uvlock")]
+        return {"uvlock_elements": locked} if locked else {}
+
     def item_model(self, model_id: str) -> dict:
         """The item model type and settings that draw a model the way its NeoForge loader did."""
         model_id = full_id(model_id)
@@ -439,8 +467,19 @@ class Converter:
             }
         if loader == "forge:composite":
             return {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": f"{found}_{name}"} for name in source["children"]]}
-        if loader in ("mantle:retextured", "tconstruct:material_block") and found.startswith(RETEXTURED_PREFIX) and "retextured" in source:
+        if loader in ("mantle:retextured", "tconstruct:material_block", "tconstruct:fluid_texture") and "retextured" in source:
+            # the anvils are a material block model that is only ever retextured by block
             return {"type": "mantle:retextured", "model": model_id, "retextured": source["retextured"]}
+        if loader == "tconstruct:material_block":
+            return {"type": "tconstruct:material_block", "model": model_id, "material": source["material"]}
+        if loader in ("tconstruct:tank", "tconstruct:gui"):
+            result = {"type": "tconstruct:tank", "model": model_id}
+            gui = self.gui_shape(found, source)
+            if gui:
+                result["gui"] = gui
+            if "fluid" in source:
+                result["fluid"] = source["fluid"]
+            return result
         return {"type": "minecraft:model", "model": model_id}
 
     def item_definitions(self):
@@ -475,9 +514,25 @@ class Converter:
         loader, found, source = self.loader(variant["model"])
         if loader == "forge:composite":
             return [{**variant, "model": f"{found}_{name}"} for name in source["children"]]
-        if loader in ("mantle:retextured", "tconstruct:material_block") and found.startswith(RETEXTURED_PREFIX) and "retextured" in source:
-            self.report["block state entries marked mantle:retextured"] += 1
-            return [{"fabric:type": "mantle:retextured", **variant, "retextured": source["retextured"]}]
+        settings = None
+        if loader == "tconstruct:fluid_texture":
+            settings = {"fluids": source["fluids"], "retextured": source.get("retextured", []), **self.uv_locked(source)}
+        elif loader in ("mantle:retextured", "tconstruct:material_block") and "retextured" in source:
+            loader = "mantle:retextured"
+            settings = {"retextured": source["retextured"], **self.uv_locked(source)}
+        elif loader == "tconstruct:material_block":
+            settings = {"material": source["material"]}
+        elif loader == "tconstruct:tank":
+            settings = {"fluid": source["fluid"]}
+            if source.get("render_fluid_in_model"):
+                settings["render_fluid_in_model"] = True
+        elif loader == "mantle:connected":
+            connection = source["connection"]
+            tinted = self.written.get(full_id(variant["model"]), {}).get("textures", {})
+            settings = {"connection": {**connection, "textures": {f"{name}_tinted" if f"{name}_tinted" in tinted else name: kind for name, kind in connection["textures"].items()}}}
+        if settings is not None:
+            self.report["block state entries marked " + loader] += 1
+            return [{"fabric:type": loader, **variant, **settings}]
         return [variant]
 
     def convert_blockstate(self, name: str, state: dict) -> dict:
@@ -525,6 +580,7 @@ class Converter:
         self.load_models()
         for folder in ("models", "items", "blockstates", "mantle"):
             shutil.rmtree(self.out / folder, ignore_errors=True)
+        states = {}
         for relative, file in self.files():
             top = relative.parts[0]
             if top == "models":
@@ -534,9 +590,8 @@ class Converter:
                     # item frames are entities; the models these files name are not in the upstream branch
                     self.report["block states skipped (fancy item frames)"] += 1
                     continue
-                state = json.loads(file.read_text(encoding="utf-8"))
-                self.write_json(relative.as_posix(), self.convert_blockstate(relative.stem, state))
-                self.report["block states"] += 1
+                # these name texture slots of the converted models, so the models go first
+                states[relative] = json.loads(file.read_text(encoding="utf-8"))
                 continue
             target = self.out / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -554,6 +609,9 @@ class Converter:
                 shutil.copyfile(file, target)
             self.report[f"copied: {top if len(relative.parts) > 1 else 'top level files'}"] += 1
         self.convert_models()
+        for relative, state in states.items():
+            self.write_json(relative.as_posix(), self.convert_blockstate(relative.stem, state))
+            self.report["block states"] += 1
         self.item_definitions()
         self.report["models written"] = len(self.written)
         self.check()

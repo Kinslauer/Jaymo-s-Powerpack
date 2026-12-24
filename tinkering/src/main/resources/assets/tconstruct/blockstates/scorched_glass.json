@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "tconstruct:block/foundry/glass/block"
+      "fabric:type": "mantle:connected",
+      "model": "tconstruct:block/foundry/glass/block",
+      "connection": {
+        "textures": {
+          "all": "cornerless_full"
+        }
+      }
     }
   }
 }

@@ -1,17 +1,8 @@
 {
-  "loader": "mantle:retextured",
   "parent": "block/block",
   "textures": {
     "particle": "#side"
   },
-  "colors": [
-    {
-      "uvlock": true
-    }
-  ],
-  "retextured": [
-    "bricks"
-  ],
   "elements": [
     {
       "name": "brick",

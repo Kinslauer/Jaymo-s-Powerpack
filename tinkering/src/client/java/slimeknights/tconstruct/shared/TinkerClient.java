@@ -9,6 +9,9 @@ import net.minecraft.client.renderer.item.ItemModels;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.fluids.FluidClientEvents;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
+import slimeknights.tconstruct.library.client.model.block.FluidTextureModel;
+import slimeknights.tconstruct.library.client.model.block.TankModel;
+import slimeknights.tconstruct.library.client.model.tools.MaterialBlockModel;
 import slimeknights.tconstruct.library.client.model.tools.MaterialModel;
 import slimeknights.tconstruct.library.client.model.tools.ToolModel;
 import slimeknights.tconstruct.library.client.model.tools.ToolOverridesModel;
@@ -65,6 +68,13 @@ public class TinkerClient {
     ItemModels.ID_MAPPER.put(MaterialModel.ID, MaterialModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolModel.ID, ToolModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolOverridesModel.ID, ToolOverridesModel.Unbaked.MAP_CODEC);
+    ItemModels.ID_MAPPER.put(TankModel.ID, TankModel.Item.Unbaked.MAP_CODEC);
+    ItemModels.ID_MAPPER.put(MaterialBlockModel.ID, MaterialBlockModel.Item.Unbaked.MAP_CODEC);
+
+    // block state model types
+    TankModel.register();
+    FluidTextureModel.register();
+    MaterialBlockModel.register();
 
     // modifier models
     ModifierModel.LOADER.register(getResource("empty"), ModifierModel.EMPTY.getLoader());

@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "tconstruct:block/clear_glass/green/block"
+      "fabric:type": "mantle:connected",
+      "model": "tconstruct:block/clear_glass/green/block",
+      "connection": {
+        "textures": {
+          "all": "cornerless_full"
+        }
+      }
     }
   }
 }

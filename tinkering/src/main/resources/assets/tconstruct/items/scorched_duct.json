@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/scorched_duct"
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/scorched_duct",
+    "retextured": [
+      "bricks"
+    ]
   }
 }

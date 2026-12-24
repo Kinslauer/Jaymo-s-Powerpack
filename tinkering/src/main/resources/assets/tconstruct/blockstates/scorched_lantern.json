@@ -1,10 +1,74 @@
 {
   "variants": {
     "hanging=false": {
-      "model": "tconstruct:block/foundry/tank/lantern"
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/foundry/tank/lantern",
+      "fluid": {
+        "from": [
+          5.05,
+          1,
+          5.05
+        ],
+        "to": [
+          10.95,
+          6,
+          10.95
+        ],
+        "increments": 10,
+        "faces": {
+          "up": {
+            "flowing": false
+          },
+          "north": {
+            "flowing": false
+          },
+          "east": {
+            "flowing": false
+          },
+          "south": {
+            "flowing": false
+          },
+          "west": {
+            "flowing": false
+          }
+        }
+      },
+      "render_fluid_in_model": true
     },
     "hanging=true": {
-      "model": "tconstruct:block/foundry/tank/lantern_hanging"
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/foundry/tank/lantern_hanging",
+      "fluid": {
+        "from": [
+          5.05,
+          2,
+          5.05
+        ],
+        "to": [
+          10.95,
+          7,
+          10.95
+        ],
+        "increments": 10,
+        "faces": {
+          "up": {
+            "flowing": false
+          },
+          "north": {
+            "flowing": false
+          },
+          "east": {
+            "flowing": false
+          },
+          "south": {
+            "flowing": false
+          },
+          "west": {
+            "flowing": false
+          }
+        }
+      },
+      "render_fluid_in_model": true
     }
   }
 }
