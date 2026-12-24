@@ -30556,3 +30556,13 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Say it sneaking to send them back. They can be hurt and killed, drop nothing, and scatter when the rite runs out or
   you're downed. The wild won't answer again for a minute after.
 - Code: `BeastSwarm`, `NatureRites`, `NewSpells`, `ClassCasters`; lang `beast_swarm.json`. Built by CI; not played.
+
+## 0.25.38 (2026-12-24): Win over a beaten champion (#4097)
+
+- Andy's pick from Integrated Superheroes (our own code): a leader of their side (a king, lord, chief or raid captain) or a
+  quest's champion lying downed by you now has **Fight for me** on the body's menu. Whether they will is their
+  temperament's (the hotheaded and the spiteful never), and you can ask each only once.
+- Won over, they get up and keep at your side for three days. They go for whatever hurts you, whatever you strike and any
+  hostile thing near, and find you again if left far behind. Strike them and it's over. When their days are up they say
+  their piece and go their way, gone once nobody is near.
+- Code: `WonChampions` (registered beside `LegendaryParley`); lang `won_champions.json`. Built by CI; not played.

@@ -18864,3 +18864,15 @@ Not tested in game: only built by the PR checks.
   trees, gone once no one sees it. With Kingdoms and MCA it's an MCA villager of no settlement.
 - Code: Powers `ApeLastStand`, `VerdantApes`, `VillagerApe`, `ZFighterLineage`, `Downed#finishing`; Kingdoms
   `ZFighterFolk#wildApe`. Built by CI; not played.
+
+## 0.38.17 (2026-12-24): Polestar: Pin and Ride (#4098)
+
+- Andy's metal mastery pick from Integrated Superheroes, built into Polestar (his choice; our own code). Polestar already
+  pulls what wears iron and lifts iron blocks, and Gravity's Tear Loose takes metal out of hands, so these are the two
+  moves that were missing:
+  - **Pin** (sneak + R): whatever wears iron in front of you (Pull's reach and aim) is pressed flat to the ground and
+    held there, two seconds and one more for each piece of iron it wears. 8 second cooldown.
+  - **Ride** (sneak + V while holding a lifted block): the iron block goes under your feet and carries you where you look,
+    climbing or diving with your look. Sneak + V again, or landing and stopping, drops it. No fall damage while riding.
+- Plain R and V work as before. The Lodestar ultimate is unchanged.
+- Code: `Polestar`; lang in `xenoform.json` and `power_controls.json`. Built by CI; not played.
