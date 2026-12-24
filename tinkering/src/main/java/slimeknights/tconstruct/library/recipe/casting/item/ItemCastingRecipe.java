@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.item;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -80,7 +81,7 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
 
   @Override
   public List<ItemStack> getCastItems() {
-    return Arrays.asList(getCast().getItems());
+    return Arrays.asList(Ingredients.getItems(getCast()));
   }
 
   @Override
@@ -91,5 +92,11 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
   @Override
   public List<FluidStack> getFluids() {
     return List.of(this.fluid.getFluids());
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeSerializer<? extends Recipe<CastingRecipeInput>> getSerializer() {
+    return (RecipeSerializer<? extends Recipe<CastingRecipeInput>>) serializer;
   }
 }

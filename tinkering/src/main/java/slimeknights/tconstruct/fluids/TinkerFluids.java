@@ -106,7 +106,7 @@ public final class TinkerFluids extends TinkerModule {
 
   // basic
   public static final FlowingFluidObject<BaseFlowingFluid> venom = FLUIDS.register("venom").type(slime("venom").temperature(310)).bucket().block(createEffect(MapColor.QUARTZ, 0, () -> new MobEffectInstance(MobEffects.POISON, 5*20))).flowing();
-  public static final DeferredItem<Item> venomBottle = ITEMS.register("venom_bottle", () -> new EdibleItem(ItemUseAnimation.DRINK, new Item.Properties().food(TinkerFood.VENOM_BOTTLE).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
+  public static final DeferredItem<Item> venomBottle = ITEMS.register("venom_bottle", () -> new EdibleItem(ItemUseAnimation.DRINK, TinkerFood.VENOM_BOTTLE.drink(new Item.Properties()).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
 
   // slime -  note second name parameter is forge tag name
   public static final FlowingFluidObject<SlimeFluid> earthSlime = FLUIDS.registerSlime("earth_slime", slime("earth_slime").temperature(350)).bucket().block(createEffect(MapColor.GRASS, 0, () -> new MobEffectInstance(TinkerEffects.bouncy, 5*20))).commonTag("slime").flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
@@ -121,12 +121,12 @@ public final class TinkerFluids extends TinkerModule {
     .put(SlimeType.ICHOR, ichor)
     .build();
   // bottles of slime
-  public static final EnumObject<SlimeType, Item> slimeBottle = ITEMS.registerEnum(SlimeType.values(), "slime_bottle", type -> new EdibleItem(ItemUseAnimation.DRINK, new Item.Properties().food(TinkerFood.getBottle(type)).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
+  public static final EnumObject<SlimeType, Item> slimeBottle = ITEMS.registerEnum(SlimeType.values(), "slime_bottle", type -> new EdibleItem(ItemUseAnimation.DRINK, TinkerFood.getBottle(type).drink(new Item.Properties()).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
   public static final DeferredItem<Item> magmaBottle = ITEMS.register("magma_bottle", () -> new MagmaBottleItem(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE), 15));
 
   // foods
   public static FlowingFluidObject<BaseFlowingFluid> meatSoup = FLUIDS.register("meat_soup").type(cool("meat_soup").temperature(400)).bucket().block(MapColor.CRIMSON_NYLIUM, 0).flowing();
-  public static final DeferredItem<Item> meatSoupBowl = ITEMS.register("meat_soup", () -> new EdibleItem(ItemUseAnimation.DRINK, new Item.Properties().food(TinkerFood.MEAT_SOUP).stacksTo(1).craftRemainder(Items.BOWL)));
+  public static final DeferredItem<Item> meatSoupBowl = ITEMS.register("meat_soup", () -> new EdibleItem(ItemUseAnimation.DRINK, TinkerFood.MEAT_SOUP.drink(new Item.Properties()).stacksTo(1).craftRemainder(Items.BOWL)));
 
   // potion
   public static final DeferredItem<Item> splashBottle = ITEMS.register("splash_bottle", () -> new BottleItem(Items.SPLASH_POTION, ITEM_PROPS));

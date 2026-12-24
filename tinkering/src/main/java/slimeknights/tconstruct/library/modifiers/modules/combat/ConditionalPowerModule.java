@@ -106,7 +106,7 @@ public record ConditionalPowerModule(EntityTargetPredicate target, IJsonPredicat
       if (this.target.matches(hit.getEntity(), target) && TinkerPredicate.matches(this.holder, attacker)) {
         float multiplier = projectile.getData(TinkerData.BOW_POWER_MULTIPLIER) * projectile.getData(TinkerData.AMMO_POWER_MULTIPLIER);
         if (projectile instanceof AbstractArrow arrow) {
-          arrow.setBaseDamage(formula.apply(modifiers, modifier, projectile, hit, attacker, target, arrow.getBaseDamage(), multiplier));
+          arrow.setBaseDamage(formula.apply(modifiers, modifier, projectile, hit, attacker, target, arrow.baseDamage, multiplier));
         } else if (projectile instanceof ProjectileWithPower withPower) {
           withPower.setPower(formula.apply(modifiers, modifier, projectile, hit, attacker, target, withPower.getPower(), multiplier));
         }

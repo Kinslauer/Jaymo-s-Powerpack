@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
@@ -184,8 +185,8 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, MultiNamedRecipe<
   @Override
   public List<NamedRecipe<IDisplayPartBuilderRecipe>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (displayRecipes == null) {
-      List<ItemStack> patternItems = List.of(pattern.getItems());
-      displayRecipes = Arrays.stream(tool.getItems()).map(tool -> DisplayPartRecipe.id(id)
+      List<ItemStack> patternItems = List.of(Ingredients.getItems(pattern));
+      displayRecipes = Arrays.stream(Ingredients.getItems(tool)).map(tool -> DisplayPartRecipe.id(id)
         .title(RECYCLING).tooltip(INSTRUCTIONS)
         .patterns(results.keySet().stream().toList())
         .patternItems(patternItems)

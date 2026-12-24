@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
 import slimeknights.mantle.recipe.helper.RecipeLookup;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -213,7 +214,7 @@ public class MeltingModule implements MeltingRecipeInput, ContainerData {
   public CompoundTag writeToTag(HolderLookup.Provider registries) {
     CompoundTag nbt = new CompoundTag();
     if (!item.isEmpty()) {
-      nbt = (CompoundTag) item.save(registries, nbt);
+      nbt = (CompoundTag) TagBridge.saveStack(registries, item, nbt);
       nbt.putInt(TAG_CURRENT_TIME, currentTime);
       nbt.putInt(TAG_REQUIRED_TIME, requiredTime);
       nbt.putInt(TAG_REQUIRED_TEMP, requiredTemp);
@@ -226,7 +227,7 @@ public class MeltingModule implements MeltingRecipeInput, ContainerData {
    * @param nbt  NBT
    */
   public void readFromTag(CompoundTag nbt, HolderLookup.Provider registries) {
-    item = ItemStack.parseOptional(registries, nbt);
+    item = TagBridge.parseStack(registries, nbt);
     if (!item.isEmpty()) {
       currentTime = nbt.getIntOr(TAG_CURRENT_TIME, 0);
       requiredTime = nbt.getIntOr(TAG_REQUIRED_TIME, 0);

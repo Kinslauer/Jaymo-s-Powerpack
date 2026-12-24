@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -23,7 +24,6 @@ public abstract class AbstractMaterialCastingRecipe extends AbstractCastingRecip
   protected static final LoadableField<Integer,AbstractMaterialCastingRecipe> ITEM_COST_FIELD = IntLoadable.FROM_ONE.requiredField("item_cost", r -> r.itemCost);
   protected static final LoadableField<IJsonPredicate<MaterialVariant>,AbstractMaterialCastingRecipe> MATERIALS_FIELD = MaterialPredicate.LOADER.defaultField("allowed_materials", r -> r.materials);
 
-  @Getter
   private final RecipeSerializer<?> serializer;
   protected final int itemCost;
   protected final IJsonPredicate<MaterialVariant> materials;
@@ -68,5 +68,11 @@ public abstract class AbstractMaterialCastingRecipe extends AbstractCastingRecip
       return fluids.stream().map(this::resizeFluid).toList();
     }
     return fluids;
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeSerializer<? extends Recipe<CastingRecipeInput>> getSerializer() {
+    return (RecipeSerializer<? extends Recipe<CastingRecipeInput>>) serializer;
   }
 }

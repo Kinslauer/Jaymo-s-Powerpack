@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -19,7 +21,6 @@ public abstract class AbstractCastingRecipe implements ICastingRecipe {
   protected static final LoadableField<Boolean,AbstractCastingRecipe> CAST_CONSUMED_FIELD = BooleanLoadable.INSTANCE.defaultField("cast_consumed", false, false, AbstractCastingRecipe::isConsumed);
   protected static final LoadableField<Boolean,AbstractCastingRecipe> SWITCH_SLOTS_FIELD = BooleanLoadable.INSTANCE.defaultField("switch_slots", false, false, AbstractCastingRecipe::switchSlots);
 
-  @Getter @Nonnull
   private final RecipeType<?> type;
   @Getter
   private final String group;
@@ -41,5 +42,11 @@ public abstract class AbstractCastingRecipe implements ICastingRecipe {
 
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(Ingredients.EMPTY, this.cast);
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeType<? extends Recipe<CastingRecipeInput>> getType() {
+    return (RecipeType<? extends Recipe<CastingRecipeInput>>) type;
   }
 }

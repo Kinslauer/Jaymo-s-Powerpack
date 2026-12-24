@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.potion;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -48,9 +49,7 @@ public class PotionCastingRecipe implements ICastingRecipe, MultiNamedRecipe<IDi
     COOLING_TIME_FIELD,
     PotionCastingRecipe::new);
 
-  @Getter
   protected final RecipeType<?> type;
-  @Getter
   protected final RecipeSerializer<?> serializer;
   @Getter
   protected final String group;
@@ -164,11 +163,23 @@ public class PotionCastingRecipe implements ICastingRecipe, MultiNamedRecipe<IDi
 
   /** Gets a stream of all potion IDs as {@link PotionContents} ready for usage in building display stacks */
   public static Stream<PotionContents> streamPotions() {
-    return BuiltInRegistries.POTION.holders().filter(holder -> !holder.equals(Potions.WATER)).map(PotionContents::new);
+    return BuiltInRegistries.POTION.listElements().filter(holder -> !holder.equals(Potions.WATER)).map(PotionContents::new);
   }
 
   /** Gets a list of all potion IDs as {@link PotionContents} ready for usage in building display stacks */
   public static List<PotionContents> getPotions() {
     return streamPotions().toList();
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeType<? extends Recipe<CastingRecipeInput>> getType() {
+    return (RecipeType<? extends Recipe<CastingRecipeInput>>) type;
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeSerializer<? extends Recipe<CastingRecipeInput>> getSerializer() {
+    return (RecipeSerializer<? extends Recipe<CastingRecipeInput>>) serializer;
   }
 }

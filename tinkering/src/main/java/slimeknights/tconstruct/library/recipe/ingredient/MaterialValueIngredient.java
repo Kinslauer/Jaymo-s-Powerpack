@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import com.jaymostinkering.neo.common.crafting.ICustomIngredient;
@@ -61,7 +62,7 @@ public record MaterialValueIngredient(IJsonPredicate<MaterialVariant> material, 
   public Stream<ItemStack> getItems() {
     return MaterialRecipeCache.getSortedRecipes().stream()
         .filter(this::test)
-        .flatMap(material -> Arrays.stream(material.getIngredient().getItems()));
+        .flatMap(material -> Arrays.stream(Ingredients.getItems(material.getIngredient())));
   }
 
 

@@ -62,6 +62,6 @@ public record NoContainerIngredient(Ingredient nested) implements ICustomIngredi
 
   @Override
   public Stream<ItemStack> getItems() {
-    return Arrays.stream(nested.getItems()).filter(stack -> !stack.hasCraftingRemainingItem());
+    return Arrays.stream(Ingredients.getItems(nested)).filter(stack -> !stack.hasCraftingRemainingItem());
   }
 }

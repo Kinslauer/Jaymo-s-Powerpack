@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.molding;
 
+import net.minecraft.world.item.crafting.Recipe;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -27,9 +28,7 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     ItemOutput.REQUIRED_ITEM_LOADABLE.requiredField("result", r -> r.recipeOutput),
     MoldingRecipe::new);
 
-  @Getter
   private final RecipeType<?> type;
-  @Getter
   private final RecipeSerializer<?> serializer;
   @Getter
   private final Ingredient material;
@@ -62,4 +61,15 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     return recipeOutput.get();
   }
 
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeType<? extends Recipe<MoldingRecipeInput>> getType() {
+    return (RecipeType<? extends Recipe<MoldingRecipeInput>>) type;
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeSerializer<? extends Recipe<MoldingRecipeInput>> getSerializer() {
+    return (RecipeSerializer<? extends Recipe<MoldingRecipeInput>>) serializer;
+  }
 }

@@ -68,7 +68,7 @@ public abstract class AbstractWorktableRecipe implements IModifierWorktableRecip
   @Override
   public List<ItemStack> getInputTools() {
     if (tools == null) {
-      tools = Arrays.stream(toolRequirement.getItems()).map(stack -> IModifiableDisplay.getDisplayStack(stack.getItem())).toList();
+      tools = Arrays.stream(Ingredients.getItems(toolRequirement)).map(stack -> IModifiableDisplay.getDisplayStack(stack.getItem())).toList();
     }
     return tools;
   }
@@ -78,7 +78,7 @@ public abstract class AbstractWorktableRecipe implements IModifierWorktableRecip
     if (slot < 0 || slot >= inputs.size()) {
       return List.of();
     }
-    return Arrays.asList(inputs.get(slot).getItems());
+    return Arrays.asList(Ingredients.getItems(inputs.get(slot)));
   }
 
   @Override

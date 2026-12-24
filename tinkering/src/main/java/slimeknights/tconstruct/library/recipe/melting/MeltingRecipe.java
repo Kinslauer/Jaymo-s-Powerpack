@@ -102,7 +102,7 @@ public class MeltingRecipe implements IMeltingRecipe, IDisplayableMeltingRecipe 
 
   @Override
   public List<ItemStack> getInputs() {
-    return Arrays.asList(input.getItems());
+    return Arrays.asList(Ingredients.getItems(input));
   }
 
   @Override

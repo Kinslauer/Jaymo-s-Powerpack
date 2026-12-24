@@ -40,7 +40,7 @@ public class LaceratingModifier extends Modifier implements ProjectileHitModifie
     // determine looting
     int looting = 0;
     // need the enchantment to query the tool
-    Optional<Holder.Reference<Enchantment>> optional = target.registryAccess().holder(Enchantments.LOOTING);
+    Optional<Holder.Reference<Enchantment>> optional = target.registryAccess().get(Enchantments.LOOTING);
     if (optional.isPresent()) {
       Holder<Enchantment> enchantment = optional.get();
       // base looting level
@@ -96,7 +96,7 @@ public class LaceratingModifier extends Modifier implements ProjectileHitModifie
       // determine looting
       int looting = 0;
       // need the enchantment to query the hook
-      Optional<Holder.Reference<Enchantment>> optional = target.registryAccess().holder(Enchantments.LOOTING);
+      Optional<Holder.Reference<Enchantment>> optional = target.registryAccess().get(Enchantments.LOOTING);
       if (optional.isPresent()) {
         Holder<Enchantment> enchantment = optional.get();
         DamageSource source = CombatHelper.damageSource(TinkerDamageTypes.BLEEDING, target);

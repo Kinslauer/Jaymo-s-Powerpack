@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.potion;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -57,7 +58,7 @@ public class TipClearingCastingRecipe extends ModifierPotionCastingRecipe {
 
       // create a recipe per tool
       List<Identifier> parent = List.of(id);
-      displayRecipes = Arrays.stream(bottle.getItems()).map(stack -> {
+      displayRecipes = Arrays.stream(Ingredients.getItems(bottle)).map(stack -> {
         // start with just the tool with the modifier
         ItemStack withModifier = addModifier(stack);
         return DisplayCastingRecipe.id(id.withSuffix('/' + Loadables.ITEM.getKey(stack.getItem()).toDebugFileName()), parent)

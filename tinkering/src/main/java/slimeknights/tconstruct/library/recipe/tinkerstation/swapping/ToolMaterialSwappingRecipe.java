@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -147,7 +148,7 @@ public class ToolMaterialSwappingRecipe extends MaterialSwappingRecipe implement
       Collection<MaterialHolder> materials = MaterialRegistry.getVisibleMaterials();
       List<NamedRecipe<IDisplayToolTinkering>> newRecipes = new ArrayList<>();
       List<Identifier> parent = List.of(id);
-      for (ItemStack stack : tools.getItems()) {
+      for (ItemStack stack : Ingredients.getItems(tools)) {
         ToolStack tool = ToolStack.from(stack);
         List<MaterialStatsId> stats = ToolMaterialHook.stats(tool.getDefinition());
         if (stats.size() > MAX_SLOTS) {

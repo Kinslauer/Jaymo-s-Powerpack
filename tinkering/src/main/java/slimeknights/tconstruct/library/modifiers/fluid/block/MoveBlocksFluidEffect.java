@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.fluid.block;
 
+import slimeknights.mantle.network.PacketHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -127,7 +128,7 @@ public record MoveBlocksFluidEffect(boolean push, SoundEvent sound) implements F
       // if execute, we actually get to move the blocks
       if (action.execute()) {
         moveBlocks(world, pos, originalState, facing, direction, moving);
-        TinkerNetwork.getInstance().sendToClientsAround(new PushBlockRowPacket(pos, direction, push, moving), world, pos);
+        PacketHelper.sendToPlayersTrackingPosition(world, pos, new PushBlockRowPacket(pos, direction, push, moving));
         world.playSound(null, pos, Sounds.SLIME_SLING.getSound(), SoundSource.BLOCKS, 0.5F, world.getRandom().nextFloat() * (push ? 0.25F : 0.15f) + 0.6F);
       }
       return 1;

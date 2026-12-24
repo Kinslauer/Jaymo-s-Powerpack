@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -163,7 +164,7 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
       }
       this.tooltip = tooltip;
       this.variant = Component.translatable(KEY_AMOUNT, repairAmount);
-      this.inputs = List.of(recipe.getIngredient().getItems());
+      this.inputs = List.of(Ingredients.getItems(recipe.getIngredient()));
 
       // set durability on each tool to 250, covers most instances
       StatValues stats = StatValues.builder().set(ToolStats.DURABILITY, 250).build();

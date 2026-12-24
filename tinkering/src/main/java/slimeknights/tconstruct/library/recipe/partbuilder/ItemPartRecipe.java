@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import slimeknights.mantle.util.RegistryHelper;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
@@ -175,7 +176,7 @@ public class ItemPartRecipe implements IPartBuilderRecipe, IDisplayPartBuilderRe
 
   @Override
   public List<ItemStack> getPatternItems() {
-    return Arrays.asList(patternItem.getItems());
+    return Arrays.asList(Ingredients.getItems(patternItem));
   }
 
   @Override

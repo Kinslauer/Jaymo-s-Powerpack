@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.damaging;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -130,7 +131,7 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
 
   @Override
   public List<ItemStack> getDisplayItems(int slot) {
-    return slot == 0 ? List.of(ingredient.getItems()) : List.of();
+    return slot == 0 ? List.of(Ingredients.getItems(ingredient)) : List.of();
   }
 
   @Override

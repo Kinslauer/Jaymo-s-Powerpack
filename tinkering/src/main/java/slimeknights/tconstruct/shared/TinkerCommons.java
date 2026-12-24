@@ -113,10 +113,10 @@ public final class TinkerCommons extends TinkerModule {
   /*
    * Items
    */
-  public static final DeferredItem<EdibleItem> bacon = ITEMS.register("bacon", () -> new EdibleItem(new Item.Properties().food(TinkerFood.BACON)));
-  public static final DeferredItem<EdibleItem> jeweledApple = ITEMS.register("jeweled_apple", () -> new EdibleItem(new Item.Properties().food(TinkerFood.JEWELED_APPLE)));
-  public static final DeferredItem<Item> cheeseIngot = ITEMS.register("cheese_ingot", () -> new CheeseItem(new Properties().food(TinkerFood.CHEESE)));
-  public static final DeferredBlock<Block> cheeseBlock = BLOCKS.register("cheese_block", () -> new HalfTransparentBlock(builder(MapColor.COLOR_YELLOW, SoundType.HONEY_BLOCK).strength(1.5F, 3.0F).speedFactor(0.4F).jumpFactor(0.5F).noOcclusion()), block -> new CheeseBlockItem(block, new Properties().food(TinkerFood.CHEESE)));
+  public static final DeferredItem<EdibleItem> bacon = ITEMS.register("bacon", () -> new EdibleItem(TinkerFood.BACON.food(new Item.Properties())));
+  public static final DeferredItem<EdibleItem> jeweledApple = ITEMS.register("jeweled_apple", () -> new EdibleItem(TinkerFood.JEWELED_APPLE.food(new Item.Properties())));
+  public static final DeferredItem<Item> cheeseIngot = ITEMS.register("cheese_ingot", () -> new CheeseItem(TinkerFood.CHEESE.food(new Item.Properties())));
+  public static final DeferredBlock<Block> cheeseBlock = BLOCKS.register("cheese_block", () -> new HalfTransparentBlock(builder(MapColor.COLOR_YELLOW, SoundType.HONEY_BLOCK).strength(1.5F, 3.0F).speedFactor(0.4F).jumpFactor(0.5F).noOcclusion()), block -> new CheeseBlockItem(block, TinkerFood.CHEESE.food(new Item.Properties())));
 
   public static final DeferredItem<TinkerBookItem> materialsAndYou  = ITEMS.register("materials_and_you", () -> new TinkerBookItem(UNSTACKABLE_PROPS, BookType.MATERIALS_AND_YOU));
   public static final DeferredItem<TinkerBookItem> punySmelting     = ITEMS.register("puny_smelting",     () -> new TinkerBookItem(UNSTACKABLE_PROPS, BookType.PUNY_SMELTING));

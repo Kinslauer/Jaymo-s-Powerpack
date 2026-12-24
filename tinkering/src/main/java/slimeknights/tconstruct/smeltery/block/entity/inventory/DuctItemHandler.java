@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.inventory;
 
+import slimeknights.mantle.network.PacketHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,7 +57,7 @@ public class DuctItemHandler extends SingleItemHandler<DuctBlockEntity> {
       if (world != null) {
         if (!world.isClientSide()) {
           BlockPos pos = parent.getBlockPos();
-          TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(newStack, 0, pos), world, pos);
+          PacketHelper.sendToPlayersTrackingPosition(world, pos, new InventorySlotSyncPacket(newStack, 0, pos));
         } else {
           parent.updateFluid();
         }

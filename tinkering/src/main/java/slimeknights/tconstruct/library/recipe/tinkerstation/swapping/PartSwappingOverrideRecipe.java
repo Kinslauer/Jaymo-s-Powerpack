@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import slimeknights.tconstruct.library.recipe.tinkerstation.TinkerStationRecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
@@ -77,7 +78,7 @@ public class PartSwappingOverrideRecipe extends MaterialIndexSwappingRecipe impl
       List<MaterialHolder> materials = MaterialRegistry.getVisibleMaterials().stream().filter(statType::canUseMaterial).toList();
       // create a recipe per tool, then per index, matching standard part swapping
       List<Identifier> parent = List.of(id);
-      multiRecipes = Arrays.stream(this.tools.getItems()).flatMap(stack -> {
+      multiRecipes = Arrays.stream(Ingredients.getItems(this.tools)).flatMap(stack -> {
         ToolStack tool = ToolStack.from(stack);
         // JEI only shows up to 5 slots
         if (ToolMaterialHook.stats(tool.getDefinition()).size() > MAX_SLOTS) {

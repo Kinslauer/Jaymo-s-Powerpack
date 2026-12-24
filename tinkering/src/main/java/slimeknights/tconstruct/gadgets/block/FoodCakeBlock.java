@@ -9,7 +9,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
+import slimeknights.tconstruct.shared.TinkerFood.Food;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -26,10 +26,10 @@ import java.util.List;
  * Extension of cake that utilizes a food instance for properties
  */
 public class FoodCakeBlock extends CakeBlock implements IBlockTooltip {
-  private final FoodProperties food;
+  private final Food food;
   private final EffectCombination combination;
 
-  public FoodCakeBlock(Properties properties, FoodProperties food, EffectCombination combination) {
+  public FoodCakeBlock(Properties properties, Food food, EffectCombination combination) {
     super(properties);
     this.food = food;
     this.combination = combination;
@@ -54,7 +54,7 @@ public class FoodCakeBlock extends CakeBlock implements IBlockTooltip {
 
   /** Checks if the given player has all potion effects from the food */
   private boolean hasAllEffects(Player player) {
-    for (FoodProperties.PossibleEffect effect : food.effects()) {
+    for (Food.PossibleEffect effect : food.effects()) {
       // supplier avoids a copy call
       MobEffectInstance current = player.getEffect(effect.effectSupplier().get().getEffect());
       if (current == null || current.getDuration() < 100) {
@@ -75,8 +75,8 @@ public class FoodCakeBlock extends CakeBlock implements IBlockTooltip {
     }
     player.awardStat(Stats.EAT_CAKE_SLICE);
     // apply food stats
-    player.getFoodData().eat(food);
-    for (FoodProperties.PossibleEffect possibleEffect : food.effects()) {
+    player.getFoodData().eat(food.properties());
+    for (Food.PossibleEffect possibleEffect : food.effects()) {
       if (!world.isClientSide() && world.getRandom().nextFloat() < possibleEffect.probability()) {
         MobEffectInstance effect = possibleEffect.effect();
         // if adding, increase duration by current duration, provided it's an exact level match

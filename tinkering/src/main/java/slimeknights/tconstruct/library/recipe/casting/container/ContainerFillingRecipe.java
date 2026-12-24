@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.container;
 
+import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
@@ -42,9 +43,7 @@ public class ContainerFillingRecipe implements ICastingRecipe, MultiNamedRecipe<
     Loadables.ITEM.requiredField("container", r -> r.container),
     ContainerFillingRecipe::new);
 
-  @Getter
   private final RecipeType<?> type;
-  @Getter
   private final RecipeSerializer<?> serializer;
   @Getter
   private final String group;
@@ -141,5 +140,17 @@ public class ContainerFillingRecipe implements ICastingRecipe, MultiNamedRecipe<
         .build());
     }
     return displayRecipes;
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeType<? extends Recipe<CastingRecipeInput>> getType() {
+    return (RecipeType<? extends Recipe<CastingRecipeInput>>) type;
+  }
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public RecipeSerializer<? extends Recipe<CastingRecipeInput>> getSerializer() {
+    return (RecipeSerializer<? extends Recipe<CastingRecipeInput>>) serializer;
   }
 }

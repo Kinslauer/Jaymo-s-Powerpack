@@ -53,7 +53,7 @@ public record ToolHookIngredient(TagKey<Item> tag, ModuleHook<?> hook) implement
 
   @Override
   public Stream<ItemStack> getItems() {
-    return BuiltInRegistries.ITEM.getTag(tag).stream().flatMap(HolderSet::stream).map(item -> {
+    return BuiltInRegistries.ITEM.get(tag).stream().flatMap(HolderSet::stream).map(item -> {
       if (item.value() instanceof IModifiable modifiable && modifiable.getToolDefinition().getData().getHooks().hasHook(hook)) {
         return new ItemStack(item);
       }

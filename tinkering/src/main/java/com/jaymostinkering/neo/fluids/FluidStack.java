@@ -1,5 +1,9 @@
 package com.jaymostinkering.neo.fluids;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -304,6 +308,21 @@ public final class FluidStack implements MutableDataComponentHolder {
   }
 
   /* Comparing */
+
+  /** Saves the stack to a tag, as NeoForge's save. An empty stack saves as an empty compound. */
+  public Tag save(HolderLookup.Provider registries) {
+    return OPTIONAL_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow();
+  }
+
+  /** Saves the stack into the given tag, keeping the keys already in it */
+  public Tag save(HolderLookup.Provider registries, Tag prefix) {
+    return OPTIONAL_CODEC.encode(this, registries.createSerializationContext(NbtOps.INSTANCE), prefix).getOrThrow();
+  }
+
+  /** Reads a stack from a tag, giving the empty stack for an empty or unreadable tag */
+  public static FluidStack parseOptional(HolderLookup.Provider registries, CompoundTag tag) {
+    return tag.isEmpty() ? EMPTY : OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(EMPTY);
+  }
 
   public static boolean matches(FluidStack a, FluidStack b) {
     if (a == b) {

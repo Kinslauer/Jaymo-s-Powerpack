@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
@@ -149,8 +150,8 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
   @Override
   public List<NamedRecipe<IDisplayToolTinkering>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (multiRecipes == null) {
-      ItemStack[] tools = this.tools.getItems();
-      List<ItemStack> inputs = Arrays.asList(ingredient.getItems());
+      ItemStack[] tools = Ingredients.getItems(this.tools);
+      List<ItemStack> inputs = Arrays.asList(Ingredients.getItems(ingredient));
       Component variantText = MaterialTooltipCache.getDisplayName(this.material.id());
       // need 1 recipe per index we can swap into
       List<Identifier> parent = List.of(id);

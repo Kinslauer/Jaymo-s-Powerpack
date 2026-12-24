@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modifiers;
 
+import slimeknights.mantle.network.PacketHelper;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -120,7 +121,7 @@ public class ExchangingModifier extends NoLevelsModifier implements RemoveBlockM
 
     if (success.consumesAction()) {
       if (!context.isAOE() && player != null) {
-        TinkerNetwork.getInstance().sendTo(new UpdateNeighborsPacket(state, pos), player);
+        PacketHelper.sendToPlayer(player, new UpdateNeighborsPacket(state, pos));
       }
       context.getLiving().swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
       return true;

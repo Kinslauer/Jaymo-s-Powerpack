@@ -4,7 +4,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.food.FoodProperties;
+import slimeknights.tconstruct.shared.TinkerFood.Food;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -26,7 +26,7 @@ public class InvertedCakeBlock extends FoodCakeBlock {
     Block.box(13, 8, 1, 15, 16, 15)
   };
 
-  public InvertedCakeBlock(Properties properties, FoodProperties food, EffectCombination combination) {
+  public InvertedCakeBlock(Properties properties, Food food, EffectCombination combination) {
     super(properties, food, combination);
   }
 

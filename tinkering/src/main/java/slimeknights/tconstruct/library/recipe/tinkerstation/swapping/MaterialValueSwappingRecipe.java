@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -103,7 +104,7 @@ public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe imp
       for (MaterialVariant material : MaterialRecipeCache.getAllVariants()) {
         if (this.material.matches(material)) {
           List<ItemStack> newStacks = MaterialRecipeCache.getRecipes(material.id()).stream()
-            .flatMap(recipe -> Arrays.stream(recipe.getIngredient().getItems())
+            .flatMap(recipe -> Arrays.stream(Ingredients.getItems(recipe.getIngredient()))
               .map(stack -> stack.copyWithCount(recipe.getItemsUsed(cost)))).toList();
           materialStacks.add(new MaterialStacks(material, newStacks));
         }
@@ -111,7 +112,7 @@ public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe imp
       // final recipes: 1 per tool and 1 per part in the tool
       // for most usages, this will be just 1 recipe
       List<Identifier> parent = List.of(id);
-      multiRecipes = Arrays.stream(tools.getItems()).flatMap(tool -> {
+      multiRecipes = Arrays.stream(Ingredients.getItems(tools)).flatMap(tool -> {
         List<MaterialStatsId> statTypes = ToolMaterialHook.stats(IModifiable.getToolDefinition(tool.getItem()));
         Identifier toolId = id.withSuffix('/' + Loadables.ITEM.getKey(tool.getItem()).toDebugFileName());
         return Arrays.stream(indices).filter(VALID_SLOT).filter(i -> i < statTypes.size()).mapToObj(i -> {

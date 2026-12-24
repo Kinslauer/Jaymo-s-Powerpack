@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.logic;
 
+import slimeknights.mantle.network.PacketHelper;
 import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Lists;
@@ -380,7 +381,7 @@ public class ModifierEvents {
                   hurting.zPower = reboundAngle.z * 0.1;
                 }
                 if (target.getType() == EntityTypes.PLAYER) {
-                  TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
+                  PacketHelper.sendVanillaPacket(target, new ClientboundSetEntityMotionPacket(projectile));
                 }
                 level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.5F + level.getRandom().nextFloat() * 0.4F);
                 event.setCanceled(true);
@@ -419,7 +420,7 @@ public class ModifierEvents {
         }
 
         // calculate damage, bonus on crit
-        int damage = Mth.ceil(Mth.clamp(arrow.getDeltaMovement().length() * arrow.getBaseDamage(), 0.0D, Integer.MAX_VALUE));
+        int damage = Mth.ceil(Mth.clamp(arrow.getDeltaMovement().length() * arrow.baseDamage, 0.0D, Integer.MAX_VALUE));
         if (arrow.isCritArrow()) {
           damage = (int) Math.min(target.getRandom().nextInt(damage / 2 + 2) + (long) damage, Integer.MAX_VALUE);
         }

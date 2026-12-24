@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -98,7 +99,7 @@ public class DisplayPartRecipe implements IDisplayPartBuilderRecipe {
 
     /** Sets the pattern items to the given ingredient */
     public Builder patternItem(Ingredient ingredient) {
-      return patternItems(List.of(ingredient.getItems()));
+      return patternItems(List.of(Ingredients.getItems(ingredient)));
     }
 
     /** Sets the material item to a single item */

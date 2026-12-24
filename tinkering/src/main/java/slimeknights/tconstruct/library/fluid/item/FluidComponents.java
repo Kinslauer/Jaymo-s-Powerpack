@@ -122,7 +122,7 @@ public record FluidComponents(Fluid fluid, DataComponentPatch components) implem
 
   /** Adds filled variants of the copper can to the given consumer */
   public static void addFilledVariants(ItemLike item, Consumer<ItemStack> output) {
-    BuiltInRegistries.FLUID.holders().filter(holder -> {
+    BuiltInRegistries.FLUID.listElements().filter(holder -> {
       Fluid fluid = holder.value();
       return fluid.isSource(fluid.defaultFluidState()) && !holder.is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS);
     }).forEachOrdered(holder -> {

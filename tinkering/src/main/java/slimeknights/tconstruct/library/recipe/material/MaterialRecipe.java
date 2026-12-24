@@ -120,9 +120,9 @@ public class MaterialRecipe implements ICustomOutputRecipe<SingleItemInput>, IMa
   public List<ItemStack> getDisplayItems() {
     if (displayItems == null) {
       if (needed > 1) {
-        displayItems = Arrays.stream(ingredient.getItems()).map(stack -> stack.copyWithCount(needed)).toList();
+        displayItems = Arrays.stream(Ingredients.getItems(ingredient)).map(stack -> stack.copyWithCount(needed)).toList();
       } else {
-        displayItems = List.of(ingredient.getItems());
+        displayItems = List.of(Ingredients.getItems(ingredient));
       }
     }
     return displayItems;

@@ -604,7 +604,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
     // only exists to be sent server to client in update packets
     if (nbt.contains(TAG_ERROR_POS)) {
-      this.errorPos = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(TAG_ERROR_POS)).offset(this.worldPosition);
+      this.errorPos = TagBridge.readBlockPos(nbt.get(TAG_ERROR_POS)).offset(this.worldPosition);
     }
     fuelModule.readFromTag(nbt);
     if (nbt.contains(TAG_TEXTURE)) {
@@ -648,7 +648,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
     // sync error position, not actually saved in Tag
     if (errorPos != null) {
-      nbt.put(TAG_ERROR_POS, NbtUtils.writeBlockPos(errorPos.subtract(this.worldPosition)));
+      nbt.put(TAG_ERROR_POS, TagBridge.writeBlockPos(errorPos.subtract(this.worldPosition)));
     }
     return nbt;
   }

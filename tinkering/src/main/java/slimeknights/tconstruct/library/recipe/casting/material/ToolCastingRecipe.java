@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
@@ -212,7 +213,7 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements MultiNam
           IDisplayableCastingRecipe castSwap = makeRecipe(tool, fluidRecipes, false, maxCoolingTime);
 
           // if we have a second material, create the dynamic display recipe
-          List<ItemStack> casts = List.of(getCast().getItems());
+          List<ItemStack> casts = List.of(Ingredients.getItems(getCast()));
           if (castPurpose == CastPurpose.FIRST_MATERIAL || castPurpose == CastPurpose.SECOND_MATERIAL) {
             displayRecipes.add(NamedRecipe.of(id, parent, new DisplayRecipe(fluidIndex, casts, castSwap.getFluids(), maxCoolingTime)));
           } else {

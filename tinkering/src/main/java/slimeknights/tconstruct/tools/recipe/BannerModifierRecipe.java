@@ -149,7 +149,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
     // if the base color is set, add in a base pattern
     // done this way over a separate component to simplfy the model and banner module
     if (dye != null) {
-      Holder<BannerPattern> base = registries.holder(BannerPatterns.CROSS).orElse(null);
+      Holder<BannerPattern> base = registries.get(BannerPatterns.CROSS).orElse(null);
       if (base != null) {
         patterns = prependLayer(base, dye, patterns);
       }
@@ -211,7 +211,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
           // we want a pattern on it to make it more clear what it does
           // but put a white pattern on the black banner for visibility
           BannerPatternLayers patterns, patternsBlack;
-          Holder<BannerPattern> cross = registries.holder(BannerPatterns.CROSS).orElse(null);
+          Holder<BannerPattern> cross = registries.get(BannerPatterns.CROSS).orElse(null);
           if (cross != null) {
             patterns = createSinglePattern(cross, DyeColor.BLACK);
             patternsBlack = createSinglePattern(cross, DyeColor.WHITE);
@@ -228,7 +228,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
             }
             return stack;
           }).toList();
-          recipes.add(NamedRecipe.of(id.withSuffix("/clear"), parent, new DisplayRecipe(toolInputs, bannersWithPattern, List.of(clearInput.getItems()), registries)));
+          recipes.add(NamedRecipe.of(id.withSuffix("/clear"), parent, new DisplayRecipe(toolInputs, bannersWithPattern, List.of(Ingredients.getItems(clearInput)), registries)));
         }
         displayRecipes = List.copyOf(recipes);
       }
@@ -262,7 +262,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
         this.basePattern = null;
       } else {
         this.variant = TConstruct.makeTranslation("recipe", "banner.solid");
-        this.basePattern = registries.holder(BannerPatterns.BASE).orElse(null);
+        this.basePattern = registries.get(BannerPatterns.BASE).orElse(null);
         if (basePattern != null) {
           patterns = prependLayer(basePattern, DyeColor.WHITE, patterns);
         }

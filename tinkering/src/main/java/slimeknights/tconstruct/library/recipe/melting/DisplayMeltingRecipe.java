@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -68,7 +69,7 @@ public class DisplayMeltingRecipe implements IDisplayableMeltingRecipe {
 
     /** Sets the input to an ingredient. */
     public Builder input(Ingredient ingredient) {
-      return inputs(List.of(ingredient.getItems()));
+      return inputs(List.of(Ingredients.getItems(ingredient)));
     }
 
     /** Sets the input to a single item. */

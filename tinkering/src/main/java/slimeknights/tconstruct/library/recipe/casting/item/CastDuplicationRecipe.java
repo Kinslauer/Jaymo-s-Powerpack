@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.item;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -34,7 +35,7 @@ public class CastDuplicationRecipe extends ItemCastingRecipe {
 
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
-    ItemStack[] items = getCast().getItems();
+    ItemStack[] items = Ingredients.getItems(getCast());
     return items.length == 0 ? ItemStack.EMPTY : items[0];
   }
 
@@ -43,6 +44,6 @@ public class CastDuplicationRecipe extends ItemCastingRecipe {
 
   @Override
   public List<ItemStack> getOutputs() {
-    return List.of(getCast().getItems());
+    return List.of(Ingredients.getItems(getCast()));
   }
 }

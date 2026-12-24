@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -94,7 +95,7 @@ public final class DisplayCastingRecipe implements IDisplayableCastingRecipe {
 
     /** Sets the given ingredient as the cast */
     public Builder cast(Ingredient cast) {
-      return casts(List.of(cast.getItems()));
+      return casts(List.of(Ingredients.getItems(cast)));
     }
 
     /** Sets the given cast to the builder */

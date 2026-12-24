@@ -131,7 +131,7 @@ public class UpdateModifiersPacket implements ISimplePacket {
       for (int i = 0; i < size; i++) {
         Identifier id = buffer.readIdentifier();
         enchantmentBuilder.put(
-          enchantmentRegistry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).orElseThrow(() -> new DecoderException("Unknown enchantment " + id)),
+          enchantmentRegistry.get(ResourceKey.create(Registries.ENCHANTMENT, id)).orElseThrow(() -> new DecoderException("Unknown enchantment " + id)),
           getModifier(modifiers, ModifierId.create(buffer.readIdentifier())));
       }
       ImmutableList.Builder<ModifierManager.EnchantmentTag> enchantmentTagBuilder = ImmutableList.builder();
@@ -139,7 +139,7 @@ public class UpdateModifiersPacket implements ISimplePacket {
       for (int i = 0; i < size; i++) {
         Identifier tag = buffer.readIdentifier();
         enchantmentTagBuilder.add(new ModifierManager.EnchantmentTag(
-          enchantmentRegistry.getTag(TagKey.create(Registries.ENCHANTMENT, tag)).orElseThrow(() -> new DecoderException("Unknown enchantment tag " + tag)),
+          enchantmentRegistry.get(TagKey.create(Registries.ENCHANTMENT, tag)).orElseThrow(() -> new DecoderException("Unknown enchantment tag " + tag)),
           getModifier(modifiers, ModifierId.create(buffer.readIdentifier()))
         ));
       }

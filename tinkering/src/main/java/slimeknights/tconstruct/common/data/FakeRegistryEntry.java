@@ -41,7 +41,7 @@ public class FakeRegistryEntry {
       ((MappedRegistry<?>) registry).unfreeze();
       return Registry.registerForHolder(registry, id, constructor.get());
     }
-    return registry.getHolder(id).orElseThrow();
+    return registry.get(id).orElseThrow();
   }
 
   /** Gets or creates a fake block with the given ID */

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -177,7 +178,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   public void readFromTag(CompoundTag nbt) {
     super.readFromTag(nbt);
     if (nbt.contains(TAG_LAST_FUEL)) {
-      lastPos = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(TAG_LAST_FUEL)).offset(parent.getBlockPos());
+      lastPos = TagBridge.readBlockPos(nbt.get(TAG_LAST_FUEL)).offset(parent.getBlockPos());
     }
   }
 
@@ -185,7 +186,7 @@ public class MultitankFuelModule extends FuelModule implements IFluidHandler {
   public CompoundTag writeToTag(CompoundTag nbt) {
     nbt = super.writeToTag(nbt);
     if (lastPos != NULL_POS) {
-      nbt.put(TAG_LAST_FUEL, NbtUtils.writeBlockPos(lastPos.subtract(parent.getBlockPos())));
+      nbt.put(TAG_LAST_FUEL, TagBridge.writeBlockPos(lastPos.subtract(parent.getBlockPos())));
     }
     return nbt;
   }

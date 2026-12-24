@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.multiblock;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import lombok.AccessLevel;
@@ -445,7 +446,7 @@ public abstract class MultiblockCuboid<T extends MultiblockStructureData> {
     ListTag list = rootTag.getListOrEmpty(key);
     List<BlockPos> collection = new ArrayList<>(list.size());
     for (int i = 0; i < list.size(); i++) {
-      BlockPos pos = NbtUtils.readBlockPos(list.getCompoundOrEmpty(i));
+      BlockPos pos = TagBridge.readBlockPos(list.get(i));
       if (!pos.equals(BlockPos.ZERO)) {
         collection.add(pos.offset(offset));
       }

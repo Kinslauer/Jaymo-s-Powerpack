@@ -133,7 +133,7 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
   @Override
   public List<ItemStack> getDisplayItems(int slot) {
     if (slot == 0) {
-      return List.of(ingredient.getItems());
+      return List.of(Ingredients.getItems(ingredient));
     }
     return List.of();
   }
@@ -148,7 +148,7 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
     if (toolWithoutModifier == null) {
       // ensure tools are the proper stack size for without
       int maxSize = shrinkToolSlotBy();
-      toolWithoutModifier = Arrays.stream(this.tools.getItems()).map(MAP_TOOL_STACK_FOR_RENDERING).map(stack -> {
+      toolWithoutModifier = Arrays.stream(Ingredients.getItems(this.tools)).map(MAP_TOOL_STACK_FOR_RENDERING).map(stack -> {
         // only copy if something changes
         int stackMax = stack.getMaxStackSize();
         if (stackMax > 1) {

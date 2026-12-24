@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -78,7 +79,7 @@ public class TippedToolTransformRecipe extends ToolBuildingRecipe {
   public List<ItemStack> getDisplayOutput() {
     if (displayOutput == null) {
       ItemStack result = super.getDisplayOutput().get(0);
-      displayOutput = Arrays.stream(ingredients.get(0).getItems())
+      displayOutput = Arrays.stream(Ingredients.getItems(ingredients.get(0)))
         .map(stack -> {
           PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
           if (contents != null) {

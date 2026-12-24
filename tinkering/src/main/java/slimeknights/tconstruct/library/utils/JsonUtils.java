@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.utils;
 
+import java.util.Arrays;
+import slimeknights.mantle.network.PacketHelper;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.event.OnDatapackSyncEvent;
@@ -16,7 +18,9 @@ public class JsonUtils {
 
   /** Called when the player logs in to send packets */
   public static void syncPackets(OnDatapackSyncEvent event, ISimplePacket... packets) {
-    JsonHelper.syncPackets(event, TinkerNetwork.getInstance(), packets);
+    if (packets.length > 0) {
+      PacketHelper.syncPackets(event, packets[0], Arrays.copyOfRange(packets, 1, packets.length));
+    }
   }
 
   /** Creates a JSON object with the given key set to a resource location */

@@ -309,7 +309,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   public void addAdditionalSaveData(ValueOutput output) {
     super.addAdditionalSaveData(output);
     CompoundTag tag = new CompoundTag();
-    tag.put(KEY_STACK, this.stack.save(new CompoundTag()));
+    tag.put(KEY_STACK, TagBridge.saveStack(registryAccess(), this.stack));
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());
@@ -322,7 +322,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     super.readAdditionalSaveData(input);
     CompoundTag tag = TagBridge.read(input);
     if (tag.contains(KEY_STACK)) {
-      setStack(ItemStack.of(tag.getCompoundOrEmpty(KEY_STACK)));
+      setStack(TagBridge.parseStack(registryAccess(), tag.getCompoundOrEmpty(KEY_STACK)));
     }
     this.entityData.set(WATER_INERTIA, tag.getFloatOr(KEY_WATER_INERTIA, 0f));
     if (tag.contains(KEY_TASKS)) {

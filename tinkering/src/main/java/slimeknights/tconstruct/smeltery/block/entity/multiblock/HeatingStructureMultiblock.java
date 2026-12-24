@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.multiblock;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
 import com.google.common.collect.ImmutableList;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -275,7 +276,7 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
     public CompoundTag writeToTag(BlockPos controllerPos) {
       CompoundTag nbt = super.writeToTag(controllerPos);
       if (insideCheck != null) {
-        nbt.put(TAG_INSIDE_CHECK, NbtUtils.writeBlockPos(insideCheck.subtract(controllerPos)));
+        nbt.put(TAG_INSIDE_CHECK, TagBridge.writeBlockPos(insideCheck.subtract(controllerPos)));
       }
       return nbt;
     }

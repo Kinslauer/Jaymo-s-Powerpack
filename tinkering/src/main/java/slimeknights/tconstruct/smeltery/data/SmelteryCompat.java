@@ -114,7 +114,7 @@ public enum SmelteryCompat {
 
   /** Checks if the given tag exists */
   private static boolean ingotPresent(String name) {
-    Optional<Named<Item>> tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, commonResource("ingots/" + name)));
+    Optional<Named<Item>> tag = BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, commonResource("ingots/" + name)));
     return tag.isPresent() && tag.get().size() > 0;
   }
 }

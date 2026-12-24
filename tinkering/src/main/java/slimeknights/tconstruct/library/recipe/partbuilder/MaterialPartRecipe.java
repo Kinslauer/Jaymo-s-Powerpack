@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -212,7 +213,7 @@ public class MaterialPartRecipe implements IPartBuilderRecipe, MultiNamedRecipe<
       } else {
         multiRecipes = List.of(NamedRecipe.of(id, new DisplayRecipe(
           List.copyOf(materialItems), List.copyOf(materials), List.copyOf(resultItems),
-          List.of(patternItem.getItems()), List.copyOf(hiddenInputs))
+          List.of(Ingredients.getItems(patternItem)), List.copyOf(hiddenInputs))
         ));
       }
     }

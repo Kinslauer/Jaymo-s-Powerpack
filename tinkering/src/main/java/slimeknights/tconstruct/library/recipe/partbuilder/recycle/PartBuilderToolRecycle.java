@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.Recipe;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -240,8 +241,8 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, MultiNamedRec
     if (displayRecipes == null) {
       // if we have a parts override, might as well only compute this map once
       Object2IntMap<IMaterialItem> partsOverride = parts.isEmpty() ? Object2IntMaps.emptyMap() : getDisplayParts(parts);
-      List<ItemStack> patternItems = List.of(this.pattern.getItems());
-      displayRecipes = Arrays.stream(toolRequirement.getItems())
+      List<ItemStack> patternItems = List.of(Ingredients.getItems(this.pattern));
+      displayRecipes = Arrays.stream(Ingredients.getItems(toolRequirement))
         .flatMap(stack -> {
           // if we have a parts override, use that instead of the tool parts
           Object2IntMap<IMaterialItem> parts = !partsOverride.isEmpty() ? partsOverride : getDisplayParts(ToolPartsHook.parts(IModifiable.getToolDefinition(stack.getItem())));

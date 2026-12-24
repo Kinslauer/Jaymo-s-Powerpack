@@ -327,7 +327,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     nbt.putFloat(KEY_KNOCKBACK, knockback);
     nbt.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (cannon != null) {
-      nbt.put(KEY_CANNON, NbtUtils.writeBlockPos(cannon));
+      nbt.put(KEY_CANNON, TagBridge.writeBlockPos(cannon));
     }
     FluidStack fluid = getFluid();
     if (!fluid.isEmpty()) {
@@ -345,7 +345,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     this.entityData.set(WATER_INERTIA, nbt.getFloatOr(KEY_WATER_INERTIA, 0f));
     if (nbt.contains(KEY_CANNON)) {
       // TODO: decide whether to go with list or stick with compound
-      this.cannon = NbtUtils.readBlockPos(nbt.getCompoundOrEmpty(KEY_CANNON));
+      this.cannon = TagBridge.readBlockPos(nbt.get(KEY_CANNON));
     } else {
       this.cannon = null;
     }

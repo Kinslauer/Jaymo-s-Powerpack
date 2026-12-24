@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.utils;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import lombok.AccessLevel;
@@ -29,7 +30,7 @@ public final class TagUtil {
   @Nullable
   public static BlockPos readOptionalPos(CompoundTag parent, String key, BlockPos offset) {
     if (parent.contains(key)) {
-      return NbtUtils.readBlockPos(parent.getCompoundOrEmpty(key)).offset(offset);
+      return TagBridge.readBlockPos(parent.get(key)).offset(offset);
     }
     return null;
   }

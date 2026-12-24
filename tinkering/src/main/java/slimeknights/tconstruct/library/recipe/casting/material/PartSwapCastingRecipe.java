@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
@@ -140,7 +141,7 @@ public class PartSwapCastingRecipe extends AbstractMaterialCastingRecipe impleme
 
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
-    return getCast().getItems()[0].copy();
+    return Ingredients.getItems(getCast())[0].copy();
   }
 
   @Override
@@ -324,7 +325,7 @@ public class PartSwapCastingRecipe extends AbstractMaterialCastingRecipe impleme
   @Override
   public List<NamedRecipe<IDisplayableCastingRecipe>> getRecipes(Identifier id, HolderLookup.Provider registries) {
     if (multiRecipes == null) {
-      List<ToolRequirement> tools = getTools(getCast().getItems());
+      List<ToolRequirement> tools = getTools(Ingredients.getItems(getCast()));
       if (tools.isEmpty()) {
         multiRecipes = List.of();
       } else {

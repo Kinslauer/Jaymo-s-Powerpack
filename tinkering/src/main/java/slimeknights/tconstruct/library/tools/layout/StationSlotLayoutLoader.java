@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.layout;
 
+import slimeknights.mantle.network.PacketHelper;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.util.ExtraCodecs;
 import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
@@ -146,7 +147,7 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<Js
   /** Called on datapack sync to send the tool data to all players */
   private void onDatapackSync(OnDatapackSyncEvent event) {
     UpdateTinkerSlotLayoutsPacket packet = new UpdateTinkerSlotLayoutsPacket(layoutMap.values());
-    TinkerNetwork.getInstance().sendToPlayerList(event.getPlayer(), event.getPlayerList(), packet);
+    PacketHelper.syncPackets(event, packet);
   }
 
   /** Adds the managers as datapack listeners */

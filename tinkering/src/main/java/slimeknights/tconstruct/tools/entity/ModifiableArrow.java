@@ -232,7 +232,7 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   public void addAdditionalSaveData(ValueOutput output) {
     super.addAdditionalSaveData(output);
     CompoundTag tag = new CompoundTag();
-    tag.put(KEY_STACK, this.stack.save(new CompoundTag()));
+    tag.put(KEY_STACK, TagBridge.saveStack(registryAccess(), this.stack));
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     tag.putBoolean(KEY_DEALT_DAMAGE, dealtDamage);
     if (!this.tasks.isEmpty()) {
@@ -246,7 +246,7 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
     super.readAdditionalSaveData(input);
     CompoundTag tag = TagBridge.read(input);
     if (tag.contains(KEY_STACK)) {
-      setStack(ItemStack.of(tag.getCompoundOrEmpty(KEY_STACK)));
+      setStack(TagBridge.parseStack(registryAccess(), tag.getCompoundOrEmpty(KEY_STACK)));
     }
     this.entityData.set(WATER_INERTIA, tag.getFloatOr(KEY_WATER_INERTIA, 0f));
     this.dealtDamage = tag.getBooleanOr(KEY_DEALT_DAMAGE, false);

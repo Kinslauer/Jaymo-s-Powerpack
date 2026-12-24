@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.HolderLookup;
@@ -108,7 +109,7 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
   /** Gets or builds the list of tool inputs */
   protected List<ItemStack> getToolInputs() {
     if (toolInputs == null) {
-      Stream<ItemStack> stream = Arrays.stream(this.toolRequirement.getItems());
+      Stream<ItemStack> stream = Arrays.stream(Ingredients.getItems(this.toolRequirement));
       // if we check the trait level, then filter out any tools that would never be able to use this recipe
       if (checkTraitLevel) {
         ModifierId result = this.result.id();
@@ -193,7 +194,7 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     if (resultSlots == null) {
       // we need to decide a tool for the dummy stack. Could just use air, but might as well use a tool that shows up
       // on the odd chance the behavior differs per tool this might be wrong, but practically that just affects ancient tools on input right now
-      ItemStack[] tools = toolRequirement.getItems();
+      ItemStack[] tools = Ingredients.getItems(toolRequirement);
       resultSlots = getResultSlots(getDisplayResult(), tools.length > 0 ? tools[0].getItem() : Items.AIR, null);
     }
     return resultSlots;

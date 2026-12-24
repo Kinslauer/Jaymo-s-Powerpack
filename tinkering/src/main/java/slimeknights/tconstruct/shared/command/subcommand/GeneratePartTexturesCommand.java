@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.command.subcommand;
 
+import slimeknights.mantle.network.PacketHelper;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -58,7 +59,7 @@ public class GeneratePartTexturesCommand {
   private static int run(CommandContext<CommandSourceStack> context, Operation filter, String modId, String materialName) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     source.sendSuccess(() -> SUCCESS, true);
-    TinkerNetwork.getInstance().sendTo(new GeneratePartTexturesPacket(filter, modId, materialName), source.getPlayerOrException());
+    PacketHelper.sendToPlayer(source.getPlayerOrException(), new GeneratePartTexturesPacket(filter, modId, materialName));
     return 0;
   }
 }
