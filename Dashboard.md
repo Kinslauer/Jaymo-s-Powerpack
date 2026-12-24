@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 02:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-23 21:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,6 +31,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
 - [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
 - [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
+- [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
 - [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
 - [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
 - [ ] #3979 Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (Powers, Kingdoms, 2026-12-22)
 - [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
-- [ ] #3977 Chunky gives way while your land loads anywhere in view (Kingdoms, 2026-12-22)
-- …and 1634 older ones.
+- …and 1671 older ones.
 
 ## Health
 
