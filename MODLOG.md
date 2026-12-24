@@ -18577,3 +18577,12 @@ Not tested in game: only built by the PR checks.
 - Solmere has its own picture in the sky and on the star map.
 - For operators: `/solmere throne`, `/solmere challenger`.
 - For us: `power/zfighter/solmere` (`Solmeri`, `SolmereVisitors`, `SolmereDuel`, `SolmereThrone`, `SolmereTalk`), `WallBreak`, `solmere/homes.json`, `docs/Hidden-World-Plan.md`.
+
+## 0.37.85 (2026-12-24): Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (#4046)
+
+- The tunnel digger's iron drill is forged at the Tool Station like the other iron parts (two metal pick heads and a
+  metal plate, with an iron block), not crafted on the grid (`ToolBuilds`).
+- Cave-ins learn of machines (`CaveIns.machineMined`, called by Kingdoms): a block a tunnel digger mines can set the
+  roof shaking (a small chance per block, only under stone, never within six blocks of a roof already shaking), and it
+  comes down as a player's cave-in does.
+- Built; not played.
