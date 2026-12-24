@@ -174,6 +174,7 @@ public final class SnowmanBuilder {
         ball.setSize(size);
         ball.setPacked(SnowballChunkItem.isPacked(held));
         ball.stackOn(under);
+        ball.setBuilder(player.getUUID());
         under.makeStackBase();
         world.addFreshEntity((Entity)ball);
         held.consume(1, (LivingEntity)player);
@@ -401,6 +402,7 @@ public final class SnowmanBuilder {
         }
         list.add(new SnowmanModel.Decor(id, 0, f[0], f[1], f[2], f[3], f[4], f[5]));
         ball.setDecor(list);
+        ball.setBuilder(player.getUUID());
         held.consume(1, (LivingEntity)player);
         Vec3 at = ball.position().add((double)f[0], (double)(ball.getSize() / 2.0f + f[1]), (double)f[2]);
         world.playSound(null, at.x, at.y, at.z, BlockSounds.SNOW_HIT, SoundSource.PLAYERS, 1.0f, 1.2f);
@@ -511,7 +513,8 @@ public final class SnowmanBuilder {
         world.playSound(null, mid.x, mid.y, mid.z, (Holder)SoundEvents.SHOVEL_FLATTEN, SoundSource.PLAYERS, 0.6f, 1.2f);
     }
 
-    private static void resize(ServerLevel world, BigSnowballEntity ball, float to) {
+    /** {@code ball} becomes {@code to} across, its dressing with it; what stands on it moves up or down to match. */
+    public static void resize(ServerLevel world, BigSnowballEntity ball, float to) {
         float from = ball.getSize();
         ArrayList<BigSnowballEntity> above = new ArrayList<BigSnowballEntity>();
         if (ball.isStacked()) {
@@ -550,6 +553,18 @@ public final class SnowmanBuilder {
         if (SnowmanBuilder.hasBallOnTop(world, top)) {
             return;
         }
+        float ps = Math.max(0.4f, top.getSize() * 0.85f);
+        Vec3 spot = SnowmanBuilder.spotOnTop(top, hit, ps);
+        if (SnowmanBuilder.awaken(world, all, player, BuiltInRegistries.ITEM.getKey(held.getItem()).toString(), spot, ps) == null) {
+            return;
+        }
+        held.consume(1, (LivingEntity)player);
+        world.sendParticles((ParticleOptions)ParticleTypes.HAPPY_VILLAGER, spot.x, spot.y + (double)(ps / 2.0f), spot.z, 15, (double)ps * 0.5, (double)ps * 0.5, (double)ps * 0.5, 0.0);
+        world.playSound(null, spot.x, spot.y, spot.z, SoundEvents.PUMPKIN_CARVE, SoundSource.NEUTRAL, 1.5f, 1.0f);
+    }
+
+    /** The balls {@code all}, stacked, become one living snowman facing {@code player}; with {@code head} on it (at {@code spot}, {@code ps} across), or none. */
+    public static @Nullable SnowmanEntity awaken(ServerLevel world, List<BigSnowballEntity> all, LivingEntity player, @Nullable String head, @Nullable Vec3 spot, float ps) {
         BigSnowballEntity root = all.getFirst();
         double dx = player.getX() - root.getX();
         double dz = player.getZ() - root.getZ();
@@ -566,35 +581,54 @@ public final class SnowmanBuilder {
                 model.decor.add(new SnowmanModel.Decor(decor.item(), i, p.x, p.y, p.z, Math.round(n.x), Math.round(n.y), Math.round(n.z)));
             }
         }
-        float ps = Math.max(0.4f, top.getSize() * 0.85f);
-        Vec3 spot = SnowmanBuilder.spotOnTop(top, hit, ps);
-        Vector3f h = new Vector3f((float)(spot.x - root.getX()), (float)(spot.y - root.getY()), (float)(spot.z - root.getZ())).rotateY(rad);
-        model.head = new SnowmanModel.Head(BuiltInRegistries.ITEM.getKey(held.getItem()).toString(), h.x, h.y, h.z, ps);
+        if (head != null && spot != null) {
+            Vector3f h = new Vector3f((float)(spot.x - root.getX()), (float)(spot.y - root.getY()), (float)(spot.z - root.getZ())).rotateY(rad);
+            model.head = new SnowmanModel.Head(head, h.x, h.y, h.z, ps);
+        }
+        SnowmanEntity snowman = SnowmanBuilder.stand(world, model, root.position(), yaw);
+        if (snowman != null) {
+            for (BigSnowballEntity b : all) {
+                b.discard();
+            }
+        }
+        return snowman;
+    }
+
+    /** A living snowman of two balls, {@code base} across at the foot, stands up out of the snow at {@code at}: stones for eyes, sticks for arms. */
+    public static @Nullable SnowmanEntity raise(ServerLevel world, Vec3 at, float yaw, float base) {
+        SnowmanModel model = new SnowmanModel();
+        float top = base * 0.72f;
+        model.parts.add(new SnowmanModel.Part(0.0f, 0.0f, 0.0f, base, world.getRandom().nextInt(1000), false));
+        model.parts.add(new SnowmanModel.Part(0.0f, base, 0.0f, top, world.getRandom().nextInt(1000), false));
+        for (int side = -1; side <= 1; side += 2) {
+            model.decor.add(new SnowmanModel.Decor("minecraft:coal", 1, side * top * 0.2f, top * 0.12f, top / 2.0f, 0.0f, 0.0f, 1.0f));
+            model.decor.add(new SnowmanModel.Decor("minecraft:stick", 0, side * base / 2.0f, base * 0.2f, 0.0f, side, 0.0f, 0.0f));
+        }
+        return SnowmanBuilder.stand(world, model, at, yaw);
+    }
+
+    private static @Nullable SnowmanEntity stand(ServerLevel world, SnowmanModel model, Vec3 c, float yaw) {
         SnowmanEntity snowman = (SnowmanEntity)ModEntities.SNOWMAN.create((Level)world, EntitySpawnReason.MOB_SUMMONED);
         if (snowman == null) {
-            return;
+            return null;
         }
-        snowman.snapTo(root.getX(), root.getY(), root.getZ(), yaw, 0.0f);
+        float base = model.baseSize();
+        snowman.setPumpkin(model.head != null);
+        snowman.snapTo(c.x, c.y, c.z, yaw, 0.0f);
         snowman.setYBodyRot(yaw);
         snowman.setYHeadRot(yaw);
         snowman.setModel(model);
         snowman.applySize();
         snowman.setPersistenceRequired();
-        for (BigSnowballEntity b : all) {
-            b.discard();
-        }
         world.addFreshEntity((Entity)snowman);
-        held.consume(1, (LivingEntity)player);
         float f = model.height();
-        Vec3 c = root.position();
-        world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.x, c.y + (double)(f / 2.0f), c.z, (int)(40.0f + f * 25.0f), (double)root.getSize() * 0.5, (double)f * 0.4, (double)root.getSize() * 0.5, 0.15);
-        world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, c.x, c.y + (double)(f / 2.0f), c.z, (int)(30.0f + f * 15.0f), (double)root.getSize() * 0.7, (double)f * 0.5, (double)root.getSize() * 0.7, 0.05);
-        world.sendParticles((ParticleOptions)ParticleTypes.HAPPY_VILLAGER, spot.x, spot.y + (double)(ps / 2.0f), spot.z, 15, (double)ps * 0.5, (double)ps * 0.5, (double)ps * 0.5, 0.0);
-        world.playSound(null, spot.x, spot.y, spot.z, SoundEvents.PUMPKIN_CARVE, SoundSource.NEUTRAL, 1.5f, 1.0f);
+        world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.x, c.y + (double)(f / 2.0f), c.z, (int)(40.0f + f * 25.0f), (double)base * 0.5, (double)f * 0.4, (double)base * 0.5, 0.15);
+        world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, c.x, c.y + (double)(f / 2.0f), c.z, (int)(30.0f + f * 15.0f), (double)base * 0.7, (double)f * 0.5, (double)base * 0.7, 0.05);
         world.playSound(null, c.x, c.y, c.z, SoundEvents.SNOW_GOLEM_AMBIENT, SoundSource.NEUTRAL, 1.5f, Compat.clamp(1.3f - f * 0.08f, 0.5f, 1.3f));
         if (f >= 6.0f) {
             world.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 2.0f, 0.5f);
         }
+        return snowman;
     }
 
     public static @Nullable SnowmanEntity nearestSnowman(ServerLevel world, Vec3 at, double range) {

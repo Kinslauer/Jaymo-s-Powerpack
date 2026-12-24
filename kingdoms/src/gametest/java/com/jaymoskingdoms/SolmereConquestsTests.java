@@ -137,7 +137,8 @@ public final class SolmereConquestsTests {
 			}
 			final PathfinderMob lead = lead(level, seat);
 			check(helper, SolmereConquests.held(server, of[0].id()), "it hasn't knelt: the ruler at %s (alive %s), their warrior %s", ruler.position().subtract(seat), ruler.isAlive(),
-				lead == null ? "nowhere" : lead.position().subtract(seat));
+				lead == null ? "nowhere" : lead.position().subtract(seat) + " riding " + lead.getVehicle() + ", making for "
+					+ SolmereConquests.goal(lead) + ", moving " + lead.getDeltaMovement());
 			check(helper, ruler.isAlive() && ruler.isShiftKeyDown(), "the ruler isn't kneeling (alive %s)", ruler.isAlive());
 			check(helper, "message.jaymoskingdoms.war.solmeri".equals(Wars.declare(server, of[0], realm(server, "Farmark", front.offset(900, 0, 0), ruler, 0L), true)), "a held realm went to war");
 			final ItemStack left = SolmereConquests.share(level, of[0], new ItemStack(Items.WHEAT, 30));
@@ -153,7 +154,8 @@ public final class SolmereConquestsTests {
 			}
 			check(helper, lead != null && GroundSeats.sitting(lead), "nobody on the throne: %s, foe %s, goal %s, a seat %s, over it %s", lead == null ? "gone" : lead.position().subtract(seat),
 				lead == null ? null : SolmereConquests.foe(lead), lead == null ? null : SolmereConquests.goal(lead), Rooms.sitBefore(level, front), level.getBlockState(front.north().above()));
-			check(helper, ship[0].crewAboard().size() == 4, "%s mind the ship", ship[0].crewAboard().size());
+			check(helper, ship[0].crewAboard().size() == 4, "%s mind the ship, and of the rest: %s", ship[0].crewAboard().size(), level.getEntitiesOfClass(PathfinderMob.class, ship[0].getBoundingBox().inflate(60.0),
+				m -> SolmereConquests.goal(m) != null).stream().map(m -> ship[0].toLocal(m.position()) + " making for " + ship[0].toLocal(SolmereConquests.goal(m))).toList());
 			check(helper, theirs(level, seat).size() == SolmereConquests.GARRISON, "%s of them hold it", theirs(level, seat).size());
 		});
 		steps.add(() -> {

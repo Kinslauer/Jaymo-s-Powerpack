@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
  */
 public final class Rime extends XenoForm {
 	// ---- tuning ----
-	public static final int BREATH_COOLDOWN = 60, SHARDS_COOLDOWN = 60, FREEZE_COOLDOWN = 200, WALL_COOLDOWN = 240;
+	public static final int BREATH_COOLDOWN = 60, SHARDS_COOLDOWN = 60, FREEZE_COOLDOWN = 200, WALL_COOLDOWN = 240, SLOPE_COOLDOWN = 600;
 	/** Ticks without sprinting before the slide ends. */
 	public static final int SKATE_GRACE = 15;
 	/** Frost armour: how long an attacker in reach is chilled (ticks), and how frozen it gets. */
@@ -73,6 +73,10 @@ public final class Rime extends XenoForm {
 
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
+		if (down && key != PowerKey.ABILITY_3 && CryoLent.holding(player)) {
+			// both arms are up under the giant ball
+			return;
+		}
 		switch (key) {
 			case ABILITY_1 -> {
 				// sneak + R: the cold gaze instead of the breath
@@ -97,7 +101,14 @@ public final class Rime extends XenoForm {
 				}
 			}
 			case ABILITY_3 -> {
-				if (down && ready(player, live, V)) {
+				// sneak + V: the giant ball, gathered while it's held; V throws one that's up
+				if (down && CryoLent.grow(player)) {
+					// (riding a snowman: a ball more under it)
+					return;
+				}
+				if (down && player.isShiftKeyDown() || !down) {
+					CryoLent.giant(player, down);
+				} else if (!CryoLent.hurl(player) && ready(player, live, V)) {
 					CryoLent.freeze(player);
 					cooldown(player, live, V, FREEZE_COOLDOWN);
 				}
@@ -107,13 +118,28 @@ public final class Rime extends XenoForm {
 					// sneak + B: a ball of ice that roots
 					CryoLent.ball(player);
 				} else if (down && ready(player, live, B)) {
-					CryoLent.wall(player);
-					cooldown(player, live, B, WALL_COOLDOWN);
+					// sprinting on a snowy slope, the snow above comes down instead
+					if (player.isSprinting() && CryoLent.slope(player)) {
+						cooldown(player, live, B, SLOPE_COOLDOWN);
+					} else {
+						CryoLent.wall(player);
+						cooldown(player, live, B, WALL_COOLDOWN);
+					}
 				}
 			}
 			default -> {
 			}
 		}
+	}
+
+	/** Sneak + Z, tapped: a snowman wakes, as for Cryokinesis. */
+	@Override
+	public boolean onModeTap(ServerPlayer player, XenoformPower.Live live) {
+		if (!player.isShiftKeyDown()) {
+			return super.onModeTap(player, live);
+		}
+		CryoLent.snowman(player);
+		return true;
 	}
 
 	@Override
@@ -130,6 +156,14 @@ public final class Rime extends XenoForm {
 			live.skateIdle = 0;
 		}
 		CryoLent.tick(player);
+		if (CryoLent.hastened(player)) {
+			long now = player.level().getGameTime();
+			for (int i = 0; i < live.cooldownUntil.length; i++) {
+				if (live.cooldownUntil[i] > now) {
+					live.cooldownUntil[i]--;
+				}
+			}
+		}
 		// the breath ended (let go, or it ran out): its cooldown starts
 		boolean breathing = CryoLent.breathing(player);
 		if (live.breathWas && !breathing) {

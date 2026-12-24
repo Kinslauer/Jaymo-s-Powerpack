@@ -18,21 +18,24 @@ CHARACTERS = {f.stem for f in (DATA / "characters").glob("*.json")}
 # ("written": begun by a written start, WrittenStarts.java, never offered by anyone)
 # ("master": a Z Fighter master, or with "keeper": true the Keeper, asks a fighter for a private word: Tales.masters)
 STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "written", "master"}
-BODIES = {"villager", "fighter"}
+# ("solmeri": a warrior from Solmere, in their uniform: CameDown, and Jaymo's Powers)
+BODIES = {"villager", "fighter", "solmeri"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt"}
+PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall"}
 # (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
 BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
+# (DobsWall) and of the wall a place "at": "wall" can
+WALL = {"wall", "top"}
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
 ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
           "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp",
-          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter"}
+          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter", "dob_fight", "dob_end"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
-                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|step>=\d+)$")
+                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|step>=\d+)$")
 STEP_FIELDS = {
-    "talk": {"who", "say", "replies", "voices", "not_now"},
+    "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
     "vigil": {"at", "radius", "lines", "gap", "left"},
     "tail": {"who", "to", "near", "far", "seen", "lost"},
@@ -82,10 +85,11 @@ SCENE_OPS = {
     "rope": {"who", "ticks", "name", "mark", "slipped", "then", "ask", "held"}, "hum": {"ticks"},
     "dress": {"at", "range", "kind", "color", "other", "name"}, "trail": {"from", "to", "far", "ticks", "second"},
     "circle": {"who", "at", "radius", "lines"}, "mount": {"who", "kind", "back", "to", "ticks"}, "frame": {"at", "item", "name"}, "climb_down": {"who", "up"},
+    "gold": {"who", "ticks"}, "wall": {"stage"}, "wall_top": {"who"},
 }
 SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks", "bubbles", "splash"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
-WHENS = {"night", "day", "moon:full", "moon:new"}
+WHENS = {"night", "day", "evening", "moon:full", "moon:new"}
 TRIES = {"persuade", "threaten", "bribe", "dice"}
 DRESS = {"fine", "plain", "ragged", "armoured", "bloodied"}
 TONGUES = {"common", "northern", "southern", "wildwood", "blossom", "old"}
@@ -191,7 +195,7 @@ def check_condition(c, where, cond, tale):
     if body.startswith("zf="):
         # (how the last "zfighter" step came out)
         return
-    if body in ("night", "day", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
+    if body in ("night", "day", "evening", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
         return
     if body.startswith("has:"):
         if not ITEM.match(body[4:]):
@@ -684,8 +688,9 @@ def check_tale(path):
             check_condition(c, where, who["if"], tale)
         if isinstance(who.get("lying"), str):
             check_condition(c, where, who["lying"], tale)
-        if who.get("hours", "night") not in ("night", "day"):
-            c.err(where, "hours must be night or day")
+        if "hours" in who:
+            # (night or day, or any other condition: when they are about)
+            check_condition(c, where + ".hours", who["hours"], tale)
         unknown = set(who) - {"name", "body", "job", "female", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
                               "character", "as", "heritage"}
         if unknown:
@@ -710,6 +715,8 @@ def check_tale(path):
             c.err(where, "'at': 'written' is only for a tale a written start begins (start.by 'written')")
         if place.get("at") == "burnt" and place.get("mark") not in BURNT:
             c.err(where, f"'mark' must be one of {sorted(BURNT)}")
+        if place.get("at") == "wall" and place.get("mark") not in WALL:
+            c.err(where, f"'mark' must be one of {sorted(WALL)}")
         if place.get("at") in ("wild", "road", "near") and "dist" not in place:
             c.err(where, "needs 'dist': [least, most]")
         if "kind" in place:

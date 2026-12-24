@@ -99,7 +99,8 @@ public final class SnowEngulf {
         Player p;
         float size = ball.getSize();
         // (only a ball past the everyday size, a Cryo's, swallows anyone)
-        if (size <= SnowHooks.EVERYDAY_MAX_SIZE || ENGULFED.containsKey(target) || SnowFrost.isFrozen(target)) {
+        // (and only a soft one: a packed ball knocks them flat)
+        if (size <= SnowHooks.EVERYDAY_MAX_SIZE || ball.isPacked() || ENGULFED.containsKey(target) || SnowFrost.isFrozen(target)) {
             return false;
         }
         if (target.getBbHeight() > size * 0.95f || target.getBbWidth() > size * 0.95f) {
@@ -135,6 +136,7 @@ public final class SnowEngulf {
         world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.x, c.y, c.z, 60, (double)size * 0.4, (double)size * 0.4, (double)size * 0.4, 0.2);
         world.playSound(null, c.x, c.y, c.z, BlockSounds.POWDER_SNOW_PLACE, SoundSource.PLAYERS, 1.5f, 0.6f);
         world.playSound(null, c.x, c.y, c.z, BlockSounds.SNOW_BREAK, SoundSource.PLAYERS, 1.5f, 0.5f);
+        SnowHooks.swallowed(target, ball.maker());
         return true;
     }
 
@@ -170,7 +172,9 @@ public final class SnowEngulf {
         for (LivingEntity target : inside) {
             SnowEngulf.release(world, target);
             if (!target.isAlive()) continue;
-            SnowBlow.hurt(world, target, source, damage);
+            if (damage > 0.0f) {
+                SnowBlow.hurt(world, target, source, damage);
+            }
             RandomSource random = world.getRandom();
             target.setDeltaMovement((random.nextDouble() - 0.5) * 0.8, 0.5, (random.nextDouble() - 0.5) * 0.8);
             target.needsSync = true;
@@ -236,7 +240,7 @@ public final class SnowEngulf {
             target.needsSync = true;
             target.fallDistance = 0.0;
             if (target.canFreeze()) {
-                target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 20, target.getTicksFrozen() + 3));
+                SnowFrost.chill(target, target.getTicksFrozen() + 3);
             }
             if (size > e.size + 0.01f) {
                 e.size = size;

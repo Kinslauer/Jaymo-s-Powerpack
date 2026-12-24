@@ -1,5 +1,7 @@
 package com.jaymoskitchen.client.snow.anim;
 
+import net.minecraft.world.entity.player.Player;
+import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
@@ -49,6 +51,13 @@ public final class HoldPose {
                 w = 1.0f - HoldPose.smooth(((float)player.getTicksUsingItem() + tickProgress) / 4.0f);
             }
             return HoldPose.carry(size, age, limbSwing, limbAmount, w);
+        }
+        if (player instanceof Player holder) {
+            // Cryo's giant ball: its own body over their head, their arms up to it
+            BigSnowballEntity up = BigSnowballEntity.heldBy(holder);
+            if (up != null) {
+                return HoldPose.carry(up.getSize(), age, limbSwing, limbAmount, 1.0f);
+            }
         }
         return null;
     }

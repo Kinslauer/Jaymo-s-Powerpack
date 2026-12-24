@@ -453,7 +453,7 @@ public final class ScoutReports {
 	}
 
 	/** A guard or archer of a realm at war with {@code realm}, not marching with a war party (the party is the news then). */
-	private static boolean enemySoldier(MinecraftServer server, Mob m, @Nullable Faction realm) {
+	static boolean enemySoldier(MinecraftServer server, Mob m, @Nullable Faction realm) {
 		return realm != null && m instanceof Folk f && (f.role() == Folk.GUARD || f.role() == Folk.ARCHER) && !WarParties.isSoldier(f)
 			&& Wars.enemies(server, realm.id(), f.factionId());
 	}

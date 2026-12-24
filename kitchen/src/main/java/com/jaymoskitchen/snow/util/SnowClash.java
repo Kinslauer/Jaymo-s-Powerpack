@@ -10,20 +10,24 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -31,11 +35,14 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Platform;
 import com.jaymoskitchen.snow.Snow;
+import com.jaymoskitchen.snow.SnowHooks;
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.entity.SnowmanEntity;
 import com.jaymoskitchen.snow.network.SnowNetworking;
@@ -53,6 +60,8 @@ public final class SnowClash {
     private static final AttributeModifier NO_MOVE = new AttributeModifier(NO_MOVE_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier NO_JUMP = new AttributeModifier(NO_JUMP_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final int BREAK_TICKS = 15;
+    /** The big shots that lock with a Cryokinesis user's in the air: fireballs, cannonballs, siege stones. */
+    public static final TagKey<EntityType<?>> SHOTS = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("clashes_with_snow"));
     private static Mode mode = Mode.CLASH;
     private static final int FAKE_TICKS = 40;
     private static final List<Clash> CLASHES = new ArrayList<Clash>();
@@ -127,31 +136,187 @@ public final class SnowClash {
         botMistake = mistakeChance;
     }
 
+    /**
+     * Something big in the air that can lock with another: a snowball, a shot of the game's or another mod's that flies as an
+     * entity ({@link #SHOTS}), or one a mod flies by itself ({@code SnowHooks.clashThing}). Where it is means its middle.
+     */
+    public interface Thing {
+        @Nullable LivingEntity thrower();
+
+        /** How big it is across (blocks): a big one starts ahead. */
+        float size();
+
+        Vec3 at();
+
+        /** Held in the clash, with its middle here. */
+        void place(Vec3 at);
+
+        boolean gone();
+
+        /** Beaten (or neither won): it goes to pieces. */
+        void breaks();
+
+        /** It won: let go, straight at whoever threw the other. */
+        void flies(LivingEntity at);
+    }
+
+    private record Ball(BigSnowballEntity ball) implements Thing {
+        public @Nullable LivingEntity thrower() {
+            return SnowClash.ownerOf(this.ball);
+        }
+
+        public float size() {
+            return this.ball.getSize();
+        }
+
+        public Vec3 at() {
+            return this.ball.position().add(0.0, (double)(this.ball.getSize() / 2.0f), 0.0);
+        }
+
+        public void place(Vec3 at) {
+            if (!this.ball.isClashing()) {
+                this.ball.setClashing(true);
+            }
+            this.ball.setPos(at.subtract(0.0, (double)(this.ball.getSize() / 2.0f), 0.0));
+        }
+
+        public boolean gone() {
+            return this.ball.isRemoved();
+        }
+
+        public void breaks() {
+            this.ball.discard();
+        }
+
+        public void flies(LivingEntity at) {
+            this.ball.setClashing(false);
+            this.ball.launchHoming(at, 2.0f);
+        }
+    }
+
+    /** A shot that flies as an entity: held still while it's locked, then off at the speed it came. */
+    private static final class Shot implements Thing {
+        private final Projectile shot;
+        private final double speed;
+
+        Shot(Projectile shot) {
+            this.shot = shot;
+            this.speed = Math.max(0.8, shot.getDeltaMovement().length());
+        }
+
+        public @Nullable LivingEntity thrower() {
+            return this.shot.getOwner() instanceof LivingEntity living ? living : null;
+        }
+
+        public float size() {
+            return Math.max(1.0f, this.shot.getBbWidth() * 1.3f);
+        }
+
+        public Vec3 at() {
+            return this.shot.getBoundingBox().getCenter();
+        }
+
+        public void place(Vec3 at) {
+            this.shot.setPos(at.subtract(0.0, (double)(this.shot.getBbHeight() / 2.0f), 0.0));
+            this.shot.setDeltaMovement(Vec3.ZERO);
+            this.shot.needsSync = true;
+        }
+
+        public boolean gone() {
+            return this.shot.isRemoved();
+        }
+
+        public void breaks() {
+            if (this.shot.level() instanceof ServerLevel world) {
+                Vec3 at = this.at();
+                world.sendParticles((ParticleOptions)ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 16, 0.4, 0.4, 0.4, 0.03);
+                world.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.2f, 0.7f);
+            }
+            this.shot.discard();
+        }
+
+        public void flies(LivingEntity at) {
+            this.shot.setDeltaMovement(at.getBoundingBox().getCenter().subtract(this.at()).normalize().scale(this.speed));
+            this.shot.needsSync = true;
+        }
+    }
+
+    /**
+     * {@code mine}, crossing {@code from} to {@code to} this tick, locks with a big thing coming the other way: a thrown ball, or a
+     * shot that flies as an entity. Only when one of the two throwers clashes (Cryo's), and never two of one thrower's. True if it did.
+     */
+    public static boolean meets(ServerLevel world, Thing mine, Vec3 from, Vec3 to) {
+        LivingEntity by = mine.thrower();
+        if (by == null) {
+            return false;
+        }
+        Vec3 way = to.subtract(from);
+        double half = (double)(mine.size() / 2.0f) + 0.2;
+        AABB near = new AABB(from, to).inflate(half + 6.0);
+        List<Thing> others = new ArrayList<Thing>();
+        List<AABB> boxes = new ArrayList<AABB>();
+        if (!(mine instanceof Ball)) {
+            for (BigSnowballEntity ball : world.getEntitiesOfClass(BigSnowballEntity.class, near, b -> b.getState() == BigSnowballEntity.STATE_THROWN && b.getSize() >= 1.0f && !b.isClashing() && !b.isRemoved())) {
+                if (ball.getDeltaMovement().dot(way) < 0.0) {
+                    others.add(new Ball(ball));
+                    boxes.add(ball.getBoundingBox().expandTowards(ball.getDeltaMovement()));
+                }
+            }
+        }
+        if (SnowHooks.clashes(by)) {
+            for (Projectile shot : world.getEntitiesOfClass(Projectile.class, near, s -> s.getType().builtInRegistryHolder().is(SHOTS) && !s.isRemoved())) {
+                if (shot.getDeltaMovement().dot(way) < 0.0) {
+                    others.add(new Shot(shot));
+                    boxes.add(shot.getBoundingBox().expandTowards(shot.getDeltaMovement()));
+                }
+            }
+        }
+        for (int i = 0; i < others.size(); ++i) {
+            AABB box = boxes.get(i).inflate(half);
+            if ((box.contains(from) || box.clip(from, to).isPresent()) && SnowClash.tryStart(world, mine, others.get(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean tryStart(ServerLevel world, BigSnowballEntity a, BigSnowballEntity b) {
-        LivingEntity pa = SnowClash.ownerOf(a);
-        LivingEntity pb = SnowClash.ownerOf(b);
-        if (pa == null || pb == null) {
+        return !a.isClashing() && !b.isClashing() && SnowClash.tryStart(world, new Ball(a), new Ball(b));
+    }
+
+    /** {@code ball}, thrown, crossing {@code from} to {@code to} (its middle) this tick, meets a shot coming at it. */
+    public static boolean ballMeets(ServerLevel world, BigSnowballEntity ball, Vec3 from, Vec3 to) {
+        return !ball.isClashing() && SnowClash.meets(world, new Ball(ball), from, to);
+    }
+
+    public static boolean tryStart(ServerLevel world, Thing a, Thing b) {
+        LivingEntity pa = a.thrower();
+        LivingEntity pb = b.thrower();
+        if (pa == null || pb == null || !SnowHooks.clashes(pa) && !SnowHooks.clashes(pb)) {
             return false;
         }
         if (!(pa instanceof ServerPlayer) && !(pb instanceof ServerPlayer)) {
             return false;
         }
-        if (pa == pb || SnowClash.isClashing(pa) || SnowClash.isClashing(pb) || a.isClashing() || b.isClashing()) {
+        if (pa == pb || SnowClash.isClashing(pa) || SnowClash.isClashing(pb) || a.gone() || b.gone()) {
             return false;
         }
+        boolean balls = a instanceof Ball && b instanceof Ball;
         Clash c = new Clash();
         c.world = world;
-        c.ballA = a;
-        c.ballB = b;
+        c.a = a;
+        c.b = b;
         c.playerA = pa;
         c.playerB = pb;
-        float total = a.getSize() + b.getSize();
+        float total = a.size() + b.size();
         c.needed = Compat.clamp(3 + Math.round(total / 2.0f), 4, 9);
+        // (two balls that lock are near enough a match; anything else, the bigger has a start)
+        c.push = balls ? 0 : Compat.clamp(Math.round((a.size() - b.size()) / 1.5f), -c.needed / 2, c.needed / 2);
         c.totalTicks = 80 + Math.round(total * 15.0f);
         c.endTick = world.getGameTime() + (long)c.totalTicks;
-        c.center = a.position().add(b.position()).scale(0.5);
-        c.fake = mode == Mode.FALL || mode == Mode.BREAK;
-        c.shatter = mode == Mode.BREAK;
+        c.center = a.at().add(b.at()).scale(0.5);
+        c.fake = balls && (mode == Mode.FALL || mode == Mode.BREAK);
+        c.shatter = balls && mode == Mode.BREAK;
         c.startTick = world.getGameTime();
         if (c.fake) {
             c.totalTicks = c.shatter ? 15 : 40;
@@ -161,13 +326,10 @@ public final class SnowClash {
         c.promptB = world.getRandom().nextInt(4);
         c.botCooldownA = 20 + world.getRandom().nextInt(10);
         c.botCooldownB = 20 + world.getRandom().nextInt(10);
-        Vec3 dir = b.position().subtract(a.position());
+        Vec3 dir = b.at().subtract(a.at());
         c.dir = dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : dir.normalize();
         c.base = c.center;
-        a.setPos(c.center.subtract(dir.scale((double)(a.getSize() / 2.0f) + 0.05)));
-        b.setPos(c.center.add(dir.scale((double)(b.getSize() / 2.0f) + 0.05)));
-        a.setClashing(true);
-        b.setClashing(true);
+        SnowClash.hold(c);
         SnowClash.freezePlayer(pa, true);
         SnowClash.freezePlayer(pb, true);
         SnowClash.clashAnim(pa, true);
@@ -176,7 +338,7 @@ public final class SnowClash {
         world.playSound(null, c.center.x, c.center.y, c.center.z, SoundEvents.IRON_GOLEM_HURT, SoundSource.PLAYERS, 2.0f, 0.5f);
         world.playSound(null, c.center.x, c.center.y, c.center.z, (SoundEvent)SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6f, 1.6f);
         SnowClash.clashBurst(world, c.center, total);
-        SnowClash.crater(world, c.center, total);
+        SnowClash.crater(world, c.center.subtract(0.0, (double)(total / 4.0f), 0.0), total);
         SnowClash.sync(c);
         return true;
     }
@@ -224,7 +386,7 @@ public final class SnowClash {
         for (Clash c : new ArrayList<Clash>(CLASHES)) {
             boolean broken;
             if (c.world != world) continue;
-            boolean bl = broken = c.ballA.isRemoved() || c.ballB.isRemoved() || !c.playerA.isAlive() || !c.playerB.isAlive() || c.playerA.isRemoved() || c.playerB.isRemoved() || c.playerA.level() != world || c.playerB.level() != world;
+            boolean bl = broken = c.a.gone() || c.b.gone() || !c.playerA.isAlive() || !c.playerB.isAlive() || c.playerA.isRemoved() || c.playerB.isRemoved() || c.playerA.level() != world || c.playerB.level() != world;
             if (broken) {
                 SnowClash.cancel(c);
                 continue;
@@ -239,7 +401,7 @@ public final class SnowClash {
             }
             if (c.shatter) {
                 float k = (float)(world.getGameTime() - c.startTick) / 15.0f;
-                for (BigSnowballEntity bigSnowballEntity : new BigSnowballEntity[]{c.ballA, c.ballB}) {
+                for (BigSnowballEntity bigSnowballEntity : c.balls()) {
                     float s = bigSnowballEntity.getSize();
                     world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), bigSnowballEntity.getX(), bigSnowballEntity.getY() + (double)(s / 2.0f), bigSnowballEntity.getZ(), (int)(2.0f + k * 10.0f), (double)s * 0.45, (double)s * 0.45, (double)s * 0.45, 0.05 + (double)k * 0.15);
                 }
@@ -255,7 +417,7 @@ public final class SnowClash {
             if (world.getGameTime() % 8L == 0L) {
                 world.playSound(null, c.center.x, c.center.y, c.center.z, BlockSounds.SNOW_HIT, SoundSource.PLAYERS, 1.2f, 0.6f);
             }
-            float strength = Math.min(6.0f, c.ballA.getSize() + c.ballB.getSize());
+            float strength = Math.min(6.0f, c.a.size() + c.b.size());
             for (LivingEntity thrower : new LivingEntity[]{c.playerA, c.playerB}) {
                 thrower.setDeltaMovement(0.0, Math.min(0.0, thrower.getDeltaMovement().y), 0.0);
                 thrower.needsSync = true;
@@ -263,13 +425,13 @@ public final class SnowClash {
             }
             if (c.fake) continue;
             if (!(c.playerA instanceof ServerPlayer) && --c.botCooldownA <= 0) {
-                c.botCooldownA = botMinTicks + world.getRandom().nextInt(Math.max(1, botMaxTicks - botMinTicks + 1));
-                SnowClash.press(c.playerA, world.getRandom().nextFloat() < botMistake ? (c.promptA + 1) % 4 : c.promptA);
+                c.botCooldownA = SnowClash.wait(c.playerA);
+                SnowClash.press(c.playerA, SnowClash.answer(c.playerA, c.promptA));
                 if (!CLASHES.contains(c)) continue;
             }
             if (!(c.playerB instanceof ServerPlayer) && --c.botCooldownB <= 0) {
-                c.botCooldownB = botMinTicks + world.getRandom().nextInt(Math.max(1, botMaxTicks - botMinTicks + 1));
-                SnowClash.press(c.playerB, world.getRandom().nextFloat() < botMistake ? (c.promptB + 1) % 4 : c.promptB);
+                c.botCooldownB = SnowClash.wait(c.playerB);
+                SnowClash.press(c.playerB, SnowClash.answer(c.playerB, c.promptB));
                 if (!CLASHES.contains(c)) continue;
             }
             if (world.getGameTime() >= c.endTick) {
@@ -287,12 +449,33 @@ public final class SnowClash {
         }
     }
 
+    /** How long {@code body} (nobody's hands on the keys) takes over its next press: its own skill's, or the test bot's. */
+    private static int wait(LivingEntity body) {
+        float[] pace = SnowHooks.clashPace(body);
+        int min = pace == null ? botMinTicks : (int)pace[0];
+        int max = pace == null ? botMaxTicks : (int)pace[1];
+        return min + body.getRandom().nextInt(Math.max(1, max - min + 1));
+    }
+
+    /** What it presses when {@code prompt} is asked for: now and then the wrong one. */
+    private static int answer(LivingEntity body, int prompt) {
+        float[] pace = SnowHooks.clashPace(body);
+        return body.getRandom().nextFloat() < (pace == null ? botMistake : pace[2]) ? (prompt + 1) % 4 : prompt;
+    }
+
     private static void finish(Clash c, boolean aWins) {
-        BigSnowballEntity winBall = aWins ? c.ballA : c.ballB;
-        BigSnowballEntity loseBall = aWins ? c.ballB : c.ballA;
+        Thing win = aWins ? c.a : c.b;
+        Thing lose = aWins ? c.b : c.a;
         LivingEntity winner = aWins ? c.playerA : c.playerB;
         LivingEntity loser = aWins ? c.playerB : c.playerA;
         SnowClash.end(c, aWins ? 1 : 2, aWins ? 2 : 1);
+        if (!(win instanceof Ball(BigSnowballEntity winBall)) || !(lose instanceof Ball(BigSnowballEntity loseBall))) {
+            // through whatever it was, and on at whoever threw it
+            lose.breaks();
+            win.flies(loser);
+            SnowClash.won(c, winner);
+            return;
+        }
         winBall.setClashing(true);
         loseBall.setClashing(true);
         Eat e = new Eat();
@@ -306,6 +489,10 @@ public final class SnowClash {
         e.from = winBall.position();
         e.to = loseBall.position().add(0.0, (double)((e.loseStart - e.winStart - e.gain) / 2.0f), 0.0);
         EATS.add(e);
+        SnowClash.won(c, winner);
+    }
+
+    private static void won(Clash c, LivingEntity winner) {
         c.world.playSound(null, c.center.x, c.center.y, c.center.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 2.0f, 0.7f);
         c.world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.center.x, c.center.y, c.center.z, 30, 0.4, 0.4, 0.4, 0.3);
         c.world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, winner.getX(), winner.getY() + 1.0, winner.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
@@ -353,20 +540,26 @@ public final class SnowClash {
     }
 
     private static void slide(Clash c) {
-        float maxShift = Math.min(c.ballA.getSize(), c.ballB.getSize()) * 0.5f;
+        float maxShift = Math.min(c.a.size(), c.b.size()) * 0.5f;
         float target = c.needed == 0 ? 0.0f : Compat.clamp((float)c.push / (float)c.needed, -1.0f, 1.0f) * maxShift;
         c.shown += (target - c.shown) * 0.25f;
         double wobble = Math.sin((double)c.world.getGameTime() * 1.7) * 0.02 * (double)(1.0f + Math.abs(target));
         c.center = c.base.add(c.dir.scale((double)c.shown + wobble));
-        c.ballA.setPos(c.center.subtract(c.dir.scale((double)(c.ballA.getSize() / 2.0f) + 0.05)));
-        c.ballB.setPos(c.center.add(c.dir.scale((double)(c.ballB.getSize() / 2.0f) + 0.05)));
+        SnowClash.hold(c);
+    }
+
+    /** The two pressed together either side of the middle (anything that isn't snow a little off it, so it doesn't burst on the snow). */
+    private static void hold(Clash c) {
+        double gap = c.a instanceof Ball && c.b instanceof Ball ? 0.05 : 0.2;
+        c.a.place(c.center.subtract(c.dir.scale((double)(c.a.size() / 2.0f) + gap)));
+        c.b.place(c.center.add(c.dir.scale((double)(c.b.size() / 2.0f) + gap)));
     }
 
     private static void shatter(Clash c) {
         SnowClash.end(c, 0, 0);
         ServerLevel world = c.world;
-        float total = c.ballA.getSize() + c.ballB.getSize();
-        for (BigSnowballEntity b : new BigSnowballEntity[]{c.ballA, c.ballB}) {
+        float total = c.a.size() + c.b.size();
+        for (BigSnowballEntity b : c.balls()) {
             float s = b.getSize();
             Vec3 mid = b.position().add(0.0, (double)(s / 2.0f), 0.0);
             boolean packed = b.isPacked();
@@ -395,7 +588,7 @@ public final class SnowClash {
 
     private static void drop(Clash c) {
         SnowClash.end(c, 0, 0);
-        BigSnowballEntity[] balls = new BigSnowballEntity[]{c.ballA, c.ballB};
+        BigSnowballEntity[] balls = c.balls();
         for (int i = 0; i < 2; ++i) {
             BigSnowballEntity b = balls[i];
             b.setOwner(null);
@@ -455,29 +648,30 @@ public final class SnowClash {
 
     private static void tie(Clash c) {
         SnowClash.end(c, 3, 3);
-        float s = Math.max(c.ballA.getSize(), c.ballB.getSize());
+        float s = Math.max(c.a.size(), c.b.size());
         c.world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.center.x, c.center.y, c.center.z, (int)(60.0f * s), (double)s, (double)s, (double)s, 0.4);
         c.world.sendParticles((ParticleOptions)ParticleTypes.EXPLOSION, c.center.x, c.center.y, c.center.z, 1, 0.0, 0.0, 0.0, 0.0);
         c.world.playSound(null, c.center.x, c.center.y, c.center.z, BlockSounds.SNOW_BREAK, SoundSource.PLAYERS, 2.0f, 0.6f);
-        c.ballA.discard();
-        c.ballB.discard();
+        c.a.breaks();
+        c.b.breaks();
     }
 
     private static void cancel(Clash c) {
         SnowClash.end(c, 0, 0);
-        if (!c.ballA.isRemoved()) {
-            c.ballA.discard();
+        if (!c.a.gone()) {
+            c.a.breaks();
         }
-        if (!c.ballB.isRemoved()) {
-            c.ballB.discard();
+        if (!c.b.gone()) {
+            c.b.breaks();
         }
         c.world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), c.center.x, c.center.y, c.center.z, 30, 0.6, 0.6, 0.6, 0.2);
     }
 
     private static void end(Clash c, int resultA, int resultB) {
         CLASHES.remove(c);
-        c.ballA.setClashing(false);
-        c.ballB.setClashing(false);
+        for (BigSnowballEntity ball : c.balls()) {
+            ball.setClashing(false);
+        }
         SnowClash.freezePlayer(c.playerA, false);
         SnowClash.freezePlayer(c.playerB, false);
         SnowClash.clashAnim(c.playerA, false);
@@ -571,8 +765,8 @@ public final class SnowClash {
 
     private static final class Clash {
         ServerLevel world;
-        BigSnowballEntity ballA;
-        BigSnowballEntity ballB;
+        Thing a;
+        Thing b;
         LivingEntity playerA;
         LivingEntity playerB;
         int needed;
@@ -592,6 +786,11 @@ public final class SnowClash {
         long startTick;
 
         private Clash() {
+        }
+
+        /** The ones of the two that are snowballs. */
+        BigSnowballEntity[] balls() {
+            return java.util.stream.Stream.of(this.a, this.b).filter(Ball.class::isInstance).map(t -> ((Ball)t).ball()).toArray(BigSnowballEntity[]::new);
         }
     }
 

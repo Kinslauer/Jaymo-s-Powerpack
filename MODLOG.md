@@ -18690,3 +18690,69 @@ Not tested in game: only built by the PR checks.
   to stay, and leaves you something to keep. Only a reading tells the Solmeri the truth, and they speak of it afterwards.
 - `SolmereHearing`, which sets `SolmereLetter`, with hooks in `SolmereTalk`, `SolmereVisitors`, `Solmeri` and `ZFighterTales`.
 - Built, with a game test of the endings and a reading; not played.
+
+## 0.37.98 (2026-12-24): Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (#4064)
+
+- **Frostbite shows on the body**: every stack crusts whoever has it in ice (players and mobs), thicker the more there
+  are, falling away as they thaw. Drawn by Kitchen, so it needs Kitchen loaded.
+- **Snow mode piles up**: Frost Breath, Ice Shards and the frozen gaze lay snow on whoever they hit. Slower hands, then
+  slower feet, then no jumping, then iced over, then frozen solid in a block of ice. It never hurts and never kills.
+  Bosses are coated and slowed, never frozen solid. The frozen break out by the struggle keys; mobs work free by themselves.
+- **Snow in the eyes** covers a player's screen until they shake their head, instead of Blindness. Mobs hit in the eyes
+  are still blinded.
+- **Hold V in Snow mode** and snowballs keep flying from alternate hands after the fan of five, costing hunger.
+- **Flash Freeze packs thicker**: snow and shards that hit the shell hold them longer, up to twice as long. Anyone else
+  punching it breaks it sooner, and so does fire. Ice shards also pack someone frozen solid by snow.
+- Rime (Xenoform) gets the ice on the body and the thicker shells. It has no Snow mode, so no barrage.
+- `KitchenSnow`, `CryoBarrage`, `CryoFrostbite`, `CryoBreath`, `CryoShards`, `CryoPicks`, `CryoFlashFreeze`. Game tests in
+  Kingdoms' `SnowPlayTests`. Not played: how the ice looks on bodies, the barrage's pace and the head shake need a look.
+
+## 0.37.99 (2026-12-24): Solmeri raiders break in through a roof (#4064)
+
+- A Solmeri raider stopped by a roof or a floor on the way to someone's throne now breaks down through it. Before, they broke at the wall beside them and could stand on the roof for good.
+
+## 0.38.0 (2026-12-24): Cryokinesis' giant ball, and snow to draw on (#4066)
+
+- Hold Sneak + R: snow gathers into a ball over your head and grows while you hold, 1 block across at a fresh awakening up to 5 at Paragon, 8 in your Blizzard. Let go to throw it. A quick Sneak + R keeps it up instead: then R throws it and Sneak + R sets it down.
+- Ice mode packs it hard: it hurts by its size, smashes glass, lays Frostbite and, from 3 blocks across, freezes solid whoever it hits. In Snow mode it never hurts: it swallows people and rolls on with them. Sneak + R at a loose ball picks it up, with whoever is in it. On the light road a foe downed inside is taken alive.
+- Skate into a ball on the Ice Slide and it rolls on ahead of you, growing.
+- Friends who sneak and right-click you empty-handed, and companions close by, make the ball bigger and the throw harder.
+- Snow lying within a few blocks is pulled up into the shards, the ice ball and the giant ball, which come out bigger and sooner for it. Standing in snow, every Cryokinesis wait runs a quarter faster. With no snow about, the giant ball costs more hunger in a hot land and much more in the Nether.
+- Rime has the giant ball on Sneak + V, and draws on snow too.
+
+## 0.38.1 (2026-12-24): Cryokinesis wakes snowmen (#4067)
+
+- Sneak + Z wakes the snowman you're looking at, no pumpkin needed. With none there, one stands up out of the snow lying round you.
+- It follows you and fights what you fight, throwing ice shards, or snowballs in Snow mode. It never turns on you, your friends or your pets. One at a fresh awakening, three at Paragon.
+- It lasts where snow lies. Anywhere else it slowly melts: three minutes, one in a hot land, twenty seconds in the Nether.
+- Riding one, you gather its big snowball twice as fast, and Sneak + R puts another ball under it.
+- Your Blizzard raises two to four of its own. They go when it does.
+- Rime has the snowmen too: Sneak + tap Z, and Sneak + V when riding.
+
+## 0.38.2 (2026-12-24): Cryokinesis: clashes, avalanches and tracks (#4068)
+
+- A giant snowball or an Ice Throw can lock in the air with something big coming at you: another ball, a ki blast, a fireball, a cannonball or a siege stone. Push with W, A, S and D; the winner's flies on at the other.
+- The Ice Throw really flies now, and hits when it gets there.
+- Frost Breath joins beam clashes against Wind Whistle, Smoke Jet, ki waves and spell beams. Mash its key. Win and they're frozen through, or only buried in snow in Snow mode.
+- Sprint + X on a snowy slope brings the snow above you down as an avalanche, once every ability is learned. It parts round you and passes your friends. It shares the Ice Wall's wait.
+- Your Blizzard's snow drifts, deepest behind walls, and near a snowy slope it sets off an avalanche away from you.
+- Ice Slide packs a track in snow. You're faster on packed snow and on your own track, and anyone else hurrying over it slips. Sneak to cross safely.
+- Lying in a snow angel while freezing counts toward Cryokinesis' calling.
+- Rime has all of it too. Its avalanche is Sprint + B.
+
+## 0.38.3 (2026-12-24): Cryokinesis among townsfolk (#4069)
+
+- Snow mode's snow is play to children and good-natured townsfolk: they aren't slowed, and may throw back. The rest grumble.
+- Townsfolk gifted with Cryokinesis make a little snow for children out of season, and freeze people solid in a snowball fight as you do in Snow mode.
+- A snowball to the head never puts anyone down, however big. Before, a big one could.
+- Snow golems and snowmen melt or fall apart when they die. Before, they could lie wounded first.
+
+## 0.38.4 (2026-12-24): The One Who Came Down - Dob, his sister and the man who trained them (#4070)
+
+- `SolmereCameDown`: the fight in the field (Dob and the player against Ilvane and Orrend, 400 health each; everyone is out of it at a
+  quarter and nobody dies) and what follows each ending.
+- If he stays he lives by the wall, his golden arms out, and fights whoever attacks the town; nothing but a player can kill him.
+- He teaches the player who helped him one throw: anyone they throw by hand goes half as hard again, and through one wall.
+- Handing him over earns leave to stay on Solmere. Handed over or lost, he is met there beside another door; hidden, his sister is
+  met there; if the two were beaten, both of them.
+- Game tests are in Kingdoms. Not played; the throw and the meetings on Solmere have no test.

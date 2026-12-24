@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.jaymoskitchen.client.snow.frost.EngulfClient;
+import com.jaymoskitchen.client.snow.frost.ColdLook;
 import com.jaymoskitchen.client.snow.frost.FrostClient;
 import com.jaymoskitchen.client.snow.render.SnowRenderData;
 import com.jaymoskitchen.snow.entity.SnowmanEntity;
@@ -29,12 +30,11 @@ public class LivingEntityRendererMixin {
     private void snow$storeMobFrost(LivingEntity entity, LivingEntityRenderState state, float tickProgress, CallbackInfo ci) {
         Entity entity2;
         Quaternionf tilt;
-        float cold;
-        FrostClient.Shown shown = entity instanceof Avatar ? null : FrostClient.shown(entity.getId());
-        SnowRenderData.MOB_FROST.set((EntityRenderState)state, shown);
-        float ladder = shown == null ? 0.0f : Math.min(1.0f, shown.body() / 6.0f);
-        SnowRenderData.MOB_COLD.set((EntityRenderState)state, entity instanceof Avatar ? null : Float.valueOf(Math.max(ladder, entity.getPercentFrozen())));
-        cold = entity instanceof Avatar ? Math.max(FrostClient.shown(entity.getId()) == null ? 0.0f : Math.min(1.0f, FrostClient.shown(entity.getId()).body() / 6.0f), entity.getPercentFrozen()) : Math.max(ladder, entity.getPercentFrozen());
+        FrostClient.Shown shown = FrostClient.shown(entity.getId());
+        ColdLook look = ColdLook.of(entity, shown);
+        SnowRenderData.MOB_FROST.set((EntityRenderState)state, entity instanceof Avatar ? null : shown);
+        SnowRenderData.MOB_COLD.set((EntityRenderState)state, entity instanceof Avatar ? null : look);
+        float cold = look.most();
         if (cold >= 0.25f) {
             state.isFullyFrozen = true;
         }

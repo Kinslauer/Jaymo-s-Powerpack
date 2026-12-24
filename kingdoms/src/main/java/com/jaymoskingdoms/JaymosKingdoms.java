@@ -729,6 +729,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the Solmeri's golden arms, and their kin
 		SolmeriKin.register();
 		GoldenHand.register();
+		DobsWall.register();
 		Gravitas.register();
 		GravitasPlayers.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE);
@@ -1061,6 +1062,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		StreetScenes.register();
 		InnerLives.register();
 		FestivalGames.register();
+		SnowFights.register();
+		SnowYards.register();
+		SnowHands.register();
+		MidwinterGames.register();
 		Hush.register();
 		Manners.register();
 		Lanterns.register();

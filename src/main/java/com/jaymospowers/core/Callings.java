@@ -380,10 +380,13 @@ public final class Callings {
 
 	/**
 	 * (0.14.0) In powder snow, or under the open sky where snow is falling on them, and cold through: freezing, or
-	 * (a Frost-born, whom the cold can't freeze) simply standing in it.
+	 * (a Frost-born, whom the cold can't freeze) simply standing in it. Or lying in a snow angel, cold through.
 	 */
 	private static boolean freezing(ServerLevel level, ServerPlayer player) {
 		boolean snowing = level.precipitationAt(BlockPos.containing(player.getEyePosition())) == net.minecraft.world.level.biome.Biome.Precipitation.SNOW;
+		if (com.jaymospowers.compat.KitchenSnow.freezingInAngel(player)) {
+			return true;
+		}
 		if (!player.isInPowderSnow && !snowing) {
 			return false;
 		}

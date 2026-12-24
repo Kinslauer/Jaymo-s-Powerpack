@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
@@ -56,14 +57,13 @@ public final class SnowFrost {
     public static final int MAX_FACE = 6;
     private static final long MELT_DELAY = 200L;
     private static final long MELT_EVERY = 140L;
-    private static final long REFREEZE_TICKS = 400L;
     private static final float POWDER_CHILL = 0.35f;
     private static final int ICED_HITS = 10;
     private static final long ICED_TICKS = 300L;
     private static final int BASE_PRESSES = 10;
     private static final int PRESSES_PER_BOX_HIT = 2;
     private static final int BOX_AFTER_HITS = 10;
-    private static final int MAX_PRESSES = 30;
+    private static final int MAX_PRESSES = 20;
     private static final int TEAMMATE_PUNCH_PROGRESS = 3;
     private static final double TRAP_HIT_RADIUS = 2.5;
     private static final float SHAKE_SWING = 25.0f;
@@ -158,6 +158,8 @@ public final class SnowFrost {
             SnowFrost.sync(world, target, f);
             return;
         }
+        // a boss is coated and slowed, never iced or frozen solid
+        solid &= !target.getType().builtInRegistryHolder().is(ConventionalEntityTypeTags.BOSSES);
         if (faceShot && target instanceof Player) {
             f.facePoints = Math.min(6.0f, f.facePoints + SnowFrost.facePoints(size));
             SnowFrost.faceImpact(world, target);
@@ -167,7 +169,7 @@ public final class SnowFrost {
             f.points = Math.min(f.points, SnowHooks.EVERYDAY_MAX_POINTS);
         }
         f.lastHit = world.getGameTime();
-        target.setTicksFrozen(Math.max(target.getTicksFrozen(), (int)(Math.min(f.points / 6.0f, 1.0f) * 140.0f)));
+        SnowFrost.chill(target, (int)(Math.min(f.points / 6.0f, 1.0f) * target.getTicksRequiredToFreeze()));
         world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.6), target.getZ(), 4 + (int)(f.points * 3.0f), 0.3, 0.5, 0.3, 0.02);
         if (solid && size >= 3.0f) {
             SnowFrost.freeze(world, target, f);
@@ -176,6 +178,11 @@ public final class SnowFrost {
         }
         SnowFrost.applyStageEffects(target, f);
         SnowFrost.sync(world, target, f);
+    }
+
+    /** Chills {@code target} to {@code ticks} of cold, always short of the point where the game's own freezing starts to hurt. */
+    public static void chill(LivingEntity target, int ticks) {
+        target.setTicksFrozen(Math.max(target.getTicksFrozen(), Math.min(ticks, target.getTicksRequiredToFreeze() - 1)));
     }
 
     private static void climbed(ServerLevel world, LivingEntity target, Frost f, int iceHits) {
@@ -209,7 +216,7 @@ public final class SnowFrost {
         if (!SnowFrost.canAffect(target)) {
             return;
         }
-        if (!SnowHooks.freezesSolid(source)) {
+        if (!SnowHooks.freezesSolid(source) || target.getType().builtInRegistryHolder().is(ConventionalEntityTypeTags.BOSSES)) {
             SnowFrost.hit(world, target, size, false, source);
             return;
         }
@@ -217,7 +224,7 @@ public final class SnowFrost {
         if (!f.frozen) {
             SnowFrost.freeze(world, target, f);
         }
-        int presses = Compat.clamp(10 + Math.round((size - 2.0f) * 4.0f), 10, 30);
+        int presses = Compat.clamp(BASE_PRESSES + Math.round((size - 2.0f) * 4.0f), BASE_PRESSES, MAX_PRESSES);
         f.required = Math.max(f.required, presses);
         SnowFrost.boxHit(world, target, f, Math.round(size * 1.5f));
         f.lastHit = world.getGameTime();
@@ -227,6 +234,7 @@ public final class SnowFrost {
     }
 
     public static void impactAt(ServerLevel world, Vec3 pos, int hits, LivingEntity alreadyHandled) {
+        SnowHooks.impacted(world, pos);
         for (Map.Entry<LivingEntity, Frost> entry : new ArrayList<Map.Entry<LivingEntity, Frost>>(FROST.entrySet())) {
             LivingEntity target = entry.getKey();
             Frost f = entry.getValue();
@@ -252,7 +260,7 @@ public final class SnowFrost {
         if (f == null) {
             return "none";
         }
-        return String.format("stage=%d points=%.2f iced=%s frozen=%s refreeze=%s", f.stage(), Float.valueOf(f.points), f.iced, f.frozen, f.refreezeAt >= 0L);
+        return String.format("stage=%d points=%.2f iced=%s frozen=%s", f.stage(), f.points, f.iced, f.frozen);
     }
 
     public static boolean isFrozen(LivingEntity target) {
@@ -287,7 +295,7 @@ public final class SnowFrost {
     private static void boxHit(ServerLevel world, LivingEntity target, Frost f, int count) {
         f.boxHits += count;
         boolean boxed = f.boxHits >= 10;
-        f.required = Math.min(30, f.required + (boxed ? 2 : 1) * count);
+        f.required = Math.min(MAX_PRESSES, f.required + (boxed ? PRESSES_PER_BOX_HIT : 1) * count);
         for (BlockPos p : f.ice) {
             BlockState here = world.getBlockState(p);
             if (!here.isAir() && !here.canBeReplaced()) continue;
@@ -301,9 +309,6 @@ public final class SnowFrost {
         int over = f.boxHits - 10;
         target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 300, Math.min(4, 1 + over / 4), false, false, true));
         SnowPlacer.snowBox(world, f.ice, Math.min(3, 1 + over / 8));
-        if (over >= 8) {
-            SnowBlow.hurt(world, target, world.damageSources().freeze(), 1.0f + (float)(over - 8) * 0.25f);
-        }
         world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), target.getX(), target.getY(0.5), target.getZ(), 15, 0.8, 1.0, 0.8, 0.1);
         world.playSound(null, target.getX(), target.getY(), target.getZ(), BlockSounds.SNOW_PLACE, SoundSource.PLAYERS, 1.0f, 0.7f);
     }
@@ -347,7 +352,6 @@ public final class SnowFrost {
         f.frozen = false;
         f.ice.clear();
         f.points = 0.0f;
-        f.refreezeAt = -1L;
         f.iced = false;
         f.progress = 0;
         f.boxHits = 0;
@@ -355,8 +359,9 @@ public final class SnowFrost {
         SnowFrost.setModifier(target, (Holder<Attribute>)Attributes.MOVEMENT_SPEED, NO_MOVE, false);
         SnowFrost.setModifier(target, (Holder<Attribute>)Attributes.JUMP_STRENGTH, NO_JUMP, false);
         if (powder && target.isAlive() && target instanceof Player) {
+            // out, but still caked: it falls away by itself, sooner by a fire
             f.points = 4.0f;
-            f.refreezeAt = world.getGameTime() + 400L;
+            f.lastHit = world.getGameTime();
         }
         SnowFrost.sync(world, target, f);
     }
@@ -370,7 +375,7 @@ public final class SnowFrost {
                 boolean bl = inPowder = world.getBlockState(livingEntity.blockPosition()).is(Blocks.POWDER_SNOW) || world.getBlockState(BlockPos.containing((double)livingEntity.getX(), (double)livingEntity.getEyeY(), (double)livingEntity.getZ())).is(Blocks.POWDER_SNOW);
                 if (!inPowder) continue;
                 Frost f = SnowFrost.get(livingEntity);
-                if (f.frozen || f.refreezeAt >= 0L) continue;
+                if (f.frozen) continue;
                 // powder snow coats and slows; it never ices anyone over by itself
                 f.points = Math.min(Math.max(f.points, SnowHooks.EVERYDAY_MAX_POINTS), Math.max(f.points + 0.35f, livingEntity.getPercentFrozen() * 5.0f));
                 f.lastHit = now;
@@ -380,7 +385,8 @@ public final class SnowFrost {
         }
     }
 
-    private static void clearAll(ServerLevel world, LivingEntity target) {
+    /** Every bit of snow and ice off {@code target}. */
+    public static void clearAll(ServerLevel world, LivingEntity target) {
         Frost f = FROST.get(target);
         if (f == null) {
             return;
@@ -391,7 +397,6 @@ public final class SnowFrost {
         f.points = 0.0f;
         f.facePoints = 0.0f;
         f.iced = false;
-        f.refreezeAt = -1L;
         SnowFrost.applyStageEffects(target, f);
         SnowFrost.sync(world, target, f);
         FROST.remove(target);
@@ -429,7 +434,7 @@ public final class SnowFrost {
                     continue;
                 }
                 target.setDeltaMovement(0.0, Math.min(0.0, target.getDeltaMovement().y), 0.0);
-                target.setTicksFrozen(target.getTicksRequiredToFreeze() + 20);
+                SnowFrost.chill(target, target.getTicksRequiredToFreeze());
                 if (target instanceof ServerPlayer) {
                     ServerPlayer player = (ServerPlayer)target;
                     if (SnowHooks.hasStruggle()) {
@@ -468,22 +473,9 @@ public final class SnowFrost {
                     world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), target.getX(), target.getY(0.5), target.getZ(), 2, 0.3, 0.6, 0.3, 0.01);
                 }
             } else if (f.points > 0.0f && now % 20L == 0L && SnowFrost.nearHeat(world, target, f)) {
-                f.refreezeAt = -1L;
                 f.points = Math.max(0.0f, f.points - 1.0f);
                 SnowFrost.thawEffects(world, target, 10);
                 SnowFrost.sync(world, target, f);
-            } else if (f.refreezeAt >= 0L) {
-                long left = f.refreezeAt - now;
-                if (left <= 0L) {
-                    f.refreezeAt = -1L;
-                    SnowFrost.freeze(world, target, f);
-                    SnowFrost.applyStageEffects(target, f);
-                    SnowFrost.sync(world, target, f);
-                    continue;
-                }
-                if (now % 10L == 0L) {
-                    world.sendParticles((ParticleOptions)ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.6), target.getZ(), 2, 0.3, 0.4, 0.3, 0.01);
-                }
             } else if (f.points > 0.0f && now - f.lastHit > 200L && now % 140L == 0L) {
                 f.points = Math.max(0.0f, f.points - 1.0f);
                 world.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), target.getX(), target.getY(0.55), target.getZ(), 14, (double)target.getBbWidth() * 0.4, (double)target.getBbHeight() * 0.25, (double)target.getBbWidth() * 0.4, 0.02);
@@ -495,9 +487,6 @@ public final class SnowFrost {
                 SnowFrost.applyStageEffects(target, f);
             }
             if (f.facePoints >= 1.0f) {
-                if (f.facePoints >= 6.0f) {
-                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, false, false));
-                }
                 float yaw = target.getYHeadRot();
                 float delta = Mth.wrapDegrees((float)(yaw - f.lastYaw));
                 f.lastYaw = yaw;
@@ -527,6 +516,10 @@ public final class SnowFrost {
         }
         if (stage >= 2) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, stage >= 3 ? 1 : 0, false, false, true));
+        }
+        if (f.frozen) {
+            // too numb to strike, as in any shell of ice
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 25, 4, false, false, false));
         }
         SnowFrost.setModifier(target, (Holder<Attribute>)Attributes.JUMP_STRENGTH, NO_JUMP, stage >= 4);
         SnowFrost.setModifier(target, (Holder<Attribute>)Attributes.MOVEMENT_SPEED, NO_MOVE, f.frozen);
@@ -652,7 +645,6 @@ public final class SnowFrost {
         int sentStage = -1;
         int sentFace = -1;
         boolean sentFrozen;
-        long refreezeAt = -1L;
         boolean iced;
         long icedSince;
         int icedHits;

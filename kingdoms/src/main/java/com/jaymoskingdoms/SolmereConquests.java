@@ -82,13 +82,13 @@ public final class SolmereConquests {
 	static final int SETTLES = 4;
 	/** On coming down: the fewest and most ticks before the ruler kneels, and how long a player keeps it from ending by striking their warrior. */
 	static final int LEAST = 20 * 30, LONG = 20 * 150, KEPT_UP = 20 * 20, MOST = 20 * 600;
-	/** Getting nowhere against their ship's side for this long, they are caught on it. */
-	static final int CAUGHT = 20 * 5;
 	/** A player who rules is waited on this long for an answer. */
 	static final int ANSWERS = 20 * 60;
 	/** They remember being struck this long, look for guards and strikers this far off, and the warrior takes a ruler within this. */
 	static final int ANGRY = 20 * 30;
 	static final double GUARDS = 48.0, STRIKERS = 48.0, KNEELS_AT = 5.0;
+	/** Still by their ship this long (ticks) after they came down, her side has caught them. */
+	static final int CAUGHT = 20 * 8;
 	/** This near the one on the throne with a weapon in hand is a challenge. */
 	static final double CHALLENGE = 8.0;
 	/** This near the throne, the one who has it sits down on it. */
@@ -217,9 +217,9 @@ public final class SolmereConquests {
 		int index;
 		@Nullable LivingEntity foe;
 		@Nullable Vec3 goal;
-		/** Where they last got on from beside their ship, and when ({@link #clear}). */
-		@Nullable Vec3 was;
-		long wasAt;
+		/** Which side of their ship they went down by (null until they set out), and whether they are clear of her. */
+		@Nullable Boolean port;
+		boolean clear;
 
 		Soldier(PathfinderMob mob, int realm, int index) {
 			this.mob = mob;
@@ -863,6 +863,11 @@ public final class SolmereConquests {
 			// (straight up from under her they'd only knock their heads on her keel)
 			Vec3 beside = SolmereRaidShip.beside(ship, place);
 			Vec3 by = beside == null ? at : beside;
+			Vec3 out = SolmereRaidShip.outFromUnder(ship, x.mob, place);
+			if (out != null) {
+				x.goal = out;
+				continue;
+			}
 			if (Math.min(at.distanceTo(x.mob.position()), by.distanceTo(x.mob.position())) > AT_POST || !ship.takeAboard(x.mob, place)) {
 				x.goal = by;
 			}
@@ -912,7 +917,6 @@ public final class SolmereConquests {
 			if (x.mob.getVehicle() instanceof Ship ship) {
 				SolmereRaidShip.overboard(ship, x.mob);
 			}
-			clear(scene, x, now);
 			LivingEntity striker = striker(level, scene, x, now);
 			PathfinderMob near = null;
 			double nearD = x.index == 0 ? KNEELS_AT + 1.0 : GUARDS * 2;
@@ -925,7 +929,18 @@ public final class SolmereConquests {
 			}
 			x.foe = striker != null ? striker : near;
 			double a = x.index * Math.PI * 2.0 / PARTY;
-			x.goal = x.index == 0 ? shortOf(x.mob.position(), heart, 2.2) : heart.add(Math.cos(a) * 5.0, 0.0, Math.sin(a) * 5.0);
+			if (x.port == null && scene.ship != null) {
+				x.port = SolmereRaidShip.toPort(scene.ship, x.mob);
+			}
+			// (clear of her once is clear of her: a roof under her would send them up to her and out again for ever)
+			Vec3 off = scene.ship == null || x.clear ? null : SolmereRaidShip.clearOf(scene.ship, x.mob, x.port);
+			x.clear |= scene.ship != null && off == null;
+			if (off != null && now - scene.downAt > CAUGHT && level.noCollision(x.mob, x.mob.getBoundingBox().move(off.subtract(x.mob.position())))) {
+				// (caught in under her side: out from her at once, too quick to follow)
+				x.mob.snapTo(off.x, off.y, off.z, x.mob.getYRot(), 0.0F);
+				x.mob.setDeltaMovement(Vec3.ZERO);
+			}
+			x.goal = off != null ? off : x.index == 0 ? shortOf(x.mob.position(), heart, 2.2) : heart.add(Math.cos(a) * 5.0, 0.0, Math.sin(a) * 5.0);
 		}
 		for (PathfinderMob g : guards) {
 			Soldier nearest = scene.soldiers.values().stream().min(Comparator.comparingDouble(x -> x.mob.distanceToSqr(g))).orElse(lead);
@@ -972,22 +987,6 @@ public final class SolmereConquests {
 		}
 		if (at >= MOST || at >= LEAST && (there || ruler == null) && (guards.isEmpty() || at >= LONG || crowned != null)) {
 			falls(server, level, s, f, ruler, null);
-		}
-	}
-
-	/** Caught against their ship's hull on the way down (it is no wall, to be broken through), they drop out from under her. */
-	private static void clear(Scene scene, Soldier x, long now) {
-		if (scene.ship == null || !scene.ship.getBoundingBox().inflate(2.0).intersects(x.mob.getBoundingBox())) {
-			x.was = null;
-			return;
-		}
-		if (x.was == null || x.was.distanceTo(x.mob.position()) > 1.0) {
-			x.was = x.mob.position();
-			x.wasAt = now;
-		} else if (now - x.wasAt >= CAUGHT) {
-			x.was = null;
-			x.mob.setDeltaMovement(Vec3.ZERO);
-			x.mob.snapTo(x.mob.getX(), Math.min(x.mob.getY(), scene.ship.getBoundingBox().minY - x.mob.getBbHeight() - 0.5), x.mob.getZ(), x.mob.getYRot(), 0.0F);
 		}
 	}
 

@@ -382,6 +382,11 @@ public final class Tales {
 		return player.getAttached(STATE);
 	}
 
+	static @Nullable Run runOf(ServerPlayer player, String taleId) {
+		State s = stateOrNull(player);
+		return s == null ? null : s.runs.stream().filter(r -> r.tale.equals(taleId)).findFirst().orElse(null);
+	}
+
 	static @Nullable Run run(ServerPlayer player, String instance) {
 		State s = stateOrNull(player);
 		if (s != null) {
@@ -648,6 +653,11 @@ public final class Tales {
 			BurntCity.City city = BurntCity.wanted(level, home);
 			return city == null ? home : BurntCity.mark(city, Tale.string(p, "mark", ""));
 		}
+		if (Tale.string(p, "at", "").equals("wall")) {
+			// (Dob's wall: read off its layout, which is put up the first time it is asked for)
+			DobsWall.Farm farm = DobsWall.wanted(level, home);
+			return farm == null ? home : DobsWall.mark(farm, Tale.string(p, "mark", "wall"));
+		}
 		RandomSource random = level.getRandom();
 		String fromKey = Tale.string(p, "from", "home");
 		BlockPos from = fromKey.equals("home") ? home : place(level, run, tale, fromKey, depth + 1);
@@ -780,6 +790,9 @@ public final class Tales {
 			BurntCity.City city = BurntCity.of(level);
 			return city != null && BurntCity.stands(city, Tale.string(p, "mark", "")) ? at : null;
 		}
+		if (p != null && Tale.string(p, "at", "").equals("wall")) {
+			return DobsWall.of(level, BlockPos.of(run.home)) != null ? at : null;
+		}
 		String kind = p == null ? "near" : Tale.string(p, "at", "near");
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
@@ -878,20 +891,23 @@ public final class Tales {
 
 	/** One of the tales that start {@code by} this way and suit (a giver's trade {@code job}; a player, if given), by their weights; or null. */
 	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random) {
-		return pick(by, job, player, random, false);
+		return pick(by, job, player, random, false, null);
 	}
 
 	/**
 	 * A tale that starts {@code by} this way and suits {@code job}, by weight. With no player to weigh it for, a tale that
 	 * {@code needs} something (a later part of a story) is left out: it's drawn only for the player it's meant for.
-	 * {@code later}: only those.
+	 * {@code later}: only those. {@code asker}: who would tell it, if that is known (some tales are a woman's to tell).
 	 */
-	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random, boolean later) {
+	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random, boolean later, @Nullable LivingEntity asker) {
 		List<Tale> suit = new ArrayList<>();
 		int total = 0;
 		for (Tale tale : Tale.all()) {
 			boolean needs = !Tale.strings(tale.start().get("needs")).isEmpty();
 			if (!tale.by().equals(by) || player != null && !fits(player, tale) || player == null && needs || later && !needs) {
+				continue;
+			}
+			if (asker != null && !tells(tale, asker)) {
 				continue;
 			}
 			List<String> jobs = Tale.strings(tale.start().get("jobs"));
@@ -914,6 +930,11 @@ public final class Tales {
 		return suit.get(0);
 	}
 
+	/** Whether {@code asker} can be the one who tells {@code tale}: {@code "female": true} at its start is a woman's. */
+	private static boolean tells(Tale tale, LivingEntity asker) {
+		return !Tale.flag(tale.start(), "female") || McaCompat.female(asker);
+	}
+
 	private static String job(LivingEntity who) {
 		return who instanceof Villager v ? BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath() : "";
 	}
@@ -927,7 +948,7 @@ public final class Tales {
 			return null;
 		}
 		String job = job(giver);
-		Tale tale = pick("giver", job, null, level.getRandom());
+		Tale tale = pick("giver", job, null, level.getRandom(), false, giver);
 		if (tale == null) {
 			return null;
 		}
@@ -943,9 +964,9 @@ public final class Tales {
 	static boolean begin(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, Quest offer) {
 		Tale held = Tale.get(offer.template().substring(QUEST.length()));
 		// (the next part of a story this player is in comes first; then the giver's own tale, or another that suits them)
-		Tale tale = pick("giver", job(giver), player, level.getRandom(), true);
+		Tale tale = pick("giver", job(giver), player, level.getRandom(), true, giver);
 		if (tale == null) {
-			tale = held != null && fits(player, held) ? held : pick("giver", job(giver), player, level.getRandom());
+			tale = held != null && fits(player, held) && tells(held, giver) ? held : pick("giver", job(giver), player, level.getRandom(), false, giver);
 		}
 		if (tale == null) {
 			return false;
@@ -1760,6 +1781,10 @@ public final class Tales {
 		}
 		if (kind.equals("talk") && speaker != null && is(run, who, speaker)) {
 			say(player, run, step, speaker, 0);
+		} else if (kind.equals("talk") && speaker != null && Tale.flag(step, "speaks_up")
+			&& TaleScenes.who(level, player, run, who) instanceof LivingEntity next && next.isAlive() && next.distanceTo(player) < Menus.REACH) {
+			// (another of those standing there says the next thing, without being asked)
+			say(player, run, step, next, 0);
 		} else if (kind.equals("name") && speaker != null && is(run, who, speaker)) {
 			TaleWays.name(level, player, run, step, speaker);
 		}

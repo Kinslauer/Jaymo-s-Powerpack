@@ -59,6 +59,11 @@ final class ChildLife {
 	private ChildLife() {
 	}
 
+	/** The children's play time: the afternoon, after school and before homework. */
+	static boolean playTime(long timeOfDay) {
+		return timeOfDay >= SCHOOL_TO && timeOfDay < PLAY_TO;
+	}
+
 	static void register() {
 		java.util.Objects.requireNonNull(STUDIES);
 		java.util.Objects.requireNonNull(GRADUATED);

@@ -20,6 +20,7 @@ import org.joml.Quaternionfc;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Platform;
 import com.jaymoskitchen.snow.Snow;
+import com.jaymoskitchen.snow.SnowHooks;
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.entity.SnowmanEntity;
 import com.jaymoskitchen.snow.event.SnowInteractHandler;
@@ -59,7 +60,19 @@ public final class SnowNetworking {
             return;
         }
         last[arm] = now;
-        PENDING_THROWS.add(new PendingThrow(player.getUUID(), left, now + (long)BARRAGE_WINDUP_TICKS));
+        PENDING_THROWS.add(new PendingThrow(player.getUUID(), left, now + (long)BARRAGE_WINDUP_TICKS, 0.0f));
+        SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), left));
+    }
+
+    /** Both of {@code player}'s arms swing over, for everyone who sees them. */
+    public static void throwBothArms(ServerPlayer player) {
+        SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), true));
+        SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), false));
+    }
+
+    /** That arm swings and a ball of {@code size} made of nothing leaves it a moment after ({@link SnowHooks#conjureThrow}). */
+    public static void queueConjured(ServerPlayer player, boolean left, float size) {
+        PENDING_THROWS.add(new PendingThrow(player.getUUID(), left, player.level().getGameTime() + BARRAGE_WINDUP_TICKS, size));
         SnowNetworking.sendToSelfAndTracking(player, new ArmThrowS2C(player.getId(), left));
     }
 
@@ -131,7 +144,11 @@ public final class SnowNetworking {
                 if (world.getGameTime() < t.fireAt()) continue;
                 it.remove();
                 if (player.isSpectator() || SnowballChunkItem.isTwoHanded(player.getMainHandItem())) continue;
-                BigSnowballEntity.barrageThrow(world, (Player)player, t.left());
+                if (t.conjured() > 0.0f) {
+                    BigSnowballEntity.conjuredThrow(world, player, t.left(), t.conjured());
+                } else {
+                    BigSnowballEntity.barrageThrow(world, (Player)player, t.left());
+                }
             }
         });
     }
@@ -290,7 +307,7 @@ public final class SnowNetworking {
         }
     }
 
-    private record PendingThrow(UUID player, boolean left, long fireAt) {
+    private record PendingThrow(UUID player, boolean left, long fireAt, float conjured) {
     }
 }
 

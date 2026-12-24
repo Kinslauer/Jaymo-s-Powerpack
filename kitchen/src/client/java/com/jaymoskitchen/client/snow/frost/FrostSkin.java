@@ -45,14 +45,14 @@ public final class FrostSkin {
     private FrostSkin() {
     }
 
-    public static void render(PoseStack matrices, SubmitNodeCollector queue, int light, PlayerModel model, float cold, boolean firstPerson) {
-        if (cold < 0.03f) {
-            return;
-        }
-        int color = -1;
+    public static void render(PoseStack matrices, SubmitNodeCollector queue, int light, PlayerModel model, ColdLook cold, boolean firstPerson) {
         ModelPart root = model.root();
-        FrostSkin.layer(matrices, queue, light, model, root, RenderTypes.entityTranslucent((Identifier)FrostSkin.iceFor(cold)), color, 1.07f, firstPerson);
-        FrostSkin.layer(matrices, queue, light, model, root, RenderTypes.entityTranslucent((Identifier)FrostSkin.snowFor(cold)), color, 1.13f, firstPerson);
+        if (cold.ice() >= MIN_COLD) {
+            FrostSkin.layer(matrices, queue, light, model, root, RenderTypes.entityTranslucent(FrostSkin.iceFor(cold.ice())), -1, ICE_INFLATE, firstPerson);
+        }
+        if (cold.snow() >= MIN_COLD) {
+            FrostSkin.layer(matrices, queue, light, model, root, RenderTypes.entityTranslucent(FrostSkin.snowFor(cold.snow())), -1, SNOW_INFLATE, firstPerson);
+        }
     }
 
     public static void renderSnow(PoseStack matrices, SubmitNodeCollector queue, int light, PlayerModel model, float amount, boolean firstPerson) {

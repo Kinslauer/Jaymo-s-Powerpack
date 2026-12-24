@@ -51,6 +51,8 @@ public final class CreeperWard {
     private static final int SIEGE_CHECK_TICKS = 200;
     /** How often creepers at the edge are tested for repulsion (ticks). */
     private static final int REPULSE_CHECK_TICKS = 20;
+    /** How often the creepers in and near the wards are looked over. */
+    private static final int WEAKEN_TICKS = 10;
     /** Ward colour (bluish magical shimmer). */
     private static final int WARD_COLOUR = 0x4488FF;
     /**
@@ -71,9 +73,9 @@ public final class CreeperWard {
     /** Creepers currently weakened by a ward (their UUIDs). */
     private static final Set<UUID> WEAKENED = new HashSet<>();
 
-    /** Unpacks a packed chunk position into x and z coordinates. */
-    private static int unpackX(long packed) { return (int)(packed >> 32); }
-    private static int unpackZ(long packed) { return (int)packed; }
+    /** Unpacks a packed chunk position into x and z coordinates (x is the low half, as {@link ChunkPos#pack} lays them). */
+    private static int unpackX(long packed) { return ChunkPos.getX(packed); }
+    private static int unpackZ(long packed) { return ChunkPos.getZ(packed); }
 
     private CreeperWard() {
     }
@@ -102,7 +104,9 @@ public final class CreeperWard {
             }
 
             // Weaken/strengthen creepers inside/outside wards
-            weakenCreepersInWards(level);
+            if (now % WEAKEN_TICKS == 0) {
+                weakenCreepersInWards(level);
+            }
         });
     }
 
@@ -284,8 +288,7 @@ public final class CreeperWard {
     	}
 
     	// Find creepers near warded chunks (within 32 blocks of boundary)
-    	for (Creeper creeper : level.getEntitiesOfClass(Creeper.class,
-    			searchBoxAroundWards(wardedChunks), Creeper::isAlive)) {
+    	for (Creeper creeper : creepersNear(level, wards)) {
     		ChunkPos creeperChunk = creeper.chunkPosition();
     		boolean atEdge = false;
     		for (int dx = -1; dx <= 1 && !atEdge; dx++) {
@@ -351,8 +354,7 @@ public final class CreeperWard {
     	}
 
     	// Search only near warded chunks (within 32 blocks of each)
-    	for (Creeper creeper : level.getEntitiesOfClass(Creeper.class,
-    			searchBoxAroundWards(wardedChunks), Creeper::isAlive)) {
+    	for (Creeper creeper : creepersNear(level, wards)) {
     		long key = creeper.chunkPosition().pack();
     		boolean inWard = wardedChunks.contains(key);
     		boolean wasWeakened = WEAKENED.contains(creeper.getUUID());
@@ -375,8 +377,19 @@ public final class CreeperWard {
     	});
     }
 
-    /** Builds a search AABB that covers all warded chunks plus a 32-block margin. */
-    private static AABB searchBoxAroundWards(Set<Long> wardedChunks) {
+    /** The creepers in or near each ward. A box a ward: one round them all would take in the whole land between two kingdoms. */
+    private static Set<Creeper> creepersNear(ServerLevel level, Map<String, List<Long>> wards) {
+    	Set<Creeper> near = new HashSet<>();
+    	for (List<Long> chunks : wards.values()) {
+    		if (!chunks.isEmpty()) {
+    			near.addAll(level.getEntitiesOfClass(Creeper.class, searchBoxAroundWard(chunks), Creeper::isAlive));
+    		}
+    	}
+    	return near;
+    }
+
+    /** Builds a search AABB that covers a ward's chunks plus a 32-block margin. */
+    private static AABB searchBoxAroundWard(List<Long> wardedChunks) {
     	double minX = Double.MAX_VALUE, minY = -64, minZ = Double.MAX_VALUE;
     	double maxX = -Double.MAX_VALUE, maxY = 320, maxZ = -Double.MAX_VALUE;
     	for (long packed : wardedChunks) {

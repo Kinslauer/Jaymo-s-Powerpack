@@ -39,6 +39,9 @@ public final class CryoWall {
 	private CryoWall() {
 	}
 
+	/** How strong the avalanche is, of 5: 9 blocks wide, 50 long. */
+	static final int SLOPE = 2;
+
 	static void cast(ServerPlayer player) {
 		if (!Powers.has(player, CryoPower.INSTANCE) || !player.isAlive() || player.isSpectator()) {
 			return;
@@ -55,7 +58,25 @@ public final class CryoWall {
 			CryoRampart.surge(player);
 			return;
 		}
+		// Sprint + X on a snowy slope: the snow above comes down instead
+		if (player.isSprinting() && (CryoPower.mastered(player) || player.isCreative()) && slope(player)) {
+			CryoPower.cooldown(player, CryoState.WALL, CryoRampart.COOLDOWN);
+			return;
+		}
 		raise(player);
+	}
+
+	/** The snow uphill of {@code player} breaks loose and comes down past them and theirs; false if there's no such slope. */
+	static boolean slope(ServerPlayer player) {
+		if (!player.onGround() && !CryoSlide.active(player) || !com.jaymospowers.compat.KitchenSnow.loosen(player, true, SLOPE)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		CryoMoves.begin(player, CryoMoves.WALL);
+		com.jaymospowers.core.Mastery.used(player);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.4F);
+		com.jaymospowers.core.Shakes.around(level, player.position(), 24.0, 0.6F);
+		return true;
 	}
 
 	/** (0.18.107) The wall itself, without the Cryokinesis checks (Rime lends it, {@link CryoLent}). */

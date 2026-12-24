@@ -1,5 +1,6 @@
 package com.jaymospowers.power.cryo;
 
+import com.jaymospowers.compat.KitchenSnow;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -22,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * lays a stack of Frostbite on what it strikes. The bitten keep slowing and hurting after the move is over: each second a
  * little freezing harm for every stack, and a slowness that deepens with the stacks. The stacks hold for {@link #HOLD_TICKS}
  * after the last new one, then thaw one a second. Whatever can't freeze (a stray, a snow golem, someone in leather) is never
- * bitten.
+ * bitten. The stacks show as ice crusting the body, thicker the more there are, falling away as they thaw ({@link KitchenSnow}).
  */
 public final class CryoFrostbite {
 	// ---- tuning ----
@@ -67,6 +68,7 @@ public final class CryoFrostbite {
 		b.lastAdded = now;
 		b.thawed = now;
 		b.stacks = Math.min(MAX, b.stacks + stacks);
+		KitchenSnow.ice(target, b.stacks);
 	}
 
 	/** {@code entity}'s Frostbite stacks now. */
@@ -84,6 +86,7 @@ public final class CryoFrostbite {
 			LivingEntity target = e.getKey();
 			Bite b = e.getValue();
 			if (!target.isAlive() || target.isRemoved() || b.stacks <= 0) {
+				KitchenSnow.ice(target, 0);
 				it.remove();
 				continue;
 			}
@@ -91,7 +94,9 @@ public final class CryoFrostbite {
 			long now = level.getGameTime();
 			if (now - b.last > HOLD_TICKS && now - b.thawed >= THAW_TICKS) {
 				b.thawed = now;
-				if (--b.stacks <= 0) {
+				--b.stacks;
+				KitchenSnow.ice(target, b.stacks);
+				if (b.stacks <= 0) {
 					it.remove();
 					continue;
 				}

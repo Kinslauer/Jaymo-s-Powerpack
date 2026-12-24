@@ -30259,3 +30259,42 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - Between the parts she comes to ask what you saw. What you tell her, and how the letter ends, decide what she does with her life.
 - `GoldenHand`, `BurntCity`; `Tales` places `"at": "burnt"`, clues with a `spot`, items with `keep` and `pages`.
 - Built, with game tests for its beginning and the city; not played.
+
+## 0.25.16 (2026-12-24): Creeper wards search less, and Solmeri raiders get clear of their ship (#4064)
+
+- A kingdom's creeper ward now looks for creepers round that kingdom only. With two warded kingdoms far apart it searched all the land between them, every tick, which slowed the whole server; and it had east and south mixed up, so away from the world's middle the ward often missed the creepers inside it.
+- Solmeri raiders coming down on a kingdom no longer catch under the side of their own ship and hang there: they go out past her side first, always by the side they set out for, and once clear they stay clear. Those going back up to her go round her side too.
+- Two new game tests check that Cryokinesis' snow freezes a body solid without hurting it, and that snow packs a Flash Freeze shell thicker.
+
+## 0.25.17 (2026-12-24): Giant snowballs bring snowy slopes down (#4066)
+
+- A Cryokinesis user's giant ball coming down on a snowy slope sets the slope sliding, downhill from where it struck. The world's disaster setting still rules whether slides happen.
+- Companions close by a Cryokinesis user lend their arms to the giant ball.
+
+## 0.25.18 (2026-12-24): Snowmen stay where they were made (#4067)
+
+- A snowman or snow golem made on a roof or a wall is no longer put down in the street.
+
+## 0.25.19 (2026-12-24): Avalanches at the foot of a slope (#4068)
+
+- An avalanche catches people all the way down the slope. Before, it passed over anyone more than 12 blocks below where it started.
+- A Cryokinesis user can bring one down on purpose.
+
+## 0.25.20 (2026-12-24): Townsfolk play in the snow (#4069)
+
+- Children have snowball fights in their play time. Throw a snowball at a child or a good-natured soul, outside combat mode, and they may throw back. Guards, the grumpy and anyone you've wronged still mind.
+- They can meet a big ball in the air with you, quicker or slower by their skill.
+- Children roll snowmen in the square, dress them, and lie down to make snow angels. Their snowmen stand until they melt.
+- At Midwinter and Christmas somebody calls a snowball fight in the square. Stand in the ring when it starts and you're in; the last one standing takes the purse.
+- There's a snowman contest too. Build one in the square, and the best is picked at dusk, with a purse if you're there. A townsperson gifted with cold may wake the winner.
+- Lift a big snowball and tell somebody "Give me a hand": they stand by and your throw goes farther. Friends come for nothing, others may want a coin.
+
+## 0.25.21 (2026-12-24): The One Who Came Down - a quest about a farmhand who is too strong (#4070)
+
+- A farmer who is a woman may ask a player with a power to find out about her hand, Dob: `the_one_who_came_down`, about two game days.
+  He can be hidden, told to go, stood by, or (if the unanswered letter was read aloud on Solmere) argued free.
+- `DobsWall`: a small barn and a wall of heavy stones go up on open ground near the farm. The wall is begun, then whole, or a course lower
+  if he hides whose it is. He carries a loaded cart (block displays) on his shoulder until he is told who is looking for him.
+- `CameDown`: what the tale and Jaymo's Powers ask each other. Whoever attacks the town by the farm is who he goes for if he stays.
+- Tales: `"body": "solmeri"`, `"at": "wall"`, `speaks_up`, `evening`, `"female"` on a start, the scene moves `gold`, `wall` and `wall_top`.
+- Game tests: the wall's stages, the fight, his staying, two of the endings. Not played.

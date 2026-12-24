@@ -1,6 +1,7 @@
 package com.jaymospowers.power.cryo;
 
 import com.jaymospowers.core.AbilityPower;
+import com.jaymospowers.core.AirClash;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.fx.WaterInkFx;
 import java.util.ArrayList;
@@ -50,6 +51,9 @@ public final class CryoSpikes {
 	static final float LINE_DAMAGE = 5.0F, BIG_SPIKE_DAMAGE = 6.5F, THROW_DAMAGE = 6.0F;
 	static final double BIG_SPIKE_REACH = 16.0, BIG_SPIKE_LAUNCH = 1.05;
 	static final double THROW_RANGE = 22.0, THROW_SPLASH = 2.6;
+	/** How fast the Ice Throw flies (blocks a tick), how big it counts in a clash, and how often it's drawn on (ticks). */
+	static final double THROW_SPEED = 2.2, THROW_SIZE = 1.4;
+	static final int THROW_SHOWN = 4;
 	static final int LINE_COOLDOWN = 140, THROW_COOLDOWN = 90;
 	static final int SLOW_TICKS = 70, FREEZE_TICKS = 90;
 
@@ -110,6 +114,7 @@ public final class CryoSpikes {
 		}
 		TEMP_BLOCKS.clear();
 		LINES.clear();
+		LUMPS.clear();
 	}
 
 	/** Erupting line of ice or amethyst spikes along {@code player}'s horizontal look. */
@@ -168,43 +173,141 @@ public final class CryoSpikes {
 		}
 	}
 
-	/** Heavy tumbling ice or amethyst chunk thrown straight ahead, shattering in 3D shards on impact. */
+	/** One Ice Throw in the air: a tumbling lump of ice (or Prism's amethyst) flying dead straight till it meets something. */
+	private static final class Lump extends AirClash.Shot {
+		final ServerPlayer owner;
+		final ServerLevel level;
+		final boolean amethyst;
+		Vec3 pos, dir;
+		double left = THROW_RANGE;
+		int age;
+		boolean over;
+
+		Lump(ServerPlayer owner, Vec3 pos, Vec3 dir, boolean amethyst) {
+			super(owner, THROW_SIZE);
+			this.owner = owner;
+			this.level = owner.level();
+			this.pos = pos;
+			this.dir = dir;
+			this.amethyst = amethyst;
+		}
+
+		int color() {
+			return this.amethyst ? WaterInkFx.AMETHYST : WaterInkFx.ICE;
+		}
+
+		/** Drawn from here on for {@code ticks}, {@code far} blocks along its way. */
+		void show(double far, int ticks) {
+			Vec3 to = this.pos.add(this.dir.scale(far));
+			MagicFx.boulder(this.level, this.pos, to, 0.65F, this.color(), ticks);
+			MagicFx.shard(this.level, this.pos, to, 1.1F, this.color(), ticks);
+		}
+
+		@Override
+		protected Vec3 at() {
+			return this.pos;
+		}
+
+		@Override
+		protected void moveTo(Vec3 at) {
+			this.pos = at;
+		}
+
+		@Override
+		protected boolean gone() {
+			return this.over;
+		}
+
+		@Override
+		protected void breaks() {
+			this.over = true;
+			WaterInkFx.iceSpikeBurst(this.level, this.pos, 1.2F, this.color());
+			this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.9F);
+		}
+
+		@Override
+		protected void sent(Vec3 dir) {
+			this.dir = dir;
+			this.left = THROW_RANGE;
+			this.age = 0;
+		}
+	}
+
+	private static final List<Lump> LUMPS = new ArrayList<>();
+
+	/** Heavy tumbling ice or amethyst chunk thrown straight ahead, shattering in 3D shards on impact. It can lock in the air ({@link AirClash}). */
 	public static void iceThrow(ServerPlayer player, boolean amethyst) {
-		ServerLevel level = player.level();
-		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
-		Vec3 end = eye.add(look.scale(THROW_RANGE));
-		BlockHitResult blockHit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-		Vec3 stop = blockHit.getType() == HitResult.Type.MISS ? end : blockHit.getLocation();
-		AABB box = player.getBoundingBox().expandTowards(look.scale(THROW_RANGE)).inflate(0.8);
-		EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, player, eye, stop, box,
-			e -> e instanceof LivingEntity l && foe(player, l), 0.5F);
+		Vec3 from = player.getEyePosition().add(look.scale(0.8));
+		LUMPS.add(new Lump(player, from, look, amethyst));
+		player.level().playSound(null, from.x, from.y, from.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.9F, 0.7F);
+		if (!amethyst) {
+			CryoPower.cooldown(player, CryoState.SHARDS, THROW_COOLDOWN);
+			CryoMoves.begin(player, CryoMoves.SHARDS);
+		}
+	}
+
+	/** One tick of a lump's flight. False once it's spent. */
+	private static boolean fly(Lump lump) {
+		if (lump.over || !lump.owner.isAlive() || lump.owner.level() != lump.level) {
+			lump.over = true;
+			return false;
+		}
+		Vec3 from = lump.pos;
+		double step = Math.min(THROW_SPEED, lump.left);
+		Vec3 to = from.add(lump.dir.scale(step));
+		if (lump.fly(lump.level, from, to)) {
+			if (lump.over) {
+				return false;
+			}
+			// grinding against whatever it met
+			if (lump.age++ % THROW_SHOWN == 0) {
+				lump.show(0.05, THROW_SHOWN + 1);
+			}
+			return true;
+		}
+		BlockHitResult blockHit = lump.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, lump.owner));
+		Vec3 stop = blockHit.getType() == HitResult.Type.MISS ? to : blockHit.getLocation();
+		EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(lump.level, lump.owner, from, stop, new AABB(from, stop).inflate(0.8),
+			e -> e instanceof LivingEntity l && foe(lump.owner, l), 0.5F);
 		if (entityHit != null) {
 			stop = entityHit.getLocation();
 		}
-		int color = amethyst ? WaterInkFx.AMETHYST : WaterInkFx.ICE;
+		if (lump.age++ % THROW_SHOWN == 0) {
+			// (as far as it'll get before it's drawn again, never through what's in its way)
+			HitResult ahead = lump.level.clip(new ClipContext(from, from.add(lump.dir.scale(Math.min(lump.left, THROW_SPEED * THROW_SHOWN))),
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, lump.owner));
+			double far = entityHit != null ? from.distanceTo(stop) : from.distanceTo(ahead.getLocation());
+			lump.show(far, Math.max(1, (int)Math.ceil(far / THROW_SPEED)));
+		}
+		lump.pos = stop;
+		lump.left -= step;
+		if (entityHit == null && blockHit.getType() == HitResult.Type.MISS && lump.left > 1.0E-3) {
+			return true;
+		}
+		lump.over = true;
+		shatter(lump, stop);
+		return false;
+	}
+
+	private static void shatter(Lump lump, Vec3 at) {
+		ServerPlayer player = lump.owner;
+		ServerLevel level = lump.level;
+		boolean amethyst = lump.amethyst;
+		int color = lump.color();
 		float strength = amethyst ? 1.0F : CryoPower.strength(player);
-		int flightTicks = Math.max(4, Math.min(14, (int)(eye.distanceTo(stop) / 2.2)));
-		Vec3 from = eye.add(look.scale(0.8));
-		MagicFx.boulder(level, from, stop, 0.65F, color, flightTicks);
-		MagicFx.shard(level, from, stop, 1.1F, color, flightTicks);
 		double splash = AbilityPower.size(player, THROW_SPLASH);
-		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new AABB(stop, stop).inflate(splash), e -> foe(player, e))) {
+		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(splash), e -> foe(player, e))) {
 			foe.hurtServer(level, player.damageSources().playerAttack(player), THROW_DAMAGE * strength);
 			foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 1), player);
 			if (!amethyst && foe.canFreeze()) {
 				foe.setTicksFrozen(Math.min(foe.getTicksRequiredToFreeze() + FREEZE_TICKS, foe.getTicksFrozen() + FREEZE_TICKS));
 			}
 		}
-		MagicFx.blast(level, stop, (float)splash * 0.85F, color, 10);
-		WaterInkFx.iceSpikeBurst(level, stop, (float)splash, color);
-		level.playSound(null, from.x, from.y, from.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.9F, 0.7F);
-		level.playSound(null, stop.x, stop.y, stop.z,
+		MagicFx.blast(level, at, (float)splash * 0.85F, color, 10);
+		WaterInkFx.iceSpikeBurst(level, at, (float)splash, color);
+		level.playSound(null, at.x, at.y, at.z,
 			amethyst ? SoundEvents.AMETHYST_CLUSTER_BREAK : SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.3F, 0.75F);
-		if (!amethyst) {
-			CryoPower.cooldown(player, CryoState.SHARDS, THROW_COOLDOWN);
-			CryoMoves.begin(player, CryoMoves.SHARDS);
-		}
 	}
 
 	/** Finds an aimed living foe within {@code reach} for Big Spike. */
@@ -219,6 +322,7 @@ public final class CryoSpikes {
 	}
 
 	private static void tick(MinecraftServer server) {
+		LUMPS.removeIf(lump -> !fly(lump));
 		long now = server.overworld().getGameTime();
 		for (Iterator<Line> it = LINES.iterator(); it.hasNext(); ) {
 			Line line = it.next();

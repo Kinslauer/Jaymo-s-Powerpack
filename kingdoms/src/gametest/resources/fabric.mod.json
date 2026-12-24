@@ -36,7 +36,8 @@
 			"com.jaymoskingdoms.primal.CassowaryTests",
 			"com.jaymoskingdoms.primal.LogSnakeTests",
 			"com.jaymoskingdoms.wild.BeastWaysTests",
-			"com.jaymoskingdoms.SnowPlayTests"
+			"com.jaymoskingdoms.SnowPlayTests",
+			"com.jaymoskingdoms.SnowTownTests"
 		]
 	},
 	"mixins": [

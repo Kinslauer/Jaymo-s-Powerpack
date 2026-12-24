@@ -212,6 +212,9 @@ public final class LieDown {
 		if (player.isSleeping() || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
+		if (com.jaymoskitchen.snow.SnowHooks.lieInSnow(player)) {
+			return;
+		}
 		BlockPos at = ground(player);
 		if (at == null) {
 			player.sendOverlayMessage(Component.translatable("floor.jaymoskitchen.cant"));
