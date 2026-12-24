@@ -107,6 +107,11 @@ public final class SolmeriKin {
 		return player instanceof ServerPlayer p && e.getUUID().equals(McaCompat.spouse(p));
 	}
 
+	/** Called by Powers (reflection): whether {@code e} was born past the ring of sea ("ringward", in the city). */
+	public static boolean ringward(Entity e) {
+		return HeritageVariants.of(e) == HeritageVariants.Variant.ISLANDBORN;
+	}
+
 	/** A ring held out to {@code e}, one of the Solmeri they may not court: turned down. */
 	public static boolean refuses(ServerPlayer player, LivingEntity e) {
 		if (!solmeri(e) || courts(player, e) || !(e.level() instanceof ServerLevel level)) {

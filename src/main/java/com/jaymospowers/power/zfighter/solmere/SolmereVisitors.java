@@ -187,7 +187,7 @@ public final class SolmereVisitors {
 
 	/** {@code player} struck {@code victim}, one of them. */
 	static void struck(ServerPlayer player, LivingEntity victim) {
-		if (!SolmereDuel.allowed(player, victim) && !SolmereThrone.allowed(player, victim)) {
+		if (!SolmereDuel.allowed(player, victim) && !SolmereTesters.struck(player, victim) && !SolmereThrone.allowed(player, victim)) {
 			cross(player, Solmeri.child(victim) ? "child" : "struck");
 		}
 	}
@@ -269,7 +269,13 @@ public final class SolmereVisitors {
 		}
 		v = new Visit(Math.min(v.here() + 20, DAY * 2), now, v.told(), v.crossed(), v.earned());
 		player.setAttached(VISIT, v);
-		if (player.isCreative() || v.crossed() || welcome(player)) {
+		if (player.isCreative() || v.crossed()) {
+			return;
+		}
+		if (welcome(player)) {
+			if (SolmereArms.ringward(player) && !SolmereThrone.holds(player)) {
+				sneer(level, player, now, "sneer.ringward", 4);
+			}
 			return;
 		}
 		if (inCastle(player.blockPosition())) {
@@ -290,11 +296,18 @@ public final class SolmereVisitors {
 			if (teller != null && !SolmereDuel.dueling(teller) && !teller.isPassenger()) {
 				SENT_TO.put(player.getUUID(), teller.getUUID());
 			}
-		} else if (now - SNEERED.getOrDefault(player.getUUID(), now - SNEER_GAP / 2) > SNEER_GAP) {
+		} else {
+			sneer(level, player, now, "sneer", 8);
+		}
+	}
+
+	/** Now and then whoever is near has something to say of {@code player}: one of {@code n} ways to say {@code key}. */
+	private static void sneer(ServerLevel level, ServerPlayer player, long now, String key, int n) {
+		if (now - SNEERED.getOrDefault(player.getUUID(), now - SNEER_GAP / 2) > SNEER_GAP) {
 			PathfinderMob near = Solmeri.nearest(level, player, 10.0);
 			if (near != null) {
 				SNEERED.put(player.getUUID(), now);
-				Solmeri.say(near, Solmeri.line(near, "sneer", 8));
+				Solmeri.say(near, Solmeri.line(near, key, n));
 			}
 		} else {
 			SNEERED.putIfAbsent(player.getUUID(), now);

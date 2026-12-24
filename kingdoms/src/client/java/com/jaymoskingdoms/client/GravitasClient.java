@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Gravitas;
 import com.jaymoskingdoms.GravitasPlayers;
+import com.jaymoskingdoms.HeritagePaths;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -56,7 +57,8 @@ final class GravitasClient {
 			return;
 		}
 		Vec2 move = player.input.getMoveVector();
-		float speed = GravitasPlayers.SPEED[Mth.clamp(Gravitas.steady(player), 0, GravitasPlayers.SPEED.length - 1)] * (player.isSprinting() ? GravitasPlayers.SPRINT : 1.0F);
+		float speed = GravitasPlayers.SPEED[Mth.clamp(Gravitas.steady(player), 0, GravitasPlayers.SPEED.length - 1)] * (player.isSprinting() ? GravitasPlayers.SPRINT : 1.0F)
+			* HeritagePaths.sails(player);
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 want = player.getLookAngle().scale(move.y).add(new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw)).scale(move.x));
 		if (want.lengthSqr() > 1.0) {

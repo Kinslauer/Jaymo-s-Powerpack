@@ -2401,7 +2401,9 @@ public final class LifeStory {
 		BlockPos home = (HOME_WILD.contains(start) || start == Start.VILLAGE) && !SKIPPING ? homeLand(level, heritage, spawn, setOut) : null;
 		BlockPos wildFrom = home != null && start != Start.VILLAGE ? home : spawn;
 		int wildMin = wildFrom == spawn ? WILD_MIN : 0, wildMax = wildFrom == spawn ? WILD_MAX : HOME_NEAR;
-		switch (start) {
+		// (a Solmeri of the blood that stayed wakes in an ordinary town, whose people know nothing of it)
+		boolean stayed = start == Start.BLOODLINE && GravitasPlayers.stayed(player);
+		switch (stayed ? Start.HAVEN : start) {
 			case CITY -> {
 				// a capital nobody else started in; with every one taken, the wild
 				Faction city = capital(server, random, f -> freePlace(level, f.seat()));
@@ -2900,13 +2902,13 @@ public final class LifeStory {
 			case BLOODLINE -> {
 				// (Andy 2026-12-11, round 1 "land") woken where the blood's own wake: a Verdant on the Verdant World (as its own
 				// road), a Stoneborn in a cave under the mountains (without the cave road's sickness), a Bio-built at the Mad
-				// Tinkerer's bench, a Solmeri in the great city on Solmere, the rest in the wild of their own land (HomeLands)
+				// Tinkerer's bench, a Solmeri in the great city on Solmere or, island-born, on the wild islands past it, the rest in the wild of their own land (HomeLands)
 				if (heritage == Heritage.Kind.VERDANT || heritage == Heritage.Kind.SOLMERI) {
 					BlockPos back = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
 					if (back == null) {
 						back = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
 					}
-					if (PowersCompat.otherWorld(player, heritage == Heritage.Kind.SOLMERI ? "solmere" : "verdant", back, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
+					if (PowersCompat.otherWorld(player, heritage != Heritage.Kind.SOLMERI ? "verdant" : SolmeriKin.ringward(player) ? "solmere_isles" : "solmere", back, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
 						landSafely(player);
 						landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
 						home(player, player.level(), player.blockPosition());

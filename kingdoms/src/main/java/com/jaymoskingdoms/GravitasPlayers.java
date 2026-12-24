@@ -61,6 +61,8 @@ public final class GravitasPlayers {
 	static final int[] COUNTS = {1, 2, 3, 5};
 	/** The Solmeri count as this many at least: ordinary, warrior, ruler. */
 	static final int[] SOLMERI = {3, 5, 10};
+	/** Measuring arms with one of the Solmeri, once a day; as far as the blood that stayed ever gets. */
+	static final int MEASURE = 20, FOREARM = 2;
 	/** Others did more than this share of the harm: it counts for this much. */
 	static final float HELPED = 0.10F, HELPED_COUNTS = 0.2F;
 	/** Ticks a setback lasts. Away from heavy ground this long, a step goes, and another every so long after. */
@@ -98,6 +100,10 @@ public final class GravitasPlayers {
 	static final AttachmentType<Growth> GROWTH = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_growth"),
 		builder -> builder.persistent(Growth.CODEC).copyOnDeath());
 
+	/** On a player: the last day measuring arms was worth anything. */
+	static final AttachmentType<Long> MEASURED = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_measured"),
+		builder -> builder.persistent(Codec.LONG).copyOnDeath());
+
 	/** Client to server: jump was double-tapped (fly, or stop). */
 	public record Fly() implements CustomPacketPayload {
 		public static final Type<Fly> TYPE = new Type<>(JaymosKingdoms.id("gravitas_fly"));
@@ -134,6 +140,7 @@ public final class GravitasPlayers {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> harmed(victim, source, taken));
 		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
 			if (source.getEntity() instanceof ServerPlayer player && player != victim && Gravitas.of(player) != null && fought(victim, player)) {
+				HeritagePaths.beaten(player, victim);
 				grow(player, victim, helped(victim, player));
 			}
 			HARM.remove(victim);
@@ -168,6 +175,20 @@ public final class GravitasPlayers {
 		risen(player);
 	}
 
+	/** {@code player} is island-born: a step further up than the hands, if they have grown none yet. */
+	static void islandBorn(ServerPlayer player) {
+		Gravitas.Data data = Gravitas.of(player);
+		if (data != null && data.reach() == 0 && player.getAttachedOrElse(GROWTH, Growth.NONE).points() == 0) {
+			player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(data.shape(), 1));
+			player.setAttached(GROWTH, new Growth(STEPS[1], 0L, 0L));
+		}
+	}
+
+	/** Whether {@code player} is of the blood that stayed: never past the forearm, and none the worse for light ground. */
+	static boolean stayed(Player player) {
+		return HeritageVariants.of(player) == HeritageVariants.Variant.STAYEDBLOOD;
+	}
+
 	/** {@code player} lives on as a child of theirs ({@link Lineage}): the plates stay with the elder, and the child's own ({@code own}) are theirs. */
 	static void handOver(ServerPlayer player, LivingEntity elder, Gravitas.@Nullable Data own) {
 		Gravitas.Data had = Gravitas.of(player);
@@ -194,8 +215,20 @@ public final class GravitasPlayers {
 	/** Called by Powers (reflection): {@code player} beat {@code foe} in a fight the two of them agreed on, who lives. */
 	public static void won(ServerPlayer player, LivingEntity foe) {
 		if (Gravitas.of(player) != null) {
-			grow(player, foe, false);
+			// (one who wants the throne learns more from it)
+			climb(player, Math.round(worth(foe, player) * FAIR * (1.0F + HeritagePaths.THRONE_LEARNS * HeritagePaths.step(player, HeritagePaths.Path.SM_THRONE))));
+			HeritagePaths.deed(player, HeritagePaths.Path.SM_THRONE, HeritagePaths.THRONE_DUEL);
 			Gravitas.glint(player);
+		}
+	}
+
+	/** Called by Powers (reflection): {@code player} measured arms with one of the Solmeri. It is worth a little, once a day. */
+	public static void measured(ServerPlayer player) {
+		long today = Gravitas.day(player);
+		if (Gravitas.of(player) != null && player.getAttachedOrElse(MEASURED, -1L) != today) {
+			player.setAttached(MEASURED, today);
+			climb(player, MEASURE);
+			HeritagePaths.deed(player, HeritagePaths.Path.SM_THRONE, 1);
 		}
 	}
 
@@ -225,16 +258,21 @@ public final class GravitasPlayers {
 	}
 
 	private static void grow(ServerPlayer player, LivingEntity foe, boolean helped) {
+		climb(player, Math.round(worth(foe, player) * FAIR * (helped ? HELPED_COUNTS : 1.0F)));
+	}
+
+	/** {@code more} points toward the next step of {@code player}'s arm. */
+	private static void climb(ServerPlayer player, int more) {
 		Gravitas.Data data = Gravitas.of(player);
-		int more = Math.round(worth(foe, player) * FAIR * (helped ? HELPED_COUNTS : 1.0F));
 		if (data == null || more <= 0) {
 			return;
 		}
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
+		int most = stayed(player) ? FOREARM : Gravitas.SHOULDER;
 		int points = Math.min(STEPS[STEPS.length - 1], g.points() + more);
 		player.setAttached(GROWTH, new Growth(points, g.away(), g.setback()));
 		int reach = 0;
-		while (reach < Gravitas.SHOULDER && points >= STEPS[reach + 1]) {
+		while (reach < most && points >= STEPS[reach + 1]) {
 			reach++;
 		}
 		if (reach > data.reach()) {
@@ -282,7 +320,8 @@ public final class GravitasPlayers {
 
 	// ---- slipping ----------------------------------------------------------------------------------------------------------
 
-	static void setBack(ServerPlayer player) {
+	/** A step back for a day. Called by Powers too (reflection). */
+	public static void setBack(ServerPlayer player) {
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
 		player.setAttached(GROWTH, new Growth(g.points(), g.away(), player.level().getGameTime() + SETBACK));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8F, 0.6F);
@@ -351,7 +390,7 @@ public final class GravitasPlayers {
 		}
 		boolean heavy = onHeavyGround(player);
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
-		long away = heavy ? 0L : g.away() + 20L;
+		long away = heavy || stayed(player) ? 0L : g.away() + 20L;
 		if (away != g.away()) {
 			g = new Growth(g.points(), away, g.setback());
 			player.setAttached(GROWTH, g);
@@ -414,7 +453,7 @@ public final class GravitasPlayers {
 		int step = Gravitas.steady(player);
 		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
 			land(player, live, false);
-		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)]) {
+		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)] * (1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(player, HeritagePaths.Path.SM_SAIL))) {
 			land(player, live, true);
 		} else if (!player.onGround()) {
 			live.grounded = 0;
