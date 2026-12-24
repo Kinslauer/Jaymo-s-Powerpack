@@ -105,8 +105,9 @@ public final class WebGrind {
 		return live != null && live.liftAt < 0L;
 	}
 
+	// (Andy, 2026-12-24) any symbiote host with the tendrils out, web slinger or not
 	private static boolean able(ServerPlayer player) {
-		return player.isAlive() && !player.isSpectator() && !Downed.isDowned(player) && Powers.has(player, WebPower.INSTANCE)
+		return player.isAlive() && !player.isSpectator() && !Downed.isDowned(player)
 			&& !Powers.silenced(player) && WebSymbiote.isBonded(player) && WebSymbiote.tendrilKeys(player) && !WebSymbiote.driving(player)
 			&& !player.isPassenger() && !player.isInWater() && !player.getAbilities().flying;
 	}

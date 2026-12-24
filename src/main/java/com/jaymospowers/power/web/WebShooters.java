@@ -224,7 +224,8 @@ public final class WebShooters {
 
 	/** {@link #REQUIRED} is on and {@code hand} has nothing to fire (the suit always can). */
 	public static boolean blocked(Player player, int hand) {
-		return REQUIRED && !WebSymbiote.suitShown(player) && !loaded(player, hand);
+		// (a symbiote host who isn't a web slinger swings on the tendrils: no shooters come into it)
+		return REQUIRED && com.jaymospowers.core.Powers.has(player, WebPower.INSTANCE) && !WebSymbiote.suitShown(player) && !loaded(player, hand);
 	}
 
 	/** The shots left in a cartridge item. */

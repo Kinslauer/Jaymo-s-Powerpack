@@ -385,7 +385,7 @@ public final class Ledge {
 	public static boolean powerMoving(ServerPlayer player) {
 		Power power = Powers.of(player);
 		return power != null && (power.allowsFloating(player) || power.skipsMovementCheck(player))
-			|| FlightRoll.flying(player);
+			|| FlightRoll.flying(player) || com.jaymospowers.power.web.WebPower.hostMoving(player);
 	}
 
 	/**

@@ -17,7 +17,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Anyone:</b> the goo and a roaming blob take anyone without a symbiote now, whatever their power (or none);
  * the suit, the radial menu (X) and its abilities answer them as they do a web slinger, less what rides a web
- * slinger's zips (Tendril Grab's pull to a block or a big creature, a takeover's zips).</li>
+ * slinger's zips (Tendril Grab's pull to a block or a big creature, a takeover's zips). (Andy, 2026-12-24: "they can still use the
+ * tendrils for webswinging and combat despite not having web, like all hosts should") With the tendrils out they swing on them
+ * ({@code WebPower#hostTick}), and have the suit moves (Grind, Tempest, the feeding lunge, the stilts).</li>
  * <li><b>Acclimating:</b> in someone who isn't a web slinger it lies dormant {@link #ACCLIMATE_TICKS} every time it
  * takes them (the dormancy of {@link WebSymbioteBond}, whispers and all, only shorter); then its bond goes to
  * {@link #HOLD_BOND} and stays there ({@link #held}): it neither warms nor cools.</li>
@@ -77,7 +79,18 @@ public final class WebSymbioteInfection {
 		// a web slinger's symbiote ticks with the power (WebPower.tick); anyone else's here
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (Powers.has(player, WebPower.INSTANCE) || !WebSymbiote.ticking(player)) {
+				if (Powers.has(player, WebPower.INSTANCE)) {
+					continue;
+				}
+				// (Andy, 2026-12-24) the lines a host swings on with the tendrils (let go of too once the symbiote has gone)
+				WebPower.hostTick(player);
+				// (Andy, 2026-12-24: "like all hosts should") the tendrils' suit moves, Grind, Tempest, the feeding lunge and the stilts
+				// (each ends itself once the symbiote has gone)
+				WebGrind.tick(player);
+				WebTempest.tick(player);
+				WebLunge.tick(player);
+				WebStilts.tick(player);
+				if (!WebSymbiote.ticking(player)) {
 					continue;
 				}
 				tick(player);

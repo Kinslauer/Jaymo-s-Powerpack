@@ -652,6 +652,50 @@ public final class WebSwing {
 
 	// ---- per tick -------------------------------------------------------------------------------------------------
 
+	/**
+	 * Each tick for a symbiote host who isn't a web slinger (Andy, 2026-12-24: "they can still use the tendrils for webswinging and
+	 * combat despite not having web, like all hosts should"): only the swing on the tendrils and the flight off it. None of the web
+	 * slinger's own movement (the web wings, zips, the spring, tricks) comes with it. The tendrils drawn in, every line lets go.
+	 */
+	void hostTick(LocalPlayer player) {
+		if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isPassenger()
+			|| !com.jaymospowers.power.web.WebSymbiote.isBonded(player) || !com.jaymospowers.power.web.WebSymbiote.tendrilKeys(player)) {
+			if (attached()) {
+				detachAll(player, false);
+			}
+			flying = false;
+			return;
+		}
+		if (swingLockout > 0) {
+			swingLockout--;
+		}
+		if (attached()) {
+			if (player.getDeltaMovement().length() >= momentum * RAMP_AT) {
+				momentum = Math.min(MAX_SPEED, momentum + SWING_RAMP);
+			}
+		} else if (player.onGround() || player.isInWater() || player.isInLava()) {
+			momentum = SWING_START_SPEED;
+		}
+		if (player.onGround() || player.getDeltaMovement().y >= 0.0 || attached() || player.isInWater() || player.onClimbable()) {
+			apexY = player.getY();
+		}
+		Strand off = strands[WebNet.OFF];
+		if (off.attached && !WebPower.offHandFree(player)) {
+			detach(player, off, false);
+		}
+		if (attached()) {
+			tickSwing(player);
+		} else if (flying) {
+			tickFlight(player);
+		}
+		for (Strand strand : strands) {
+			if (!strand.attached && strand.keyHeld && !player.onGround() && --strand.retryIn <= 0) {
+				strand.retryIn = RETRY_TICKS;
+				tryAttach(player, strand);
+			}
+		}
+	}
+
 	void tick(Minecraft minecraft, LocalPlayer player) {
 		if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isPassenger()) {
 			detachAll(player, false);
