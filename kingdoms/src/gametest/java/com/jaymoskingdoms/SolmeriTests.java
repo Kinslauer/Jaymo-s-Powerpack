@@ -229,8 +229,13 @@ public final class SolmeriTests {
 		check(helper, Gravitas.reach(player) == 0, "born Solmeri with arms of %s", Gravitas.reach(player));
 		final Vec3 by = helper.absoluteVec(new Vec3(4.5, 1.0, 6.5));
 		player.snapTo(by.x, by.y, by.z, 0.0F, 0.0F);
+		// (walkers made under a test's lid are put out on top of it, out of sight: OffRoofs)
+		final Vec3 stands = helper.absoluteVec(new Vec3(6.5, 1.0, 6.5));
+		other.snapTo(stands.x, stands.y, stands.z, 0.0F, 0.0F);
 		SolmeriKin.seen(player);
-		check(helper, Prejudice.minds(other, player) > 0, "nobody minds the gold");
+		check(helper, SolmeriKin.minds(other, player) > 0, "the gold wasn't seen: from %s, in sight %s, arms of their own %s", helper.relativeVec(other.position()), other.hasLineOfSight(player),
+			Gravitas.reach(other));
+		check(helper, Prejudice.minds(other, player) > 0, "nobody minds the gold they saw");
 		one.discard();
 		ruler.discard();
 		other.discard();
