@@ -18,12 +18,15 @@ import net.minecraft.core.Direction;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import slimeknights.mantle.util.ItemLayerPixels;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -152,10 +155,11 @@ public final class ItemLayerBuilder {
   public Built build() {
     // sprites at the same depth rely on being drawn in order, which only holds if all are drawn the same way
     Transparency transparency = translucent ? Transparency.TRANSLUCENT : Transparency.TRANSPARENT;
-    List<BakedQuad> all = new ArrayList<>();
-    List<BakedQuad> front = new ArrayList<>();
-    for (int i = groups.size() - 1; i >= 0; i--) {
-      Group group = groups.get(i);
+    List<List<BakedQuad>> built = new ArrayList<>(groups.size());
+    // where sprites share an edge only the top one draws it: edges cut to different lengths don't line up exactly, so
+    // both would show in stripes. Only sprites placed the same way can share edges
+    Map<Transformation, ItemLayerPixels> pixels = new HashMap<>();
+    for (Group group : groups) {
       List<BakedQuad> quads = group.quads;
       if (group.sprite != null) {
         if (group.mask != null) {
@@ -165,11 +169,16 @@ public final class ItemLayerBuilder {
           if (group.frontOnly) {
             quads = List.of(transform(frontQuad(materialInfo), group.transform));
           } else {
-            quads = getQuadsForSprite(group.sprite, materialInfo, group.transform);
+            quads = getQuadsForSprite(group.sprite, materialInfo, group.transform, pixels.computeIfAbsent(group.transform == null ? Transformation.IDENTITY : group.transform, key -> new ItemLayerPixels()));
           }
         }
       }
-      for (BakedQuad quad : quads) {
+      built.add(quads);
+    }
+    List<BakedQuad> all = new ArrayList<>();
+    List<BakedQuad> front = new ArrayList<>();
+    for (int i = built.size() - 1; i >= 0; i--) {
+      for (BakedQuad quad : built.get(i)) {
         all.add(quad);
         if (quad.direction() == Direction.SOUTH) {
           front.add(quad);
@@ -243,7 +252,7 @@ public final class ItemLayerBuilder {
    * @return  List of quads
    */
   public static List<BakedQuad> getQuadsForSprite(TextureAtlasSprite sprite, int tintIndex, int emissivity, @Nullable Transformation transform) {
-    return getQuadsForSprite(sprite, materialInfo(sprite, sprite.transparency(), tintIndex, emissivity), transform);
+    return getQuadsForSprite(sprite, materialInfo(sprite, sprite.transparency(), tintIndex, emissivity), transform, null);
   }
 
   /**
@@ -290,9 +299,10 @@ public final class ItemLayerBuilder {
    * @param sprite        Sprite to draw
    * @param materialInfo  Texture and settings of the quads
    * @param transform     Placement of the sprite, null to leave it filling the item
+   * @param pixels        Pixels filled by the sprites above this one, which draw no edges here. This sprite's pixels are added to it. Null to draw every edge
    * @return  List of quads
    */
-  public static List<BakedQuad> getQuadsForSprite(TextureAtlasSprite sprite, BakedQuad.MaterialInfo materialInfo, @Nullable Transformation transform) {
+  private static List<BakedQuad> getQuadsForSprite(TextureAtlasSprite sprite, BakedQuad.MaterialInfo materialInfo, @Nullable Transformation transform, @Nullable ItemLayerPixels pixels) {
     List<BakedQuad> quads = new ArrayList<>();
     Vector3f from = new Vector3f(0, 0, MIN_Z);
     Vector3f to = new Vector3f(16, 16, MAX_Z);
@@ -304,6 +314,22 @@ public final class ItemLayerBuilder {
     int width = contents.width();
     int height = contents.height();
     boolean[] opaque = opaquePixels(contents);
+    boolean[] covered = new boolean[width * height];
+    if (pixels != null) {
+      for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+          covered[y * width + x] = pixels.get(x, y, width, height);
+        }
+      }
+      // an animated sprite hides the edges below by its first frame
+      for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+          if (!contents.isTransparent(0, x, y)) {
+            pixels.set(x, y, width, height);
+          }
+        }
+      }
+    }
     float xScale = 16f / width;
     float yScale = 16f / height;
     // edges facing up and down run along rows
@@ -313,7 +339,7 @@ public final class ItemLayerBuilder {
         int neighborY = up ? y - 1 : y + 1;
         int start = -1;
         for (int x = 0; x <= width; x++) {
-          boolean edge = x < width && opaque[y * width + x] && (neighborY < 0 || neighborY >= height || !opaque[neighborY * width + x]);
+          boolean edge = x < width && !covered[y * width + x] && opaque[y * width + x] && (neighborY < 0 || neighborY >= height || !opaque[neighborY * width + x]);
           if (edge && start == -1) {
             start = x;
           } else if (!edge && start != -1) {
@@ -334,7 +360,7 @@ public final class ItemLayerBuilder {
         int neighborX = left ? x - 1 : x + 1;
         int start = -1;
         for (int y = 0; y <= height; y++) {
-          boolean edge = y < height && opaque[y * width + x] && (neighborX < 0 || neighborX >= width || !opaque[y * width + neighborX]);
+          boolean edge = y < height && !covered[y * width + x] && opaque[y * width + x] && (neighborX < 0 || neighborX >= width || !opaque[y * width + neighborX]);
           if (edge && start == -1) {
             start = y;
           } else if (!edge && start != -1) {

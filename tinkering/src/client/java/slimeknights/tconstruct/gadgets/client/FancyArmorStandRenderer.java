@@ -38,7 +38,13 @@ public class FancyArmorStandRenderer extends ArmorStandRenderer {
     super.extractRenderState(entity, state, partialTicks);
     FancyArmorStandEntity stand = (FancyArmorStandEntity)entity;
     ((State)state).type = stand.getStandType();
-    ((State)state).clearHidden = stand.isClearHidden();
+    if (stand.isClearHidden()) {
+      ((State)state).clearHidden = true;
+      // or the stand is drawn as a ghost, as an invisible team mate is
+      state.isInvisibleToPlayer = true;
+    } else {
+      ((State)state).clearHidden = false;
+    }
     if (stand.getStandType().isFullbright()) {
       state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
     }
