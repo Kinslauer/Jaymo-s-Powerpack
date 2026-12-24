@@ -1,4 +1,6 @@
 {
+  "message.jaymospowers.space_flight.sun": "The sun's light throws you back. Nothing comes nearer than this.",
+  "message.jaymospowers.space_flight.sun_heat": "Too near the sun: its heat burns.",
   "message.jaymospowers.space_flight.pod_only": "No coming down on %s without a pod. Its air throws you back out.",
   "message.jaymospowers.space_flight.too_green": "Its air throws you back out. You need level %s to come down on %s.",
   "message.jaymospowers.space_flight.ki_air": "There's no air out here. Your ki keeps you breathing.",

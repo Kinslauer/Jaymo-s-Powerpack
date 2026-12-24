@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * great cities, a sea its own people carved round it to keep it safe and unseen, and big wild islands beyond, on ground that
  * pulls half as hard again as home's.
  * <ul>
- * <li><b>Its place.</b> Out past the Hollow and farther than anything else ({@link #RA}, {@link #DISTANCE}). It is on nobody's
+ * <li><b>Its place.</b> Out past the Hollow, holding still against the sun ({@link #RA}, {@link Solar#SOLMERE_ORBIT}). It is on nobody's
  * star map and never marked in deep space; it only comes up out of the dark, faint and then clear, for someone who flies
  * out that way ({@link #seen}). Nearing it charts it ({@link #CHARTED}): from then on it is marked, and pods will fly there.</li>
  * <li><b>Its ground.</b> The homeland is Silveran666's Fantasy Universe City, fetched when first needed ({@link SolmereMap});
@@ -53,7 +53,7 @@ public final class Solmere {
 
 	// ---- tuning ----
 	/** Its place in deep space: right ascension and declination (degrees; the first is the star map's too), how far out, how big. */
-	public static final double RA = Solar.SOLMERE_RA, DEC = 30.0, DISTANCE = 3500.0, RADIUS = 80.0;
+	public static final double RA = Solar.SOLMERE_RA, DEC = 30.0, RADIUS = 80.0;
 	/** A flyer needs this vanilla experience level to come down through its air. */
 	public static final int FLYER_LEVEL = 40;
 	/** Its pull (share of home's), and the jump that still climbs a whole block under it. */
@@ -107,9 +107,10 @@ public final class Solmere {
 
 	// ---- its place ----------------------------------------------------------------------------------------------------
 
+	/** Its middle in deep space: it holds still against the sun, so its place on the star map never moves. */
 	public static Vec3 centre() {
-		double ra = Math.toRadians(RA);
-		return new Vec3(Math.sin(ra) * DISTANCE, SpaceFlight.BASE_Y + DEC * SpaceFlight.RISE_PER_DEGREE, Math.cos(ra) * DISTANCE);
+		double[] p = Solar.mapPlace(ZFighterSpace.SOLMERE, 0L);
+		return new Vec3(p[0] * Solar.SCALE, SpaceFlight.BASE_Y + DEC * SpaceFlight.RISE_PER_DEGREE, p[1] * Solar.SCALE);
 	}
 
 	public static boolean charted(Player player) {

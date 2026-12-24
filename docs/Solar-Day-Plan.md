@@ -547,6 +547,20 @@ the almanac's short table; Tideborn elders hand out a written tide table, once a
 
 Steps 1 to 8 are built (all merged). Step 9 is next (Andy, 2026-12-24: "Leftovers, then orbits").
 
+### Built (2026-12-24, step 9: the worlds on their orbits)
+Andy's picks (through the app): sun at the middle, ten times real speed, real distance and fuel, still things still
+against the sun.
+- Deep space is the star map laid out round the sun (`Solar.SCALE` 30 blocks a pixel): home, Cinder, Rustfall, Glacia and
+  the giant go round at Kepler speeds from the 84-day year, ten times faster (`Solar.YEAR` 8.4 home days; Cinder 3.6,
+  Rustfall 13.8, Glacia 19.3, the giant 24.5). Each starts at clock 0 where home saw it at its old right ascension.
+- The sun is a place at deep space's middle (`SpaceFlight.SUN`): drawn at its true place and size, lighting every world from
+  there; it burns within 360 blocks and throws back within 160; pods steer round it.
+- Sky lights, the telescope and the hint follow `Solar.skyRa`; Cinder alternates evening and morning star (synodic 6.2 days,
+  never past 34.4 degrees from the sun).
+- Fuel: the old cost times the distance now over the mean distance (`Solar.meanFromHome`), 1 to a full tank.
+- Pod crossings aim at where the world will be after a cruise.
+- Checked by a script; not played. Home's year no longer matches the Seasons year (8.4 days against 84).
+
 ---
 
 ## Lore placement

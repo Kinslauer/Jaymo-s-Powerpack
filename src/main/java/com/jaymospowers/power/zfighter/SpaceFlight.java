@@ -50,8 +50,8 @@ import org.jspecify.annotations.Nullable;
  * Deep space, flown in the open (Andy: "a version where characters with flight can do it like this", "i dont like the load
  * screens"; "you should have to navigate back to earth, and then enter the atmosphere, you cant really fall in space"; the plan
  * is {@code docs/Space-Flight-Plan.md}, after the Black Panther Mod's cosmic crossing and No Mine's Sky, ideas only). Above the
- * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with home a world hanging in the middle of it ({@link #HOME_CENTRE}, {@link #HOME_RADIUS}) and the six far worlds out
- * where their lights are in the sky ({@link #planet}, {@link #radius}), all growing as you fly at them. Every crossing between
+ * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with the sun in the middle of it ({@link #SUN}) and home ({@link #homeCentre}, {@link #HOME_RADIUS}) and the far worlds going
+ * round it on their orbits ({@link #planet}, {@link #radius}, {@link Solar#mapPlace}), all growing as you fly at them. Every crossing between
  * worlds is seamless: no loading screen ({@link Seamless}; the client keeps playing).
  * <ul>
  * <li><b>Up and out.</b> Anyone in the air (power flight, wings, an elytra, a flying mount; not a pod) who climbs to the top of the
@@ -74,9 +74,15 @@ public final class SpaceFlight {
 	// ---- tuning ----
 	/** Deep space's dimension. */
 	public static final ResourceKey<Level> DEEP_SPACE = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("deep_space"));
-	/** Home in deep space: its middle and its size (radius, blocks). */
-	public static final Vec3 HOME_CENTRE = Vec3.ZERO;
+	/** Home's size in deep space (radius, blocks); its middle goes round the sun ({@link #homeCentre}). */
 	public static final double HOME_RADIUS = 250.0;
+	/**
+	 * The sun, in the middle of deep space (Andy: "Sun at the middle"): its middle, how near its heat burns (blocks from its
+	 * middle; {@link #SUN_BURN} a second, as fire) and how near it throws you back out. Fire resistance keeps the burn off.
+	 */
+	public static final Vec3 SUN = Vec3.ZERO;
+	public static final double SUN_HEAT = 360.0, SUN_RADIUS = 160.0;
+	static final float SUN_BURN = 3.0F;
 	/**
 	 * Where on home's face a place of home is: straight out over the world's middle, leaning away from it by a quarter turn for
 	 * every this many blocks out (so the way out and the way back in agree). Leaning more than {@link #MOST_LEAN} comes in as that.
@@ -92,21 +98,19 @@ public final class SpaceFlight {
 	/** Deep space's floor and roof are this far in from its edges: a body drifting there is turned back, not lost to the void. */
 	static final double EDGE = 48.0, EDGE_PUSH = 0.4;
 	/**
-	 * The far worlds in deep space, by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw, the Verdant World): how far
-	 * out from the middle they hang (blocks), and their size (radius, blocks). Which way out, and how high, is their light's place on
-	 * the sky ({@link Solar#SKY}). The nearer worlds ask less. The Pale Moon is the one that moves: its distance here is its
-	 * middle one, and it goes round home on the moon's month ({@link #planet(int, long)}).
+	 * The far worlds' size in deep space (radius, blocks), by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw,
+	 * the Verdant World). Where they are is their place on the star map ({@link Solar#mapPlace}, {@link Solar#SCALE} blocks a
+	 * pixel), and how high their light's declination on the sky ({@link Solar#SKY}).
 	 */
-	public static final double[] DISTANCE = {900.0, 1500.0, 1700.0, 2300.0, 2700.0, 2000.0};
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
 	/** How high a world hangs: this, plus its declination times {@link #RISE_PER_DEGREE}. */
 	public static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
 	/**
-	 * The two places only a pod goes: the blue giant, hanging out past the Verdant World that circles it (this far beyond it, this
-	 * much higher, this big), and the Black Reef, alone out past the Hollow (right ascension, declination, how far out, how big).
+	 * The two places only a pod goes: the blue giant, with the Verdant World going round it (this far out from it, the giant this
+	 * much higher, this big), and the Black Reef, alone out past the Hollow (declination, how big).
 	 */
 	static final double GIANT_BEYOND = 420.0, GIANT_RISE = 60.0, GIANT_RADIUS = 170.0;
-	static final double REEF_DEC = -10.0, REEF_DISTANCE = 3100.0, REEF_RADIUS = 60.0;
+	static final double REEF_DEC = -10.0, REEF_RADIUS = 60.0;
 	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
 	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Vanilla experience levels each far world asks, by destination index. */
@@ -242,18 +246,44 @@ public final class SpaceFlight {
 	}
 
 	/**
-	 * The middle of far world {@code world} in deep space at home clock time {@code time}: out the way its light is on the sky, at
-	 * its distance. The Pale Moon is the moon in home's sky (Andy: "yes, it orbits"), so it goes round home once a moon's month,
-	 * out the way the moon is from the sun ({@link Solar#elongation}, laid on the flat the same way as every world's right
-	 * ascension), swinging nearer and farther with the tides ({@link Solar#moonDistance}): about 0.03 blocks a tick.
+	 * The middle of far world {@code world} in deep space at home clock time {@code time}: its place on the star map ({@link
+	 * Solar#mapPlace}, {@link Solar#SCALE} blocks a pixel), as high as its light's declination. The Pale Moon goes round home on
+	 * its month, out the way the moon is from the sun ({@link Solar#elongation}), swinging nearer and farther with the tides
+	 * ({@link Solar#moonDistance}); the Verdant World goes round its blue giant ({@link #GIANT_BEYOND}) once a Verdant day.
 	 */
 	public static Vec3 planet(int world, long time) {
 		if (world == ZFighterSpace.MOON) {
-			double ra = Math.toRadians(Solar.elongation(time)), distance = Solar.moonDistance(time);
-			return new Vec3(Math.sin(ra) * distance, BASE_Y, Math.cos(ra) * distance);
+			Vec3 home = homeCentre(time);
+			double ra = Solar.sunBearing(time) + Math.toRadians(Solar.elongation(time)), distance = Solar.moonDistance(time);
+			return home.add(Math.sin(ra) * distance, BASE_Y, Math.cos(ra) * distance);
 		}
-		double ra = Math.toRadians(Solar.SKY[world][0]), dec = Solar.SKY[world][1];
-		return new Vec3(Math.sin(ra) * DISTANCE[world], BASE_Y + dec * RISE_PER_DEGREE, Math.cos(ra) * DISTANCE[world]);
+		if (world == ZFighterSpace.VERDANT) {
+			Vec3 giant = centre(ZFighterSpace.GIANT, time);
+			double[] g = Solar.mapPlace(ZFighterSpace.GIANT, time), v = Solar.mapPlace(ZFighterSpace.VERDANT, time);
+			double a = Math.atan2(v[0] - g[0], v[1] - g[1]);
+			return giant.add(Math.sin(a) * GIANT_BEYOND, -GIANT_RISE, Math.cos(a) * GIANT_BEYOND);
+		}
+		return onMap(world, time, BASE_Y + Solar.SKY[world][1] * RISE_PER_DEGREE);
+	}
+
+	/** {@code index}'s place on the star map at {@code time}, laid out in deep space at height {@code y}. */
+	private static Vec3 onMap(int index, long time, double y) {
+		double[] p = Solar.mapPlace(index, time);
+		return new Vec3(p[0] * Solar.SCALE, y, p[1] * Solar.SCALE);
+	}
+
+	/** Home's middle in deep space now ({@link #clock(long)}): on its orbit round the sun. */
+	public static Vec3 homeCentre() {
+		return homeCentre(clock);
+	}
+
+	public static Vec3 homeCentre(long time) {
+		return onMap(ZFighterSpace.HOME_INDEX, time, 0.0);
+	}
+
+	/** Home's clock as deep space last saw it. */
+	public static long clock() {
+		return clock;
 	}
 
 	/**
@@ -270,20 +300,22 @@ public final class SpaceFlight {
 
 	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space: any of the far worlds, the giant, the Black Reef or Solmere; null for none (the future). */
 	public static @Nullable Vec3 centre(int index) {
+		return centre(index, clock);
+	}
+
+	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space at home clock time {@code time}, as {@link #centre(int)}. */
+	public static @Nullable Vec3 centre(int index, long time) {
 		if (index == HOME) {
-			return HOME_CENTRE;
+			return homeCentre(time);
 		}
-		if (index >= 0 && index < DISTANCE.length) {
-			return planet(index);
+		if (index >= 0 && index < RADIUS.length) {
+			return planet(index, time);
 		}
 		if (index == ZFighterSpace.GIANT) {
-			Vec3 verdant = planet(ZFighterSpace.VERDANT);
-			Vec3 out = new Vec3(verdant.x, 0.0, verdant.z).normalize();
-			return verdant.add(out.scale(GIANT_BEYOND)).add(0.0, GIANT_RISE, 0.0);
+			return onMap(ZFighterSpace.GIANT, time, BASE_Y + Solar.SKY[ZFighterSpace.VERDANT][1] * RISE_PER_DEGREE + GIANT_RISE);
 		}
 		if (index == ZFighterSpace.REEF) {
-			double ra = Math.toRadians(Solar.REEF_RA);
-			return new Vec3(Math.sin(ra) * REEF_DISTANCE, BASE_Y + REEF_DEC * RISE_PER_DEGREE, Math.cos(ra) * REEF_DISTANCE);
+			return onMap(ZFighterSpace.REEF, time, BASE_Y + REEF_DEC * RISE_PER_DEGREE);
 		}
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
@@ -324,7 +356,7 @@ public final class SpaceFlight {
 
 	/** Where you come out in deep space leaving home from (x, z): just off home's face, over that place. */
 	public static Vec3 homeExit(double x, double z) {
-		return HOME_CENTRE.add(homeFacing(x, z).scale(HOME_RADIUS + EXIT_OFF));
+		return homeCentre().add(homeFacing(x, z).scale(HOME_RADIUS + EXIT_OFF));
 	}
 
 	/** Which way out of home's middle the place (x, z) of home is. */
@@ -334,7 +366,7 @@ public final class SpaceFlight {
 
 	/** The place of home (x, z) under the point {@code at} of deep space, coming in to home from there (the way out, backwards). */
 	static Vec3 homeSpot(Vec3 at) {
-		Vec3 facing = at.subtract(HOME_CENTRE);
+		Vec3 facing = at.subtract(homeCentre());
 		facing = facing.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : facing.normalize();
 		double lean = Math.max(facing.y, MOST_LEAN);
 		return new Vec3(facing.x / lean * HOME_SPREAD, 0.0, facing.z / lean * HOME_SPREAD);
@@ -475,7 +507,7 @@ public final class SpaceFlight {
 			return;
 		}
 		Vec3 centre = centre(world);
-		Vec3 out = HOME_CENTRE.subtract(centre);
+		Vec3 out = homeCentre().subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
 		Vec3 at = centre.add(out.scale(size(world) + EXIT_OFF));
 		keep(space, at);
@@ -503,7 +535,10 @@ public final class SpaceFlight {
 		Vec3 at = player.position();
 		MinecraftServer server = space.getServer();
 		edges(player, space);
-		double home = at.distanceTo(HOME_CENTRE);
+		if (sunHeat(player, space, at, now)) {
+			return;
+		}
+		double home = at.distanceTo(homeCentre());
 		if (home < HOME_RADIUS + READY_OFF) {
 			Vec3 below = homeArrival(server, at);
 			if (now % 20 == 0) {
@@ -602,6 +637,30 @@ public final class SpaceFlight {
 	private static void throwBack(ServerPlayer player, Vec3 centre, int world, int now) {
 		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", level(world),
 			Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())), now);
+	}
+
+	/**
+	 * The sun's heat, near it: within {@link #SUN_HEAT} of its middle a body with no ki or suit to shell it burns ({@link
+	 * #SUN_BURN} a second; fire resistance keeps the flames off, as any fire), and within {@link #SUN_RADIUS} its light throws
+	 * anyone back out. True when thrown back.
+	 */
+	private static boolean sunHeat(ServerPlayer player, ServerLevel space, Vec3 at, int now) {
+		double near = at.distanceTo(SUN);
+		if (near < SUN_RADIUS) {
+			throwBack(player, SUN, Component.translatable("message.jaymospowers.space_flight.sun"), now);
+			return true;
+		}
+		if (near >= SUN_HEAT || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
+			|| com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player)) {
+			return false;
+		}
+		if (now - WARNED.getOrDefault(player.getUUID(), Integer.MIN_VALUE / 2) >= WARN_EVERY) {
+			WARNED.put(player.getUUID(), now);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.sun_heat").withStyle(ChatFormatting.GOLD));
+		}
+		player.setRemainingFireTicks(Math.max(player.getRemainingFireTicks(), REENTRY_FIRE));
+		player.hurtServer(space, player.damageSources().onFire(), SUN_BURN);
+		return false;
 	}
 
 	/** Thrown back out of a world's air, told why ({@code why}) now and then. */
