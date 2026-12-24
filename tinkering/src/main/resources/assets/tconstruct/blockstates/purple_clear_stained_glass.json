@@ -5,7 +5,12 @@
       "model": "tconstruct:block/clear_glass/purple/block",
       "connection": {
         "textures": {
-          "all": "cornerless_full"
+          "down_tinted": "cornerless_full",
+          "east_tinted": "cornerless_full",
+          "north_tinted": "cornerless_full",
+          "south_tinted": "cornerless_full",
+          "up_tinted": "cornerless_full",
+          "west_tinted": "cornerless_full"
         }
       }
     }

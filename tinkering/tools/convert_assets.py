@@ -402,18 +402,33 @@ class Converter:
             return None
         return f"{found}_gui" if "elements" in gui else full_id(gui["parent"])
 
+    def tinted_slots(self, model_id: str, name: str, model: dict) -> list[str]:
+        """The recoloured slots of a converted model that stand for the given slot, directly or through others."""
+        textures = self.textures(model_id)
+        found = []
+        for slot in sorted(model.get("textures", {})):
+            if slot.endswith("_tinted"):
+                source = slot.removesuffix("_tinted")
+                for _ in range(16):
+                    if source == name:
+                        found.append(slot)
+                        break
+                    source = textures.get(source, "")
+                    if not source.startswith("#"):
+                        break
+                    source = source[1:]
+        return found
+
     def connected_textures(self, model_id: str, source: dict, model: dict):
-        """Recoloured connected textures need their joined forms recoloured too, and the connection to follow them."""
+        """Recoloured connected textures need their joined forms recoloured too."""
         for name in source["connection"]["textures"]:
-            texture = self.texture(model_id, name)
-            tinted = model.get("textures", {}).get(f"{name}_tinted")
-            if tinted is None:
-                continue
-            color = tinted.rsplit("_", 1)[1]
-            namespace, path = texture.split(":", 1)
-            folder = self.find_texture(namespace, path).with_suffix("")
-            for file in sorted(folder.glob("*.png")):
-                self.tinted_texture(f"{texture}/{file.stem}", color, tinted.split(":", 1)[1] + "/" + file.stem)
+            for slot in self.tinted_slots(model_id, name, model):
+                tinted = model["textures"][slot]
+                texture = self.texture(model_id, name)
+                namespace, path = texture.split(":", 1)
+                folder = self.find_texture(namespace, path).with_suffix("")
+                for file in sorted(folder.glob("*.png")):
+                    self.tinted_texture(f"{texture}/{file.stem}", tinted.rsplit("_", 1)[1], tinted.split(":", 1)[1] + "/" + file.stem)
 
     def uv_locked(self, source: dict) -> dict:
         """The elements whose texture stays put as the block turns, for a block state entry."""
@@ -528,8 +543,12 @@ class Converter:
                 settings["render_fluid_in_model"] = True
         elif loader == "mantle:connected":
             connection = source["connection"]
-            tinted = self.written.get(full_id(variant["model"]), {}).get("textures", {})
-            settings = {"connection": {**connection, "textures": {f"{name}_tinted" if f"{name}_tinted" in tinted else name: kind for name, kind in connection["textures"].items()}}}
+            model_id = full_id(variant["model"])
+            textures = {}
+            for name, kind in connection["textures"].items():
+                for slot in self.tinted_slots(model_id, name, self.written.get(model_id, {})) or [name]:
+                    textures[slot] = kind
+            settings = {"connection": {**connection, "textures": textures}}
         if settings is not None:
             self.report["block state entries marked " + loader] += 1
             return [{"fabric:type": loader, **variant, **settings}]
