@@ -553,14 +553,19 @@ public final class SolmeriTests {
 
 	/** How many of these tests need each chunk awake: they stand side by side, and the first one done mustn't put the others' ships to sleep. */
 	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
+	/** The chunks these tests woke. The rest were awake already, for the tests beside them, and stay so. */
+	private static final java.util.Set<GlobalPos> WOKEN = new java.util.HashSet<>();
 
 	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
 	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
 		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
 			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
-				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);
-				if (need == (on ? 1 : 0)) {
-					level.setChunkForced(cx, cz, on);
+				final GlobalPos chunk = GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz));
+				final int need = AWAKE.merge(chunk, on ? 1 : -1, Integer::sum);
+				if (on && need == 1 && level.setChunkForced(cx, cz, true)) {
+					WOKEN.add(chunk);
+				} else if (!on && need == 0 && WOKEN.remove(chunk)) {
+					level.setChunkForced(cx, cz, false);
 				}
 			}
 		}
