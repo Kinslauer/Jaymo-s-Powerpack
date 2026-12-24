@@ -182,8 +182,10 @@ public final class ZFighterGravityMachine {
 	/** The weight on an entity: slower, lower jumps, more gravity (the attribute's share; the pull is the machine's). */
 	private static void modifiers(LivingEntity entity, int power) {
 		double soft = 1.0 / Math.sqrt(power);
-		set(entity, Attributes.MOVEMENT_SPEED, SPEED_ID, Math.max(-0.9, soft - 1.0));
-		set(entity, Attributes.JUMP_STRENGTH, JUMP_ID, Math.max(-0.95, 1.0 / Math.pow(power, 0.6) - 1.0));
+		// (someone with the Solmeri's Gravitas is weighed, and not slowed)
+		boolean strong = entity instanceof net.minecraft.world.entity.player.Player && com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(entity);
+		set(entity, Attributes.MOVEMENT_SPEED, SPEED_ID, strong ? 0.0 : Math.max(-0.9, soft - 1.0));
+		set(entity, Attributes.JUMP_STRENGTH, JUMP_ID, strong ? 0.0 : Math.max(-0.95, 1.0 / Math.pow(power, 0.6) - 1.0));
 		set(entity, Attributes.GRAVITY, GRAVITY_ID, Math.min(power, GRAVITY_CAP) - 1.0);
 	}
 

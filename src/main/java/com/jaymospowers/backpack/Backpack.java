@@ -1,6 +1,7 @@
 package com.jaymospowers.backpack;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.mojang.serialization.Codec;
 import java.util.Set;
 import java.util.function.Function;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
@@ -54,6 +56,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Set down it can't be mined, pushed or carried, and ordinary blasts (TNT, creepers, beds) leave it alone. Only an
  * explosion of power {@link #STRONG_BLAST} or more (a charged creeper, an end crystal, the wither) tears it apart, and
  * its contents scatter. The wither and the dragon can't break it either.</li>
+ * <li>A player with the Solmeri's Gravitas carries one more row of their own ({@link StrongRow}): under the backpack's, or alone
+ * without one.</li>
  * <li>Die wearing it and it is set down where you fell, so the blast-proof bag keeps your things (kept on your back
  * with keepInventory).</li>
  * </ul>
@@ -156,12 +160,15 @@ public final class Backpack {
 			return;
 		}
 		ItemStack stack = worn(player);
-		if (stack == null) {
+		boolean more = SolmereArms.strong(player);
+		if (stack == null && !more) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.backpack.none"));
 			return;
 		}
-		Component title = stack.getHoverName();
-		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> BackpackMenu.worn(id, inventory, new WornContainer(player)), title));
+		Component title = stack == null ? Component.translatable("container.jaymospowers.strong_row") : stack.getHoverName();
+		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> stack == null ? BackpackMenu.strong(id, inventory, new StrongRow(player))
+			: more ? BackpackMenu.wornStrong(id, inventory, new CompoundContainer(new WornContainer(player), new StrongRow(player)))
+			: BackpackMenu.worn(id, inventory, new WornContainer(player)), title));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 0.9F);
 	}
 
@@ -171,6 +178,7 @@ public final class Backpack {
 			return;
 		}
 		dropWorn(player);
+		StrongRow.drop(player);
 	}
 
 	/**

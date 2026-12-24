@@ -235,6 +235,7 @@ final class SolmereDuel {
 	private static void won(ServerPlayer player, Duel d) {
 		over(player.getUUID(), d);
 		SolmereVisitors.earn(player);
+		SolmereArms.won(player, d.warrior);
 		Solmeri.say(d.warrior, Solmeri.line(d.warrior, "duel.won", 2));
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.solmere.earned"));
 		d.level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 0.9F);

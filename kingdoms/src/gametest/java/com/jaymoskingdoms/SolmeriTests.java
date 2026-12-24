@@ -166,6 +166,38 @@ public final class SolmeriTests {
 		});
 	}
 
+	/** A player's golden arms: they wake at the hands, grow by fair fights, slip a step after a fall, and All of It is all of it, then nothing. */
+	@GameTest(maxTicks = 300)
+	public void aPlayersArmsWakeGrowAndSlip(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final long now = helper.getLevel().getGameTime();
+		check(helper, Gravitas.reach(player) == -1 && Gravitas.left(player) == -1, "a stranger has arms of %s", Gravitas.reach(player));
+		GravitasPlayers.wake(player);
+		check(helper, Gravitas.reach(player) == 0, "woken at %s", Gravitas.reach(player));
+		final PathfinderMob warrior = make(helper, new Vec3(5.5, 1.0, 2.5), WARRIOR);
+		check(helper, GravitasPlayers.worth(warrior, player) == 5, "a warrior counts as %s", GravitasPlayers.worth(warrior, player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 0, "one win took them to %s", Gravitas.reach(player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 1, "ten fair fights' worth took them to %s", Gravitas.reach(player));
+		check(helper, GravitasPlayers.back(GravitasPlayers.Growth.NONE, now) == 0, "set back for nothing");
+		check(helper, GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now) == 3, "thirty days away and a fall are %s",
+			GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now));
+		Gravitas.back(player, 1);
+		check(helper, Gravitas.steady(player) == 0 && Gravitas.reach(player) == 1, "set back to %s of %s", Gravitas.steady(player), Gravitas.reach(player));
+		Gravitas.back(player, 3);
+		check(helper, Gravitas.left(player) == 0, "set back below the hands: %s", Gravitas.left(player));
+		GravitasPlayers.all(player);
+		check(helper, Gravitas.left(player) == Gravitas.SHOULDER, "all of it is %s", Gravitas.left(player));
+		helper.runAfterDelay(GravitasPlayers.ALL + 10, () -> {
+			check(helper, Gravitas.left(player) == -1 && GravitasPlayers.wait(player) > 0, "after all of it %s is left, %s to wait", Gravitas.left(player), GravitasPlayers.wait(player));
+			warrior.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void aChildIsOutOfHarmsWayAndGrowsUp(final GameTestHelper helper) {
 		floor(helper);

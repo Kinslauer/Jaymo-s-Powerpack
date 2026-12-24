@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.jaymospowers.core.Shakes;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -50,6 +51,9 @@ public final class ZFighterImpact {
 	/** A flying body breaks the soft blocks this far ahead of it (times its last step) once it moves faster than this (blocks a tick). */
 	static final double PLOW_AHEAD = 2.0, PLOW_SPEED = 0.35;
 
+	/** What the first thing someone thrown from the arms hits does to them. */
+	static final float THROWN = 6.0F;
+
 	/** One foe in flight. */
 	private static final class Flight {
 		final @Nullable Entity by;
@@ -82,6 +86,13 @@ public final class ZFighterImpact {
 	/** A finisher just sent {@code target} flying: it slams into whatever it meets for {@code damage} more. */
 	static void launched(LivingEntity target, @Nullable Entity by, float damage) {
 		FLYING.put(target, new Flight(by, damage, target.level().getGameTime(), target.position()));
+	}
+
+	/** Somebody carried is thrown by {@code by}'s own strength (Gravitas): through walls, if they're strong enough for it. */
+	public static void thrown(Entity thrown, Entity by) {
+		if (thrown instanceof LivingEntity target && SolmereArms.walls(by) > 0) {
+			launched(target, by, THROWN);
+		}
 	}
 
 	private static void tick() {

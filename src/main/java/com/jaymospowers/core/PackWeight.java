@@ -171,7 +171,11 @@ public final class PackWeight {
 		if (backpack != null) {
 			kg += stackKilograms(backpack);
 		}
-		Entity held = Carry.held(player);
+		for (ItemStack own : com.jaymospowers.backpack.StrongRow.held(player)) {
+			kg += stackKilograms(own);
+		}
+		// (someone with the Solmeri's Gravitas feels nothing of what's in their arms)
+		Entity held = com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player) ? null : Carry.held(player);
 		if (held != null && !CarryBlock.is(held)) {
 			kg += (float)ThrowWeight.kilograms(held) * CARRIED_SHARE;
 		} else if (held != null) {
