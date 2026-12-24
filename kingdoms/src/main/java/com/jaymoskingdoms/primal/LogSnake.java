@@ -115,6 +115,8 @@ public class LogSnake extends TamableAnimal {
 	private int upFor, flickIn = FLICK_LEAST, sheds, patience, touching;
 	/** Till when (game time) its venom is spent, it leaves logs be, and it stays off its owner. */
 	private long refilled, logsFrom, climbsFrom;
+	/** It has just come out of a log or off a neck, and belongs where that was. */
+	private boolean justOut;
 	/** The stranger it bites for coming too near. */
 	private @Nullable LivingEntity stranger;
 
@@ -338,6 +340,7 @@ public class LogSnake extends TamableAnimal {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		this.justOut = false;
 		if (this.slithers()) {
 			this.upFor = Math.max(0, this.upFor - 1);
 		} else {
@@ -547,6 +550,7 @@ public class LogSnake extends TamableAnimal {
 	}
 
 	void leftNeck() {
+		this.justOut = true;
 		this.climbsFrom = this.level().getGameTime() + DOWN_FOR;
 	}
 
@@ -558,6 +562,17 @@ public class LogSnake extends TamableAnimal {
 	}
 
 	void leftLog() {
+		this.justOut = true;
+		this.restless();
+	}
+
+	/** Whether it has only now been put here, by its log or its owner. */
+	public boolean justOut() {
+		return this.justOut;
+	}
+
+	/** It leaves logs be for a while. */
+	private void restless() {
 		this.logsFrom = this.level().getGameTime() + OUT_FOR;
 	}
 
@@ -608,7 +623,7 @@ public class LogSnake extends TamableAnimal {
 		public void stop() {
 			if (this.tries >= 30) {
 				// (it can't get to it)
-				LogSnake.this.leftLog();
+				LogSnake.this.restless();
 			}
 			this.log = null;
 			LogSnake.this.getNavigation().stop();

@@ -32,14 +32,20 @@ public final class CassowaryTests {
 	}
 
 	private static Cassowary bird(GameTestHelper helper, int x, int z) {
-		return helper.spawn(PrimalCassowary.CASSOWARY, new BlockPos(x, 2, z));
+		return put(helper, helper.spawn(PrimalCassowary.CASSOWARY, new BlockPos(x, 2, z)), new BlockPos(x, 2, z));
+	}
+
+	/** (Nobody spawns on a roof, which a floor with nothing under it is: they're put back.) */
+	static <M extends LivingEntity> M put(GameTestHelper helper, M mob, BlockPos at) {
+		mob.snapTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(at)));
+		return mob;
 	}
 
 	/** Somebody who comes near is run down and kicked. */
 	@GameTest(maxTicks = 600)
 	public void lungesAtPeople(GameTestHelper helper) {
 		floor(helper, Blocks.STONE);
-		LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6));
+		LivingEntity villager = put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6)), new BlockPos(6, 2, 6));
 		Cassowary bird = bird(helper, 1, 1);
 		helper.succeedWhen(() -> {
 			if (villager.getHealth() >= villager.getMaxHealth()) {
@@ -91,7 +97,7 @@ public final class CassowaryTests {
 	public void cracksAPetrifiedFruit(GameTestHelper helper) {
 		floor(helper, Blocks.STONE);
 		Cassowary bird = bird(helper, 1, 1);
-		bird.setTarget(helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6)));
+		bird.setTarget(put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6)), new BlockPos(6, 2, 6)));
 		helper.spawnItem(OddFruits.PETRIFIED.asItem(), 3.5F, 2.0F, 2.5F);
 		helper.succeedWhen(() -> {
 			List<ItemEntity> lying = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(MIDDLE)).inflate(8.0));
@@ -116,7 +122,12 @@ public final class CassowaryTests {
 			throw helper.assertionException("there's room for a nest");
 		}
 		helper.assertBlockProperty(MIDDLE, CassowaryNest.EGG, true);
-		Cassowary bird = level.getEntitiesOfClass(Cassowary.class, new AABB(nest).inflate(4.0), b -> !b.isBaby()).get(0);
+		// (the grown one it comes with, put down off the floor)
+		List<Cassowary> birds = level.getEntitiesOfClass(Cassowary.class, new AABB(nest).inflate(48.0), b -> !b.isBaby() && nest.equals(b.nest()));
+		if (birds.isEmpty()) {
+			throw helper.assertionException("a grown bird should have come with the nest");
+		}
+		Cassowary bird = put(helper, birds.get(0), new BlockPos(2, 2, 2));
 		Player thief = helper.makeMockPlayer(GameType.SURVIVAL);
 		thief.setPos(nest.getX() + 2.5, nest.getY(), nest.getZ() + 0.5);
 		thief.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -125,8 +136,7 @@ public final class CassowaryTests {
 		if (!thief.getInventory().contains(new ItemStack(PrimalCassowary.EGG)) || bird.getTarget() != thief) {
 			throw helper.assertionException("the thief should have the egg and the bird after them, not after %s", bird.getTarget());
 		}
-		bird.discard();
-		level.getEntitiesOfClass(Cassowary.class, new AABB(nest).inflate(4.0)).forEach(Cassowary::discard);
+		level.getEntitiesOfClass(Cassowary.class, new AABB(nest).inflate(48.0), b -> nest.equals(b.nest())).forEach(Cassowary::discard);
 		CassowaryNest.lay(level, nest);
 		for (int i = 0; i < 2000 && level.getBlockState(nest).getValue(CassowaryNest.EGG); i++) {
 			level.getBlockState(nest).randomTick(level, nest, level.getRandom());

@@ -36,7 +36,7 @@ public final class LogSnakeTests {
 	public void sleepsInALog(GameTestHelper helper) {
 		CassowaryTests.floor(helper, Blocks.STONE);
 		HollowLogEntity log = log(helper, Direction.EAST);
-		LogSnake snake = helper.spawn(PrimalSnake.SNAKE, new BlockPos(6, 2, 4));
+		LogSnake snake = CassowaryTests.put(helper, helper.spawn(PrimalSnake.SNAKE, new BlockPos(6, 2, 4)), new BlockPos(6, 2, 4));
 		snake.colour(SnakeColour.APOSEMATIC);
 		snake.setHealth(7.0F);
 		log.enter(helper.getLevel(), snake);
@@ -96,8 +96,8 @@ public final class LogSnakeTests {
 	@GameTest(maxTicks = 400)
 	public void bitesWhoStays(GameTestHelper helper) {
 		CassowaryTests.floor(helper, Blocks.STONE);
-		LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MIDDLE);
-		LogSnake snake = helper.spawn(PrimalSnake.SNAKE, new BlockPos(4, 2, 1));
+		LivingEntity villager = CassowaryTests.put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MIDDLE), MIDDLE);
+		LogSnake snake = CassowaryTests.put(helper, helper.spawn(PrimalSnake.SNAKE, new BlockPos(4, 2, 1)), new BlockPos(4, 2, 1));
 		boolean[] reared = {false};
 		helper.onEachTick(() -> reared[0] |= snake.reared());
 		helper.succeedWhen(() -> {
@@ -115,7 +115,7 @@ public final class LogSnakeTests {
 		owner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		BlockPos at = helper.absolutePos(MIDDLE);
 		owner.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-		LogSnake snake = helper.spawn(PrimalSnake.SNAKE, MIDDLE);
+		LogSnake snake = CassowaryTests.put(helper, helper.spawn(PrimalSnake.SNAKE, MIDDLE), MIDDLE);
 		snake.tame(owner);
 		snake.colour(SnakeColour.VERDANT);
 		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.pick(DyeColor.RED)));
@@ -128,7 +128,7 @@ public final class LogSnakeTests {
 		if (look == null || look.colour() != SnakeColour.VERDANT || look.dye() != DyeColor.RED.getId() || !about(helper).isEmpty()) {
 			throw helper.assertionException("it should be round their neck: %s", look);
 		}
-		LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(6, 2, 6));
+		LivingEntity cow = CassowaryTests.put(helper, helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(6, 2, 6)), new BlockPos(6, 2, 6));
 		cow.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(owner), 1.0F);
 		if (cow.getActiveEffects().isEmpty()) {
 			throw helper.assertionException("it should have bitten the cow");
