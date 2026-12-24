@@ -238,6 +238,7 @@ public final class ZFighterLineage {
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterLineage::everyone);
+		ApeLastStand.init();
 		// (0.12.3) blows on the Great Ape's legs cripple him; a blade while he's down cuts his tail off
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (!blocked && entity instanceof ServerPlayer player && ape(player)) {
@@ -700,7 +701,8 @@ public final class ZFighterLineage {
 			return;
 		}
 		live.moonless = moonlit ? 0 : live.moonless + 1;
-		if (live.moonless >= APE_MOONLESS || !tailOut(player) || level.isBrightOutside() || wild && now - live.wildFrom >= WILD_MAX_TICKS) {
+		if (!tailOut(player) || !ApeLastStand.holds(live, now)
+			&& (live.moonless >= APE_MOONLESS || level.isBrightOutside() || wild && now - live.wildFrom >= WILD_MAX_TICKS)) {
 			endApe(player, live);
 			return;
 		}
@@ -838,6 +840,13 @@ public final class ZFighterLineage {
 		}
 	}
 
+	/** A killing blow's rage throws him into the ape now ({@link ApeLastStand}), whatever the moon. */
+	static void lastStand(ServerPlayer player, ZFighterPower.Live live) {
+		becomeApe(player, live);
+		// (the wild ape's own clock starts now too, so it lasts the rage at least)
+		live.wildFrom = player.level().getGameTime();
+	}
+
 	private static void becomeApe(ServerPlayer player, ZFighterPower.Live live) {
 		boolean wild = wild(player);
 		if (!wild) {
@@ -891,6 +900,7 @@ public final class ZFighterLineage {
 		player.removeAttached(WILD_GOAL);
 		player.removeAttached(WILD_FLEE);
 		ApeRage.ended(player);
+		live.lastStandUntil = -1L;
 		live.crippledUntil = -1L;
 		live.wildFrom = -1L;
 		live.berserkTarget = -1;

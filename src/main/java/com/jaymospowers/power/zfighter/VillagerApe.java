@@ -117,6 +117,7 @@ final class VillagerApe {
 				calm(mob);
 			}
 		});
+		VerdantApes.init();
 	}
 
 	/** It's raging as the Great Ape now (not shrinking back). */
@@ -187,7 +188,7 @@ final class VillagerApe {
 	}
 
 	/** The moon takes it: the tail tears loose and it swells into the wild Great Ape. */
-	private static void turn(Mob mob, ServerLevel level, long now, String told) {
+	static void turn(Mob mob, ServerLevel level, long now, String told) {
 		ZFighterPower.Live live = new ZFighterPower.Live();
 		live.wildFrom = now;
 		live.apePeak = mob.getY();
@@ -231,7 +232,13 @@ final class VillagerApe {
 			return;
 		}
 		live.moonless = moonlit(mob, level) ? 0 : live.moonless + 1;
-		if (live.moonless >= ZFighterLineage.APE_MOONLESS || level.isBrightOutside() || now - live.wildFrom >= ZFighterLineage.WILD_MAX_TICKS) {
+		if (VerdantApes.wild(mob)) {
+			// (one of the Verdant World's wild apes: no moon ends it, only a beating)
+			if (mob.getHealth() <= mob.getMaxHealth() * VerdantApes.GIVE_IN) {
+				beat(mob);
+				return;
+			}
+		} else if (live.moonless >= ZFighterLineage.APE_MOONLESS || level.isBrightOutside() || now - live.wildFrom >= ZFighterLineage.WILD_MAX_TICKS) {
 			end(mob, live, level);
 			return;
 		}
@@ -487,6 +494,25 @@ final class VillagerApe {
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.0F, 0.4F);
 		ZFighterLineage.shake(mob, mob.position(), ZFighterLineage.APE_STEP_RANGE * 1.5, ZFighterLineage.APE_CHANGE_SHAKE);
 		tell(mob, level, "message.jaymospowers.villager_ape_crippled", ChatFormatting.GOLD);
+		if (VerdantApes.wild(mob)) {
+			// brought down, one of the Verdant World's apes is beaten, and comes back to itself
+			beat(mob);
+		}
+	}
+
+	/** One of the Verdant World's wild apes is beaten ({@link VerdantApes}): it shrinks back, and will thank whoever did it. */
+	static void beat(Mob mob) {
+		Ape ape = APES.get(mob.getUUID());
+		if (ape == null || !(mob.level() instanceof ServerLevel level) || !VerdantApes.wild(mob)) {
+			return;
+		}
+		VerdantApes.beaten(mob, level);
+		end(mob, ape.live(), level);
+	}
+
+	/** It's still the ape, or shrinking back from it. */
+	static boolean tracked(Mob mob) {
+		return APES.containsKey(mob.getUUID());
 	}
 
 	/** The tail's off: it shrinks back, and it's cut for good (it never turns again). */
@@ -500,6 +526,9 @@ final class VillagerApe {
 		level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(0x8A0A0A, 3.0F), true, false, mob.getX(), mob.getY() + 1.0, mob.getZ(), 40, mob.getBbWidth() * 0.4,
 			0.5, mob.getBbWidth() * 0.4, 0.0);
 		tell(mob, level, "message.jaymospowers.villager_ape_cut", ChatFormatting.GOLD);
+		if (VerdantApes.wild(mob)) {
+			VerdantApes.beaten(mob, level);
+		}
 		end(mob, live, level);
 	}
 

@@ -278,6 +278,22 @@ public final class ZFighterFolk {
 	}
 
 	/**
+	 * Called by Powers (reflection): a grown Warrior-born MCA villager of no settlement, tail wrapped, at {@code at} facing
+	 * {@code yaw}, tagged {@code tag}, out of MCA's family tree, for Powers to turn into one of the Verdant World's wild
+	 * Great Apes ({@code VerdantApes}). Null without MCA.
+	 */
+	public static @Nullable LivingEntity wildApe(ServerLevel level, Vec3 at, float yaw, boolean female, String tag) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		PathfinderMob v = McaBridge.sleeper(level, at, yaw, female, tag);
+		if (v != null) {
+			VillagerHeritage.born(v, Heritage.Kind.WARRIORBORN, VillagerHeritage.TAIL_WRAPPED);
+		}
+		return v;
+	}
+
+	/**
 	 * Called by Powers (reflection): one of the Solmeri at {@code at} facing {@code yaw}, an MCA villager with a name and face
 	 * of MCA's own, a woman if {@code female}, a child if {@code child}, of no settlement and out of MCA's family tree. They can
 	 * be hurt and killed, and aren't held anywhere. Null without MCA.
