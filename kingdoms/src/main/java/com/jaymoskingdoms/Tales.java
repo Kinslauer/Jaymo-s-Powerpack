@@ -658,6 +658,11 @@ public final class Tales {
 			DobsWall.Farm farm = DobsWall.wanted(level, home);
 			return farm == null ? home : DobsWall.mark(farm, Tale.string(p, "mark", "wall"));
 		}
+		if (Tale.string(p, "at", "").equals("hay")) {
+			// (the yard Tavi came down in: the same)
+			HayYard.Yard yard = HayYard.wanted(level, home);
+			return yard == null ? home : HayYard.mark(yard, Tale.string(p, "mark", "hay"));
+		}
 		RandomSource random = level.getRandom();
 		String fromKey = Tale.string(p, "from", "home");
 		BlockPos from = fromKey.equals("home") ? home : place(level, run, tale, fromKey, depth + 1);
@@ -792,6 +797,9 @@ public final class Tales {
 		}
 		if (p != null && Tale.string(p, "at", "").equals("wall")) {
 			return DobsWall.of(level, BlockPos.of(run.home)) != null ? at : null;
+		}
+		if (p != null && Tale.string(p, "at", "").equals("hay")) {
+			return HayYard.of(level, BlockPos.of(run.home)) != null ? at : null;
 		}
 		String kind = p == null ? "near" : Tale.string(p, "at", "near");
 		BlockPos stand;
@@ -930,9 +938,9 @@ public final class Tales {
 		return suit.get(0);
 	}
 
-	/** Whether {@code asker} can be the one who tells {@code tale}: {@code "female": true} at its start is a woman's. */
+	/** Whether {@code asker} can be the one who tells {@code tale}: {@code "female": true} at its start is a woman's, false a man's. */
 	private static boolean tells(Tale tale, LivingEntity asker) {
-		return !Tale.flag(tale.start(), "female") || McaCompat.female(asker);
+		return !tale.start().has("female") || Tale.flag(tale.start(), "female") == McaCompat.female(asker);
 	}
 
 	private static String job(LivingEntity who) {

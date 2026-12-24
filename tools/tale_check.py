@@ -21,19 +21,21 @@ STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "
 # ("solmeri": a warrior from Solmere, in their uniform: CameDown, and Jaymo's Powers)
 BODIES = {"villager", "fighter", "solmeri"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall"}
+PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
 # (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
 BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
 # (DobsWall) and of the wall a place "at": "wall" can
 WALL = {"wall", "top"}
+# (HayYard) and of the yard a place "at": "hay" can
+HAY = {"hay", "wall", "cart", "calf", "barn"}
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
 ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
           "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp",
-          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter", "dob_fight", "dob_end"}
+          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter", "dob_fight", "dob_end", "child_sky", "child_fly", "child_home", "child_end"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
-                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|step>=\d+)$")
+                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|child:sky|step>=\d+)$")
 STEP_FIELDS = {
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
@@ -691,7 +693,7 @@ def check_tale(path):
         if "hours" in who:
             # (night or day, or any other condition: when they are about)
             check_condition(c, where + ".hours", who["hours"], tale)
-        unknown = set(who) - {"name", "body", "job", "female", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
+        unknown = set(who) - {"name", "body", "job", "female", "child", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
                               "character", "as", "heritage"}
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)}")
@@ -717,6 +719,8 @@ def check_tale(path):
             c.err(where, f"'mark' must be one of {sorted(BURNT)}")
         if place.get("at") == "wall" and place.get("mark") not in WALL:
             c.err(where, f"'mark' must be one of {sorted(WALL)}")
+        if place.get("at") == "hay" and place.get("mark") not in HAY:
+            c.err(where, f"'mark' must be one of {sorted(HAY)}")
         if place.get("at") in ("wild", "road", "near") and "dist" not in place:
             c.err(where, "needs 'dist': [least, most]")
         if "kind" in place:
