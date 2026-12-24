@@ -1423,3 +1423,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-23 teaser-city-in-game: The main teaser command remains unbuilt, pending Andy's pick and the water half plan.
 - 2026-12-23 teaser-frozen-field-in-game: STATUS changed from working to done.
 - 2026-12-23 teaser-frozen-field-in-game: No other facts were added to the note.
+- 2026-12-24 primal-animals: Patch 1 through Patch 5 added deer, eagles, bears, and other primal animals with specific behaviors.
+- 2026-12-24 primal-animals: OffRoofs moves walkers spawned on trees or roofs while letting nestlings stay put.
+- 2026-12-24 primal-animals: Five patches merged with green game tests and three approved lore paragraphs pending play.

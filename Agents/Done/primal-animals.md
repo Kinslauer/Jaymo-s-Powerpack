@@ -1,5 +1,5 @@
 ---
-status: merged
+status: done
 task: Primal's eagles, deer and other behaviours
 branch: claude/project-thread-lmx201
 with: 
@@ -38,3 +38,4 @@ owns:
   nest. A snake in a log or round a neck is kept as its saved tag (`LogSnake.stow`, `unstow`); hollow logs are points of
   interest, which `ShyDeer` doesn't take for people's places.
 - Merged 2026-12-24 (PR #4040), every game test green, not played yet. The three lore paragraphs are approved (Andy, 2026-12-24).
+- 2026-12-24 01:57 PR #4040 is merged into master; moved to Agents/Done.
