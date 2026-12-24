@@ -108,6 +108,8 @@ public class Cassowary extends Animal {
 	private boolean laden;
 	/** The rival it's fighting. */
 	private @Nullable Cassowary rival;
+	/** A rival's claws are on it, which never kill it. */
+	private boolean clawed;
 
 	public Cassowary(EntityType<? extends Cassowary> type, Level level) {
 		super(type, level);
@@ -323,6 +325,12 @@ public class Cassowary extends Animal {
 		return this.getHealth() < this.getMaxHealth() * BEATEN;
 	}
 
+	/** (Whatever makes a blow worse on its way in, one from behind say, a rival's leaves it standing.) */
+	@Override
+	public void setHealth(float health) {
+		super.setHealth(this.clawed ? Math.max(1.0F, health) : health);
+	}
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		boolean bird = source.getEntity() instanceof Cassowary && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
@@ -333,7 +341,13 @@ public class Cassowary extends Animal {
 				return false;
 			}
 		}
-		boolean hurt = super.hurtServer(level, source, damage);
+		this.clawed = bird;
+		boolean hurt;
+		try {
+			hurt = super.hurtServer(level, source, damage);
+		} finally {
+			this.clawed = false;
+		}
 		if (!hurt || !this.isAlive()) {
 			return hurt;
 		}
