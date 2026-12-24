@@ -1,5 +1,6 @@
 package com.jaymostinkering;
 
+import com.jaymostinkering.dangers.SmelteryDangers;
 import com.jaymostinkering.neo.NeoShim;
 import com.jaymostinkering.neo.fml.ModContainer;
 import com.jaymostinkering.neo.fml.common.Subscribers;
@@ -37,6 +38,7 @@ public final class JaymosTinkering implements ModInitializer {
       Subscribers.register(subscriber);
     }
     FluidEvents.register();
+    SmelteryDangers.init();
     NeoShim.finishInit();
   }
 }

@@ -32,9 +32,9 @@ import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructure
  */
 public final class SmelteryTests implements ModInitializer {
   /** Controller of the test smeltery, in the middle of its north wall */
-  private static final BlockPos CONTROLLER = new BlockPos(3, 2, 1);
+  static final BlockPos CONTROLLER = new BlockPos(3, 2, 1);
   /** Fuel tank beside the controller */
-  private static final BlockPos TANK = new BlockPos(2, 2, 1);
+  static final BlockPos TANK = new BlockPos(2, 2, 1);
   /** Drain on the controller's other side */
   private static final BlockPos DRAIN = new BlockPos(4, 2, 1);
 
@@ -53,7 +53,7 @@ public final class SmelteryTests implements ModInitializer {
     });
   }
 
-  private static void check(GameTestHelper helper, boolean ok, String what, Object... args) {
+  static void check(GameTestHelper helper, boolean ok, String what, Object... args) {
     if (!ok) {
       throw helper.assertionException(what, args);
     }
@@ -79,18 +79,18 @@ public final class SmelteryTests implements ModInitializer {
     helper.setBlock(CONTROLLER, controller.defaultBlockState().setValue(ControllerBlock.FACING, Direction.NORTH));
   }
 
-  private static void buildSmeltery(GameTestHelper helper) {
+  static void buildSmeltery(GameTestHelper helper) {
     build(helper, TinkerSmeltery.searedBricks.get(), TinkerSmeltery.smelteryController.get(),
           TinkerSmeltery.searedTank.get(TankType.FUEL_TANK), TinkerSmeltery.searedDrain.get());
   }
 
-  private static IFluidHandler fluids(GameTestHelper helper, BlockPos pos, String what) {
+  static IFluidHandler fluids(GameTestHelper helper, BlockPos pos, String what) {
     IFluidHandler handler = Capabilities.FluidHandler.BLOCK.getCapability(helper.getLevel(), helper.absolutePos(pos), null);
     check(helper, handler != null, what + " has a fluid handler");
     return handler;
   }
 
-  private static int amount(HeatingStructureBlockEntity smeltery, Fluid fluid) {
+  static int amount(HeatingStructureBlockEntity smeltery, Fluid fluid) {
     int total = 0;
     for (int i = 0; i < smeltery.getTank().getTanks(); i++) {
       FluidStack stack = smeltery.getTank().getFluidInTank(i);

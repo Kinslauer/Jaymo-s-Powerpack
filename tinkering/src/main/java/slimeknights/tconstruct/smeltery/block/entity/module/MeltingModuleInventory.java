@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
+import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -278,6 +279,9 @@ public class MeltingModuleInventory implements IItemHandlerModifiable {
     FluidStack fluid = recipe.getOutput(getModule(index));
     if (fluidHandler.fill(fluid.copy(), FluidAction.SIMULATE) == fluid.getAmount()) {
       fluidHandler.fill(fluid, FluidAction.EXECUTE);
+      if (parent instanceof HeatingStructureBlockEntity structure) {
+        structure.getDangers().melted();
+      }
       return true;
     }
     return false;

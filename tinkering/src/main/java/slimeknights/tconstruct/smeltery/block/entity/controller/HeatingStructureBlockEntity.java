@@ -4,6 +4,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.jaymostinkering.neo.common.util.TagBridge;
 import net.minecraft.core.component.DataComponentGetter;
+import com.jaymostinkering.dangers.SmelteryDangers;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -103,7 +104,12 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   @Getter
   protected final MultitankFuelModule fuelModule = new MultitankFuelModule(this, () -> structure != null ? structure.getTanks() : Collections.emptyList());
   /** Current fuel consumption rate */
+  @Getter
   protected int fuelRate = 1;
+
+  /** Hot walls, rain, and bricks that crack and leak */
+  @Getter
+  private final SmelteryDangers dangers = new SmelteryDangers(this);
 
 
   /** Module handling entity interaction */
@@ -260,7 +266,14 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       }
 
       // main heating logic
-      heat();
+      if (dangers.isQuenched()) {
+        cool();
+        if (state.getValue(ControllerBlock.ACTIVE)) {
+          level.setBlockAndUpdate(pos, state.setValue(ControllerBlock.ACTIVE, false));
+        }
+      } else {
+        heat();
+      }
 
       // fluid update sync every four ticks, whether it has tanks or not
       if (tick % 4 == 3) {
@@ -275,6 +288,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
         updateStructure();
       }
       cool();
+    }
+
+    // once a second, let the weather in, leak from cracks and heat the walls
+    if (tick == 6) {
+      dangers.tick((ServerLevel)level, structure);
     }
 
     // update tick timer
@@ -396,6 +414,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
    * Called when the controller is broken to invalidate the master in all servants
    */
   public void invalidateStructure() {
+    if (level instanceof ServerLevel server) {
+      dangers.stopped(server);
+    }
     if (structure != null) {
       structure.clearMaster(this);
       structure = null;
@@ -607,6 +628,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       this.errorPos = TagBridge.readBlockPos(nbt.get(TAG_ERROR_POS)).offset(this.worldPosition);
     }
     fuelModule.readFromTag(nbt);
+    dangers.read(nbt);
     if (nbt.contains(TAG_TEXTURE)) {
       texture = RetexturedHelper.getBlock(nbt.getStringOr(TAG_TEXTURE, ""));
       RetexturedHelper.onTextureUpdated(this);
@@ -622,6 +644,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       nbt.put(TAG_STRUCTURE, structure.writeToTag(this.worldPosition));
     }
     fuelModule.writeToTag(nbt);
+    dangers.write(nbt);
     TagBridge.write(output, nbt);
   }
 

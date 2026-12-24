@@ -1,0 +1,8 @@
+{
+  "values": [
+    "tconstruct:sledge_hammer",
+    "tconstruct:vein_hammer",
+    "minecraft:mace",
+    { "id": "#jaymospowers:hammers", "required": false }
+  ]
+}
