@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 04:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
 - [ ] #4061 The worlds go round the sun (Powers, 2026-12-24)
+- [ ] #4059 Snow play: struggle bar and townsfolk (Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4058 The Solmeri come to test you, and measure arms with you (Powers, Kingdoms, 2026-12-24)
 - [ ] #4057 Far worlds turn in step with their own day (Powers, 2026-12-24)
 - [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3989 Your nanites take in your tools, weapons, shield, bows and a shulker box (Powers, 2026-12-22)
 - [ ] #3988 Throw a swarm of your nanites, and die into a cocoon that keeps your things (Powers, Kingdoms, 2026-12-22)
 - [ ] #3987 Cold stops your nanites, arrows slip through them, and they take a fall into lava (Powers, 2026-12-22)
-- [ ] #3985 The wild nanite suit shows, and each strain in its own colour (Powers, 2026-12-22)
-- …and 1642 older ones.
+- …and 1643 older ones.
 
 ## Health
 
