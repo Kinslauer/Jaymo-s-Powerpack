@@ -95,6 +95,12 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
 		// a soldier's rank on their helm (Ranks#CREST)
 		com.jaymoskingdoms.client.RankCrests.extract(entity, state);
+		// antlers on a helmet
+		com.jaymoskingdoms.client.primal.HelmetAntlersLayer.extract(entity, state);
+		// a raised eagle's leg band
+		com.jaymoskingdoms.client.primal.EagleBandLayer.extract(entity, state);
+		// a snake round its owner's neck
+		com.jaymoskingdoms.client.primal.NeckSnakeLayer.extract(entity, state);
 		com.jaymoskingdoms.client.StakeStruggle.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BioForms.extract(entity, state);
 		com.jaymoskingdoms.client.IllagerPlayerBody.extract(entity, state);

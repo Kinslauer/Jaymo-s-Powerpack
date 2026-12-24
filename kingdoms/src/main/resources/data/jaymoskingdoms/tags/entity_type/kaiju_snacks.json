@@ -200,6 +200,10 @@
     {
       "id": "minecraft:witch",
       "required": false
-    }
+    },
+    "jaymoskingdoms:fallow_deer",
+    "jaymoskingdoms:whitetail_deer",
+    "jaymoskingdoms:forest_reindeer",
+    "jaymoskingdoms:musk_deer"
   ]
 }

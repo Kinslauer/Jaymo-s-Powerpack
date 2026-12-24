@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:chicken",
+    "minecraft:rabbit",
+    "minecraft:parrot",
+    "#jaymoskingdoms:nature/small_prey",
+    {
+      "id": "naturalist:duck",
+      "required": false
+    },
+    "jaymoskingdoms:log_snake"
+  ]
+}

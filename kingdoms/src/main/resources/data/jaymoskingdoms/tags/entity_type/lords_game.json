@@ -9,6 +9,10 @@
     {"id": "cubeanimals:reddeer", "required": false},
     {"id": "cubeanimals:reindeer", "required": false},
     {"id": "cubeanimals:moose", "required": false},
-    {"id": "alexsmobs:moose", "required": false}
+    {"id": "alexsmobs:moose", "required": false},
+    "jaymoskingdoms:fallow_deer",
+    "jaymoskingdoms:whitetail_deer",
+    "jaymoskingdoms:forest_reindeer",
+    "jaymoskingdoms:musk_deer"
   ]
 }

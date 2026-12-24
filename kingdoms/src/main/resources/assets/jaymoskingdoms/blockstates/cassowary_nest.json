@@ -1,0 +1,68 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_base"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/eagle_nest_west"
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/cassowary_egg_nest"
+      },
+      "when": {
+        "egg": "true",
+        "hatch": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/cassowary_egg_chipped_nest"
+      },
+      "when": {
+        "egg": "true",
+        "hatch": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/cassowary_egg_cracked_nest"
+      },
+      "when": {
+        "egg": "true",
+        "hatch": "2"
+      }
+    }
+  ]
+}

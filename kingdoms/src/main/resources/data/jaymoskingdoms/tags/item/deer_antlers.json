@@ -1,0 +1,11 @@
+{
+  "values": [
+    "jaymoskingdoms:fallow_antler",
+    "jaymoskingdoms:whitetail_antler",
+    "jaymoskingdoms:reindeer_antler",
+    {
+      "id": "naturalist:antler",
+      "required": false
+    }
+  ]
+}

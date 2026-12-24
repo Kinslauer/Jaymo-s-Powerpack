@@ -7,6 +7,12 @@
     "minecraft:torchflower_crop",
     "jaymoskitchen:rice",
     "jaymoskitchen:sticky_rice_crop",
-    "jaymoskitchen:rice_panicles"
+    "jaymoskitchen:rice_panicles",
+    { "id": "jaymoskingdoms:litchi_sapling", "required": false },
+    { "id": "jaymoskingdoms:kiwano_sapling", "required": false },
+    { "id": "jaymoskingdoms:starfruit_sapling", "required": false },
+    { "id": "jaymoskingdoms:litchi_tree", "required": false },
+    { "id": "jaymoskingdoms:kiwano_bush", "required": false },
+    { "id": "jaymoskingdoms:starfruit_tree", "required": false }
   ]
 }

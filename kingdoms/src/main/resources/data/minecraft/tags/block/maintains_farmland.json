@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:ramie"
+    "jaymoskingdoms:ramie",
+    "jaymoskingdoms:litchi_sapling",
+    "jaymoskingdoms:kiwano_sapling",
+    "jaymoskingdoms:starfruit_sapling",
+    "jaymoskingdoms:litchi_tree",
+    "jaymoskingdoms:kiwano_bush",
+    "jaymoskingdoms:starfruit_tree"
   ]
 }

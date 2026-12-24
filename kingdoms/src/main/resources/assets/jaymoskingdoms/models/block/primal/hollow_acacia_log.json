@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/acacia_log",
+    "down": "minecraft:block/acacia_log_top",
+    "up": "minecraft:block/acacia_log_top",
+    "north": "jaymoskingdoms:block/primal/hollow_log/acacia",
+    "east": "minecraft:block/acacia_log",
+    "south": "minecraft:block/acacia_log",
+    "west": "minecraft:block/acacia_log"
+  }
+}

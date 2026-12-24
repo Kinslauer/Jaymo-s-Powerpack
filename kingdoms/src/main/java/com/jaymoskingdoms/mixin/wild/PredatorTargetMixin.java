@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.mixin.wild;
 
 import com.jaymoskingdoms.wild.FedPredators;
+import com.jaymoskingdoms.wild.LionPride;
 import com.jaymoskingdoms.wild.WolfStalkers;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +55,10 @@ abstract class PredatorTargetMixin extends TargetGoal {
 		} else if (this.target instanceof Animal) {
 			this.target = FedPredators.choose(this.mob, this.target, this.targetType, this.targetConditions,
 				this.getTargetSearchArea(this.getFollowDistance()));
+		}
+		if (this.target != null && !(this.target instanceof Player) && LionPride.waits(this.mob, this.target)) {
+			// a lioness waits for the maned lion's roar, and he roars before he goes
+			this.target = null;
 		}
 	}
 }

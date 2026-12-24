@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/primal/template_litchi_tree_top",
+  "textures": {
+    "texture": "jaymoskingdoms:block/primal/litchi_tree_2"
+  }
+}

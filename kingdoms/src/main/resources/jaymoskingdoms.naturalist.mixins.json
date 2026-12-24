@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.naturalist",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["BearHarvestMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

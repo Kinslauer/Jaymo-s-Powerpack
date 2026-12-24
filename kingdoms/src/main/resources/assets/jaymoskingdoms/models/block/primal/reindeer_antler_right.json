@@ -1,0 +1,8 @@
+{
+  "parent": "jaymoskingdoms:block/primal/template_antler_right",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "jaymoskingdoms:block/primal/reindeer_antler_particle",
+    "texture": "jaymoskingdoms:block/primal/reindeer_antler"
+  }
+}

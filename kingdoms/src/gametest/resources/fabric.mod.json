@@ -29,7 +29,11 @@
 			"com.jaymoskingdoms.ShipLifeTests",
 			"com.jaymoskingdoms.StrikeTests",
 			"com.jaymoskingdoms.SolmereTests",
-			"com.jaymoskingdoms.SolmeriTests"
+			"com.jaymoskingdoms.SolmeriTests",
+			"com.jaymoskingdoms.primal.EagleTests",
+			"com.jaymoskingdoms.primal.CassowaryTests",
+			"com.jaymoskingdoms.primal.LogSnakeTests",
+			"com.jaymoskingdoms.wild.BeastWaysTests"
 		]
 	},
 	"mixins": [

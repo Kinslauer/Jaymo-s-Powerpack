@@ -402,6 +402,7 @@ public final class Bards {
 		bard.free = bard.songEnd + REST_TICKS;
 		bard.compose(now ^ villager.getUUID().getMostSignificantBits());
 		level.playSound(null, villager.getX(), villager.getEyeY(), villager.getZ(), Holder.direct(event(next)), SoundSource.RECORDS, 1.0F, 1.0F);
+		com.jaymoskingdoms.wild.SnakeWays.music(level, villager.position(), LENGTH[next]);
 		// (Andy's field-battle pick a2) now and then a big battle of late sung of over it
 		FieldLegacy.sing(level, villager, bard.songEnd);
 	}

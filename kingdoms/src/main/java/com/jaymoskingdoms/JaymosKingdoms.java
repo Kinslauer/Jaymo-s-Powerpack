@@ -1624,6 +1624,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// the gritshell of the swamp mud pans and its extras (ported from Gritshell, MIT)
 		com.jaymoskingdoms.gritshell.Gritshells.register();
+		// Primal's deer, their antlers and the dreamcatcher (ported from Primal, MIT)
+		com.jaymoskingdoms.primal.PrimalDeer.register();
+		com.jaymoskingdoms.primal.PrimalEagles.register();
+		com.jaymoskingdoms.primal.PrimalCassowary.register();
+		com.jaymoskingdoms.primal.PrimalSnake.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone

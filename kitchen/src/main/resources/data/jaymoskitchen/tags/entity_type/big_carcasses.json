@@ -39,6 +39,10 @@
 		{"id": "jaymoskingdoms:arctic_giant", "required": false},
 		{"id": "jaymoskingdoms:irradiated_giant", "required": false},
 		{"id": "jaymoskingdoms:armoured_ogre", "required": false},
-		{"id": "jaymoskingdoms:gritshell", "required": false}
+		{"id": "jaymoskingdoms:gritshell", "required": false},
+		{ "id": "jaymoskingdoms:fallow_deer", "required": false },
+		{ "id": "jaymoskingdoms:whitetail_deer", "required": false },
+		{ "id": "jaymoskingdoms:forest_reindeer", "required": false },
+		{ "id": "jaymoskingdoms:musk_deer", "required": false }
 	]
 }

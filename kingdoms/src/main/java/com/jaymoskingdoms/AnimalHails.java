@@ -3,6 +3,9 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.Hails.Act;
 import com.jaymoskingdoms.equestrian.Bonding;
 import com.jaymoskingdoms.equestrian.Riders;
+import com.jaymoskingdoms.primal.EagleBond;
+import com.jaymoskingdoms.primal.EagleMind;
+import com.jaymoskingdoms.primal.PrimalEagles;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -171,7 +174,7 @@ public final class AnimalHails {
 		}
 		if (mine) {
 			acts |= Act.PET.bit() | Act.COME.bit();
-			if (mob instanceof TamableAnimal) {
+			if (mob instanceof TamableAnimal || EagleBond.sits(mob)) {
 				acts |= Act.SIT.bit();
 			}
 		} else if (near(mob, player)) {
@@ -183,7 +186,7 @@ public final class AnimalHails {
 
 	/** Your own words for {@code act} to {@code who} (a lang key's middle): Sit to one told to sit is Stand up. */
 	static String said(Entity who, Act act) {
-		return act == Act.SIT && who instanceof TamableAnimal t && t.isOrderedToSit() ? "sit.up" : act.key();
+		return act == Act.SIT && EagleBond.sitting(who) ? "sit.up" : act.key();
 	}
 
 	/** For the wheel's middle (the offer's {@code known}): {@link #ANIMAL}, whose it is, and how it feels about {@code player}. */
@@ -274,16 +277,13 @@ public final class AnimalHails {
 	}
 
 	private static void sit(ServerLevel level, Mob mob) {
-		if (!(mob instanceof TamableAnimal t)) {
+		if (!(mob instanceof TamableAnimal) && !EagleBond.sits(mob)) {
 			return;
 		}
-		boolean sit = !t.isOrderedToSit();
-		WALKS.remove(t);
-		t.setOrderedToSit(sit);
-		t.setInSittingPose(sit);
-		t.setJumping(false);
-		t.getNavigation().stop();
-		t.setTarget(null);
+		boolean sit = !sitting(mob);
+		WALKS.remove(mob);
+		mob.setJumping(false);
+		EagleBond.sit(mob, sit);
 		say(level, mob, sit ? "sit" : "up");
 	}
 
@@ -298,9 +298,8 @@ public final class AnimalHails {
 			say(level, mob, "come_shy");
 			return;
 		}
-		if (mob instanceof TamableAnimal t && t.isOrderedToSit()) {
-			t.setOrderedToSit(false);
-			t.setInSittingPose(false);
+		if (sitting(mob)) {
+			EagleBond.sit(mob, false);
 		}
 		mob.playAmbientSound();
 		if (near(mob, player)) {
@@ -420,7 +419,7 @@ public final class AnimalHails {
 	}
 
 	private static boolean sitting(Mob mob) {
-		return mob instanceof TamableAnimal t && t.isOrderedToSit();
+		return EagleBond.sitting(mob);
 	}
 
 	private static void walk(ServerLevel level, ServerPlayer player, Mob mob, Act act, double speed) {
@@ -430,6 +429,12 @@ public final class AnimalHails {
 
 	/** It heads for {@code player}: through its brain if it has one that walks, else its navigation. */
 	private static void toward(Mob mob, Player player, double speed) {
+		EagleMind eagle = mob.isBaby() ? null : PrimalEagles.mind(mob);
+		if (eagle != null) {
+			// (on the wing: EagleKeep)
+			eagle.call(player);
+			return;
+		}
 		if (mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
 			BehaviorUtils.setWalkAndLookTargetMemories(mob, player, (float)speed, 1);
 		} else {
@@ -479,7 +484,7 @@ public final class AnimalHails {
 		if (mob instanceof AbstractHorse) {
 			return "horse";
 		}
-		if (mob instanceof Parrot) {
+		if (mob instanceof Parrot || EagleBond.eagle(mob)) {
 			return "bird";
 		}
 		return "any";

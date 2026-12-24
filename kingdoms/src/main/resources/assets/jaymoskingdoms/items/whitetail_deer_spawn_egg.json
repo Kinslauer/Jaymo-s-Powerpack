@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "minecraft:item/camel_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1526644
+      }
+    ]
+  }
+}

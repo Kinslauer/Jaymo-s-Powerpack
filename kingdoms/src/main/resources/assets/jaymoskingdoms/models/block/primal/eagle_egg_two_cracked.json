@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/primal/template_two_eagle_eggs",
+  "textures": {
+    "egg": "jaymoskingdoms:block/primal/eagle_egg_two_cracked"
+  }
+}

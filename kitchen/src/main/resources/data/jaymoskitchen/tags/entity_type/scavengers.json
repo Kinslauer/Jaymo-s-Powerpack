@@ -37,6 +37,10 @@
 		{ "id": "jaymoskingdoms:grave_gnawer_leader", "required": false },
 		{ "id": "jaymoskingdoms:bone_burrower", "required": false },
 		{ "id": "jaymoskingdoms:bone_burrower_heavy", "required": false },
-		{ "id": "graveyard:ghoul", "required": false }
+		{ "id": "graveyard:ghoul", "required": false },
+		{ "id": "jaymoskingdoms:fallow_deer", "required": false },
+		{ "id": "jaymoskingdoms:whitetail_deer", "required": false },
+		{ "id": "jaymoskingdoms:forest_reindeer", "required": false },
+		{ "id": "jaymoskingdoms:musk_deer", "required": false }
 	]
 }
