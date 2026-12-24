@@ -200,7 +200,7 @@ public final class ThoughtBubblesClient {
 			return false;
 		}
 		Entity entity = mc.level.getEntity(entityId);
-		if (entity == null || !entity.isAlive() || DialogueCinematic.hidesPlayer(entity)) {
+		if (entity == null || !entity.isAlive() || DialogueCinematic.hidesPlayer(entity) || com.jaymoskingdoms.client.films.LoreFilmClient.hides(entity)) {
 			return false;
 		}
 		if (mc.player != null && entity.distanceToSqr(mc.player) > 24.0 * 24.0) {

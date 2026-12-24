@@ -6,6 +6,7 @@ import Effekseer.swig.EffekseerManagerCore;
 import Effekseer.swig.EffekseerTextureType;
 import com.google.common.hash.Hashing;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.fx.MagicFxClient;
 import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -72,6 +73,9 @@ public final class SpectacleClient {
 	public static void init(Consumer<MagicFx.Shape> drawFallback) {
 		fallback = drawFallback;
 		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Spectacle.TYPE, (effect, context) -> {
+			if (MagicFxClient.filmHasScreen()) {
+				return;
+			}
 			changeLevel(context.client().level);
 			if (failed || PENDING.size() >= MAX_EFFECTS) {
 				drawFallback(effect.fallback());

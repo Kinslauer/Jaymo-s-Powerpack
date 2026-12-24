@@ -655,10 +655,12 @@ public final class LoreFilmClient {
 	 * Whether {@code entity} is put by while a film plays (FilmHidesViewerMixin): you, and everyone and every animal of the
 	 * place itself, so that only the film's own cast is seen (Andy's pick: "They are hidden on my screen until it ends...
 	 * Nothing happens to them in the world"). What a film puts into the world has a number under zero; nothing of the
-	 * server's ever has. Armour stands are furniture, and stay.
+	 * server's ever has. Armour stands are furniture, and stay. What the hidden loose or throw goes with them (a guard's
+	 * arrow at a hidden foe would cross the shot from nobody's bow).
 	 */
 	public static boolean hides(Entity entity) {
-		return film != null && entity instanceof LivingEntity && entity.getId() >= 0 && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
+		return film != null && entity.getId() >= 0 && (entity instanceof LivingEntity && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand)
+			|| entity instanceof net.minecraft.world.entity.projectile.Projectile);
 	}
 
 	/** The hour a film is set at (ticks into the day: night, the moon well up), and a day's length. */
@@ -2973,12 +2975,17 @@ public final class LoreFilmClient {
 	/** The bars, the dark (dim as a memory, deeper as the sorcerer calls), lightning and Ambrose's light, and the fades. */
 	/** A film that has the screen to itself ({@link Script#alone}) draws what it lays over its picture, and says so: nothing else is to be drawn there. */
 	public static boolean alone(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		Film f = film;
-		if (f == null || f.script == null || !f.script.alone()) {
+		if (!alone()) {
 			return false;
 		}
 		render(graphics, delta);
 		return true;
+	}
+
+	/** Whether a film that has the screen to itself ({@link Script#alone}) is playing. */
+	public static boolean alone() {
+		Film f = film;
+		return f != null && f.script != null && f.script.alone();
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {

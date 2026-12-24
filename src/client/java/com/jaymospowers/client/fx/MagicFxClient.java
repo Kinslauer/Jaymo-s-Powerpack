@@ -5,6 +5,9 @@ import com.jaymospowers.client.fx.effekseer.SpectacleClient;
 import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -25,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@link MagicFx} on this side: the one drawing of each type of effect.
@@ -112,6 +116,9 @@ public final class MagicFxClient {
 	}
 
 	private static final List<Live> SHAPES = new ArrayList<>();
+	/** Jaymo's Kingdoms' {@code LoreFilmClient.locked}, looked up once (null: Kingdoms isn't here). */
+	private static @Nullable MethodHandle film;
+	private static boolean filmLooked;
 
 	private MagicFxClient() {
 	}
@@ -125,7 +132,11 @@ public final class MagicFxClient {
 			new Spark(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
 		ParticleProviderRegistry.getInstance().register(MagicFx.RUNE, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
 			new Rune(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
-		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Shape.TYPE, (shape, context) -> add(shape));
+		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Shape.TYPE, (shape, context) -> {
+			if (!filmHasScreen()) {
+				add(shape);
+			}
+		});
 		SpectacleClient.init(MagicFxClient::add);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level == null) {
@@ -168,6 +179,30 @@ public final class MagicFxClient {
 	/** An orb at {@code at} for {@code ticks}, made here: see {@link MagicFx#orb}. */
 	public static void orb(Vec3 at, float radius, int color, int ticks) {
 		add(new MagicFx.Shape(MagicFx.ORB, at.x, at.y, at.z, 0.0F, 0.0F, 0.0F, radius, color & 0xFFFFFF, Math.max(1, ticks)));
+	}
+
+	/**
+	 * Whether a film of Jaymo's Kingdoms has this screen (never without Kingdoms). While one plays, the people and
+	 * creatures of the place are not drawn, so neither is an effect the world sends: the ring where a hidden lookout
+	 * rings the alarm bell would hang in the shot over nobody. What a film draws itself is made on this game
+	 * ({@link #shape}) and goes on.
+	 */
+	public static boolean filmHasScreen() {
+		if (!filmLooked) {
+			filmLooked = true;
+			try {
+				film = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.client.films.LoreFilmClient"), "locked",
+					MethodType.methodType(boolean.class));
+			} catch (ReflectiveOperationException | LinkageError absent) {
+				film = null;
+			}
+		}
+		try {
+			return film != null && (boolean)film.invokeExact();
+		} catch (Throwable broken) {
+			film = null;
+			return false;
+		}
 	}
 
 	/** A sigil on the ground at {@code at} for {@code ticks}, made here: see {@link MagicFx#sigil}. */
