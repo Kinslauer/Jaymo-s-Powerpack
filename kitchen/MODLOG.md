@@ -5358,3 +5358,7 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - A woken snowman that the heat or rain kills sinks into the snow instead of falling apart.
 - Lying down on snow by day starts a snow angel. At night you sleep, as before.
 - With Jaymo's Kingdoms, a big snowball does no harm between people in the same snowball fight.
+
+## 0.10.10 (2026-12-24): throwing sticks lodge (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`pw/armory/Lodged`), as knives and hatchets do.
