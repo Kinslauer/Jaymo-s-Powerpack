@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"variant=0": { "model": "jaymoskitchen:block/snow_track_0" },
+		"variant=1": { "model": "jaymoskitchen:block/snow_track_1" },
+		"variant=2": { "model": "jaymoskitchen:block/snow_track_2" },
+		"variant=3": { "model": "jaymoskitchen:block/snow_track_3" }
+	}
+}

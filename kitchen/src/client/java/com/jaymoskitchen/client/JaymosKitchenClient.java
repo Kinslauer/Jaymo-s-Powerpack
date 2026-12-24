@@ -45,6 +45,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.combat.KitchenCombatClient.init();
 		com.jaymoskitchen.client.rest.KitchenRestClient.init();
 		com.jaymoskitchen.client.fishing.KitchenFishingClient.init();
+		com.jaymoskitchen.client.snow.SnowFabricClient.init();
 		// Trash Slot's slot beside the helmet, when it's installed
 		com.jaymoskitchen.client.compat.TrashSlotSpot.init();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener

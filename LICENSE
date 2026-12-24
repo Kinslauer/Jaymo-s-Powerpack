@@ -60,6 +60,9 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   (kitchen/src/client/java/com/jaymoskitchen/client/ragdoll/LimbSplitter.java) and the reading of model part names
   when measuring a body in play (kitchen/src/main/java/com/jaymoskitchen/ragdoll/ModelMeasure.java), ported from Frostfleee's Ragdoll
   Deaths and Frostfleee Library Modules (MIT, LICENSE_ragdoll_deaths).
+- Jaymo's Kitchen (kitchen/src/main/java/com/jaymoskitchen/snow/, kitchen/src/client/java/com/jaymoskitchen/client/snow/
+  and their art, animations and sounds): the snowballs, snowmen, snow angels and snow coats, ported from Anteryo Mods'
+  Snownanigans (MIT, LICENSE_snownanigans).
 - Jaymo's Kitchen (kitchen/src/client/java/com/jaymoskitchen/client/gore/torn/, LICENSE_limb_by_limb): the torn stumps,
   necks and severed ends (the torn mesh, the reading of a model's boxes and their texture, the gore tiles of
   kitchen/src/main/resources/assets/jaymoskitchen/textures/entity/gore/torn.png) and the spine a torn-off head pulls out

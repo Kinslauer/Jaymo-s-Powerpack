@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "com.jaymoskitchen.client.snow.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityRenderStateMixin",
+    "VanillaSnowballRendererMixin",
+    "SnowmanRiderInputMixin",
+    "HeldItemRendererMixin",
+    "HeldItemFeatureRendererMixin",
+    "PlayerEntityRendererMixin",
+    "LivingEntityRendererMixin",
+    "CameraMixin",
+    "FrostInputMixin",
+    "ClientPlayerEntityMixin",
+    "PlayerEntityModelMixin",
+    "HoldPoseModelMixin",
+    "WorldRendererMixin",
+    "GameRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

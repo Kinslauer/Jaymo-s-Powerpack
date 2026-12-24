@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.jaymoskitchen.snow.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "SnowballEntityMixin",
+    "PlayerInventoryMixin",
+    "ServerPlayerEntityMixin",
+    "DeathDropMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
