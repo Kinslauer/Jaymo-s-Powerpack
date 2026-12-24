@@ -6,12 +6,15 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -334,15 +337,26 @@ public final class SolmeriTests {
 		sails(helper, 2, 1446, 4, 110);
 	}
 
+	/** How many of these tests need each chunk awake: they stand side by side, and the first one done mustn't put the others' ships to sleep. */
+	private static final Map<GlobalPos, Integer> AWAKE = new HashMap<>();
+
+	/** The chunks within {@code reach} of {@code at} are kept awake, or no longer needed by this test. */
+	private static void awake(final ServerLevel level, final BlockPos at, final int reach, final boolean on) {
+		for (int cx = (at.getX() >> 4) - reach; cx <= (at.getX() >> 4) + reach; cx++) {
+			for (int cz = (at.getZ() >> 4) - reach; cz <= (at.getZ() >> 4) + reach; cz++) {
+				final int need = AWAKE.merge(GlobalPos.of(level.dimension(), new BlockPos(cx, 0, cz)), on ? 1 : -1, Integer::sum);
+				if (need == (on ? 1 : 0)) {
+					level.setChunkForced(cx, cz, on);
+				}
+			}
+		}
+	}
+
 	/** Laid whole in the sky over the test, manned, under way; then lying at a berth her time is up at: up and on to the next. */
 	private static void sails(final GameTestHelper helper, final int kind, final int blocks, final int crew, final int up) {
 		final ServerLevel level = helper.getLevel();
 		final BlockPos at = helper.absolutePos(new BlockPos(4, up, 4));
-		for (int cx = (at.getX() >> 4) - 4; cx <= (at.getX() >> 4) + 4; cx++) {
-			for (int cz = (at.getZ() >> 4) - 4; cz <= (at.getZ() >> 4) + 4; cz++) {
-				level.setChunkForced(cx, cz, true);
-			}
-		}
+		awake(level, at, 4, true);
 		// (what is thrown in a succeedWhen is only tried again: a failure that is one for good is kept)
 		final String[] wrong = {null};
 		final Ship[] ship = {null};
@@ -393,11 +407,7 @@ public final class SolmeriTests {
 				wrong[0] = "she is still there";
 				check(helper, false, "she is still there");
 			}
-			for (int cx = (at.getX() >> 4) - 4; cx <= (at.getX() >> 4) + 4; cx++) {
-				for (int cz = (at.getZ() >> 4) - 4; cz <= (at.getZ() >> 4) + 4; cz++) {
-					level.setChunkForced(cx, cz, false);
-				}
-			}
+			awake(level, at, 4, false);
 		});
 	}
 
@@ -407,11 +417,7 @@ public final class SolmeriTests {
 		final ServerLevel level = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
 		final SolmereShips.Point berth = SolmereShips.Route.SMALL.at(0);
 		final BlockPos at = new BlockPos(berth.x(), (int)SolmereShips.Route.SMALL.cruise, berth.z());
-		for (int cx = -3; cx <= 3; cx++) {
-			for (int cz = -3; cz <= 3; cz++) {
-				level.setChunkForced((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz, true);
-			}
-		}
+		awake(level, at, 3, true);
 		// (someone near enough to see her: a ship with nobody about is put away)
 		final ServerPlayer watching = visitor(helper, new Vec3(4.5, 1.0, 4.5));
 		watching.setGameMode(GameType.CREATIVE);
@@ -436,11 +442,7 @@ public final class SolmeriTests {
 			check(helper, Math.abs(s.getY() - SolmereShips.KINDS.get(1).keel()) < 1.0, "her keel lies at %s", s.getY());
 			SolmereShips.stow(level, s);
 			watching.discard();
-			for (int cx = -3; cx <= 3; cx++) {
-				for (int cz = -3; cz <= 3; cz++) {
-					level.setChunkForced((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz, false);
-				}
-			}
+			awake(level, at, 3, false);
 		});
 	}
 }
