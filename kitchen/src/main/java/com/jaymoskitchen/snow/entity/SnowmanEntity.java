@@ -361,6 +361,9 @@ extends SnowGolem {
             ServerLevel world = (ServerLevel)level;
             if (this.raised) {
                 this.melt(world);
+            } else if (this.maker == null && (source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.DROWN))) {
+                // (the heat or the rain had it: it slumps where it stands, as a snow golem does: SnowMelt)
+                this.ejectPassengers();
             } else {
                 this.fallApart(world);
             }

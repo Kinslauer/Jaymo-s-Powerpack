@@ -174,6 +174,7 @@ public final class SnowmanBuilder {
         ball.setSize(size);
         ball.setPacked(SnowballChunkItem.isPacked(held));
         ball.stackOn(under);
+        ball.setBuilder(player.getUUID());
         under.makeStackBase();
         world.addFreshEntity((Entity)ball);
         held.consume(1, (LivingEntity)player);
@@ -401,6 +402,7 @@ public final class SnowmanBuilder {
         }
         list.add(new SnowmanModel.Decor(id, 0, f[0], f[1], f[2], f[3], f[4], f[5]));
         ball.setDecor(list);
+        ball.setBuilder(player.getUUID());
         held.consume(1, (LivingEntity)player);
         Vec3 at = ball.position().add((double)f[0], (double)(ball.getSize() / 2.0f + f[1]), (double)f[2]);
         world.playSound(null, at.x, at.y, at.z, BlockSounds.SNOW_HIT, SoundSource.PLAYERS, 1.0f, 1.2f);
@@ -511,7 +513,8 @@ public final class SnowmanBuilder {
         world.playSound(null, mid.x, mid.y, mid.z, (Holder)SoundEvents.SHOVEL_FLATTEN, SoundSource.PLAYERS, 0.6f, 1.2f);
     }
 
-    private static void resize(ServerLevel world, BigSnowballEntity ball, float to) {
+    /** {@code ball} becomes {@code to} across, its dressing with it; what stands on it moves up or down to match. */
+    public static void resize(ServerLevel world, BigSnowballEntity ball, float to) {
         float from = ball.getSize();
         ArrayList<BigSnowballEntity> above = new ArrayList<BigSnowballEntity>();
         if (ball.isStacked()) {
@@ -561,7 +564,7 @@ public final class SnowmanBuilder {
     }
 
     /** The balls {@code all}, stacked, become one living snowman facing {@code player}; with {@code head} on it (at {@code spot}, {@code ps} across), or none. */
-    public static @Nullable SnowmanEntity awaken(ServerLevel world, List<BigSnowballEntity> all, Player player, @Nullable String head, @Nullable Vec3 spot, float ps) {
+    public static @Nullable SnowmanEntity awaken(ServerLevel world, List<BigSnowballEntity> all, LivingEntity player, @Nullable String head, @Nullable Vec3 spot, float ps) {
         BigSnowballEntity root = all.getFirst();
         double dx = player.getX() - root.getX();
         double dz = player.getZ() - root.getZ();

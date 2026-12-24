@@ -119,6 +119,18 @@ public final class SnowAngel {
         return here.isAir() && world.getBlockState(feet.below()).is(Blocks.SNOW_BLOCK);
     }
 
+    /** {@code p} lies back into the snow they stand on, however they came to lie down. False if there's none under them. */
+    public static boolean begin(ServerPlayer p) {
+        if (LYING.containsKey(p.getUUID())) {
+            return true;
+        }
+        if (!p.isAlive() || p.isSpectator() || p.isPassenger() || !p.onGround() || !SnowAngel.isSnowUnder(p.level(), p.blockPosition())) {
+            return false;
+        }
+        SnowAngel.lieDown(p);
+        return true;
+    }
+
     private static void lieDown(ServerPlayer p) {
         ServerLevel world = p.level();
         Lying l = new Lying();
@@ -134,7 +146,7 @@ public final class SnowAngel {
     }
 
     private static void land(ServerPlayer p, Lying l) {
-        l.parts = SnowAngel.press(l.world, BlockPos.containing((Position)l.anchor), l.facing, l.seed, 0.0f, 0.0f, 0);
+        l.parts = SnowAngel.press(l.world, BlockPos.containing((Position)l.anchor), l.facing, l.seed, 0.0f, 0.0f, 0, 1.0f);
         Direction head = l.facing.getOpposite();
         Vec3 center = l.anchor.add(0.0, 0.12, 0.0);
         BlockParticleOption snow = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
@@ -189,7 +201,7 @@ public final class SnowAngel {
             SnowAngelBlockEntity angel;
             BlockEntity be = l.world.getBlockEntity(pos);
             if (!(be instanceof SnowAngelBlockEntity) || !(angel = (SnowAngelBlockEntity)be).has(l.seed)) continue;
-            angel.put(new AngelShape.Angel(l.seed, l.arms, l.legs, l.sweeps, BlockPos.containing((Position)l.anchor).getX(), BlockPos.containing((Position)l.anchor).getZ(), l.facing.getOpposite()));
+            angel.put(new AngelShape.Angel(l.seed, l.arms, l.legs, l.sweeps, BlockPos.containing((Position)l.anchor).getX(), BlockPos.containing((Position)l.anchor).getZ(), l.facing.getOpposite(), 1.0f));
         }
         SnowNetworking.sendToSelfAndTracking(p, new SnowNetworking.AngelFlapS2C(p.getId(), l.up, l.arms, l.legs));
         Direction head = l.facing.getOpposite();
@@ -235,9 +247,9 @@ public final class SnowAngel {
         }
     }
 
-    public static List<BlockPos> press(ServerLevel world, BlockPos feet, Direction facing, long seed, float arms, float legs, int sweeps) {
+    public static List<BlockPos> press(ServerLevel world, BlockPos feet, Direction facing, long seed, float arms, float legs, int sweeps, float size) {
         Direction head = facing.getOpposite();
-        AngelShape.Angel angel = new AngelShape.Angel(seed, arms, legs, sweeps, feet.getX(), feet.getZ(), head);
+        AngelShape.Angel angel = new AngelShape.Angel(seed, arms, legs, sweeps, feet.getX(), feet.getZ(), head, size);
         ArrayList<BlockPos> placed = new ArrayList<BlockPos>();
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {

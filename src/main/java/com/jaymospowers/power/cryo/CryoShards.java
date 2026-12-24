@@ -204,7 +204,10 @@ public final class CryoShards {
 	}
 
 	private static void hit(ServerLevel level, Shard shard, LivingEntity living) {
-		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(SLOW_TICKS * CryoPower.flourishScale(shard.owner)), 1), shard.owner);
+		boolean play = shard.snow && KitchenSnow.play(shard.owner, living);
+		if (!play) {
+			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(SLOW_TICKS * CryoPower.flourishScale(shard.owner)), 1), shard.owner);
+		}
 		com.jaymospowers.core.trials.PowerTrials.count(CryoFlashFreeze.jailed(living) ? shard.owner : null, "cryo.shatter", 1);
 		com.jaymospowers.core.trials.PowerTrials.count(shard.owner, "cryo.shards", 1);
 		com.jaymospowers.core.trials.PowerTrials.reach(shard.owner, "cryo.shards_far", (int)shard.owner.distanceTo(living));
@@ -212,7 +215,7 @@ public final class CryoShards {
 			// the coat piles up (Kitchen's), and at the eyes it splats over a player's screen; anything else is blinded
 			Vec3 dir = shard.ball.getDeltaMovement();
 			boolean face = atEyes(living, shard.last, dir.lengthSqr() < 1.0E-4 ? shard.owner.getViewVector(1.0F) : dir.normalize());
-			if (face && !(living instanceof Player) || !KitchenSnow.present()) {
+			if (!play && (face && !(living instanceof Player) || !KitchenSnow.present())) {
 				living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), shard.owner);
 			}
 			KitchenSnow.hit(level, living, KitchenSnow.HAND_BALL, face, shard.owner);

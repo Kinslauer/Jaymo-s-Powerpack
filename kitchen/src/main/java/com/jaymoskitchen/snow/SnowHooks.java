@@ -554,4 +554,190 @@ public final class SnowHooks {
 	public static int helpers(Player player) {
 		return helping.applyAsInt(player);
 	}
+
+	// ---- townsfolk at play (Jaymo's Kingdoms) ----
+
+	private static BiConsumer<LivingEntity, @Nullable LivingEntity> landed = (by, hit) -> {
+	};
+	private static BiPredicate<LivingEntity, LivingEntity> playing = (by, target) -> false;
+	private static java.util.function.Function<LivingEntity, float @Nullable []> pace = body -> null;
+
+	/** {@code by} lobs a ball {@code size} across at {@code at} in play: it coats whom it hits, floors them if it's big, and never hurts. */
+	public static void toss(LivingEntity by, Vec3 at, float size) {
+		BigSnowballEntity ball = BigSnowballEntity.spawnBotThrow((ServerLevel)by.level(), by, at, size);
+		ball.noAvalanche = true;
+		ball.setTossed();
+	}
+
+	/** Told where each {@link #toss} went: who threw it and whom it hit (null: no one). */
+	public static void onTossLanded(BiConsumer<LivingEntity, @Nullable LivingEntity> listener) {
+		landed = listener;
+	}
+
+	public static void tossLanded(LivingEntity by, @Nullable LivingEntity hit) {
+		landed.accept(by, hit);
+	}
+
+	/** Who are in one snowball fight: a big ball from one floors and coats the other, and does them no harm. */
+	public static void setPlaying(BiPredicate<LivingEntity, LivingEntity> together) {
+		playing = together;
+	}
+
+	public static boolean playing(@Nullable LivingEntity by, LivingEntity target) {
+		return by != null && by != target && playing.test(by, target);
+	}
+
+	/** How deep the snow lies on {@code target}: 0 to 6 (iced over). */
+	public static float coat(LivingEntity target) {
+		return SnowFrost.points(target);
+	}
+
+	/** How fast a body no player moves answers in a clash: {the fewest and the most ticks between presses, the share it gets wrong}, or null for the usual. */
+	public static void setClashPace(java.util.function.Function<LivingEntity, float @Nullable []> skill) {
+		pace = skill;
+	}
+
+	public static float @Nullable [] clashPace(LivingEntity body) {
+		return pace.apply(body);
+	}
+
+	/** A big ball coming at {@code who} from {@code by} within {@code range}: {@code who} heaves one of their own to meet it in the air. True if they did. */
+	public static boolean meetBall(LivingEntity who, LivingEntity by, double range) {
+		Vec3 me = who.getBoundingBox().getCenter();
+		for (BigSnowballEntity ball : who.level().getEntitiesOfClass(BigSnowballEntity.class, who.getBoundingBox().inflate(range),
+			b -> b.getState() == BigSnowballEntity.STATE_THROWN && b.getSize() >= 1.0F && !b.isClashing() && b.thrower() == by)) {
+			Vec3 at = ball.position().add(0.0, ball.getSize() / 2.0, 0.0), way = ball.getDeltaMovement(), to = me.subtract(at);
+			if (way.lengthSqr() < 0.01 || to.normalize().dot(way.normalize()) < 0.7) {
+				continue;
+			}
+			float size = Math.clamp(ball.getSize(), 1.0F, EVERYDAY_MAX_SIZE);
+			// (where it will be by the time theirs has crossed half the way)
+			double ticks = Math.max(1.0, at.distanceTo(who.getEyePosition()) / 2.0 / Math.max(0.6, way.length()));
+			toss(who, at.add(way.scale(Math.min(ticks, 6.0))), size);
+			return true;
+		}
+		return false;
+	}
+
+	/** Whether {@code player} has a ball in their arms, or over their head, that takes two hands. */
+	public static boolean lifting(Player player) {
+		return com.jaymoskitchen.snow.item.SnowballChunkItem.isTwoHanded(player.getMainHandItem()) || BigSnowballEntity.heldBy(player) != null;
+	}
+
+	/** The foot of a snowman {@code by} builds: a ball {@code size} across standing at {@code at}, or null if there's no room. */
+	public static @Nullable Entity startSnowman(ServerLevel level, Vec3 at, float size, LivingEntity by) {
+		if (!level.noBlockCollision(null, SnowmanBuilder.ballBox(at, Math.max(1.0F, size)).deflate(0.05, 0.1, 0.05))) {
+			return null;
+		}
+		return standing(level, at, size, by, null);
+	}
+
+	/** The foot ball grows to {@code size} as it's rolled round (nothing on it yet). */
+	public static void rollSnowman(Entity foot, float size) {
+		if (foot instanceof BigSnowballEntity ball && ball.level() instanceof ServerLevel level) {
+			SnowmanBuilder.resize(level, ball, size);
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+				net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState()), ball.getX(), ball.getY() + 0.1, ball.getZ(), 8, size * 0.4, 0.05, size * 0.4, 0.05);
+		}
+	}
+
+	/** Another ball goes on top of {@code under}; null if there's no room over it. */
+	public static @Nullable Entity stackSnowman(Entity under, float size, LivingEntity by) {
+		if (!(under instanceof BigSnowballEntity ball) || !(ball.level() instanceof ServerLevel level) || !ball.isStacked()) {
+			return null;
+		}
+		Vec3 at = ball.position().add(0.0, ball.getSize(), 0.0);
+		return SnowmanBuilder.hasRoom(level, at, size) ? standing(level, at, size, by, ball) : null;
+	}
+
+	/** How long a snowman's foot waits for its next ball (ticks). */
+	private static final int BUILD_TICKS = 20 * 60;
+
+	private static Entity standing(ServerLevel level, Vec3 at, float size, LivingEntity by, @Nullable BigSnowballEntity under) {
+		BigSnowballEntity ball = new BigSnowballEntity(level, at.x, at.y, at.z);
+		ball.setSize(size);
+		ball.setBuilder(by.getUUID());
+		if (under == null) {
+			// (it stands by itself while they make the next)
+			ball.keepStanding(BUILD_TICKS);
+			ball.makeStackBase();
+		} else {
+			ball.stackOn(under);
+		}
+		level.addFreshEntity(ball);
+		level.playSound(null, at.x, at.y, at.z, com.jaymoskitchen.snow.registry.ModSounds.SNOW_CRUNCH_LOUD, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1.1F);
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+			net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState()), at.x, at.y, at.z, 12, size * 0.4, 0.1, size * 0.4, 0.08);
+		return ball;
+	}
+
+	/** {@code item} (its id) goes on {@code part} of a snowman on the side it faces, {@code way}: {@code across} and {@code up} from the middle of that side, in blocks. */
+	public static void dressSnowman(Entity part, String item, net.minecraft.core.Direction way, float across, float up) {
+		if (!(part instanceof BigSnowballEntity ball)) {
+			return;
+		}
+		float half = ball.getSize() / 2.0F;
+		net.minecraft.core.Direction side = way.getClockWise();
+		List<com.jaymoskitchen.snow.entity.SnowmanModel.Decor> on = ball.getDecor();
+		on.add(new com.jaymoskitchen.snow.entity.SnowmanModel.Decor(item, 0, way.getStepX() * half + side.getStepX() * across, up,
+			way.getStepZ() * half + side.getStepZ() * across, way.getStepX(), 0.0F, way.getStepZ()));
+		ball.setDecor(on);
+	}
+
+	/** The snowmen (built, not awake) whose foot stands within {@code range} of {@code at}, and what a judge sees: {its foot, its height, how many balls, pieces of dressing, kinds of dressing, whose work (UUID or null)}. */
+	public static List<Object[]> standingSnowmen(ServerLevel level, Vec3 at, double range) {
+		List<Object[]> out = new java.util.ArrayList<>();
+		for (BigSnowballEntity foot : level.getEntitiesOfClass(BigSnowballEntity.class, net.minecraft.world.phys.AABB.ofSize(at, range * 2.0, 24.0, range * 2.0),
+			b -> b.isStacked() && b.getStackBelow() == null)) {
+			List<BigSnowballEntity> all = SnowmanBuilder.structure(level, foot);
+			if (all.size() < 2) {
+				continue;
+			}
+			double top = 0.0;
+			int pieces = 0;
+			java.util.Set<String> kinds = new java.util.HashSet<>();
+			java.util.UUID by = null;
+			for (BigSnowballEntity ball : all) {
+				top = Math.max(top, ball.getY() + ball.getSize() - foot.getY());
+				for (com.jaymoskitchen.snow.entity.SnowmanModel.Decor worn : ball.getDecor()) {
+					pieces++;
+					kinds.add(worn.item());
+				}
+				by = ball.builder() == null ? by : ball.builder();
+			}
+			out.add(new Object[] {foot, (float)top, all.size(), pieces, kinds.size(), by});
+		}
+		return out;
+	}
+
+	/** {@code foot}'s snowman wakes facing {@code by}, no pumpkin and nobody's: it goes about as a snow golem does. */
+	public static boolean wakeSnowman(Entity foot, LivingEntity by) {
+		if (!(foot instanceof BigSnowballEntity ball) || !(ball.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		List<BigSnowballEntity> all = SnowmanBuilder.structure(level, ball);
+		return all.size() >= 2 && SnowmanBuilder.awaken(level, all, by, null, null, 0.0F) != null;
+	}
+
+	/** The snow brushed off {@code target}, every bit. */
+	public static void brush(LivingEntity target) {
+		if (target.level() instanceof ServerLevel level) {
+			SnowFrost.clearAll(level, target);
+		}
+	}
+
+	/** A snow angel pressed at {@code feet} by a body {@code size} of a grown one's: arms swept 0 to 165 degrees and legs 0 to 34; the same {@code seed} again changes that one. True if there's snow. */
+	public static boolean pressAngel(ServerLevel level, net.minecraft.core.BlockPos feet, net.minecraft.core.Direction facing, long seed, float arms, float legs, int sweeps, float size) {
+		return !SnowAngel.press(level, feet, facing, seed, arms, legs, sweeps, size).isEmpty();
+	}
+
+	/** Whether there's snow at {@code feet} to lie in. */
+	public static boolean snowUnder(ServerLevel level, net.minecraft.core.BlockPos feet) {
+		return SnowAngel.isSnowUnder(level, feet);
+	}
+
+	/** {@code player}, lying down by day on snow, makes an angel of it. False if they aren't on snow, or it's night (they sleep). */
+	public static boolean lieInSnow(ServerPlayer player) {
+		return !player.level().isDarkOutside() && SnowAngel.begin(player);
+	}
 }

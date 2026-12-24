@@ -541,6 +541,8 @@ public final class KitchenCompat {
 			});
 			snow.getMethod("setHelpers", java.util.function.ToIntFunction.class)
 				.invoke(null, (java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player>) Followers::lifters);
+			// townsfolk's snowball fights, their children's snowmen and angels, the Midwinter games
+			SnowBridge.init(snow);
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for snow play: {}", e.toString());
 		}

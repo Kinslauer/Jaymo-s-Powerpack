@@ -1034,7 +1034,9 @@ public final class Downed {
 			return !player.isCreative() && !player.isSpectator();
 		}
 		BodyPlan plan = BodyPlan.of(entity);
-		if (!(entity instanceof Mob) || plan == null) {
+		if (!(entity instanceof Mob) || plan == null
+			// (snow doesn't lie wounded: it melts or falls apart)
+			|| entity instanceof net.minecraft.world.entity.animal.golem.SnowGolem) {
 			return false;
 		}
 		// (0.15.41) Andy: "ALL HUMANOIDS go down, if they werent decapitated or otherwise prevented from the downstate"

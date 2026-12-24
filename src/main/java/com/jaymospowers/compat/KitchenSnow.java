@@ -2,6 +2,7 @@ package com.jaymospowers.compat;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.cryo.CryoFlashFreeze;
 import com.jaymospowers.power.cryo.CryoGiant;
 import com.jaymospowers.power.cryo.CryoLent;
@@ -15,6 +16,8 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -55,7 +59,7 @@ public final class KitchenSnow {
 		}
 		try {
 			Class<?> hooks = Class.forName("com.jaymoskitchen.snow.SnowHooks");
-			hooks.getMethod("setFreezesSolid", Predicate.class).invoke(null, (Predicate<Entity>)KitchenSnow::cryo);
+			hooks.getMethod("setFreezesSolid", Predicate.class).invoke(null, (Predicate<Entity>)by -> cryo(by) || gifted(by));
 			hooks.getMethod("onImpact", BiConsumer.class).invoke(null, (BiConsumer<ServerLevel, Vec3>)CryoFlashFreeze::packNear);
 			hit = hooks.getMethod("hit", ServerLevel.class, LivingEntity.class, float.class, boolean.class, Entity.class);
 			frozen = hooks.getMethod("frozen", LivingEntity.class);
@@ -104,6 +108,28 @@ public final class KitchenSnow {
 			JaymosPowers.LOGGER.warn("Jaymo's Kitchen is too old for Cryokinesis' snow: {}", e.toString());
 		}
 	}
+
+	/** Whether {@code entity} is a villager gifted with cold: a snowball of theirs is Snow mode's, and freezes solid in the end. */
+	private static boolean gifted(@Nullable Entity entity) {
+		return entity instanceof Mob mob && CryoPower.ID.getPath().equals(Gifted.power(mob));
+	}
+
+	/**
+	 * {@code player}'s Snow mode threw snow over {@code target}. True if it's one of Jaymo's Kingdoms' townsfolk who takes it as a
+	 * snowball thrown in play (a child, a good-natured soul): snow is all they get. Any other grumbles.
+	 */
+	public static boolean play(ServerPlayer player, LivingEntity target) {
+		return target instanceof Mob && Boolean.TRUE.equals(KingdomsCompat.call("Splatted", "snow", PLAY, false, player, target));
+	}
+
+	private static final Class<?>[] PLAY = {ServerPlayer.class, LivingEntity.class};
+
+	/** Whether {@code entity} is a ball of snow, of any size: its blow never kills, nor puts anyone down for good. */
+	public static boolean ball(@Nullable Entity entity) {
+		return entity != null && BALL.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+	}
+
+	private static final Identifier BALL = Identifier.fromNamespaceAndPath("jaymoskitchen", "big_snowball");
 
 	/** Whether {@code entity} has Cryokinesis, or its moves lent (Rime). */
 	public static boolean cryo(@Nullable Entity entity) {

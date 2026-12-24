@@ -1,5 +1,9 @@
 package com.jaymospowers.power.cryo;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.AgeableMob;
+import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.gifted.GiftKit;
 import com.jaymospowers.core.gifted.Gifted;
@@ -177,9 +181,46 @@ final class CryoGift implements GiftKit {
 		}
 	}
 
+	/** How near a child is made snow for, how far round them it lies (blocks), and how long (ticks). */
+	static final double CHILD_NEAR = 10.0;
+	static final int SNOW_RADIUS = 4, SNOW_TICKS = 20 * 180;
+
+	/** By day, out of doors and out of season: a little snow comes down round children near by, for a while. True if any did. */
+	static boolean snowForChildren(ServerLevel level, PathfinderMob mob) {
+		if (level.isDarkOutside()) {
+			return false;
+		}
+		for (AgeableMob child : level.getEntitiesOfClass(AgeableMob.class, mob.getBoundingBox().inflate(CHILD_NEAR, 4.0, CHILD_NEAR),
+			e -> e instanceof AbstractVillager && e.isBaby() && e.isAlive() && !e.isSleeping())) {
+			BlockPos feet = child.blockPosition();
+			if (!level.canSeeSky(feet) || level.getBiome(feet).value().coldEnoughToSnow(feet, level.getSeaLevel()) || level.getBlockState(feet).is(Blocks.SNOW)
+				|| KitchenSnow.packed(level.getBlockState(feet))) {
+				continue;
+			}
+			int laid = 0;
+			for (BlockPos p : BlockPos.betweenClosed(feet.offset(-SNOW_RADIUS, -1, -SNOW_RADIUS), feet.offset(SNOW_RADIUS, 1, SNOW_RADIUS))) {
+				double dx = p.getX() - feet.getX(), dz = p.getZ() - feet.getZ();
+				BlockState snow = Blocks.SNOW.defaultBlockState();
+				if (dx * dx + dz * dz <= (SNOW_RADIUS + 0.4) * (SNOW_RADIUS + 0.4) && level.getBlockState(p).isAir() && level.canSeeSky(p) && snow.canSurvive(level, p)
+					&& !level.getBlockState(p.below()).is(Blocks.FARMLAND) && CryoIce.place(level, p.immutable(), snow, SNOW_TICKS + level.getRandom().nextInt(400), CryoIce.Mode.AIR)) {
+					laid++;
+				}
+			}
+			if (laid > 0) {
+				level.sendParticles(ParticleTypes.SNOWFLAKE, child.getX(), child.getY() + 3.5, child.getZ(), 60, SNOW_RADIUS * 0.6, 0.6, SNOW_RADIUS * 0.6, 0.02);
+				level.playSound(null, feet, SoundEvents.POWDER_SNOW_FALL, SoundSource.NEUTRAL, 0.8F, 1.3F);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public void everyday(ServerLevel level, PathfinderMob mob, Gifted.Gift gift) {
 		BlockPos at = mob.blockPosition();
+		if (snowForChildren(level, mob)) {
+			return;
+		}
 		// any fire close by smothered in frost, and the air round them left cold (the larder and the house keep cool, CryoChill)
 		boolean smothered = false;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LARDER_RADIUS, -2, -LARDER_RADIUS), at.offset(LARDER_RADIUS, 3, LARDER_RADIUS))) {
