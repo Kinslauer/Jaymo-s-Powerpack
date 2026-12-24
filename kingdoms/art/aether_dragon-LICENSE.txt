@@ -1,0 +1,12 @@
+Aether Dragon model, skin and animations: from the Aether Dragon mod by hp12138
+(https://www.curseforge.com/minecraft/mc-mods/aether-dragon), version 1.5.3.
+
+Its CurseForge listing gives the licence as Public Domain. The listing's licence text, in full:
+
+    This work is dedicated to the public domain.
+
+The mod credits its original project, Aether bedrock mobs (https://modrinth.com/mod/aether-bedrock-mobs), licensed
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+No code from either mod is used here.
