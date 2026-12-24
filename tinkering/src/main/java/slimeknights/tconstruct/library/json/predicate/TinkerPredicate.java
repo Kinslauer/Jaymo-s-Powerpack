@@ -8,7 +8,7 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.phys.HitResult.Type;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
@@ -55,7 +55,7 @@ public class TinkerPredicate {
   public static ItemPredicate CASTABLE = ItemPredicate.simple(CastingRecipeLookup::isCastable);
 
   /** Predicate matching bush blocks */
-  public static BlockPredicate BUSH = BlockPredicate.simple(state -> state.getBlock() instanceof BushBlock);
+  public static BlockPredicate BUSH = BlockPredicate.simple(state -> state.getBlock() instanceof VegetationBlock);
   /** Predicate matching meltable blocks */
   public static BlockPredicate CAN_MELT_BLOCK = BlockPredicate.simple(state -> MeltingRecipeLookup.canMelt(state.getBlock()));
   /** Predicate matching meltable items */

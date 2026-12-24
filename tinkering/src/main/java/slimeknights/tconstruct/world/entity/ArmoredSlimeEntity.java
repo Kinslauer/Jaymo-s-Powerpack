@@ -128,10 +128,6 @@ public abstract class ArmoredSlimeEntity extends Slime {
     // most slimes don't want this. Terracube will implement a more direct version
   }
 
-  @Override
-  public Iterable<ItemStack> getArmorSlots() {
-    return List.of(getItemBySlot(EquipmentSlot.HEAD));
-  }
 
   @Override
   public boolean canHoldItem(ItemStack stack) {

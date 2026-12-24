@@ -78,7 +78,7 @@ public class ModifierCrystalItem extends Item {
 
   @Nullable
   @Override
-  public String getCreatorModId(ItemStack stack) {
+  public String getCreatorNamespace(ItemStack stack) {
     ModifierHolder modifier = getModifier(stack);
     if (modifier.isPresent()) {
       return modifier.id().getNamespace();

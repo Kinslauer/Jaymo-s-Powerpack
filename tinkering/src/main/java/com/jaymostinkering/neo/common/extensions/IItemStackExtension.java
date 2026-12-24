@@ -10,12 +10,14 @@ import org.jetbrains.annotations.Nullable;
 public interface IItemStackExtension {
   /** What is left in the grid after crafting with this stack, as NeoForge's getCraftingRemainingItem */
   default ItemStack getCraftingRemainingItem() {
-    ItemStackTemplate remainder = ((ItemStack) (Object) this).getItem().getCraftingRemainder();
+    ItemStack self = (ItemStack) (Object) this;
+    ItemStackTemplate remainder = self.getItem().getCraftingRemainder(self);
     return remainder == null ? ItemStack.EMPTY : remainder.create();
   }
 
   default boolean hasCraftingRemainingItem() {
-    return ((ItemStack) (Object) this).getItem().getCraftingRemainder() != null;
+    ItemStack self = (ItemStack) (Object) this;
+    return self.getItem().getCraftingRemainder(self) != null;
   }
 
   /** Whether this stack can do the action, such as cast a fishing rod */

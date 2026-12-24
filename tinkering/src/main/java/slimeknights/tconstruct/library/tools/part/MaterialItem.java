@@ -119,7 +119,7 @@ public class MaterialItem extends Item implements IItemExtension, IMaterialItem 
 
   @Nullable
   @Override
-  public String getCreatorModId(ItemStack stack) {
+  public String getCreatorNamespace(ItemStack stack) {
     return getCreatorModId(this, stack);
   }
 

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.world.entity;
 
+import com.jaymostinkering.neo.common.NeoForge;
+import com.jaymostinkering.neo.event.entity.living.LivingFallEvent;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -29,15 +31,15 @@ public class SkySlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
+  public boolean causeFallDamage(double distance, float damageMultiplier, DamageSource source) {
     if (isSuppressingBounce()) {
       return super.causeFallDamage(distance, damageMultiplier * 0.2f, source);
     }
-    float[] ret = CommonHooks.onLivingFall(this, distance, damageMultiplier);
-    if (ret == null) {
+    LivingFallEvent event = NeoForge.EVENT_BUS.post(new LivingFallEvent(this, distance, damageMultiplier));
+    if (event.isCanceled()) {
       return false;
     }
-    distance = ret[0];
+    distance = event.getDistance();
     if (distance > 2) {
       // invert Y motion, boost X and Z slightly
       Vec3 motion = getDeltaMovement();

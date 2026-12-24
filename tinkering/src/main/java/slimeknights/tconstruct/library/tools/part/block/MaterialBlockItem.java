@@ -40,7 +40,7 @@ public class MaterialBlockItem extends BlockItem implements IItemExtension, IMat
 
   @Nullable
   @Override
-  public String getCreatorModId(ItemStack stack) {
+  public String getCreatorNamespace(ItemStack stack) {
     return MaterialItem.getCreatorModId(this, stack);
   }
 

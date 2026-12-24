@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.jaymostinkering.neo.common.util.TagBridge;
@@ -65,7 +66,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   }
 
   @Override
-  public boolean hurt(DamageSource pSource, float pAmount) {
+  public boolean hurtServer(ServerLevel level, DamageSource pSource, float pAmount) {
     return false;
   }
 

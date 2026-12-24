@@ -52,16 +52,16 @@ public class CreativeSlotItem extends Item {
   }
 
   @Override
-  public String getDescriptionId(ItemStack stack) {
+  public Component getName(ItemStack stack) {
     SlotType slot = getSlot(stack);
     String originalKey = getDescriptionId();
     if (slot != null) {
       String betterKey = originalKey + "." + slot.getName();
       if (Util.canTranslate(betterKey)) {
-        return betterKey;
+        return Component.translatable(betterKey);
       }
     }
-    return originalKey;
+    return Component.translatable(originalKey);
   }
 
   @Override

@@ -68,10 +68,6 @@ public class ModifiableArrowItem extends ArrowItem implements IItemExtension, IM
     return arrow;
   }
 
-  @Override
-  public boolean isInfinite(ItemStack ammo, ItemStack bow, LivingEntity livingEntity) {
-    return false;
-  }
 
 
   /* Shurikening */

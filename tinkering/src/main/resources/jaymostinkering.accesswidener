@@ -105,6 +105,7 @@ accessible field net/minecraft/world/entity/projectile/arrow/AbstractArrow picku
 accessible field net/minecraft/world/entity/projectile/arrow/AbstractArrow life I
 accessible field net/minecraft/world/entity/projectile/arrow/AbstractArrow baseDamage D
 accessible field net/minecraft/world/entity/projectile/arrow/AbstractArrow firedFromWeapon Lnet/minecraft/world/item/ItemStack;
+extendable method net/minecraft/world/entity/projectile/arrow/AbstractArrow setPierceLevel (B)V
 accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow setPierceLevel (B)V
 accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow getPickupItem ()Lnet/minecraft/world/item/ItemStack;
 accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
@@ -143,3 +144,7 @@ accessible field net/minecraft/world/level/block/SaplingBlock SHAPE Lnet/minecra
 # Brush dust, experience from blocks
 accessible method net/minecraft/world/item/BrushItem spawnDustParticles (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/HumanoidArm;)V
 accessible method net/minecraft/world/level/block/Block popExperience (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;I)V
+# Fancy item frames turn further than eight steps; fancy armour stands drop their own item
+extendable method net/minecraft/world/entity/decoration/ItemFrame setRotation (IZ)V
+extendable method net/minecraft/world/entity/decoration/ArmorStand brokenByPlayer (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V
+accessible method net/minecraft/world/entity/decoration/ArmorStand brokenByAnything (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V

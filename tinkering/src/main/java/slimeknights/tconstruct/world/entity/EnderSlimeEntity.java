@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -27,8 +28,8 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  public boolean doHurtTarget(Entity target) {
-    boolean didHurt = super.doHurtTarget(target);
+  public boolean doHurtTarget(ServerLevel level, Entity target) {
+    boolean didHurt = super.doHurtTarget(level, target);
     if (didHurt && target instanceof LivingEntity living) {
       TeleportHelper.randomNearbyTeleport(living, teleportPredicate);
     }
@@ -36,9 +37,9 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
   }
 
   @Override
-  protected void actuallyHurt(DamageSource damageSrc, float damageAmount) {
+  protected void actuallyHurt(ServerLevel level, DamageSource damageSrc, float damageAmount) {
     float oldHealth = getHealth();
-    super.actuallyHurt(damageSrc, damageAmount);
+    super.actuallyHurt(level, damageSrc, damageAmount);
     if (isAlive() && getHealth() < oldHealth) {
       TeleportHelper.randomNearbyTeleport(this, teleportPredicate);
     }

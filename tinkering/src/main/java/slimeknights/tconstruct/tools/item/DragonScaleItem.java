@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.item;
 
+import net.minecraft.world.item.ItemStack;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,7 +13,7 @@ public class DragonScaleItem extends TooltipItem implements IItemExtension {
   }
 
   @Override
-  public boolean canBeHurtBy(DamageSource damageSource) {
+  public boolean canBeHurtBy(ItemStack stack, DamageSource damageSource) {
     return !damageSource.is(DamageTypeTags.IS_EXPLOSION);
   }
 }

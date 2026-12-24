@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.world.item.ItemStackTemplate;
 import com.jaymostinkering.neo.fluids.FluidType;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -27,17 +29,10 @@ public class CopperCanItem extends Item {
     return stack.getOrDefault(TinkerData.FLUID, FluidComponents.EMPTY);
   }
 
+  @Nullable
   @Override
-  public boolean hasCraftingRemainingItem(ItemStack stack) {
-    return !getContents(stack).isEmpty();
-  }
-
-  @Override
-  public ItemStack getCraftingRemainingItem(ItemStack stack) {
-    if (hasCraftingRemainingItem(stack)) {
-      return new ItemStack(this);
-    }
-    return ItemStack.EMPTY;
+  public ItemStackTemplate getCraftingRemainder(ItemStack stack) {
+    return getContents(stack).isEmpty() ? null : new ItemStackTemplate(this);
   }
 
   @Override

@@ -87,7 +87,7 @@ public class AnvilBlockItem extends MaterialBlockItem implements IItemExtension 
 
   @Nullable
   @Override
-  public String getCreatorModId(ItemStack stack) {
+  public String getCreatorNamespace(ItemStack stack) {
     // reset to default, just show the anvil ID. Material variants mean less here
     return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
   }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.util.Prediction;
 import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -56,14 +58,10 @@ public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
     return !SimpleFluidContent.get(stack).isEmpty();
   }
 
+  @Nullable
   @Override
-  public boolean hasCraftingRemainingItem(ItemStack stack) {
-    return isFilled(stack);
-  }
-
-  @Override
-  public ItemStack getCraftingRemainingItem(ItemStack stack) {
-    return isFilled(stack) ? new ItemStack(this) : ItemStack.EMPTY;
+  public ItemStackTemplate getCraftingRemainder(ItemStack stack) {
+    return isFilled(stack) ? new ItemStackTemplate(this) : null;
   }
 
   @Override
