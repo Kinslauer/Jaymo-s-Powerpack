@@ -81,6 +81,7 @@ public final class SmokePower implements Power {
 		SmokeGift.init();
 		SmokeField.init();
 		SmokeVapour.init();
+		SmokeSeep.init();
 		SmokeBomb.init();
 		SmokeJet.init();
 		SmokePyroclasm.init();
