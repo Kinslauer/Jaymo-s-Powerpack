@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 13:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4102 Perfect dodges pay back stamina, and an optional health bar for the locked foe (Powers, 2026-12-24)
 - [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
 - [ ] #4100 Solmeri blood never takes a power (Powers, Kingdoms, 2026-12-24)
 - [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
 - [ ] #4024 ships' helms at the stern, and Towns and Towers' ships sail (Kingdoms, 2026-12-23)
 - [ ] #4023 No kingdoms on small islands (Kingdoms, 2026-12-23)
-- [ ] #4022 castle sites never cut a building, a hill or the sea (Kingdoms, 2026-12-23)
-- …and 1671 older ones.
+- …and 1672 older ones.
 
 ## Health
 
