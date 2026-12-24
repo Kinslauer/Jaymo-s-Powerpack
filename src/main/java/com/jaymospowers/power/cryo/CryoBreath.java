@@ -1,5 +1,6 @@
 package com.jaymospowers.power.cryo;
 
+import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.smoke.SmokeField;
@@ -18,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
@@ -31,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * stops it), for as long as you hold G, up to {@link #MAX_TICKS}. What it catches is slowed and freezes the way powder
  * snow freezes you ({@code ticksFrozen}); held in it long enough a creature is frozen through and stands stiff (barely
  * moving, too numb to strike). Water it breathes on freezes over (melting back after {@link #ICE_TICKS}), burning things
- * stop burning, lava it reaches sets to obsidian (still) or basalt (flowing) in a hiss of steam, and smoke it touches turns to freezing fog. Snow mode: a gust of snow that slows and blinds and never
- * freezes or hurts. The cooldown grows with how long you blew.
+ * stop burning, lava it reaches sets to obsidian (still) or basalt (flowing) in a hiss of steam, and smoke it touches turns to freezing fog. Snow mode: a gust of snow that slows and
+ * piles up on what it catches ({@link KitchenSnow}) and never hurts. The cooldown grows with how long you blew.
  */
 public final class CryoBreath {
 	/** Reach (blocks), width at the mouth and how much wider a block further. */
@@ -49,6 +51,8 @@ public final class CryoBreath {
 	static final int STIFF_TICKS = 20;
 	/** Snow mode: blinded this long. */
 	static final int SNOW_BLIND_TICKS = 40;
+	/** Snow mode: snow piles onto what it catches this often (ticks). */
+	static final int SNOW_EVERY = 10;
 	/** Every how many ticks water freezes and smoke turns to fog along the cone, and how long the ice lasts (30 s). */
 	static final int ICE_EVERY = 4;
 	static final int ICE_TICKS = 600;
@@ -180,7 +184,7 @@ public final class CryoBreath {
 	static void chill(ServerPlayer player, LivingEntity living, boolean snow, float strength) {
 		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(SLOW_TICKS * CryoPower.flourishScale(player)), 1), player);
 		if (snow) {
-			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), player);
+			snowOn(player, living);
 			return;
 		}
 		if (living.isOnFire()) {
@@ -196,6 +200,21 @@ public final class CryoBreath {
 			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, stiff, 6, false, false), player);
 			living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, stiff, 4, false, false), player);
 			living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, stiff, 4, false, false), player);
+		}
+	}
+
+	/**
+	 * Snow mode's breath on one creature: the snow piles up on it every {@link #SNOW_EVERY} ticks, in the face when you blow at
+	 * its eyes (a player shakes that off their screen; anything else is blinded, as it can't).
+	 */
+	private static void snowOn(ServerPlayer player, LivingEntity living) {
+		ServerLevel level = player.level();
+		boolean face = CryoShards.atEyes(living, player.getEyePosition(), player.getViewVector(1.0F));
+		if (face && !(living instanceof Player) || !KitchenSnow.present()) {
+			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), player);
+		}
+		if ((level.getGameTime() + living.getId()) % SNOW_EVERY == 0) {
+			KitchenSnow.hit(level, living, KitchenSnow.HAND_BALL, face, player);
 		}
 	}
 

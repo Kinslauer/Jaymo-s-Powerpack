@@ -1,5 +1,6 @@
 package com.jaymospowers.power.cryo;
 
+import com.jaymospowers.compat.KitchenSnow;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.smoke.SmokeField;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.Item;
@@ -32,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * (0.14.0) V, Ice Shards: a fan of {@link #COUNT} shards of ice thrown along your look. Each is a snowball wearing an ice
  * shard (as Smoke's bomb wears a firework star: no new entity), tracked here: whatever it meets is hit, slowed and
  * chilled, and it shatters. Smoke a shard flies through turns to freezing fog. Snow mode throws plain snowballs that
- * slow and blind and never hurt.
+ * slow, pile snow on whoever they hit ({@link KitchenSnow}) and never hurt.
  */
 public final class CryoShards {
 	/** How many, the angle between two (degrees), how fast (blocks a tick) and how long one flies at most (ticks). */
@@ -45,6 +47,8 @@ public final class CryoShards {
 	static final int SLOW_TICKS = 60;
 	static final int FREEZE = 70;
 	static final int SNOW_BLIND_TICKS = 40;
+	/** Passing this near (blocks) the eyes, snow lands in the face. */
+	static final double EYES_WITHIN = 0.45;
 	/** How near (blocks) a shard's path has to pass a creature to hit it. */
 	static final double HIT_SLACK = 0.3;
 	/** Smoke this near a flying shard freezes. */
@@ -93,6 +97,7 @@ public final class CryoShards {
 			Vec3 dir = look.yRot(turn).normalize();
 			Snowball ball = new Snowball(level, player, new ItemStack(snow ? Items.SNOWBALL : ICE_SHARD));
 			ball.setDeltaMovement(dir.scale(SPEED));
+			ball.addTag(KitchenSnow.OWN_SNOW);
 			level.addFreshEntity(ball);
 			SHARDS.add(new Shard(ball, player, snow, strength));
 			if (!snow) {
@@ -171,14 +176,33 @@ public final class CryoShards {
 		com.jaymospowers.core.trials.PowerTrials.count(shard.owner, "cryo.shards", 1);
 		com.jaymospowers.core.trials.PowerTrials.reach(shard.owner, "cryo.shards_far", (int)shard.owner.distanceTo(living));
 		if (shard.snow) {
-			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), shard.owner);
+			// the coat piles up (Kitchen's), and at the eyes it splats over a player's screen; anything else is blinded
+			Vec3 dir = shard.ball.getDeltaMovement();
+			boolean face = atEyes(living, shard.last, dir.lengthSqr() < 1.0E-4 ? shard.owner.getViewVector(1.0F) : dir.normalize());
+			if (face && !(living instanceof Player) || !KitchenSnow.present()) {
+				living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), shard.owner);
+			}
+			KitchenSnow.hit(level, living, KitchenSnow.HAND_BALL, face, shard.owner);
+			CryoFlashFreeze.pack(living);
 			return;
 		}
 		living.hurtServer(level, level.damageSources().thrown(shard.ball, shard.owner), DAMAGE * shard.strength);
 		CryoFrostbite.bite(living, shard.owner, 1);
+		// a foe already shut in ice: the shard packs it thicker
+		CryoFlashFreeze.pack(living);
+		if (KitchenSnow.frozen(living)) {
+			KitchenSnow.hit(level, living, KitchenSnow.HAND_BALL, false, shard.owner);
+		}
 		if (living.canFreeze()) {
 			living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + FREEZE, living.getTicksFrozen() + Math.round(FREEZE * shard.strength)));
 		}
+	}
+
+	/** Whether something flying from {@code from} along {@code dir} (length 1) meets {@code living} at its eyes. */
+	static boolean atEyes(LivingEntity living, Vec3 from, Vec3 dir) {
+		Vec3 to = living.getEyePosition().subtract(from);
+		double along = Math.max(0.0, to.dot(dir));
+		return to.subtract(dir.scale(along)).length() <= EYES_WITHIN;
 	}
 
 	private static void shatter(ServerLevel level, Shard shard, Vec3 at) {

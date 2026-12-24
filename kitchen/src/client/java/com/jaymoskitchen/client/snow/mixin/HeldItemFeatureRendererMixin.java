@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.jaymoskitchen.client.snow.anim.HoldPose;
+import com.jaymoskitchen.client.snow.frost.ColdLook;
 import com.jaymoskitchen.client.snow.frost.FrostClient;
 import com.jaymoskitchen.client.snow.frost.FrostClumps;
 import com.jaymoskitchen.client.snow.frost.FrostSkin;
@@ -42,13 +43,13 @@ public class HeldItemFeatureRendererMixin {
             return;
         }
         AvatarRenderState player = (AvatarRenderState)state;
-        Float cold = SnowRenderData.COLD.get((EntityRenderState)player);
-        if (cold != null && cold.floatValue() > 0.0f && (entityModel2 = ((RenderLayer)(Object)this).getParentModel()) instanceof PlayerModel) {
+        ColdLook cold = SnowRenderData.COLD.get((EntityRenderState)player);
+        if (cold != null && cold.most() > 0.0f && (entityModel2 = ((RenderLayer)(Object)this).getParentModel()) instanceof PlayerModel) {
             PlayerModel playerModel = (PlayerModel)entityModel2;
             boolean firstPerson = PalFirstPerson.pass(player);
-            FrostSkin.render(matrices, queue, light, playerModel, cold.floatValue(), firstPerson);
+            FrostSkin.render(matrices, queue, light, playerModel, cold, firstPerson);
         }
-        if ((angel = SnowRenderData.ANGEL.get((EntityRenderState)player)) != null && angel[4] > 0.0f && (cold == null || cold.floatValue() < angel[4]) && (pal3 = ((RenderLayer)(Object)this).getParentModel()) instanceof PlayerModel) {
+        if ((angel = SnowRenderData.ANGEL.get((EntityRenderState)player)) != null && angel[4] > 0.0f && (cold == null || cold.snow() < angel[4]) && (pal3 = ((RenderLayer)(Object)this).getParentModel()) instanceof PlayerModel) {
             PlayerModel playerModel = (PlayerModel)pal3;
             boolean firstPerson = PalFirstPerson.pass(player);
             FrostSkin.renderSnow(matrices, queue, light, playerModel, angel[4], firstPerson);

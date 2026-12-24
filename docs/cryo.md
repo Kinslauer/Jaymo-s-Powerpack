@@ -25,17 +25,24 @@ No mixins.
 - **V, Ice Shards** (`CryoShards`): five shards 8 degrees apart at 1.7 b/t. Each is a snowball wearing the
   `cryo_ice_shard` item (a look only, no recipe), tracked like Smoke's bomb; the path ahead is checked each tick so a
   creature on it takes 4 damage (thrown), Slowness II 3 s and +70 freezing, and the shard shatters. Smoke a shard
-  passes freezes. Cooldown 4 s (3 s mastered).
+  passes freezes. Cooldown 4 s (3 s mastered). Held in Snow mode, V goes on throwing a snowball every 4 ticks from
+  alternate hands (`CryoBarrage`, thrown by Kitchen), 0.12 hunger each, until you let go or fall to 6 food.
 - **B, Flash Freeze** (`CryoFlashFreeze`): the creature you look at (16 blocks, not through walls, at most 2 wide and
   3.2 tall) is shut in packed ice for 3 s, frozen through and held still. Built like Kingdoms' `FrostPrison`: the
-  shell goes only into air and always melts, early if the prisoner dies. Smoke round it freezes. Cooldown 12 s (9 s
-  mastered).
+  shell goes only into air and always melts, early if the prisoner dies. Smoke round it freezes. Snow and shards that
+  hit it add half a second each, up to twice the hold; another's punch takes 0.75 s off, a blow of fire 2 s, and fire,
+  lava or a lit campfire within 2 blocks burns it down twice as fast. Cooldown 12 s (9 s mastered).
 - **X, Ice Wall** (`CryoWall`, the shared power skill key, taken for a Cryokinesis user in `CryoPowerClient`): a wall
   of packed ice 5 wide and 3 high where you look (24 blocks), square across your look, standing on the ground there.
   It only goes into air, water sources, snow layers and plants (not double plants, not block entities), never into a
   creature, and melts after 15 s. Cooldown 10 s. Unlocks with the third ability.
-- **Z, Snow mode** (`cryo_snow`, saved): Frost Breath and Ice Shards turn to snow: Slowness and Blindness, no
-  damage, no freezing, no ice. Unlocks with Frost Breath.
+- **Z, Snow mode** (`cryo_snow`, saved): Frost Breath and Ice Shards turn to snow: Slowness, no damage, and
+  snow piling up on the body (`compat/KitchenSnow`, Kitchen's `SnowFrost`): slower hands, slower feet, no jumping, iced
+  over at 6 points (a shard is 1, the breath 1 every 10 ticks), then frozen solid after 10 more hits or 15 s. Never
+  fully frozen as the game counts it, so the cold never hurts. Bosses stop at the coat. At the eyes it covers a player's
+  screen till they shake their head; anything else is blinded. Without Kitchen: Slowness and Blindness only. Unlocks
+  with Frost Breath.
+- **Frostbite** (`CryoFrostbite`) shows as ice on the body, a tenth of the way to fully crusted a stack.
 - **C, Blizzard** (`CryoBlizzard`): 20 s, 16 blocks round you, moving with you. Snow drives through it (particles) and
   lies (three tries a tick at a snow layer on the top block, only into air on a full top face); every 10 ticks
   everything in it but you (and creative players) gets Slowness I and +20 freezing, burning things go out, and smoke
@@ -82,8 +89,8 @@ No mixins.
 2. Skate onto a lake: the frosted-ice bridge forms ahead fast enough at full Sprint, and turns back into water 10 s
    later.
 3. Frost Breath on a zombie until it's frozen stiff; on a pond (ice, then water again after 30 s); in Snow mode on a
-   villager (slowed and blinded, never hurt).
-4. Ice Shards: five in a fan, hitting, slowing; in Snow mode plain snowballs.
+   villager (slowed, caked in snow, then frozen solid, never hurt).
+4. Ice Shards: five in a fan, hitting, slowing; in Snow mode plain snowballs, and more from either hand while V is held.
 5. Flash Freeze on a mob: the shell holds 3 s and disappears; on a mob that dies in it, it melts at once.
 6. Ice Wall on flat ground, against a hillside, over water and over tall grass; it never cuts into blocks and is gone
    after 15 s. Stop the server with a wall standing: no ice after the restart.

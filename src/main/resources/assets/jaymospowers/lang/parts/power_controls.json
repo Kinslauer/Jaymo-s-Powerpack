@@ -38,7 +38,7 @@
  "power.jaymospowers.chrono.key.ultimate.hud": "%6$s|Chrono Punch\n%11$s + %6$s|Time Stop",
  "power.jaymospowers.cryo.key.ability_1.hud": "%1$s|Ice Slide on/off\n%12$s|Skate harder",
  "power.jaymospowers.cryo.key.ability_2.hud": "Hold %2$s|Frost Breath",
- "power.jaymospowers.cryo.key.ability_3.hud": "%3$s|Ice Shards\n%12$s + %3$s|Ice Javelin\n%3$s locked on|Slide kick",
+ "power.jaymospowers.cryo.key.ability_3.hud": "%3$s|Ice Shards\n%12$s + %3$s|Ice Javelin\n%3$s locked on|Slide kick\nHold %3$s in Snow mode|Snowballs",
  "power.jaymospowers.cryo.key.ability_4.hud": "%4$s|Flash Freeze",
  "power.jaymospowers.cryo.key.mode.hud": "%5$s|Snow mode on/off",
  "power.jaymospowers.cryo.key.special.hud": "%7$s|Ice Wall\n%11$s + %7$s|Glacier Rampart",

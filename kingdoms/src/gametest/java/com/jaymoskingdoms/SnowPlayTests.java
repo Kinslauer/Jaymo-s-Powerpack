@@ -2,10 +2,13 @@ package com.jaymoskingdoms;
 
 import java.lang.reflect.Method;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Kitchen's snow play (Andy's split, 2026-12-24): anyone's ball stops at 2 blocks across, anyone's snow coats but never
- * freezes solid, and a big ball hurts and floors but never kills. Kitchen is reached by reflection, as Kingdoms does.
+ * freezes solid, and a big ball hurts and floors but never kills. Cryokinesis' snow freezes solid and packs a Flash Freeze
+ * shell thicker, never hurting. Kitchen is reached by reflection, as Kingdoms does.
  */
 public final class SnowPlayTests {
 	private static final String SNOW = "com.jaymoskitchen.snow.";
@@ -85,5 +89,79 @@ public final class SnowPlayTests {
 			check(helper, husk.getHealth() < 6.0F, "the ball hurts (still %s)", husk.getHealth());
 			check(helper, husk.getHealth() >= 1.0F, "and leaves half a heart (got %s)", husk.getHealth());
 		});
+	}
+
+	/** Someone with Cryokinesis, whose snow freezes people solid. */
+	private static ServerPlayer cryo(final GameTestHelper helper) throws ReflectiveOperationException {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		final Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		player.teleportTo(at.x, at.y, at.z);
+		@SuppressWarnings("unchecked")
+		final AttachmentType<Identifier> power = (AttachmentType<Identifier>) Class.forName("com.jaymospowers.core.Powers").getField("POWER").get(null);
+		player.setAttached(power, Identifier.fromNamespaceAndPath("jaymospowers", "cryo"));
+		return player;
+	}
+
+	@GameTest(maxTicks = 320)
+	public void cryosSnowFreezesSolidAndNeverHurts(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 1, 5));
+		final float whole = husk.getHealth();
+		final Player thrower = cryo(helper);
+		final Class<?> frost = kitchen("util.SnowFrost"), hooks = kitchen("SnowHooks");
+		final Method hit = hooks.getMethod("hit", ServerLevel.class, LivingEntity.class, float.class, boolean.class, Entity.class);
+		final Method solid = hooks.getMethod("frozen", LivingEntity.class);
+		for (int i = 0; i < 40 && !(boolean) solid.invoke(null, husk); i++) {
+			hit.invoke(null, helper.getLevel(), husk, 0.4F, false, thrower);
+		}
+		check(helper, (boolean) solid.invoke(null, husk), "Cryo's snow freezes solid (points %s)",
+			frost.getMethod("points", LivingEntity.class).invoke(null, husk));
+		// it breaks out by itself (ten cracks, one every 15 ticks), unharmed, and stays out
+		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s", husk.getHealth(), whole));
+		helper.runAfterDelay(300, () -> {
+			try {
+				check(helper, !(boolean) solid.invoke(null, husk), "it got out");
+			} catch (final ReflectiveOperationException e) {
+				throw helper.assertionException(e.toString());
+			}
+			check(helper, husk.getHealth() == whole, "the cold hurt it: %s of %s", husk.getHealth(), whole);
+			thrower.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 160)
+	public void snowPacksACryosShell(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 1, 5));
+		final ServerPlayer caster = cryo(helper);
+		final Class<?> freeze = Class.forName("com.jaymospowers.power.cryo.CryoFlashFreeze");
+		final Method encase = freeze.getDeclaredMethod("encase", ServerPlayer.class, LivingEntity.class, int.class);
+		encase.setAccessible(true);
+		encase.invoke(null, caster, husk, 40);
+		// Frostbite shows on it as ice
+		@SuppressWarnings("unchecked")
+		final AttachmentType<Integer> ice = (AttachmentType<Integer>) kitchen("SnowHooks").getField("ICE").get(null);
+		check(helper, husk.getAttachedOrElse(ice, 0) == 2, "two stacks show as ice (got %s)", husk.getAttachedOrElse(ice, 0));
+		final Method burst = kitchen("util.SnowFrost").getMethod("impactAt", ServerLevel.class, Vec3.class, int.class, LivingEntity.class);
+		final Method jailed = freeze.getMethod("jailed", LivingEntity.class);
+		for (int i = 0; i < 20; i++) {
+			burst.invoke(null, helper.getLevel(), husk.position().add(0.0, 1.0, 1.2), 1, null);
+		}
+		helper.runAfterDelay(65, () -> check(helper, jail(helper, jailed, husk), "packed, the shell outlasts its two seconds"));
+		helper.runAfterDelay(110, () -> {
+			check(helper, !jail(helper, jailed, husk), "but holds no more than twice as long");
+			caster.discard();
+			helper.succeed();
+		});
+	}
+
+	private static boolean jail(final GameTestHelper helper, final Method jailed, final LivingEntity who) {
+		try {
+			return (boolean) jailed.invoke(null, who);
+		} catch (final ReflectiveOperationException e) {
+			throw helper.assertionException(e.toString());
+		}
 	}
 }

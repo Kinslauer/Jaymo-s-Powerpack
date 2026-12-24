@@ -170,7 +170,9 @@ public final class SnowEngulf {
         for (LivingEntity target : inside) {
             SnowEngulf.release(world, target);
             if (!target.isAlive()) continue;
-            SnowBlow.hurt(world, target, source, damage);
+            if (damage > 0.0f) {
+                SnowBlow.hurt(world, target, source, damage);
+            }
             RandomSource random = world.getRandom();
             target.setDeltaMovement((random.nextDouble() - 0.5) * 0.8, 0.5, (random.nextDouble() - 0.5) * 0.8);
             target.needsSync = true;
@@ -236,7 +238,7 @@ public final class SnowEngulf {
             target.needsSync = true;
             target.fallDistance = 0.0;
             if (target.canFreeze()) {
-                target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 20, target.getTicksFrozen() + 3));
+                SnowFrost.chill(target, target.getTicksFrozen() + 3);
             }
             if (size > e.size + 0.01f) {
                 e.size = size;

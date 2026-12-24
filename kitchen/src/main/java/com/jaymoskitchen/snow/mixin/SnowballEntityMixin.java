@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.jaymoskitchen.snow.SnowHooks;
 import com.jaymoskitchen.snow.util.SnowFrost;
 
 @Mixin(value={Snowball.class})
@@ -20,7 +21,7 @@ public class SnowballEntityMixin {
     private void snow$frost(HitResult hit, CallbackInfo ci) {
         Entity entity;
         // (only a snowball: a rock, a smoke bomb or an ice shard wears the same entity and leaves no snow)
-        if (!((Object)this instanceof Snowball self) || !self.getItem().is(Items.SNOWBALL)) {
+        if (!((Object)this instanceof Snowball self) || !self.getItem().is(Items.SNOWBALL) || self.entityTags().contains(SnowHooks.OWN_SNOW)) {
             return;
         }
         Level level = self.level();

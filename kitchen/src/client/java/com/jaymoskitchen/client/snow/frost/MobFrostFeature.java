@@ -18,6 +18,7 @@ import com.jaymoskitchen.client.snow.render.SnowRenderData;
 
 public class MobFrostFeature<S extends LivingEntityRenderState, M extends EntityModel<? super S>>
 extends RenderLayer<S, M> {
+    private static final float MIN_COLD = 0.03f;
     private static final float ICE_INFLATE = 1.05f;
     private static final float SNOW_INFLATE = 1.1f;
 
@@ -29,13 +30,16 @@ extends RenderLayer<S, M> {
         if (state instanceof AvatarRenderState || ((LivingEntityRenderState)state).isInvisible) {
             return;
         }
-        Float cold = SnowRenderData.MOB_COLD.get((EntityRenderState)state);
-        if (cold == null || cold.floatValue() < 0.03f) {
+        ColdLook cold = SnowRenderData.MOB_COLD.get(state);
+        if (cold == null) {
             return;
         }
-        int color = -1;
-        this.layer(matrices, queue, light, state, RenderTypes.entityTranslucent((Identifier)FrostSkin.mobIceFor(cold.floatValue())), color, 1.05f);
-        this.layer(matrices, queue, light, state, RenderTypes.entityTranslucent((Identifier)FrostSkin.mobSnowFor(cold.floatValue())), color, 1.1f);
+        if (cold.ice() >= MIN_COLD) {
+            this.layer(matrices, queue, light, state, RenderTypes.entityTranslucent(FrostSkin.mobIceFor(cold.ice())), -1, ICE_INFLATE);
+        }
+        if (cold.snow() >= MIN_COLD) {
+            this.layer(matrices, queue, light, state, RenderTypes.entityTranslucent(FrostSkin.mobSnowFor(cold.snow())), -1, SNOW_INFLATE);
+        }
     }
 
     private void layer(PoseStack matrices, SubmitNodeCollector queue, int light, S state, RenderType layer, int color, float inflate) {

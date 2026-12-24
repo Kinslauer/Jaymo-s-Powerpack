@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.jaymoskitchen.client.snow.SnowAngelClient;
 import com.jaymoskitchen.client.snow.anim.HoldPose;
 import com.jaymoskitchen.client.snow.anim.SnowAnimations;
+import com.jaymoskitchen.client.snow.frost.ColdLook;
 import com.jaymoskitchen.client.snow.frost.FrostClient;
 import com.jaymoskitchen.client.snow.render.SnowRenderData;
 import com.jaymoskitchen.snow.item.SnowballChunkItem;
@@ -43,8 +44,7 @@ public class PlayerEntityRendererMixin {
         SnowRenderData.OVERHEAD_PACKED.set((EntityRenderState)state, (cradling || throwBall != null || SnowballChunkItem.isTwoHanded(main)) && SnowballChunkItem.isPacked(main));
         FrostClient.Shown shown = FrostClient.shown(player.getId());
         SnowRenderData.FROST.set((EntityRenderState)state, shown);
-        float ladder = shown == null ? 0.0f : Math.min(1.0f, shown.body() / 6.0f);
-        SnowRenderData.COLD.set((EntityRenderState)state, Float.valueOf(Math.max(ladder, player.getPercentFrozen())));
+        SnowRenderData.COLD.set((EntityRenderState)state, ColdLook.of(player, shown));
         int handBalls = SnowAnimations.handBalls(player);
         SnowRenderData.HAND_BALLS.set((EntityRenderState)state, handBalls);
         if (handBalls != 0 && main.is(ModItems.SNOWBALL_CHUNK)) {
