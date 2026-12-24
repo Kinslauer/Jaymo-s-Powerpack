@@ -342,10 +342,10 @@ final class McaBridge {
 		}
 	}
 
-	/** {@code mob} (an MCA villager) goes by {@code name}. */
+	/** {@code mob} (an MCA villager) goes by {@code name}. (MCA's own {@code setName} only writes it in the family tree: what they're called is the custom name, which writes both.) */
 	static void rename(PathfinderMob mob, String name) {
 		if (mob instanceof VillagerEntityMCA v && !name.isBlank()) {
-			v.setName(name.strip());
+			v.setCustomName(Component.literal(name.strip()));
 		}
 	}
 
@@ -357,7 +357,7 @@ final class McaBridge {
 			v.randomizeHair();
 			String name = Names.pickCitizenName(v.getGenetics().getGender(), v);
 			if (name != null && !name.isBlank()) {
-				v.setName(name.strip());
+				v.setCustomName(Component.literal(name.strip()));
 			}
 		}
 	}
@@ -2146,7 +2146,7 @@ final class McaBridge {
 	/** (0.7.431) {@code e}, one of MCA's villagers, goes by {@code name} from now on. False if it's no MCA villager. */
 	static boolean rename(net.minecraft.world.entity.Entity e, String name) {
 		if (e instanceof VillagerEntityMCA villager) {
-			villager.setName(name);
+			villager.setCustomName(Component.literal(name));
 			return true;
 		}
 		return false;
