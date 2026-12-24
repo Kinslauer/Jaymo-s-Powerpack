@@ -1,9 +1,9 @@
 ---
-status: working
+status: in-review
 task: The Reason teaser in the game, part 2 (Kingdoms), the city half
 branch: claude/project-thread-hgxy4z
 with: 
-pr: 
+pr: 4053
 mods: Kingdoms, Kitchen
 versions: 
 started: 2026-12-23
