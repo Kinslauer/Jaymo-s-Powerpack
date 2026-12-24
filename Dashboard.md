@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 01:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,6 +26,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
 - [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
 - [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
+- [ ] #4048 The Solmeri are proud of their golden arms (Powers, Kingdoms, 2026-12-24)
 - [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
 - [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
 - [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3981 the crouch ring: who could spot you and where from, and a bigger stealth eye (Kingdoms, 2026-12-22)
 - [ ] #3980 Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (Powers, 2026-12-22)
 - [ ] #3979 Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (Powers, Kingdoms, 2026-12-22)
-- [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
-- …and 1635 older ones.
+- …and 1636 older ones.
 
 ## Health
 
