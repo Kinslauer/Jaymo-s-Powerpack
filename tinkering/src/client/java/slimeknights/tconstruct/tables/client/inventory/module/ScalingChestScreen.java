@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.module;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -53,12 +53,12 @@ public class ScalingChestScreen<T extends AbstractChestBlockEntity> extends Dyna
 
   @Override
   public boolean shouldDrawSlot(Slot slot) {
-    if (slot.getSlotIndex() >= this.scaling.getVisualSize()) {
+    if (slot.getContainerSlot() >= this.scaling.getVisualSize()) {
       return false;
     }
     return super.shouldDrawSlot(slot);
   }
 
   @Override
-  protected void renderLabels(GuiGraphics graphics, int x, int y) {}
+  protected void extractLabels(GuiGraphicsExtractor graphics, int x, int y) {}
 }

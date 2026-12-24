@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.module;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -140,7 +140,7 @@ public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends Ab
       return true;
     }
 
-    int index = slot.getSlotIndex();
+    int index = slot.getContainerSlot();
 
     return (this.firstSlotId <= index && this.lastSlotId > index); // inside visible area
     //|| indexStart > index || indexEnd <= index; // or not our concern
@@ -157,7 +157,7 @@ public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends Ab
       for (Slot slot : this.container.slots) {
         if (this.shouldDrawSlot(slot)) {
           // calc position of the slot
-          int offset = slot.getSlotIndex() - this.firstSlotId;
+          int offset = slot.getContainerSlot() - this.firstSlotId;
           int x = (offset % this.columns) * DynamicContainerScreen.slot.width();
           int y = (offset / this.columns) * DynamicContainerScreen.slot.height();
 
@@ -172,7 +172,7 @@ public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends Ab
   }
 
   @Override
-  protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+  protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
     if (!this.slider.isHidden()) {
       this.slider.draw(graphics);
 

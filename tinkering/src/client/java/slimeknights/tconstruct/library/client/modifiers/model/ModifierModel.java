@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.mojang.math.Transformation;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -12,7 +13,6 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry.IHaveLoader;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelLoadable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.stack.ToolStackView;
@@ -26,7 +26,7 @@ import java.util.function.Function;
 public interface ModifierModel extends IHaveLoader {
   ModifierModel EMPTY = SingletonLoader.singleton(loader -> new ModifierModel() {
     @Override
-    public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {}
+    public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {}
 
     @Nullable
     @Override
@@ -49,7 +49,7 @@ public interface ModifierModel extends IHaveLoader {
    */
   GenericLoaderRegistry<ModifierModel> LOADER = new GenericLoaderRegistry<>("Modifier Model", EMPTY, false);
   /** Loadable for reading materials, a common feature of modifier models */
-  StringLoadable<Material> MATERIAL_LOADABLE = Loadables.RESOURCE_LOCATION.flatXmap(ModifierModel::blockAtlas, Material::texture);
+  StringLoadable<Material> MATERIAL_LOADABLE = Loadables.RESOURCE_LOCATION.map(ModifierModel::blockAtlas, Material::sprite);
 
   @Override
   RecordLoadable<? extends ModifierModel> getLoader();
@@ -68,39 +68,21 @@ public interface ModifierModel extends IHaveLoader {
   }
 
   /**
-   * Gets quads for the given model. These quads should not be cached as that will make them inconsistent with {@link ItemLayerPixels}.
-   * @param tool             Tool instance for modifier sensitive models
-   * @param modifier         Modifier being rendered
-   * @param spriteGetter     Function to fetch sprites
-   * @param transforms       Transforms
-   * @param isLarge          If true, use the large sprites and quads
-   * @param startTintIndex   First tint index that can be used for this model. Use with {@link #getTintIndexes()} and {@link #getTint(ToolStackView, ModifierEntry, int)}, if neither is used this index will not work
-   * @param quadConsumer     Consumer accepting modifier quads. Note you are expected to add quads in top down order, that is whatever you want visible should be added first.
-   * @param pixels           Item layer pixels to reduce z-fighting. Pass into methods from {@link slimeknights.mantle.client.model.util.MantleItemLayerModel}
+   * Adds the sprites of this model to a tool.
+   * @param tool          Tool instance for modifier sensitive models
+   * @param modifier      Modifier being rendered
+   * @param spriteGetter  Function to fetch sprites
+   * @param transforms    Transforms
+   * @param isLarge       If true, use the large sprites and quads
+   * @param quads         Builder taking the sprites. Add them in top down order, that is whatever should be most visible is added first.
    */
-  void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels);
-
-  /** {@return  Number of tint indexes used by this model} */
-  default int getTintIndexes() {
-    return 0;
-  }
-
-  /**
-   * Gets the color to tint this model. In general its better to use {@link slimeknights.mantle.client.model.util.MantleItemLayerModel} as a baked color will be faster. Only use if you need dynamic colors
-   * @param tool   Tool stack instance
-   * @param entry  Modifier entry representing the relevant modifier
-   * @param index  Localized tint index for this modifier, starting from 0. Only considers tint indexes this model handles as per {@link #getTintIndexes()}
-   * @return  Color for this quad
-   */
-  default int getTint(ToolStackView tool, ModifierEntry entry, int index) {
-    return -1;
-  }
+  void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads);
 
   /** Validates that all textures in this model exist. */
   void validate(Function<Material, TextureAtlasSprite> spriteGetter);
 
-  /** Fetches a path from the block atlas */
+  /** Makes the material for a texture path. Which atlas it comes from is decided when the sprite is fetched. */
   static Material blockAtlas(Identifier path) {
-    return new Material(InventoryMenu.BLOCK_ATLAS, path);
+    return new Material(path);
   }
 }

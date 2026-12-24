@@ -61,7 +61,7 @@ public enum ThrowingModule implements ModifierModule, GeneralInteractionModifier
 
   @Override
   public ItemUseAnimation getUseAction(ToolStackView tool, ModifierEntry modifier) {
-    return ModifierUtil.blockWhileCharging(tool, ItemUseAnimation.SPEAR);
+    return ModifierUtil.blockWhileCharging(tool, ItemUseAnimation.TRIDENT);
   }
 
   @Override

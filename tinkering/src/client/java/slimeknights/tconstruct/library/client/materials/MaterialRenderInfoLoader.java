@@ -1,18 +1,20 @@
 package slimeknights.tconstruct.library.client.materials;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.StrictJsonParser;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import java.io.IOException;
+import java.io.Reader;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import lombok.extern.log4j.Log4j2;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
-import com.jaymostinkering.neo.bus.IEventBus;
-import com.jaymostinkering.neo.fml.ModLoader;
-import com.jaymostinkering.neo.client.event.ModelEvent;
+import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.datamap.RegistryDataMapLoader;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
@@ -39,24 +41,20 @@ import java.util.Set;
  * The location inside resource packs is "tinkering/materials".
  * So if your mods name is "foobar", the location for your mods materials is "assets/foobar/tinkering/materials".
  */
-@Log4j2
 public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener {
+  private static final Logger log = LogManager.getLogger(MaterialRenderInfoLoader.class);
   public static final MaterialRenderInfoLoader INSTANCE = new MaterialRenderInfoLoader();
 
   /** Folder to scan for material render info JSONS */
   public static final String FOLDER = "tinkering/materials";
 
-  /** Called on mod construct to register the resource listener */
+  /**
+   * Called on client start to register the resource listener. A plain reload listener is enough here: tool and part
+   * models ask for render info as an item is first drawn, not as models bake.
+   */
   @Internal
-  public static void init(IEventBus bus)  {
-    // bit of a hack: instead of registering our resource listener to the list as we should, we use the additional model registration event
-    // we do this as we need to guarantee we run before models are baked, which happens in the first stage of listeners in the bakery constructor
-    // the other option would be to wait until the atlas stitch event, though that would make it more difficult to know which sprites we need
-    bus.addListener(ModelEvent.RegisterAdditional.class, event -> {
-      if (!ModLoader.hasErrors()) {
-        INSTANCE.onReloadSafe(Minecraft.getInstance().getResourceManager());
-      }
-    });
+  public static void init(RegisterClientReloadListenersEvent event)  {
+    event.registerReloadListener(INSTANCE);
   }
 
   /** Map of all loaded materials */
@@ -112,7 +110,15 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
   public void onReloadSafe(ResourceManager manager) {
     // first, we need to fetch all relevant JSON files
     Map<Identifier,JsonElement> jsons = new HashMap<>();
-    SimpleJsonResourceReloadListener.scanDirectory(manager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    FileToIdConverter lister = FileToIdConverter.json(FOLDER);
+    for (Entry<Identifier, Resource> entry : lister.listMatchingResources(manager).entrySet()) {
+      Identifier id = lister.fileToId(entry.getKey());
+      try (Reader reader = entry.getValue().openAsReader()) {
+        jsons.put(id, StrictJsonParser.parse(reader));
+      } catch (IOException | JsonParseException e) {
+        log.error("Couldn't parse data file {} from {}", id, entry.getKey(), e);
+      }
+    }
     // final result map
     Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
 

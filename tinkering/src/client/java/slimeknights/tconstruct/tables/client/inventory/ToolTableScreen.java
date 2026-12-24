@@ -1,20 +1,28 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import org.joml.Vector3fc;
+import org.joml.Vector3f;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag.Default;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Quaternionf;
 import slimeknights.mantle.client.SafeClientAccess;
@@ -42,6 +50,8 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   private static final Component UPGRADES_TEXT = TConstruct.makeTranslation("gui", "tinker_station.upgrades");
   private static final Component TRAITS_TEXT = TConstruct.makeTranslation("gui", "tinker_station.traits");
 
+  /** Moves the stand up by half its height so it is centered in its box */
+  private static final Vector3fc ARMOR_STAND_TRANSLATION = new Vector3f(0.0F, 1.0F, 0.0F);
   private static final Identifier ICON_TEXTURE = TConstruct.getResource("textures/gui/icons.png");
 
   /** Side panels, for tools and modifiers */
@@ -49,8 +59,9 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   protected final InfoPanelScreen<ToolTableScreen<T,C>,C> modifierInfo;
 
   protected final Player player;
+  /** Render state of the previewed armor stand, null when the preview is off */
   @Nullable
-  protected ArmorStand armorStandPreview;
+  protected ArmorStandRenderState armorStandPreview;
   protected boolean enableArmorStandPreview = true;
   protected boolean clickedOnArmorStand = false;
 
@@ -77,15 +88,16 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   protected void init() {
     super.init();
     if (enableArmorStandPreview) {
-      assert this.minecraft != null;
-      assert this.minecraft.level != null;
-      this.armorStandPreview = new ArmorStand(this.minecraft.level, 0.0D, 0.0D, 0.0D);
-      this.armorStandPreview.setNoBasePlate(true);
-      this.armorStandPreview.setShowArms(true);
-      this.armorStandPreview.yBodyRot = 210.0F;
-      this.armorStandPreview.setXRot(25.0F);
-      this.armorStandPreview.yHeadRot = this.armorStandPreview.getYRot();
-      this.armorStandPreview.yHeadRotO = this.armorStandPreview.getYRot();
+      // same setup as the smithing table preview
+      ArmorStandRenderState state = new ArmorStandRenderState();
+      state.entityType = EntityTypes.ARMOR_STAND;
+      state.showBasePlate = false;
+      state.showArms = true;
+      state.xRot = 25.0F;
+      state.bodyRot = 210.0F;
+      this.armorStandPreview = state;
+    } else {
+      this.armorStandPreview = null;
     }
   }
 
@@ -93,13 +105,16 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
    * Renders the armor stand
    * @param graphics  Graphics instance
    */
-  protected void renderArmorStand(GuiGraphics graphics) {
+  protected void renderArmorStand(GuiGraphicsExtractor graphics) {
     if (this.armorStandPreview != null) {
-      Quaternionf pose = new Quaternionf();
-      SmithingScreen.ARMOR_STAND_ANGLE.rotateY(this.armorStandAngle, pose);
-      InventoryScreen.renderEntityInInventory(graphics, this.armorStandX, this.armorStandY, this.armorStandScale, pose, null, this.armorStandPreview);
+      // the stand is drawn inside a box with its middle at the center, so place the box to put its feet at the stand position
+      Quaternionf pose = new Quaternionf().rotationXYZ(0.43633232F, 0.0F, (float) Math.PI).rotateY(this.armorStandAngle);
+      int scale = this.armorStandScale;
+      int centerY = this.armorStandY - scale;
+      graphics.entity(this.armorStandPreview, scale, ARMOR_STAND_TRANSLATION, pose, null,
+                      this.armorStandX - scale * 2, centerY - scale * 2, this.armorStandX + scale * 2, centerY + scale * 2);
 
-      graphics.blit(ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32, 256, 256);
     }
   }
 
@@ -117,21 +132,39 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
 
   /** Updates the item displayed on the armor stand */
   protected void updateArmorStandPreview(ItemStack stack) {
-    if (this.armorStandPreview != null) {
-      for(EquipmentSlot equipmentslot : EquipmentSlot.values()) {
-        this.armorStandPreview.setItemSlot(equipmentslot, ItemStack.EMPTY);
-      }
+    ArmorStandRenderState state = this.armorStandPreview;
+    if (state != null) {
+      state.leftHandItemStack = ItemStack.EMPTY;
+      state.leftHandItemState.clear();
+      state.headEquipment = ItemStack.EMPTY;
+      state.headItem.clear();
+      state.chestEquipment = ItemStack.EMPTY;
+      state.legsEquipment = ItemStack.EMPTY;
+      state.feetEquipment = ItemStack.EMPTY;
 
       if (!stack.isEmpty()) {
+        assert this.minecraft != null;
         ItemStack copy = stack.copy();
-        Item item = stack.getItem();
-        if (item instanceof ArmorItem armor) {
-          this.armorStandPreview.setItemSlot(armor.getEquipmentSlot(), copy);
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        EquipmentSlot slot = equippable != null ? equippable.slot() : null;
+        ItemModelResolver resolver = this.minecraft.getItemModelResolver();
+        if (slot == EquipmentSlot.HEAD) {
+          if (HumanoidArmorLayer.shouldRender(stack, EquipmentSlot.HEAD)) {
+            state.headEquipment = copy;
+          } else {
+            resolver.updateForTopItem(state.headItem, stack, ItemDisplayContext.HEAD, this.minecraft.level, null, 0);
+          }
+        } else if (slot == EquipmentSlot.CHEST) {
+          state.chestEquipment = copy;
+        } else if (slot == EquipmentSlot.LEGS) {
+          state.legsEquipment = copy;
+        } else if (slot == EquipmentSlot.FEET) {
+          state.feetEquipment = copy;
         } else {
-          this.armorStandPreview.setItemSlot(EquipmentSlot.OFFHAND, copy);
+          state.leftHandItemStack = copy;
+          resolver.updateForTopItem(state.leftHandItemState, stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, this.minecraft.level, null, 0);
         }
       }
-
     }
   }
 
@@ -146,7 +179,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       ItemStack result = lazyToolStack.getStack();
       tinkerInfo.setCaption(result.getHoverName());
       List<Component> list = new ArrayList<>();
-      result.getItem().appendHoverText(result, Item.TooltipContext.of(Minecraft.getInstance().level), list, Default.NORMAL);
+      result.getItem().appendHoverText(result, Item.TooltipContext.of(Minecraft.getInstance().level), TooltipDisplay.DEFAULT, list::add, TooltipFlag.NORMAL);
       tinkerInfo.setText(list);
     }
   }
@@ -158,7 +191,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     List<Component> modifierTooltip = new ArrayList<>();
     Component title;
     // control displays just traits, bit trickier to do
-    if (hasControlDown()) {
+    if (Minecraft.getInstance().hasControlDown()) {
       title = TRAITS_TEXT;
       Map<Modifier,Integer> crafted = tool.getCraftedModifiers().modifiers().stream()
         .collect(Collectors.toMap(ModifierEntry::getModifier, ModifierEntry::getLevel, Integer::sum));
@@ -176,7 +209,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
     } else {
       // shift is just upgrades/abilities, otherwise all
       List<ModifierEntry> modifiers;
-      if (hasShiftDown()) {
+      if (Minecraft.getInstance().hasShiftDown()) {
         modifiers = tool.getCraftedModifiers().modifiers();
         title = UPGRADES_TEXT;
       } else {
@@ -197,31 +230,42 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    int mouseButton = event.button();
     int armorStandBoxW = this.armorStandScale + 30;
     int armorStandBoxH = this.armorStandScale * 2;
     int armorStandBoxX = this.armorStandX - armorStandBoxW / 2;
     int armorStandBoxY = this.armorStandY - armorStandBoxH + 5;
     this.clickedOnArmorStand = this.enableArmorStandPreview && GuiUtil.isHovered((int) mouseX, (int) mouseY, armorStandBoxX, armorStandBoxY, armorStandBoxW, armorStandBoxH);
 
-    return super.mouseClicked(mouseX, mouseY, mouseButton);
+    return super.mouseClicked(event, doubleClick);
   }
 
   @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int state) {
+  public boolean mouseReleased(MouseButtonEvent event) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    int state = event.button();
     this.clickedOnArmorStand = false;
     this.armorStandLastMouseX = -1;
 
-    return super.mouseReleased(mouseX, mouseY, state);
+    return super.mouseReleased(event);
   }
 
   @Override
-  public boolean mouseDragged(double mouseX, double mouseY, int clickedMouseButton, double timeSinceLastClick, double unkowwn) {
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    int clickedMouseButton = event.button();
+    double timeSinceLastClick = dragX;
+    double unkowwn = dragY;
     if (this.enableArmorStandPreview && this.clickedOnArmorStand && this.armorStandLastMouseX != -1) {
       this.armorStandAngle += (float) (mouseX - this.armorStandLastMouseX) / 10f;
     }
     this.armorStandLastMouseX = mouseX;
 
-    return super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unkowwn);
+    return super.mouseDragged(event, dragX, dragY);
   }
 }

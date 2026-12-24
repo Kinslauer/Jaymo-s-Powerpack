@@ -6,12 +6,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
-import slimeknights.mantle.client.model.util.MantleItemLayerModel;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import slimeknights.mantle.data.loadable.field.RecordField;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.TinkerData;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
@@ -66,13 +65,13 @@ public interface MaterialModifierModel extends SimpleModifierModel {
   }
 
   @Override
-  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     Material texture = isLarge ? large() : small();
     if (texture != null) {
       MaterialVariantId material = getMaterial(tool, modifier);
       if (material != null) {
         TintedSprite sprite = MaterialModel.getMaterialSprite(spriteGetter, texture, material);
-        quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(getColor(tool, modifier, sprite), -1, sprite.sprite(), transforms, sprite.emissivity(), pixels));
+        quads.addSprite(sprite.sprite(), getColor(tool, modifier, sprite), sprite.emissivity(), transforms);
       }
     }
   }
@@ -167,7 +166,7 @@ public interface MaterialModifierModel extends SimpleModifierModel {
           color = dyed;
         } else if (dyed != -1) {
           // otherwise, let Minecraft figure it out
-          color = FastColor.ARGB32.multiply(color, dyed);
+          color = ARGB.multiply(color, dyed);
         }
       }
       return color;

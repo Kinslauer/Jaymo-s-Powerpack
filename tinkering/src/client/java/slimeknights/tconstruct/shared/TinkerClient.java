@@ -20,7 +20,6 @@ import com.jaymostinkering.neo.api.distmarker.Dist;
 import com.jaymostinkering.neo.bus.IEventBus;
 import com.jaymostinkering.neo.bus.SubscribeEvent;
 import com.jaymostinkering.neo.fml.common.EventBusSubscriber;
-import com.jaymostinkering.neo.fml.common.EventBusSubscriber;
 import com.jaymostinkering.neo.client.event.RecipesUpdatedEvent;
 import com.jaymostinkering.neo.client.event.RenderBlockScreenEffectEvent;
 import com.jaymostinkering.neo.common.NeoForge;

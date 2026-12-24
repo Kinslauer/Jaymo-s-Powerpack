@@ -9,17 +9,16 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.level.Level;
-import slimeknights.mantle.client.model.util.MantleItemLayerModel;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.data.loadable.mapping.SimpleRecordLoadable;
 import slimeknights.mantle.data.loadable.primitive.EnumLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -45,7 +44,7 @@ public interface TrimModifierModel extends ModifierModel {
   @Override
   default Object getCacheKey(ToolStackView tool, ModifierEntry modifier) {
     ArmorTrim trim = tool.get(modifier.getHook(ModifierHooks.TRIM_COMPONENT).getTrimComponent());
-    return trim == null ? null : trim.material().getKey();
+    return trim == null ? null : trim.material().value().paletteId();
   }
 
   /** Gets the cache for the given tool */
@@ -59,7 +58,7 @@ public interface TrimModifierModel extends ModifierModel {
   boolean warnOnMissingTexture();
 
   @Override
-  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     // material must be set
     ArmorTrim trim = tool.get(modifier.getHook(ModifierHooks.TRIM_COMPONENT).getTrimComponent());
     if (trim != null) {
@@ -67,7 +66,9 @@ public interface TrimModifierModel extends ModifierModel {
       Map<String, TrimTexture> cache = getCache(isLarge);
       if (cache != null) {
         TrimMaterial material = trim.material().value();
-        String assetName = material.assetName();
+        // the palette is what names the material in trim textures
+        Identifier palette = material.paletteId();
+        String assetName = palette.getPath().substring(palette.getPath().lastIndexOf('/') + 1);
         // start with the cache, saves us having to look up the material and sprite again
         TrimTexture texture = cache.get(assetName);
         if (texture == null) {
@@ -85,7 +86,7 @@ public interface TrimModifierModel extends ModifierModel {
             if (MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
               // if the sprite doesn't exist, will tint the base sprite, assuming we have a component color
               // helps for mods that don't properly provide all sprites
-              sprite = spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, root));
+              sprite = spriteGetter.apply(new Material(root));
               TextColor textColor = material.description().getStyle().getColor();
               if (textColor != null) {
                 color = textColor.getValue() | 0xFF000000;
@@ -100,7 +101,7 @@ public interface TrimModifierModel extends ModifierModel {
         }
         // no texture here mean the material is unknown, otherwise add it
         if (texture.sprite != null) {
-          quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(texture.color, -1, texture.sprite, transforms, 0, pixels));
+          quads.addSprite(texture.sprite, texture.color, 0, transforms);
         }
       }
     }
@@ -108,23 +109,23 @@ public interface TrimModifierModel extends ModifierModel {
 
   /** Standard model based on the armor types. */
   enum Armor implements TrimModifierModel {
-    HELMET(ArmorItem.Type.HELMET),
-    CHESTPLATE(ArmorItem.Type.CHESTPLATE),
-    LEGGINGS(ArmorItem.Type.LEGGINGS),
-    BOOTS(ArmorItem.Type.BOOTS);
+    HELMET(ArmorType.HELMET),
+    CHESTPLATE(ArmorType.CHESTPLATE),
+    LEGGINGS(ArmorType.LEGGINGS),
+    BOOTS(ArmorType.BOOTS);
 
     public static final RecordLoadable<Armor> LOADER = new SimpleRecordLoadable<>(new EnumLoadable<>(Armor.class), "slot", null, false);
 
     private final Material material;
     private final Map<String, TrimTexture> cache;
-    Armor(ArmorItem.Type type) {
+    Armor(ArmorType type) {
       material = ModifierModel.blockAtlas(Identifier.withDefaultNamespace("trims/items/" + type.getName() + "_trim"));
       cache = new HashMap<>();
     }
 
     /** Fetches the instance for the given slot. */
-    public static Armor fromSlot(ArmorItem.Type slot) {
-      if (slot == ArmorItem.Type.BODY) {
+    public static Armor fromSlot(ArmorType slot) {
+      if (slot == ArmorType.BODY) {
         throw new IllegalArgumentException("Trim does not exist for the body slot");
       }
       return Armor.values()[slot.ordinal()];
@@ -150,12 +151,12 @@ public interface TrimModifierModel extends ModifierModel {
 
     /** Gets the root texture */
     public Identifier getRoot() {
-      return material.texture();
+      return material.sprite();
     }
 
     @Override
     public Identifier getRoot(boolean isLarge) {
-      return material.texture();
+      return material.sprite();
     }
 
     @Override

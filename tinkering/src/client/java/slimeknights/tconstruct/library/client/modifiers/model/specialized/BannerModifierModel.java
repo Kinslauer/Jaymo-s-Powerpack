@@ -2,18 +2,16 @@ package slimeknights.tconstruct.library.client.modifiers.model.specialized;
 
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import slimeknights.mantle.client.model.util.MantleItemLayerModel;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import slimeknights.mantle.data.listener.ResourceValidator;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
@@ -23,10 +21,7 @@ import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
 import slimeknights.tconstruct.tools.modules.cosmetic.BannerModule;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** Modifier model that renders all banner patterns on a tool */
@@ -65,21 +60,19 @@ public record BannerModifierModel(@Nullable Identifier smallPrefix, @Nullable Id
   }
 
   @Override
-  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     Identifier prefix = isLarge ? largePrefix : smallPrefix;
     if (prefix != null) {
       List<BannerPatternLayers.Layer> patterns = BannerModule.getPatterns(tool).layers();
       if (!patterns.isEmpty()) {
-        List<BakedQuad> quads = new ArrayList<>(patterns.size());
-        for (BannerPatternLayers.Layer layer : patterns) {
+        // the builder takes sprites top down, while banner layers are listed bottom up
+        for (int i = patterns.size() - 1; i >= 0; i--) {
+          BannerPatternLayers.Layer layer = patterns.get(i);
           TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(layer.pattern().value().assetId()))));
           // skip if sprite is missing - deals with modded patterns that we haven't made textures for
           if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
-            quads.add(MantleItemLayerModel.getQuadForGui(layer.color().getTextureDiffuseColor(), -1, sprite, transforms, 0));
+            quads.addFront(sprite, layer.color().getTextureDiffuseColor(), 0, transforms);
           }
-        }
-        if (!quads.isEmpty()) {
-          quadConsumer.accept(quads);
         }
       }
     }

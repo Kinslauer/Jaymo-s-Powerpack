@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.library.client.modifiers.model.nested;
 
 import com.mojang.math.Transformation;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelLoadable;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -14,6 +14,7 @@ import slimeknights.tconstruct.library.tools.stack.ToolStackView;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -70,35 +71,14 @@ public record CompoundModifierModel(List<ModifierModel> models) implements Modif
         cacheKey[i] = key;
       }
     }
-    return nonNull ? cacheKey[0] : null;
+    // a list, as arrays are only equal to themselves
+    return nonNull ? Arrays.asList(cacheKey) : null;
   }
 
   @Override
-  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     for (ModifierModel model : this.models) {
-      model.addQuads(tool, modifier, spriteGetter, transforms, isLarge, startTintIndex, quadConsumer, pixels);
-      startTintIndex += model.getTintIndexes();
+      model.addQuads(tool, modifier, spriteGetter, transforms, isLarge, quads);
     }
-  }
-
-  @Override
-  public int getTintIndexes() {
-    int count = 0;
-    for (ModifierModel model : this.models) {
-      count += model.getTintIndexes();
-    }
-    return count;
-  }
-
-  @Override
-  public int getTint(ToolStackView tool, ModifierEntry entry, int index) {
-    for (ModifierModel model : this.models) {
-      int count = model.getTintIndexes();
-      if (index < count) {
-        return model.getTint(tool, entry, index);
-      }
-      index -= count;
-    }
-    return -1;
   }
 }

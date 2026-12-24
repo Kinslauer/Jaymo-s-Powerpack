@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.client.modifiers.model.fluid;
 
 import com.mojang.math.Transformation;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -10,7 +11,6 @@ import net.minecraft.world.level.material.Fluid;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
@@ -73,7 +73,7 @@ public class TankModifierModel implements ModifierModel {
   }
 
   @Override
-  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     Material partial, full;
     if (isLarge) {
       partial = largePartial;
@@ -88,7 +88,7 @@ public class TankModifierModel implements ModifierModel {
       if (!fluid.isEmpty()) {
         Material mask = fluid.getAmount() + tolerance < helper.getCapacity(tool) ? partial : full;
         if (mask != null) {
-          FluidModifierModel.addQuads(fluid, mask, spriteGetter, transforms, quadConsumer);
+          FluidModifierModel.addQuads(fluid, mask, spriteGetter, transforms, quads);
         }
       }
     }

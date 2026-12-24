@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.library.client.modifiers.model.nested;
 
 import com.mojang.math.Transformation;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelLoadable;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -44,23 +44,14 @@ public interface NestedModifierModel extends ModifierModel {
   }
 
   @Override
-  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  default void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     ModifierEntry trait = getEntry(tool);
     if (trait.getLevel() > 0) {
-      nested().addQuads(tool, trait, spriteGetter, transforms, isLarge, startTintIndex, quadConsumer, pixels);
+      nested().addQuads(tool, trait, spriteGetter, transforms, isLarge, quads);
     }
   }
 
-  @Override
-  default int getTintIndexes() {
-    return nested().getTintIndexes();
-  }
 
-  @Override
-  default int getTint(ToolStackView tool, ModifierEntry entry, int index) {
-    // assuming if we made it this far, the condition matches
-    return nested().getTint(tool, getEntry(tool), index);
-  }
 
   /**
    * Modifier model to condition on a crafted modifier, intended to force a modifier to show first on a tool via constants without it always showing.

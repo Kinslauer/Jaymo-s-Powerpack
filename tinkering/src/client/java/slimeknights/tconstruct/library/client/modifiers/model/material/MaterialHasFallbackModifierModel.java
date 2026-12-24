@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.client.modifiers.model.material;
 
 import com.google.common.collect.ImmutableSet;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import com.mojang.math.Transformation;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -10,7 +11,6 @@ import slimeknights.mantle.data.loadable.array.ArrayLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelLoadable;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
@@ -75,17 +75,7 @@ public final class MaterialHasFallbackModifierModel implements ModifierModel, Fu
   }
 
   @Override
-  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
-    (hasFallback(tool) ? ifTrue : ifFalse).addQuads(tool, modifier, spriteGetter, transforms, isLarge, startTintIndex, quadConsumer, pixels);
-  }
-
-  @Override
-  public int getTintIndexes() {
-    return Math.max(ifTrue.getTintIndexes(), ifFalse.getTintIndexes());
-  }
-
-  @Override
-  public int getTint(ToolStackView tool, ModifierEntry entry, int index) {
-    return (hasFallback(tool) ? ifTrue : ifFalse).getTint(tool, entry, index);
+  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
+    (hasFallback(tool) ? ifTrue : ifFalse).addQuads(tool, modifier, spriteGetter, transforms, isLarge, quads);
   }
 }

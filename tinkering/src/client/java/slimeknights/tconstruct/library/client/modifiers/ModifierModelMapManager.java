@@ -3,7 +3,7 @@ package slimeknights.tconstruct.library.client.modifiers;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
@@ -46,16 +46,6 @@ public class ModifierModelMapManager extends MergingJsonDataLoader<Builder> {
 
   private ModifierModelMapManager() {
     super(JsonHelper.DEFAULT_GSON, FOLDER, id -> new Builder());
-  }
-
-  @Override
-  public CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
-    // run in the first stage instead of the second stage
-    return CompletableFuture.runAsync(() -> {
-      if (ModLoader.isLoadingStateValid()) {
-        this.onResourceManagerReload(resourceManager);
-      }
-    }, backgroundExecutor).thenCompose(stage::wait);
   }
 
   /** Builder for a given tool model */
@@ -121,7 +111,7 @@ public class ModifierModelMapManager extends MergingJsonDataLoader<Builder> {
       // if it's an object, it's a single model
       ModifierModel model = ModifierModelLoadable.COMPACT.convert(value, key.toString(), context.apply(id, key));
       map.put(key, model);
-    } catch (JsonSyntaxException | ResourceLocationException e) {
+    } catch (JsonSyntaxException | IdentifierException e) {
       TConstruct.LOG.error("Failed to parse modifier model map {} for {} {}", id, errorPrefix, key, e);
     }
   }

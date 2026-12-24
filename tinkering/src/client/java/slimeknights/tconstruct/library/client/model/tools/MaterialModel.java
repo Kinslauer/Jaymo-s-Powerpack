@@ -1,81 +1,87 @@
 package slimeknights.tconstruct.library.client.model.tools;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.math.Transformation;
-import lombok.AllArgsConstructor;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
-import com.jaymostinkering.neo.client.model.CompositeModel;
-import com.jaymostinkering.neo.client.model.geometry.IGeometryBakingContext;
-import com.jaymostinkering.neo.client.model.geometry.IGeometryLoader;
-import com.jaymostinkering.neo.client.model.geometry.IUnbakedGeometry;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
-import slimeknights.mantle.client.model.util.MantleItemLayerModel;
-import slimeknights.mantle.util.ItemLayerPixels;
-import slimeknights.tconstruct.common.config.Config;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
+import slimeknights.mantle.client.model.util.ItemModelBase;
+import slimeknights.mantle.client.model.util.JsonMapCodec;
+import slimeknights.mantle.util.JsonHelper;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo.TintedSprite;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
-import slimeknights.tconstruct.library.materials.MaterialId;
 import slimeknights.tconstruct.library.materials.MaterialVariantId;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * Model for an item with material texture variants, such as tool parts. Used only for single material items, {@link ToolModel} is used for multi-material items.
+ * Item model type for an item with material texture variants, such as tool parts. Used only for single material items,
+ * {@link ToolModel} is used for multi-material items.
+ *
+ * <p>The texture is {@code texture} of the model JSON. The quads of each material are made the first time an item of
+ * that material is drawn and kept until resources reload, which makes a new model.
  */
-@AllArgsConstructor
-public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
-  /** Shared loader instance */
-  public static final IGeometryLoader<MaterialModel> LOADER = MaterialModel::deserialize;
+public class MaterialModel implements ItemModel {
+  /** Item model type ID */
+  public static final Identifier ID = TConstruct.getResource("material");
 
-  /** If null, uses dynamic material */
+  private final ItemModelBase base;
+  /** Base texture, the material adds its suffix */
+  private final Material texture;
+  /** If null, uses the material of the stack */
   @Nullable
   private final MaterialVariantId material;
-  /** Tint index and index of part in tool */
-  private final int index;
-  /** Transform matrix to apply to child parts */
-  private final Vec2 offset;
+  /** Placement of the texture on the item, null to fill it */
+  @Nullable
+  private final Transformation transform;
+  /** Quads for each material seen */
+  private final Map<MaterialVariantId, ItemLayerBuilder.Built> cache = new ConcurrentHashMap<>();
 
-  /**
-   * Checks that all unique material textures for the given part exist, logs any that are missing via the sprite getter function.
-   * @param owner        Model owner
-   * @param textureName  Texture name to add
-   * @param material     List of materials
-   */
-  public static void validateMaterialTextures(IGeometryBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, String textureName, @Nullable MaterialVariantId material) {
-    Material texture = owner.getMaterial(textureName);
+  private MaterialModel(ItemModelBase base, @Nullable MaterialVariantId material, @Nullable Transformation transform) {
+    this.base = base;
+    this.texture = base.getTexture("texture");
+    this.material = material;
+    this.transform = transform;
+  }
 
-    // if the texture is missing, stop here with a warning for the root
-    if (!MissingTextureAtlasSprite.getLocation().equals(texture.texture())) {
-      // if no specific material is set, load all materials as dependencies. If just one material, use just that one
-      if (material == null) {
-        MaterialRenderInfoLoader.INSTANCE.getAllRenderInfos().forEach(info -> info.getSprite(texture, spriteGetter));
-      } else {
-        MaterialRenderInfoLoader.INSTANCE.getRenderInfo(material).ifPresent(info -> info.getSprite(texture, spriteGetter));
-      }
-    }
+  @Override
+  public void update(ItemStackRenderState output, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+    MaterialVariantId variant = material != null ? material : IMaterialItem.getMaterialFromStack(stack).id();
+    output.appendModelIdentityElement(this);
+    output.appendModelIdentityElement(variant);
+    base.addLayer(output, stack, displayContext, cache.computeIfAbsent(variant, this::build));
+  }
+
+  /** Makes the quads for the given material */
+  private ItemLayerBuilder.Built build(MaterialVariantId variant) {
+    TintedSprite sprite = getMaterialSprite(ItemModelBase::getSprite, texture, variant);
+    ItemLayerBuilder builder = new ItemLayerBuilder();
+    builder.addSprite(sprite.sprite(), sprite.color(), sprite.emissivity(), transform);
+    return builder.build();
   }
 
   /**
@@ -96,122 +102,67 @@ public class MaterialModel implements IUnbakedGeometry<MaterialModel> {
     return new TintedSprite(spriteGetter.apply(texture), -1, 0);
   }
 
-  /**
-   * Gets quads for the given material variant of the texture
-   * @param spriteGetter    Sprite getter instance
-   * @param texture         Base texture
-   * @param material        Material variant
-   * @param tintIndex       Tint index for quads
-   * @param transformation  Transformation to apply
-   * @param pixels          Pixels to prevent z-fighting for multiple layers
-   * @return  Quad list
-   */
-  public static List<BakedQuad> getQuadsForMaterial(Function<Material, TextureAtlasSprite> spriteGetter, Material texture, MaterialVariantId material, int tintIndex, Transformation transformation, @Nullable ItemLayerPixels pixels) {
-    TintedSprite sprite = getMaterialSprite(spriteGetter, texture, material);
-    return MantleItemLayerModel.getQuadsForSprite(sprite.color(), tintIndex, sprite.sprite(), transformation, sprite.emissivity(), pixels);
-  }
-
-  /**
-   * Same as {@link #bake(IGeometryBakingContext, ModelBaker, Function, ModelState, ItemOverrides)} , but uses fewer arguments and does not require an instance
-   * @param owner          Model configuration
-   * @param spriteGetter   Sprite getter function
-   * @param transform      Transform to apply to the quad fetching. Should not include rotation or it will look wrong in UIs
-   * @param material       Material used, if null uses default
-   * @param index          Tint index to use if tinted sprite is used
-   * @param overrides      Override instance to use, will either be empty or {@link MaterialOverrideHandler}
-   * @return  Baked model
-   */
-  private static BakedModel bakeInternal(IGeometryBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transform, MaterialVariantId material, int index, ItemOverrides overrides) {
-    TintedSprite materialSprite = getMaterialSprite(spriteGetter, owner.getMaterial("texture"), material);
-    CompositeModel.Baked.Builder builder = CompositeModel.Baked.builder(owner.useAmbientOcclusion(), false, false, materialSprite.sprite(), overrides, owner.getTransforms());
-    // TODO: let material choose its render type
-    builder.addQuads(MantleItemLayerModel.getDefaultRenderType(owner), MantleItemLayerModel.getQuadsForSprite(materialSprite.color(), index, materialSprite.sprite(), transform, materialSprite.emissivity()));
-    return builder.build();
-  }
-
-  @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides vanillaOverrides) {
-    if (Config.CLIENT.logMissingMaterialTextures.get()) {
-      validateMaterialTextures(owner, spriteGetter, "texture", material);
-    }
-    // create transforms from offset
-    // TODO: figure out forge transforms, can I use them here?
-    Transformation transforms;
+  /** Makes the placement for a texture moved by the given number of pixels, null if it is not moved */
+  @Nullable
+  public static Transformation offsetTransform(Vec2 offset) {
     if (Vec2.ZERO.equals(offset)) {
-      transforms = Transformation.identity();
-    } else {
-      // divide by 16 to convert from pixels to base values
-      // negate Y as positive is up for transforms but down for pixels
-      transforms = new Transformation(new Vector3f(offset.x / 16, -offset.y / 16, 0), null, null, null);
+      return null;
     }
-
-    // if the material is already set, no need to set overrides
-    ItemOverrides overrides = ItemOverrides.EMPTY;
-    if (material == null) {
-      overrides = new MaterialOverrideHandler(owner, index, transforms);
-    }
-
-    // after that its base logic
-    return bakeInternal(owner, spriteGetter, transforms, Objects.requireNonNullElse(material, MaterialId.UNKNOWN), index, overrides);
+    // divide by 16 to convert from pixels to base values
+    // negate Y as positive is up for transforms but down for pixels
+    return new Transformation(new Vector3f(offset.x / 16, -offset.y / 16, 0), null, null, null);
   }
 
   /**
-   * Dynamic override handler to swap in the material texture
+   * Item model before baking
+   * @param model           Model JSON giving the texture and how the item is held
+   * @param transformation  Transformation of the whole item
+   * @param material        Fixed material, if null uses the material of the stack
+   * @param offset          Pixels to move the texture by
    */
-  private static final class MaterialOverrideHandler extends ItemOverrides {
-    // contains all the baked models since they'll never change, cleared automatically as the baked model is discarded
-    private final Map<MaterialVariantId, BakedModel> cache = new ConcurrentHashMap<>();
+  public record Unbaked(Identifier model, Optional<Transformation> transformation, @Nullable MaterialVariantId material, Vec2 offset) implements ItemModel.Unbaked {
+    public static final MapCodec<Unbaked> MAP_CODEC = JsonMapCodec.of(Unbaked::fromJson);
 
-    // parameters needed for rebaking
-    private final IGeometryBakingContext owner;
-    private final int index;
-    private final Transformation itemTransform;
-    private MaterialOverrideHandler(IGeometryBakingContext owner, int index, Transformation itemTransform) {
-      this.owner = owner;
-      this.index = index;
-      this.itemTransform = itemTransform;
+    /** Reads the model from JSON */
+    public static Unbaked fromJson(JsonObject json) {
+      Identifier model = JsonHelper.getResourceLocation(json, "model");
+      // static material can be defined, if unset uses dynamic material
+      MaterialVariantId material = null;
+      if (json.has("material")) {
+        material = MaterialVariantId.LOADABLE.getIfPresent(json, "material");
+      }
+      Vec2 offset = Vec2.ZERO;
+      if (json.has("offset")) {
+        offset = getVec2(json, "offset");
+      }
+      return new Unbaked(model, readTransformation(json), material, offset);
     }
 
     @Override
-    public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int seed) {
-      // fetch the material from the stack
-      MaterialVariantId material = IMaterialItem.getMaterialFromStack(stack).id();
-      // cache all baked material models, they will not need to be recreated as materials will not change
-      return cache.computeIfAbsent(material, this::bakeDynamic);
+    public MapCodec<Unbaked> type() {
+      return MAP_CODEC;
     }
 
-    /**
-     * Bakes a copy of this model using the given material
-     * @param material  New material for the model
-     * @return  Baked model
-     */
-    private BakedModel bakeDynamic(MaterialVariantId material) {
-      // bake internal does not require an instance to bake, we can pass in whatever material we want
-      // use empty override list as the sub model never calls overrides, and already has a material
-      return bakeInternal(owner, Material::sprite, itemTransform, material, index, ItemOverrides.EMPTY);
+    @Override
+    public void resolveDependencies(Resolver resolver) {
+      resolver.markDependency(model);
+    }
+
+    @Override
+    public ItemModel bake(BakingContext context, Matrix4fc parent) {
+      return new MaterialModel(ItemModelBase.resolve(context, model, parent, transformation, "texture"), material, offsetTransform(offset));
     }
   }
 
 
   /* Helpers */
 
-  /** Loads a material model from JSON */
-  public static MaterialModel deserialize(JsonObject json, JsonDeserializationContext context) {
-    // need tint index for tool models, doubles as part index
-    int index = GsonHelper.getAsInt(json, "index", 0);
-
-    // static material can be defined, if unset uses dynamic material
-    MaterialVariantId material = null;
-    if (json.has("material")) {
-      material = MaterialVariantId.LOADABLE.getIfPresent(json, "material");
+  /** Reads the optional transformation of an item model, as vanilla item model types have */
+  public static Optional<Transformation> readTransformation(JsonObject json) {
+    if (json.has("transformation")) {
+      return Optional.of(Transformation.EXTENDED_CODEC.parse(JsonOps.INSTANCE, json.get("transformation")).getOrThrow(JsonSyntaxException::new));
     }
-
-    Vec2 offset = Vec2.ZERO;
-    if (json.has("offset")) {
-      offset = getVec2(json, "offset");
-    }
-
-    return new MaterialModel(material, index, offset);
+    return Optional.empty();
   }
 
   /**

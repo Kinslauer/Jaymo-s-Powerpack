@@ -4,7 +4,6 @@ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
@@ -36,7 +35,7 @@ public record MaterialRenderInfo(MaterialVariantId id, @Nullable Identifier text
    */
   @Nullable
   private TextureAtlasSprite trySprite(Material base, String suffix, Function<Material,TextureAtlasSprite> spriteGetter) {
-    Material materialTexture = getMaterial(base.texture(), suffix);
+    Material materialTexture = getMaterial(base.sprite(), suffix);
     TextureAtlasSprite sprite = spriteGetter.apply(materialTexture);
     if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
       return sprite;
@@ -88,7 +87,7 @@ public record MaterialRenderInfo(MaterialVariantId id, @Nullable Identifier text
    * @return  Material instance
    */
   private static Material getMaterial(Identifier texture, String suffix) {
-    return new Material(InventoryMenu.BLOCK_ATLAS, texture.withSuffix('_' + suffix));
+    return new Material(texture.withSuffix('_' + suffix));
   }
 
   /**

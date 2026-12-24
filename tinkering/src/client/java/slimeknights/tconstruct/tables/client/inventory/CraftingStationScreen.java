@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,8 +8,7 @@ import slimeknights.tconstruct.tables.block.entity.table.CraftingStationBlockEnt
 import slimeknights.tconstruct.tables.menu.CraftingStationContainerMenu;
 
 public class CraftingStationScreen extends BaseTabbedScreen<CraftingStationBlockEntity,CraftingStationContainerMenu> {
-  @SuppressWarnings("removal")
-  private static final Identifier CRAFTING_TABLE_GUI_TEXTURES = new Identifier("textures/gui/container/crafting_table.png");
+  private static final Identifier CRAFTING_TABLE_GUI_TEXTURES = Identifier.withDefaultNamespace("textures/gui/container/crafting_table.png");
 
   public CraftingStationScreen(CraftingStationContainerMenu container, Inventory playerInventory, Component title) {
     super(container, playerInventory, title);
@@ -17,7 +16,7 @@ public class CraftingStationScreen extends BaseTabbedScreen<CraftingStationBlock
   }
 
   @Override
-  protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+  protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
     this.drawBackground(graphics, CRAFTING_TABLE_GUI_TEXTURES);
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
   }

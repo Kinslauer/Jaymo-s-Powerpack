@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.tools.client;
 
 import net.minecraft.client.Minecraft;
+import com.jaymostinkering.neo.network.PacketDistributor;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -43,7 +44,7 @@ public class ClientInteractionHandler {
     if (!player.isSpectator() && chestplate.is(TinkerTags.Items.INTERACTABLE_ARMOR)) {
       // found an interaction, time to notify the server and run logic for the client
       InteractionHand hand = event.getHand();
-      TinkerNetwork.getInstance().sendToServer(InteractWithAirPacket.fromChestplate(hand));
+      PacketDistributor.sendToServer(InteractWithAirPacket.fromChestplate(hand));
       InteractionResult result = InteractionHandler.onChestplateUse(player, chestplate, hand);
       if (result.consumesAction()) {
         if (result.shouldSwing()) {
@@ -84,7 +85,7 @@ public class ClientInteractionHandler {
     if (!player.isSpectator() && tool.is(TinkerTags.Items.INTERACTABLE_LEFT)) {
       // found an interaction, time to notify the server and run logic for the client
       InteractionHand hand = event.getHand();
-      TinkerNetwork.getInstance().sendToServer(InteractWithAirPacket.LEFT_CLICK);
+      PacketDistributor.sendToServer(InteractWithAirPacket.LEFT_CLICK);
       InteractionResult result = InteractionHandler.onLeftClickInteraction(player, tool, hand);
       if (result.consumesAction()) {
         if (result.shouldSwing()) {

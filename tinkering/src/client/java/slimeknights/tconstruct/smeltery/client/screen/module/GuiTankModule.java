@@ -2,8 +2,8 @@ package slimeknights.tconstruct.smeltery.client.screen.module;
 
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -13,6 +13,7 @@ import com.jaymostinkering.neo.fluids.FluidStack;
 import com.jaymostinkering.neo.fluids.capability.IFluidHandler;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.smeltery.client.screen.IScreenWithFluidTank;
 
@@ -27,6 +28,10 @@ import java.util.function.BiConsumer;
 public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule {
   /** Tooltip for when the capacity is 0, it breaks some stuff */
   private static final Component NO_CAPACITY = Component.translatable(Mantle.makeDescriptionId("gui", "fluid.millibucket"), 0).withStyle(ChatFormatting.GRAY);
+
+  /** Tooltip titles for the tank's size and free space */
+  public static final Component TOOLTIP_CAPACITY = TConstruct.makeTranslation("gui", "melting.capacity");
+  public static final Component TOOLTIP_AVAILABLE = TConstruct.makeTranslation("gui", "melting.available");
 
   private static final int TANK_INDEX = 0;
   private final AbstractContainerScreen<?> screen;
@@ -87,16 +92,16 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
    * Draws the tank
    * @param graphics  GuiGraphics instance
    */
-  public void draw(GuiGraphics graphics) {
+  public void draw(GuiGraphicsExtractor graphics) {
     FluidStack stack = tank.getFluidInTank(TANK_INDEX);
     int capacity = tank.getTankCapacity(TANK_INDEX);
     if (horizontal) {
       if(!stack.isEmpty() && capacity > 0) {
         int fluidWidth = Math.min(width * stack.getAmount() / capacity, width);
-        GuiUtil.renderTiledFluid(graphics.pose(), screen, stack, x, y, fluidWidth, height, 100);
+        GuiUtil.renderTiledFluid(graphics, screen, stack, x, y, fluidWidth, height);
       }
     } else {
-      GuiUtil.renderFluidTank(graphics.pose(), screen, stack, capacity, x, y, width, height, 100);
+      GuiUtil.renderFluidTank(graphics, screen, stack, capacity, x, y, width, height);
     }
   }
 
@@ -106,7 +111,7 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
    * @param checkX    Mouse X position, screen relative
    * @param checkY    Mouse Y position, screen relative
    */
-  public void highlightHoveredFluid(GuiGraphics graphics, int checkX, int checkY) {
+  public void highlightHoveredFluid(GuiGraphicsExtractor graphics, int checkX, int checkY) {
     // highlight hovered fluid
     if (isHovered(checkX, checkY)) {
       if (horizontal) {
@@ -141,7 +146,7 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
    * @param mouseX    Global mouse X position
    * @param mouseY    Global mouse Y position
    */
-  public void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+  public void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     int checkX = mouseX - screen.leftPos;
     int checkY = mouseY - screen.topPos;
 
@@ -156,19 +161,19 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
         tooltip = FluidTooltipHandler.getFluidTooltip(fluid);
       } else {
         // function to call for amounts
-        BiConsumer<Integer, List<Component>> formatter = Screen.hasShiftDown()
+        BiConsumer<Integer, List<Component>> formatter = Minecraft.getInstance().hasShiftDown()
                                                               ? FluidTooltipHandler.BUCKET_FORMATTER
                                                               : this.formatter;
 
         // add tooltips
         tooltip = new ArrayList<>();
-        tooltip.add(GuiSmelteryTank.TOOLTIP_CAPACITY);
+        tooltip.add(TOOLTIP_CAPACITY);
         if (capacity == 0) {
           tooltip.add(NO_CAPACITY);
         } else {
           formatter.accept(capacity, tooltip);
           if (capacity != amount) {
-            tooltip.add(GuiSmelteryTank.TOOLTIP_AVAILABLE);
+            tooltip.add(TOOLTIP_AVAILABLE);
             formatter.accept(capacity - amount, tooltip);
           }
           // add shift message
@@ -178,8 +183,7 @@ public class GuiTankModule implements IScreenWithFluidTank, ClickableTankModule 
         }
       }
 
-      // TODO: renderComponentTooltip->renderTooltip
-      graphics.renderComponentTooltip(screen.font, tooltip, mouseX, mouseY);
+      graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
     }
   }
 

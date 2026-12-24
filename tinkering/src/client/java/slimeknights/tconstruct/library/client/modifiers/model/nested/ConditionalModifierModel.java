@@ -1,11 +1,11 @@
 package slimeknights.tconstruct.library.client.modifiers.model.nested;
 
 import com.mojang.math.Transformation;
+import slimeknights.mantle.client.model.util.ItemLayerBuilder;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelLoadable;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -45,20 +45,9 @@ public record ConditionalModifierModel(ModifierCondition<ToolStackView> conditio
   }
 
   @Override
-  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(ToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, ItemLayerBuilder quads) {
     if (condition.matches(tool, modifier)) {
-      nested.addQuads(tool, modifier, spriteGetter, transforms, isLarge, startTintIndex, quadConsumer, pixels);
+      nested.addQuads(tool, modifier, spriteGetter, transforms, isLarge, quads);
     }
-  }
-
-  @Override
-  public int getTintIndexes() {
-    return nested.getTintIndexes();
-  }
-
-  @Override
-  public int getTint(ToolStackView tool, ModifierEntry entry, int index) {
-    // if we are even asking, means condition matches
-    return nested.getTint(tool, entry, index);
   }
 }
