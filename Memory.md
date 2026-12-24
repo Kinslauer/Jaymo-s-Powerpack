@@ -1437,3 +1437,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-24 solar-day-plan: Merged issues #4057 and #4061 to complete the solar day plan.
 - 2026-12-24 solar-day-plan: The entire solar day plan is now built.
 - 2026-12-24 solar-day-plan: Nothing remains pending or blocked.
+- 2026-12-24 solmeri-starter-heritage: The Solmeri flight moved from Viltrumite Flight with a rewritten GravitasClient and new steering logic.
+- 2026-12-24 solmeri-starter-heritage: Pending porting of core player abilities like Lethal Chop and the plague effect causing lag.
+- 2026-12-24 solmeri-starter-heritage: The flight remains gated on Gravitas, following whatever heritage the current player possesses.

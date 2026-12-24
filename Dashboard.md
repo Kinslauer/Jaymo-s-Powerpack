@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -16,16 +16,25 @@ Nothing stuck.
 
 ## On the board
 
-8 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+9 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
+- [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
+- [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
+- [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
+- [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
+- [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
+- [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
+- [ ] #4074 the Judge's palace, and Rustfall's factory (Powers, Kingdoms, 2026-12-24)
 - [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
 - [ ] #4072 The Child Who Fell - Tavi, her mother and the warriors who meet you (Powers, Kingdoms, 2026-12-24)
 - [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
+- [ ] #4065 throwing sticks lodge, fairies in candy caves (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4064 Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
 - [ ] #4062 The Unanswered Letter: the way to Solmere, and three endings (Powers, Kingdoms, 2026-12-24)
@@ -73,16 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4011 character names, never usernames, in Powers' lines (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4010 vanilla and tower shields drawn the vanilla way in first person (Powers, 2026-12-23)
 - [ ] #4009 glyphs follow a Chrono who holds the clock, with a shimmer (Powers, 2026-12-23)
-- [ ] #4008 beheading sound: a gourd caving in and a wet rip (Powers, Kingdoms, Kitchen, 2026-12-23)
-- [ ] #4007 attack arrows removed (Powers, Kingdoms, 2026-12-23)
-- [ ] #4006 Hail wheel clicks no longer punch; skills only in combat mode (Kingdoms, 2026-12-23)
-- [ ] #4005 goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (Kingdoms, 2026-12-23)
-- [ ] #4004 NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (Kingdoms, 2026-12-23)
-- [ ] #4003 Ancient Remnants joins the pack (26.3 port) (Powers, Kingdoms, 2026-12-23)
-- [ ] #4002 Ember's Atlas is the pack's map (Powers, Kingdoms, 2026-12-23)
-- [ ] #4001 Vanilla+: no butchering, an axe chops a carcass for its regular drops (Kitchen, 2026-12-23)
-- [ ] #4000 foes for every NPC - grudges, rivals, burials, habits, side coin and wars, truces (Kingdoms, 2026-12-23)
-- …and 1649 older ones.
+- …and 1658 older ones.
 
 ## Health
 
