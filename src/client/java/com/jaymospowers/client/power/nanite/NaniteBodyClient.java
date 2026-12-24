@@ -64,6 +64,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		FormRules.clientHasPowers = NanoInput::worldHasMod;
 		com.jaymospowers.power.nanite.form.SwarmRules.clientLatticeRide = com.jaymospowers.client.power.nanite.look.LatticeRide::travel;
 		ClimbRules.clientInput = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
+		RubberShapesClient.register();
 		NanoSettings.load();
 		// Tock: a scan pulse asked for in chat, or a tip card on a power the first time it's useful
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.TockOrder.TYPE, (payload, context) -> {
