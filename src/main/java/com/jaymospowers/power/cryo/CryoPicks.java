@@ -66,6 +66,9 @@ public final class CryoPicks {
 	static final double BALL_SPEED = 1.3, BALL_DROP = 0.02, BALL_RADIUS = 2.5;
 	static final int BALL_LIFE = 50, ROOT_TICKS = 80;
 	static final float BALL_DAMAGE = 3.0F;
+	/** Lying snow drawn into the ball (layers) at the most, and how much bigger and longer-holding all of it makes it. */
+	static final int BALL_DRAW = 6;
+	static final float BALL_SNOW = 0.5F;
 	static final int COLOR = 0x8FD3F5, WHITE = 0xEAF8FF;
 
 	private static final class Gaze {
@@ -84,6 +87,9 @@ public final class CryoPicks {
 		final boolean ball;
 		Vec3 pos, velocity;
 		int age;
+
+		/** How much bigger and longer-holding lying snow made it (1: made from the air). */
+		float snow = 1.0F;
 
 		Shot(ServerLevel level, ServerPlayer owner, boolean ball, Vec3 pos, Vec3 velocity) {
 			this.level = level;
@@ -140,6 +146,24 @@ public final class CryoPicks {
 		COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new long[3])[slot] = player.level().getGameTime() + ticks;
 	}
 
+	/** Whether any of these moves is still cooling down. */
+	static boolean waiting(ServerPlayer player) {
+		long[] ready = COOLDOWNS.get(player.getUUID());
+		long now = player.level().getGameTime();
+		return ready != null && (ready[EYES] > now || ready[VOLLEY] > now || ready[BALL] > now);
+	}
+
+	/** Every one of their waits ends a tick sooner. */
+	static void hasten(ServerPlayer player) {
+		long[] ready = COOLDOWNS.get(player.getUUID());
+		long now = player.level().getGameTime();
+		for (int i = 0; ready != null && i < ready.length; i++) {
+			if (ready[i] > now) {
+				ready[i]--;
+			}
+		}
+	}
+
 	public static boolean gazing(ServerPlayer player) {
 		return GAZES.containsKey(player.getUUID());
 	}
@@ -181,9 +205,12 @@ public final class CryoPicks {
 		}
 		ServerLevel level = player.level();
 		Vec3 from = player.getEyePosition().add(player.getLookAngle().scale(0.8)).subtract(0.0, 0.2, 0.0);
-		SHOTS.add(new Shot(level, player, true, from, player.getLookAngle().scale(BALL_SPEED)));
+		float drawn = CryoReserve.draw(player, BALL_DRAW) / (float)BALL_DRAW;
+		Shot shot = new Shot(level, player, true, from, player.getLookAngle().scale(BALL_SPEED));
+		shot.snow = 1.0F + BALL_SNOW * drawn;
+		SHOTS.add(shot);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 1.0F, 0.6F);
-		cooldown(player, BALL, BALL_COOLDOWN);
+		cooldown(player, BALL, CryoReserve.wait(BALL_COOLDOWN, drawn));
 		return true;
 	}
 
@@ -345,7 +372,7 @@ public final class CryoPicks {
 			end = from.add(shot.velocity.normalize().scale(Math.sqrt(best)));
 		}
 		if (shot.ball) {
-			MagicFx.orb(level, end, 0.7F, COLOR, 3);
+			MagicFx.orb(level, end, 0.7F * shot.snow, COLOR, 3);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 2, 0.15, 0.15, 0.15, 0.01);
 		} else {
 			MagicFx.stroke(level, from, end, 0.06F, WHITE);
@@ -368,16 +395,18 @@ public final class CryoPicks {
 
 	private static void burstBall(Shot shot, Vec3 at) {
 		ServerLevel level = shot.level;
-		MagicFx.blast(level, at, (float)AbilityPower.size(shot.owner, BALL_RADIUS), COLOR);
-		MagicFx.ring(level, at, (float)AbilityPower.size(shot.owner, BALL_RADIUS) * 1.4F, WHITE);
+		double radius = AbilityPower.size(shot.owner, BALL_RADIUS) * shot.snow;
+		int root = Math.round(ROOT_TICKS * shot.snow);
+		MagicFx.blast(level, at, (float)radius, COLOR);
+		MagicFx.ring(level, at, (float)radius * 1.4F, WHITE);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
 		float strength = CryoPower.strength(shot.owner);
-		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(AbilityPower.size(shot.owner, BALL_RADIUS)), e -> foe(shot.owner, e))) {
+		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius), e -> foe(shot.owner, e))) {
 			living.hurtServer(level, shot.owner.damageSources().playerAttack(shot.owner), BALL_DAMAGE * strength);
 			living.clearFire();
 			CryoFrostbite.bite(living, shot.owner, 2);
-			stiffenFor(shot.owner, living, ROOT_TICKS);
-			shell(level, living, ROOT_TICKS);
+			stiffenFor(shot.owner, living, root);
+			shell(level, living, root);
 		}
 	}
 

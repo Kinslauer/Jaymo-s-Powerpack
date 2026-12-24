@@ -524,6 +524,11 @@ public final class KitchenCompat {
 			});
 			snow.getMethod("setPlay", java.util.function.BiPredicate.class)
 				.invoke(null, (java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.LivingEntity>) Splatted::soft);
+			// a giant ball coming down a snowy slope brings the slope with it, and companions by its thrower help them lift
+			snow.getMethod("setAvalanche", java.util.function.BiPredicate.class)
+				.invoke(null, (java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3>) com.jaymoskingdoms.disasters.Avalanches::loose);
+			snow.getMethod("setHelpers", java.util.function.ToIntFunction.class)
+				.invoke(null, (java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player>) Followers::lifters);
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for snow play: {}", e.toString());
 		}

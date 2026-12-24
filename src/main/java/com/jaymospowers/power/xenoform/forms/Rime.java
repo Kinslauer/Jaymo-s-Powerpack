@@ -73,6 +73,10 @@ public final class Rime extends XenoForm {
 
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
+		if (down && key != PowerKey.ABILITY_3 && CryoLent.holding(player)) {
+			// both arms are up under the giant ball
+			return;
+		}
 		switch (key) {
 			case ABILITY_1 -> {
 				// sneak + R: the cold gaze instead of the breath
@@ -97,7 +101,10 @@ public final class Rime extends XenoForm {
 				}
 			}
 			case ABILITY_3 -> {
-				if (down && ready(player, live, V)) {
+				// sneak + V: the giant ball, gathered while it's held; V throws one that's up
+				if (down && player.isShiftKeyDown() || !down) {
+					CryoLent.giant(player, down);
+				} else if (!CryoLent.hurl(player) && ready(player, live, V)) {
 					CryoLent.freeze(player);
 					cooldown(player, live, V, FREEZE_COOLDOWN);
 				}
@@ -130,6 +137,14 @@ public final class Rime extends XenoForm {
 			live.skateIdle = 0;
 		}
 		CryoLent.tick(player);
+		if (CryoLent.hastened(player)) {
+			long now = player.level().getGameTime();
+			for (int i = 0; i < live.cooldownUntil.length; i++) {
+				if (live.cooldownUntil[i] > now) {
+					live.cooldownUntil[i]--;
+				}
+			}
+		}
 		// the breath ended (let go, or it ran out): its cooldown starts
 		boolean breathing = CryoLent.breathing(player);
 		if (live.breathWas && !breathing) {

@@ -74,6 +74,8 @@ public final class CryoLent {
 		CryoBreath.tick(player);
 		CryoBlizzard.tick(player);
 		CryoMoves.tick(player);
+		CryoGiant.tick(player);
+		CryoReserve.tick(player);
 	}
 
 	/** The cold gaze, held while {@code down} (sneak + the breath key). */
@@ -93,8 +95,33 @@ public final class CryoLent {
 		CryoPicks.ball(player);
 	}
 
+	/** The giant ball: gathered while {@code down}, thrown when let go; one already up is set down. */
+	public static void giant(ServerPlayer player, boolean down) {
+		if (down) {
+			CryoGiant.press(player);
+		} else {
+			CryoGiant.release(player);
+		}
+	}
+
+	/** Throws the giant ball held up; false if there's none. */
+	public static boolean hurl(ServerPlayer player) {
+		return CryoGiant.hurl(player);
+	}
+
+	/** Holding the giant ball up (either side). */
+	public static boolean holding(Player player) {
+		return CryoGiant.holding(player);
+	}
+
+	/** Standing in snow, where the cold's waits run a quarter faster: whether to take one more tick off them now. */
+	public static boolean hastened(ServerPlayer player) {
+		return player.tickCount % CryoReserve.HASTE_EVERY == 0 && CryoReserve.inSnow(player);
+	}
+
 	/** The lend ends: everything running stops, with no cooldown of Cryokinesis's own. */
 	public static void end(ServerPlayer player) {
+		CryoGiant.end(player);
 		CryoPicks.end(player);
 		CryoSlide.stop(player, false);
 		CryoBreath.stop(player, false);

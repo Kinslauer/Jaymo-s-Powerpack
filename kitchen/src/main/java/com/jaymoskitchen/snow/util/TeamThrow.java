@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Platform;
+import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.item.SnowballChunkItem;
 import com.jaymoskitchen.snow.network.SnowNetworking;
 
@@ -36,7 +37,7 @@ public final class TeamThrow {
             if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
                 return InteractionResult.PASS;
             }
-            if (!(entity instanceof Player && (thrower = (Player)entity).isUsingItem() && SnowballChunkItem.isTwoHanded(thrower.getMainHandItem()))) {
+            if (!(entity instanceof Player) || !TeamThrow.lifting(thrower = (Player)entity)) {
                 return InteractionResult.PASS;
             }
             if (world instanceof ServerLevel) {
@@ -50,6 +51,17 @@ public final class TeamThrow {
             }
             return InteractionResult.CONSUME;
         });
+    }
+
+    /** Whether {@code player} has a big ball up and could use a hand: one drawn back to throw, or Cryo's over their head. */
+    private static boolean lifting(Player player) {
+        return player.isUsingItem() && SnowballChunkItem.isTwoHanded(player.getMainHandItem()) || BigSnowballEntity.heldBy(player) != null;
+    }
+
+    /** How many lend {@code thrower} their arms now. */
+    public static int helping(Player thrower) {
+        List<UUID> list = HELPERS.get(thrower.getUUID());
+        return list == null ? 0 : list.size();
     }
 
     public static int consumeHelpers(ServerLevel world, Player thrower) {

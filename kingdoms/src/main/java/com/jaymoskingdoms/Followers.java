@@ -172,6 +172,15 @@ public final class Followers {
 			|| Company.ownedBy(v, player) || RivalParties.hiredBy(v, player) || Loans.borrowedBy(v, player);
 	}
 
+	/** How near (blocks) a companion stands to lend their arms to what {@code player} lifts. */
+	private static final double LIFT_REACH = 4.0;
+
+	/** How many of {@code player}'s companions stand by to help them lift something. */
+	public static int lifters(net.minecraft.world.entity.player.Player player) {
+		return player instanceof ServerPlayer owner ? owner.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			owner.getBoundingBox().inflate(LIFT_REACH), e -> e != owner && ridesAlong(e, owner)).size() : 0;
+	}
+
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */
 	private static boolean crewOf(Villager v, ServerPlayer player) {
 		return Crewmen.tagged(v) && v.getVehicle() instanceof Ship ship && ship.helmsman() == player;

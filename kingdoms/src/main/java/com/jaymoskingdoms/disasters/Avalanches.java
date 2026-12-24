@@ -179,6 +179,55 @@ public final class Avalanches {
 		return true;
 	}
 
+	/** A slope a big ball can bring down: how far it looks (blocks) and how far the ground falls in it at least. */
+	private static final int LOOSE_REACH = 14, LOOSE_FALL = 6;
+
+	/**
+	 * A great snowball comes down at {@code at}: if that's a snowy slope, the snow there lets go and runs down it, away
+	 * from whoever is above. Whether it did.
+	 */
+	public static boolean loose(ServerLevel level, Vec3 at) {
+		if (SLIDES.size() >= MOST || level != level.getServer().overworld() || !level.getGameRules().get(Disasters.DISASTER_DAMAGE)) {
+			return false;
+		}
+		BlockPos top = BlockPos.containing(at);
+		int here = height(level, top.getX(), top.getZ());
+		if (here == Integer.MIN_VALUE || Math.abs(here - top.getY()) > 3) {
+			return false;
+		}
+		BlockPos surface = new BlockPos(top.getX(), here, top.getZ());
+		if (!snowy(level.getBlockState(surface)) && !snowy(level.getBlockState(surface.below()))) {
+			return false;
+		}
+		Vec3 down = null;
+		int lowest = here - LOOSE_FALL;
+		for (int i = 0; i < 16; i++) {
+			double turn = i * Math.PI / 8.0;
+			Vec3 dir = new Vec3(Math.cos(turn), 0.0, Math.sin(turn));
+			int x = Mth.floor(at.x + dir.x * LOOSE_REACH), z = Mth.floor(at.z + dir.z * LOOSE_REACH);
+			int half = height(level, Mth.floor(at.x + dir.x * LOOSE_REACH / 2.0), Mth.floor(at.z + dir.z * LOOSE_REACH / 2.0)), far = height(level, x, z);
+			// a slope, not a rise with a drop behind it
+			if (far != Integer.MIN_VALUE && half < here && far < half && far <= lowest) {
+				lowest = far - 1;
+				down = dir;
+			}
+		}
+		if (down == null) {
+			return false;
+		}
+		Slide s = new Slide(new Vec3(at.x, here, at.z), down, Magnitude.MINOR, true, false);
+		SLIDES.add(s);
+		level.playSound(null, surface, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 6.0F, 0.4F);
+		level.playSound(null, surface, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.0F, 0.4F);
+		Vec3 mid = s.at(s.length / 2.0, 0.0);
+		com.jaymoskingdoms.DisasterRelief.struck(level, mid.x, mid.z, s.length, "avalanche", Magnitude.MINOR);
+		return true;
+	}
+
+	private static int height(ServerLevel level, int x, int z) {
+		return Loaded.made(level, x, z) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : Integer.MIN_VALUE;
+	}
+
 	static void tick(MinecraftServer server) {
 		if (SLIDES.isEmpty()) {
 			return;

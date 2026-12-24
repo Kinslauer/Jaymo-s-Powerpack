@@ -42,6 +42,8 @@ import org.jspecify.annotations.Nullable;
  * slower feet, no jumping, iced over, then frozen solid. It never hurts. V held keeps throwing ({@link CryoBarrage}).</li>
  * <li>C, Blizzard ({@link CryoBlizzard}): a whiteout round you; the capstone of mastery (no fate needed, see
  * {@link #ultimateAnswers}).</li>
+ * <li>Sneak + R, the giant ball ({@link CryoGiant}): snow gathers over your head while it's held, and is thrown.</li>
+ * <li>Lying snow is a store ({@link CryoReserve}): the shards and the balls draw on it, and waits run faster in it.</li>
  * <li>Frost-born (the Z Fighter lineage, which Kingdoms' heritage gives anyone): freezing never hurts them, the calling
  * comes sooner ({@code core/Callings}), and in the cold the power is a little stronger ({@link #strength}).</li>
  * <li>Freezing fog: the breath, the shards, Flash Freeze and the Blizzard freeze any smoke they touch
@@ -96,6 +98,7 @@ public final class CryoPower implements Power {
 		CryoCorruption.init();
 		// Kitchen's snow: Frostbite seen on the body, Snow mode's build-up, the barrage
 		com.jaymospowers.compat.KitchenSnow.init();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CryoGiant::watch);
 		com.jaymospowers.elemental.ElementalCorruption.register(INSTANCE, new CryoWrath());
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 			// a Frost-born Cryokinesis user: freezing never hurts them
@@ -109,6 +112,7 @@ public final class CryoPower implements Power {
 			CryoSpikes.clear();
 			CryoBlizzard.clear();
 			CryoSlideKick.clear();
+			CryoGiant.clear();
 		});
 	}
 
@@ -118,6 +122,7 @@ public final class CryoPower implements Power {
 		CryoBarrage.release(player);
 		CryoBlizzard.end(player, false);
 		CryoMoves.forget(player);
+		CryoGiant.end(player);
 		CryoPicks.end(player);
 		CryoSlideKick.forget(player);
 		CryoBlade.edge(player, 0.0);
@@ -192,6 +197,8 @@ public final class CryoPower implements Power {
 		CryoBarrage.tick(player);
 		CryoBlizzard.tick(player);
 		CryoMoves.tick(player);
+		CryoGiant.tick(player);
+		CryoReserve.tick(player);
 		CryoSlideKick.tick(player);
 		CryoBlade.tick(player);
 	}
@@ -233,9 +240,18 @@ public final class CryoPower implements Power {
 
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
+		if (down && key != PowerKey.ABILITY_1 && CryoGiant.holding(player)) {
+			// both arms are up under the giant ball
+			return;
+		}
 		switch (key) {
 			case ABILITY_1 -> {
-				if (down) {
+				// sneak + R: the giant ball, gathered while it's held; R throws one that's up; plain R: Ice Slide
+				if (down && player.isShiftKeyDown()) {
+					CryoGiant.press(player);
+				} else if (!down) {
+					CryoGiant.release(player);
+				} else if (!CryoGiant.hurl(player)) {
 					CryoSlide.toggle(player);
 				}
 			}
