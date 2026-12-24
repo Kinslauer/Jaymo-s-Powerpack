@@ -21,7 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AbstractDynamicScreen.class)
 abstract class McaZFighterPageMixin extends Screen {
-	private static final java.util.Set<String> KEPT = java.util.Set.of("gui.button.talk", "gui.button.trade");
+	private static final java.util.Set<String> KEPT = java.util.Set.of("gui.button.talk", "gui.button.trade"),
+		COURTED = java.util.Set.of("gui.button.talk", "gui.button.interact", "gui.button.familyTree", "gui.button.gift", "gui.button.backarrow");
 
 	protected McaZFighterPageMixin(Component title) {
 		super(title);
@@ -29,12 +30,19 @@ abstract class McaZFighterPageMixin extends Screen {
 
 	@Inject(method = "setLayout", at = @At("TAIL"))
 	private void jaymoskingdoms$trimmed(String layout, CallbackInfo ci) {
-		if (!"main".equals(layout) || !((Object)this instanceof InteractScreen) || !(this instanceof McaInteractScreenAccessor interact)
-			|| interact.jaymoskingdoms$villager().asEntity().getAttached(ZFighterFolk.PART) == null) {
+		if (!((Object)this instanceof InteractScreen) || !(this instanceof McaInteractScreenAccessor interact)) {
 			return;
 		}
+		String part = interact.jaymoskingdoms$villager().asEntity().getAttached(ZFighterFolk.PART);
+		// (one of the Solmeri, once you have leave to stay on Solmere: gifts and family as well, but they take no orders)
+		boolean courted = ZFighterFolk.SOLMERI_KIND.equals(part) && net.minecraft.client.Minecraft.getInstance().player != null
+			&& net.minecraft.client.Minecraft.getInstance().player.getAttachedOrElse(com.jaymoskingdoms.SolmeriKin.WELCOME, false);
+		if (part == null || !"main".equals(layout) && !(courted && "interact".equals(layout))) {
+			return;
+		}
+		java.util.Set<String> kept = courted ? COURTED : KEPT;
 		for (GuiEventListener w : List.copyOf(this.children())) {
-			if (w instanceof McaButtonExAccessor ex && w instanceof AbstractWidget widget && !KEPT.contains(ex.jaymoskingdoms$apiButton().identifier())) {
+			if (w instanceof McaButtonExAccessor ex && w instanceof AbstractWidget widget && !kept.contains(ex.jaymoskingdoms$apiButton().identifier())) {
 				widget.visible = false;
 				widget.active = false;
 			}

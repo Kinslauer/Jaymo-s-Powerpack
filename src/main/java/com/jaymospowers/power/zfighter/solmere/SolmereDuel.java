@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * Asked for in talk ({@link SolmereTalk}), a warrior goes ahead to open ground, waits for the visitor there, and after a count
  * of three they fight. The warrior yields at a fifth of their health; a visitor brought to a fifth of theirs has lost, is let
  * live and may ask again the next day. It is fair or it is lost: anyone else hurting the warrior, or the visitor leaving the
- * ground, ends it, and helpers are set upon. Nobody dies of it.
+ * ground, ends it, and helpers are set upon. Nobody dies of it. One who has come to test a player's arms ({@link SolmereTesters})
+ * fights them the same way, for the arms and not for leave to stay.
  */
 final class SolmereDuel {
 	/** Either yields at this share of their health. */
@@ -57,8 +58,11 @@ final class SolmereDuel {
 		/** When the blows start (0: still on the way to the ground). */
 		long begins;
 		int said = 4;
+		/** Not for leave to stay: the warrior came to test them. */
+		final boolean test;
 
-		Duel(ServerLevel level, PathfinderMob warrior, BlockPos ground, long asked) {
+		Duel(ServerLevel level, PathfinderMob warrior, BlockPos ground, long asked, boolean test) {
+			this.test = test;
 			this.level = level;
 			this.warrior = warrior;
 			this.ground = ground;
@@ -89,8 +93,18 @@ final class SolmereDuel {
 	static void begin(ServerPlayer player, PathfinderMob warrior) {
 		if (mayAsk(player, warrior)) {
 			ServerLevel level = player.level();
-			DUELS.put(player.getUUID(), new Duel(level, warrior, ground(level, warrior.blockPosition()), level.getGameTime()));
+			DUELS.put(player.getUUID(), new Duel(level, warrior, ground(level, warrior.blockPosition()), level.getGameTime(), false));
 		}
+	}
+
+	/** {@code player} takes up {@code warrior}, who came to test them; false if either is in a duel already. */
+	static boolean test(ServerPlayer player, PathfinderMob warrior) {
+		if (DUELS.containsKey(player.getUUID()) || dueling(warrior)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		DUELS.put(player.getUUID(), new Duel(level, warrior, ground(level, warrior.blockPosition()), level.getGameTime(), true));
+		return true;
 	}
 
 	/** Open, even ground under the sky near {@code from}, or where they stand if there is none. */
@@ -189,7 +203,7 @@ final class SolmereDuel {
 			long now = d.level.getGameTime();
 			if (player == null || !player.isAlive() || player.level() != d.level || d.warrior.isRemoved() || !d.warrior.isAlive()) {
 				over(e.getKey(), d);
-				if (player != null && d.begins > 0L) {
+				if (player != null && d.begins > 0L && !d.test) {
 					player.setAttached(NEXT, now + AGAIN);
 				}
 				continue;
@@ -230,10 +244,18 @@ final class SolmereDuel {
 		d.warrior.setTarget(null);
 		d.warrior.setLastHurtByMob(null);
 		ZFighterStrings.release(d.warrior);
+		if (d.test) {
+			SolmereTesters.over(d.warrior);
+		}
 	}
 
 	private static void won(ServerPlayer player, Duel d) {
 		over(player.getUUID(), d);
+		if (d.test) {
+			SolmereArms.won(player, d.warrior);
+			Solmeri.say(d.warrior, Solmeri.line(d.warrior, "test.won", 3));
+			return;
+		}
 		SolmereVisitors.earn(player);
 		SolmereArms.won(player, d.warrior);
 		Solmeri.say(d.warrior, Solmeri.line(d.warrior, "duel.won", 2));
@@ -243,6 +265,14 @@ final class SolmereDuel {
 
 	private static void lost(ServerPlayer player, Duel d, String line) {
 		over(player.getUUID(), d);
+		if (d.test) {
+			if (!line.equals("duel.foul")) {
+				SolmereArms.setBack(player);
+				SolmereArms.glint(d.warrior);
+			}
+			Solmeri.say(d.warrior, line.equals("duel.lost") ? Solmeri.line(d.warrior, "test.lost", 3) : Solmeri.line(d.warrior, line, 2));
+			return;
+		}
 		player.setAttached(NEXT, d.level.getGameTime() + AGAIN);
 		Solmeri.say(d.warrior, Solmeri.line(d.warrior, line, 2));
 		if (line.equals("duel.lost")) {
@@ -255,7 +285,9 @@ final class SolmereDuel {
 		Duel d = DUELS.get(player.getUUID());
 		if (d != null) {
 			over(player.getUUID(), d);
-			player.setAttached(NEXT, d.level.getGameTime() + AGAIN);
+			if (!d.test) {
+				player.setAttached(NEXT, d.level.getGameTime() + AGAIN);
+			}
 		}
 	}
 
@@ -271,6 +303,10 @@ final class SolmereDuel {
 			Duel d = DUELS.get(id);
 			if (by == null) {
 				return true;
+			}
+			if (d.test && !by.getUUID().equals(id) && !(by instanceof ServerPlayer)) {
+				// (out in the wide world anything may blunder in: it does no harm, and costs nobody the duel)
+				return false;
 			}
 			if (!by.getUUID().equals(id)) {
 				// a helper: it isn't fair any more, and it is the helper they go for

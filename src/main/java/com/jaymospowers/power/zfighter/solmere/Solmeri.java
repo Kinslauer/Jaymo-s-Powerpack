@@ -273,6 +273,11 @@ public final class Solmeri {
 		return level.dimension() == Solmere.LEVEL && SolmereMap.ready();
 	}
 
+	/** Called by Kingdoms (reflection): an open place in the city, on {@code level}; null while the homeland isn't there. */
+	public static @Nullable BlockPos landing(ServerLevel level) {
+		return homeland(level) ? Solmere.landing(level) : null;
+	}
+
 	/** Called by Kingdoms (reflection): one of a ship's crew at {@code at}, a warrior if {@code captain}; null without MCA. */
 	public static @Nullable LivingEntity hand(ServerLevel level, Vec3 at, float yaw, boolean captain) {
 		PathfinderMob mob = make(level, at, yaw, captain ? WARRIOR : ORDINARY);
@@ -496,7 +501,7 @@ public final class Solmeri {
 			}
 			return;
 		}
-		if (!SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
+		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob) && !SolmereVisitors.errand(level, mob, now)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}

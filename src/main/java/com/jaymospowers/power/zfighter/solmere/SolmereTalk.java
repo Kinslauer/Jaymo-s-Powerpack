@@ -25,6 +25,9 @@ public final class SolmereTalk {
 		if (!(npc instanceof PathfinderMob mob)) {
 			return false;
 		}
+		if (SolmereTesters.talk(player, mob)) {
+			return true;
+		}
 		if (SolmereVisitors.crossed(player)) {
 			ask(player, mob, "talk.crossed", 2, List.of());
 			return true;
@@ -41,10 +44,11 @@ public final class SolmereTalk {
 				options.add(answer(player, mob, "rivals"));
 			}
 			options.add(arms(player, mob, "arms", null));
+			measure(player, mob, options);
 			ask(player, mob, standing == Solmeri.RULER ? "talk.kneels" : "talk.obeys", standing == Solmeri.RULER ? 2 : 4, options);
 			return true;
 		}
-		boolean earned = SolmereVisitors.of(player).earned();
+		boolean earned = SolmereVisitors.earned(player);
 		List<Option> options = new ArrayList<>();
 		if (standing == Solmeri.RULER) {
 			if (earned) {
@@ -62,6 +66,7 @@ public final class SolmereTalk {
 		options.add(answer(player, mob, "who"));
 		options.add(answer(player, mob, "hidden"));
 		options.add(arms(player, mob, "arms", null));
+		measure(player, mob, options);
 		if (!earned) {
 			options.add(answer(player, mob, "stay"));
 			if (standing == Solmeri.WARRIOR) {
@@ -73,8 +78,17 @@ public final class SolmereTalk {
 				}));
 			}
 		}
-		ask(player, mob, earned ? "talk.earned" : standing == Solmeri.WARRIOR ? "talk.warrior" : "talk.stranger", 4, options);
+		// (what is on everyone's mind: that you turned one of them away, or were born past the ring)
+		String said = SolmereTesters.refused(player) && npc.getRandom().nextBoolean() ? "talk.refused" : earned && SolmereArms.ringward(player) ? "talk.ringward" : null;
+		ask(player, mob, said != null ? said : earned ? "talk.earned" : standing == Solmeri.WARRIOR ? "talk.warrior" : "talk.stranger", 4, options);
 		return true;
+	}
+
+	/** Measuring arms, offered to a player who has the gold too. */
+	private static void measure(ServerPlayer player, PathfinderMob npc, List<Option> options) {
+		if (SolmereArms.strong(player)) {
+			options.add(Option.of("talk.jaymospowers.solmeri.ask.measure", SolmereArms.mayMeasure(player, npc), () -> SolmereArms.measure(player, npc)));
+		}
 	}
 
 	/** Something {@code player} can ask {@code npc}, and what they get for it. */
@@ -90,6 +104,7 @@ public final class SolmereTalk {
 	private static Option arms(ServerPlayer player, PathfinderMob npc, String asked, @Nullable String as) {
 		return Option.of("talk.jaymospowers.solmeri.ask." + asked, SolmereArms.reach(npc) >= 0, () -> {
 			SolmereArms.glint(npc);
+			SolmereArms.kindWord(player, npc);
 			ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer.arms." + (as != null ? as : SolmereArms.broken(npc) ? "broken" : Math.max(0, SolmereArms.reach(npc))), 3),
 				List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc))));
 		});

@@ -270,7 +270,7 @@ public final class SolmereThrone {
 
 	/** Whether {@code player} may ask {@code ruler} for the throne now. */
 	static boolean mayAsk(ServerPlayer player, LivingEntity ruler) {
-		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.of(player).earned()
+		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.earned(player)
 			&& reign(player.level().getServer()).holder().isEmpty() && !SolmereVisitors.crossed(player)
 			&& player.level().getGameTime() >= player.getAttachedOrElse(NEXT, 0L);
 	}
@@ -312,7 +312,7 @@ public final class SolmereThrone {
 
 	/** One who was called or came to challenge, that nobody here knows. */
 	static boolean astray(PathfinderMob mob) {
-		return !making && mob.entityTags().contains(CALLED_TAG) && !busy(mob);
+		return !making && mob.entityTags().contains(CALLED_TAG) && !busy(mob) && !SolmereTesters.is(mob);
 	}
 
 	/** Whether {@code player} may strike {@code victim} without crossing them all. */
@@ -573,7 +573,7 @@ public final class SolmereThrone {
 		CALLED.clear();
 	}
 
-	private static void go(PathfinderMob mob, long now) {
+	static void go(PathfinderMob mob, long now) {
 		mob.setTarget(null);
 		ZFighterStrings.release(mob);
 		KNEELING.remove(mob);
@@ -582,7 +582,7 @@ public final class SolmereThrone {
 	}
 
 	/** One of them come out of the sky by {@code player} (or, with no sky there, stepping out close by); null if there is nowhere. */
-	private static @Nullable PathfinderMob come(ServerPlayer player, int standing) {
+	static @Nullable PathfinderMob come(ServerPlayer player, int standing) {
 		ServerLevel level = player.level();
 		Vec3 at = arrival(level, player);
 		if (at == null) {

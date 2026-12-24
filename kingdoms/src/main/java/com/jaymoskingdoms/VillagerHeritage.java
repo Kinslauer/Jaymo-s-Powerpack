@@ -333,6 +333,8 @@ public final class VillagerHeritage {
 				case SWARM -> 0;
 				// (Andy 2026-12-11) the Hornkin and the illagers are never village-born: only a born one's children carry them
 				case HORNKIN, ILLAGER -> 0;
+				// (nor the Solmeri: born on Solmere, or to one of them)
+				case SOLMERI -> 0;
 			};
 			if (RARE.contains(kinds[i])) {
 				w *= RARER;
@@ -385,6 +387,9 @@ public final class VillagerHeritage {
 			villager.removeTag(APE_TURNED);
 			villager.removeTag(APE_CUT);
 		}
+		if (kind == Heritage.Kind.SOLMERI) {
+			Gravitas.born(villager);
+		}
 		fit(villager);
 		// (0.7.214) its variant: kept if it's this blood's, else born to one here
 		HeritageVariants.settle(villager);
@@ -417,6 +422,9 @@ public final class VillagerHeritage {
 		// (0.7.214) its variant from its parents' ({@link HeritageVariants#child}), not a fresh roll
 		HeritageVariants.set(child, HeritageVariants.child(kind, mother, father, at, child.getRandom()));
 		born(child, kind, null);
+		if (SolmeriKin.golden(kind, mother, father)) {
+			Gravitas.born(child);
+		}
 		// (0.7.509) and holds its mother's faith, else its father's
 		Faiths.inherit(child, mother, father);
 	}
@@ -480,6 +488,16 @@ public final class VillagerHeritage {
 		if (DeepbornSigns.resident(living)) {
 			if (kind != Heritage.Kind.DEEPBORN) {
 				born(living, Heritage.Kind.DEEPBORN, null);
+			} else {
+				fit(living);
+			}
+			LOADED.add(living);
+			return;
+		}
+		if (SolmeriKin.solmeri(living)) {
+			// one of the Solmeri, whatever ground they stand on
+			if (kind != Heritage.Kind.SOLMERI) {
+				born(living, Heritage.Kind.SOLMERI, null);
 			} else {
 				fit(living);
 			}
@@ -570,6 +588,7 @@ public final class VillagerHeritage {
 			}
 			// one who has lost a limb goes looking for another (FrostTech)
 			FrostTech.tick(villager, server.getTickCount() / 20);
+			SolmeriKin.raise(villager);
 			Heritage.Kind kind = of(villager);
 			if (kind == null) {
 				continue;

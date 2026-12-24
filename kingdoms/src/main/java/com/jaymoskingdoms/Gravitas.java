@@ -203,6 +203,13 @@ public final class Gravitas {
 		}
 	}
 
+	/** {@code e} is born with golden hands, and no more than that; as they are if they have it already. */
+	public static void born(LivingEntity e) {
+		if (of(e) == null) {
+			e.setAttached(GRAVITAS, new Data(e.getRandom().nextInt(Shape.values().length), 0));
+		}
+	}
+
 	static int roll(RandomSource random, int standing) {
 		if (standing == 2) {
 			return SHOULDER;
@@ -305,6 +312,9 @@ public final class Gravitas {
 		}
 		if (by == null && source.getEntity() instanceof Player player && of(player) != null && source.typeHolder().is(KI_DAMAGE)) {
 			amount *= KI;
+		}
+		if (target instanceof Player player) {
+			amount *= HeritagePaths.ringKeeps(player, source);
 		}
 		Data data = of(target);
 		if (data == null || !(target.level() instanceof ServerLevel level)) {

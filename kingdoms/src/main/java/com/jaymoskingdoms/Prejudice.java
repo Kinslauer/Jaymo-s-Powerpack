@@ -229,6 +229,11 @@ public final class Prejudice {
 		if (green >= 0.0F) {
 			return green;
 		}
+		// (whoever saw the gold on a player's arms keeps their distance for a while: nobody knows what it is)
+		int gold = SolmeriKin.minds(who, whom);
+		if (gold > 0) {
+			return edict(who) * gold;
+		}
 		Heritage.Kind mine = VillagerHeritage.of(who), theirs = Purists.of(whom);
 		if (mine == null || theirs == null && !(whom instanceof Player) || mine == theirs) {
 			// (no blood to mind, or their own)

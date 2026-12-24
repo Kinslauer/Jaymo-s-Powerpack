@@ -297,6 +297,9 @@ public final class ZFighterFolk {
 			}
 		}
 		e.addTag(SOLMERI_STANDING + standing);
+		if (VillagerHeritage.of(e) != Heritage.Kind.SOLMERI) {
+			VillagerHeritage.born(e, Heritage.Kind.SOLMERI, null);
+		}
 		Gravitas.give(e, standing);
 		if (McaCompat.LOADED) {
 			McaBridge.solmeriStanding(e, standing == 3);
@@ -432,7 +435,10 @@ public final class ZFighterFolk {
 	}
 
 	/** (0.7.555) Whether MCA's talk menu keeps {@code answer} on {@code e}, one of them ({@link #KEPT}, {@link #SMALL_TALKERS}). */
-	public static boolean keeps(Entity e, String answer) {
+	public static boolean keeps(net.minecraft.world.entity.player.Player player, Entity e, String answer) {
+		if (SolmeriKin.courts(player, e)) {
+			return SolmeriKin.COURTING.contains(answer);
+		}
 		if (KEPT.contains(answer)) {
 			return true;
 		}

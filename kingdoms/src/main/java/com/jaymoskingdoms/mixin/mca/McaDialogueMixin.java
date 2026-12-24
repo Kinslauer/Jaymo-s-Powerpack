@@ -662,6 +662,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.SolmeriKin.WHERE.equals(answer)) {
+			// a Solmeri husband or wife: home with you, or back to Solmere
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.SolmeriKin.move(player, villager);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && VillagerHeritage.ANSWER.equals(answer)) {
 			// asked about their blood: what they are (a Warrior-born: why there's no tail to see)
 			String blood = VillagerHeritage.talkKey(villager);
