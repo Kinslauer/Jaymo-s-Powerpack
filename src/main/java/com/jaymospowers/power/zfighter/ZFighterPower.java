@@ -392,6 +392,8 @@ public final class ZFighterPower implements Power {
 		long crippleSafeUntil;
 		long wildFrom = -1L;
 		long wildRolledAt = Long.MIN_VALUE / 2;
+		/** Until when a killing blow's rage holds him in the ape whatever the moon ({@link ApeLastStand}). */
+		long lastStandUntil = -1L;
 		int berserkTarget = -1;
 		long berserkSwingAt;
 		/**

@@ -952,7 +952,12 @@ public final class WindPower implements Power {
 				com.jaymospowers.core.Shakes.heavy(player, player.position(), 10.0, 0.7F);
 			}
 			case ZEPHYR -> {
-				if (stormbound && WindModes.thunderPower(level) > 0.0F) {
+				if (WindCallStorm.wanted(player)) {
+					// (the Tempest's Sneak + B) a real storm pulled over where you aim
+					s.cooldowns[ability.ordinal()] = WindCallStorm.call(player) ? WindCold.cooldown(player, WindCallStorm.COOLDOWN) : 20;
+					break;
+				}
+				if (stormbound && (WindModes.thunderPower(level) > 0.0F || WindWeather.stormOverhead(player))) {
 					// Stormbound in the rain has no breath to give: B calls the lightning down instead (under a clear sky
 					// it's the Tempest's breath again)
 					com.jaymospowers.combat.strings.AbilityLinks.went(player);

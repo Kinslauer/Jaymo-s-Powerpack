@@ -90,6 +90,9 @@ final class Bands {
 	/** Times of day: dusk, night's start and end, morning. */
 	static final long DUSK = 11500L, NIGHT = 13000L, DAWN = 23000L, MORNING = 1000L;
 
+	/** On the road this long since setting out (ticks) before a band stops at another's fire by day. */
+	static final long ROAD_LEAST = 2400L;
+
 	static final int TRAVEL = 0, STAY = 1;
 	/** A member who is a road trader's beast: kept with him, never made from paper nor steered. */
 	static final String PACK = "pack";
@@ -156,7 +159,7 @@ final class Bands {
 
 	/**
 	 * A band: its id and kind, its home (faction id or -1, the place's key and spot), where it is, where it's going (and
-	 * that place's key), travelling or staying ({@code until} when it chooses again), its leader's temper, its members,
+	 * that place's key), travelling (since {@code until}) or staying (till {@code until}, when it chooses again), its leader's temper, its members,
 	 * when it was founded, and what it carries (a hunters' band, its game).
 	 */
 	record Band(String id, String kind, int home, String homeKey, BlockPos homePos, BlockPos at, BlockPos goal, String goalKey, int phase, long until,
@@ -764,20 +767,36 @@ final class Bands {
 	}
 
 	/**
-	 * (Andy's m4) Band {@code id} shares a fire with others met at {@code at}: it stops there till {@code until}, or (-1) the
-	 * night through.
+	 * Whether band {@code id} would stop by day at a fire on the road: travelling, a good way since it last set out
+	 * ({@link #ROAD_LEAST}), and not all but there. Those resting at a place aren't kept there by whoever else is about, and
+	 * those setting out from it aren't caught by those still resting, or a busy town would never let a band go.
 	 */
-	static void shareFire(ServerLevel level, String id, BlockPos at, long until) {
+	static boolean wouldStop(ServerLevel level, String id) {
 		Band b = bands(level.getServer()).get(id);
-		if (b == null || !b.out()) {
-			return;
+		return b != null && b.out() && b.phase() == TRAVEL && level.getGameTime() - b.until() >= ROAD_LEAST && !nearlyThere(b);
+	}
+
+	/** Travelling, with where it's going within a meeting's reach: it goes on in, and does its business there ({@link #arrive}). */
+	private static boolean nearlyThere(Band b) {
+		return b.phase() == TRAVEL && Board.flat(b.at(), b.goal()) <= Meetings.MEET + ARRIVE;
+	}
+
+	/**
+	 * (Andy's m4) Band {@code id} shares a fire with others met at {@code at}: it stops there till {@code until}, or (-1) the
+	 * night through. False if it doesn't stop for it (all but where it's going, or already staying that long).
+	 */
+	static boolean shareFire(ServerLevel level, String id, BlockPos at, long until) {
+		Band b = bands(level.getServer()).get(id);
+		if (b == null || !b.out() || nearlyThere(b)) {
+			return false;
 		}
 		long tod = timeOfDay(level);
 		long end = until >= 0 ? until : level.getGameTime() + Math.floorMod(24000L + MORNING - tod, 24000L);
 		if (b.phase() == STAY && b.until() >= end) {
-			return;
+			return false;
 		}
 		put(level.getServer(), b.at(at).going(at, b.goalKey(), STAY, end));
+		return true;
 	}
 
 	/** How long a band stays where it's come to: the night through at a night place, a quarter to half a day elsewhere. */
@@ -802,7 +821,7 @@ final class Bands {
 			put(level.getServer(), b.going(b.at(), b.goalKey(), STAY, level.getGameTime() + STAY_LEAST));
 			return;
 		}
-		put(level.getServer(), b.going(to.pos(), to.key(), TRAVEL, 0L));
+		put(level.getServer(), b.going(to.pos(), to.key(), TRAVEL, level.getGameTime()));
 	}
 
 	// ---- choosing (b4, b5) ---------------------------------------------------------------------------------------------

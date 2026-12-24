@@ -972,8 +972,13 @@ public final class Downed {
 		BLOWS.put(entity, new long[] {since, had != null && had[0] == since ? had[1] + 1 : 1});
 	}
 
+	/** It's being finished off now (an execution), which nothing should save it from. */
+	public static boolean finishing(Entity entity) {
+		return FINISHING.contains(entity);
+	}
+
 	/** (0.18.5) A blow someone or something dealt (a swing, an arrow, a bite, a blast), not fire, a fall, hunger or drowning. */
-	static boolean attack(DamageSource source) {
+	public static boolean attack(DamageSource source) {
 		return source.getEntity() != null || source.getDirectEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION);
 	}
 

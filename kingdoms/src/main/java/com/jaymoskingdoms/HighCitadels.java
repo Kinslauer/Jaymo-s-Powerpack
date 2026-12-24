@@ -96,8 +96,8 @@ final class HighCitadels {
 		for (int i = 0; i < 9; i++) {
 			all.add(Kind.court(FarRealms.CATHEDRAL, "_" + i / 3 + "_" + i % 3));
 		}
-		for (int i = 0; i < 16; i++) {
-			all.add(Kind.court(FarRealms.HONOR, "_" + i / 4 + "_" + i % 4));
+		for (int i = 0; i < 25; i++) {
+			all.add(Kind.court(FarRealms.HONOR, "_" + i / 5 + "_" + i % 5));
 		}
 		return List.copyOf(all);
 	}

@@ -30522,3 +30522,58 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Differences from Cold Sweat: it climbs on only from an empty hand; no advancements, death message or dispenser use;
   the armour's red and blue skins switch with the land instead of blending in.
 - Not built or played in the cloud; the PR's checks are the compile and start-up test.
+
+## 0.25.34 (2026-12-24): Honor City's harbours (#4094)
+
+- **The southern harbour**: Honor City now has its second island, over the strait to the south: a castle on its rock with a
+  harbour under it, a village, and its farms. A piece of shore with a ship lies off to the north-east. The city's own people live there too.
+- They were built by Nevas Buildings (Syphon), who gave their permission on 2026-12-24; named in the credits.
+- The city is now a square of five by five structures (`honor_city_0_0` to `honor_city_4_4`), and its spot in the far ocean wants open
+  water 420 blocks round (was 330), so in a world that has made part of the city already the rest would not meet it.
+- Built and tested by game tests; not seen in a client.
+
+## 0.25.35 (2026-12-24): Storms: a standing storm can be called on Solmere (#4089)
+
+- A storm that gathers over one spot (a Storm Titan's, or Wind's new Call the Storm) now forms in the world it's called in, so
+  it works on Solmere as well as the Overworld. Built by CI; not played.
+
+## 0.25.36 (2026-12-24): Wild apes in the Verdant World (#4095)
+
+- `ZFighterFolk#wildApe` gives Powers a Warrior-born MCA villager of no settlement, tail wrapped, for its wild Great Apes
+  in the Verdant World (see the Powers note). Built by CI; not played.
+
+## 0.25.37 (2026-12-24): The Druid's beast swarm (#4096)
+
+- New Druid rite, **Beast Swarm** (Andy's pick from Integrated Superheroes, our own code; every Druid is born knowing it,
+  and there's a scroll): five small beasts of the wild, three rabbits and two foxes, come out of the brush for three
+  minutes. Say it again to give the next order, round the four:
+  - **Defend:** they keep at your heels and nip whatever hurts you, whatever you strike, and any hostile thing near.
+  - **Forage:** they spread out, and every 25 seconds one brings you something from the brush (berries, mushrooms, seeds,
+    a carrot or apple, a bone, a stick, a feather, a hide).
+  - **Gnaw:** they chew away the wood, leaves or wool round where you look, a block every three seconds, only where you
+    could break it yourself.
+  - **Stay:** they sit where they are.
+- Say it sneaking to send them back. They can be hurt and killed, drop nothing, and scatter when the rite runs out or
+  you're downed. The wild won't answer again for a minute after.
+- Code: `BeastSwarm`, `NatureRites`, `NewSpells`, `ClassCasters`; lang `beast_swarm.json`. Built by CI; not played.
+
+## 0.25.38 (2026-12-24): Win over a beaten champion (#4097)
+
+- Andy's pick from Integrated Superheroes (our own code): a leader of their side (a king, lord, chief or raid captain) or a
+  quest's champion lying downed by you now has **Fight for me** on the body's menu. Whether they will is their
+  temperament's (the hotheaded and the spiteful never), and you can ask each only once.
+- Won over, they get up and keep at your side for three days. They go for whatever hurts you, whatever you strike and any
+  hostile thing near, and find you again if left far behind. Strike them and it's over. When their days are up they say
+  their piece and go their way, gone once nobody is near.
+- Code: `WonChampions` (registered beside `LegendaryParley`); lang `won_champions.json`. Built by CI; not played.
+
+## 0.25.39 (2026-12-24): Roaming bands no longer get stuck at shared fires (#4099)
+
+- **Bands roam again**: friendly bands resting in the same town kept extending each other's stay, so a busy town never let
+  them go (on the Deck server, 14 of 35 bands sat on one block all day). By day a band now stops at a fire only when it's
+  travelling, has been on the road for 2 minutes, and isn't all but where it's going. At dusk they still stop for the night.
+- **Arriving counts**: a band reaching a town where others rest goes on in and does its business there (hunters sell their
+  game) instead of stopping at a fire just short of it.
+- **The count is honest**: the daily `[board]` line's "fires shared" (and the noted meetings) only counts a fire that a
+  band stopped for.
+- `Bands.wouldStop`, `Bands.shareFire`, `Meetings.gather`.

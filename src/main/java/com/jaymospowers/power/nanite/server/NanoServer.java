@@ -1250,6 +1250,10 @@ public final class NanoServer {
 	private static void tick(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			tickPlayer(player);
+			// (a Rubber-folk under their canopy lands softly however far they drifted down)
+			if (com.jaymospowers.power.nanite.form.RubberRules.chuting(player) && player.getY() - player.yo > -0.25) {
+				player.resetFallDistance();
+			}
 		}
 		DecoyPower.tick(server);
 		SwarmShotServer.tick(server);
