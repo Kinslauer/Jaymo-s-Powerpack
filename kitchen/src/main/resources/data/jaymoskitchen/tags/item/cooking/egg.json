@@ -23,6 +23,14 @@
       "required": false
     },
     {
+      "id": "jaymoskingdoms:golden_eagle_egg",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:bald_eagle_egg",
+      "required": false
+    },
+    {
       "id": "jaymospowers:prismallard_egg",
       "required": false
     }

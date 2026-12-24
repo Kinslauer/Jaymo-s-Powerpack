@@ -23,15 +23,15 @@ import org.jspecify.annotations.Nullable;
  * and lets go; or, with chicks at home, carries it to the nest. What dies lies where it fell (Jaymo's Kitchen makes it a
  * body), and the eagle comes down to it to eat. Anyone it has driven off or can't get at, it lets be.
  */
-final class EagleHunt extends Goal {
+final class EagleHunt extends Goal implements EagleMind.Ours {
 	/** Where it stoops from: this far over its quarry and this far off to the side (blocks), and the tries at a clear spot. */
 	static final double HIGH = 9.0, HIGH_MORE = 6.0, SIDE = 5.0, SIDE_MORE = 5.0;
 	static final int TRIES = 6;
 	/** The stoop's gain each tick, the longest it lasts (ticks), and how near it strikes (blocks). */
 	static final double GAIN = 0.06, REACH = 0.7;
 	static final int STOOP_TICKS = 60;
-	/** Primal's blow: its strike and this for each block a tick, squared. */
-	static final double PER_SPEED = 6.0;
+	/** Primal's blow: its strike and this for each block a tick, squared; its strike counts for no more than the last. */
+	static final double PER_SPEED = 6.0, STRIKE_MOST = 3.0;
 	/** How high it carries what it lifts, how far on (blocks; Primal's), how fast it climbs with it, and the longest it takes to its nest (ticks). */
 	static final double LIFT_UP = 20.0, LIFT_ON = 10.0, LIFT_PACE = 0.32;
 	static final int CARRY_TICKS = 400;
@@ -182,9 +182,10 @@ final class EagleHunt extends Goal {
 		}
 	}
 
+	/** Somewhere up over {@code mark} with a clear line down, each try nearer to straight above it (between walls or trees that's all there is). */
 	private @Nullable Vec3 pick(Vec3 mark) {
 		for (int i = 0; i < TRIES; i++) {
-			double a = this.mob.getRandom().nextDouble() * Math.PI * 2.0, r = SIDE + this.mob.getRandom().nextDouble() * SIDE_MORE;
+			double a = this.mob.getRandom().nextDouble() * Math.PI * 2.0, r = (SIDE + this.mob.getRandom().nextDouble() * SIDE_MORE) * (TRIES - i) / TRIES;
 			Vec3 at = mark.add(Math.cos(a) * r, HIGH + this.mob.getRandom().nextDouble() * HIGH_MORE, Math.sin(a) * r);
 			if (this.mind.clear(mark, at)) {
 				return at;
@@ -223,7 +224,7 @@ final class EagleHunt extends Goal {
 			return;
 		}
 		this.lifted = false;
-		float blow = (float) (this.mob.getAttributeValue(Attributes.ATTACK_DAMAGE) + going * going * PER_SPEED);
+		float blow = (float) (Math.min(STRIKE_MOST, this.mob.getAttributeValue(Attributes.ATTACK_DAMAGE)) + going * going * PER_SPEED);
 		this.quarry.hurtServer(level, level.damageSources().mobAttack(this.mob), blow);
 		this.mob.playSound(PrimalEagles.FLAP, 0.8F, 1.2F);
 		this.passes++;

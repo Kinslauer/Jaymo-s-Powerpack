@@ -17,13 +17,15 @@ import org.jspecify.annotations.Nullable;
  * rests, folded up or on its feet, preening and looking out, and goes up again. With eggs or chicks it keeps close and rests
  * more; by night and in the rain it stays down. A bird without a nest does the same over the treetops wherever it is.
  */
-final class EagleDay extends Goal {
+final class EagleDay extends Goal implements EagleMind.Ours {
 	/** How long it flies and rests (ticks, and so many more). */
 	static final int FLY = 500, FLY_MORE = 700, REST = 500, REST_MORE = 900;
 	/** How high over the treetops it goes (blocks), and round what it's watching: how far out, how high. */
 	static final double LOW = 6.0, HIGH = 16.0, WHEEL_OUT = 5.0, WHEEL_HIGH = 7.0;
 	/** The longest it tries for one spot, or to come down (ticks). */
 	static final int ONE_WAY = 200, COMING_DOWN = 400;
+	/** It comes in this far over where it means to land (blocks). */
+	static final double OVER_IT = 9.0;
 	/** It does something small at rest every so many ticks (and so many more). */
 	static final int FIDGET = 100, FIDGET_MORE = 240;
 
@@ -88,7 +90,12 @@ final class EagleDay extends Goal {
 			this.mind.steer(this.mind.round(over.position(), WHEEL_OUT, WHEEL_HIGH), EagleMind.PACE, 0.15);
 			return;
 		}
-		if (!this.comingDown && (--this.left <= 0 || this.mind.roosting())) {
+		Vec3 errand = this.mind.errand();
+		if (errand != null) {
+			this.mind.fly(errand, EagleMind.ATTACK_PACE);
+			return;
+		}
+		if (!this.comingDown && (--this.left <= 0 || this.mind.roosting() || this.mind.grounded())) {
 			this.comingDown = true;
 			this.aim = null;
 			this.going = 0;
@@ -99,9 +106,8 @@ final class EagleDay extends Goal {
 			return;
 		}
 		if (this.aim == null || this.going > ONE_WAY || this.mob.position().distanceToSqr(this.aim) < 6.0) {
-			BlockPos nest = this.mind.nest();
-			double range = this.brooding(level) ? EagleMind.RANGE_BROODING : EagleMind.RANGE;
-			this.aim = this.mind.somewhere(nest != null ? Vec3.atCenterOf(nest) : this.mob.position(), range, LOW, HIGH);
+			double range = EagleBond.tame(this.mob) ? EagleMind.RANGE_OWNED : this.brooding(level) ? EagleMind.RANGE_BROODING : EagleMind.RANGE;
+			this.aim = this.mind.somewhere(this.mind.centre(), range, LOW, HIGH);
 			this.going = 0;
 		}
 		this.mind.fly(this.aim, EagleMind.PACE);
@@ -114,7 +120,9 @@ final class EagleDay extends Goal {
 			this.going = 0;
 		}
 		double flat = this.aim.subtract(this.mob.position()).horizontalDistance();
-		this.mind.fly(flat > 1.0 ? this.aim.add(0.0, 2.0, 0.0) : this.aim, flat > 4.0 ? EagleMind.PACE : EagleMind.PACE * 0.6);
+		// (high enough to clear what stands round it: a cliff, a wall, the next tree)
+		double over = level.canSeeSky(BlockPos.containing(this.aim).above()) ? OVER_IT : 1.0;
+		this.mind.fly(flat > 1.0 ? this.aim.add(0.0, over, 0.0) : this.aim, flat > 4.0 ? EagleMind.PACE : EagleMind.PACE * 0.6);
 		if (this.mob.isInWater()) {
 			this.aim = null;
 		} else if (this.mob.onGround()) {
@@ -130,17 +138,23 @@ final class EagleDay extends Goal {
 
 	private Vec3 perch(ServerLevel level) {
 		RandomSource random = this.mob.getRandom();
-		BlockPos nest = this.mind.nest();
+		boolean raised = EagleBond.tame(this.mob);
+		BlockPos nest = raised ? null : this.mind.nest();
 		if (nest != null) {
 			BlockPos seat = EagleNests.seat(level, nest, this.mob);
 			if (seat != null) {
 				return new Vec3(seat.getX() + 0.5, seat.getY() + EagleNest.DEEP, seat.getZ() + 0.5);
 			}
 		}
-		Vec3 centre = nest != null ? Vec3.atCenterOf(nest) : this.mob.position();
+		Vec3 centre = this.mind.centre();
+		if (raised && !level.canSeeSky(BlockPos.containing(centre).above())) {
+			// (indoors with its owner: down by them, not on the roof)
+			return centre.add(random.nextDouble() * 3.0 - 1.5, 0.0, random.nextDouble() * 3.0 - 1.5);
+		}
 		Vec3 best = null;
+		int out = raised ? 4 : 8;
 		for (int i = 0; i < 6; i++) {
-			int x = (int) Math.floor(centre.x) + random.nextInt(17) - 8, z = (int) Math.floor(centre.z) + random.nextInt(17) - 8;
+			int x = (int) Math.floor(centre.x) + random.nextInt(2 * out + 1) - out, z = (int) Math.floor(centre.z) + random.nextInt(2 * out + 1) - out;
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 			if (level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty() && (best == null || y > best.y)) {
 				best = new Vec3(x + 0.5, y, z + 0.5);
@@ -150,8 +164,8 @@ final class EagleDay extends Goal {
 	}
 
 	private void rest(ServerLevel level) {
-		boolean roosting = this.mind.roosting();
-		if (this.mob.isInWater() || this.mind.wheeling() != null || !this.mob.onGround() && this.mob.getDeltaMovement().y < -0.3) {
+		boolean roosting = this.mind.roosting() || this.mind.grounded();
+		if (this.mob.isInWater() || this.mind.errand() != null || this.mind.wheeling() != null || !this.mob.onGround() && this.mob.getDeltaMovement().y < -0.3) {
 			this.up();
 			return;
 		}

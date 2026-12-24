@@ -29,9 +29,12 @@ public final class PrimalClient {
 		ModelLayerRegistry.registerModelLayer(WildEagleRenderer.GROWN, EagleGeometry::grown);
 		ModelLayerRegistry.registerModelLayer(WildEagleRenderer.YOUNG, EagleGeometry::young);
 		for (EagleBreed breed : EagleBreed.values()) {
-			EntityRenderers.register(PrimalEagles.type(breed), WildEagleRenderer::new);
+			if (breed.ours()) {
+				EntityRenderers.register(PrimalEagles.type(breed), WildEagleRenderer::new);
+			}
 		}
 		BlockEntityRenderers.register(PrimalDeer.DREAMCATCHER_ENTITY, DreamcatcherRenderer::new);
+		EagleBandLayer.register();
 		HelmetAntlersLayer.register();
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			HelmetAntlers antlers = stack.get(PrimalDeer.HELMET_ANTLERS);

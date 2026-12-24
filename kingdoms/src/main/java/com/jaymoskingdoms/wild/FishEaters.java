@@ -1,5 +1,7 @@
 package com.jaymoskingdoms.wild;
 
+import com.jaymoskingdoms.primal.EagleMind;
+import com.jaymoskingdoms.primal.PrimalEagles;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -77,6 +79,10 @@ final class FishEaters {
 	}
 
 	private static void dive(ServerLevel level, Mob bird) {
+		EagleMind eagle = PrimalEagles.mind(bird);
+		if (eagle != null && !eagle.fishes()) {
+			return;
+		}
 		AbstractFish fish = null;
 		double best = DIVE_RANGE * DIVE_RANGE;
 		for (AbstractFish f : level.getEntitiesOfClass(AbstractFish.class, bird.getBoundingBox().inflate(DIVE_RANGE, DIVE_RANGE + 4, DIVE_RANGE),
@@ -91,6 +97,10 @@ final class FishEaters {
 			return;
 		}
 		if (bird.distanceTo(fish) > DIVE_REACH) {
+			if (eagle != null) {
+				eagle.send(fish.position());
+				return;
+			}
 			Vec3 to = fish.position().subtract(bird.position()).normalize().scale(DIVE_SPEED);
 			bird.setDeltaMovement(to);
 			bird.needsSync = true;

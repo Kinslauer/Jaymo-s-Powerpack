@@ -134,6 +134,10 @@ sound('dreamcatcher.strike', 'Dreamcatcher strikes', [f'block/conduit/attack{i}'
 
 # ---- the eagles, their nests and eggs --------------------------------------------------------------------------------
 EAGLES = [('harpy_eagle', 'harpy', 'Harpy Eagle', 'polar_bear', 0xFFB9BEC6, 0xFFFFFFFF), ('philippine_eagle', 'philippine', 'Philippine Eagle', 'panda', 0xFFE0C090, 0xFFF2DCC0)]
+# (the ones other mods bring: only their eggs are ours)
+GUESTS = [('golden_eagle', 'golden', 'Golden Eagle', 0xFFE3B878, 'cubeanimals:eagle'), ('bald_eagle', 'bald', 'Bald Eagle', 0xFFF6F1DE, 'alexsmobs:bald_eagle')]
+for age in ('', 'baby/'):
+    copy(f'{SRC}/textures/entity/eagle/{age}collar_l.png', f'{A}/textures/entity/primal/eagle/{"chick_" if age else ""}band.png')
 copy(f'{SRC}/textures/entity/eagle/baby/eagle.png', f'{A}/textures/entity/primal/eagle/chick.png')
 STAGES = ('', '_chipped', '_cracked')
 
@@ -183,29 +187,44 @@ WHOLE = {'type': 'minecraft:any_of', 'terms': [SILK, {'type': 'minecraft:match_t
 pools = [{'rolls': 1, 'condition': WHOLE, 'entries': [{'type': 'minecraft:item', 'name': NS + 'eagle_nest'}]},
     {'rolls': 1, 'condition': {'type': 'minecraft:inverted', 'term': WHOLE}, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:stick', 'modifier': [
         {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 3, 'max': 6}}, {'type': 'minecraft:explosion_decay'}]}]}]
+
+
+def laid(name, coat, label, egg_tint):
+    """Its egg, laid down or in a nest."""
+    it = name + '_egg'
+    put(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/eagle_egg',
+        'tints': [{'type': 'minecraft:constant', 'value': egg_tint - (1 << 32)}]}})
+    put(f'{A}/blockstates/{it}.json', {'variants': ground})
+    LANG[f'block.jaymoskingdoms.{it}'] = label + ' Egg'
+    # (one at a time: EagleEggBlock#playerDestroy)
+    drops(it, {'type': 'minecraft:item', 'name': NS + it})
+    for eggs in (1, 2):
+        pools.append({'rolls': 1, 'condition': {'type': 'minecraft:match_block', 'blocks': NS + 'eagle_nest', 'state': {'bird': coat, 'eggs': str(eggs)}},
+            'entries': [{'type': 'minecraft:item', 'name': NS + it, 'modifier': [{'type': 'minecraft:set_count', 'count': eggs}]}]})
+
+
 for name, coat, label, shell, tint, egg_tint in EAGLES:
     copy(f'{SRC}/textures/entity/eagle/{coat}.png', f'{A}/textures/entity/primal/eagle/{coat}.png')
     egg(name, shell, tint, label)
-    laid = name + '_egg'
-    put(f'{A}/items/{laid}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/eagle_egg',
-        'tints': [{'type': 'minecraft:constant', 'value': egg_tint - (1 << 32)}]}})
-    put(f'{A}/blockstates/{laid}.json', {'variants': ground})
-    LANG[f'block.jaymoskingdoms.{laid}'] = label + ' Egg'
-    # (one at a time: EagleEggBlock#playerDestroy)
-    drops(laid, {'type': 'minecraft:item', 'name': NS + laid})
-    for eggs in (1, 2):
-        pools.append({'rolls': 1, 'condition': {'type': 'minecraft:match_block', 'blocks': NS + 'eagle_nest', 'state': {'bird': coat, 'eggs': str(eggs)}},
-            'entries': [{'type': 'minecraft:item', 'name': NS + laid, 'modifier': [{'type': 'minecraft:set_count', 'count': eggs}]}]})
+    laid(name, coat, label, egg_tint)
     put(f'{D}/loot_table/entities/{name}.json', {'type': 'minecraft:entity', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item',
         'name': 'minecraft:feather', 'modifier': [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}},
         {'type': 'minecraft:enchanted_count_increase', 'count': {'type': 'minecraft:uniform', 'min': 0.0, 'max': 1.0}, 'enchantment': 'minecraft:looting'}]}]}],
         'random_sequence': f'{NS}entities/{name}'})
+for name, coat, label, egg_tint, theirs in GUESTS:
+    laid(name, coat, label, egg_tint)
 put(f'{D}/loot_table/blocks/eagle_nest.json', {'type': 'minecraft:block', 'pools': pools, 'random_sequence': f'{NS}blocks/eagle_nest'})
 biomes('harpy_eagle', 'jungle', 'sparse_jungle')
 biomes('philippine_eagle', 'bamboo_jungle')
+biomes('golden_eagle', 'stony_peaks', 'windswept_hills', 'windswept_gravelly_hills', 'savanna', 'savanna_plateau', 'windswept_savanna')
+LAKES = ('taiga', 'snowy_taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'windswept_forest')
+biomes('bald_eagle', 'frozen_peaks', 'jagged_peaks', 'snowy_slopes', 'grove', *LAKES)
+put(f'{D}/tags/worldgen/biome/bald_eagle_lakes.json', {'values': ['minecraft:' + i for i in LAKES]})
+put(f'{D}/recipe/eagle_nest.json', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['#f#', '###'],
+    'key': {'#': 'minecraft:stick', 'f': 'minecraft:feather'}, 'result': {'count': 1, 'id': NS + 'eagle_nest'}})
 put(f'{D}/worldgen/feature/eagle_nest.json', {'type': NS + 'eagle_nest'})
 put(f'{D}/worldgen/placed_feature/eagle_nest.json', {'feature': NS + 'eagle_nest', 'placement': []})
-put(f'{D}/tags/entity_type/eagles.json', {'values': [NS + e[0] for e in EAGLES]})
+put(f'{D}/tags/entity_type/eagles.json', {'values': [NS + e[0] for e in EAGLES] + [{'id': e[4], 'required': False} for e in GUESTS]})
 put(f'{D}/tags/entity_type/eagle_prey.json', {'values': ['minecraft:chicken', 'minecraft:rabbit', 'minecraft:parrot', f'#{NS}nature/small_prey',
     {'id': 'naturalist:duck', 'required': False}]})
 sound('eagle.idle', 'Eagle calls', ours('eagle', *[f'eagle_idle{i}' for i in range(1, 6)]))

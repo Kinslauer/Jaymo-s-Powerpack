@@ -118,7 +118,7 @@ public final class Nature {
 
 	/** One of the wild's own: not someone's pet, not leashed, ridden, carried or named. */
 	static boolean wild(Mob m) {
-		return !(m instanceof TamableAnimal t && t.isTame()) && !m.isLeashed() && !m.isPassenger() && !m.isVehicle() && !m.hasCustomName()
+		return !(m instanceof TamableAnimal t && t.isTame()) && !com.jaymoskingdoms.primal.EagleBond.sits(m) && !m.isLeashed() && !m.isPassenger() && !m.isVehicle() && !m.hasCustomName()
 			&& !m.isNoAi();
 	}
 

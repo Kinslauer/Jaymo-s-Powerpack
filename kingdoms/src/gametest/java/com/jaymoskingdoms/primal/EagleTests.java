@@ -1,21 +1,25 @@
 package com.jaymoskingdoms.primal;
 
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /** The harpy and Philippine eagles ({@link WildEagle}) and their nests: the snatch, the way home, the theft and the hatching. */
 public final class EagleTests {
@@ -86,19 +90,99 @@ public final class EagleTests {
 	}
 
 	/** Two eggs in a nest hatch into two chicks that know it for theirs. */
-	@GameTest
+	@GameTest(maxTicks = 200)
 	public void eggsHatchInTheNest(GameTestHelper helper) {
 		BlockPos nest = nest(helper, 2);
 		ServerLevel level = helper.getLevel();
 		for (int i = 0; i < 2000 && level.getBlockState(nest).getValue(EagleNest.EGGS) > 0; i++) {
 			level.getBlockState(nest).randomTick(level, nest, level.getRandom());
 		}
-		List<Mob> chicks = EagleNests.chicks(level, nest);
-		if (chicks.size() != 2 || !chicks.stream().allMatch(c -> c.getType() == PrimalEagles.type(EagleBreed.PHILIPPINE)
-			&& nest.equals(c.getAttached(EagleMind.NEST)))) {
-			throw helper.assertionException("two Philippine chicks should have hatched, each with this nest, not %s", chicks);
+		helper.succeedWhen(() -> {
+			List<Mob> chicks = EagleNests.chicks(level, nest);
+			if (chicks.size() != 2 || !chicks.stream().allMatch(c -> c.getType() == PrimalEagles.type(EagleBreed.PHILIPPINE)
+				&& nest.equals(c.getAttached(EagleMind.NEST)))) {
+				throw helper.assertionException("two Philippine chicks should have hatched, each with this nest, not %s (about: %s, in %s)", chicks,
+					level.getEntitiesOfClass(Entity.class, new AABB(nest).inflate(12.0)), level.getBlockState(nest));
+			}
+		});
+	}
+
+	private static EagleKeeper keeper(GameTestHelper helper, ItemStack held) {
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, held);
+		return new EagleKeeper(player);
+	}
+
+	/** Someone with something in hand for an eagle. */
+	private record EagleKeeper(Player player) {
+		boolean use(Mob on) {
+			return UseEntityCallback.EVENT.invoker().interact(this.player, on.level(), InteractionHand.MAIN_HAND, on, null).consumesAction();
+		}
+	}
+
+	/** Raw chicken wins a chick over in the end, and it's theirs, with a red band that takes a dye. */
+	@GameTest
+	public void chickenRaisesAChick(GameTestHelper helper) {
+		WildEagle chick = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), ON);
+		chick.setBaby(true);
+		EagleKeeper keeper = keeper(helper, new ItemStack(Items.CHICKEN, 64));
+		for (int i = 0; i < 64 && !chick.isTame(); i++) {
+			keeper.use(chick);
+		}
+		if (!chick.isOwnedBy(keeper.player) || EagleBond.band(chick) != DyeColor.RED) {
+			throw helper.assertionException("sixty-four raw chickens should win a chick over (tame: %s, band: %s)", chick.isTame(), EagleBond.band(chick));
+		}
+		keeper.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.pick(DyeColor.BLUE)));
+		if (!keeper.use(chick) || EagleBond.band(chick) != DyeColor.BLUE || !keeper.player.getMainHandItem().isEmpty()) {
+			throw helper.assertionException("the band should have taken the blue dye, not be %s", EagleBond.band(chick));
 		}
 		helper.succeed();
+	}
+
+	/** A grown wild one takes no chicken from a hand. */
+	@GameTest
+	public void grownWildOnesAreNotTamed(GameTestHelper helper) {
+		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), ON);
+		EagleKeeper keeper = keeper(helper, new ItemStack(Items.CHICKEN, 64));
+		for (int i = 0; i < 64; i++) {
+			keeper.use(eagle);
+		}
+		if (eagle.isTame() || eagle.isFood(new ItemStack(Items.CHICKEN)) || keeper.player.getMainHandItem().getCount() != 64) {
+			throw helper.assertionException("a grown wild eagle should take nothing (tame: %s, left: %s)", eagle.isTame(), keeper.player.getMainHandItem());
+		}
+		helper.succeed();
+	}
+
+	/** Told to sit in the air, a raised one comes down and folds up where it is. */
+	@GameTest(maxTicks = 400, skyAccess = true)
+	public void sitsWhenTold(GameTestHelper helper) {
+		helper.setBlock(FLOOR, Blocks.STONE);
+		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), ON);
+		eagle.tame(helper.makeMockPlayer(GameType.SURVIVAL));
+		eagle.mind.takeOff();
+		EagleBond.sit(eagle, true);
+		helper.succeedWhen(() -> {
+			if (!eagle.onGround() || eagle.way() != EagleBody.Way.FOLDED) {
+				throw helper.assertionException("it should be sitting, not %s", eagle.way());
+			}
+		});
+	}
+
+	/** Two that are in love lay in their nest. */
+	@GameTest(maxTicks = 300)
+	public void aPairLays(GameTestHelper helper) {
+		BlockPos nest = nest(helper, 0);
+		for (BlockPos at : List.of(new BlockPos(2, 2, 2), new BlockPos(5, 2, 5))) {
+			WildEagle eagle = helper.spawnWithNoFreeWill(PrimalEagles.type(EagleBreed.HARPY), at);
+			eagle.mind.nest(nest);
+			eagle.setInLove(null);
+		}
+		helper.succeedWhen(() -> {
+			BlockState state = helper.getLevel().getBlockState(nest);
+			if (state.getValue(EagleNest.EGGS) == 0 || state.getValue(EagleNest.BIRD) != EagleBreed.HARPY) {
+				throw helper.assertionException("the pair should have laid harpy eggs, not %s", state);
+			}
+		});
 	}
 
 	/** Broken by hand, a nest gives sticks and its eggs; with shears, itself. */

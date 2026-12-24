@@ -28,6 +28,8 @@
   "item.jaymoskingdoms.philippine_eagle_spawn_egg": "Philippine Eagle Spawn Egg",
   "entity.jaymoskingdoms.philippine_eagle": "Philippine Eagle",
   "block.jaymoskingdoms.philippine_eagle_egg": "Philippine Eagle Egg",
+  "block.jaymoskingdoms.golden_eagle_egg": "Golden Eagle Egg",
+  "block.jaymoskingdoms.bald_eagle_egg": "Bald Eagle Egg",
   "subtitles.jaymoskingdoms.primal.eagle.idle": "Eagle calls",
   "subtitles.jaymoskingdoms.primal.eagle.hurt": "Eagle hurts",
   "subtitles.jaymoskingdoms.primal.eagle.death": "Eagle dies",

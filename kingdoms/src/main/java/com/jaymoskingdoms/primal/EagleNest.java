@@ -13,6 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -202,12 +204,12 @@ public class EagleNest extends Block {
 		level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, PrimalEagles.egg(breed).defaultBlockState()), pos.getX() + 0.5, pos.getY() + up + 0.2,
 			pos.getZ() + 0.5, 12, 0.2, 0.1, 0.2, 0.05);
+		EntityType<?> type = breed.type();
 		for (int i = 0; i < eggs; i++) {
-			WildEagle chick = PrimalEagles.type(breed).create(level, EntitySpawnReason.BREEDING);
-			if (chick != null) {
+			if (type != null && type.create(level, EntitySpawnReason.BREEDING) instanceof Mob chick) {
 				chick.setBaby(true);
 				chick.snapTo(pos.getX() + 0.35 + i * 0.3, pos.getY() + up, pos.getZ() + 0.35 + i * 0.3, random.nextFloat() * 360.0F, 0.0F);
-				chick.mind.nest(nest);
+				EagleNests.own(chick, nest);
 				level.addFreshEntity(chick);
 			}
 		}

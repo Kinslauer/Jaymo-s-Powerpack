@@ -19,11 +19,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +42,7 @@ public class WildEagle extends TamableAnimal implements EagleBody {
 	/** It beats its wings this often (ticks), as drawn. */
 	private static final int BEAT = 15;
 	/** What little it slows of itself on the wing, a tick. */
-	private static final double DRAG = 0.98;
+	static final double DRAG = 0.98;
 	private static final byte EVENT_LOOK_OUT = 64, EVENT_PREEN = 65;
 	private static final EntityDataAccessor<Byte> WAY = SynchedEntityData.defineId(WildEagle.class, EntityDataSerializers.BYTE);
 	private static final Way[] WAYS = Way.values();
@@ -80,23 +77,9 @@ public class WildEagle extends TamableAnimal implements EagleBody {
 
 	@Override
 	protected void registerGoals() {
-		this.goalSelector.addGoal(0, new FloatGoal(this) {
-			@Override
-			public boolean canUse() {
-				return WildEagle.this.isBaby() && super.canUse();
-			}
-		});
 		// (this runs from the constructor, before its mind is there: its own goals join on the first tick, see customServerAiStep)
-		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8) {
-			@Override
-			public boolean canUse() {
-				// (a chick keeps to its nest)
-				return WildEagle.this.isBaby() && WildEagle.this.mind.nest() == null && super.canUse();
-			}
-		});
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
 	}
 
 	@Override
@@ -163,8 +146,7 @@ public class WildEagle extends TamableAnimal implements EagleBody {
 		super.customServerAiStep(level);
 		if (!this.given) {
 			this.given = true;
-			this.goalSelector.addGoal(1, new EagleHunt(this.mind));
-			this.goalSelector.addGoal(4, new EagleDay(this.mind));
+			this.mind.goals(this.goalSelector, this.targetSelector);
 		}
 		boolean flies = !this.isBaby();
 		if (flies != this.navigation instanceof FlyingPathNavigation) {
@@ -258,7 +240,8 @@ public class WildEagle extends TamableAnimal implements EagleBody {
 
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return false;
+		// (a grown wild one takes nothing from a hand; feeding is EagleBond's)
+		return EagleBond.meat(stack) && (this.isBaby() || this.isTame());
 	}
 
 	@Override

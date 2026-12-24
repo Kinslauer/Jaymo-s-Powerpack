@@ -3,6 +3,8 @@ package com.jaymoskingdoms.wild;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Temperaments;
+import com.jaymoskingdoms.primal.EagleMind;
+import com.jaymoskingdoms.primal.PrimalEagles;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -294,8 +296,15 @@ final class HuntWays {
 		return best;
 	}
 
-	/** A crow minding its own tree, or flying off for good: the hunt leaves it be (its own goals fly it from strangers). */
+	/**
+	 * A crow minding its own tree, or flying off for good: the hunt leaves it be (its own goals fly it from strangers). An
+	 * eagle likewise while it has its nest, a quarry or an owner to see to.
+	 */
 	private static boolean ownCourse(Mob bird) {
+		EagleMind eagle = PrimalEagles.mind(bird);
+		if (eagle != null) {
+			return eagle.busy();
+		}
 		return bird instanceof com.jaymoskingdoms.Crow crow && crow.ownCourse();
 	}
 
@@ -355,6 +364,11 @@ final class HuntWays {
 
 	/** By the air's paths, or straight there if it has none (a bird sitting on the ground). */
 	private static void fly(Mob bird, Vec3 to, double pace) {
+		EagleMind eagle = PrimalEagles.mind(bird);
+		if (eagle != null) {
+			eagle.send(to);
+			return;
+		}
 		if (!bird.getNavigation().moveTo(to.x, to.y, to.z, pace)) {
 			bird.getMoveControl().setWantedPosition(to.x, to.y, to.z, pace);
 		}

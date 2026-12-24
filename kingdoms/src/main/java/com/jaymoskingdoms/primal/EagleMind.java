@@ -19,8 +19,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +47,7 @@ import org.jspecify.annotations.Nullable;
  * stoop on, so a roof, a dog or a scarecrow keeps a pen safe;</li>
  * <li>its <b>lookout</b>: it screeches at a monster it sees and wheels over it.</li>
  * </ul>
+ * One someone has raised ({@link EagleBond}) keeps to them instead ({@link EagleKeep}) and goes for what they fight.
  * It never goes for people of its own accord (Andy: only near the nest, over an egg, or when hit).
  */
 public final class EagleMind {
@@ -63,13 +69,17 @@ public final class EagleMind {
 	static final int HUNT_AGAIN = 600;
 	/** A dog this near its quarry keeps it off (blocks). */
 	static final double DOG = 16.0;
-	/** What it can lift: prey this share of its own size (the mean of its box's sides). A grown person is over it, a shrunken one isn't. */
-	static final double LIFT = 0.8;
+	/** What it can lift: prey up to this size (the mean of its box's sides, for an eagle of the usual size). A grown person is over it, a shrunken one isn't. */
+	static final double LIFT = 0.81;
+	/** A raised one keeps this near its owner when it flies for itself, and lets what they fought be this far from them (blocks). */
+	static final double RANGE_OWNED = 10.0, CHASE_OWNED = 40.0;
+	/** It holds to a call, and to an errand, this long after the last word of it (ticks). */
+	private static final int CALLED = 20, ERRAND = 45;
 	/** It lets go when it has lost this much health since it took hold, and is dazed this long (ticks; Primal's 2 and 60). */
 	static final float LET_GO = 2.0F;
 	static final int DAZED = 60;
 	/** How often it thinks (ticks), and how often about its nest. */
-	private static final int THINK = 10, THINK_NEST = 200;
+	private static final int THINK = 10, THINK_NEST = 200, THINK_COURTING = 40;
 	/** The least time between two searches for a way through the trees (ticks). */
 	private static final int PATH_AGAIN = 40;
 
@@ -87,6 +97,13 @@ public final class EagleMind {
 	/** Rising over something in its way until this tick; whether the straight way to where it flies was clear, and when it last looked. */
 	private int riseUntil, clearAt = -100, pathAt = -100;
 	private boolean clear = true;
+	private @Nullable LivingEntity caller;
+	private @Nullable Vec3 errand;
+	private long calledUntil, errandUntil;
+
+	/** One of our goals on a bird, for {@link EagleGuest} to tell from its own mod's. */
+	interface Ours {
+	}
 
 	public EagleMind(Mob mob, EagleBody body) {
 		this.mob = mob;
@@ -95,6 +112,115 @@ public final class EagleMind {
 
 	private long now() {
 		return this.mob.level().getGameTime();
+	}
+
+	/** Gives it the goals it lives by. */
+	void goals(GoalSelector goals, GoalSelector targets) {
+		PathfinderMob bird = (PathfinderMob) this.mob;
+		goals.addGoal(0, new Paddle(bird));
+		goals.addGoal(1, new EagleHunt(this));
+		goals.addGoal(1, new EagleKeep(this));
+		goals.addGoal(4, new EagleDay(this));
+		goals.addGoal(6, new Toddle(bird, this));
+		targets.addGoal(1, new Avenge(bird));
+	}
+
+	/** A chick keeps its head over water; a grown one flies up out of it. */
+	private static final class Paddle extends FloatGoal implements Ours {
+		private final Mob bird;
+
+		Paddle(Mob bird) {
+			super(bird);
+			this.bird = bird;
+		}
+
+		@Override
+		public boolean canUse() {
+			return this.bird.isBaby() && super.canUse();
+		}
+	}
+
+	/** A chick without a nest wanders; one with keeps to it. */
+	private static final class Toddle extends WaterAvoidingRandomStrollGoal implements Ours {
+		private final EagleMind mind;
+
+		Toddle(PathfinderMob bird, EagleMind mind) {
+			super(bird, 0.8);
+			this.mind = mind;
+		}
+
+		@Override
+		public boolean canUse() {
+			return this.mob.isBaby() && this.mind.nest() == null && super.canUse();
+		}
+	}
+
+	/** It goes for whoever hit it, and the others with it; not for its owner, nor while it's told to sit. */
+	private static final class Avenge extends HurtByTargetGoal implements Ours {
+		Avenge(PathfinderMob bird) {
+			super(bird);
+			this.setAlertOthers();
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity by = this.mob.getLastHurtByMob();
+			return !(by != null && EagleBond.tame(this.mob) && (EagleBond.sitting(this.mob) || EagleBond.ownedBy(this.mob, by))) && super.canUse();
+		}
+
+		@Override
+		protected void alertOther(Mob other, LivingEntity target) {
+			// (someone's raised eagle stays out of the wild ones' quarrels)
+			if (!EagleBond.tame(other)) {
+				super.alertOther(other, target);
+			}
+		}
+	}
+
+	// ---- whose word it goes by -------------------------------------------------------------------------------------------
+
+	/** {@code by} calls it over (the hail wheel), for as long as this is said again and again. */
+	public void call(LivingEntity by) {
+		this.caller = by;
+		this.calledUntil = this.now() + CALLED;
+	}
+
+	@Nullable LivingEntity calledBy() {
+		return this.now() < this.calledUntil ? this.caller : null;
+	}
+
+	/** Sends it to {@code to}, as for {@link #call}: a body to wheel over, a fish, away from someone. */
+	public void send(Vec3 to) {
+		this.errand = to;
+		this.errandUntil = this.now() + ERRAND;
+	}
+
+	@Nullable Vec3 errand() {
+		return this.now() < this.errandUntil ? this.errand : null;
+	}
+
+	/** Whether it has something of its own to see to, so the pack's other rules for birds let it be: a nest near, a quarry, an owner, its rest. */
+	public boolean busy() {
+		BlockPos nest = this.nest();
+		return this.mob.getTarget() != null || EagleBond.tame(this.mob) || this.mob.isVehicle() || this.dazed() || this.roosting()
+			|| nest != null && this.mob.blockPosition().closerThan(nest, RANGE * 1.5);
+	}
+
+	/** Whether it would go down for a fish: hungry, awake and free. */
+	public boolean fishes() {
+		return !FedPredators.fed(this.mob) && !this.roosting() && !this.dazed();
+	}
+
+	/** Whether it stays on its feet: a raised one whose owner is away, or that's under a roof. */
+	boolean grounded() {
+		return EagleBond.tame(this.mob) && (EagleBond.owner(this.mob) == null || !this.mob.level().canSeeSky(this.mob.blockPosition()));
+	}
+
+	/** What it flies about: its owner, its nest, or where it is. */
+	Vec3 centre() {
+		LivingEntity owner = EagleBond.owner(this.mob);
+		BlockPos nest = this.nest();
+		return owner != null && owner.level() == this.mob.level() ? owner.position() : nest != null ? Vec3.atCenterOf(nest) : this.mob.position();
 	}
 
 	// ---- what it knows ---------------------------------------------------------------------------------------------------
@@ -157,7 +283,7 @@ public final class EagleMind {
 	/** (Every server tick, from the bird.) */
 	public void think(ServerLevel level) {
 		int t = this.mob.tickCount + this.mob.getId();
-		if (t % THINK_NEST == 0) {
+		if (t % (this.mob instanceof Animal a && a.isInLove() ? THINK_COURTING : THINK_NEST) == 0) {
 			this.nestlessSince = EagleNests.mind(level, this, this.nestlessSince);
 		}
 		if (t % THINK != 0 || this.mob.isBaby() || this.mob.isNoAi()) {
@@ -183,6 +309,10 @@ public final class EagleMind {
 				this.thief = null;
 			}
 		}
+		if (EagleBond.tame(this.mob)) {
+			this.serve(level);
+			return;
+		}
 		if (this.guard(level)) {
 			return;
 		}
@@ -192,10 +322,34 @@ public final class EagleMind {
 		}
 	}
 
+	/** A raised one: at whoever its owner fights, else a lookout. */
+	private void serve(ServerLevel level) {
+		LivingEntity owner = EagleBond.owner(this.mob);
+		if (owner == null || owner.level() != level || EagleBond.sitting(this.mob)) {
+			return;
+		}
+		LivingEntity by = owner.getLastHurtByMob(), on = owner.getLastHurtMob();
+		if (by != null && owner.tickCount - owner.getLastHurtByMobTimestamp() < EagleBond.FRESH && this.serves(owner, by)) {
+			this.mob.setTarget(by);
+		} else if (on != null && owner.tickCount - owner.getLastHurtMobTimestamp() < EagleBond.FRESH && this.serves(owner, on)) {
+			this.mob.setTarget(on);
+		} else if (!this.roosting()) {
+			this.lookOut(level);
+		}
+	}
+
+	private boolean serves(LivingEntity owner, LivingEntity on) {
+		return on.level() == owner.level() && on.closerThan(owner, CHASE_OWNED) && EagleBond.strikes(this.mob, owner, on);
+	}
+
 	/** Whether it has done with {@code target}: too far off, or driven far enough from the nest. */
 	private boolean lost(LivingEntity target) {
 		if (!fair(target)) {
 			return true;
+		}
+		LivingEntity owner = EagleBond.owner(this.mob);
+		if (owner != null) {
+			return !this.serves(owner, target);
 		}
 		if (this.holdsAgainst(target)) {
 			return !target.closerThan(this.mob, CHASE_THIEF);
@@ -218,7 +372,7 @@ public final class EagleMind {
 		double best = WARN_OFF * WARN_OFF;
 		for (Player p : level.players()) {
 			double d = p.position().distanceToSqr(at) * (p.isShiftKeyDown() ? 4.0 : 1.0);
-			if (d < best && fair(p) && !(this.mob instanceof OwnableEntity own && own.getOwner() == p)) {
+			if (d < best && fair(p)) {
 				best = d;
 				near = p;
 			}
@@ -311,7 +465,7 @@ public final class EagleMind {
 	/** Whether it can carry {@code prey} off: small enough, loose, and not clad too heavy. */
 	boolean canLift(LivingEntity prey) {
 		return !this.mob.isVehicle() && prey.isAlive() && !prey.isPassenger() && !prey.isVehicle() && !prey.isSleeping()
-			&& prey.getBoundingBox().getSize() < this.mob.getBoundingBox().getSize() * LIFT && !Downed.isDowned(prey) && !Armory.tooHeavyToLift(prey) && fair(prey);
+			&& prey.getBoundingBox().getSize() < LIFT * this.mob.getScale() && !Downed.isDowned(prey) && !Armory.tooHeavyToLift(prey) && fair(prey);
 	}
 
 	boolean grab(LivingEntity prey) {
