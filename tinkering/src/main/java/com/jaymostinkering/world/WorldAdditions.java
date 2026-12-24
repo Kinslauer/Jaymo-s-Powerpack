@@ -14,7 +14,8 @@ import java.util.function.Predicate;
 
 /**
  * Adds Tinkers' ore, geodes and slimes to other biomes. NeoForge read these from biome modifier files; Fabric takes them
- * in code. The slimes only spawn on slimy ground, whatever their weight (see {@code TinkerWorld#registerSpawnPlacement}).
+ * in code. Sky and ender slimes only spawn on slimy ground, whatever their weight (see
+ * {@code TinkerWorld#registerSpawnPlacement}); terracubes come up wherever it is dark, as other monsters do.
  */
 public final class WorldAdditions {
   /**

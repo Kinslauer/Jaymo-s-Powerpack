@@ -76,6 +76,9 @@ public class IslandStructure extends Structure {
     if (placement == IslandPlacement.SKY && !solitude.hasSky(context)) {
       return Optional.empty();
     }
+    if (!placement.hasRoom(context.chunkPos(), context.chunkGenerator(), context.heightAccessor(), context.randomState())) {
+      return Optional.empty();
+    }
     return onTopOfChunkCenter(context, Types.WORLD_SURFACE, builder -> this.generatePieces(builder, context))
       .filter(stub -> context.isValidBiome(stub) && !solitude.isCrowded(context));
   }

@@ -17,11 +17,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -39,15 +41,20 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.world.block.DirtType;
 import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.FoliageType;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -56,8 +63,51 @@ import static com.jaymostinkering.SmelteryTests.check;
 
 /** Slime islands, their trees, geodes, ore and slimes, and that islands keep to themselves */
 public final class SlimeIslandTests {
+  private static final Logger LOG = LoggerFactory.getLogger("SlimeIslandTests");
   /** Room above the test for one tree or geode, above everything the other tests build */
   private static final int STOREY = 40;
+
+  /** The plan of a real dimension, as the test world is flat. Nothing is built from it but what a test asks for */
+  private record World(ServerLevel level, ChunkGenerator generator, RandomState randomState, ChunkGeneratorStructureState structures) {
+    private static final long SEED = 2612;
+
+    static World overworld(ServerLevel level) {
+      return of(level, MultiNoiseBiomeSourceParameterLists.OVERWORLD, NoiseGeneratorSettings.OVERWORLD);
+    }
+
+    static World nether(ServerLevel level) {
+      return of(level, MultiNoiseBiomeSourceParameterLists.NETHER, NoiseGeneratorSettings.NETHER);
+    }
+
+    private static World of(ServerLevel level, ResourceKey<MultiNoiseBiomeSourceParameterList> biomes, ResourceKey<NoiseGeneratorSettings> noise) {
+      RegistryAccess access = level.registryAccess();
+      Holder<NoiseGeneratorSettings> settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(noise);
+      ChunkGenerator generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(biomes)), settings);
+      RandomState randomState = RandomState.create(access.lookupOrThrow(Registries.NOISE), SEED, settings.value());
+      return new World(level, generator, randomState, generator.createState(access.lookupOrThrow(Registries.STRUCTURE_SET), randomState, SEED));
+    }
+
+    /** Where in the given chunk the structure would stand, or null if it would not */
+    @Nullable
+    Structure.GenerationStub stub(ChunkPos chunk, Structure structure) {
+      return structure.findValidGenerationPoint(new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+        randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), SEED, chunk, level, structure.biomes()::contains)).orElse(null);
+    }
+
+    /** Chunks the structure set may use */
+    List<ChunkPos> spots(ResourceKey<StructureSet> set, int reach) {
+      StructurePlacement placement = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getOrThrow(set).value().placement();
+      List<ChunkPos> spots = new ArrayList<>();
+      for (int x = -reach; x < reach; x++) {
+        for (int z = -reach; z < reach; z++) {
+          if (placement.isStructureChunk(structures, x, z)) {
+            spots.add(new ChunkPos(x, z));
+          }
+        }
+      }
+      return spots;
+    }
+  }
 
   private static <T> T find(GameTestHelper helper, ResourceKey<T> key) {
     return helper.getLevel().registryAccess().lookupOrThrow(key.registryKey()).getOrThrow(key).value();
@@ -114,27 +164,27 @@ public final class SlimeIslandTests {
   @GameTest(maxTicks = 400)
   public void everyIslandIsBuilt(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    island(helper, level, TinkerStructures.earthSlimeIsland, 1, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
-    island(helper, level, TinkerStructures.skySlimeIsland, 2, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
-    island(helper, level, TinkerStructures.oceanSkyslimeIsland, 3, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
-    island(helper, level, TinkerStructures.clayIsland, 4, BlockTags.DIRT, BlockTags.LOGS);
-    island(helper, level, TinkerStructures.bloodIsland, 5, TinkerTags.BlockItems.SLIMY_NYLIUM.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
-    island(helper, level, TinkerStructures.endSlimeIsland, 6, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
+    World overworld = World.overworld(level);
+    World nether = World.nether(level);
+    island(helper, level, overworld, TinkerStructures.earthSlimeIsland, 1, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
+    island(helper, level, overworld, TinkerStructures.skySlimeIsland, 2, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
+    island(helper, level, overworld, TinkerStructures.oceanSkyslimeIsland, 3, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
+    island(helper, level, overworld, TinkerStructures.clayIsland, 4, BlockTags.DIRT, BlockTags.LOGS);
+    island(helper, level, nether, TinkerStructures.bloodIsland, 5, TinkerTags.BlockItems.SLIMY_NYLIUM.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
+    island(helper, level, overworld, TinkerStructures.endSlimeIsland, 6, TinkerTags.BlockItems.SLIMY_GRASS.block(), TinkerTags.BlockItems.SLIMY_LOGS.block());
     helper.succeed();
   }
 
   /** Builds an island several times over, out of the way of the tests, and looks at what it is made of */
-  private static void island(GameTestHelper helper, ServerLevel level, ResourceKey<Structure> key, int row, TagKey<Block> ground, TagKey<Block> logs) {
+  private static void island(GameTestHelper helper, ServerLevel level, World world, ResourceKey<Structure> key, int row, TagKey<Block> ground, TagKey<Block> logs) {
     Holder.Reference<Structure> island = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
-    ChunkGenerator generator = level.getChunkSource().getGenerator();
-    RandomState randomState = level.getChunkSource().randomState();
     int solid = 0, grounds = 0, wood = 0;
     int built = 0;
-    // the test world has villages, so some spots are refused
-    for (int i = 0; i < 40 && built < 6; i++) {
+    // planned as in a real world, where some spots are refused, but built in the empty test world
+    for (int i = 0; i < 600 && built < 6; i++) {
       ChunkPos chunk = new ChunkPos(600 + row * 6, 600 + i * 6);
-      StructureStart start = island.value().generate(island, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-        randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), 40 + i, chunk, 0, level, b -> true);
+      StructureStart start = island.value().generate(island, level.dimension(), level.registryAccess(), world.generator, world.generator.getBiomeSource(),
+        world.randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), world.randomState, level.getStructureTemplateManager(), World.SEED, chunk, 0, level, b -> true);
       if (!start.isValid()) {
         continue;
       }
@@ -143,7 +193,7 @@ public final class SlimeIslandTests {
       // trees reach past the island's own box
       ChunkPos.rangeClosed(new ChunkPos((box.minX() >> 4) - 1, (box.minZ() >> 4) - 1), new ChunkPos((box.maxX() >> 4) + 1, (box.maxZ() >> 4) + 1)).forEach(c -> level.getChunk(c.x(), c.z()));
       ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).forEach(c ->
-        start.placeInChunk(level, level.structureManager(), generator, level.getRandom(), new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY() + 1, c.getMaxBlockZ()), c));
+        start.placeInChunk(level, level.structureManager(), world.generator, level.getRandom(), new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY() + 1, c.getMaxBlockZ()), c));
       int here = 0;
       for (BlockPos pos : BlockPos.betweenClosed(box.minX() - 6, box.minY(), box.minZ() - 6, box.maxX() + 6, box.maxY() + 25, box.maxZ() + 6)) {
         BlockState state = level.getBlockState(pos);
@@ -253,72 +303,52 @@ public final class SlimeIslandTests {
   /** In a real Overworld, islands stay away from villages, under the clouds and well above the land */
   @GameTest(maxTicks = 1200)
   public void islandsKeepAwayFromVillagesAndClouds(GameTestHelper helper) {
-    ServerLevel level = helper.getLevel();
-    RegistryAccess access = level.registryAccess();
-    Holder<NoiseGeneratorSettings> settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-    ChunkGenerator generator = new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.createFromPreset(
-      access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)), settings);
-    long seed = 2612;
-    RandomState randomState = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, settings.value());
-    ChunkGeneratorStructureState state = generator.createState(access.lookupOrThrow(Registries.STRUCTURE_SET), randomState, seed);
-
+    World world = World.overworld(helper.getLevel());
     int reach = 400;
-    List<ChunkPos> villages = new ArrayList<>();
-    List<ChunkPos> islands = new ArrayList<>();
-    int spots = 0, crowded = 0;
-    for (Holder<StructureSet> set : state.possibleStructureSets()) {
-      boolean village = set.is(Identifier.withDefaultNamespace("villages"));
-      if (village) {
-        candidates(state, set.value(), reach, chunk -> {
-          for (var entry : set.value().structures()) {
-            if (stub(level, generator, randomState, seed, chunk, entry.structure().value()) != null) {
-              villages.add(chunk);
-              return;
-            }
-          }
-        });
-      }
-    }
+    StructureSet villageSet = find(helper, BuiltinStructureSets.VILLAGES);
+    List<ChunkPos> villages = world.spots(BuiltinStructureSets.VILLAGES, reach).stream()
+      .filter(chunk -> villageSet.structures().stream().anyMatch(entry -> world.stub(chunk, entry.structure().value()) != null)).toList();
     check(helper, villages.size() > 50, "the land has villages: " + villages.size());
-    Holder<StructureSet> sky = access.lookupOrThrow(Registries.STRUCTURE_SET).getOrThrow(TinkerStructures.overworldSkyIsland);
-    List<ChunkPos> skySpots = new ArrayList<>();
-    candidates(state, sky.value(), reach, skySpots::add);
-    for (ChunkPos chunk : skySpots) {
-      spots++;
+
+    List<ChunkPos> spots = world.spots(TinkerStructures.overworldSkyIsland, reach);
+    int islands = 0, crowded = 0;
+    for (ChunkPos chunk : spots) {
       boolean nearVillage = villages.stream().anyMatch(v -> Math.max(Math.abs(v.x() - chunk.x()), Math.abs(v.z() - chunk.z())) <= 12);
       if (nearVillage) {
         crowded++;
       }
-      Structure.GenerationStub stub = stub(level, generator, randomState, seed, chunk, find(helper, TinkerStructures.skySlimeIsland));
+      Structure.GenerationStub stub = world.stub(chunk, find(helper, TinkerStructures.skySlimeIsland));
       if (stub != null) {
-        islands.add(chunk);
+        islands++;
         check(helper, !nearVillage, "island at " + chunk + " is clear of villages");
         BoundingBox box = stub.getPiecesBuilder().build().calculateBoundingBox();
-        int land = generator.getFirstOccupiedHeight(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
-        // the tallest island and its trees take twenty blocks, and the clouds hang at 192
+        int land = world.generator.getFirstOccupiedHeight(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), Heightmap.Types.WORLD_SURFACE_WG, world.level, world.randomState);
+        // the clouds hang at 192, and the trees need a few blocks
         check(helper, box.minY() <= 165 && box.maxY() < 185, "island at " + chunk + " is under the clouds: " + box);
         check(helper, box.minY() - land >= 40, "island at " + chunk + " hangs well above the land: " + box.minY() + " over " + land);
       }
     }
     check(helper, crowded > 0, "some spots are near a village, or this proves nothing");
-    check(helper, islands.size() > 5, "islands still turn up: " + islands.size() + " of " + spots + " spots");
-    org.slf4j.LoggerFactory.getLogger("SlimeIslandTests").info("{} sky islands at {} spots in {}x{} chunks; {} spots near one of {} villages", islands.size(), spots, reach * 2, reach * 2, crowded, villages.size());
+    check(helper, islands > 5, "islands still turn up: " + islands + " of " + spots.size() + " spots");
+    LOG.info("{} sky islands at {} spots in {}x{} chunks; {} spots near one of {} villages", islands, spots.size(), reach * 2, reach * 2, crowded, villages.size());
     helper.succeed();
   }
 
-  /** Calls the action for each chunk the set may use */
-  private static void candidates(ChunkGeneratorStructureState state, StructureSet set, int reach, java.util.function.Consumer<ChunkPos> action) {
-    for (int x = -reach; x < reach; x++) {
-      for (int z = -reach; z < reach; z++) {
-        if (set.placement().isStructureChunk(state, x, z)) {
-          action.accept(new ChunkPos(x, z));
-        }
+  /** Islands in the sea of lava stand in the open, not inside the netherrack */
+  @GameTest(maxTicks = 1200)
+  public void lavaIslandsStandInOpenLava(GameTestHelper helper) {
+    World world = World.nether(helper.getLevel());
+    List<ChunkPos> spots = world.spots(TinkerStructures.netherOceanIsland, 200);
+    int islands = 0;
+    for (ChunkPos chunk : spots) {
+      if (world.stub(chunk, find(helper, TinkerStructures.bloodIsland)) != null) {
+        islands++;
+        NoiseColumn column = world.generator.getBaseColumn(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), world.level, world.randomState);
+        check(helper, column.getBlock(31).is(Blocks.LAVA) && column.getBlock(36).isAir(), "island at " + chunk + " stands in open lava");
       }
     }
-  }
-
-  private static Structure.GenerationStub stub(ServerLevel level, ChunkGenerator generator, RandomState randomState, long seed, ChunkPos chunk, Structure structure) {
-    return structure.findValidGenerationPoint(new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
-      randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), seed, chunk, level, structure.biomes()::contains)).orElse(null);
+    check(helper, islands > 5 && islands < spots.size(), "islands turn up in some spots: " + islands + " of " + spots.size());
+    LOG.info("{} lava islands at {} spots in 400x400 chunks", islands, spots.size());
+    helper.succeed();
   }
 }
