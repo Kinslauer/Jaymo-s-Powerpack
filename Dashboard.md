@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
 - [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
 - [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
+- [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
 - [ ] #4074 the Judge's palace, and Rustfall's factory (Powers, Kingdoms, 2026-12-24)
 - [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4011 character names, never usernames, in Powers' lines (Powers, Kingdoms, Kitchen, 2026-12-23)
 - [ ] #4010 vanilla and tower shields drawn the vanilla way in first person (Powers, 2026-12-23)
 - [ ] #4009 glyphs follow a Chrono who holds the clock, with a shimmer (Powers, 2026-12-23)
-- [ ] #4008 beheading sound: a gourd caving in and a wet rip (Powers, Kingdoms, Kitchen, 2026-12-23)
-- …and 1657 older ones.
+- …and 1658 older ones.
 
 ## Health
 
