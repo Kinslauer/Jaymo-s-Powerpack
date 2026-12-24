@@ -49,7 +49,7 @@ public final class Perch {
 	public static final TagKey<EntityType<?>> RIDES_ON_HEAD = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("rides_on_head"));
 
 	/** Where it sits. */
-	public static final int SHOULDER = 0, HEAD = 1, DRAPED = 2;
+	public static final int SHOULDER = 0, HEAD = 1, DRAPED = 2, BACK = 3;
 	/** This wide (blocks) or wider, it's draped across your shoulders rather than sitting on one (a cat is 0.6). */
 	public static final float DRAPE_WIDTH = 0.5F;
 	/** A hit doing this much damage (half-hearts, after armour) knocks it off. */
@@ -63,6 +63,8 @@ public final class Perch {
 	static final double SHOULDER_SIDE = 0.34, SHOULDER_UP = 0.78, SHOULDER_FORWARD = 0.0;
 	static final double HEAD_UP = 1.02, HEAD_FORWARD = 0.0;
 	static final double DRAPE_UP = 0.74, DRAPE_FORWARD = -0.14;
+	/** A child on your back; and with you sat in something, beside you instead. */
+	static final double BACK_UP = 0.36, BACK_FORWARD = -0.38, BESIDE_SIDE = 0.55, BESIDE_UP = 0.05;
 	/**
 	 * In your own first-person view: brought this far forward (blocks), and for a head rider this far below the top of
 	 * your head, so it sits at the edge of what you see (a parrot at the lower left, a cricket at the brim). A draped cat
@@ -70,7 +72,7 @@ public final class Perch {
 	 */
 	static final double FP_FORWARD = 0.32, FP_HEAD_DROP = 0.2, FP_DRAPE_SIDE = 0.36;
 
-	/** On a perched animal (synced to everyone, not saved): where it sits ({@link #SHOULDER}, {@link #HEAD}, {@link #DRAPED}). */
+	/** On a perched animal (synced to everyone, not saved): where it sits ({@link #SHOULDER}, {@link #HEAD}, {@link #DRAPED}, {@link #BACK}). */
 	public static final AttachmentType<Integer> PERCHED = AttachmentRegistry.create(JaymosPowers.id("perched"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	/** On an animal let down: not before this game time does it perch again (not synced). */
@@ -100,14 +102,14 @@ public final class Perch {
 		PayloadTypeRegistry.serverboundPlay().register(Off.TYPE, Off.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Off.TYPE, (payload, ctx) -> {
 			Entity rider = riderOf(ctx.player());
-			if (rider != null) {
+			if (rider != null && spot(rider) != BACK) {
 				letDown(ctx.player(), rider);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer player && taken >= SHAKE_OFF_DAMAGE) {
 				Entity rider = riderOf(player);
-				if (rider != null) {
+				if (rider != null && spot(rider) != BACK) {
 					letDown(player, rider);
 				}
 			}
@@ -168,6 +170,12 @@ public final class Perch {
 				up = height * DRAPE_UP;
 				forward = own ? FP_FORWARD : DRAPE_FORWARD;
 			}
+			case BACK -> {
+				boolean sat = player.isPassenger();
+				side = sat ? BESIDE_SIDE : 0.0;
+				up = sat ? BESIDE_UP : height * BACK_UP;
+				forward = sat ? 0.0 : BACK_FORWARD;
+			}
 			default -> {
 				// the left shoulder (the right hand is the busy one)
 				side = -SHOULDER_SIDE;
@@ -220,6 +228,18 @@ public final class Perch {
 			mob.getNavigation().stop();
 		}
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
+		return true;
+	}
+
+	/** {@code child} is up on {@code player}'s back, whatever else they have with them, until whoever put her there takes her down. */
+	public static boolean onBack(Player player, Mob child) {
+		child.setAttached(PERCHED, BACK);
+		if (!child.startRiding(player, true, true)) {
+			child.removeAttached(PERCHED);
+			return false;
+		}
+		PERCHERS.add(child);
+		child.getNavigation().stop();
 		return true;
 	}
 

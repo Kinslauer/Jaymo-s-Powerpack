@@ -473,7 +473,7 @@ public final class SolmereHearing {
 			ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
 			if (space != null) {
 				for (ServerPlayer player : space.players()) {
-					if (player.getAttachedOrElse(SOUGHT, false) && !player.getAttachedOrElse(Solmere.CHARTED, false)) {
+					if ((player.getAttachedOrElse(SOUGHT, false) || SolmereChild.carries(player)) && !player.getAttachedOrElse(Solmere.CHARTED, false)) {
 						motes(space, player);
 					}
 				}
