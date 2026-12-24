@@ -313,6 +313,9 @@ public final class Gravitas {
 		if (by == null && source.getEntity() instanceof Player player && of(player) != null && source.typeHolder().is(KI_DAMAGE)) {
 			amount *= KI;
 		}
+		if (target instanceof Player player) {
+			amount *= HeritagePaths.ringKeeps(player, source);
+		}
 		Data data = of(target);
 		if (data == null || !(target.level() instanceof ServerLevel level)) {
 			return amount;
