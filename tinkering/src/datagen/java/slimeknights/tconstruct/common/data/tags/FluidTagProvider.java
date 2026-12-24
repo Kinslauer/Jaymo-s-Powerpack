@@ -58,6 +58,8 @@ public class FluidTagProvider extends FluidTagsProvider {
     fluidTag(TinkerFluids.moltenGold);
     fluidTag(TinkerFluids.moltenCopper);
     fluidTag(TinkerFluids.moltenCobalt);
+    fluidTag(TinkerFluids.moltenArdite);
+    fluidTag(TinkerFluids.moltenAlumite);
     fluidTag(TinkerFluids.moltenSteel);
     fluidTag(TinkerFluids.moltenDebris);
     // alloys
@@ -156,7 +158,7 @@ public class FluidTagProvider extends FluidTagsProvider {
         TinkerFluids.moltenUranium.getLocalTag(), TinkerFluids.moltenChromium.getLocalTag(), TinkerFluids.moltenCadmium.getLocalTag(),
         // tier 3
         TinkerFluids.moltenAmethystBronze.getLocalTag(), TinkerFluids.moltenPigIron.getLocalTag(), TinkerFluids.moltenRoseGold.getLocalTag(),
-        TinkerFluids.moltenCobalt.getLocalTag(), TinkerFluids.moltenSteel.getLocalTag(),
+        TinkerFluids.moltenCobalt.getLocalTag(), TinkerFluids.moltenArdite.getLocalTag(), TinkerFluids.moltenAlumite.getLocalTag(), TinkerFluids.moltenSteel.getLocalTag(),
         // tier 3 compat
         TinkerFluids.moltenBronze.getLocalTag(), TinkerFluids.moltenBrass.getLocalTag(), TinkerFluids.moltenPewter.getLocalTag(),
         TinkerFluids.moltenInvar.getLocalTag(), TinkerFluids.moltenConstantan.getLocalTag(),
@@ -194,9 +196,9 @@ public class FluidTagProvider extends FluidTagsProvider {
     this.tag(TinkerTags.Fluids.METAL_TOOLTIPS).addTags(
         // vanilla ores
         TinkerFluids.moltenIron.getTag(), TinkerFluids.moltenGold.getTag(), TinkerFluids.moltenCopper.getTag(),
-        TinkerFluids.moltenCobalt.getTag(), TinkerFluids.moltenSteel.getTag(), TinkerFluids.moltenDebris.getTag(),
+        TinkerFluids.moltenCobalt.getTag(), TinkerFluids.moltenArdite.getTag(), TinkerFluids.moltenSteel.getTag(), TinkerFluids.moltenDebris.getTag(),
         // base alloys
-        TinkerFluids.moltenSlimesteel.getTag(), TinkerFluids.moltenAmethystBronze.getTag(), TinkerFluids.moltenRoseGold.getTag(), TinkerFluids.moltenPigIron.getTag(),
+        TinkerFluids.moltenSlimesteel.getTag(), TinkerFluids.moltenAmethystBronze.getTag(), TinkerFluids.moltenRoseGold.getTag(), TinkerFluids.moltenPigIron.getTag(), TinkerFluids.moltenAlumite.getTag(),
         TinkerFluids.moltenManyullyn.getTag(), TinkerFluids.moltenHepatizon.getTag(), TinkerFluids.moltenQueensSlime.getTag(), TinkerFluids.moltenCinderslime.getTag(),
         TinkerFluids.moltenNetherite.getTag(), TinkerFluids.moltenKnightmetal.getTag(), TinkerFluids.moltenKnightslime.getTag(),
         // compat ores

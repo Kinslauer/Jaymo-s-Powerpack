@@ -82,9 +82,11 @@ public class MaterialDataProvider extends AbstractMaterialDataProvider implement
     material(MaterialIds.obsidian      ).tier(3).sort(ORDER_WEAPON );
     material(MaterialIds.roseGold      ).tier(3).sort(ORDER_SPECIAL);
     material(MaterialIds.pigIron       ).tier(3).sort(ORDER_SPECIAL);
+    material(MaterialIds.alumite       ).tier(3).sort(ORDER_GENERAL);
     // tier 3 (nether)
     material(MaterialIds.steel ).tier(3).sort(ORDER_NETHER);
     material(MaterialIds.cobalt).tier(3).sort(ORDER_NETHER);
+    material(MaterialIds.ardite).tier(3).sort(ORDER_NETHER);
     // tier 3 - binding
     material(MaterialIds.darkthread).tier(3).sort(ORDER_BINDING);
     material(MaterialIds.ichorskin ).tier(3).sort(ORDER_BINDING);

@@ -264,12 +264,14 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
 
     // ores
     metalCrafting(output, TinkerMaterials.cobalt, folder);
+    metalCrafting(output, TinkerMaterials.ardite, folder);
     metalCrafting(output, TinkerMaterials.steel, folder);
     // tier 3
     metalCrafting(output, TinkerMaterials.slimesteel, folder);
     metalCrafting(output, TinkerMaterials.amethystBronze, folder);
     metalCrafting(output, TinkerMaterials.roseGold, folder);
     metalCrafting(output, TinkerMaterials.pigIron, folder);
+    metalCrafting(output, TinkerMaterials.alumite, folder);
     // tier 4
     metalCrafting(output, TinkerMaterials.cinderslime, folder);
     metalCrafting(output, TinkerMaterials.queensSlime, folder);
@@ -286,6 +288,9 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
     SimpleCookingRecipeBuilder.blasting(Ingredient.of(TinkerWorld.rawCobalt, TinkerWorld.cobaltOre), RecipeCategory.MISC, CookingBookCategory.MISC, TinkerMaterials.cobalt.getIngot(), 1.5f, 200)
       .unlockedBy("has_item", has(TinkerWorld.rawCobalt))
       .save(output, RecipeOutput.key(location(folder + "cobalt_ingot_blasting")));
+    SimpleCookingRecipeBuilder.blasting(Ingredient.of(TinkerWorld.rawArdite, TinkerWorld.arditeOre), RecipeCategory.MISC, CookingBookCategory.MISC, TinkerMaterials.ardite.getIngot(), 1.5f, 200)
+      .unlockedBy("has_item", has(TinkerWorld.rawArdite))
+      .save(output, RecipeOutput.key(location(folder + "ardite_ingot_blasting")));
     SimpleCookingRecipeBuilder.blasting(Ingredient.of(TinkerWorld.cobaltShard), RecipeCategory.MISC, CookingBookCategory.MISC, TinkerMaterials.cobalt.getNugget(), 0.2f, 50)
       .unlockedBy("has_item", has(TinkerWorld.cobaltShard))
       .save(output, RecipeOutput.key(location(folder + "cobalt_nugget_blasting")));
@@ -304,7 +309,8 @@ public class CommonRecipeProvider extends BaseRecipeProvider implements ICommonR
       .unlockedBy("has_item", has(TinkerWorld.knightmetalShard))
       .save(output, RecipeOutput.key(location(folder + "knightmetal_nugget_blasting")));
 
-    // pack raw cobalt
+    // pack raw ores
     packingRecipe(output, RecipeCategory.MISC, "raw_block", TinkerWorld.rawCobaltBlock, "raw", TinkerWorld.rawCobalt, TinkerTags.Items.RAW_COBALT, folder);
+    packingRecipe(output, RecipeCategory.MISC, "raw_block", TinkerWorld.rawArditeBlock, "raw", TinkerWorld.rawArdite, TinkerTags.Items.RAW_ARDITE, folder);
   }
 }

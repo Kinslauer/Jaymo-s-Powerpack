@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "tconstruct:raw_ardite",
+  "ingredients": [
+    "tconstruct:raw_ardite_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "tconstruct:raw_ardite"
+  }
+}

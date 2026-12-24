@@ -1,6 +1,21 @@
 {
   "parent": "tconstruct:tools/netherite_tier",
   "criteria": {
+    "alumite": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:has_material",
+                "material": "tconstruct:alumite"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "amethyst_bronze": {
       "conditions": {
         "items": [
@@ -9,6 +24,21 @@
               "tconstruct:tool": {
                 "type": "tconstruct:has_material",
                 "material": "tconstruct:amethyst_bronze"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ardite": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:has_material",
+                "material": "tconstruct:ardite"
               }
             }
           }
@@ -662,6 +692,12 @@
     ],
     [
       "cobalt"
+    ],
+    [
+      "ardite"
+    ],
+    [
+      "alumite"
     ],
     [
       "darkthread"

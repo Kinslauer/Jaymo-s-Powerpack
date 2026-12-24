@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "#c:nuggets/ardite",
+  "material": "tconstruct:ardite",
+  "needed": 9,
+  "value": 1
+}

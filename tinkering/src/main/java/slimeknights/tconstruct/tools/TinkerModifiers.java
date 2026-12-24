@@ -240,6 +240,7 @@ import slimeknights.tconstruct.tools.modules.cosmetic.EmbellishmentModule;
 import slimeknights.tconstruct.tools.modules.cosmetic.TrimModule;
 import slimeknights.tconstruct.tools.modules.durability.DurabilityAsCapacityModule;
 import slimeknights.tconstruct.tools.modules.durability.OverburnModule;
+import slimeknights.tconstruct.tools.modules.durability.RepairOnBreakModule;
 import slimeknights.tconstruct.tools.modules.durability.ShareDurabilityModule;
 import slimeknights.tconstruct.tools.modules.durability.ToolDamageRangeModule;
 import slimeknights.tconstruct.tools.modules.interaction.BrushModule;
@@ -572,6 +573,8 @@ public final class TinkerModifiers extends TinkerModule {
       ModifierModule.LOADER.register(getResource("sling_leap"), SlingLeapModule.LOADER);
       ModifierModule.LOADER.register(getResource("sling_knockback"), SlingKnockbackModule.LOADER);
       ModifierModule.LOADER.register(getResource("sling_teleport"), SlingTeleportModule.LOADER);
+      // durability
+      ModifierModule.LOADER.register(getResource("repair_on_break"), RepairOnBreakModule.LOADER);
       // overslime
       ModifierModule.LOADER.register(getResource("overgrowth"), OvergrowthModule.LOADER);
       ModifierModule.LOADER.register(getResource("overburn"), OverburnModule.INSTANCE.getLoader());

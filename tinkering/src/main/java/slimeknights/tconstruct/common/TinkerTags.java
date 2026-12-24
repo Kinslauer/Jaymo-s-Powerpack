@@ -127,6 +127,8 @@ public class TinkerTags {
 
     public static final BlockItemTagKey ORES_COBALT = common("ores/cobalt");
     public static final BlockItemTagKey RAW_BLOCK_COBALT = common("storage_blocks/raw_cobalt");
+    public static final BlockItemTagKey ORES_ARDITE = common("ores/ardite");
+    public static final BlockItemTagKey RAW_BLOCK_ARDITE = common("storage_blocks/raw_ardite");
 
     public static final BlockItemTagKey SEARED_BLOCKS = local("seared_blocks");
     public static final BlockItemTagKey SEARED_BRICKS = local("seared_bricks");
@@ -229,6 +231,8 @@ public class TinkerTags {
     public static final TagKey<Block> TREE_LOGS = local("tree_log");
     /** List of blocks that should produce bonus gold nugget drops from the chrysophilite modifier. Will only drop bonus if the block does not drop itself */
     public static final TagKey<Block> CHRYSOPHILITE_ORES = local("chrysophilite_ores");
+    /** Rock a stonefed tool mends itself on */
+    public static final TagKey<Block> STONEFED_ROCK = local("stonefed_rock");
 
     // misc compat
     public static final TagKey<Block> BUDDING = common("budding");
@@ -260,6 +264,7 @@ public class TinkerTags {
     public static final TagKey<Item> FOUNDRY = local("foundry");
 
     public static final TagKey<Item> RAW_COBALT = common("raw_materials/cobalt");
+    public static final TagKey<Item> RAW_ARDITE = common("raw_materials/ardite");
 
     // non-standard prefix for items that smelt into 1 nugget but are not in fact nuggets
     public static final TagKey<Item> STEEL_SHARD = common("raw_nuggets/steel");

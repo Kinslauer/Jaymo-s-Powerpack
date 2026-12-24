@@ -188,6 +188,7 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
     materialRecipe(output, MaterialIds.nahuatl, Ingredient.of(TinkerMaterials.nahuatl), 1, 1, folder + "nahuatl");
     metalMaterialRecipe(output, MaterialIds.amethystBronze, folder, "amethyst_bronze", false);
     metalMaterialRecipe(output, MaterialIds.pigIron, folder, "pig_iron", false);
+    metalMaterialRecipe(output, MaterialIds.alumite, folder, "alumite", false);
     materialRecipe(output, MaterialIds.obsidian, Ingredient.of(Items.OBSIDIAN),             4, 1, folder + "obsidian");
     materialRecipe(output, MaterialIds.obsidian, Ingredient.of(TinkerCommons.obsidianPane), 1, 1, folder + "obsidian_pane");
     // misc
@@ -207,6 +208,7 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
 
     // tier 3 (nether)
     metalMaterialRecipe(output, MaterialIds.cobalt, folder, "cobalt", false);
+    metalMaterialRecipe(output, MaterialIds.ardite, folder, "ardite", false);
     metalMaterialRecipe(output, MaterialIds.steel,  folder, "steel",  false);
     // tier 4
     metalMaterialRecipe(output, MaterialIds.cinderslime, folder, "cinderslime", false);
@@ -317,6 +319,8 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
     materialMeltingCasting(output, MaterialIds.roseGold,       TinkerFluids.moltenRoseGold, folder);
     materialMeltingCasting(output, MaterialIds.pigIron,        TinkerFluids.moltenPigIron, folder);
     materialMeltingCasting(output, MaterialIds.cobalt,         TinkerFluids.moltenCobalt, folder);
+    materialMeltingCasting(output, MaterialIds.ardite,         TinkerFluids.moltenArdite, folder);
+    materialMeltingCasting(output, MaterialIds.alumite,        TinkerFluids.moltenAlumite, folder);
     materialMeltingCasting(output, MaterialIds.steel,          TinkerFluids.moltenSteel, folder);
     materialMeltingCasting(output, MaterialIds.obsidian,       TinkerFluids.moltenObsidian, FluidValues.GLASS_PANE, folder);
     // allow rose gold as a bowstring by string composite, means we also get a redundant binding recipe, but thats fine

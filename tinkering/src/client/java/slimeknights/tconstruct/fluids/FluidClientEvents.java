@@ -86,6 +86,7 @@ public class FluidClientEvents {
     textureExtension(event, TinkerFluids.moltenGold);
     textureExtension(event, TinkerFluids.moltenCopper);
     textureExtension(event, TinkerFluids.moltenCobalt);
+    textureExtension(event, TinkerFluids.moltenArdite);
     textureExtension(event, TinkerFluids.moltenSteel);
     textureExtension(event, TinkerFluids.moltenKnightmetal);
     // alloys
@@ -93,6 +94,7 @@ public class FluidClientEvents {
     textureExtension(event, TinkerFluids.moltenAmethystBronze);
     textureExtension(event, TinkerFluids.moltenRoseGold);
     textureExtension(event, TinkerFluids.moltenPigIron);
+    textureExtension(event, TinkerFluids.moltenAlumite);
     textureExtension(event, TinkerFluids.moltenManyullyn);
     textureExtension(event, TinkerFluids.moltenHepatizon);
     invertedTexture(event, TinkerFluids.moltenCinderslime);

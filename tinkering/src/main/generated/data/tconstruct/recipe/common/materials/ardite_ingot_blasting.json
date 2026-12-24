@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 200,
+  "experience": 1.5,
+  "ingredient": [
+    "tconstruct:raw_ardite",
+    "tconstruct:ardite_ore"
+  ],
+  "result": {
+    "id": "tconstruct:ardite_ingot"
+  }
+}

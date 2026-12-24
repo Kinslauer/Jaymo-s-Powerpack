@@ -1,0 +1,12 @@
+{
+  "description": {
+    "color": "#D66113",
+    "translate": "trim_material.tconstruct.format",
+    "with": [
+      {
+        "translate": "material.tconstruct.ardite"
+      }
+    ]
+  },
+  "palette_id": "tconstruct:ardite"
+}

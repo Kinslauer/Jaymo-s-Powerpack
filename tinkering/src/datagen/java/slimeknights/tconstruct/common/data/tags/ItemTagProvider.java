@@ -180,6 +180,8 @@ public class ItemTagProvider extends ItemTagProviderExtension {
     // ores
     addMetalTags(TinkerMaterials.steel);
     addMetalTags(TinkerMaterials.cobalt);
+    addMetalTags(TinkerMaterials.ardite);
+    addMetalTags(TinkerMaterials.alumite);
     // tier 3
     addMetalTags(TinkerMaterials.slimesteel);
     addMetalTags(TinkerMaterials.amethystBronze);
@@ -224,9 +226,9 @@ public class ItemTagProvider extends ItemTagProviderExtension {
     // mirrors the block list
     this.tag(ItemTags.BEACON_PAYMENT_ITEMS).addTags(
       // ores
-      TinkerMaterials.steel.getIngotTag(), TinkerMaterials.cobalt.getIngotTag(),
+      TinkerMaterials.steel.getIngotTag(), TinkerMaterials.cobalt.getIngotTag(), TinkerMaterials.ardite.getIngotTag(),
       // tier 3
-      TinkerMaterials.slimesteel.getIngotTag(),
+      TinkerMaterials.slimesteel.getIngotTag(), TinkerMaterials.alumite.getIngotTag(),
       // tier 4
       TinkerMaterials.cinderslime.getIngotTag(), TinkerMaterials.queensSlime.getIngotTag(),
       TinkerMaterials.manyullyn.getIngotTag(), TinkerMaterials.hepatizon.getIngotTag(),
@@ -239,8 +241,8 @@ public class ItemTagProvider extends ItemTagProviderExtension {
 
     // trim materials
     this.tag(ItemTags.TRIM_MATERIALS).add(
-      TinkerMaterials.slimesteel.getIngot(), TinkerMaterials.amethystBronze.getIngot(), TinkerMaterials.pigIron.getIngot(), TinkerMaterials.roseGold.getIngot(),
-      TinkerMaterials.steel.getIngot(), TinkerMaterials.cobalt.getIngot(), TinkerMaterials.manyullyn.getIngot(), TinkerMaterials.hepatizon.getIngot(), TinkerMaterials.cinderslime.getIngot(), TinkerMaterials.queensSlime.getIngot(),
+      TinkerMaterials.slimesteel.getIngot(), TinkerMaterials.amethystBronze.getIngot(), TinkerMaterials.pigIron.getIngot(), TinkerMaterials.roseGold.getIngot(), TinkerMaterials.alumite.getIngot(),
+      TinkerMaterials.steel.getIngot(), TinkerMaterials.cobalt.getIngot(), TinkerMaterials.ardite.getIngot(), TinkerMaterials.manyullyn.getIngot(), TinkerMaterials.hepatizon.getIngot(), TinkerMaterials.cinderslime.getIngot(), TinkerMaterials.queensSlime.getIngot(),
       TinkerMaterials.knightmetal.getIngot(), TinkerMaterials.knightslime.getIngot(),
       TinkerWorld.earthGeode.asItem(), TinkerWorld.skyGeode.asItem(), TinkerWorld.ichorGeode.asItem(), TinkerWorld.enderGeode.asItem()
     );
@@ -297,8 +299,11 @@ public class ItemTagProvider extends ItemTagProviderExtension {
     this.copy(Tags.Blocks.ORES_IN_GROUND_NETHERRACK, Tags.Items.ORES_IN_GROUND_NETHERRACK);
     this.copy(TinkerTags.BlockItems.ORES_COBALT);
     this.copy(TinkerTags.BlockItems.RAW_BLOCK_COBALT);
+    this.copy(TinkerTags.BlockItems.ORES_ARDITE);
+    this.copy(TinkerTags.BlockItems.RAW_BLOCK_ARDITE);
     this.tag(TinkerTags.Items.RAW_COBALT).add(TinkerWorld.rawCobalt.get());
-    this.tag(Tags.Items.RAW_MATERIALS).addTag(TinkerTags.Items.RAW_COBALT);
+    this.tag(TinkerTags.Items.RAW_ARDITE).add(TinkerWorld.rawArdite.get());
+    this.tag(Tags.Items.RAW_MATERIALS).addTag(TinkerTags.Items.RAW_COBALT).addTag(TinkerTags.Items.RAW_ARDITE);
 
     // wood
     this.addNonFlammableTag(TinkerWorld.greenheart);

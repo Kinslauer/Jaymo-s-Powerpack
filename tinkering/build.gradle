@@ -39,11 +39,6 @@ loom {
 def laterClientStages = [
 	'slimeknights/tconstruct/plugin/',
 	'slimeknights/tconstruct/library/client/book/',
-	'slimeknights/tconstruct/library/client/data/',
-	'slimeknights/tconstruct/tools/data/',
-	'slimeknights/tconstruct/shared/client/ClientGeneratePartTexturesCommand.java',
-	// the part texture generator's material settings
-	'slimeknights/tconstruct/library/client/materials/MaterialGeneratorInfo.java',
 ]
 
 def mantleModels = [

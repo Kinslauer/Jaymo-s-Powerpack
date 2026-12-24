@@ -113,6 +113,8 @@ import static slimeknights.tconstruct.world.TinkerWorld.configuredEarthGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.configuredEnderGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.configuredIchorGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.configuredLargeCobaltOre;
+import static slimeknights.tconstruct.world.TinkerWorld.configuredLargeArditeOre;
+import static slimeknights.tconstruct.world.TinkerWorld.configuredSmallArditeOre;
 import static slimeknights.tconstruct.world.TinkerWorld.configuredSkyGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.configuredSmallCobaltOre;
 import static slimeknights.tconstruct.world.TinkerWorld.earthGeode;
@@ -122,6 +124,8 @@ import static slimeknights.tconstruct.world.TinkerWorld.placedEarthGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.placedEnderGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.placedIchorGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.placedLargeCobaltOre;
+import static slimeknights.tconstruct.world.TinkerWorld.placedLargeArditeOre;
+import static slimeknights.tconstruct.world.TinkerWorld.placedSmallArditeOre;
 import static slimeknights.tconstruct.world.TinkerWorld.placedSkyGeode;
 import static slimeknights.tconstruct.world.TinkerWorld.placedSmallCobaltOre;
 import static slimeknights.tconstruct.world.TinkerWorld.skyGeode;
@@ -240,6 +244,9 @@ public class WorldgenProvider {
     BlockState cobaltOre = TinkerWorld.cobaltOre.get().defaultBlockState();
     context.register(configuredSmallCobaltOre, new OreFeature(netherrack, cobaltOre, 4));
     context.register(configuredLargeCobaltOre, new OreFeature(netherrack, cobaltOre, 6));
+    BlockState arditeOre = TinkerWorld.arditeOre.get().defaultBlockState();
+    context.register(configuredSmallArditeOre, new OreFeature(netherrack, arditeOre, 4));
+    context.register(configuredLargeArditeOre, new OreFeature(netherrack, arditeOre, 6));
 
     // geodes
     configureGeode(context, configuredEarthGeode, earthGeode, Blocks.CALCITE, Blocks.CLAY, TinkerWorld.steelCluster,
@@ -257,6 +264,8 @@ public class WorldgenProvider {
     // ores
     register(context, placedSmallCobaltOre, configuredSmallCobaltOre, CountPlacement.of(5), InSquarePlacement.spread(), PlacementUtils.RANGE_8_8, BiomeFilter.biome());
     register(context, placedLargeCobaltOre, configuredLargeCobaltOre, CountPlacement.of(3), InSquarePlacement.spread(), HeightRangePlacement.triangle(VerticalAnchor.absolute(8), VerticalAnchor.absolute(32)), BiomeFilter.biome());
+    register(context, placedSmallArditeOre, configuredSmallArditeOre, CountPlacement.of(3), InSquarePlacement.spread(), PlacementUtils.RANGE_8_8, BiomeFilter.biome());
+    register(context, placedLargeArditeOre, configuredLargeArditeOre, CountPlacement.of(3), InSquarePlacement.spread(), HeightRangePlacement.triangle(VerticalAnchor.belowTop(32), VerticalAnchor.belowTop(8)), BiomeFilter.biome());
 
     // geodes
     placeGeode(context, placedEarthGeode, configuredEarthGeode, RarityFilter.onAverageOnceEvery(256), HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(6),  VerticalAnchor.aboveBottom(54)));

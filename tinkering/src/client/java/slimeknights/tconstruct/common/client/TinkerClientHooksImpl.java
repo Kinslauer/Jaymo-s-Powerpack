@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.client.book.BookScreenOpener;
 import slimeknights.tconstruct.common.TinkerClientHooks;
+import slimeknights.tconstruct.shared.client.ClientGeneratePartTexturesCommand;
 import slimeknights.tconstruct.shared.item.TinkerBookItem.BookType;
 import slimeknights.tconstruct.shared.network.GeneratePartTexturesPacket.Operation;
 import slimeknights.tconstruct.tables.client.inventory.BaseTabbedScreen;
@@ -63,6 +64,6 @@ public final class TinkerClientHooksImpl implements TinkerClientHooks.Client {
 
   @Override
   public void generatePartTextures(Operation operation, String modId, String materialPath) {
-    // the part texture generator arrives with the gadgets and books
+    ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath);
   }
 }

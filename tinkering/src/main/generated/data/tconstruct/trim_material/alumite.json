@@ -1,0 +1,12 @@
+{
+  "description": {
+    "color": "#C49AAE",
+    "translate": "trim_material.tconstruct.format",
+    "with": [
+      {
+        "translate": "material.tconstruct.alumite"
+      }
+    ]
+  },
+  "palette_id": "tconstruct:alumite"
+}

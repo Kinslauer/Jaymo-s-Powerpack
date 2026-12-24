@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "tconstruct:ardite_ingot",
+  "key": {
+    "#": "#c:nuggets/ardite",
+    "*": "tconstruct:ardite_nugget"
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "id": "tconstruct:ardite_ingot"
+  }
+}

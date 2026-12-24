@@ -37,6 +37,8 @@ public final class WorldAdditions {
     // ore
     BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedSmallCobaltOre);
     BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedLargeCobaltOre);
+    BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedSmallArditeOre);
+    BiomeModifications.addFeature(nether, Decoration.UNDERGROUND_DECORATION, TinkerWorld.placedLargeArditeOre);
     // geodes
     BiomeModifications.addFeature(overworld, Decoration.LOCAL_MODIFICATIONS, TinkerWorld.placedEarthGeode);
     BiomeModifications.addFeature(overworld.and(water.negate()), Decoration.LOCAL_MODIFICATIONS, TinkerWorld.placedSkyGeode);

@@ -1,6 +1,8 @@
 {
   "values": [
     "#c:storage_blocks/cobalt",
+    "#c:storage_blocks/ardite",
+    "#c:storage_blocks/alumite",
     "#c:storage_blocks/steel",
     "#c:storage_blocks/slimesteel",
     "#c:storage_blocks/amethyst_bronze",
@@ -13,6 +15,7 @@
     "#c:storage_blocks/knightmetal",
     "#c:storage_blocks/knightslime",
     "#c:storage_blocks/raw_cobalt",
+    "#c:storage_blocks/raw_ardite",
     "tconstruct:fake_storage_block"
   ]
 }

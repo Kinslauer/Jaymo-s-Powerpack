@@ -42,8 +42,8 @@ import static slimeknights.tconstruct.TConstruct.getResource;
  */
 @SuppressWarnings("unused")
 public final class TinkerMaterials extends TinkerModule {
-  public static final MetalItemObject cobalt, steel;
-  public static final MetalItemObject slimesteel, amethystBronze, roseGold, pigIron;
+  public static final MetalItemObject cobalt, ardite, steel;
+  public static final MetalItemObject slimesteel, amethystBronze, roseGold, pigIron, alumite;
   public static final MetalItemObject cinderslime, queensSlime, manyullyn, hepatizon;
   public static final MetalItemObject knightmetal, knightslime;
 
@@ -54,12 +54,14 @@ public final class TinkerMaterials extends TinkerModule {
     Function<Block, BlockItem> slimeItem = block -> TaggedTooltipBlockItem.beaconBase(block, ITEM_PROPS, slime);
     // ores
     cobalt = BLOCKS.registerMetal("cobalt").block(metalBuilder(MapColor.COLOR_BLUE));
+    ardite = BLOCKS.registerMetal("ardite").block(metalBuilder(MapColor.COLOR_ORANGE));
     steel = BLOCKS.registerMetal("steel").block(metalBuilder(MapColor.STONE));
     // tier 3
     slimesteel     = BLOCKS.registerMetal("slimesteel"     ).blockItem(slimeItem).block(() -> new SlimesteelBlock(metalBuilder(MapColor.WARPED_WART_BLOCK).noOcclusion()));
     amethystBronze = BLOCKS.registerMetal("amethyst_bronze").blockItem(metalItem).block(metalBuilder(MapColor.COLOR_PURPLE));
     roseGold       = BLOCKS.registerMetal("rose_gold"      ).blockItem(metalItem).block(metalBuilder(MapColor.TERRACOTTA_WHITE));
     pigIron        = BLOCKS.registerMetal("pig_iron"       ).blockItem(metalItem).block(() -> new OrientableBlock(metalBuilder(MapColor.COLOR_PINK)));
+    alumite        = BLOCKS.registerMetal("alumite"        ).blockItem(metalItem).block(metalBuilder(MapColor.TERRACOTTA_MAGENTA));
     // tier 4
     cinderslime = BLOCKS.registerMetal("cinderslime" ).blockItem(slimeItem).block(() -> new SlimesteelBlock(metalBuilder(MapColor.COLOR_ORANGE).sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
     queensSlime = BLOCKS.registerMetal("queens_slime").blockItem(metalItem).block(metalBuilder(MapColor.COLOR_GREEN).sound(SoundType.NETHERITE_BLOCK));
@@ -117,6 +119,7 @@ public final class TinkerMaterials extends TinkerModule {
     // natural ores
     output.accept(copperNugget);
     accept(output, cobalt);
+    accept(output, ardite);
     accept(output, steel);
     output.accept(debrisNugget);
     // mod alloys
@@ -124,6 +127,7 @@ public final class TinkerMaterials extends TinkerModule {
     accept(output, amethystBronze);
     accept(output, roseGold);
     accept(output, pigIron);
+    accept(output, alumite);
     accept(output, cinderslime);
     accept(output, queensSlime);
     accept(output, manyullyn);

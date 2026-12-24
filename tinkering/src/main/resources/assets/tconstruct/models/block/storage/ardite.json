@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "tconstruct:block/storage/ardite_top",
+    "side": "tconstruct:block/storage/ardite"
+  }
+}

@@ -107,10 +107,17 @@
   "block.tconstruct.cobalt_ore": "Nether Cobalt Ore",
   "item.tconstruct.raw_cobalt": "Raw Cobalt",
   "block.tconstruct.raw_cobalt_block": "Block of Raw Cobalt",
+  "block.tconstruct.ardite_ore": "Nether Ardite Ore",
+  "item.tconstruct.raw_ardite": "Raw Ardite",
+  "block.tconstruct.raw_ardite_block": "Block of Raw Ardite",
 
   "block.tconstruct.cobalt_block": "Block of Cobalt",
   "item.tconstruct.cobalt_ingot": "Cobalt Ingot",
   "item.tconstruct.cobalt_nugget": "Cobalt Nugget",
+
+  "block.tconstruct.ardite_block": "Block of Ardite",
+  "item.tconstruct.ardite_ingot": "Ardite Ingot",
+  "item.tconstruct.ardite_nugget": "Ardite Nugget",
 
   "block.tconstruct.steel_block": "Block of Steel",
   "item.tconstruct.steel_ingot": "Steel Ingot",
@@ -122,6 +129,10 @@
   "block.tconstruct.slimesteel_block": "Block of Slimesteel",
   "item.tconstruct.slimesteel_ingot": "Slimesteel Ingot",
   "item.tconstruct.slimesteel_nugget": "Slimesteel Nugget",
+
+  "block.tconstruct.alumite_block": "Block of Alumite",
+  "item.tconstruct.alumite_ingot": "Alumite Ingot",
+  "item.tconstruct.alumite_nugget": "Alumite Nugget",
 
   "block.tconstruct.amethyst_bronze_block": "Block of Amethyst Bronze",
   "item.tconstruct.amethyst_bronze_ingot": "Amethyst Bronze Ingot",
@@ -699,6 +710,18 @@
   "fluid.tconstruct.flowing_molten_cobalt": "Flowing Molten Cobalt",
   "item.tconstruct.molten_cobalt_bucket": "Molten Cobalt Bucket",
   "fluid.tconstruct.molten_cobalt.fluid_effect": "Inhaling the lingering cloud is the safest way to use molten cobalt for haste, or just use it as a weapon.",
+
+  "block.tconstruct.molten_ardite_fluid": "Molten Ardite",
+  "fluid.tconstruct.molten_ardite": "Molten Ardite",
+  "fluid.tconstruct.flowing_molten_ardite": "Flowing Molten Ardite",
+  "item.tconstruct.molten_ardite_bucket": "Molten Ardite Bucket",
+  "fluid.tconstruct.molten_ardite.fluid_effect": "Splash it on yourself for the strength of the deep Nether, if you can stand the burn.",
+
+  "block.tconstruct.molten_alumite_fluid": "Molten Alumite",
+  "fluid.tconstruct.molten_alumite": "Molten Alumite",
+  "fluid.tconstruct.flowing_molten_alumite": "Flowing Molten Alumite",
+  "item.tconstruct.molten_alumite_bucket": "Molten Alumite Bucket",
+  "fluid.tconstruct.molten_alumite.fluid_effect": "Sets on the skin like glaze, so what comes next hurts less.",
 
   "block.tconstruct.molten_debris_fluid": "Molten Debris",
   "fluid.tconstruct.molten_debris": "Molten Debris",
@@ -2092,6 +2115,10 @@
   "material.tconstruct.slimesteel.flavor": "You must steal the slime to get slimesteel.",
   "material.tconstruct.slimesteel.encyclopedia": "Grants 25 extra overslime, +50% of the total per level.",
 
+  "material.tconstruct.alumite": "Alumite",
+  "material.tconstruct.alumite.flavor": "Iron and obsidian, fired in clay till they agree.",
+  "material.tconstruct.alumite.encyclopedia": "The more worn it is, the less it wears. Close to breaking, a third of the wear is shrugged off at level 1, and more with each level.",
+
   "material.tconstruct.nahuatl": "Nahuatl",
   "material.tconstruct.nahuatl.flavor": "This is not an obsidian part, if it was it would say \"Obsidian.\"",
   "material.tconstruct.nahuatl.encyclopedia": "Causes 1 damage per second over time for 2 seconds per level. Consecutive hits add instead of replacing the time.",
@@ -2131,6 +2158,12 @@
   "material.tconstruct.cobalt.encyclopedia.melee_harvest": "Boosts mining and attack speed by 8% per level.",
   "material.tconstruct.cobalt.encyclopedia.ranged": "Boosts drawspeed and velocity by +0.03 per level.",
   "material.tconstruct.cobalt.encyclopedia.armor": "Reduces damage from melee attacks by 8% per level, and boosts movement speed when using items by 5% per max level.",
+
+  "material.tconstruct.ardite": "Ardite",
+  "material.tconstruct.ardite.flavor": "Cobalt's hot-headed neighbour from under the Nether's roof.",
+  "material.tconstruct.ardite.encyclopedia.melee_harvest": "Each plain rock broken has a 15% chance per level to mend 1 durability.",
+  "material.tconstruct.ardite.encyclopedia.ranged": "Arrows hit with extra knockback.",
+  "material.tconstruct.ardite.encyclopedia.armor": "Grants 8% protection per level against fire, and shortens burning.",
 
   "material.tconstruct.kobold": "Kobold",
   "material.tconstruct.kobold.flavor": "Like discarded scales of a shimmering creature",
@@ -3484,6 +3517,14 @@
   "modifier.tconstruct.ductile": "Ductile",
   "modifier.tconstruct.ductile.flavor": "Reshapes well!",
   "modifier.tconstruct.ductile.description": "Tool is longer lasting, damages more and is tougher",
+
+  "modifier.tconstruct.stonefed": "Stonefed",
+  "modifier.tconstruct.stonefed.flavor": "It eats what it breaks!",
+  "modifier.tconstruct.stonefed.description": "Breaking plain rock sometimes mends the tool",
+
+  "modifier.tconstruct.kilnhard": "Kiln-Hard",
+  "modifier.tconstruct.kilnhard.flavor": "Twice fired, hard to finish!",
+  "modifier.tconstruct.kilnhard.description": "The more worn it is, the less it wears",
   "modifier.tconstruct.maintained": "Maintained",
   "modifier.tconstruct.maintained.flavor": "Stays Sharper, Longer!",
   "modifier.tconstruct.maintained.description": "Tool mines faster when at higher durability",

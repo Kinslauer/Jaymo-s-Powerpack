@@ -1,0 +1,11 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cast": "#c:storage_blocks/iron",
+  "cast_consumed": true,
+  "cooling_time": 254,
+  "fluid": {
+    "amount": 900,
+    "tag": "tconstruct:blazing_blood"
+  },
+  "result": "tconstruct:steel_block"
+}

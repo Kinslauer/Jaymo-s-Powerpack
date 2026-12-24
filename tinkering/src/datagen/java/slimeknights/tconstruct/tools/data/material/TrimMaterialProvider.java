@@ -35,6 +35,8 @@ public class TrimMaterialProvider {
     material(context, MaterialIds.roseGold,       TinkerMaterials.roseGold,       0xF7CDBB, 0.1f); // quartz
     
     material(context, MaterialIds.cobalt,      TinkerMaterials.cobalt,      0x2376dd, 0.9f); // lapis
+    material(context, MaterialIds.ardite,      TinkerMaterials.ardite,      0xD66113, 0.5f); // copper
+    material(context, MaterialIds.alumite,     TinkerMaterials.alumite,     0xC49AAE, 0.2f); // iron
     material(context, MaterialIds.steel,       TinkerMaterials.steel,       0x959595, 0.2F); // iron
     material(context, MaterialIds.manyullyn,   TinkerMaterials.manyullyn,   0x9261cc, 1.0f); // amethyst
     material(context, MaterialIds.hepatizon,   TinkerMaterials.hepatizon,   0x60496b, 0.3f); // netherite
