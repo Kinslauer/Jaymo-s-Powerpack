@@ -68,15 +68,16 @@ public final class ValorLook {
 	/**
 	 * A coating up: its look, rank, bent (-1 before Tempered), origin, whether King's, its soul colour, how far its plates have grown in
 	 * (0-1). A Solmeri's {@link Gravitas} is one too: its {@code shape} (-1: a Valor), its reach the rank, its ruler's lines the
-	 * King's, and whether the plates {@code glint} now.
+	 * King's, and whether the plates {@code glint} now; a lodestone's ({@code lode}) has dark red bands through its gold (Andy's pick,
+	 * 2026-12-24).
 	 */
-	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow, int shape, boolean glint) {
+	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow, int shape, boolean glint, boolean lode) {
 		Identifier coat() {
-			return this.gravitas() ? solmeri("" + rank) : texture(look, "_" + rank);
+			return this.gravitas() ? solmeri((lode ? "lode_" : "") + rank) : texture(look, "_" + rank);
 		}
 
 		Identifier veins() {
-			return this.gravitas() ? solmeri("veins_" + rank) : texture(look, "_veins_" + rank);
+			return this.gravitas() ? solmeri((lode ? "lode_" : "") + "veins_" + rank) : texture(look, "_veins_" + rank);
 		}
 
 		boolean gravitas() {
@@ -148,13 +149,14 @@ public final class ValorLook {
 		int left = (shows & Gravitas.UP) == 0 ? -1 : Gravitas.left(entity);
 		float grow = ValorPlates.grow(entity, up || left >= 0);
 		if (left >= 0) {
-			return new Coat(0, left, -1, -1, (shows & Gravitas.RULES) != 0, SOLMERI_LINES, grow, gravitas.kind().ordinal(), (shows & Gravitas.GLINTS) != 0);
+			return new Coat(0, left, -1, -1, (shows & Gravitas.RULES) != 0, SOLMERI_LINES, grow, gravitas.kind().ordinal(), (shows & Gravitas.GLINTS) != 0,
+				Gravitas.lodestone(entity));
 		}
 		if (!up) {
 			return null;
 		}
 		return new Coat(data.look(), Mth.clamp(data.rank(), 0, 4), data.rank() >= Valor.TEMPERED ? data.bent() : -1, data.origin(),
-			(bits & Valor.KINGS) != 0, data.soulColor(), grow, -1, false);
+			(bits & Valor.KINGS) != 0, data.soulColor(), grow, -1, false, false);
 	}
 
 	/** The King's lines' colour now: the soul colour, lifted so a dark one still glows, beating. */

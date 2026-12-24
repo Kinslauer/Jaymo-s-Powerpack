@@ -437,5 +437,9 @@
   "talk.jaymospowers.solmeri.bell.before": "There's an old man on the north shore with his boots off. We walk round him. You might not have to.",
   "item.jaymospowers.solmere_bell": "Bell from the Sea Floor",
   "item.jaymospowers.harrods_pick": "Harrod's Pick",
-  "item.jaymospowers.harrods_pick.lore": "The handle is worn to the shape of a smaller hand than his."
+  "item.jaymospowers.harrods_pick.lore": "The handle is worn to the shape of a smaller hand than his.",
+  "talk.jaymospowers.solmeri.ask.lodestones": "Some of you have red bands through the gold.",
+  "talk.jaymospowers.solmeri.answer.lodestones.0": "Lodestones. The iron comes when they call it, and we give them their due for that. But it is not Gravitas, and it is nothing to hold your arms out over.",
+  "talk.jaymospowers.solmeri.answer.lodestones.1": "One in twenty of us is born with the bands. Respect them, yes. Envy them, no. Only the gold counts.",
+  "talk.jaymospowers.solmeri.answer.lodestones.2": "My cousin can tear a gate off its hinges without touching it. Fine. Can she hold her arm out beside mine? That is what counts here."
 }

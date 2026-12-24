@@ -66,6 +66,8 @@ public class PowerScreen extends Screen {
 	public static final int COLOR_TEXT = 0xFFE0E0E8;
 	public static final int COLOR_DIM = 0xFF8A8A98;
 	public static final int COLOR_GOLD = 0xFFFFD54A;
+	/** A lodestone's moves on the Gravitas page: the dark red of their bands. */
+	private static final int LODE_COLOR = 0xFFD8504A;
 	public static final int COLOR_BAR_BACK = 0xFF141418;
 	/** The inner canvas: inset from the window's edges, below the title. */
 	private static final int CANVAS_X = 7, CANVAS_Y = 18;
@@ -949,26 +951,32 @@ public class PowerScreen extends Screen {
 		return gravitasTop() + slot % 4 * (SLOT + 4);
 	}
 
-	/** A slot clicked: the next move learned goes in it (one sitting elsewhere changes places); right click empties it. */
+	/**
+	 * A slot clicked: the next move learned goes in it, then (a lodestone's) Polestar's, then nothing (one sitting elsewhere changes
+	 * places); right click empties it.
+	 */
 	private void cycle(int slot, boolean clear) {
 		if (this.minecraft.player == null) {
 			return;
 		}
 		var kit = com.jaymospowers.mortal.gravitas.GravitasKit.of(this.minecraft.player);
-		var all = com.jaymospowers.mortal.gravitas.GravitasMove.all();
+		List<String> order = new ArrayList<>();
+		for (var move : com.jaymospowers.mortal.gravitas.GravitasMove.all()) {
+			if (kit.knows(move)) {
+				order.add(move.id());
+			}
+		}
+		if (com.jaymospowers.mortal.gravitas.Lodestones.is(this.minecraft.player)) {
+			for (var move : com.jaymospowers.mortal.gravitas.LodeMove.all()) {
+				order.add(move.id());
+			}
+		}
 		String next = "";
 		if (!clear) {
-			var now = kit.slot(slot);
-			int from = now == null ? -1 : now.ordinal();
-			for (int i = 1; i <= all.length; i++) {
-				int n = from + i;
-				if (n >= all.length) {
-					break;
-				}
-				if (kit.knows(all[n])) {
-					next = all[n].id();
-					break;
-				}
+			String now = slot < kit.slots().size() ? kit.slots().get(slot) : "";
+			int from = order.indexOf(now);
+			if (from + 1 < order.size()) {
+				next = order.get(from + 1);
 			}
 		}
 		ClientPlayNetworking.send(new com.jaymospowers.mortal.gravitas.GravitasKit.SetSlot(slot, next));
@@ -1016,8 +1024,35 @@ public class PowerScreen extends Screen {
 		y += 22;
 		line(graphics, Component.translatable("screen.jaymospowers.gravitas.keys"), gravitasX(0), y, gravitasW(), COLOR_DIM);
 		line(graphics, Component.translatable("screen.jaymospowers.gravitas.sneak_keys"), gravitasX(4), y, gravitasW(), COLOR_DIM);
+		boolean lodestone = com.jaymospowers.mortal.gravitas.Lodestones.is(player);
+		boolean grown = com.jaymospowers.mortal.gravitas.Lodestones.grown(player);
 		for (int slot = 0; slot < com.jaymospowers.mortal.gravitas.GravitasKit.SLOTS; slot++) {
 			int sx = gravitasX(slot), sy = gravitasY(slot);
+			var lode = lodestone ? kit.lode(slot) : null;
+			if (lode != null) {
+				// a lodestone's: Polestar's kit, as strong as the alien's (Lodestar's over the shoulder)
+				if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+					graphics.fill(sx, sy, sx + gravitasW(), sy + SLOT, 0x20FFFFFF);
+				}
+				well(graphics, sx, sy);
+				graphics.centeredText(this.font, JaymosPowersClient.keyMapping(PowerKey.byIndex(slot % 4)).getTranslatedKeyMessage(), sx + SLOT / 2, sy + 5,
+					LODE_COLOR);
+				int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 3;
+				boolean star = grown && !lode.staysPolestar();
+				line(graphics, com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode), tx, sy + 1, tw, COLOR_TEXT);
+				line(graphics, Component.translatable(star ? "screen.jaymospowers.gravitas.lodestar" : "screen.jaymospowers.gravitas.polestar"), tx, sy + 10, tw,
+					LODE_COLOR);
+				if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
+					hover.clear();
+					hoverTitle = com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode);
+					hover.add(Component.translatable("gravitas.jaymospowers." + lode.id() + (star ? ".grown" : "") + ".desc"));
+					if (!star && !lode.staysPolestar()) {
+						hover.add(Component.translatable("screen.jaymospowers.gravitas.grows", Component.translatable("gravitas.jaymospowers." + lode.id() + ".grown")));
+					}
+					hover.add(Component.translatable("screen.jaymospowers.gravitas.click"));
+				}
+				continue;
+			}
 			var move = kit.slot(slot);
 			boolean open = move != null && move.reach <= reach;
 			if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
@@ -1047,6 +1082,14 @@ public class PowerScreen extends Screen {
 					}
 				}
 				hover.add(Component.translatable("screen.jaymospowers.gravitas.click"));
+			}
+		}
+		if (lodestone) {
+			// C: Lodestar's pole, once the gold is over the shoulder
+			int py = gravitasY(3) + SLOT + 6;
+			if (py + 9 <= cy() + canvasH()) {
+				line(graphics, Component.translatable(grown ? "screen.jaymospowers.gravitas.pole" : "screen.jaymospowers.gravitas.pole_waits",
+					JaymosPowersClient.ultimateKey().getTranslatedKeyMessage()), x, py, w, grown ? LODE_COLOR : COLOR_DIM);
 			}
 		}
 		if (hoverTitle != null) {

@@ -64,7 +64,8 @@ import org.jspecify.annotations.Nullable;
  * empty until a child is born to it ({@link #BIRTH_EVERY}), who grows up there.</li>
  * <li><b>Golden arms.</b> Every one of them has Gravitas, some more of it than others ({@link SolmereArms}, Kingdoms' {@code Gravitas}).</li>
  * <li><b>The Gravitas moves</b> (Andy's picks, 2026-12-24): in a fight, now and then one of the moves their gold has reached
- * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them.</li>
+ * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them. A
+ * lodestone among them (one in twenty, dark red bands through the gold) fights with Polestar's kit too ({@code mortal.gravitas.Lodestones}).</li>
  * <li><b>Children</b> fly, and nothing hurts them.</li>
  * <li><b>Whom they fight</b> ({@link #foe}): a visitor who crossed them ({@link SolmereVisitors}), whoever struck them, the one
  * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}); those out conquering, whom {@link SolmereCampaign} says. Never one of
@@ -616,6 +617,8 @@ public final class Solmeri {
 			RUSH[standing], false));
 		// (Andy's picks, 2026-12-24) the Gravitas moves their gold has reached, in place of the blasts they never throw
 		com.jaymospowers.mortal.gravitas.GravitasActs.npc(level, mob, foe, standing);
+		// (Andy's picks, 2026-12-24) a lodestone among them pulls, throws back, tears iron out of walls and turns arrows
+		com.jaymospowers.mortal.gravitas.Lodestones.npc(level, mob, foe);
 	}
 
 	// ---- idle -----------------------------------------------------------------------------------------------------------

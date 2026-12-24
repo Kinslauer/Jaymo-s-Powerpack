@@ -52,6 +52,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>A tenth as strong at first</b> (Andy: "they should start ten times weaker than default"): each move grows by landing it,
  * to full ({@link #FULL}) after {@link #FULL} landings at least {@link #SKILL_SPACING} ticks apart. Full is half of
  * Viltrumite's own strength (Andy's pick).</li>
+ * <li><b>A lodestone's</b> ({@link Lodestones}, one in twenty of the blood): Polestar's kit ({@link LodeMove}) goes in the same slots,
+ * known from birth; the first four start on Sneak with each key.</li>
  * </ul>
  * Only those born to the blood have them: a throne winner with Gravitas keeps their own power and none of these (Andy's pick),
  * and a Solmeri wearing the Xeno-Band has the band's power and none of these while it's on.
@@ -71,13 +73,17 @@ public final class GravitasKit {
 	/** A move's least strength, new. */
 	public static final float LEAST = 0.1F;
 
-	/** Points earned, each learned move's landings, and what sits in each slot ("" for nothing). */
-	public record Kit(int points, Map<String, Integer> skill, List<String> slots) {
+	/**
+	 * Points earned, each learned move's landings, and what sits in each slot ("" for nothing, a {@link LodeMove}'s id for a
+	 * lodestone's); {@code lode}: a lodestone's moves have been put in the slots once (so one taken out stays out).
+	 */
+	public record Kit(int points, Map<String, Integer> skill, List<String> slots, boolean lode) {
 		static final Codec<Kit> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("points").forGetter(Kit::points),
 			Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("skill").forGetter(Kit::skill),
-			Codec.STRING.listOf().fieldOf("slots").forGetter(Kit::slots)).apply(i, Kit::new));
-		public static final Kit NONE = new Kit(0, Map.of(), List.of());
+			Codec.STRING.listOf().fieldOf("slots").forGetter(Kit::slots),
+			Codec.BOOL.optionalFieldOf("lode", false).forGetter(Kit::lode)).apply(i, Kit::new));
+		public static final Kit NONE = new Kit(0, Map.of(), List.of(), false);
 
 		public boolean knows(GravitasMove move) {
 			return this.skill.containsKey(move.id());
@@ -90,6 +96,11 @@ public final class GravitasKit {
 		/** What sits in slot {@code slot}, or null. */
 		public @Nullable GravitasMove slot(int slot) {
 			return slot >= 0 && slot < this.slots.size() ? GravitasMove.byId(this.slots.get(slot)) : null;
+		}
+
+		/** The lodestone's move in slot {@code slot}, or null. */
+		public @Nullable LodeMove lode(int slot) {
+			return slot >= 0 && slot < this.slots.size() ? LodeMove.byId(this.slots.get(slot)) : null;
 		}
 
 		public float strength(GravitasMove move) {
@@ -133,6 +144,7 @@ public final class GravitasKit {
 
 	public static void init() {
 		GravitasActs.init();
+		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
 		ServerTickEvents.END_SERVER_TICK.register(GravitasKit::tick);
@@ -197,6 +209,11 @@ public final class GravitasKit {
 		if (!down) {
 			int slot = pace.down[k];
 			pace.down[k] = -1;
+			LodeMove lode = of(player).lode(slot);
+			if (lode != null && lode.held) {
+				Lodestones.key(player, lode, false);
+				return;
+			}
 			GravitasMove move = of(player).slot(slot);
 			if (move != null && move.held) {
 				GravitasActs.release(level, player, move);
@@ -209,6 +226,18 @@ public final class GravitasKit {
 		int slot = k + (player.isShiftKeyDown() ? 4 : 0);
 		pace.down[k] = slot;
 		Kit kit = start(player);
+		LodeMove lode = kit.lode(slot);
+		if (lode != null && Lodestones.is(player)) {
+			long wait = Lodestones.waiting(player, lode);
+			if (wait > 0L) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", Lodestones.name(player, lode), (wait + 19L) / 20L)
+					.withStyle(ChatFormatting.GRAY));
+			} else if (Lodestones.key(player, lode, true)) {
+				player.sendOverlayMessage(Lodestones.name(player, lode).copy().withColor(Lodestones.COLOR));
+				used(player, pace, level.getGameTime());
+			}
+			return;
+		}
 		GravitasMove move = kit.slot(slot);
 		if (move == null || !kit.knows(move)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.empty").withStyle(ChatFormatting.GRAY));
@@ -243,25 +272,31 @@ public final class GravitasKit {
 		}
 		Kit kit = start(player);
 		GravitasMove move = GravitasMove.byId(id);
-		if (move != null && !kit.knows(move)) {
+		LodeMove lode = LodeMove.byId(id);
+		if (move != null && !kit.knows(move) || lode != null && !Lodestones.is(player)) {
 			return;
 		}
+		String put = move != null ? move.id() : lode != null ? lode.id() : "";
 		List<String> slots = new ArrayList<>(kit.slots());
 		String was = slots.get(slot);
-		if (move != null) {
-			int other = slots.indexOf(move.id());
+		if (!put.isEmpty()) {
+			int other = slots.indexOf(put);
 			if (other >= 0) {
 				slots.set(other, was);
 			}
 		}
-		slots.set(slot, move == null ? "" : move.id());
-		player.setAttached(KIT, new Kit(kit.points(), kit.skill(), List.copyOf(slots)));
+		slots.set(slot, put);
+		player.setAttached(KIT, new Kit(kit.points(), kit.skill(), List.copyOf(slots), kit.lode()));
 	}
 
-	/** {@code player}'s kit, made sound: eight slots, and Sonic Punch known (the start of it). */
+	/**
+	 * {@code player}'s kit, made sound: eight slots, and Sonic Punch known (the start of it); a lodestone's Pull, Repel, Lift and Field
+	 * put on Sneak with R, G, V and B the first time (Pin and Ride wait on the Gravitas page).
+	 */
 	static Kit start(ServerPlayer player) {
 		Kit kit = of(player);
-		if (kit.slots().size() == SLOTS && kit.knows(GravitasMove.SONIC_PUNCH)) {
+		boolean seed = !kit.lode() && Lodestones.is(player);
+		if (kit.slots().size() == SLOTS && kit.knows(GravitasMove.SONIC_PUNCH) && !seed) {
 			return kit;
 		}
 		List<String> slots = new ArrayList<>(kit.slots());
@@ -281,7 +316,19 @@ public final class GravitasKit {
 				}
 			}
 		}
-		kit = new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots));
+		if (seed) {
+			LodeMove[] first = {LodeMove.PULL, LodeMove.REPEL, LodeMove.LIFT, LodeMove.FIELD};
+			for (int i = 0; i < first.length; i++) {
+				if (slots.contains(first[i].id())) {
+					continue;
+				}
+				int at = slots.get(4 + i).isEmpty() ? 4 + i : slots.indexOf("");
+				if (at >= 0) {
+					slots.set(at, first[i].id());
+				}
+			}
+		}
+		kit = new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots), kit.lode() || seed);
 		player.setAttached(KIT, kit);
 		return kit;
 	}
@@ -310,7 +357,7 @@ public final class GravitasKit {
 				pace.allowance = Math.min(PRACTICE_BANK, pace.allowance + PRACTICE_PER_POINT);
 			}
 			if (points != kit.points()) {
-				kit = new Kit(points, kit.skill(), kit.slots());
+				kit = new Kit(points, kit.skill(), kit.slots(), kit.lode());
 				player.setAttached(KIT, kit);
 			}
 			learn(player);
@@ -329,7 +376,7 @@ public final class GravitasKit {
 			if (empty >= 0 && !slots.contains(next.id())) {
 				slots.set(empty, next.id());
 			}
-			kit = new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots));
+			kit = new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots), kit.lode());
 			player.setAttached(KIT, kit);
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.learned", name(next)).withStyle(ChatFormatting.GOLD));
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5F, 1.6F);
@@ -345,7 +392,7 @@ public final class GravitasKit {
 		pace.used = now;
 		pace.allowance--;
 		Kit kit = of(player);
-		player.setAttached(KIT, new Kit(kit.points() + 1, kit.skill(), kit.slots()));
+		player.setAttached(KIT, new Kit(kit.points() + 1, kit.skill(), kit.slots(), kit.lode()));
 		learn(player);
 	}
 
@@ -367,7 +414,7 @@ public final class GravitasKit {
 		}
 		Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
 		skill.put(move.id(), had + 1);
-		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), kit.slots()));
+		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), kit.slots(), kit.lode()));
 		if (had + 1 == FULL) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.full", name(move)).withStyle(ChatFormatting.GOLD));
 		}
@@ -387,6 +434,7 @@ public final class GravitasKit {
 				}
 			}
 		}
-		player.setAttached(KIT, new Kit(Math.max(kit.points(), LEARN_AT[LEARN_AT.length - 1]), Map.copyOf(skill), List.copyOf(slots)));
+		player.setAttached(KIT, new Kit(Math.max(kit.points(), LEARN_AT[LEARN_AT.length - 1]), Map.copyOf(skill), List.copyOf(slots), kit.lode()));
+		Lodestones.reset(player);
 	}
 }

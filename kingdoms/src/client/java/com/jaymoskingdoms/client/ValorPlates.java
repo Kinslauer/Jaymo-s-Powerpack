@@ -38,7 +38,7 @@ import net.minecraft.world.entity.LivingEntity;
  * shooting up from under the feet, shortening into its sheet as it slams home), several rising at once, the hand's first;</li>
  * <li>Haze has none: it's a shimmer, not a shell.</li>
  * </ul>
- * The Solmeri's {@link Gravitas} has three sets of its own, in one gold: bands, scales and long plates ({@link #solmeri(int)}).
+ * The Solmeri's {@link Gravitas} has three sets of its own, in one gold: bands, scales and long plates ({@link #solmeri(int, boolean)}); a lodestone's are banded dark red.
  * Under King's coating the plates glint in the soul colour. Textures from {@code tools/gen_valor_coats.py}.
  */
 public final class ValorPlates {
@@ -111,7 +111,7 @@ public final class ValorPlates {
 	 */
 	static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, boolean right, boolean slim, ValorLook.Coat coat,
 		float out, int glow) {
-		Set set = coat.gravitas() ? solmeri(coat.shape()) : set(coat.look());
+		Set set = coat.gravitas() ? solmeri(coat.shape(), coat.lode()) : set(coat.look());
 		if (set == null || coat.grow() <= 0.0F) {
 			return;
 		}
@@ -195,10 +195,11 @@ public final class ValorPlates {
 			JaymosKingdoms.id("textures/entity/valor/plate_" + kind.artKey() + "_glow.png")));
 	}
 
-	/** The Solmeri's plates of one shape ({@link Gravitas.Shape}), made once. */
-	private static Set solmeri(int shape) {
+	/** The Solmeri's plates of one shape ({@link Gravitas.Shape}), made once; a lodestone's with dark red bands through the gold. */
+	private static Set solmeri(int shape, boolean lode) {
 		Gravitas.Shape kind = Gravitas.Shape.values()[Mth.clamp(shape, 0, Gravitas.Shape.values().length - 1)];
-		return SOLMERI.computeIfAbsent(kind.ordinal(), k -> new Set(plates(kind), box(), JaymosKingdoms.id("textures/entity/valor/plate_solmeri_" + kind.key() + ".png"),
+		return SOLMERI.computeIfAbsent(kind.ordinal() * 2 + (lode ? 1 : 0), k -> new Set(plates(kind), box(),
+			JaymosKingdoms.id("textures/entity/valor/plate_solmeri_" + kind.key() + (lode ? "_lode" : "") + ".png"),
 			JaymosKingdoms.id("textures/entity/valor/plate_solmeri_" + kind.key() + "_glow.png")));
 	}
 
