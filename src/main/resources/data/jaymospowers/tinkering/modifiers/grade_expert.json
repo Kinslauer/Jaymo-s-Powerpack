@@ -1,0 +1,36 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "show_in_tooltips": "advanced",
+  "modules": [
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "multiply_all",
+      "stat": "tconstruct:durability",
+      "flat": 0.1
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "multiply_all",
+      "stat": "tconstruct:mining_speed",
+      "flat": 0.1
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "add",
+      "stat": "tconstruct:attack_damage",
+      "flat": 0.5
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "add",
+      "stat": "tconstruct:attack_speed",
+      "flat": 0.05
+    },
+    {
+      "type": "tconstruct:stat_boost",
+      "operation": "add",
+      "stat": "tconstruct:armor",
+      "flat": 0.5
+    }
+  ]
+}

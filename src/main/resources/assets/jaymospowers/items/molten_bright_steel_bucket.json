@@ -1,0 +1,8 @@
+{
+  "model": {
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": "jaymospowers:molten_bright_steel",
+    "flip_gas": false
+  }
+}

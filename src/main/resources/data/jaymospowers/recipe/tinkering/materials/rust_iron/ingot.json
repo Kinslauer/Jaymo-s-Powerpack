@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:rust_iron_ingot",
+  "material": "jaymospowers:rust_iron",
+  "needed": 1,
+  "value": 1
+}

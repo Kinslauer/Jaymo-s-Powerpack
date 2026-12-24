@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:null_iron",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_null_iron"
+  },
+  "temperature": 1500
+}

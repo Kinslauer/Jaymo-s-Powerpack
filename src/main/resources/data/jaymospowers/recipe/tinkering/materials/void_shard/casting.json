@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_void_shard"
+  },
+  "output": "jaymospowers:void_shard",
+  "temperature": 1400
+}

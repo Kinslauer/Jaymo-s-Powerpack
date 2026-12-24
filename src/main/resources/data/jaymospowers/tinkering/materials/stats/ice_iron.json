@@ -1,0 +1,17 @@
+{
+  "stats": {
+    "tconstruct:head": {
+      "durability": 380,
+      "melee_attack": 2,
+      "mining_speed": 7,
+      "mining_tier": "minecraft:iron"
+    },
+    "tconstruct:handle": {
+      "durability": 0.05,
+      "mining_speed": 0.1,
+      "melee_damage": 0,
+      "melee_speed": 0
+    },
+    "tconstruct:binding": {}
+  }
+}

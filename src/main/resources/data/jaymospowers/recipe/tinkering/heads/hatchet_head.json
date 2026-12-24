@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:hatchet_head",
+  "cost": 2,
+  "result": {
+    "item": "jaymospowers:hatchet_head",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "texture": "jaymospowers:item/tool/parts/crossguard"
+  }
+}

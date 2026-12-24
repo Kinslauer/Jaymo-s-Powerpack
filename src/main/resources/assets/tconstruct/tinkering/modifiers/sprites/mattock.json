@@ -1,0 +1,7 @@
+{
+  "modifiers": {
+    "jaymospowers:lashed_string": "jaymospowers:item/tool/lashing/mattock_string",
+    "jaymospowers:lashed_vine": "jaymospowers:item/tool/lashing/mattock_vine",
+    "jaymospowers:lashed_leather": "jaymospowers:item/tool/lashing/mattock_leather"
+  }
+}

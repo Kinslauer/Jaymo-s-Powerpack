@@ -1,0 +1,11 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": "#tconstruct:casts/single_use/ingot",
+  "cast_consumed": true,
+  "cooling_time": 80,
+  "fluid": {
+    "amount": 90,
+    "tag": "c:molten_null_iron"
+  },
+  "result": "jaymospowers:null_iron_ingot"
+}

@@ -5,8 +5,8 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 
 /**
  * The traits only our materials bring to a tinkers' tool. Each is a modifier in {@code data/jaymospowers/tinkering/modifiers},
- * with whatever numbers it adds; what one does to a foe is in our own events ({@link Starlit}, {@link StarMetals},
- * {@link GreatParts}), which ask here whether the tool has it.
+ * with whatever numbers it adds; what one does to a foe is in our own events ({@link Starlit}, {@link StarMetals} and
+ * {@link TraitHits}), which ask here whether the tool has it.
  */
 public enum Trait {
 	/** Star metal's own. */

@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_silver_steel"
+  },
+  "output": "jaymospowers:silver_steel",
+  "temperature": 1250
+}

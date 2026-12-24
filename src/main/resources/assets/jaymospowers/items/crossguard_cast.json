@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "jaymospowers:item/tinkering/cast/crossguard"
+    "model": "jaymospowers:item/crossguard_cast"
   }
 }

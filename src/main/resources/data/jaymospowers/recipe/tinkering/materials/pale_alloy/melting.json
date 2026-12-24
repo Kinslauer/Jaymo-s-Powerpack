@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:pale_alloy",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_pale_alloy"
+  },
+  "temperature": 1150
+}

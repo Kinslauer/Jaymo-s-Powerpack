@@ -40,6 +40,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
+import slimeknights.tconstruct.library.tools.part.PartCastItem;
 import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 import slimeknights.tconstruct.shared.TinkerMaterials;
 import slimeknights.tconstruct.tools.stats.HandleMaterialStats;
@@ -112,6 +113,9 @@ public final class Tinkering {
 			DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 		Molten.registerOwn();
 		CROSSGUARD = (ToolPartItem) item("crossguard", p -> new ToolPartItem(p, HandleMaterialStats.ID), Function.identity());
+		item("crossguard_cast", p -> new PartCastItem(p, () -> CROSSGUARD), Function.identity());
+		item("crossguard_sand_cast", p -> new PartCastItem(p, () -> CROSSGUARD), Function.identity());
+		item("crossguard_red_sand_cast", p -> new PartCastItem(p, () -> CROSSGUARD), Function.identity());
 		WEAPON_CASTING = item("weapon_cast", Item::new, Function.identity());
 		WeaponParts.register();
 		CrudeTools.register();
@@ -163,6 +167,7 @@ public final class Tinkering {
 			}
 		});
 		Starlit.init();
+		TraitHits.init();
 	}
 
 	private static void registerMetals() {
