@@ -18829,3 +18829,38 @@ Not tested in game: only built by the PR checks.
   knocked on. The fall and any wall don't hurt you. A Z Fighter's or a Solmeri's fists throw harder, so their friends hit
   harder. Mash Sneak to get down, as from any hold.
 - Code: `FriendThrow`, `Seize` (willing hold and throw). Built by CI; not played.
+
+## 0.38.14 (2026-12-24): Smoke: wholly smoke seeps through walls (#4092)
+
+- **Through walls** (Andy's pick from Integrated Superheroes' phasing: "give it to smoke"): turned wholly to smoke in Vapour
+  Form (fully mastered, Shift while flying), you now seep through solid walls as well as doors, fences and slabs. Everything
+  from your feet up passes; the ground under you, bedrock and barriers don't. It's a held breath: five seconds inside walls
+  at most, coming back as you spend time in the open (a second's worth before you can go in again). If it runs out inside a
+  wall, you're pushed up out of it.
+- Code: `SmokeSeep` (the breath, synced as `smoke_seeping`), `SmokeSeepMixin`. Built by CI; not played.
+
+## 0.38.15 (2026-12-24): Rubber-folk: slingshot and parachute (#4093)
+
+- **Slingshot** (Andy's pick from Integrated Superheroes, our own code): a Rubber-folk who crouches and keeps still on the
+  ground is drawn back like a band after a moment (a squelch and slime). Press Jump and you're flung along your look, harder
+  the longer you held. Hold Jump as you land to bounce on, as the pogo always did.
+- **Parachute**: falling, hold Sneak and Jump together and you stretch into a canopy. You drift down slowly, steer where you
+  look and land softly however far you fell. (Jump alone still bounces you as you land.)
+- The pogo bounce is as it was. For every Rubber-folk, as the bounce is.
+- Code: `RubberShapesClient` (your own client moves you), `RubberRules#chuting`, `NanoServer` (no fall damage under the
+  canopy). Built by CI; not played.
+
+## 0.38.16 (2026-12-24): The ape's last stand, and wild apes in the Verdant World (#4095)
+
+- **Last stand** (Andy's pick from Integrated Superheroes, our own code): a blow that would down or kill a Warrior-born
+  throws them into the Great Ape instead, once a day, whatever the moon. It holds a minute, then ends as the moon's ape
+  does. A wrapped tail tears loose for it; a cut tail can't turn. Z Fighters steer theirs as ever; one with no Z Fighter
+  power is the wild ape. It comes after the last hold and beside Kingdoms' Last Stand, and a blast that blows you apart or
+  a cut in half still ends you.
+- **Wild apes in the Verdant World** (Andy: "great apes that rarely walk the verdant world. they dont turn back into MCA
+  until defeated, then will thank you, but will run away after"): now and then a Warrior-born villager is found out there
+  as the wild Great Ape, two at most in the world. No moon or daylight shrinks it. Bring it down with blows to the legs or
+  wear it down to a quarter of its health (a killing blow only beats it), and it shrinks back, thanks you and runs for the
+  trees, gone once no one sees it. With Kingdoms and MCA it's an MCA villager of no settlement.
+- Code: Powers `ApeLastStand`, `VerdantApes`, `VillagerApe`, `ZFighterLineage`, `Downed#finishing`; Kingdoms
+  `ZFighterFolk#wildApe`. Built by CI; not played.
