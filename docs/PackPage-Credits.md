@@ -71,6 +71,8 @@ in `MAP-BUILDS-CREDITS.md`.
 
 > **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from
 > [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
+> The Gravitas moves of the Solmeri blood (Sonic Punch, Dash, Grab and Carry, Barrage, Lethal Chop, Super Speed, Thunderclap, Sky
+> Breaker) follow the abilities of [Viltrumite](https://www.curseforge.com/minecraft/mc-mods/viltrumite) by baranhan, with their permission.
 > Thank you, baranhan!
 
 Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for

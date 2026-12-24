@@ -98,7 +98,11 @@ and https://claude.ai/artifact/TzQBGEMkXx8hs9jmXfGGzM)
   Lodestar's five (the pole on C) by the shoulder, in the same loadout. Dark red bands through their gold. NPCs use it fully. Respected,
   but it does not count for pride. One in four of a lodestone's children have it.
 - Lore "What the ground takes" approved; reworded after the "scoff" note, so it waits on Andy again.
-- Order: PR 1 the blood (built), PR 2 the Viltrumite moves, PR 3 lodestones, PR 4 tendrils for every symbiote host.
+- Order: PR 1 the blood (merged, #4100), PR 2 the Viltrumite moves (built), PR 3 lodestones, PR 4 tendrils for every symbiote host.
+- PR 2 as built: `mortal.gravitas` in Powers. `GravitasMove` (the eight, their step of the arm and waits), `GravitasKit` (the slots,
+  learning at Mastery's pace, strength from a tenth to full over 100 landings, the `SetSlot` packet), `GravitasActs` (the moves for
+  players and for `Solmeri.fight`, Viltrumite's shapes at half its numbers). Grab sits at the hands (Andy ticked it without a step).
+  The client sends the ability keys for the blood though they have no power (it sends them only for a power otherwise).
 
 ## Where it fits in the code
 - The look: `ValorLook` and `ValorPlates` (Kingdoms client) draw a coat and plates from a look, a rank and a shape. Gravitas needs its own

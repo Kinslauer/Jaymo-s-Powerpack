@@ -43,7 +43,7 @@ public final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward, flying;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -59,6 +59,7 @@ public final class SolmereArms {
 				won = players.getMethod("won", ServerPlayer.class, LivingEntity.class);
 				setBack = players.getMethod("setBack", ServerPlayer.class);
 				measured = players.getMethod("measured", ServerPlayer.class);
+				flying = players.getMethod("flying", LivingEntity.class);
 				Class<?> kin = Class.forName("com.jaymoskingdoms.SolmeriKin");
 				welcome = kin.getMethod("welcome", ServerPlayer.class, boolean.class);
 				kindWord = kin.getMethod("kindWord", ServerPlayer.class, LivingEntity.class);
@@ -101,6 +102,11 @@ public final class SolmereArms {
 	/** Whether {@code e} has Gravitas: heavy ground doesn't slow them, and nobody they carry weighs anything. */
 	public static boolean strong(@Nullable Entity e) {
 		return e instanceof LivingEntity body && reach(body) >= 0;
+	}
+
+	/** Whether {@code e}, a player, is up in Gravitas flight now. Works on both sides. */
+	public static boolean flying(LivingEntity e) {
+		return Boolean.TRUE.equals(call(flying, e));
 	}
 
 	/** How many walls somebody {@code by}, a player, throws goes through. */
