@@ -1,0 +1,482 @@
+package com.jaymoskingdoms;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A player's {@link Gravitas} (Andy's picks, 2026-12-24): it wakes at the hands when they beat the Solmeri's ruler, and stays
+ * when the throne is lost.
+ * <ul>
+ * <li><b>It grows</b> by fights won alone against those who can stand up to you ({@link #worth}): about 150 fair ones from the
+ * hands to the shoulder ({@link #STEPS}), fewer against the strong. With help a win counts for little.</li>
+ * <li><b>It slips</b> a step for a day when you go down or run from a fight, and a step at a time once you have been away from
+ * heavy ground for long ({@link #AWAY}); never below the hands, and heavy ground puts that right.</li>
+ * <li><b>Flight</b>: jump double-tapped in the air. Short at first, then you must land; free once the plates cover the forearm.</li>
+ * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
+ * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
+ * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
+ * </ul>
+ */
+public final class GravitasPlayers {
+	// ---- tuning ----
+	/** The points each step of the arm takes, a fair fight being {@link #FAIR}. */
+	static final int FAIR = 100;
+	static final int[] STEPS = {0, 1000, 3500, 8000, 15000};
+	/** A win counts this much (fair fights) from this many times your own toughness on; less than the first is no fight. */
+	static final double[] TOUGHER = {0.75, 2.0, 4.0, 8.0};
+	static final int[] COUNTS = {1, 2, 3, 5};
+	/** The Solmeri count as this many at least: ordinary, warrior, ruler. */
+	static final int[] SOLMERI = {3, 5, 10};
+	/** Others did more than this share of the harm: it counts for this much. */
+	static final float HELPED = 0.10F, HELPED_COUNTS = 0.2F;
+	/** Ticks a setback lasts. Away from heavy ground this long, a step goes, and another every so long after. */
+	static final long SETBACK = 24000L, AWAY = 20L * 24000L, AWAY_STEP = 10L * 24000L;
+	/** Someone who hurt you this lately (ticks) and is still after you, this far behind (blocks): you ran. */
+	static final int RAN_WITHIN = 300;
+	static final double RAN = 24.0;
+	/** Ground this many times as heavy as home's is heavy ground. */
+	static final double HEAVY = 1.4;
+	/** How long a flight lasts by step (ticks; free from {@link #FREE} on), and its speeds (blocks a tick). */
+	static final int[] FLIGHT = {160, 240};
+	public static final int FREE = 2;
+	public static final float[] SPEED = {0.40F, 0.45F, 0.50F, 0.58F, 0.66F};
+	public static final float SPRINT = 1.4F, CLIMB = 0.35F;
+	static final int LANDED = 3, CUSHION = 40, FADE = 80;
+	/** On ordinary ground: this much more jump (two blocks high), this much further to fall unhurt. */
+	static final double JUMP = 0.14, FALL = 3.0;
+	/** A heart every so many ticks, from this long after the last blow. */
+	static final int MENDS_EVERY = 40, MENDS_AFTER = 200;
+	static final float MENDS = 2.0F, HUNGRY = 1.5F;
+	/** How near under you someone has to be to take your fall. */
+	static final double UNDER = 0.8;
+	/** All of It: how long, and how long until it can be again (the plates are gone in between), ticks. */
+	static final int ALL = 200, SPENT = 1200;
+
+	/** On a player: points grown, ticks away from heavy ground, and the game time a setback is over. */
+	record Growth(int points, long away, long setback) {
+		static final Codec<Growth> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("points").forGetter(Growth::points),
+			Codec.LONG.fieldOf("away").forGetter(Growth::away),
+			Codec.LONG.fieldOf("setback").forGetter(Growth::setback)).apply(i, Growth::new));
+		static final Growth NONE = new Growth(0, 0L, 0L);
+	}
+
+	static final AttachmentType<Growth> GROWTH = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_growth"),
+		builder -> builder.persistent(Growth.CODEC).copyOnDeath());
+
+	/** Client to server: jump was double-tapped (fly, or stop). */
+	public record Fly() implements CustomPacketPayload {
+		public static final Type<Fly> TYPE = new Type<>(JaymosKingdoms.id("gravitas_fly"));
+		public static final StreamCodec<ByteBuf, Fly> CODEC = StreamCodec.unit(new Fly());
+
+		@Override
+		public Type<Fly> type() {
+			return TYPE;
+		}
+	}
+
+	/** What goes on with a player now; gone when they leave. */
+	private static final class Live {
+		/** The last blow given or taken, the end of the cushion under a landing, All of It's end and when it may be again (game time). */
+		long blow = Long.MIN_VALUE / 2, cushion, all, ready;
+		boolean flying, tired, down;
+		int flown, grounded;
+		@Nullable LivingEntity striker;
+		long struck;
+	}
+
+	private static final Map<UUID, Live> LIVE = new HashMap<>();
+	/** Who did how much harm to whom, for those a holder may be fighting. */
+	private static final Map<LivingEntity, Map<UUID, Float>> HARM = new WeakHashMap<>();
+
+	private GravitasPlayers() {
+	}
+
+	static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(Fly.TYPE, Fly.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Fly.TYPE, (payload, context) -> toggle(context.player()));
+		ServerTickEvents.END_SERVER_TICK.register(GravitasPlayers::tick);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(GravitasPlayers::allowDamage);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> harmed(victim, source, taken));
+		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
+			if (source.getEntity() instanceof ServerPlayer player && player != victim && Gravitas.of(player) != null && fought(victim, player)) {
+				grow(player, victim, helped(victim, player));
+			}
+			HARM.remove(victim);
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LIVE.remove(handler.player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LIVE.clear();
+			HARM.clear();
+		});
+	}
+
+	private static Live live(ServerPlayer player) {
+		return LIVE.computeIfAbsent(player.getUUID(), id -> new Live());
+	}
+
+	// ---- waking and growing ------------------------------------------------------------------------------------------------
+
+	/** Called by Powers (reflection), every second while {@code player} holds the throne: the plates are theirs from then on. */
+	public static void wake(ServerPlayer player) {
+		// (the blood is for their next life, and their children)
+		Heritage.unlockForLater(player, Heritage.Kind.SOLMERI);
+		born(player, 0);
+	}
+
+	/** {@code player} has the plates, up to {@code reach} (a Solmeri from birth); as they are if they have them already. */
+	static void born(ServerPlayer player, int reach) {
+		if (Gravitas.of(player) != null) {
+			return;
+		}
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(player.getRandom().nextInt(Gravitas.Shape.values().length), reach));
+		player.setAttached(GROWTH, new Growth(STEPS[reach], 0L, 0L));
+		risen(player);
+	}
+
+	/** {@code player} lives on as a child of theirs ({@link Lineage}): the plates stay with the elder, and the child's own ({@code own}) are theirs. */
+	static void handOver(ServerPlayer player, LivingEntity elder, Gravitas.@Nullable Data own) {
+		Gravitas.Data had = Gravitas.of(player);
+		if (had != null) {
+			elder.setAttached(Gravitas.GRAVITAS, had);
+		} else {
+			elder.removeAttached(Gravitas.GRAVITAS);
+		}
+		LIVE.remove(player.getUUID());
+		player.removeAttached(Gravitas.STATE);
+		player.removeAttached(Gravitas.BROKEN);
+		player.removeAttached(GROWTH);
+		player.removeAttached(Gravitas.GRAVITAS);
+		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
+			Skills.modifier(player, gone, gone == Attributes.JUMP_STRENGTH ? "gravitas_jump" : gone == Attributes.SAFE_FALL_DISTANCE ? "gravitas_fall" : "gravitas_firm", 0.0,
+				AttributeModifier.Operation.ADD_VALUE);
+		}
+		if (own != null) {
+			player.setAttached(Gravitas.GRAVITAS, own);
+			player.setAttached(GROWTH, new Growth(STEPS[Mth.clamp(own.reach(), 0, Gravitas.SHOULDER)], 0L, 0L));
+		}
+	}
+
+	/** Called by Powers (reflection): {@code player} beat {@code foe} in a fight the two of them agreed on, who lives. */
+	public static void won(ServerPlayer player, LivingEntity foe) {
+		if (Gravitas.of(player) != null) {
+			grow(player, foe, false);
+			Gravitas.glint(player);
+		}
+	}
+
+	/** Whether {@code foe} was fighting {@code player}, and not just cut down. */
+	private static boolean fought(LivingEntity foe, ServerPlayer player) {
+		return foe instanceof Mob mob && mob.getTarget() == player || foe.getLastHurtMob() == player;
+	}
+
+	private static double tough(LivingEntity e) {
+		return e.getMaxHealth() * (1.0 + e.getArmorValue() / 20.0);
+	}
+
+	/** How many fair fights beating {@code foe} counts for. */
+	static int worth(LivingEntity foe, LivingEntity player) {
+		double times = tough(foe) / tough(player);
+		int counts = 0;
+		for (int i = 0; i < TOUGHER.length; i++) {
+			if (times >= TOUGHER[i]) {
+				counts = COUNTS[i];
+			}
+		}
+		if (foe.entityTags().contains(ZFighterFolk.SOLMERI_TAG)) {
+			int standing = ZFighterFolk.solmeriStanding(foe);
+			counts = Math.max(counts, standing < SOLMERI.length ? SOLMERI[standing] : 0);
+		}
+		return counts;
+	}
+
+	private static void grow(ServerPlayer player, LivingEntity foe, boolean helped) {
+		Gravitas.Data data = Gravitas.of(player);
+		int more = Math.round(worth(foe, player) * FAIR * (helped ? HELPED_COUNTS : 1.0F));
+		if (data == null || more <= 0) {
+			return;
+		}
+		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
+		int points = Math.min(STEPS[STEPS.length - 1], g.points() + more);
+		player.setAttached(GROWTH, new Growth(points, g.away(), g.setback()));
+		int reach = 0;
+		while (reach < Gravitas.SHOULDER && points >= STEPS[reach + 1]) {
+			reach++;
+		}
+		if (reach > data.reach()) {
+			player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(data.shape(), reach));
+			risen(player);
+		}
+	}
+
+	/** The plates have climbed: seen and heard, not said. */
+	private static void risen(ServerPlayer player) {
+		Gravitas.glint(player);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.5F);
+	}
+
+	private static void harmed(LivingEntity victim, DamageSource source, float taken) {
+		if (LIVE.isEmpty()) {
+			return;
+		}
+		LivingEntity by = source.getEntity() instanceof LivingEntity e && e != victim ? e : null;
+		if (by != null && !(victim instanceof Player && Gravitas.of(victim) == null)) {
+			UUID who = by instanceof TamableAnimal pet && pet.getOwner() != null ? pet.getOwner().getUUID() : by.getUUID();
+			HARM.computeIfAbsent(victim, k -> new HashMap<>()).merge(who, taken, Float::sum);
+		}
+		if (by instanceof ServerPlayer player && Gravitas.of(player) != null) {
+			live(player).blow = player.level().getGameTime();
+		}
+		if (victim instanceof ServerPlayer player && Gravitas.of(player) != null) {
+			Live live = live(player);
+			live.blow = player.level().getGameTime();
+			if (by != null) {
+				live.striker = by;
+				live.struck = live.blow;
+			}
+		}
+	}
+
+	private static boolean helped(LivingEntity victim, ServerPlayer player) {
+		float all = 0.0F, own = 0.0F;
+		for (Map.Entry<UUID, Float> e : HARM.getOrDefault(victim, Map.of()).entrySet()) {
+			all += e.getValue();
+			own += e.getKey().equals(player.getUUID()) ? e.getValue() : 0.0F;
+		}
+		return all > 0.0F && (all - own) / all > HELPED;
+	}
+
+	// ---- slipping ----------------------------------------------------------------------------------------------------------
+
+	static void setBack(ServerPlayer player) {
+		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
+		player.setAttached(GROWTH, new Growth(g.points(), g.away(), player.level().getGameTime() + SETBACK));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8F, 0.6F);
+	}
+
+	/** How many steps {@code g} is set back at {@code now}. */
+	static int back(Growth g, long now) {
+		return (now < g.setback() ? 1 : 0) + (g.away() < AWAY ? 0 : 1 + (int)((g.away() - AWAY) / AWAY_STEP));
+	}
+
+	static boolean onHeavyGround(LivingEntity e) {
+		AttributeInstance gravity = e.getAttribute(Attributes.GRAVITY);
+		return gravity != null && gravity.getBaseValue() > 0.0 && gravity.getValue() / gravity.getBaseValue() >= HEAVY;
+	}
+
+	// ---- every tick --------------------------------------------------------------------------------------------------------
+
+	private static void tick(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (Gravitas.of(player) == null) {
+				continue;
+			}
+			Live live = live(player);
+			long now = player.level().getGameTime();
+			if (live.flying) {
+				fly(player, live);
+			} else if (live.tired && player.onGround()) {
+				live.tired = false;
+			}
+			if (live.all != 0L && now >= live.all) {
+				// spent: bare arms till it may be again
+				live.all = 0L;
+				Gravitas.set(player, Gravitas.WHOLE, false);
+				Gravitas.set(player, Gravitas.GONE, true);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.4F, 0.7F);
+				Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
+			}
+			if ((player.tickCount + player.getId()) % 20 == 0) {
+				second(player, live, now);
+			}
+			if (now - live.blow >= MENDS_AFTER && player.tickCount % MENDS_EVERY == 0 && player.getHealth() < player.getMaxHealth() && player.isAlive()
+				&& !Downed.isDowned(player)) {
+				player.heal(MENDS);
+			}
+		}
+	}
+
+	private static void second(ServerPlayer player, Live live, long now) {
+		if (live.all == 0L && now >= live.ready) {
+			Gravitas.set(player, Gravitas.GONE, false);
+		}
+		boolean down = Downed.isDowned(player) || !player.isAlive();
+		if (down && !live.down) {
+			setBack(player);
+			live.striker = null;
+		}
+		live.down = down;
+		LivingEntity striker = live.striker;
+		if (striker != null) {
+			if (now - live.struck > RAN_WITHIN || !striker.isAlive() || striker.isRemoved() || striker.level() != player.level()) {
+				live.striker = null;
+			} else if (striker instanceof Mob mob && mob.getTarget() == player && striker.distanceTo(player) > RAN) {
+				live.striker = null;
+				setBack(player);
+			}
+		}
+		boolean heavy = onHeavyGround(player);
+		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
+		long away = heavy ? 0L : g.away() + 20L;
+		if (away != g.away()) {
+			g = new Growth(g.points(), away, g.setback());
+			player.setAttached(GROWTH, g);
+		}
+		Gravitas.back(player, Math.min(Gravitas.SHOULDER, back(g, now)));
+		Gravitas.mend(player);
+		if ((player.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) != 0 && Gravitas.left(player) >= 0) {
+			SolmeriKin.seen(player);
+		}
+		light(player, Attributes.JUMP_STRENGTH, "gravitas_jump", heavy ? 0.0 : JUMP);
+		light(player, Attributes.SAFE_FALL_DISTANCE, "gravitas_fall", heavy ? 0.0 : FALL);
+	}
+
+	/** (Set only when it changes, so nothing is sent each second.) */
+	private static void light(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, String id, double amount) {
+		AttributeInstance instance = player.getAttribute(attribute);
+		AttributeModifier had = instance == null ? null : instance.getModifier(JaymosKingdoms.id(id));
+		if ((had == null ? 0.0 : had.amount()) != amount) {
+			Skills.modifier(player, attribute, id, amount, AttributeModifier.Operation.ADD_VALUE);
+		}
+	}
+
+	/** What fighting does to {@code player}'s hunger (1 out of a fight). */
+	public static float exhaustion(ServerPlayer player) {
+		if (Gravitas.of(player) == null) {
+			return 1.0F;
+		}
+		Live live = LIVE.get(player.getUUID());
+		return live != null && player.level().getGameTime() - live.blow < Gravitas.OVER ? HUNGRY : 1.0F;
+	}
+
+	// ---- flight ------------------------------------------------------------------------------------------------------------
+
+	/** Whether {@code e} is flying by it (either side). */
+	public static boolean flying(LivingEntity e) {
+		return (e.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.FLIES) != 0;
+	}
+
+	private static void toggle(ServerPlayer player) {
+		if (Gravitas.of(player) == null || !player.isAlive() || player.isSpectator()) {
+			return;
+		}
+		Live live = live(player);
+		if (live.flying) {
+			land(player, live, false);
+			return;
+		}
+		if (live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
+			return;
+		}
+		live.flying = true;
+		live.flown = 0;
+		live.grounded = 0;
+		Gravitas.set(player, Gravitas.FLIES, true);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.6F);
+	}
+
+	private static void fly(ServerPlayer player, Live live) {
+		player.resetFallDistance();
+		int step = Gravitas.steady(player);
+		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
+			land(player, live, false);
+		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)]) {
+			land(player, live, true);
+		} else if (!player.onGround()) {
+			live.grounded = 0;
+		} else if (++live.grounded >= LANDED) {
+			land(player, live, false);
+		}
+	}
+
+	/** Out of the air: stopped, or {@code tired} (they must touch the ground before the next). */
+	private static void land(ServerPlayer player, Live live, boolean tired) {
+		live.flying = false;
+		live.tired = Gravitas.steady(player) < FREE && !player.onGround();
+		live.cushion = player.level().getGameTime() + CUSHION;
+		Gravitas.set(player, Gravitas.FLIES, false);
+		if (!player.onGround() && tired) {
+			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FADE, 0, false, false, true), player);
+		}
+	}
+
+	// ---- falls -------------------------------------------------------------------------------------------------------------
+
+	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
+		if (!source.is(DamageTypeTags.IS_FALL) || !(victim instanceof ServerPlayer player) || Gravitas.of(player) == null) {
+			return true;
+		}
+		if (player.level().getGameTime() < live(player).cushion) {
+			return false;
+		}
+		// whoever is under you takes it instead
+		ServerLevel level = player.level();
+		List<LivingEntity> under = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(UNDER, UNDER, UNDER), e -> e != player && e.isAlive()
+			&& !e.isSpectator() && !(e instanceof TamableAnimal pet && pet.getOwner() == player));
+		for (LivingEntity e : under) {
+			e.hurtServer(level, level.damageSources().playerAttack(player), amount);
+		}
+		if (under.isEmpty()) {
+			return true;
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.9F, 0.9F);
+		return false;
+	}
+
+	// ---- All of It ---------------------------------------------------------------------------------------------------------
+
+	/** Ticks till {@code player} can call on All of It again. */
+	static int wait(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		return live == null ? 0 : (int)Math.max(0L, live.ready - player.level().getGameTime());
+	}
+
+	static void all(ServerPlayer player) {
+		if (Gravitas.of(player) == null || !player.isAlive() || Downed.isDowned(player) || wait(player) > 0) {
+			return;
+		}
+		Live live = live(player);
+		long now = player.level().getGameTime();
+		live.all = now + ALL;
+		live.ready = now + ALL + SPENT;
+		Gravitas.set(player, Gravitas.WHOLE, true);
+		Gravitas.show(player, ALL);
+		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 1.0, AttributeModifier.Operation.ADD_VALUE);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.2F, 0.5F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.6F, 1.2F);
+	}
+}

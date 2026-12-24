@@ -298,9 +298,13 @@ abstract class McaAnswersMixin {
 			cir.getReturnValue().removeAll(List.of(Rulers.ANSWER, com.jaymoskingdoms.Pedlars.WARES_ANSWER, com.jaymoskingdoms.Pedlars.TRIBUTE_ANSWER,
 				com.jaymoskingdoms.SwornCaptains.SPY_ANSWER, com.jaymoskingdoms.SwornCaptains.RAID_ANSWER));
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.SolmeriKin.canAsk(player, villager)) {
+			// only husband or wife, one of the Solmeri, is asked where the two of you live
+			cir.getReturnValue().remove(com.jaymoskingdoms.SolmeriKin.WHERE);
+		}
 		if ("main".equals(name) && com.jaymoskingdoms.ZFighterFolk.is(villager)) {
 			// (0.7.555) Andy: "no reason to tell rumors or hug them": their own menu, training, a chat
-			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(villager, answer));
+			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(player, villager, answer));
 		}
 		if ("main".equals(name)) {
 			// (Andy 2026-12-09) the answers to what's open between you ("Who let you in?"), only while it's open

@@ -172,7 +172,7 @@ public final class TalkFirst {
 			"storm_chaser", "druid_wild", "pay_news");
 		// (Andy's pick t3) Ask: Ask of them... and the Family Tree straight on its ring
 		topic("ask", FAMILY, INTERACT);
-		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "divorcePapers", "divorceInitiate", "newborn");
+		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "solmere_where", "divorcePapers", "divorceInitiate", "newborn");
 		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "hail.laugh", "accuse", "thief");
 		topic("favours", "hire", "stay", "banking", "bargain", "errands", "discipline", "drill", "bout", "duel", "valor_spar", "trial",
 			"kings_trial", "audience", "tribute", "enchanted_tack", "revive_horse", "hunt", "ranger_way", "pedlar_wares", "sworn_raid",

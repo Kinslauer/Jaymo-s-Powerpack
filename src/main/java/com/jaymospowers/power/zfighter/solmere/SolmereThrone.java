@@ -270,7 +270,7 @@ public final class SolmereThrone {
 
 	/** Whether {@code player} may ask {@code ruler} for the throne now. */
 	static boolean mayAsk(ServerPlayer player, LivingEntity ruler) {
-		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.of(player).earned()
+		return bout == null && Solmeri.standing(ruler) == Solmeri.RULER && !ruler.entityTags().contains(CALLED_TAG) && SolmereVisitors.earned(player)
 			&& reign(player.level().getServer()).holder().isEmpty() && !SolmereVisitors.crossed(player)
 			&& player.level().getGameTime() >= player.getAttachedOrElse(NEXT, 0L);
 	}
@@ -677,6 +677,9 @@ public final class SolmereThrone {
 
 	/** Every second: the challengers' time, and the warriors who ought to be with the holder. */
 	private static void reigning(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			SolmereArms.throne(player);
+		}
 		Reign r = reign(server);
 		ServerPlayer holder = r.holder().map(server.getPlayerList()::getPlayer).orElse(null);
 		if (holder == null || !holder.isAlive() || holder.isSpectator()) {

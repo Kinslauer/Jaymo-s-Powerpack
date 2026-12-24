@@ -30165,3 +30165,34 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - `Gravitas` (new), `ValorLook`, `ValorPlates`, `ZFighterFolk`; pictures by Codex, approved by Andy, checked by `tools/valor_check.py`.
 - Cost: nothing each tick for anyone not showing their arms; those who are, looked over four times a second.
 - Built, with a game test; not seen in the game yet.
+
+## 0.25.9 (2026-12-24): Your own golden arms: Gravitas on whoever takes the throne of Solmere (#4054)
+
+- Beat the Solmeri's ruler and their power wakes in you, at the hands, in one of the three shapes. You keep it if you lose the throne; only
+  the glowing lines go out.
+- It grows by fights won alone: about 150 fair ones from the hands to the shoulder. Someone much tougher than you counts for up to five, a
+  Solmeri warrior for five, their ruler for ten. Someone who can't stand up to you counts for nothing, and with help a win counts for a fifth.
+- It slips a step for a day when you go down or run from a fight. After twenty game days away from heavy ground a step goes, then another
+  every ten; Solmere, or a gravity machine set high enough, puts that right. Never below the hands.
+- Flight: double-tap jump in the air. Eight seconds at the hands, twelve at the next step, then you must land; free once it covers the forearm.
+- On ordinary ground you jump two blocks and fall twice as far unhurt, and whoever you land on takes your fall for you.
+- You mend a heart every two seconds from ten seconds after the last blow. Fighting makes you half as hungry again.
+- One blow worth a quarter of your health cracks a step off until the next day (the Solmeri's twentieth would be a single point on you).
+- All of It, on the ] wheel's Heritage slice: ten seconds of plates over the whole arm, when nothing throws you back, then bare arms for a minute.
+- `GravitasPlayers`, `GravitasClient` (new), `Gravitas`, `HeritageWheel`.
+- Built, with a game test; not played.
+
+## 0.25.10 (2026-12-24): The Solmeri as a blood: born to it, courting one, and their children (#4055)
+
+- A new blood, Solmeri. Taking their throne wakes it: from your next life you can be born to it (the birthplace page, or "Of another
+  blood", which wakes you in the great city on Solmere, one of their own). Their points are Might and Grit; gifts and flaws are Gravitas's.
+- With leave to stay on Solmere you can talk, joke, flirt, bring gifts and marry any grown Solmeri but the ruler. A kind word about their
+  arms is worth more than a gift, once a day. A stranger's ring is turned down.
+- Ask a Solmeri husband or wife where to live: home with you, or back on Solmere. Either way counts as being at home together.
+- A Solmeri's child always has golden hands, whatever blood it takes; one such parent is enough. The gold climbs only in a child who spent
+  more than half of growing up on heavy ground.
+- Living on as your child leaves the plates with the elder; the child starts with their own.
+- Townsfolk who see the gold on a player's arms keep their distance for a day. Until then nobody can tell.
+- The Solmeri themselves are now of this blood; no village-born villager ever is.
+- `SolmeriKin` (new), `Heritage`, `VillagerHeritage`, `GravitasPlayers`, `ZFighterFolk`, `Prejudice`, `Lineage`, `LifeStory`.
+- Built, with a game test; not played.

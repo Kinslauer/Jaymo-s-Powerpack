@@ -649,7 +649,9 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.ORC, "warcamp"),
 				Answer.born(Heritage.Kind.GOBLIN, GOBLIN_BIRTH),
 				Answer.born(Heritage.Kind.HORNKIN, "warfort"),
-				Answer.born(Heritage.Kind.ILLAGER, "outpost")));
+				Answer.born(Heritage.Kind.ILLAGER, "outpost"),
+				// the Solmeri's, shown once woken: heavier ground than this
+				Answer.born(Heritage.Kind.SOLMERI, "heavy")));
 			RAISED.answers.addAll(List.of(
 				Answer.raised("farmers", Items.WHEAT_SEEDS, Stats.Stat.ENDURANCE, false),
 				Answer.raised("smiths", Items.ANVIL, Stats.Stat.MIGHT, false),
@@ -2898,13 +2900,13 @@ public final class LifeStory {
 			case BLOODLINE -> {
 				// (Andy 2026-12-11, round 1 "land") woken where the blood's own wake: a Verdant on the Verdant World (as its own
 				// road), a Stoneborn in a cave under the mountains (without the cave road's sickness), a Bio-built at the Mad
-				// Tinkerer's bench, the rest in the wild of their own land (HomeLands)
-				if (heritage == Heritage.Kind.VERDANT) {
+				// Tinkerer's bench, a Solmeri in the great city on Solmere, the rest in the wild of their own land (HomeLands)
+				if (heritage == Heritage.Kind.VERDANT || heritage == Heritage.Kind.SOLMERI) {
 					BlockPos back = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
 					if (back == null) {
 						back = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
 					}
-					if (PowersCompat.otherWorld(player, "verdant", back, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
+					if (PowersCompat.otherWorld(player, heritage == Heritage.Kind.SOLMERI ? "solmere" : "verdant", back, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
 						landSafely(player);
 						landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
 						home(player, player.level(), player.blockPosition());

@@ -793,7 +793,8 @@ public final class HeritagePaths {
 		Map.entry(Heritage.Kind.GOBLIN, new Gift(Attributes.MOVEMENT_SPEED, 0.02, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)),
 		Map.entry(Heritage.Kind.ORC, new Gift(Attributes.ATTACK_KNOCKBACK, 0.3, AttributeModifier.Operation.ADD_VALUE)),
 		Map.entry(Heritage.Kind.BEASTFOLK, new Gift(Attributes.ATTACK_SPEED, 0.1, AttributeModifier.Operation.ADD_VALUE)),
-		Map.entry(Heritage.Kind.HOLLOW, new Gift(Attributes.MAX_HEALTH, 2.0, AttributeModifier.Operation.ADD_VALUE)));
+		Map.entry(Heritage.Kind.HOLLOW, new Gift(Attributes.MAX_HEALTH, 2.0, AttributeModifier.Operation.ADD_VALUE)),
+		Map.entry(Heritage.Kind.SOLMERI, new Gift(Attributes.KNOCKBACK_RESISTANCE, 0.1, AttributeModifier.Operation.ADD_VALUE)));
 
 	/** Borrowed Blood: the gift of the blood you've lived among most, growing a step at a time, and at the end the next blood's too. */
 	private static void borrowedGifts(ServerPlayer player, int step) {

@@ -166,6 +166,83 @@ public final class SolmeriTests {
 		});
 	}
 
+	/** A player's golden arms: they wake at the hands, grow by fair fights, slip a step after a fall, and All of It is all of it, then nothing. */
+	@GameTest(maxTicks = 300)
+	public void aPlayersArmsWakeGrowAndSlip(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final long now = helper.getLevel().getGameTime();
+		check(helper, Gravitas.reach(player) == -1 && Gravitas.left(player) == -1, "a stranger has arms of %s", Gravitas.reach(player));
+		GravitasPlayers.wake(player);
+		check(helper, Gravitas.reach(player) == 0, "woken at %s", Gravitas.reach(player));
+		final PathfinderMob warrior = make(helper, new Vec3(5.5, 1.0, 2.5), WARRIOR);
+		check(helper, GravitasPlayers.worth(warrior, player) == 5, "a warrior counts as %s", GravitasPlayers.worth(warrior, player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 0, "one win took them to %s", Gravitas.reach(player));
+		GravitasPlayers.won(player, warrior);
+		check(helper, Gravitas.reach(player) == 1, "ten fair fights' worth took them to %s", Gravitas.reach(player));
+		check(helper, GravitasPlayers.back(GravitasPlayers.Growth.NONE, now) == 0, "set back for nothing");
+		check(helper, GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now) == 3, "thirty days away and a fall are %s",
+			GravitasPlayers.back(new GravitasPlayers.Growth(0, GravitasPlayers.AWAY + GravitasPlayers.AWAY_STEP, now + 1L), now));
+		Gravitas.back(player, 1);
+		check(helper, Gravitas.steady(player) == 0 && Gravitas.reach(player) == 1, "set back to %s of %s", Gravitas.steady(player), Gravitas.reach(player));
+		Gravitas.back(player, 3);
+		check(helper, Gravitas.left(player) == 0, "set back below the hands: %s", Gravitas.left(player));
+		GravitasPlayers.all(player);
+		check(helper, Gravitas.left(player) == Gravitas.SHOULDER, "all of it is %s", Gravitas.left(player));
+		helper.runAfterDelay(GravitasPlayers.ALL + 10, () -> {
+			check(helper, Gravitas.left(player) == -1 && GravitasPlayers.wait(player) > 0, "after all of it %s is left, %s to wait", Gravitas.left(player), GravitasPlayers.wait(player));
+			warrior.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
+	/** Their blood: whom you may court, whose children have golden hands, how far the gold climbs, and who minds seeing it. */
+	@GameTest
+	public void theirBloodIsCourtedAndPassedOn(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final PathfinderMob one = make(helper, new Vec3(3.5, 1.0, 2.5), ORDINARY), ruler = make(helper, new Vec3(5.5, 1.0, 2.5), RULER);
+		check(helper, VillagerHeritage.of(one) == Heritage.Kind.SOLMERI, "one of the Solmeri is %s", VillagerHeritage.of(one));
+		SolmeriKin.welcome(player, false);
+		check(helper, !SolmeriKin.courts(player, one) && SolmeriKin.refuses(player, one), "a stranger may court them");
+		check(helper, !ZFighterFolk.keeps(player, one, "flirt"), "a stranger may flirt");
+		SolmeriKin.welcome(player, true);
+		check(helper, SolmeriKin.courts(player, one) && !SolmeriKin.refuses(player, one) && ZFighterFolk.keeps(player, one, "flirt"), "one with leave to stay may not court them");
+		check(helper, !SolmeriKin.courts(player, ruler) && SolmeriKin.refuses(player, ruler), "their ruler may be courted");
+		check(helper, !SolmeriKin.canAsk(player, one), "asked where to live by someone they aren't married to");
+		// (one Solmeri parent is enough, whatever blood the child takes)
+		check(helper, SolmeriKin.golden(Heritage.Kind.SYLVAN, one, null) && SolmeriKin.golden(Heritage.Kind.SYLVAN, null, one) && !SolmeriKin.golden(Heritage.Kind.SYLVAN, player, null),
+			"golden hands went to the wrong child");
+		final VillagerEntityMCA other = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(6, 1, 6));
+		VillagerHeritage.born(other, Heritage.Kind.SYLVAN, null);
+		check(helper, Prejudice.minds(other, player) == 0, "a player with bare arms is minded");
+		Gravitas.born(other);
+		check(helper, Gravitas.reach(other) == 0, "born with arms of %s", Gravitas.reach(other));
+		other.setAttached(SolmeriKin.RAISED, new SolmeriKin.Raised(100, 20));
+		SolmeriKin.raise(other);
+		check(helper, Gravitas.reach(other) == 0 && !other.hasAttached(SolmeriKin.RAISED), "raised on light ground, the gold climbed to %s", Gravitas.reach(other));
+		other.removeAttached(Gravitas.GRAVITAS);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		check(helper, Gravitas.reach(player) == 0, "born Solmeri with arms of %s", Gravitas.reach(player));
+		final Vec3 by = helper.absoluteVec(new Vec3(4.5, 1.0, 6.5));
+		player.snapTo(by.x, by.y, by.z, 0.0F, 0.0F);
+		// (walkers made under a test's lid are put out on top of it, out of sight: OffRoofs)
+		final Vec3 stands = helper.absoluteVec(new Vec3(6.5, 1.0, 6.5));
+		other.snapTo(stands.x, stands.y, stands.z, 0.0F, 0.0F);
+		SolmeriKin.seen(player);
+		check(helper, SolmeriKin.minds(other, player) > 0, "the gold wasn't seen: from %s, in sight %s, arms of their own %s", helper.relativeVec(other.position()), other.hasLineOfSight(player),
+			Gravitas.reach(other));
+		check(helper, Prejudice.minds(other, player) > 0, "nobody minds the gold they saw");
+		one.discard();
+		ruler.discard();
+		other.discard();
+		level.getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aChildIsOutOfHarmsWayAndGrowsUp(final GameTestHelper helper) {
 		floor(helper);

@@ -18624,3 +18624,22 @@ Not tested in game: only built by the PR checks.
   gold goes. A warrior who beats you in a duel is pleased with theirs too.
 - `SolmereArms` (new), `SolmereTalk`, `Solmeri`, `SolmereDuel`. The power itself is in Kingdoms (`Gravitas`).
 - Built; not played.
+
+## 0.37.91 (2026-12-24): Your own golden arms: throws, carrying, ki and a longer pack (#4054)
+
+- With Gravitas (from the throne of Solmere) whoever you throw goes through walls, one at the hands and up to four at the shoulder, and
+  you throw people almost twice as hard.
+- Nobody and nothing you carry or drag slows you. You have one more row of slots of your own: under the backpack's when you wear one, or by
+  itself on the backpack key. What is in it drops where you die.
+- Heavy ground (Rustfall, a gravity machine) no longer slows you.
+- Ki costs you twice as much, and blasts do half the harm.
+- A duel won against a Solmeri warrior counts towards your arms.
+- `StrongRow` (new), `SolmereArms`, `Carry`, `Backpack`, `WallBreak`, `ZFighterImpact`.
+- Built; not played.
+
+## 0.37.92 (2026-12-24): Solmeri-born: at home on Solmere (#4055)
+
+- A player born Solmeri may stay on Solmere and enter the castle from the start; the throne still has to be won.
+- The Solmeri start wakes you in the great city, with a compass to where pods come down.
+- A kind word about a Solmeri's arms goes to their heart.
+- `ZFighterStarts`, `SolmereVisitors`, `SolmereArms`, `Solmeri`.
