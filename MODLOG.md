@@ -18667,3 +18667,17 @@ Not tested in game: only built by the PR checks.
 - **Fuel follows the distance** (`ZFighterSpace.cost`, Andy: "Real distance and fuel"). A trip's fuel is its old cost, scaled by how far apart the two ends are now against their average. For example Rustfall costs 1 to 4 and the Black Reef 4 to 10, never under 1 or over a full tank. The Pale Moon trip and the giant's hop keep their cost.
 - **Pods aim ahead**: a crossing flies to where the world will be when a cruise gets there, not where it was at lift-off.
 - Built, and the orbit maths checked by a script: every light starts at its old place, Cinder stays within 34 degrees of the sun, and the distances and costs match the ranges above. Not played. A player who logged out in deep space comes back where they were, but home has moved on and the old way up sits near the sun.
+
+## 0.37.96 (2026-12-24): Solmere, part 3 - they come to conquer (their people) (#4063)
+
+- **Their soldiers** (`SolmereCampaign`): a warrior of 400 health and five ordinary Solmeri, flown, fought with and talked to like
+  any of their people. They go through a wall when there is no other way. Most of those they strike down are knocked cold, not
+  killed. The warrior yields at a fifth of their health. Kingdoms' `SolmereConquests` decides when and where they come.
+- **Ruling them**: with the throne on Solmere, the ruler there asks you about each kingdom held before you. Keep it and what it
+  pays is yours to fetch, or free it.
+- **The letter** (`SolmereLetter`): what became of it (read aloud, kept quiet, burnt) changes how they come. The quest that sets it
+  is on its way in another change; until then `/solmere letter <fate>` sets it. Read aloud: three come instead of six, half as
+  often, and one who won't go along finds you two days before a ship, names the kingdom, and stays to fight if you ask.
+- **A star chart for Solmere**: from the one who sat on a kingdom you freed. It uses the Pale Moon chart's picture for now.
+- The other raiders from space leave a kingdom alone while the Solmeri are over it.
+- Game tests cover the raid with a player there. Not played in the full pack; the one who warns you has not been seen in a world.
