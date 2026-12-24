@@ -363,6 +363,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.361) Valor: the N key, the pool's bar, Senses
 		ValorClient.register();
 		GravitasClient.register();
+		SolmeriRings.register();
 		// (0.7.383) the Knife school's marked quarry and thrown bolas
 		com.jaymoskingdoms.client.forms.KnifeClient.register();
 		// the spell tomes left click (press and release go to the server)
