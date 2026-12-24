@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -72,8 +72,8 @@ public class SkullMaterialContent extends SingleMaterialStatContent {
   private IDisplayableCastingRecipe getSkullRecipe() {
     Level world = Minecraft.getInstance().level;
     if (!searchedSkullRecipe && world != null) {
-      Item skull = TinkerTools.slimesuit.get(ArmorItem.Type.HELMET);
-      skullRecipe = MultiNamedRecipe.streamRecipes(world.registryAccess(), world.getRecipeManager(), TinkerRecipes.castingBasinType.get(), IDisplayableCastingRecipe.class)
+      Item skull = TinkerTools.slimesuit.get(ArmorType.HELMET);
+      skullRecipe = MultiNamedRecipe.streamRecipes(world.registryAccess(), world.recipeAccess(), TinkerRecipes.castingBasinType.get(), IDisplayableCastingRecipe.class)
         .filter(recipe -> recipe.getOutputs().stream().anyMatch(output -> output.is(skull) && getMaterialVariant().matchesVariant(ToolMaterials.get(output, 0))))
         .findFirst().orElse(null);
       searchedSkullRecipe = true;

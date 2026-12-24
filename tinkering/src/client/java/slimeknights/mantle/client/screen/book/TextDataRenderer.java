@@ -224,12 +224,18 @@ public class TextDataRenderer {
         curHeight += fr.lineHeight * scale;
 
         if (curHeight >= height) {
-          return s.substring(0, i).split("\r");
+          return splitLines(s.substring(0, i));
         }
       }
     }
 
-    return s.split("\r");
+    return splitLines(s);
+  }
+
+  /** Splits cropped text at its line breaks. Text holding nothing but line breaks still moves on by as many lines. */
+  private static String[] splitLines(String s) {
+    String[] lines = s.split("\r");
+    return lines.length > 0 ? lines : s.split("\r", -1);
   }
 
   /** Gets the number of lines needed to render the given text */

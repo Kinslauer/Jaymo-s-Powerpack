@@ -10,6 +10,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.TextRenderable;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -18,12 +20,15 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.joml.Matrix3x2fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.platform.InputConstants;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.PageData;
@@ -65,6 +70,7 @@ public class BookScreen extends Screen {
   // Cached instance of Minecraft fonts
   @Nullable
   private static Font uniformFont;
+  private static final Identifier UNIFORM_FONT = Identifier.withDefaultNamespace("uniform");
   @Nullable
   private static Font altFont;
 
@@ -127,9 +133,45 @@ public class BookScreen extends Screen {
   /** Gets the uniform version of the Minecraft font */
   public static Font getUniformFont() {
     if (uniformFont == null) {
-      uniformFont = defaultFontAs(Identifier.withDefaultNamespace("uniform"));
+      uniformFont = defaultFontAs(UNIFORM_FONT);
     }
     return uniformFont;
+  }
+
+  /**
+   * The uniform font casts shadows half as far as the default one, except from its spaces: an underlined title has a
+   * lump under each space. This gives its spaces the shadow of its letters.
+   */
+  private record EvenSpaces(GlyphSource glyphs) implements GlyphSource {
+    @Override
+    public BakedGlyph getGlyph(int codepoint) {
+      BakedGlyph glyph = glyphs.getGlyph(codepoint);
+      return codepoint == ' ' ? new Space(glyph.info().getAdvance()) : glyph;
+    }
+
+    @Override
+    public BakedGlyph getRandomGlyph(RandomSource random, int width) {
+      return glyphs.getRandomGlyph(random, width);
+    }
+
+    /** A space with the uniform font's shadow */
+    private record Space(float getAdvance) implements BakedGlyph, GlyphInfo {
+      @Override
+      public float getShadowOffset() {
+        return 0.5f;
+      }
+
+      @Override
+      public GlyphInfo info() {
+        return this;
+      }
+
+      @Nullable
+      @Override
+      public TextRenderable.Styled createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+        return null;
+      }
+    }
   }
 
   /** A font drawing text in the default font with the given font instead; text naming its own font keeps it */
@@ -139,7 +181,8 @@ public class BookScreen extends Screen {
     return new Font(new Font.Provider() {
       @Override
       public GlyphSource glyphs(FontDescription font) {
-        return base.glyphs(FontDescription.DEFAULT.equals(font) ? replacement : font);
+        GlyphSource glyphs = base.glyphs(FontDescription.DEFAULT.equals(font) ? replacement : font);
+        return UNIFORM_FONT.equals(fontId) ? new EvenSpaces(glyphs) : glyphs;
       }
 
       @Override

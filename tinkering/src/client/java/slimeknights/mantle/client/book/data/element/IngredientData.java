@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,7 +24,9 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.recipe.ingredient.IngredientHelper;
 import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
 
+import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +35,8 @@ import java.util.List;
 /** Represents an item or list of items parsed from an ingredient */
 public class IngredientData implements IDataElement {
   public SizedIngredient[] ingredients = new SizedIngredient[0];
+  /** Exact stacks to show in place of the ingredient at the same index, given as an item with components */
+  private transient ItemStack[] stacks = new ItemStack[0];
   public String action;
 
   private transient String error;
@@ -62,7 +67,12 @@ public class IngredientData implements IDataElement {
     }
 
     ArrayList<ItemStack> stacks = new ArrayList<>();
-    for(SizedIngredient ingredient : ingredients) {
+    for(int i = 0; i < ingredients.length; i++) {
+      if (i < this.stacks.length && this.stacks[i] != null) {
+        stacks.add(this.stacks[i]);
+        continue;
+      }
+      SizedIngredient ingredient = ingredients[i];
       if(ingredient == null) {
         continue;
       }
@@ -107,10 +117,14 @@ public class IngredientData implements IDataElement {
       if (json.isJsonArray()) {
         JsonArray array = json.getAsJsonArray();
         data.ingredients = new SizedIngredient[array.size()];
+        data.stacks = new ItemStack[array.size()];
 
         for (int i = 0; i < array.size(); i++) {
           try {
-            data.ingredients[i] = readIngredient(array.get(i), "ingredient[" + i + ']', context);
+            data.stacks[i] = readStack(array.get(i), "ingredient[" + i + ']', context);
+            if (data.stacks[i] == null) {
+              data.ingredients[i] = readIngredient(array.get(i), "ingredient[" + i + ']', context);
+            }
           } catch (Exception e) {
             data.ingredients[i] = IngredientHelper.sized(data.getMissingItem(e.getMessage()));
           }
@@ -121,7 +135,8 @@ public class IngredientData implements IDataElement {
 
       // otherwise, parse as a single ingredient
       try {
-        data.ingredients = new SizedIngredient[]{ readIngredient(json, "ingredient", context) };
+        data.stacks = new ItemStack[]{ readStack(json, "ingredient", context) };
+        data.ingredients = new SizedIngredient[]{ data.stacks[0] == null ? readIngredient(json, "ingredient", context) : null };
       } catch (Exception e) {
         data.error = e.getMessage();
         return data;
@@ -144,6 +159,12 @@ public class IngredientData implements IDataElement {
       return data;
     }
 
+    /** Reads an exact stack from an object giving an item, with a count and components if it needs them; null if the element is something else */
+    @Nullable
+    private ItemStack readStack(JsonElement json, String key, TypedMap context) {
+      return json.isJsonObject() && json.getAsJsonObject().has("item") && !json.getAsJsonObject().has("type") ? ItemStackLoadable.REQUIRED_STACK_DATA.convert(json, key, context) : null;
+    }
+
     /** Reads the ingredient from a json element */
     private SizedIngredient readIngredient(JsonElement json, String key, TypedMap context) {
       if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isString()) {
@@ -153,6 +174,10 @@ public class IngredientData implements IDataElement {
         throw new JsonParseException("Must be an array, string or JSON object");
       }
       JsonObject object = json.getAsJsonObject();
+      // an object giving just a tag, which vanilla ingredients write as a string now
+      if (object.has("tag") && !object.has("type")) {
+        return SizedIngredient.of(Loadables.ITEM_TAG.getIfPresent(object, "tag", context), GsonHelper.getAsInt(object, "count", 1));
+      }
       return Loadables.SIZED_ITEM_INGREDIENT.convert(object, key, context);
     }
   }

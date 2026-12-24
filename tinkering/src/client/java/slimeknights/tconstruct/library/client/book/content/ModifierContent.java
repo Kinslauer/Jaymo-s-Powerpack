@@ -26,6 +26,7 @@ import slimeknights.mantle.util.ItemStackList;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
+import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.book.elements.CycleRecipeElement;
 import slimeknights.tconstruct.library.client.book.elements.TinkerItemElement;
@@ -136,7 +137,7 @@ public class ModifierContent extends PageContent {
         assert level != null;
         TagKey<Item> filter = getToolFilterTag();
         // TODO: feel we can speed this up by not fetching the whole recipes list for every page
-        this.recipes = MultiNamedRecipe.streamRecipes(level.registryAccess(), level.getRecipeManager(), TinkerRecipes.tinkerStationType.get(), IDisplayModifierRecipe.class)
+        this.recipes = MultiNamedRecipe.streamRecipes(level.registryAccess(), level.recipeAccess(), TinkerRecipes.tinkerStationType.get(), IDisplayModifierRecipe.class)
           // must output this modifier, and must have at least 1 tool that matches the filter
           .filter(recipe -> recipe.getDisplayResult().matches(modifier) && (filter == null || recipe.getToolWithoutModifier().stream().anyMatch(tool -> tool.is(filter))))
           .toList();
@@ -233,6 +234,13 @@ public class ModifierContent extends PageContent {
         demo = demo.stream().filter(stack -> stack.is(filterTag)).toList();
       }
 
+      // tool background, before the tools as later elements are drawn on top
+      ImageElement image = new ImageElement(imgX + (img.width - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1, 0xffffff);
+      if (parent != null) image.setParent(parent);
+
+      this.parts.add(image);
+      list.add(image);
+
       // tool stacks
       if (!demo.isEmpty()) {
         TinkerItemElement demoTools = new TinkerItemElement(imgX + (img.width - 16) / 2, imgY - 24, 1f, getDemoTools(demo));
@@ -242,15 +250,8 @@ public class ModifierContent extends PageContent {
         list.add(demoTools);
       }
 
-      // tool background
-      ImageElement image = new ImageElement(imgX + (img.width - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1, 0xffffff);
-      if (parent != null) image.setParent(parent);
-
-      this.parts.add(image);
-      list.add(image);
-
       for (int i = 0; i < Math.min(inputs, 5); i++) {
-        TinkerItemElement part = new TinkerItemElement(imgX + slotsX[i], imgY + slotsY[i], 1f, recipe.getDisplayItems(i));
+        TinkerItemElement part = new TinkerItemElement(imgX + slotsX[i], imgY + slotsY[i], 1f, recipe.getDisplayItems(i).stream().map(ToolBuildHandler::getDisplayPart).toList());
         if (parent != null) part.setParent(parent);
         this.parts.add(part);
         list.add(part);

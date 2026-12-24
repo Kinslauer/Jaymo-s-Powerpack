@@ -1,12 +1,19 @@
 package slimeknights.tconstruct.library.client.book.content;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
@@ -14,12 +21,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.client.book.HTMLUtils;
@@ -131,7 +134,7 @@ public class ContentTool extends PageContent {
       if (this.toolName == null) {
         this.toolName = this.parent.name;
       }
-      Item item = BuiltInRegistries.ITEM.get(Identifier.tryParse(this.toolName));
+      Item item = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(this.toolName));
       if (item instanceof IModifiableDisplay tool) {
         this.tool = tool;
       } else {
@@ -157,26 +160,28 @@ public class ContentTool extends PageContent {
       IModifiableDisplay tool = getTool();
       Level level = Minecraft.getInstance().level;
       assert level != null;
-      RegistryAccess access = level.registryAccess();
 
       // get the stacks for the first crafting table recipe, prefer this option over parts as it may not be craftable with said parts
-      Recipe<CraftingInput> craftingRecipe = level.getRecipeManager().byType(RecipeType.CRAFTING).stream()
-        .map(RecipeHolder::value)
-        .filter(r -> r.getResultItem(access).getItem() == tool.asItem())
+      ContextMap context = SlotDisplayContext.fromLevel(level);
+      RecipeDisplay display = RecipeLookup.allOfType(level.recipeAccess(), RecipeType.CRAFTING).stream()
+        .flatMap(holder -> holder.value().display().stream())
+        .filter(d -> (d instanceof ShapedCraftingRecipeDisplay || d instanceof ShapelessCraftingRecipeDisplay)
+          && d.result().resolveForFirstStack(context).is(tool.asItem()))
         .findFirst().orElse(null);
-      if (craftingRecipe != null) {
+      if (display != null) {
         // parts is just the items in the recipe
-        this.parts = craftingRecipe.getIngredients().stream().map(ingredient -> ItemStackList.of(ingredient.getItems())).collect(Collectors.toList());
+        List<SlotDisplay> ingredients = display instanceof ShapedCraftingRecipeDisplay shaped ? shaped.ingredients() : ((ShapelessCraftingRecipeDisplay) display).ingredients();
+        this.parts = ingredients.stream().map(slot -> ItemStackList.of(slot.resolveForStacks(context))).collect(Collectors.toList());
 
         // if we have a shaped recipe, display slots in order
-        if (craftingRecipe instanceof ShapedRecipe shaped) {
-          int width = Mth.clamp(shaped.getWidth() - 1, 0, 2);
-          this.imgSlots = IMG_SLOTS_SHAPED[Mth.clamp(shaped.getHeight() - 1, 0, 2)][width];
+        if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+          int width = Mth.clamp(shaped.width() - 1, 0, 2);
+          this.imgSlots = IMG_SLOTS_SHAPED[Mth.clamp(shaped.height() - 1, 0, 2)][width];
           this.slotPos = SLOTS_WIDTH[width];
         }
       } else {
         // fetch the tool building recipe for extra ingredients
-        ToolBuildingRecipe toolBuilding = level.getRecipeManager().byType(TinkerRecipes.tinkerStationType.get()).stream()
+        ToolBuildingRecipe toolBuilding = RecipeLookup.allOfType(level.recipeAccess(), TinkerRecipes.tinkerStationType.get()).stream()
           // only fetch recipes with the correct tool and that have the same number of parts - fixes issues with tools having multiple recipes
           .filter(r -> r.value() instanceof ToolBuildingRecipe toolRecipe && toolRecipe.getOutput() == tool)
           .map(r -> ((ToolBuildingRecipe) r.value()))
@@ -192,7 +197,7 @@ public class ContentTool extends PageContent {
         // add extra requirements
         if (toolBuilding != null) {
           for (Ingredient ingredient : toolBuilding.getExtraRequirements()) {
-            partBuilder.add(ItemStackList.of(ingredient.getItems()));
+            partBuilder.add(ItemStackList.of(IngredientStacks.of(ingredient)));
           }
         }
         this.parts = partBuilder.build();
@@ -262,11 +267,12 @@ public class ContentTool extends PageContent {
 
     ItemStack demo = getTool().getRenderTool();
 
+    // the slot goes first: later elements are drawn on top, items included
+    list.add(new ImageElement(imgX + (imgWidth - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1x1, 0xffffff));
     TinkerItemElement toolItem = new TinkerItemElement(imgX + (imgWidth - 16) / 2, imgY - 24, 1f, demo);
     //toolItem.noTooltip = true;
 
     list.add(toolItem);
-    list.add(new ImageElement(imgX + (imgWidth - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1x1, 0xffffff));
 
     for (int i = 0; i < partsSize; i++) {
       SlotPos pos = slotPos[i];

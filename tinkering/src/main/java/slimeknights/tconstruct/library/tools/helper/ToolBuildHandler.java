@@ -115,6 +115,18 @@ public final class ToolBuildHandler {
   }
 
 
+  /**
+   * Gives a part with no material one of the display materials, as it would be drawn as a black shape without
+   * @param stack  Any stack; stacks that aren't such a part are returned as they are
+   */
+  public static ItemStack getDisplayPart(ItemStack stack) {
+    if (stack.getItem() instanceof IToolPart part && !stack.has(TinkerData.MATERIAL)) {
+      return part.setMaterialForced(stack.copy(), RENDER_MATERIALS.get(0));
+    }
+    return stack;
+  }
+
+
   /* Item groups */
 
   /**

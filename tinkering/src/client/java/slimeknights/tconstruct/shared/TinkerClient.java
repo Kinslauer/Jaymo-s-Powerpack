@@ -11,6 +11,7 @@ import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.fluids.FluidClientEvents;
 import slimeknights.tconstruct.gadgets.GadgetClientEvents;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
+import slimeknights.tconstruct.library.client.book.TinkerBook;
 import slimeknights.tconstruct.library.client.armor.texture.DyedArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.armor.texture.FirstArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.armor.texture.FixedArmorTextureSupplier;
@@ -67,6 +68,8 @@ public class TinkerClient {
 
   /** Runs the client start-up */
   public static void init() {
+    TinkerBook.initBook();
+
     RegisterClientReloadListenersEvent listeners = new RegisterClientReloadListenersEvent();
     // needs to register listeners early enough for minecraft to load
     ModifierIconManager.init(listeners);
