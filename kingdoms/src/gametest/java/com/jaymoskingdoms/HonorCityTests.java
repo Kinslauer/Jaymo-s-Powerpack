@@ -75,7 +75,7 @@ public final class HonorCityTests {
 	}
 
 	/** Every part of the city is known to the game, and its road can be told, opens to a deed, and is told in books. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void theCityAndItsRoadAreKnown(final GameTestHelper helper) {
 		final var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
 		for (int i = 0; i < 16; i++) {
@@ -211,7 +211,7 @@ public final class HonorCityTests {
 	}
 
 	/** The same tale twice is one hint; three different ones are enough. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void threeTalesMakeAHeading(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));

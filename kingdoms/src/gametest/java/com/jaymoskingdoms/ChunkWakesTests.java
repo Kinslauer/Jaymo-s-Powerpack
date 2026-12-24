@@ -25,7 +25,7 @@ public final class ChunkWakesTests {
 		});
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void aLeftoverGoesAsItsChunkWakes(final GameTestHelper helper) throws ReflectiveOperationException {
 		final List<Entity> all = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
