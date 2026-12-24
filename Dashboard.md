@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-23 19:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 02:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,9 +22,16 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
+- [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
+- [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
+- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
+- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
+- [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
 - [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
 - [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
 - [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
+- [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
 - [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
 - [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
@@ -75,14 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3978 Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (Powers, 2026-12-22)
 - [ ] #3977 Chunky gives way while your land loads anywhere in view (Kingdoms, 2026-12-22)
 - [ ] #3976 free walled cities (Kingdoms, 2026-12-22)
-- [ ] #3975 fallen walled cities become ruins (Kingdoms, 2026-12-22)
-- [ ] #3974 siege camps before walled cities (Kingdoms, 2026-12-22)
-- [ ] #3972 city sieges - the wall, then the streets, then the keep (Kingdoms, 2026-12-22)
-- [ ] #3971 folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (Kingdoms, 2026-12-22)
-- [ ] #3970 realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (Kingdoms, 2026-12-22)
-- [ ] #3969 city gates - walled cities shut at night, manned towers, a watch on the walls (Kingdoms, 2026-12-22)
-- [ ] #3968 Swing-path arcs, parry by closeness (Powers, 2026-12-22)
-- …and 1662 older ones.
+- …and 1633 older ones.
 
 ## Health
 
