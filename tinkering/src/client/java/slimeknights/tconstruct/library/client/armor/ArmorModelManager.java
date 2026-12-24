@@ -2,34 +2,26 @@ package slimeknights.tconstruct.library.client.armor;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonSyntaxException;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.Model;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
+import com.google.gson.JsonParseException;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
-import com.jaymostinkering.neo.client.extensions.common.IClientItemExtensions;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.StrictJsonParser;
+import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
-import slimeknights.tconstruct.tools.client.material.CombatFishingHookRenderer;
 
-import javax.annotation.Nonnull;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
+import java.io.IOException;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 
-public class ArmorModelManager extends SimpleJsonResourceReloadListener {
+/** Loads which textures tinker armor is drawn with on the body */
+public class ArmorModelManager implements ISafeManagerReloadListener {
   /** Folder containing the logic */
   public static final String FOLDER = "tinkering/armor_models";
 
@@ -44,9 +36,7 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
   /* Instance data */
   public static final ArmorModelManager INSTANCE = new ArmorModelManager();
   /** Map of location to texture suppliers */
-  private Map<Identifier,ArmorModel> models = Collections.emptyMap();
-
-  private static final List<ArmorModelDispatcher> DISPATCHERS = new ArrayList<>();
+  private Map<Identifier,ArmorModel> models = Map.of();
 
   /**
    * Initializes this manager, registering it with the resource manager
@@ -56,43 +46,34 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
     manager.registerReloadListener(INSTANCE);
   }
 
-  private ArmorModelManager() {
-    super(JsonHelper.DEFAULT_GSON, FOLDER);
-  }
+  private ArmorModelManager() {}
 
   @Override
-  protected void apply(Map<Identifier,JsonElement> splashList, ResourceManager manager, ProfilerFiller pProfiler) {
+  public void onReloadSafe(ResourceManager manager) {
     long time = System.nanoTime();
 
-    // first, load in all fluid textures, means we are allowed to reference them in fluid texture supplier constructors
+    // first, list all armor textures, means the texture suppliers are allowed to look for them in their constructors
     ArmorTextureSupplier.TEXTURE_VALIDATOR.onReloadSafe(manager);
-    // reuses armor model logic for simplicity
-    CombatFishingHookRenderer.clearCache();
+    ArmorTextureSupplier.TEXTURE_VALIDATOR.getResources(manager);
 
     // load all models
     ImmutableMap.Builder<Identifier,ArmorModel> builder = ImmutableMap.builder();
-    for (Entry<Identifier,JsonElement> entry : splashList.entrySet()) {
-      Identifier key = entry.getKey();
-      JsonElement element = entry.getValue();
-      try {
+    FileToIdConverter lister = FileToIdConverter.json(FOLDER);
+    for (Entry<Identifier,Resource> entry : lister.listMatchingResources(manager).entrySet()) {
+      Identifier key = lister.fileToId(entry.getKey());
+      try (Reader reader = entry.getValue().openAsReader()) {
+        JsonElement element = StrictJsonParser.parse(reader);
         builder.put(key, ArmorModel.LOADABLE.convert(element, key.toString()));
-      } catch (JsonSyntaxException e) {
+      } catch (IOException | JsonParseException e) {
         TConstruct.LOG.error("Failed to load armor model from {}", key, e);
       }
     }
-
     this.models = builder.build();
-    // clear dispatcher model cache
-    Set<Identifier> missing = new HashSet<>();
-    for (ArmorModelDispatcher dispatcher : DISPATCHERS) {
-      dispatcher.model = null;
-      Identifier name = dispatcher.getName();
-      if (!this.models.containsKey(name)) {
-        missing.add(name);
+
+    for (Identifier name : TinkerArmorRenderer.modelsInUse()) {
+      if (!models.containsKey(name)) {
+        TConstruct.LOG.error("Missing armor model {} used by items", name);
       }
-    }
-    if (!missing.isEmpty()) {
-      TConstruct.LOG.error("Missing armor models used by items: {}", missing);
     }
     TConstruct.LOG.info("Loaded {} armor models in {} ms", models.size(), (System.nanoTime() - time) / 1000000f);
   }
@@ -100,37 +81,5 @@ public class ArmorModelManager extends SimpleJsonResourceReloadListener {
   /** Gets the armor model for the given location. Location typically corresponds to armor material name */
   public ArmorModel getModel(Identifier name) {
     return models.getOrDefault(name, ArmorModel.EMPTY);
-  }
-
-  /** Helper to cache armor models in the item */
-  public abstract static class ArmorModelDispatcher implements IClientItemExtensions {
-    private ArmorModel model;
-
-    public ArmorModelDispatcher() {
-      DISPATCHERS.add(this);
-    }
-
-    /**
-     * Gets the name of the model to use.
-     * Not a constructor parameter as forge initializes client extensions before we can store fields from the parent constructor.
-     */
-    protected abstract Identifier getName();
-
-    /** Fetches the model from the cache */
-    protected ArmorModel getModel(ItemStack stack) {
-      if (model == null) {
-        model = ArmorModelManager.INSTANCE.getModel(getName());
-        if (model == ArmorModel.EMPTY) {
-          TConstruct.LOG.warn("Failed to find armor model {}, will skip rendering {}", getName(), stack);
-        }
-      }
-      return model;
-    }
-
-    @Nonnull
-    @Override
-    public Model getGenericArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-      return MultilayerArmorModel.INSTANCE.setup(living, stack, slot, original, getModel(stack));
-    }
   }
 }

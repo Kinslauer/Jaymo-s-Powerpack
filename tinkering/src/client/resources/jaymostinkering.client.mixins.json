@@ -3,6 +3,6 @@
 	"minVersion": "0.8",
 	"package": "com.jaymostinkering.mixin.client",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["AbstractClientPlayerFovMixin", "ClientLevelEntityTickMixin", "LocalPlayerUseSpeedMixin", "ScreenEffectRendererMixin", "SkullBlockRendererAccessor", "SkullBlockRendererMixin"],
+	"client": ["AbstractClientPlayerFovMixin", "AvatarRendererMixin", "CapeLayerMixin", "ClientLevelEntityTickMixin", "EffectsInInventoryMixin", "FirstPersonToolMixin", "HudEffectsMixin", "HumanoidMobRendererMixin", "LocalPlayerUseSpeedMixin", "ScreenEffectRendererMixin", "SkullBlockRendererAccessor", "SkullBlockRendererMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

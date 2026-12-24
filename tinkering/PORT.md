@@ -125,7 +125,9 @@ Tools and combat
 - A reflected fireball only needs its new heading: 26.3 fireballs speed up along the way they move.
 - Drill and spin attacks hit with the held tool and the wielder's attack damage (26.3 wants both named).
 - Shield disabling goes through the `blocks_attacks` component, so only items with that component can be knocked
-  away. Tinkers' own shields need the component before they block at all (shield stage).
+  away. A tool gets the component as its stats are built, whenever it can block (shields, and the blocking modifier).
+  How much, how wide and what goes past a shield (`bypasses_shield`) is still Tinkers' own logic. The component stays on
+  a broken shield, which cannot be raised.
 - Indestructible dropped tools stay by being marked invulnerable and winding their age back.
 - Teleporting keeps the look direction and momentum through 26.3's relative movement flags.
 - The sling's knockback ray uses the target's pick radius instead of a fixed 0.3 margin.
@@ -324,6 +326,40 @@ islands in open lava, geodes and ore, which biomes got what, and slimes keeping 
 client: every kind of island in a normal world, slimes and terracubes spawning at night, helmets, heads and eggs. Not
 checked: the distance to Kingdoms' castles in play (this mod's dev world has no Kingdoms), and the pack's stacked worlds.
 
+## Gear and gadgets
+
+Armour on the body
+- 26.3 draws armour from an `equippable` asset with fixed layers. Tinkers' armour goes through Fabric's `ArmorRenderer`
+  instead (`TinkerArmorRenderer`): one body shape per slot (`ArmorShapes`), drawn once for each layer of
+  `tinkering/armor_models/*.json`, so materials, dye, trims and glow stay data driven.
+- Babies: 26.3 gives them a body and armour pictures of their own. Tinkers' pictures only fit the adult shape, so
+  `ArmorShapes` shrinks that onto the baby body.
+- Slimeskulls (`SlimeskullArmorRenderer`) draw the real head of the creature under the slime, in all 16 kinds. They
+  also show on slimes and terracubes.
+- Slime wings glide: `canGlideUsing` and the glide tick ask the chestplate (stage 2's mixin). They hide a cape, like
+  the elytra.
+
+Tools in hand
+- NeoForge's item client extensions are gone. `ToolHandTransforms` and five client mixins do what they did: the drawn
+  bow, crossbow, thrown and blocking poses in first and third person, the helmet charge bar beside the crosshair and
+  effects that a player should not see.
+- Banners on shields: `ShieldBannerModifierSpriteSource` is a 26.3 sprite source, listed in the item atlas. The two
+  banner patterns newer than Tinkers' art (flow and guster) are drawn by `tools/gen_shield_patterns.py`.
+- Item layers: a pixel edge shared by two layers is only drawn by the top one. Both used to be drawn and showed in
+  stripes, as on a crossbow's string and limb. `ItemLayerPixels` also mixed up its rows when two sizes of picture met.
+
+Gadgets
+- `FancyItemFrameRenderer` stands beside vanilla's frame renderer, which only turns in eighths and only knows its own two
+  models. The frame models are loaded through Fabric's model loading API.
+- An item frame that was made invisible holds its item against the wall, as 26.3's do.
+
+Checked by game tests: shields block from the front only, by the right amount, not against magic and not when broken;
+slime wings; flinging with a staff; every frame turns as it should, opens what is behind it (clear) and drops itself;
+every armour stand's shape, hiding and drops; punji sticks; every slime cake. Checked in a cloud client: plate,
+traveler's and slime armour on stands, a player, a skeleton and babies, trims, wings in flight, shields raised and with a
+banner, bow, crossbow and staff in hand, every frame with an item and a map by day and night, every armour stand. Not
+checked: capes under wings (the test account has none), fancy frames in glowing outlines.
+
 ## Still to do
 
 - Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
@@ -332,10 +368,7 @@ checked: the distance to Kingdoms' castles in play (this mod's dev world has no 
   magma block for a magma bottle) need 26.3 brewing recipe JSON.
 - Wandering trader: `AncientToolItemListing.getOffer(random)` is a plain helper now; add it to the trader's rare
   offers in code, weighted by `wandererAncientToolWeight`.
-- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick;
-  register the item client extensions on the
-  client (hand transform for tools and launchers, crossbow, multilayer and slimeskull armour models, the helmet
-  charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
+- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick.
 - Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Check in play that material ingredients show their items (the
   recipe book warning above may mean the list is empty when first asked).
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the

@@ -33,5 +33,8 @@ public class MultilayerArmorItem extends ModifiableArmorItem {
     this.name = name;
   }
 
-
+  /** Gets the name of the armor model this is drawn with on the body */
+  public Identifier getModelName() {
+    return name;
+  }
 }

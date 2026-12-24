@@ -23,6 +23,9 @@ import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.TinkerAttributes;
+import slimeknights.tconstruct.library.client.armor.ArmorModelManager;
+import slimeknights.tconstruct.library.client.armor.TinkerArmorRenderer;
+import slimeknights.tconstruct.library.client.armor.texture.TrimArmorTextureSupplier;
 import slimeknights.tconstruct.library.client.materials.MaterialTooltipCache;
 import slimeknights.tconstruct.library.client.modifiers.ModifierModelMapManager;
 import slimeknights.tconstruct.library.client.modifiers.model.specialized.BannerModifierModel;
@@ -32,6 +35,7 @@ import slimeknights.tconstruct.library.tools.stack.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.HarvestTiers;
 import slimeknights.tconstruct.tools.client.CrystalshotRenderer;
+import slimeknights.tconstruct.tools.client.SlimeskullArmorRenderer;
 import slimeknights.tconstruct.tools.client.ToolContainerScreen;
 import slimeknights.tconstruct.tools.client.material.CombatFishingHookRenderer;
 import slimeknights.tconstruct.tools.client.material.ThrownShurikenRenderer;
@@ -67,6 +71,10 @@ public class ToolClientEvents {
   public static void init(RegisterClientReloadListenersEvent manager) {
     manager.registerReloadListener(ModifierModelMapManager.INSTANCE);
     MaterialTooltipCache.init(manager);
+    ArmorModelManager.init(manager);
+    manager.registerReloadListener(SlimeskullArmorRenderer.RELOAD_LISTENER);
+    manager.registerReloadListener(TrimArmorTextureSupplier.CACHE_INVALIDATOR);
+    TinkerArmorRenderer.init();
     manager.registerReloadListener(MODIFIER_RELOAD_LISTENER);
     manager.registerReloadListener(HarvestTiers.RELOAD_LISTENER);
     manager.registerReloadListener(BannerModifierModel.BANNER_TEXTURES);
