@@ -1,0 +1,6 @@
+Art from Cold Sweat by Mikul (Momo-Softworks), https://github.com/Momo-Studios/Cold-Sweat, GPL-3.0, used unchanged in an
+unofficial Fabric port made with Mikul's blessing (2026-12-24). Licence: kitchen/src/main/resources/LICENSE_cold_sweat.
+
+textures/item/cold_sweat/ (all of it)
+textures/entity/equipment/humanoid/goat_fur.png, hoglin.png
+textures/entity/equipment/humanoid_leggings/goat_fur.png, hoglin.png

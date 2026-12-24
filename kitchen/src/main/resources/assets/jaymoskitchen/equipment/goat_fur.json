@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymoskitchen:goat_fur"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymoskitchen:goat_fur"
+      }
+    ]
+  }
+}
