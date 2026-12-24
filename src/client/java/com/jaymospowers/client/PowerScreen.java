@@ -384,7 +384,7 @@ public class PowerScreen extends Screen {
 		graphics.text(this.font, Component.translatable("screen.jaymospowers.tab." + this.tab.id()), x + 8, y + 6, COLOR_TEXT, false);
 		Power power = this.selected;
 		if (power == null && this.tab != Tab.POWERS) {
-			wrapped(graphics, Component.translatable("screen.jaymospowers.dormant"), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
+			wrapped(graphics, dormant(), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
 		} else {
 			switch (this.tab) {
 				case OVERVIEW -> overview(graphics, power, mouseX, mouseY);
@@ -395,6 +395,19 @@ public class PowerScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/**
+	 * What the screen says with no power: it is still dormant, or (one born to the Solmeri blood, {@code core.HeavyBlood}) none
+	 * will ever come, and Gravitas, as far up the arms as it goes, is theirs in its place.
+	 */
+	private Component dormant() {
+		if (this.minecraft == null || this.minecraft.player == null || !com.jaymospowers.core.HeavyBlood.is(this.minecraft.player)) {
+			return Component.translatable("screen.jaymospowers.dormant");
+		}
+		int reach = com.jaymospowers.power.zfighter.solmere.SolmereArms.reach(this.minecraft.player);
+		return Component.translatable("screen.jaymospowers.heavy_blood",
+			Component.translatable("screen.jaymospowers.heavy_blood.reach." + net.minecraft.util.Mth.clamp(reach, 0, 4)));
 	}
 
 	/** Vanilla's raised window: a dark edge, a light bevel on top and left, a shadow on bottom and right. */

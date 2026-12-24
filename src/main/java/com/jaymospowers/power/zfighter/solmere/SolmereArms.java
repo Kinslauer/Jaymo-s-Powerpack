@@ -88,8 +88,8 @@ public final class SolmereArms {
 		LOCKS.clear();
 	}
 
-	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. */
-	static int reach(LivingEntity e) {
+	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. Works on both sides. */
+	public static int reach(LivingEntity e) {
 		return call(reach, e) instanceof Integer i ? i : -1;
 	}
 

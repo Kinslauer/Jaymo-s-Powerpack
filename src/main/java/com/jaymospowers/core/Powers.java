@@ -152,6 +152,10 @@ public final class Powers {
 		if (power != null && OneHolder.refuses(player, power)) {
 			return;
 		}
+		// (a blood that takes no power: the Solmeri's, but for the Xeno-Band)
+		if (HeavyBlood.refusesTold(player, power)) {
+			return;
+		}
 		if (old != null) {
 			old.onLost(player);
 		}
@@ -218,7 +222,7 @@ public final class Powers {
 	 * rest come with mastery), with the full fanfare. Jaymo's Kingdoms' "lost in time" life story calls this for Chrono.
 	 */
 	public static void awakenAs(ServerPlayer player, Power power) {
-		if (OneHolder.refuses(player, power)) {
+		if (OneHolder.refuses(player, power) || HeavyBlood.refusesTold(player, power)) {
 			return;
 		}
 		set(player, power);
@@ -266,6 +270,10 @@ public final class Powers {
 			}
 			// one who gave their power up (the Draught of Release) does not wake another by themselves
 			if (com.jaymospowers.alchemy.picks.GivingUp.settled(player)) {
+				continue;
+			}
+			// nor one born to a blood that takes none (the Solmeri: Gravitas is theirs instead)
+			if (HeavyBlood.is(player)) {
 				continue;
 			}
 			Affinity.tick(player);

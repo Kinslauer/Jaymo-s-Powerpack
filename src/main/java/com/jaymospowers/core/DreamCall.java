@@ -161,7 +161,7 @@ public final class DreamCall {
 			}
 			if (!player.isSleepingLongEnough() || Powers.of(player) != null || player.isCreative() || player.isSpectator()
 				|| AncestralDream.dreaming(player) || AncestralDream.readied(player)
-				|| player.getAttached(DREAMT) != null || com.jaymospowers.alchemy.picks.GivingUp.settled(player)) {
+				|| player.getAttached(DREAMT) != null || com.jaymospowers.alchemy.picks.GivingUp.settled(player) || HeavyBlood.is(player)) {
 				continue;
 			}
 			long night = level.getOverworldClockTime() / 24000L;

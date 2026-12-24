@@ -76,6 +76,30 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 - Testers: a win counts as a Solmeri warrior does, a loss sets you back a step for a day. You can turn them away; they leave unimpressed
   and the Solmeri talk about it. Measuring arms gives bragging and a little growth once a day (about a fifth of a fair fight).
 
+**Never a power** (Andy, 2026-12-24: "one of Solmeri's heritage debuffs that they can NEVER get a power, but they have the viltrumite
+ability, gravitas, and a rare few of them should also get all of Polestar's kit"; answers from https://claude.ai/artifact/Kp7F4oysj8bU23VZ1ARsoD
+and https://claude.ai/artifact/TzQBGEMkXx8hs9jmXfGGzM)
+- "the solmeri do not see it as 'powerless' they instead scoff at anyone who would call what they have 'power' at all".
+- No power on the powers screen ever, and no Valor; magic, pacts and class skills stay open. It binds those born with the blood; a
+  throne winner keeps the power they have for that life.
+- Nothing comes: no calls, dreams or affinity choice; an item will not take, a line says so, and the item is not used up. No
+  compensation: Gravitas is the trade.
+- "solmeri can still use xeno band and they can be affected by symbiotes": the band is the one way to a power (Xenoform), never dreams
+  or callings. Symbiotes bond and can take them over; "they can still use the tendrils for webswinging and combat despite not having
+  web, like all hosts should".
+- The Solmeri themselves throw no blasts any more; they fight with the Viltrumite moves instead.
+- Their four keys get the **Viltrumite moves** (baranhan's Viltrumite, leave given): Sonic Punch, Barrage, Thunderclap, Sky Breaker,
+  Lethal Chop, Dash, Super Speed, Grab and Carry (not Block or Target Lock, which we have). Eight slots, R/G/V/B and Sneak with each,
+  set on a Gravitas page of the powers screen. They open as the gold climbs (hands: Sonic Punch, Dash; half forearm: Barrage, Lethal
+  Chop; forearm: Super Speed; whole arm: Thunderclap; shoulder: Sky Breaker), "you should learn them as you go, like powers do now,
+  and they should start ten times weaker than default", growing to half of Viltrumite's numbers. Solmeri NPCs use the moves their
+  gold has reached. Only the blood gets them.
+- **Lodestones**: 1 in 20 Solmeri, NPCs and players, born with all of Polestar's kit: Polestar's four at the hands, growing into
+  Lodestar's five (the pole on C) by the shoulder, in the same loadout. Dark red bands through their gold. NPCs use it fully. Respected,
+  but it does not count for pride. One in four of a lodestone's children have it.
+- Lore "What the ground takes" approved; reworded after the "scoff" note, so it waits on Andy again.
+- Order: PR 1 the blood (built), PR 2 the Viltrumite moves, PR 3 lodestones, PR 4 tendrils for every symbiote host.
+
 ## Where it fits in the code
 - The look: `ValorLook` and `ValorPlates` (Kingdoms client) draw a coat and plates from a look, a rank and a shape. Gravitas needs its own
   data beside `Valor.VALOR`, because `Valor.unbound` refuses Valor to a player who is a Z Fighter.

@@ -106,11 +106,14 @@ public final class XenoBandItem extends Item {
 			server.removeAttached(XenoformState.RIVAL);
 			server.removeTag(XenoformState.RIVAL_TAG);
 		}
-		if (server.isCreative()) {
-			Powers.set(server, XenoformPower.INSTANCE);
-		} else {
-			Callings.call(server, "xenoform", Integer.MAX_VALUE);
-		}
+		// (the band gets through a blood that takes no other power: the Solmeri's, com.jaymospowers.core.HeavyBlood)
+		com.jaymospowers.core.HeavyBlood.band(() -> {
+			if (server.isCreative()) {
+				Powers.set(server, XenoformPower.INSTANCE);
+			} else {
+				Callings.call(server, "xenoform", Integer.MAX_VALUE);
+			}
+		});
 		if (!XenoformPower.has(server)) {
 			server.removeAttached(XenoformState.RIVAL);
 			server.removeTag(XenoformState.RIVAL_TAG);

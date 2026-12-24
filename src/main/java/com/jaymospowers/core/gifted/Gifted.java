@@ -140,6 +140,10 @@ public final class Gifted {
 		if (entity instanceof Player || !(entity instanceof PathfinderMob mob) || !KITS.containsKey(id)) {
 			return false;
 		}
+		// (nor one of the Solmeri blood, which never takes a power: core.HeavyBlood)
+		if (com.jaymospowers.compat.KingdomsCompat.solmeriBlood(mob)) {
+			return false;
+		}
 		mob.setAttached(GIFT, new Gift(id, false, Math.clamp(style, BOLD, WARY), 0, ways(master, open), signature(KITS.get(id), mob)));
 		GiftedAI.track(mob);
 		return true;
