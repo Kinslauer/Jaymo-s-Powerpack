@@ -1,0 +1,522 @@
+{
+  "title": "The One Who Came Down",
+  "start": {
+    "by": "giver",
+    "jobs": [
+      "farmer"
+    ],
+    "female": true,
+    "weight": 3,
+    "needs": [
+      "powers"
+    ]
+  },
+  "cast": {
+    "dob": {
+      "name": "Dob",
+      "body": "villager",
+      "job": "farmer",
+      "female": false,
+      "at": {
+        "?mark:dob_barn": "barn",
+        "?": "yard"
+      },
+      "hours": "!mark:dob_hides"
+    },
+    "ilvane": {
+      "name": "Ilvane",
+      "body": "solmeri",
+      "female": true,
+      "at": {
+        "?mark:dob_come": "barn",
+        "?": "lane"
+      },
+      "if": "mark:dob_waits",
+      "hours": "evening"
+    },
+    "orrend": {
+      "name": "Orrend",
+      "body": "solmeri",
+      "female": false,
+      "at": {
+        "?mark:dob_come": "barn",
+        "?": "lane"
+      },
+      "if": "mark:dob_waits",
+      "hours": "evening"
+    }
+  },
+  "places": {
+    "home": {
+      "at": "home",
+      "name": "the farm"
+    },
+    "yard": {
+      "at": "near",
+      "from": "home",
+      "dist": [
+        4,
+        9
+      ],
+      "name": "the yard"
+    },
+    "barn": {
+      "at": "wall",
+      "mark": "wall",
+      "name": "the barn"
+    },
+    "field": {
+      "at": "near",
+      "from": "barn",
+      "dist": [
+        26,
+        34
+      ],
+      "name": "the bean field"
+    },
+    "lane": {
+      "at": "near",
+      "from": "barn",
+      "dist": [
+        18,
+        24
+      ],
+      "name": "the lane"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": [
+        "I've a hand called Dob. He came up the lane two winters back and asked if there was anything heavy. There's always something heavy.",
+        "He does the work of four and eats like six, and I've never minded. But there's two at the inn in long green coats, asking after a man who doesn't get tired.",
+        "Find out what he's done, would you? I'd ask him myself. I'm afraid he'd tell me."
+      ],
+      "replies": [
+        {
+          "say": "Say you'll ask him.",
+          "i_say": "I'll ask him for you.",
+          "then": "cart",
+          "scene": [
+            {
+              "op": "wall",
+              "stage": 0
+            }
+          ]
+        },
+        {
+          "say": "Say it's none of yours.",
+          "i_say": "That's between you and him.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "cart": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob in the yard ({way:yard})",
+      "say": "It was lighter than it looks.",
+      "replies": [
+        {
+          "say": "Ask about the green coats.",
+          "i_say": "There are two people in long green coats at the inn. They're asking after you.",
+          "then": "coats"
+        }
+      ]
+    },
+    "coats": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob",
+      "say": [
+        "How many? ...Is one of them a woman who stands as if somebody were drawing her?",
+        "Tonight. By the barn. I'd like to finish the wall first."
+      ],
+      "mark": "dob_barn",
+      "journal": "{giver}'s farmhand can lift a loaded cart. Two people in green coats want him. He asked for time to finish a wall.",
+      "then": "barn"
+    },
+    "barn": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Meet Dob by the barn tonight ({way:barn})",
+      "say": {
+        "?heritage:solmeri": [
+          "I had a post. A good one. You stand by a door and nobody comes through it. Eleven years.",
+          "Then somebody did. A fisherman, half drowned. He'd no idea where he was. They told me to carry him out past the ring and let go. They say it just like that. Let go.",
+          "He talked the whole way. He'd a boat with a girl's name. I kept thinking, a bit further. A bit further. And then there was a beach, so I put him on it.",
+          "I could have gone back and said it was done. I'm not good at saying things are done when they aren't.",
+          "You'd have let go. No. Sorry. I don't know that."
+        ],
+        "?": [
+          "I had a post. A good one. You stand by a door and nobody comes through it. Eleven years.",
+          "Then somebody did. A fisherman, half drowned. He'd no idea where he was. They told me to carry him out past the ring and let go. They say it just like that. Let go.",
+          "He talked the whole way. He'd a boat with a girl's name. I kept thinking, a bit further. A bit further. And then there was a beach, so I put him on it.",
+          "I could have gone back and said it was done. I'm not good at saying things are done when they aren't."
+        ]
+      },
+      "when": "night",
+      "not_now": "Tonight. I'd like to finish the wall first.",
+      "scene_talk": [
+        {
+          "op": "gold",
+          "who": "dob",
+          "ticks": 1200
+        }
+      ],
+      "journal": "He was told to drop a man in the sea. He took him home instead.",
+      "replies": [
+        {
+          "say": "Offer to hide him.",
+          "i_say": "I'll tell them you've gone.",
+          "then": "hides",
+          "mark": "dob_hiding"
+        },
+        {
+          "say": "Tell him to go with them.",
+          "i_say": "You should go with them.",
+          "then": "goes",
+          "mark": "dob_goes"
+        },
+        {
+          "say": "Offer to stand with him.",
+          "i_say": "Then we stand here and wait for them.",
+          "then": "stands",
+          "mark": "dob_stands"
+        }
+      ]
+    },
+    "hides": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob",
+      "say": "They'll look at my wall. Nobody from here stacks stone that size. ...I'll take the top off it.",
+      "then": "rest",
+      "mark": "dob_hides"
+    },
+    "goes": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob",
+      "say": "I've thought it too. Mostly at night. It's a very comfortable bed, for a guard.",
+      "then": "rest"
+    },
+    "stands": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob",
+      "say": "There's two of them. I'm only saying. One of them taught me everything I'm about to do.",
+      "then": "rest"
+    },
+    "rest": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "scene": [
+        {
+          "op": "wall",
+          "stage": 1,
+          "if": "!mark:dob_hiding"
+        },
+        {
+          "op": "wall",
+          "stage": 2,
+          "if": "mark:dob_hiding"
+        }
+      ],
+      "mark": "dob_waits",
+      "then": {
+        "?mark:dob_hiding": "evening_hid",
+        "?": "evening"
+      }
+    },
+    "evening_hid": {
+      "do": "go",
+      "to": "barn",
+      "when": "evening",
+      "goal": "Be at the barn when the evening comes ({way:barn})",
+      "mark": "dob_come",
+      "then": "came"
+    },
+    "evening": {
+      "do": "go",
+      "to": "barn",
+      "when": "evening",
+      "goal": "Be at the barn when the evening comes ({way:barn})",
+      "scene_done": [
+        {
+          "op": "wall_top",
+          "who": "dob",
+          "if": "mark:dob_goes"
+        },
+        {
+          "op": "gold",
+          "who": "dob",
+          "ticks": 2400,
+          "if": "mark:dob_goes"
+        }
+      ],
+      "mark": "dob_come",
+      "then": "came"
+    },
+    "came": {
+      "do": "talk",
+      "who": "orrend",
+      "goal": "Speak with the two in the green coats",
+      "say": "We are looking for something that belongs to a door.",
+      "then": {
+        "?mark:dob_hiding": "came_hid",
+        "?mark:dob_goes": "came_goes",
+        "?": "came_stands"
+      }
+    },
+    "came_hid": {
+      "do": "talk",
+      "who": "ilvane",
+      "say": "He is tall. He apologises to furniture. You would have noticed.",
+      "speaks_up": true,
+      "replies": [
+        {
+          "say": "Say he left.",
+          "i_say": "He left at the new moon. South, I think.",
+          "then": "hid_1"
+        },
+        {
+          "say": "Speak of the letter.",
+          "i_say": "You know what was in the letter.",
+          "then": "let_1",
+          "if": "zf:letter:read"
+        }
+      ],
+      "goal": "Hear them out"
+    },
+    "came_goes": {
+      "do": "talk",
+      "who": "ilvane",
+      "say": "He is tall. He apologises to furniture. You would have noticed.",
+      "speaks_up": true,
+      "replies": [
+        {
+          "say": "Take them to the wall.",
+          "i_say": "He's on the wall. He's expecting you.",
+          "then": "hand_1"
+        },
+        {
+          "say": "Speak of the letter.",
+          "i_say": "You know what was in the letter.",
+          "then": "let_1",
+          "if": "zf:letter:read"
+        }
+      ],
+      "goal": "Hear them out"
+    },
+    "came_stands": {
+      "do": "talk",
+      "who": "ilvane",
+      "say": "He is tall. He apologises to furniture. You would have noticed.",
+      "speaks_up": true,
+      "replies": [
+        {
+          "say": "Stand beside him.",
+          "i_say": "He's here. So am I.",
+          "then": "field_1"
+        },
+        {
+          "say": "Speak of the letter.",
+          "i_say": "You know what was in the letter.",
+          "then": "let_1",
+          "if": "zf:letter:read"
+        }
+      ],
+      "goal": "Hear them out"
+    },
+    "hid_1": {
+      "do": "talk",
+      "who": "orrend",
+      "say": "Who built this?",
+      "speaks_up": true,
+      "replies": [
+        {
+          "say": "Say it took some doing.",
+          "i_say": "Four men and an ox.",
+          "then": "hid_2"
+        }
+      ],
+      "goal": "Hear them out"
+    },
+    "hid_2": {
+      "do": "talk",
+      "who": "orrend",
+      "say": "A strong ox.",
+      "then": "hid_3",
+      "goal": "Hear them out"
+    },
+    "hid_3": {
+      "do": "talk",
+      "who": "ilvane",
+      "goal": "Hear what she has to say",
+      "say": "Tell the ox that its sister keeps its room as it was. I'm not asking you anything. I am telling you about an ox.",
+      "scene": [
+        {
+          "op": "walk",
+          "who": "orrend",
+          "to": "lane"
+        }
+      ],
+      "then": "hid_end"
+    },
+    "hid_end": {
+      "do": "zfighter",
+      "op": "dob_end",
+      "arg": "hid",
+      "hidden": true,
+      "then": "end:hid"
+    },
+    "hand_1": {
+      "do": "talk",
+      "who": "dob",
+      "goal": "Speak with Dob on the wall",
+      "say": "I heard. It's all right. It was a good wall to stop on.",
+      "speaks_up": true,
+      "then": "hand_2"
+    },
+    "hand_2": {
+      "do": "talk",
+      "who": "orrend",
+      "say": "You will be asked one question, and you will say it was done.",
+      "speaks_up": true,
+      "then": "hand_3",
+      "goal": "Hear them out"
+    },
+    "hand_3": {
+      "do": "talk",
+      "who": "dob",
+      "say": "It wasn't, though.",
+      "speaks_up": true,
+      "then": "hand_4",
+      "goal": "Hear them out"
+    },
+    "hand_4": {
+      "do": "talk",
+      "who": "ilvane",
+      "say": "You have been helpful. I want you to know that I will remember who helped.",
+      "speaks_up": true,
+      "then": "hand_end",
+      "goal": "Hear them out"
+    },
+    "hand_end": {
+      "do": "zfighter",
+      "op": "dob_end",
+      "arg": "handed",
+      "hidden": true,
+      "then": "gloves"
+    },
+    "gloves": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": "He left his gloves. What do I do with gloves that size?",
+      "then": "end:handed"
+    },
+    "field_1": {
+      "do": "talk",
+      "who": "orrend",
+      "say": "There is a farm here. Come out into the field. I don't break people's houses.",
+      "speaks_up": true,
+      "then": "field",
+      "goal": "Hear them out"
+    },
+    "field": {
+      "do": "zfighter",
+      "op": "dob_fight",
+      "goal": "Stand with Dob in the field ({way:field})",
+      "then": {
+        "?zf=won": "won",
+        "?": "lost"
+      }
+    },
+    "won": {
+      "do": "zfighter",
+      "op": "dob_end",
+      "arg": "won",
+      "hidden": true,
+      "then": "end:won"
+    },
+    "lost": {
+      "do": "zfighter",
+      "op": "dob_end",
+      "arg": "lost",
+      "hidden": true,
+      "then": "gloves"
+    },
+    "let_1": {
+      "do": "talk",
+      "who": "orrend",
+      "say": [
+        "...",
+        "Send one, it said."
+      ],
+      "speaks_up": true,
+      "then": "let_2",
+      "goal": "Hear them out"
+    },
+    "let_2": {
+      "do": "talk",
+      "who": "ilvane",
+      "say": "Well. One came.",
+      "speaks_up": true,
+      "then": "let_end",
+      "goal": "Hear them out"
+    },
+    "let_end": {
+      "do": "zfighter",
+      "op": "dob_end",
+      "arg": "let",
+      "hidden": true,
+      "then": "end:let"
+    }
+  },
+  "endings": {
+    "refused": {
+      "text": "I left {giver.first} to wonder about her farmhand.",
+      "failed": true
+    },
+    "hid": {
+      "text": "I said he had gone. One of them believed me and the other was kind about it.",
+      "karma": {
+        "light": 3
+      },
+      "town": [
+        "That wall by {giver.first}'s will be there when the rest of us aren't."
+      ]
+    },
+    "handed": {
+      "text": "They took him up. He thanked {giver.first} for the soup.",
+      "supper": false
+    },
+    "won": {
+      "text": "We won, in the bean field. His sister straightened his collar before she left.",
+      "karma": {
+        "light": 3
+      },
+      "town": [
+        "That wall by {giver.first}'s will be there when the rest of us aren't."
+      ]
+    },
+    "let": {
+      "text": "They asked for one, a long time ago. I pointed out that he was standing in the yard.",
+      "karma": {
+        "light": 4
+      },
+      "town": [
+        "That wall by {giver.first}'s will be there when the rest of us aren't."
+      ]
+    }
+  }
+}

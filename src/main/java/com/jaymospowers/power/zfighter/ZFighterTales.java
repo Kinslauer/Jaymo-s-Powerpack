@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.zfighter.solmere.SolmereCameDown;
 import com.jaymospowers.power.zfighter.solmere.SolmereHearing;
 import java.util.HashMap;
 import java.util.List;
@@ -126,6 +127,10 @@ public final class ZFighterTales {
 			// (The Unanswered Letter: whether it has come to its end for you)
 			return SolmereHearing.of(player) != null;
 		}
+		if (key.equals("letter:read")) {
+			// (The One Who Came Down: whether the Solmeri know what was in it)
+			return SolmereHearing.known(player.level().getServer());
+		}
 		if (key.startsWith("rival:")) {
 			// (the Rival's Road: how it ended, saved, lost or dead)
 			return key.substring(6).equals(ZFighterRival.road(player));
@@ -183,6 +188,10 @@ public final class ZFighterTales {
 			// (and The Unanswered Letter, which only has to be looked at)
 			return;
 		}
+		if (SolmereCameDown.op(op)) {
+			// (and The One Who Came Down, whose fight begins once they are all there)
+			return;
+		}
 		if (ZFighterFullMoon.op(op)) {
 			// (and Under the Full Moon)
 			ZFighterFullMoon.begin(player, op, arg);
@@ -208,6 +217,9 @@ public final class ZFighterTales {
 		}
 		if (SolmereHearing.op(op)) {
 			return SolmereHearing.check(player, op);
+		}
+		if (SolmereCameDown.op(op)) {
+			return SolmereCameDown.check(player, op, arg);
 		}
 		if (ZFighterFullMoon.op(op)) {
 			return ZFighterFullMoon.check(player, op, arg);

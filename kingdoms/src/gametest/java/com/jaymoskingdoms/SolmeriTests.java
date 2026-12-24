@@ -763,6 +763,128 @@ public final class SolmeriTests {
 		});
 	}
 
+	private static final String CAME_DOWN = SOLMERE + "SolmereCameDown";
+
+	/** A farmhand of the tale, no different to look at from any other man. */
+	private static VillagerEntityMCA farmhand(final GameTestHelper helper) {
+		return helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(1, 1, 4));
+	}
+
+	/** The wall is begun, whole or lowered; nobody would be stood inside anything; and the barn is there. */
+	@GameTest
+	public void dobsWallGoesUp(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		// (high over the other tests, and taken away again at once)
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 60, 0));
+		final DobsWall.Farm farm = new DobsWall.Farm(at, at, true, DobsWall.BEGUN, DobsWall.BEGUN, 0L);
+		DobsWall.build(level, at);
+		final int begun = stones(level, at);
+		DobsWall.wall(level, at, DobsWall.WHOLE);
+		final int whole = stones(level, at);
+		check(helper, level.getBlockState(DobsWall.mark(farm, "top")).isAir() && !level.getBlockState(DobsWall.mark(farm, "top").below()).isAir(), "nobody could sit on it");
+		check(helper, level.getBlockState(DobsWall.mark(farm, "wall")).isAir() && !level.getBlockState(DobsWall.mark(farm, "wall").below()).isAir(), "nobody could stand by it");
+		DobsWall.wall(level, at, DobsWall.LOWERED);
+		final int lowered = stones(level, at);
+		final int along = DobsWall.WALL_X1 - DobsWall.WALL_X0 + 1;
+		final boolean barn = level.getBlockState(at.offset(DobsWall.BARN_X0, 0, DobsWall.BARN_Z)).is(Blocks.STRIPPED_SPRUCE_LOG);
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(DobsWall.X0 - 1, -6, DobsWall.Z0 - 1), at.offset(DobsWall.X1 + 1, DobsWall.CLEAR + 1, DobsWall.Z1 + 1))) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+		}
+		check(helper, whole == along * DobsWall.HIGH, "whole, it has %s stones", whole);
+		check(helper, begun < whole && lowered == along * (DobsWall.HIGH - 1), "begun it has %s stones, lowered %s", begun, lowered);
+		check(helper, barn, "there is no barn");
+		helper.succeed();
+	}
+
+	private static int stones(final ServerLevel level, final BlockPos at) {
+		int n = 0;
+		for (int x = DobsWall.WALL_X0; x <= DobsWall.WALL_X1; x++) {
+			for (int y = 0; y < DobsWall.HIGH; y++) {
+				n += level.getBlockState(at.offset(x, y, DobsWall.WALL_Z)).isAir() ? 0 : 1;
+			}
+		}
+		return n;
+	}
+
+	/** The two come for him: nobody is hurt before it begins, each is out of it at a quarter, and nobody dies. */
+	@GameTest(maxTicks = 1600)
+	public void dobAndHisFriendWinInTheField(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 2.5));
+		final VillagerEntityMCA dob = farmhand(helper);
+		final String clothes = dob.getClothes();
+		final net.minecraft.world.entity.Mob ilvane = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)), true, "Ilvane");
+		final net.minecraft.world.entity.Mob orrend = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 3.5)), false, "Orrend");
+		check(helper, ilvane != null && orrend != null, "nobody came for him");
+		dressed(helper, (PathfinderMob)ilvane, "warrior_");
+		powers(CAME_DOWN, "begin", player, "test", dob, ilvane, orrend, helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		check(helper, SolmeriKin.solmeri(dob) && dob.getMaxHealth() == 400.0F, "he fights as a farmhand, with %s health", dob.getMaxHealth());
+		check(helper, dob.getClothes().equals(clothes), "he is in %s", dob.getClothes());
+		final net.minecraft.world.damagesource.DamageSource blow = level.damageSources().playerAttack(player);
+		orrend.hurtServer(level, blow, 1000.0F);
+		check(helper, orrend.getHealth() == orrend.getMaxHealth(), "struck before it began");
+		final Map<?, ?> out = (Map<?, ?>)field(CAME_DOWN, "CAME_OUT");
+		helper.succeedWhen(() -> {
+			dob.hurtServer(level, blow, 1000.0F);
+			ilvane.hurtServer(level, blow, 1000.0F);
+			orrend.hurtServer(level, blow, 1000.0F);
+			check(helper, dob.isAlive() && ilvane.isAlive() && orrend.isAlive(), "one of them died of it");
+			check(helper, "won".equals(out.get("test")), "it came out as %s", out.get("test"));
+			out.remove("test");
+			dob.discard();
+			ilvane.discard();
+			orrend.discard();
+			player.discard();
+		});
+	}
+
+	/** Home for good, only a player can kill him. */
+	@GameTest
+	public void dobStaysOnTheFarm(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final VillagerEntityMCA dob = farmhand(helper);
+		final java.lang.reflect.Constructor<?> hand = Class.forName(CAME_DOWN + "$Hand").getDeclaredConstructors()[0];
+		hand.setAccessible(true);
+		powers(CAME_DOWN, "settle", dob, hand.newInstance(List.of(), "test", dob.blockPosition(), "Marta"), dob.blockPosition());
+		check(helper, (boolean)powers(CAME_DOWN, "is", dob), "he isn't theirs to keep");
+		final Zombie by = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 1, 6));
+		by.setNoAi(true);
+		dob.hurtServer(level, level.damageSources().mobAttack(by), 2000.0F);
+		check(helper, dob.isAlive(), "a zombie killed him");
+		by.discard();
+		dob.discard();
+		helper.succeed();
+	}
+
+	/** The tale runs to its end by way of Powers, which remembers how; given up, he is worth leave to stay on Solmere. */
+	@GameTest(maxTicks = 600)
+	public void theOneWhoCameDownEnds(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer lets = visitor(helper, new Vec3(1.5, 1.0, 1.5)), hands = visitor(helper, new Vec3(2.5, 1.0, 5.5));
+		final VillagerEntityMCA her = helper.spawn(net.conczin.mca.registry.EntitiesMCA.FEMALE_VILLAGER, new BlockPos(4, 1, 4));
+		// (no barn put up in the middle of the other tests)
+		powers("com.jaymoskingdoms.DobsWall", "keep", level, new DobsWall.Farm(her.blockPosition(), her.blockPosition(), false, DobsWall.BEGUN, DobsWall.BEGUN, 0L));
+		final Tale tale = Tale.get(DobsWall.TALE);
+		check(helper, tale != null, "there is no such tale");
+		for (final ServerPlayer p : List.of(lets, hands)) {
+			final Object run = powers("com.jaymoskingdoms.Tales", "start", level, p, tale, her, 0, her.blockPosition(), null);
+			check(helper, Tales.atStep(p, DobsWall.TALE, "ask"), "it doesn't open with her");
+			Tales.go(p, (Tales.Run)run, new com.google.gson.JsonPrimitive(p == lets ? "let_end" : "hand_end"), null);
+		}
+		helper.succeedWhen(() -> {
+			check(helper, CameDown.instance(lets).isEmpty(), "it isn't over");
+			check(helper, Tales.atStep(hands, DobsWall.TALE, "gloves"), "nobody has found the gloves");
+			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", hands), "no leave to stay");
+			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "earned", lets), "leave to stay for nothing");
+			her.discard();
+			lets.discard();
+			hands.discard();
+		});
+	}
+
 	private static Object notYet() {
 		return constant(SOLMERE + "SolmereLetter$Fate", "NOT_YET");
 	}
