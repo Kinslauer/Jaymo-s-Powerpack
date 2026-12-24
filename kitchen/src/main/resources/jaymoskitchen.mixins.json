@@ -17,6 +17,7 @@
     "CampfireComfortMixin",
     "CampfireCookingAccessor",
     "ChickenMixin",
+    "ColdKnockbackMixin",
     "ClimateGrowthMixin",
     "CraftingMenuMixin",
     "CraftingOperationAccessor",

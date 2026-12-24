@@ -30348,3 +30348,98 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   speed), `PlayerFlightGhostMixin`, `ValorFlightMixin#solmeriCruise`, `GravitasPlayers#takeoff`, `BlockBudget.Of.FLIGHT`; three sounds
   under `sounds/solmeri_flight/`. Permission and credit: `licenses/viltrumite/PERMISSION.md`.
 - Not yet: Viltrumite Flight's poses, the sonic boom's ring, camera shake and speed blur (next PR). Built by CI; not played.
+
+## 0.25.25 (2026-12-24): TryzzMC's seven castles (#4065)
+
+- Seven castles by TryzzMC and FALLStudios stand in new land, used with permission (`MAP-BUILDS-CREDITS.md`). Stonehill, the haunted
+  castle, the ice castle and the fantasy castle are rare ready-made capitals with their houses as their town (one or two of each in a
+  world, `HighCitadels`). Old Fallen stands on sea cliffs, held by pirates. The ruins on coasts and river banks are empty, with a few
+  chests of old things and sometimes monsters at night. All that belong to a realm can be taken. Chests hold what their room would.
+- **The haunted castle** (`CastleCourts`): a vampire court. By day it trades and gives audiences; after dark strangers inside the walls
+  are hunted, by three at most, and whoever goes down is let be for that night. A few guards fly out to hunt round about. Its town is
+  half empty and afraid, and gives it one person a month. A vampire player is welcome at any hour. Take the crown and the court is gone,
+  unless you are a vampire and choose to keep it (`/kingdom court keep|free`, asked with two buttons).
+- **The fantasy castle**: high elves. Five times the price for anyone not Sylvan, a walk back out of the castle, no work, oath or crown.
+  A mask works until you are searched or caught. Three great deeds open the gate and bring the price down to one and a half times.
+- **The pink castle** (`PinkCastle`): eight fairy people half a villager's height, with names, families and trades (sweets, flowers,
+  potions), and six small fairies out at night. Friends after three days' visits. Catch or kill a small one and the rest flee, she is
+  never replaced, the fairy people are done with you, and Rubber-folk within 128 blocks won't talk or trade for ten days. Let her out of
+  the bottle at the castle and they forgive you, a little coolly.
+- **In the candy caves**: some of Alex's candy caves are dug higher and deeper round a pink castle (`CaveHollow`,
+  `MapBuilds.Where.CAVE`), where the land over it is high enough to hide its towers.
+- **Throwing sticks stake vampires** (`Stakes`): they stay in, burn until pulled out and hold at 70% of a stake, and a staked player is
+  told how to pull it.
+- Game tests cover the court, the elves, the fairies, the stakes, the chests, the hollow and every castle's files. Not played.
+
+## 0.25.26 (2026-12-24): Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (#4079)
+
+- **Flying poses** (ported from baranhan's Viltrumite Flight with their written leave): hovering, a Solmeri drifts through its
+  three idle loops, fading from one to the next every loop or two, leaning a little into where they drift with the arms and legs
+  trailing; using a hand brings back the first loop. Cruising, the body eases into the flying loop and lies along where they look,
+  banking into turns. At sonic speed both fists go out ahead; sinking slowly with Sneak in a hover, the arms spread. Every player
+  sees these on every flier.
+- **Sonic boom rings**: passing 60% throttle leaves three rings of pale light behind the flier, a few blocks apart, swelling out
+  to 25 blocks and fading in a little over a second (everyone near sees them).
+- **Your view**: it widens with the throttle (halved with every other speed widening), rolls a little into a bank at speed, and
+  shakes at the boom and the take-off, with a faint buffet held at sonic speed. Reduced motion drops the roll and the shake.
+- Code: `SolmeriPose` (hover idles, cruise lean, bank, sonic fists), `SolmeriRig` (the loops and the bones), `SolmeriRings`,
+  `SolmeriView`; mixins `SolmeriPoseRendererMixin`, `SolmeriPoseModelMixin`, `SolmeriViewMixin`, `SolmeriFovMixin`. The loops are
+  Viltrumite Flight's own, in `solmeri_flight/poses.json`.
+- Not ported: its chase camera, cape physics, take-off ground fissures and speed-blur shader. Built by CI; not played.
+
+## 0.25.27 (2026-12-24): The Ones Who Carved the Sea - a quest about the bell that never rang (#4078)
+
+- The tale `the_ones_who_carved_the_sea`, all of it on Solmere: its steps, journal and three endings. The people and places are Powers'.
+- Tales go on while the player is on Solmere, for the steps that are played there (`Tales.ON_SOLMERE`). The endings, journal and leave to
+  stay of The Unanswered Letter and The Child Who Fell used to come only once the player was home again.
+- `Gravitas.whole`: plates that reach over both shoulders.
+- Game tests: the drowned street, the bell in the hand, the three endings, the tale from start to end. Not played.
+
+## 0.25.28 (2026-12-24): Weather: rain seen under far storms, and fog inside clouds (#4081)
+
+- **Rain under far storms** (Andy's pick from BetterWeather Renewed, our own code): a storm cell off toward the horizon now has
+  grey veils of rain hanging under its cloud, from the cloud's base to the ground, thickest at its heart, fading with the
+  cell's strength and darker at night. They show from about 40 blocks past the cell's edge (nearer than that, the real rain is
+  falling round you) out to where the storm clouds stop showing. Not drawn with a shader pack; Low-end mode draws half as many.
+- **Fog inside clouds**: fly up into a cloud deck or a storm's cloud and the world closes in to a few blocks of white (a storm's
+  is dark grey), easing in as you enter and out as you leave; skimming a deck's edge is a haze. The cloud decks no longer stay
+  40 blocks over your head wherever you fly: they keep clear of the ground under you instead, so a flier can reach them.
+- Code: `RainVeils`, `CloudFog`, `CalamityFogMixin#cloudFog`, `CloudDecks` (where each deck was drawn, kept clear of the ground).
+- The clouds already follow the weather overhead now that rain only falls under storm cells. Not in this one: storms on Solmere.
+  Built by CI; not played.
+
+## 0.25.29 (2026-12-24): the Aether Dragon - a feathered sky dragon over the Aether (#4083)
+
+- **The Aether Dragon** (`AetherDragon`, `jaymoskingdoms:aether_dragon`): a white-plumed dragon with blue-feathered wings,
+  a gold crest and whiskers, drawn with the Aether Dragon mod's own model, skin and animations (hp12138, its CurseForge
+  listing dedicated to the public domain; credits in `kingdoms/art/aether_dragon-CREDITS.md`). Everything it does is ours.
+- It turns up flying over the Aether like Aetherion (Andy: "it should fly around the Aether"): each player there is weighed
+  about once an hour for a dragon, now shared Aetherion 4, the Aether Dragon 4, Notus 2, Boreas 2, Zephyrus 2. It leaves
+  players be until one hurts it; once crashed it can be tamed (golden apples are its favourite, the Divine-born bond twice
+  as fast), saddled and ridden like the other dragons.
+- Its fight, besides the swoop, hover and tail sweep every dragon has: a **gale breath** (20 blocks of wind that hurts a
+  little and hurls back whatever it catches; R when ridden), a **feather volley** (blade-feathers at up to five foes in
+  sight, 8 each), and below 60% health **thunder marks** (rings on the ground under its foes, then a bolt on each a moment
+  later, 13 and a throw; no real lightning, nothing burns). On the ground its bite is a claw swipe. No block is touched.
+- **It raids the Aether** (Andy: "it should attack kingdoms up there and be dreaded by all npcs. they fight it with
+  everything they have. and it leaves when below 35%. none of them have been able to kill it yet"): now and then a wild
+  one comes down on a sky village, town or the sky castle within 160 blocks and goes for its people one after another.
+  The first to see it cries the alarm; everyone who isn't a fighter runs and hides, again and again while it's overhead;
+  guards, archers, the sky lord, his wardens and the brave loose arrows at it, and the villages' elders call the
+  wind-faith's light down on it (`SkyDragonRaids`). Below, it is a feared beast too: realm folk run from a wild one on sight.
+- **It leaves** below 35% of its health, or when a raid has gone on two minutes or nobody is left out of doors: it climbs
+  away and is gone once no player is within 96 blocks (a minute at most). Nothing but a player (or a player's dragon) can
+  take it below 35%, so none of the people have ever killed it. A player still can, by bringing it under a third before it
+  gets away: it crashes as every dragon does, to be finished or tamed. (So taming it means downing it in one push.)
+- Animations used: idle, walk, fly (beat follows its wingbeat, slowed for a glide), hover, landing, claw left and right,
+  feathers, thunder, tail spin. The renderer adds head look, climb pitch, the breath jaw, the saddle when saddled and the
+  boarding pose (`AetherDragonRenderer`).
+- `kingdoms/tools/gen_aether_dragon.py` turns the mod's GeckoLib files into `kingdoms/art/aether_dragon.bbmodel` (all 26
+  animations kept for later moves) and writes the spawn egg; `tools/bbmodel_geckolib.py` writes the game's files.
+- `/kingdom dragon aether [tame]` (operators). Loot: leather, bone, feathers, amethyst, gold, diamonds. Added to the
+  bosses, saddle and Horseman tags.
+- Cost: 145 cubes and 103 bones a dragon, about Aetherion's; at most one wild dragon near a player. Its moves' effects
+  are a few typed Fx calls every few ticks while they play. A raid looks for villagers every 10 ticks within 56 blocks of
+  the settlement (one box search); the settlement search runs once in 200 ticks while it is free.
+- Built by CI only (no local build here); not played. Its seat, mouth and hitbox are set from the model's numbers and
+  haven't been seen in game.

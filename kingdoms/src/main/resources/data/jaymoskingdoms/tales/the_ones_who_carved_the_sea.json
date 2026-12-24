@@ -1,0 +1,78 @@
+{
+  "title": "The Ones Who Carved the Sea",
+  "start": {
+    "by": "found"
+  },
+  "first": "asked",
+  "steps": {
+    "asked": {
+      "do": "zfighter",
+      "op": "bell_asked",
+      "goal": "Listen to Harrod",
+      "journal": "An old man called Harrod wants something fetched from the floor of the carved sea. He would not say what. He says he put it there.",
+      "then": "down"
+    },
+    "down": {
+      "do": "zfighter",
+      "op": "bell_up",
+      "goal": "Look on the sea floor off Harrod's shore, and bring up what isn't broken",
+      "journal": "There is a street under the sea. The bell at the end of it had been tied so that it could not ring.",
+      "then": "told"
+    },
+    "told": {
+      "do": "zfighter",
+      "op": "bell_told",
+      "goal": "Take the bell to Harrod, on the north shore",
+      "journal": "The bell was to call the others across. Harrod was sixteen and held the rope, and was told to tie it up. His brother was on the other side.",
+      "then": "say"
+    },
+    "say": {
+      "do": "zfighter",
+      "op": "bell_say",
+      "goal": "Leave the bell with Harrod for the night, and speak with him in the morning",
+      "then": {
+        "?zf=across": "across",
+        "?zf=square": "square",
+        "?": "left"
+      }
+    },
+    "across": {
+      "do": "zfighter",
+      "op": "bell_end",
+      "goal": "Take Harrod and the bell to the far shore (speak with him to take him up; follow the gold)",
+      "then": "end:across"
+    },
+    "square": {
+      "do": "zfighter",
+      "op": "bell_end",
+      "goal": "Go to the square in the round town (follow the gold)",
+      "then": "end:city"
+    },
+    "left": {
+      "do": "zfighter",
+      "op": "bell_end",
+      "goal": "Go to Harrod's house (follow the gold)",
+      "then": "end:left"
+    }
+  },
+  "endings": {
+    "across": {
+      "text": "He rang it. They came. Nobody shouted, and I think he had been hoping somebody would.",
+      "karma": {
+        "light": 4
+      },
+      "supper": false
+    },
+    "city": {
+      "text": "The bell hangs in the square. People go the long way round it.",
+      "karma": {
+        "light": 4
+      },
+      "supper": false
+    },
+    "left": {
+      "text": "He has it by the bed. He asked me to untie the knot, and I couldn't, so we left it.",
+      "supper": false
+    }
+  }
+}

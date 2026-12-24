@@ -1,25 +1,19 @@
 package slimeknights.tconstruct.library.client.armor.texture;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.EquipmentClientInfo.LayerType;
+import net.minecraft.client.resources.palette.PalettedTextureManager;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
-import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
-import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierHolder;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
@@ -44,7 +38,6 @@ public record TrimArmorTextureSupplier(ModifierHolder modifier) implements Armor
   public static final ResourceManagerReloadListener CACHE_INVALIDATOR = manager -> {
     ARMOR_CACHE.clear();
     LEGGING_CACHE.clear();
-    TrimArmorTexture.armorTrimAtlas = null;
   };
 
   @Override
@@ -57,9 +50,7 @@ public record TrimArmorTextureSupplier(ModifierHolder modifier) implements Armor
         if (texture != null) {
           return texture;
         }
-        TrimPattern pattern = trim.pattern().value();
-        Identifier patternAsset = pattern.assetId();
-        texture = TrimArmorTexture.create(patternAsset.withPath("trims/models/armor/" + patternAsset.getPath() + (textureType == TextureType.LEGGINGS ? "_leggings" : "")), trim.material().value(), pattern.decal());
+        texture = TrimArmorTexture.create(trim, textureType);
         cache.put(trim, texture);
         return texture;
       }
@@ -73,40 +64,18 @@ public record TrimArmorTextureSupplier(ModifierHolder modifier) implements Armor
   }
 
   /** Implementation of an armor texture for armor trims */
-  public record TrimArmorTexture(TextureAtlasSprite trimSprite, boolean decal) implements ArmorTexture {
-    private static TextureAtlas armorTrimAtlas = null;
-
-    /** Gets the texture atlas for trim */
-    private static TextureAtlas getTrimAtlas() {
-      if (armorTrimAtlas == null) {
-        armorTrimAtlas = Minecraft.getInstance().getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET);
-      }
-      return armorTrimAtlas;
-    }
-
-    /** Creates the trim texture for the given root texture and material */
-    private static ArmorTexture create(Identifier root, TrimMaterial material, boolean decal) {
-      // start by trying and finding the material specific sprite
-      Identifier withMaterial = root.withSuffix('_' + material.assetName());
-      TextureAtlasSprite sprite = getTrimAtlas().getSprite(withMaterial);
-      if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
-        return new TrimArmorTexture(sprite, decal);
-      }
-      // failed to find the unique sprite, go for tinting the base
-      int color = -1;
-      TextColor textColor = material.description().getStyle().getColor();
-      if (textColor != null) {
-        color = textColor.getValue() | 0xFF000000;
-      }
-      TConstruct.LOG.error("Missing material specific texture {}, defaulting to tinting base texture #{}", withMaterial, ColorLoadable.NO_ALPHA.getString(color));
-      return new TintedArmorTexture(root.withPath("textures/" + root.getPath() + ".png"), color);
+  public record TrimArmorTexture(PalettedTextureManager.Handle texture, boolean decal) implements ArmorTexture {
+    /** Creates the trim texture for the given trim, coloring the pattern by the palette of the material */
+    private static ArmorTexture create(ArmorTrim trim, TextureType type) {
+      TrimPattern pattern = trim.pattern().value();
+      String folder = (type == TextureType.LEGGINGS ? LayerType.HUMANOID_LEGGINGS : LayerType.HUMANOID).trimAssetPrefix();
+      return new TrimArmorTexture(Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(pattern.assetId().withPrefix(folder + '/'), trim.material().value().paletteId()), pattern.decal());
     }
 
     @Override
-    public void renderTexture(Model model, PoseStack matrices, MultiBufferSource bufferSource, int packedLight, int packedOverlay, int color, boolean hasGlint) {
+    public <S> void submit(Model<? super S> model, S state, PoseStack matrices, OrderedSubmitNodeCollector collector, int light, int outline, boolean hasGlint) {
       // ignoring glint as odds are very low trim texture is the first one
-      VertexConsumer buffer = trimSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(decal)));
-      model.renderToBuffer(matrices, buffer, packedLight, packedOverlay, color);
+      collector.submitModel(model, state, matrices, RenderTypes.armorTrim(texture.textureLocation(), decal), light, OverlayTexture.NO_OVERLAY, -1, texture, outline);
     }
   }
 }

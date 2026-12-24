@@ -9,14 +9,17 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import com.jaymostinkering.neo.fml.event.lifecycle.FMLCommonSetupEvent;
+import com.jaymostinkering.neo.common.ItemAbilities;
 import com.jaymostinkering.neo.common.MutableDataComponentHolder;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -43,6 +46,7 @@ import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionData;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.definition.module.material.MissingMaterialsToolHook;
+import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
@@ -52,6 +56,7 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -66,6 +71,12 @@ public class ToolStack implements ToolStackView {
   private static final Set<DataComponentType<?>> RESTRICTED_COMPONENTS = new HashSet<>();
   /** Any data components in this set will be cleared on stat rebuild and should only be modified during {@link slimeknights.tconstruct.library.modifiers.hook.build.VolatileDataModifierHook}. */
   private static final Set<DataComponentType<?>> VOLATILE_COMPONENTS = new HashSet<>();
+  /**
+   * How tools that can block do so: raised after a quarter second, against anything from the front. How much and how
+   * wide each tool blocks, and what gets past, is decided by {@link slimeknights.tconstruct.tools.logic.InteractionHandler}
+   */
+  private static final BlocksAttacks BLOCKING = new BlocksAttacks(0.25f, 1, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, 1)),
+    BlocksAttacks.ItemDamageFunction.DEFAULT, Optional.empty(), Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK));
 
   /** Registers a restricted data component. Meant to be called during {@link FMLCommonSetupEvent} */
   public static synchronized void registerRestricted(DataComponentType<?>... components) {
@@ -676,6 +687,9 @@ public class ToolStack implements ToolStackView {
     for (ModifierEntry entry : modifierList) {
       entry.getHook(ModifierHooks.RAW_DATA).addRawData(this, entry);
     }
+
+    // the game asks a component whether an item can block. It stays on a broken tool, which cannot be raised to begin with
+    stack.set(DataComponents.BLOCKS_ATTACKS, ModifierUtil.canPerformActionUnbroken(this, ItemAbilities.SHIELD_BLOCK) ? BLOCKING : stack.getPrototype().get(DataComponents.BLOCKS_ATTACKS));
 
     // rebuilding complete
     stack.remove(TinkerData.TOOL_REBUILDING);

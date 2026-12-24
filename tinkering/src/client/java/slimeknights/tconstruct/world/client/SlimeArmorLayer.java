@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.SkullBlock;
 
 import java.util.function.Function;
+import slimeknights.tconstruct.library.client.armor.TinkerArmorRenderer;
 
 /** The helmet, head or block a slime wears. A slime is no humanoid, so vanilla's armor and head layers do not take it */
 public class SlimeArmorLayer<M extends EntityModel<? super ArmoredSlimeState>> extends RenderLayer<ArmoredSlimeState, M> {
@@ -46,14 +47,17 @@ public class SlimeArmorLayer<M extends EntityModel<? super ArmoredSlimeState>> e
   @Override
   public void submit(PoseStack matrices, SubmitNodeCollector collector, int light, ArmoredSlimeState state, float yRot, float xRot) {
     boolean isArmor = HumanoidArmorLayer.shouldRender(state.helmet, EquipmentSlot.HEAD);
-    if (!isArmor && state.wornHeadType == null && state.headItem.isEmpty()) {
+    TinkerArmorRenderer tinkerArmor = TinkerArmorRenderer.get(state.helmet);
+    if (!isArmor && tinkerArmor == null && state.wornHeadType == null && state.headItem.isEmpty()) {
       return;
     }
     matrices.pushPose();
     // the slices of a magma cube's shape part as it stretches, lifting its top
     matrices.translate(0, lavaSlime ? 1.5f - 0.425f * Math.max(state.squish, 0) : 1.5f, 0);
     matrices.scale(0.9f, 0.9f, 0.9f);
-    if (isArmor) {
+    if (tinkerArmor != null) {
+      tinkerArmor.submitHelmet(state.helmet, state, matrices, collector, light);
+    } else if (isArmor) {
       equipment.renderLayers(EquipmentClientInfo.LayerType.HUMANOID, state.helmet.get(DataComponents.EQUIPPABLE).assetId().orElseThrow(),
         helmet, state, state.helmet, matrices, collector, light, state.outlineColor);
     } else if (state.wornHeadType != null) {

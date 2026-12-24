@@ -1,19 +1,16 @@
 package slimeknights.tconstruct.library.client.armor.texture;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import slimeknights.tconstruct.library.client.armor.AbstractArmorModel;
 import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier.ArmorTexture;
 
 /** Armor texture which tints the texture */
@@ -22,7 +19,7 @@ import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier
 @RequiredArgsConstructor
 @Setter
 public class TintedArmorTexture implements ArmorTexture {
-  private static final int MAX_LIGHT = LightTexture.pack(15, 15);
+  private static final int MAX_LIGHT = 0xF000F0;
 
   private final Identifier texture;
   @Getter
@@ -46,11 +43,11 @@ public class TintedArmorTexture implements ArmorTexture {
   }
 
   @Override
-  public void renderTexture(Model model, PoseStack matrices, MultiBufferSource bufferSource, int packedLight, int packedOverlay, int color, boolean hasGlint) {
-    VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(bufferSource, RenderType.armorCutoutNoCull(texture), hasGlint);
+  public <S> void submit(Model<? super S> model, S state, PoseStack matrices, OrderedSubmitNodeCollector collector, int light, int outline, boolean hasGlint) {
     if (luminosity > 0) {
-      packedLight = applyLuminosity(packedLight, luminosity);
+      light = applyLuminosity(light, luminosity);
     }
-    AbstractArmorModel.renderTinted(model, matrices, buffer, packedLight, packedOverlay, tint, color);
+    collector.submitModel(model, state, matrices, hasGlint ? RenderTypes.armorCutoutNoCullGlint(texture) : RenderTypes.armorCutoutNoCull(texture),
+      light, OverlayTexture.NO_OVERLAY, tint, null, outline);
   }
 }

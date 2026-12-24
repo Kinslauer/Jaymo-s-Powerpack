@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * How the Solmeri fly: a port of baranhan's Viltrumite Flight (All Rights Reserved; ported with the author's written leave,
- * 2026-12-24, credited in {@code licenses/viltrumite-permission.md}), on {@link Gravitas} flight ({@link GravitasPlayers}).
+ * 2026-12-24, credited in {@code licenses/viltrumite/PERMISSION.md}), on {@link Gravitas} flight ({@link GravitasPlayers}).
  * <ul>
  * <li><b>Throttle.</b> In the air, Sprint pushes a throttle from 0 to 1 ({@link #THROTTLE_UP} a tick) and letting go eases it
  * back twice as fast. At 0 you hover (WASD, Jump rises, Sneak sinks); above it you cruise where you look, at the throttle's share

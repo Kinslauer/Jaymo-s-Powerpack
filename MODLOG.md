@@ -18770,3 +18770,22 @@ Not tested in game: only built by the PR checks.
 ## 0.38.6 (2026-12-24): credits: baranhan, for Solmeri flight (#4075)
 
 - The credits screen names baranhan for Solmeri flight, ported from their Viltrumite Flight with their permission.
+
+## 0.38.7 (2026-12-24): throwing sticks lodge, fairies in candy caves (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`armory/Lodged`), as knives and hatchets do.
+- Pink fairies also come out in Alex's candy caves at night (`Fairies`). One caught, or let out of her bottle, carries a tag Jaymo's
+  Kingdoms reads for its pink castle, and the others there flee (`PinkFairy`).
+- TryzzMC and FALLStudios are on the credits screen for the seven castles Kingdoms places.
+
+## 0.38.8 (2026-12-24): The Ones Who Carved the Sea - Harrod, the drowned street and the bell (#4078)
+
+- Harrod sits on Solmere's north shore with his feet in the sea. Whoever has leave to stay, or was born Solmeri, can hear him out.
+- `SolmereStreet`: a street cut into the sea floor off that shore, with gold handprints on its walls, two houses that still hold air, and a
+  bell on the last landing.
+- `SolmereBell`: whoever has the bell sinks when they stop swimming. It is taken over the sea to the island-born with Harrod on the
+  player's back, hung in the city's square, or left by his bed. A few days later he is dead, and people talk by what was done.
+- Rewards: a hunter of the island-born joins against great beasts near the far shore, or Harrod's pick (netherite, Efficiency IV,
+  Unbreaking III).
+- Someone grown sits lower on a player's back than a child does (`Perch`).
+- Game tests are in Kingdoms. Not played; the shore, the way across and the finding of the far shore need Solmere's map and have no test.

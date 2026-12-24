@@ -96,9 +96,12 @@ public final class Dragons {
 	/** (0.7.522) Aetherion, the star dragon over the Aether (Powers' {@code jaymospowers:aether}): its body, and how often each player
 	 * there is weighed for one (about once in two hours), how far off it turns up, and none comes while one is this near already. */
 	static final float AETHERION_WIDTH = 3.2F, AETHERION_HEIGHT = 3.8F;
-	/** How often a player in the Aether is weighed for any of its dragons (about once an hour), and how they share it: Aetherion, Notus, Boreas, Zephyrus. */
+	/** The Aether Dragon, the feathered sky dragon over the Aether: its body. */
+	static final float AETHER_DRAGON_WIDTH = 3.4F, AETHER_DRAGON_HEIGHT = 3.6F;
+	/** How often a player in the Aether is weighed for any of its dragons (about once an hour), and how they share it:
+	 * Aetherion, the Aether Dragon, Notus, Boreas, Zephyrus. */
 	static final float AETHER_CHANCE = 1.0F / 120.0F;
-	static final int[] AETHER_WEIGHTS = {4, 2, 2, 2};
+	static final int[] AETHER_WEIGHTS = {4, 4, 2, 2, 2};
 	static final ResourceKey<Level> AETHER = ResourceKey.create(Registries.DIMENSION, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "aether"));
 
 	/** Raevyx, the storm flyer: its body (Saint's), and in a thunderstorm how likely each player over its hills (tag
@@ -120,9 +123,10 @@ public final class Dragons {
 	public static EntityType<IgnivorusDragon> IGNIVORUS_DRAGON;
 	public static EntityType<RaevyxDragon> RAEVYX_DRAGON;
 	public static EntityType<AetherionDragon> AETHERION_DRAGON;
+	public static EntityType<AetherDragon> AETHER_DRAGON;
 	public static Item NOTUS_DRAGON_SPAWN_EGG, BOREAS_DRAGON_SPAWN_EGG, ZEPHYRUS_DRAGON_SPAWN_EGG, EURUS_DRAGON_SPAWN_EGG, AEOLUS_DRAGON_SPAWN_EGG,
 		STEGONAUT_DRAGON_SPAWN_EGG, ATROXIIA_DRAGON_SPAWN_EGG, VARASUCHUS_DRAGON_SPAWN_EGG, IGNIVORUS_DRAGON_SPAWN_EGG,
-		RAEVYX_DRAGON_SPAWN_EGG, AETHERION_DRAGON_SPAWN_EGG;
+		RAEVYX_DRAGON_SPAWN_EGG, AETHERION_DRAGON_SPAWN_EGG, AETHER_DRAGON_SPAWN_EGG;
 	/** By name, for the op command. */
 	private static final Map<String, EntityType<? extends WindDragon>> BY_NAME = new LinkedHashMap<>();
 
@@ -215,6 +219,9 @@ public final class Dragons {
 		// (0.7.522) Aetherion, the star dragon: it turns up flying over the Aether (aether())
 		AETHERION_DRAGON = dragon("aetherion", AetherionDragon::new, AETHERION_WIDTH, AETHERION_HEIGHT, false, AetherionDragon.createAttributes());
 		AETHERION_DRAGON_SPAWN_EGG = egg(AETHERION_DRAGON);
+		// The Aether Dragon, the feathered sky dragon (the Aether Dragon mod's model): it turns up flying over the Aether too (aether())
+		AETHER_DRAGON = dragon("aether", AetherDragon::new, AETHER_DRAGON_WIDTH, AETHER_DRAGON_HEIGHT, false, AetherDragon.createAttributes());
+		AETHER_DRAGON_SPAWN_EGG = egg(AETHER_DRAGON);
 		JaymosKingdoms.LOGGER.debug("dragon records: {} {}", DragonRecords.SLAIN, DragonRecords.TAMER);
 		DragonRecords.register();
 		Disguises.register();
@@ -260,7 +267,7 @@ public final class Dragons {
 		DragonDomains.register();
 		DragonLairs.register();
 		ServerTickEvents.END_SERVER_TICK.register(Dragons::nether);
-		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|raevyx|aetherion] [tame]: a wild one (Notus unless named), or a
+		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|raevyx|aetherion|aether] [tame]: a wild one (Notus unless named), or a
 		// tamed, saddled one, at your side
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
 			LiteralArgumentBuilder<CommandSourceStack> dragon = Commands.literal("dragon").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -349,7 +356,8 @@ public final class Dragons {
 
 	/**
 	 * (0.7.522) Over the Aether, now and then a dragon comes flying about some way off from a player (unless one's near
-	 * already): the star dragon Aetherion most often, else one of the wind dragons, Notus, Boreas or Zephyrus. The Aether
+	 * already): the star dragon Aetherion or the feathered Aether Dragon most often, else one of the wind dragons, Notus,
+	 * Boreas or Zephyrus. The Aether
 	 * is where the dragons live (Andy): they come to the Overworld only once someone has killed one ({@link DragonRecords#worldSlain}).
 	 */
 	private static void aether(MinecraftServer server) {
@@ -362,9 +370,10 @@ public final class Dragons {
 			if (player.isSpectator() || random.nextFloat() >= AETHER_CHANCE) {
 				continue;
 			}
-			int roll = random.nextInt(AETHER_WEIGHTS[0] + AETHER_WEIGHTS[1] + AETHER_WEIGHTS[2] + AETHER_WEIGHTS[3]);
+			int roll = random.nextInt(AETHER_WEIGHTS[0] + AETHER_WEIGHTS[1] + AETHER_WEIGHTS[2] + AETHER_WEIGHTS[3] + AETHER_WEIGHTS[4]);
 			EntityType<? extends WindDragon> type = (roll -= AETHER_WEIGHTS[0]) < 0 ? AETHERION_DRAGON
-				: (roll -= AETHER_WEIGHTS[1]) < 0 ? NOTUS_DRAGON : (roll -= AETHER_WEIGHTS[2]) < 0 ? BOREAS_DRAGON : ZEPHYRUS_DRAGON;
+				: (roll -= AETHER_WEIGHTS[1]) < 0 ? AETHER_DRAGON : (roll -= AETHER_WEIGHTS[2]) < 0 ? NOTUS_DRAGON
+				: (roll -= AETHER_WEIGHTS[3]) < 0 ? BOREAS_DRAGON : ZEPHYRUS_DRAGON;
 			aloft(level, player, random, type);
 		}
 	}

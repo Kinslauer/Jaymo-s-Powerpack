@@ -48,7 +48,7 @@ public record SlimeskullModifierModel(Material small, int skullIndex, int slimeI
     if (dye != null) {
       return 0xFF000000 | dye.getValue();
     } else {
-      return SlimeskullArmorModel.MATERIAL_COLOR_CACHE.apply(tool.getMaterial(slimeIndex).id());
+      return SlimeskullArmorRenderer.MATERIAL_COLOR_CACHE.apply(tool.getMaterial(slimeIndex).id());
     }
   }
 

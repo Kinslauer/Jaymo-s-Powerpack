@@ -65,10 +65,10 @@ public class ItemLayerPixels {
             for (int i = 1; i < ySpacing; i++) {
               newRows[start+i] = (BitSet) oldRow.clone();
             }
-            newRows[y * ySpacing] = oldRow;
           }
-          this.rows = newRows;
         }
+        // only once every old row is read
+        this.rows = newRows;
       }
     }
   }

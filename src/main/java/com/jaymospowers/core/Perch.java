@@ -65,6 +65,8 @@ public final class Perch {
 	static final double DRAPE_UP = 0.74, DRAPE_FORWARD = -0.14;
 	/** A child on your back; and with you sat in something, beside you instead. */
 	static final double BACK_UP = 0.36, BACK_FORWARD = -0.38, BESIDE_SIDE = 0.55, BESIDE_UP = 0.05;
+	/** Someone grown, this tall or taller, sits this much lower and further back: their legs are longer. */
+	static final double GROWN = 1.4, GROWN_DOWN = 0.32, GROWN_BACK = 0.12;
 	/**
 	 * In your own first-person view: brought this far forward (blocks), and for a head rider this far below the top of
 	 * your head, so it sits at the edge of what you see (a parrot at the lower left, a cricket at the brim). A draped cat
@@ -171,10 +173,10 @@ public final class Perch {
 				forward = own ? FP_FORWARD : DRAPE_FORWARD;
 			}
 			case BACK -> {
-				boolean sat = player.isPassenger();
+				boolean sat = player.isPassenger(), grown = rider.getBbHeight() >= GROWN;
 				side = sat ? BESIDE_SIDE : 0.0;
-				up = sat ? BESIDE_UP : height * BACK_UP;
-				forward = sat ? 0.0 : BACK_FORWARD;
+				up = sat ? BESIDE_UP : height * BACK_UP - (grown ? GROWN_DOWN : 0.0);
+				forward = sat ? 0.0 : BACK_FORWARD - (grown ? GROWN_BACK : 0.0);
 			}
 			default -> {
 				// the left shoulder (the right hand is the busy one)

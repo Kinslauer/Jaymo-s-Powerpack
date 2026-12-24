@@ -1,4 +1,9 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "jaymoskitchen:hoglin_helmet",
+    "jaymoskitchen:hoglin_chestplate",
+    "jaymoskitchen:hoglin_leggings",
+    "jaymoskitchen:hoglin_boots"
+  ]
 }

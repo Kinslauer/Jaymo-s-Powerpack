@@ -5358,3 +5358,57 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 - A woken snowman that the heat or rain kills sinks into the snow instead of falling apart.
 - Lying down on snow by day starts a snow angel. At night you sleep, as before.
 - With Jaymo's Kingdoms, a big snowball does no harm between people in the same snowball fight.
+
+## 0.10.10 (2026-12-24): throwing sticks lodge (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`pw/armory/Lodged`), as knives and hatchets do.
+
+## 0.10.11 (2026-12-24): Cold Sweat picks, wave 1 - body-heat rules (#4085)
+
+Andy's Cold Sweat picks (2026-12-24): what Cold Sweat (Mikul, GPL-3.0, with his blessing) has that our body heat
+didn't, written afresh on `BodyHeat`. Credit in `docs/PackPage-Credits.md`.
+- **Getting used to where you live** (`Acclimation`): time in air that is cold on its own (the place's push past -25)
+  eases the cold by up to 12 body heat, reached after about an hour of it (three in-game days); hot air the same for heat.
+  It wears off at half speed in mild air and twice as fast in the other extreme. A line when you're fully used to it.
+  Kept through death, reset by a new character. Saved on the player (`jaymoskitchen:acclimation`).
+- **Hot and cold creatures** (`CreatureHeat#creatures`): blazes, magma cubes and striders warm you; strays, snow golems
+  and Kingdoms' frost giants, Snow Widows and the Gaunt chill you. Up to 14 beside them, gone 7 blocks off, halved per
+  solid block between, at most 20 in all. Tags `jaymoskitchen:warm_creatures` / `cold_creatures`.
+- **Carried items count** (`CreatureHeat#carried`): a lava bucket or magma block anywhere in your inventory (not your
+  hands) takes 2 of the cold off per item, ice, snow blocks and powder snow buckets 2 of the heat, up to 8 each way.
+  Tags `jaymoskitchen:warms_in_pack` / `cools_in_pack`.
+- **Freezing** (`ColdHands`, from freezing down, harder the deeper): mining up to 40% slower, swings up to 20% slower,
+  knocked back up to 50% further (`ColdKnockbackMixin`), meals heal up to 70% slower (`Stomach`), and up to half the
+  health bar drawn in the game's frozen hearts (`FrozenHeartsMixin`, client).
+- **Heatstroke on screen** (`HeatSway`, client): from overheating the view drifts slowly (up to 2.5 degrees) and the
+  field of view swells and eases back by up to 3%. Follows Distortion Effects, FOV Effects and the shake strength;
+  Reduced motion stops it.
+- **Pouring a waterskin** (sneak + use, as before): hot water warms you 20 at once and only damps you; cold water cools
+  you 20 at once on top of the soaking.
+- **Potions of Warmth and Ice Resistance** (`WeatherPotions`): Warmth (awkward + fire charge) takes 15 off the cold;
+  Ice Resistance (awkward + packed ice) holds the cold off as Fire Resistance does the heat. 3:00, 8:00 with redstone,
+  splash and lingering as usual. Icons painted by `tools/gen_cold_sweat.py`.
+- **Animals in harsh air won't breed** (`HarshBreeding`, in `CrowdedPenMixin`): an animal whose air reads freezing or
+  overheating won't take food to breed, unless it's made for it (`jaymoskitchen:cold_hardy`: polar bears, goats, foxes,
+  wolves, llamas, rabbits, muskoxen; `heat_hardy`: camels, armadillos, rabbits, llamas, striders). Drops aren't cut.
+- **See a hearth's warm air** (`Warmth#showRooms`): holding a hearth's or icebox's fuel near a lit one shows its room,
+  10 motes a second per room within 16 blocks (ash warm, snowflakes cool), seen only by you.
+- Not built or played in the cloud (no Fabric downloads here); the PR's checks are the compile test.
+
+## 0.10.12 (2026-12-24): Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (#4086)
+
+Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; an unofficial port with his blessing,
+`LICENSE_cold_sweat`, art listed in `textures/COLD_SWEAT.txt`).
+- **Goat fur** (`ColdSweatGear`): shears on a grown goat take a tuft (it grows back in a day, `jaymoskitchen:goat_fur_back`
+  on the goat); a goat that dies drops one. Goat Fur Cap, Parka, Pants and Boots (Cold Sweat's numbers: defence 2/5/4/1,
+  durability 10, enchantability 15), crafted like leather armour from goat fur (`#c:furs/goat`). Warm clothes, fur to the
+  body-heat rules, freeze-immune like leather.
+- **Hoglin hide** (`ColdSweatGear`): Hoglin Headpiece, Tunic, Trousers and Hooves (defence 3/6/5/2, toughness 1.5,
+  durability 14, enchantability 25), crafted from leather tanned from a hoglin's hide (the `hide_of` stamp) and mended
+  with leather. They keep the sun and the Nether's heat off (cool clothing), leather to the body-heat rules. Cold Sweat's
+  own hoglin hide item isn't ported: here a hoglin's hide is tanned.
+- **Their looks** (`client/climate/coldsweat`): Cold Sweat's horned cap, fluffed parka and tusked, eared headpiece,
+  drawn with Fabric's armour renderer, so Vanilla+ shows them too.
+- **Thin animals** (Cold Sweat picks, wave 1's "won't breed" row): an animal that dies in air too cold or hot for its
+  kind drops half its loot, rounded down.
+- Not built or played in the cloud; the PR's checks are the compile and start-up test.

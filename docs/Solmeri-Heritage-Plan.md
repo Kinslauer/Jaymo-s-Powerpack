@@ -110,9 +110,11 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 ## Settle before building
 - More art for Codex: the island-born and stayed-blood plates, the weapon and chest covers.
 
-## Lore (all three approved by Andy, 2026-12-24)
+## Lore (all four approved by Andy, 2026-12-24)
 **Gravitas.** The Solmeri do not call it Valor. Their word is Gravitas, and they say it the way other people say a family name. The first of them to stand upright on the heavy ground found their hands had gone the colour of old gold, and that the gold did not break. It has come to every one of them since, before they can walk. How far it climbs is nobody's gift. They say the ground only weighs what a person is worth. So they look at each other's arms before they look at each other's faces, and nobody on Solmere has ever been told that it might be only the ground.
 
 **The island-born.** Past the ring of sea live the island-born. When the sea was carved, some of those who carved it had their homes on the wrong side of it, and the city did not send for them. They have hunted the great beasts out there ever since. Their gold is dark and rough, like metal nobody has polished. In the city they are called ringward, which is not a kind word. The island-born call the city people dry.
 
 **The blood that stayed.** Not everyone went up. There were some who would not leave a sick mother or a field half cut, and the city went without them and did not say goodbye. They took other names and told nobody. The gold thins without the heavy ground. In most of their line it never shows at all. But now and then, in some town that has never heard of Solmere, a frightened child's hand shines through the cracks of something that was once whole. The old ones cover it with a sleeve and say it is nothing.
+
+**The bell.** The sea was carved from both sides. One crew dug outward from the city and one dug inward from the far bank, until there was only a wall of rock between them that a child could have kicked down. The far crew had their homes out there, and on the last night they went back to them to sleep. A bell had been hung on the last landing to call them across before the water was let in. The city teaches that it was rung, and that they chose not to come. A boy of sixteen had hold of the rope that night. He was told to let go of it.
