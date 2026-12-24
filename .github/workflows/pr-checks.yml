@@ -62,7 +62,7 @@ jobs:
           exit 1
       - name: Check the pack mods' needs
         if: steps.changed.outputs.pack == 'true'
-        run: sh ./gradlew checkPackMods --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" checkPackMods --no-daemon --stacktrace
 
   build:
     name: Build ${{ matrix.mod }}
@@ -100,9 +100,10 @@ jobs:
             sleep $((try * 20))
           done
           exit 1
+      # ci_gradle.sh is ./gradlew that waits a minute and carries on when Modrinth answers 429 (too many requests)
       - name: Build
         working-directory: ${{ matrix.dir }}
-        run: sh ./gradlew build --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" build --no-daemon --stacktrace
 
   # (Nanotech Body pick Z4) The nanite body's game tests (src/gametest): a bare server with Powers and only the mods it
   # needs, every test run, red if one fails. After the builds, for the Gradle cache they leave. Kitchen is built from
@@ -130,9 +131,9 @@ jobs:
           exit 1
       - name: Build Kitchen
         working-directory: kitchen
-        run: sh ./gradlew jar --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
       - name: Run the game tests
-        run: sh ./gradlew runGametest --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true
@@ -174,14 +175,14 @@ jobs:
       - name: Build Kitchen
         if: steps.changed.outputs.kingdoms == 'true'
         working-directory: kitchen
-        run: sh ./gradlew jar --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
       - name: Build Powers
         if: steps.changed.outputs.kingdoms == 'true'
-        run: sh ./gradlew jar --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
       - name: Run the game tests
         if: steps.changed.outputs.kingdoms == 'true'
         working-directory: kingdoms
-        run: sh ./gradlew runGametest --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymoskingdoms-test:" kingdoms/build/gametest/logs/latest.log || true
@@ -224,7 +225,7 @@ jobs:
       - name: Run the game tests
         if: steps.changed.outputs.tinkering == 'true'
         working-directory: tinkering
-        run: sh ./gradlew runGametest --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymostinkering-test:" tinkering/build/gametest/logs/latest.log || true
