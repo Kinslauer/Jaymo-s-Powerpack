@@ -17,12 +17,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -289,13 +291,20 @@ public final class SnowPlayTests {
 		});
 	}
 
-	/** The hillside is taken down again: it stands over the plots of the tests after, and an eagle there flies up into it. */
+	/**
+	 * The hillside is taken down again: it stands over the plots of the tests after, and an eagle there flies up into it. The slide
+	 * is stopped too: left to run on, it kills that eagle and lies on the open ground of the next test.
+	 */
 	private static void level(final GameTestHelper helper) {
+		Avalanches.clear();
 		for (final BlockPos pos : BlockPos.betweenClosed(-8, 0, -9, 34, 30, 9)) {
 			if (!helper.getBlockState(pos).isAir()) {
 				helper.setBlock(pos, Blocks.AIR);
 			}
 		}
+		// (and what it still had tumbling through the air)
+		final AABB hill = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(48.0);
+		helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, hill).forEach(Entity::discard);
 	}
 
 	/** (By itself: a slide runs on well past its own plot.) */
