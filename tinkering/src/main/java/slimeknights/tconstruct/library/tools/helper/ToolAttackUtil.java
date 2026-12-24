@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -47,7 +48,7 @@ import java.util.function.BiConsumer;
 
 public class ToolAttackUtil {
   private static final float DEGREE_TO_RADIANS = (float)Math.PI / 180F;
-  private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(TConstruct.MOD_ID + ".anti_knockback", 1f, Operation.ADDITION);
+  private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(TConstruct.MOD_ID + ".anti_knockback", 1f, Operation.ADD_VALUE);
 
   /**
    * Gets the attack damage for the given tool, acting as though it was used in the main hand. Used for offhand attack and chestplate attack notably.
@@ -59,7 +60,7 @@ public class ToolAttackUtil {
    * @param attribute  Attribute to fetch
    * @return  Base value of the attribute
    */
-  public static float getToolAttribute(ToolStackView tool, LivingEntity holder, Attribute attribute, float toolValue) {
+  public static float getToolAttribute(ToolStackView tool, LivingEntity holder, Holder<Attribute> attribute, float toolValue) {
     // fetch attribute instance
     AttributeInstance instance = holder.getAttribute(attribute);
     if (instance == null) {
@@ -77,15 +78,15 @@ public class ToolAttackUtil {
     ItemStack mainStack = CombatHelper.getMainhandAttributeStack(holder);
     if (!mainStack.isEmpty()) {
       for (AttributeModifier modifier : mainStack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute)) {
-        modifiers.get(modifier.getOperation()).remove(modifier);
+        modifiers.get(modifier.operation()).remove(modifier);
       }
     }
 
     // start adding in "mainhand" attributes for the given slot and attribute
-    BiConsumer<Attribute, AttributeModifier> attributeConsumer = (check, modifier) -> {
+    BiConsumer<Holder<Attribute>, AttributeModifier> attributeConsumer = (check, modifier) -> {
       if (check == attribute) {
         // this will remove duplicates due to AttributeModifier equals only checking UUID
-        modifiers.get(modifier.getOperation()).add(modifier);
+        modifiers.get(modifier.operation()).add(modifier);
       }
     };
     for (ModifierEntry entry : tool.getModifierList()) {
@@ -265,9 +266,9 @@ public class ToolAttackUtil {
     // removed: sword sweep attack, handled above
 
     // apply velocity change to players if needed
-    if (targetEntity.hurtMarked && targetEntity instanceof ServerPlayer serverPlayer) {
+    if (targetEntity.syncVelocity && targetEntity instanceof ServerPlayer serverPlayer) {
       serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
-      targetEntity.hurtMarked = false;
+      targetEntity.syncVelocity = false;
       // TODO: why was this needed before? targetEntity.setDeltaMovement(originalTargetMotion);
     }
 
@@ -305,8 +306,8 @@ public class ToolAttackUtil {
     // hurt resistance adjustment for high speed weapons
     float speed = tool.getStats().get(ToolStats.ATTACK_SPEED);
     int time = Math.round(20f / speed);
-    if (time < targetEntity.invulnerableTime) {
-      targetEntity.invulnerableTime = (targetEntity.invulnerableTime + time) / 2;
+    if (time < targetEntity.damageCooldownTime) {
+      targetEntity.damageCooldownTime = (targetEntity.damageCooldownTime + time) / 2;
     }
 
     // final attack hooks
@@ -402,11 +403,11 @@ public class ToolAttackUtil {
     float oldLastDamage = living == null ? 0 : living.lastHurt;
 
     // set hurt resistance time to 0 because we always want to deal damage in traits
-    int lastInvulnerableTime = target.invulnerableTime;
-    target.invulnerableTime = 0;
+    int lastInvulnerableTime = target.damageCooldownTime;
+    target.damageCooldownTime = 0;
     boolean hit = target.hurt(source, damage);
     // reset to the old time so bows work right
-    target.invulnerableTime = lastInvulnerableTime;
+    target.damageCooldownTime = lastInvulnerableTime;
     // set total received damage, important for AI and stuff
     if (living != null) {
       living.lastHurt += oldLastDamage;

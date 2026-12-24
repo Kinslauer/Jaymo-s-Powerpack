@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.item.ranged;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
 import com.jaymostinkering.neo.common.extensions.ITooltipHidingItem;
@@ -68,7 +70,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Base class for any items that launch projectiles */
-public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implements IModifiableDisplay, ITooltipHidingItem {
+public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implements IItemExtension, IModifiableDisplay, ITooltipHidingItem {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -98,23 +100,8 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   /* Enchanting */
 
   @Override
-  public boolean isEnchantable(ItemStack stack) {
-    return false;
-  }
-
-  @Override
-  public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-    return false;
-  }
-
-  @Override
-  public int getEnchantmentValue() {
-    return 0;
-  }
-
-  @Override
   public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-    return enchantment.is(EnchantmentTags.CURSE) && super.supportsEnchantment(stack, enchantment);
+    return enchantment.is(EnchantmentTags.CURSE) && IItemExtension.super.supportsEnchantment(stack, enchantment);
   }
 
   @Override
@@ -136,7 +123,7 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   }
 
   @Override
-  public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -205,9 +192,9 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   }
 
   @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<T> onBroken) {
+  public boolean damageItem(ItemStack stack, int amount, @Nullable LivingEntity damager, Runnable onBroken) {
     ToolDamageUtil.handleDamageItem(stack, amount, damager, onBroken);
-    return 0;
+    return true;
   }
 
 
@@ -260,21 +247,20 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   }
 
   @Override
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
     return AttributesModifierHook.getHeldAttributeModifiers(tool, slot);
   }
 
   @Override
-  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
-    if (nbt == null || slot.getType() != Type.HAND) {
+  public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+    if (!ToolStack.isInitialized(stack) || slot.getType() != Type.HAND) {
       return ImmutableMultimap.of();
     }
     return getAttributeModifiers(ToolStack.from(stack), slot);
   }
 
   @Override
-  public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+  public boolean canDisableShield(ItemStack stack, LivingEntity attacker) {
     return canPerformAction(stack, TinkerItemAbilities.SHIELD_DISABLE);
   }
 
@@ -282,7 +268,7 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   /* Arrow logic */
 
   @Override
-  public int getUseDuration(ItemStack pStack) {
+  public int getUseDuration(ItemStack pStack, LivingEntity entity) {
     return 72000;
   }
 
@@ -335,8 +321,8 @@ public abstract class ModifiableLauncherItem extends ProjectileWeaponItem implem
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, SafeClientAccess.getLevel(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
   @Override

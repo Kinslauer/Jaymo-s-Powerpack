@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.capability.inventory;
 
+import com.jaymostinkering.neo.items.ContainerContents;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntStack;
 import lombok.AccessLevel;
@@ -140,8 +141,8 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
 
   /** Gets the item in the given contents, returning {@link ItemStack#EMPTY} if the index is invalid. */
   public static ItemStack getStackFromContents(ItemContainerContents contents, int slot) {
-    if (slot < contents.getSlots()) {
-      return contents.getStackInSlot(slot);
+    if (slot < contents.size()) {
+      return ContainerContents.get(contents, slot);
     }
     return ItemStack.EMPTY;
   }
@@ -166,7 +167,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
       // if the stack is unchanged, take no action. This notably also compares size
       if (!ItemStack.matches(stack, getStackFromContents(contents, slot))) {
         // ensure we have space for all desired stacks and all existing stacks
-        NonNullList<ItemStack> list = NonNullList.withSize(Math.max(slots, contents.getSlots()), ItemStack.EMPTY);
+        NonNullList<ItemStack> list = NonNullList.withSize(Math.max(slots, contents.size()), ItemStack.EMPTY);
         contents.copyInto(list);
         list.set(slot, stack);
         tool.set(TinkerData.MODIFIER_INVENTORY, map.withForced(key, ItemContainerContents.fromItems(list)));
@@ -188,12 +189,12 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
 
       // if new size is less than current size, need to do something
       int maxSlots = getSlots(tool, modifier);
-      int currentSlots = contents.getSlots();
+      int currentSlots = contents.size();
       if (currentSlots > maxSlots) {
         // new size of 0 means we want nothing. No need to recreate, just clear it out
         if (maxSlots == 0) {
           for (int i = 0; i < currentSlots; i++) {
-            if (!contents.getStackInSlot(i).isEmpty()) {
+            if (!ContainerContents.get(contents, i).isEmpty()) {
               return HAS_ITEMS;
             }
           }
@@ -207,7 +208,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
           // loop in reverse order so that slots get inserted into earlier positions first
           // functionally same as just using a queue, but slightly more optimal
           for (int i = maxSlots - 1; i >= 0; i--) {
-            ItemStack stack = contents.getStackInSlot(i);
+            ItemStack stack = ContainerContents.get(contents, i);
             if (stack.isEmpty()) {
               freeSlots.push(i);
             } else {
@@ -216,7 +217,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
           }
           // loop over overflow, placing it in the first available free slot
           for (int i = maxSlots; i < currentSlots; i++) {
-            ItemStack stack = contents.getStackInSlot(i);
+            ItemStack stack = ContainerContents.get(contents, i);
             if (!stack.isEmpty()) {
               // no free slots remaining? error
               if (freeSlots.isEmpty()) {
@@ -240,8 +241,8 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     Identifier key = getKey(modifier);
     ResourceMap<ItemContainerContents> map = ResourceMap.get(tool, TinkerData.MODIFIER_INVENTORY);
     ItemContainerContents contents = map.getOrDefault(key, ItemContainerContents.EMPTY);
-    for (int i = 0; i < contents.getSlots(); i++) {
-      if (!contents.getStackInSlot(i).isEmpty()) {
+    for (int i = 0; i < contents.size(); i++) {
+      if (!ContainerContents.get(contents, i).isEmpty()) {
         return HAS_ITEMS;
       }
     }
@@ -260,9 +261,9 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     if (slots > 0) {
       ItemContainerContents contents = getContents(tool, modifier);
       // ensure we don't read out of bounds
-      int max = Math.min(slots, contents.getSlots());
+      int max = Math.min(slots, contents.size());
       for (int i = 0; i < max; i++) {
-        ItemStack stack = contents.getStackInSlot(i);
+        ItemStack stack = ContainerContents.get(contents, i);
         if (!stack.isEmpty() && predicate.test(stack)) {
           return new StackMatch(stack, slots);
         }
@@ -277,9 +278,9 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     int slots = getSlots(tool, entry);
     if (slots > 0) {
       ItemContainerContents contents = getContents(tool, entry);
-      int max = Math.min(slots, contents.getSlots());
+      int max = Math.min(slots, contents.size());
       for (int i = 0; i < max; i++) {
-        ItemStack stack = contents.getStackInSlot(i);
+        ItemStack stack = ContainerContents.get(contents, i);
         if (!stack.isEmpty()) {
           stackList.add(stack);
         }

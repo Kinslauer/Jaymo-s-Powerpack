@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +81,7 @@ public class MeltingRecipe implements IMeltingRecipe, IDisplayableMeltingRecipe 
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
-    return NonNullList.of(Ingredient.EMPTY, input);
+    return NonNullList.of(Ingredients.EMPTY, input);
   }
 
   @Override

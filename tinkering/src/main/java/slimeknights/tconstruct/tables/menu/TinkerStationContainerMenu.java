@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu;
 
+import com.jaymostinkering.neo.items.IconSlot;
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -67,7 +68,7 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
     for (ArmorType slotType : ArmorSlots.HUMANOID) {
       this.addSlot(new ArmorSlot(inv, slotType.getSlot(), 152, 20 + slotType.ordinal() * 18));
     }
-    this.addSlot(new Slot(inv, 40, 132, 74).setBackground(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+    this.addSlot(new IconSlot(inv, 40, 132, 74, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
 
     this.addInventorySlots();
   }

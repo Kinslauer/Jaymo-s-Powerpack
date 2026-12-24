@@ -16,6 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
+import java.util.function.LongSupplier;
+import java.util.function.DoubleSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -147,11 +151,12 @@ public final class ModConfigSpec {
     abstract String write();
   }
 
-  public static final class BooleanValue extends ConfigValue<Boolean> {
+  public static final class BooleanValue extends ConfigValue<Boolean> implements BooleanSupplier {
     BooleanValue(String path, List<String> comments, boolean defaultValue) {
       super(path, comments, defaultValue);
     }
 
+    @Override
     public boolean getAsBoolean() {
       return get();
     }
@@ -171,7 +176,7 @@ public final class ModConfigSpec {
     }
   }
 
-  public static final class IntValue extends ConfigValue<Integer> {
+  public static final class IntValue extends ConfigValue<Integer> implements IntSupplier {
     private final int min, max;
 
     IntValue(String path, List<String> comments, int defaultValue, int min, int max) {
@@ -180,6 +185,7 @@ public final class ModConfigSpec {
       this.max = max;
     }
 
+    @Override
     public int getAsInt() {
       return get();
     }
@@ -204,7 +210,7 @@ public final class ModConfigSpec {
     }
   }
 
-  public static final class LongValue extends ConfigValue<Long> {
+  public static final class LongValue extends ConfigValue<Long> implements LongSupplier {
     private final long min, max;
 
     LongValue(String path, List<String> comments, long defaultValue, long min, long max) {
@@ -213,6 +219,7 @@ public final class ModConfigSpec {
       this.max = max;
     }
 
+    @Override
     public long getAsLong() {
       return get();
     }
@@ -237,7 +244,7 @@ public final class ModConfigSpec {
     }
   }
 
-  public static final class DoubleValue extends ConfigValue<Double> {
+  public static final class DoubleValue extends ConfigValue<Double> implements DoubleSupplier {
     private final double min, max;
 
     DoubleValue(String path, List<String> comments, double defaultValue, double min, double max) {
@@ -246,6 +253,7 @@ public final class ModConfigSpec {
       this.max = max;
     }
 
+    @Override
     public double getAsDouble() {
       return get();
     }

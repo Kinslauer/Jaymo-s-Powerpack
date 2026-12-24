@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.tools.part;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,7 +27,7 @@ import java.util.List;
  * Represents an item that has a Material associated with it. The NBT of the itemstack identifies which material the
  * itemstack of this item has.
  */
-public class MaterialItem extends Item implements IMaterialItem {
+public class MaterialItem extends Item implements IItemExtension, IMaterialItem {
   private static final String ADDED_BY = TConstruct.makeTranslationKey("tooltip", "part.added_by");
 
   public MaterialItem(Properties properties) {
@@ -87,17 +90,17 @@ public class MaterialItem extends Item implements IMaterialItem {
   }
 
   /** Helper to append the material ID to the tool part. */
-  public static void appendHoverText(IMaterialItem self, ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+  public static void appendHoverText(IMaterialItem self, ItemStack stack, Consumer<Component> tooltip, TooltipFlag flag) {
     if (flag.isAdvanced() && !TooltipUtil.isDisplay(stack)) {
       MaterialVariant materialVariant = self.getMaterial(stack);
       if (materialVariant.isPresent()) {
-        tooltip.add((Component.translatable(ToolPartItem.MATERIAL_KEY, materialVariant.toString())).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept((Component.translatable(ToolPartItem.MATERIAL_KEY, materialVariant.toString())).withStyle(ChatFormatting.DARK_GRAY));
       }
     }
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     appendHoverText(this, stack, tooltip, flag);
   }
 

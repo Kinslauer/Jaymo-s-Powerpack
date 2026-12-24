@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import it.unimi.dsi.fastutil.objects.Object2BooleanArrayMap;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +17,7 @@ import slimeknights.tconstruct.library.tools.part.block.MaterialBlockItem;
 import java.util.function.Predicate;
 
 /** Simple implementation of a storage block for use with materials that lack blocks. */
-public class FakeStorageBlockItem extends MaterialBlockItem implements IRepairKitItem {
+public class FakeStorageBlockItem extends MaterialBlockItem implements IItemExtension, IRepairKitItem {
   /** Cache of whether tag is present for each ingot */
   private final Object2BooleanArrayMap<MaterialId> missingItemCache = new Object2BooleanArrayMap<>();
   /** Getter to resolve the tag */

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.NonNullList;
@@ -14,7 +15,7 @@ import javax.annotation.Nonnull;
 /** Shared logic between item and material casting */
 public abstract class AbstractCastingRecipe implements ICastingRecipe {
   /* Common fields */
-  protected static final LoadableField<Ingredient,AbstractCastingRecipe> CAST_FIELD = Loadables.ITEM_INGREDIENT.defaultField("cast", Ingredient.EMPTY, AbstractCastingRecipe::getCast);
+  protected static final LoadableField<Ingredient,AbstractCastingRecipe> CAST_FIELD = Loadables.ITEM_INGREDIENT.defaultField("cast", Ingredients.EMPTY, AbstractCastingRecipe::getCast);
   protected static final LoadableField<Boolean,AbstractCastingRecipe> CAST_CONSUMED_FIELD = BooleanLoadable.INSTANCE.defaultField("cast_consumed", false, false, AbstractCastingRecipe::isConsumed);
   protected static final LoadableField<Boolean,AbstractCastingRecipe> SWITCH_SLOTS_FIELD = BooleanLoadable.INSTANCE.defaultField("switch_slots", false, false, AbstractCastingRecipe::switchSlots);
 
@@ -40,6 +41,6 @@ public abstract class AbstractCastingRecipe implements ICastingRecipe {
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
-    return NonNullList.of(Ingredient.EMPTY, this.cast);
+    return NonNullList.of(Ingredients.EMPTY, this.cast);
   }
 }

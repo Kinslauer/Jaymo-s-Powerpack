@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import it.unimi.dsi.fastutil.objects.Object2BooleanArrayMap;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,7 @@ import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import java.util.function.Predicate;
 
 /** Simple implementation of an ingot for use with materials that lack ingots. Class could be reused for other 1 cost composite materials. */
-public class FakeIngotItem extends RepairKitItem {
+public class FakeIngotItem extends RepairKitItem implements IItemExtension {
   /** Cache of whether tag is present for each ingot */
   private final Object2BooleanArrayMap<MaterialId> missingItemCache = new Object2BooleanArrayMap<>();
   /** Getter to resolve the tag */

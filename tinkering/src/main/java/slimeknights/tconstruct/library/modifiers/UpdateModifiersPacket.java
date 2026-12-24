@@ -106,7 +106,7 @@ public class UpdateModifiersPacket implements ISimplePacket {
       Map<ModifierId,Modifier> modifiers = new HashMap<>();
       RegistryAccess registries = buffer.registryAccess();
       for (int i = 0; i < size; i++) {
-        ModifierId id = ModifierId.create(buffer.readResourceLocation());
+        ModifierId id = ModifierId.create(buffer.readIdentifier());
         try {
           Modifier modifier = ComposableModifier.LOADER.decode(buffer, ModifierManager.contextBuilder(registries, id).build());
           modifier.setId(id);
@@ -119,8 +119,8 @@ public class UpdateModifiersPacket implements ISimplePacket {
       // read in redirects
       size = buffer.readVarInt();
       for (int i = 0; i < size; i++) {
-        ModifierId from = ModifierId.create(buffer.readResourceLocation());
-        modifiers.put(from, getModifier(modifiers, ModifierId.create(buffer.readResourceLocation())));
+        ModifierId from = ModifierId.create(buffer.readIdentifier());
+        modifiers.put(from, getModifier(modifiers, ModifierId.create(buffer.readIdentifier())));
       }
       Map<TagKey<Modifier>,List<Modifier>> tags = GenericTagUtil.decodeTags(buffer, ModifierManager.REGISTRY_KEY, id -> getModifier(modifiers, ModifierId.create(id)));
 
@@ -129,18 +129,18 @@ public class UpdateModifiersPacket implements ISimplePacket {
       ImmutableMap.Builder<Holder.Reference<Enchantment>,Modifier> enchantmentBuilder = ImmutableMap.builder();
       size = buffer.readVarInt();
       for (int i = 0; i < size; i++) {
-        Identifier id = buffer.readResourceLocation();
+        Identifier id = buffer.readIdentifier();
         enchantmentBuilder.put(
           enchantmentRegistry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).orElseThrow(() -> new DecoderException("Unknown enchantment " + id)),
-          getModifier(modifiers, ModifierId.create(buffer.readResourceLocation())));
+          getModifier(modifiers, ModifierId.create(buffer.readIdentifier())));
       }
       ImmutableList.Builder<ModifierManager.EnchantmentTag> enchantmentTagBuilder = ImmutableList.builder();
       size = buffer.readVarInt();
       for (int i = 0; i < size; i++) {
-        Identifier tag = buffer.readResourceLocation();
+        Identifier tag = buffer.readIdentifier();
         enchantmentTagBuilder.add(new ModifierManager.EnchantmentTag(
           enchantmentRegistry.getTag(TagKey.create(Registries.ENCHANTMENT, tag)).orElseThrow(() -> new DecoderException("Unknown enchantment tag " + tag)),
-          getModifier(modifiers, ModifierId.create(buffer.readResourceLocation()))
+          getModifier(modifiers, ModifierId.create(buffer.readIdentifier()))
         ));
       }
       return new UpdateModifiersPacket(Map.copyOf(modifiers), tags, enchantmentBuilder.build(), enchantmentTagBuilder.build());
@@ -154,7 +154,7 @@ public class UpdateModifiersPacket implements ISimplePacket {
       RegistryAccess registries = buffer.registryAccess();
       for (ComposableModifier modifier : packet.modifiers) {
         ModifierId id = modifier.id();
-        buffer.writeResourceLocation(id.id());
+        buffer.writeIdentifier(id.id());
         try {
           ComposableModifier.LOADER.encode(buffer, modifier, ModifierManager.contextBuilder(registries, id).build());
         } catch (RuntimeException e) {
@@ -166,21 +166,21 @@ public class UpdateModifiersPacket implements ISimplePacket {
       // write redirects
       buffer.writeVarInt(packet.redirects.size());
       for (Entry<ModifierId,ModifierId> entry : packet.redirects.entrySet()) {
-        buffer.writeResourceLocation(entry.getKey().id());
-        buffer.writeResourceLocation(entry.getValue().id());
+        buffer.writeIdentifier(entry.getKey().id());
+        buffer.writeIdentifier(entry.getValue().id());
       }
       GenericTagUtil.encodeTags(buffer, modifier -> modifier.id().id(), packet.tags);
 
       // enchantment mapping
       buffer.writeVarInt(packet.enchantmentMap.size());
       for (Entry<Holder.Reference<Enchantment>,Modifier> entry : packet.enchantmentMap.entrySet()) {
-        buffer.writeResourceLocation(entry.getKey().key().location());
-        buffer.writeResourceLocation(entry.getValue().id().id());
+        buffer.writeResourceLocation(entry.getKey().key().identifier());
+        buffer.writeIdentifier(entry.getValue().id().id());
       }
       buffer.writeVarInt(packet.enchantmentTags.size());
       for (ModifierManager.EnchantmentTag entry : packet.enchantmentTags) {
-        buffer.writeResourceLocation(entry.tag().key().location());
-        buffer.writeResourceLocation(entry.modifier().id().id());
+        buffer.writeIdentifier(entry.tag().key().location());
+        buffer.writeIdentifier(entry.modifier().id().id());
       }
     }
   };

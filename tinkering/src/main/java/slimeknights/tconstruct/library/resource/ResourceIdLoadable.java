@@ -37,11 +37,11 @@ public record ResourceIdLoadable<T extends ResourceId<?>>(Function<Identifier,T>
 
   @Override
   public T decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
-    return constructor.apply(buffer.readResourceLocation());
+    return constructor.apply(buffer.readIdentifier());
   }
 
   @Override
   public void encode(RegistryFriendlyByteBuf buffer, T value, TypedMap context) {
-    buffer.writeResourceLocation(value.id());
+    buffer.writeIdentifier(value.id());
   }
 }

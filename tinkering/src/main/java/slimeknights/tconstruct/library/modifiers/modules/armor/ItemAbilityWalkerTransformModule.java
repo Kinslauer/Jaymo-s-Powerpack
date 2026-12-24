@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
@@ -91,7 +92,7 @@ public record ItemAbilityWalkerTransformModule(ItemAbility ability, SoundEvent s
       context.setOffsetPos(mutable);
       // transform the block
       BlockState original = world.getBlockState(mutable);
-      BlockState transformed = original.getToolModifiedState(context, ability, false);
+      BlockState transformed = CommonHooks.getToolModifiedState(original, context, ability, false);
       if (transformed != null) {
         world.setBlock(mutable, transformed, Block.UPDATE_ALL_IMMEDIATE);
         world.destroyBlock(target, true);

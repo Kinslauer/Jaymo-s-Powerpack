@@ -71,7 +71,7 @@ public class SimpleItemContent implements DataComponentHolder {
 
   /** @see ItemStack#getItemHolder() */
   public Holder<Item> getItemHolder() {
-    return stack.getItemHolder();
+    return stack.typeHolder();
   }
 
   /** @see ItemStack#getComponents() */

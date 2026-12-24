@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -82,7 +83,7 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
         creeper.ignite();
         ToolDamageUtil.damageAnimated(tool, 1, player, source.getSlot(hand), modifier.id());
       }
-      return InteractionResult.sidedSuccess(level.isClientSide());
+      return InteractionResult.SUCCESS;
     }
     return InteractionResult.PASS;
   }
@@ -162,9 +163,9 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
       didIgnite = ignite(world, pos, state, sideHit, horizontalFacing, player);
       if (didIgnite && ToolDamageUtil.damage(tool, 1, player, stack, modifier.id())) {
         if (player != null) {
-          player.broadcastBreakEvent(slotType);
+          CommonHooks.broadcastBreakEvent(player, slotType);
         }
-        return InteractionResult.sidedSuccess(world.isClientSide());
+        return InteractionResult.SUCCESS;
       }
     }
     // ignite the edges, if any worked return success
@@ -173,14 +174,14 @@ public enum PlaceFireModule implements ModifierModule, EntityInteractionModifier
         didIgnite = true;
         if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.id())) {
           if (player != null) {
-            player.broadcastBreakEvent(slotType);
+            CommonHooks.broadcastBreakEvent(player, slotType);
           }
           break;
         }
       }
     }
     // when targeting fire, return true so left click interact does not continue to run
-    return didIgnite || targetingFire ? InteractionResult.sidedSuccess(world.isClientSide()) : InteractionResult.PASS;
+    return didIgnite || targetingFire ? InteractionResult.SUCCESS : InteractionResult.PASS;
   }
 
   @Nullable

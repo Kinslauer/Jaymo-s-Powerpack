@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -74,7 +75,7 @@ public interface BlockTransformModule extends ModifierModule, BlockInteractionMo
       // if the tool breaks or it was a campfire, we are done
       if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.id())) {
         if (player != null) {
-          player.broadcastBreakEvent(slotType);
+          CommonHooks.broadcastBreakEvent(player, slotType);
         }
         return InteractionResult.CONSUME;
       }
@@ -110,7 +111,7 @@ public interface BlockTransformModule extends ModifierModule, BlockInteractionMo
             // stop if the tool broke
             if (ToolDamageUtil.damage(tool, 1, player, stack, modifier.id())) {
               if (player != null) {
-                player.broadcastBreakEvent(context.getHand());
+                CommonHooks.broadcastBreakEvent(player, context.getHand());
               }
               break;
             }
@@ -119,13 +120,13 @@ public interface BlockTransformModule extends ModifierModule, BlockInteractionMo
 
         // sweep attack if we transformed any
         if (totalTransformed > 0 && player != null) {
-          player.sweepAttack();
+          CommonHooks.sweepAttack(player);
         }
       }
     }
 
     // if anything happened, return success
-    return didTransform ? InteractionResult.sidedSuccess(world.isClientSide()) : InteractionResult.PASS;
+    return didTransform ? InteractionResult.SUCCESS : InteractionResult.PASS;
   }
 
   /** Applies this transformation */

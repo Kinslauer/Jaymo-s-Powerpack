@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -55,9 +56,9 @@ public record PlaceGlowModule(int damage) implements ModifierModule, BlockIntera
         if (TinkerCommons.glow.get().addGlow(world, pos, face.getOpposite())) {
           // damage the tool, showing animation if relevant
           if (damage > 0 && ToolDamageUtil.damage(tool, damage, player, context.getItemInHand(), modifier.id()) && player != null) {
-            player.broadcastBreakEvent(source.getSlot(context.getHand()));
+            CommonHooks.broadcastBreakEvent(player, source.getSlot(context.getHand()));
           }
-          world.playSound(null, pos, world.getBlockState(pos).getSoundType(world, pos, player).getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+          world.playSound(null, pos, world.getBlockState(pos).getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
         }
       }
       return InteractionResult.sidedSuccess(context.getLevel().isClientSide());

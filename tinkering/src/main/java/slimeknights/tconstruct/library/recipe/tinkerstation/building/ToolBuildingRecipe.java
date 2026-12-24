@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -161,7 +162,7 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     }
     // remaining slots must match extra requirements
     for (; i < maxInputs; i++) {
-      Ingredient ingredient = LogicHelper.getOrDefault(ingredients, i - partSize, Ingredient.EMPTY);
+      Ingredient ingredient = LogicHelper.getOrDefault(ingredients, i - partSize, Ingredients.EMPTY);
       if (!ingredient.test(inv.getInput(i))) {
         return false;
       }

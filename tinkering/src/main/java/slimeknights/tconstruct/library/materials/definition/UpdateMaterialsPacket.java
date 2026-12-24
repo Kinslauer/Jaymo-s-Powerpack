@@ -29,7 +29,7 @@ public record UpdateMaterialsPacket(Map<MaterialId,IMaterial> materials, Map<Mat
       ImmutableMap.Builder<MaterialId,IMaterial> materialBuilder = ImmutableMap.builder();
 
       for (int i = 0; i < materialCount; i++) {
-        MaterialId id = MaterialId.create(buffer.readResourceLocation());
+        MaterialId id = MaterialId.create(buffer.readIdentifier());
         int tier = buffer.readVarInt();
         int sortOrder = buffer.readVarInt();
         Rarity rarity = buffer.readEnum(Rarity.class);
@@ -46,7 +46,7 @@ public record UpdateMaterialsPacket(Map<MaterialId,IMaterial> materials, Map<Mat
       } else {
         redirects = new HashMap<>(redirectCount);
         for (int i = 0; i < redirectCount; i++) {
-          redirects.put(MaterialId.create(buffer.readResourceLocation()), MaterialId.create(buffer.readResourceLocation()));
+          redirects.put(MaterialId.create(buffer.readIdentifier()), MaterialId.create(buffer.readIdentifier()));
         }
         redirects = Map.copyOf(redirects);
       }
@@ -58,7 +58,7 @@ public record UpdateMaterialsPacket(Map<MaterialId,IMaterial> materials, Map<Mat
     public void encode(FriendlyByteBuf buffer, UpdateMaterialsPacket packet) {
       buffer.writeInt(packet.materials.size());
       for (IMaterial material : packet.materials.values()) {
-        buffer.writeResourceLocation(material.getId().id());
+        buffer.writeIdentifier(material.getId().id());
         buffer.writeVarInt(material.getTier());
         buffer.writeVarInt(material.getSortOrder());
         buffer.writeEnum(material.getRarity());
@@ -67,8 +67,8 @@ public record UpdateMaterialsPacket(Map<MaterialId,IMaterial> materials, Map<Mat
       }
       buffer.writeVarInt(packet.redirects.size());
       for (Entry<MaterialId,MaterialId> entry : packet.redirects.entrySet()) {
-        buffer.writeResourceLocation(entry.getKey().id());
-        buffer.writeResourceLocation(entry.getValue().id());
+        buffer.writeIdentifier(entry.getKey().id());
+        buffer.writeIdentifier(entry.getValue().id());
       }
       GenericTagUtil.encodeTags(buffer, material -> material.getId().id(), packet.tags);
     }

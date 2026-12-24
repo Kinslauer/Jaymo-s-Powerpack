@@ -93,7 +93,7 @@ public class StationSlotLayout {
 
   /** Reads a slot from the packet buffer */
   public static StationSlotLayout read(RegistryFriendlyByteBuf buffer) {
-    Identifier name = buffer.readResourceLocation();
+    Identifier name = buffer.readIdentifier();
     String translationKey = buffer.readUtf(Short.MAX_VALUE);
     LayoutIcon icon = LayoutIcon.read(buffer);
     Integer sortIndex = null;
@@ -113,7 +113,7 @@ public class StationSlotLayout {
 
   /** Writes a slot to the packet buffer */
   public void write(RegistryFriendlyByteBuf buffer) {
-    buffer.writeResourceLocation(name);
+    buffer.writeIdentifier(name);
     buffer.writeUtf(getTranslationKey());
     icon.write(buffer);
     if (sortIndex != null) {

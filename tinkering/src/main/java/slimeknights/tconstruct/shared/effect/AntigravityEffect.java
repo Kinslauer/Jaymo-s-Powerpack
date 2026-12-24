@@ -149,7 +149,7 @@ public class AntigravityEffect extends MobEffect {
   public static boolean antigravityJump(Player player) {
     // must be on the ground, not swimming, not on a ladder, and have antigravity to jump
     // jump reversal is handled in ModifierEvents to ensure ordering between that and the attribute boost
-    if (player.verticalCollision && !player.verticalCollisionBelow && !player.isInWaterOrBubble()
+    if (player.verticalCollision && !player.verticalCollisionBelow && !player.isInWater()
       && player.hasEffect(TinkerEffects.antigravity) && player.getAttributeValue(Attributes.GRAVITY) < 0 && !player.onClimbable()) {
       player.jumpFromGround();
       return true;

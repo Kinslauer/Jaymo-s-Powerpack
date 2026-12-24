@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.fluids.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
@@ -25,8 +27,8 @@ public class MagmaBottleItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-    tooltip.add(Component.translatable(
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+    tooltip.accept(Component.translatable(
       "potion.withDuration",
       Blocks.FIRE.getName(),
       StringUtil.formatTickDuration(fireTime * 20, context.tickRate())

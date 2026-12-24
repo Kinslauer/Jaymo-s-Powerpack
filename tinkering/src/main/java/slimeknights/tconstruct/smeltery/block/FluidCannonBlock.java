@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,7 +104,7 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon {
   }
 
   @Override
-  protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+  protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving) {
     boolean hasSignal = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
     boolean wasTriggered = state.getValue(TRIGGERED);
     if (hasSignal && !wasTriggered) {

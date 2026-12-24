@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,7 +30,7 @@ import java.util.function.Supplier;
  * Material block item for the anvils, which match a tool part for their valid materials.
  * Used for the sake of {@link slimeknights.tconstruct.tools.TinkerToolParts#fakeStorageBlock} crafting anvils.
  */
-public class AnvilBlockItem extends MaterialBlockItem {
+public class AnvilBlockItem extends MaterialBlockItem implements IItemExtension {
   private final Supplier<? extends IMaterialItem> matching;
   private final TagKey<IMaterial> validMaterials;
   public AnvilBlockItem(Block block, Properties properties, Supplier<? extends IMaterialItem> matching, TagKey<IMaterial> validMaterials) {
@@ -69,16 +71,16 @@ public class AnvilBlockItem extends MaterialBlockItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     // ditch the super call advanced tooltip material ID, we will handle it ourselves later
     this.getBlock().appendHoverText(stack, context, tooltip, flag);
     MaterialVariant material = getMaterial(stack);
     if (material.isPresent()) {
       // put tool material in tooltip. Its technically below texture but the two should never coexist.
-      tooltip.add(this.matching.get().asItem().getName(stack).copy().withStyle(ChatFormatting.GRAY));
+      tooltip.accept(this.matching.get().asItem().getName(stack).copy().withStyle(ChatFormatting.GRAY));
       // add ID if advanced
       if (flag.isAdvanced()) {
-        tooltip.add(Component.translatable(ToolPartItem.MATERIAL_KEY, material).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable(ToolPartItem.MATERIAL_KEY, material).withStyle(ChatFormatting.DARK_GRAY));
       }
     }
   }

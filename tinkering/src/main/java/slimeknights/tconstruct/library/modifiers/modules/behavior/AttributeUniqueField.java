@@ -40,11 +40,11 @@ public record AttributeUniqueField<P>(String key, Function<P,Identifier> getter)
 
   @Override
   public Identifier decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
-    return buffer.readResourceLocation();
+    return buffer.readIdentifier();
   }
 
   @Override
   public void encode(RegistryFriendlyByteBuf buffer, P parent, TypedMap context) {
-    buffer.writeResourceLocation(getter.apply(parent));
+    buffer.writeIdentifier(getter.apply(parent));
   }
 }

@@ -4,6 +4,7 @@
 	"package": "com.jaymostinkering.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AttachmentHolderMixin",
 		"BlockDropsMixin",
 		"BlockEnchantedLootMixin",
 		"BlockEntityCapabilityInvalidationMixin",
@@ -29,7 +30,21 @@
 		"ServerLevelEntityTickMixin",
 		"SpawnPlacementsAccessor",
 		"SpawnPlacementsMixin",
-		"TagLoaderMixin"
+		"TagLoaderMixin",
+		"item.CombineRepairMixin",
+		"item.EnchantmentHelperMixin",
+		"item.EnchantmentMixin",
+		"item.EntityEquipmentMixin",
+		"item.GazeDisguiseMixin",
+		"item.GrindstoneMenuMixin",
+		"item.InventoryMixin",
+		"item.ItemAnimationMixin",
+		"item.ItemStackExtensionMixin",
+		"item.LivingEntityItemMixin",
+		"item.PiglinAiMixin",
+		"item.PowderSnowBlockMixin",
+		"item.ServerLevelItemEntityMixin",
+		"item.ServerPlayerGameModeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

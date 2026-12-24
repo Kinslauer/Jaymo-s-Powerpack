@@ -23,7 +23,7 @@ public record UpdateFluidEffectsPacket(List<FluidEffects.Entry> fluids) implemen
       List<FluidEffects.Entry> entries = new ArrayList<>(size);
       RegistryAccess registries = buffer.registryAccess();
       for (int i = 0; i < size; i++) {
-        Identifier key = buffer.readResourceLocation();
+        Identifier key = buffer.readIdentifier();
         try {
           FluidEffects effects = FluidEffects.LOADABLE.decode(buffer, FluidEffectManager.contextBuilder(registries, key).build());
           entries.add(new FluidEffects.Entry(key, effects));
@@ -41,7 +41,7 @@ public record UpdateFluidEffectsPacket(List<FluidEffects.Entry> fluids) implemen
       buffer.writeVarInt(packet.fluids.size());
       for (FluidEffects.Entry entry : packet.fluids) {
         Identifier key = entry.name();
-        buffer.writeResourceLocation(key);
+        buffer.writeIdentifier(key);
         try {
           FluidEffects.LOADABLE.encode(buffer, entry.effects());
         } catch (RuntimeException e) {

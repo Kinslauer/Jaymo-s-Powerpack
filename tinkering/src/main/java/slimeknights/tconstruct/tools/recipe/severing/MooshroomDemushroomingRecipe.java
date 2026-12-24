@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
@@ -19,7 +20,7 @@ public class MooshroomDemushroomingRecipe extends SeveringRecipe {
   public static final RecordLoadable<MooshroomDemushroomingRecipe> LOADER = RecordLoadable.create(BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, MooshroomDemushroomingRecipe::new);
 
   public MooshroomDemushroomingRecipe(float baseChance, float lootingBonus) {
-    super(EntityIngredient.of(EntityType.MOOSHROOM), ItemOutput.fromItem(Items.RED_MUSHROOM, 5), baseChance, lootingBonus);
+    super(EntityIngredient.of(EntityTypes.MOOSHROOM), ItemOutput.fromItem(Items.RED_MUSHROOM, 5), baseChance, lootingBonus);
   }
 
   @Override

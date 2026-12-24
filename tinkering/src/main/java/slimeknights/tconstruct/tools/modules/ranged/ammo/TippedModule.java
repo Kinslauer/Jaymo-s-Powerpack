@@ -90,19 +90,19 @@ public enum TippedModule implements ModifierModule, ProjectileShootModifierHook,
       if (contents != null) {
         Entity source = projectile.getEffectSource();
         int divisor = getDivisor(modifier);
-        int oldHurtTime = target.invulnerableTime;
-        target.invulnerableTime = 0;
+        int oldHurtTime = target.damageCooldownTime;
+        target.damageCooldownTime = 0;
         // not a problem if the ID is invalid, will just do nothing
         for (MobEffectInstance instance : contents.getAllEffects()) {
           Holder<MobEffect> holder = instance.getEffect();
           MobEffect effect = holder.value();
-          if (effect.isInstantenous()) {
+          if (effect.isInstantaneous()) {
             effect.applyInstantenousEffect(projectile, projectile.getOwner(), target, instance.getAmplifier(), 1f / (divisor * 0.75f));
           } else {
             target.addEffect(new MobEffectInstance(holder, Math.max(instance.mapDuration(i -> i / divisor), 1), instance.getAmplifier(), instance.isAmbient(), instance.isVisible()), source);
           }
         }
-        target.invulnerableTime = oldHurtTime;
+        target.damageCooldownTime = oldHurtTime;
       }
     }
     return false;

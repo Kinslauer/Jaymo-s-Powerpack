@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.potion;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -149,7 +150,7 @@ public class PotionCastingRecipe implements ICastingRecipe, MultiNamedRecipe<IDi
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
-    return NonNullList.of(Ingredient.EMPTY, bottle);
+    return NonNullList.of(Ingredients.EMPTY, bottle);
   }
 
   /** @deprecated use {@link #assemble(CastingRecipeInput, HolderLookup.Provider)} */

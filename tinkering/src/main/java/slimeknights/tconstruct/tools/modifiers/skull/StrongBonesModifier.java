@@ -40,7 +40,7 @@ public class StrongBonesModifier extends SingleLevelModifier {
     boolean didSomething = false;
     int level = ModifierEntries.getLevel(helmet, TinkerModifiers.strongBones.id());
     if (level > 0) {
-      MobEffectInstance effect = new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, flat + eachLevel * level);
+      MobEffectInstance effect = new MobEffectInstance(MobEffects.RESISTANCE, flat + eachLevel * level);
       effect.getCures().clear();
       effect.getCures().add(REMOVE_HELMET);
       // on simulate, don't apply the effect, just ask if we can apply

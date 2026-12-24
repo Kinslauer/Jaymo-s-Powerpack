@@ -9,6 +9,7 @@ import com.jaymostinkering.neo.bus.IEventBus;
 import com.jaymostinkering.neo.capabilities.RegisterCapabilitiesEvent;
 import com.jaymostinkering.neo.common.NeoForge;
 import com.jaymostinkering.neo.common.conditions.ConditionCodecs;
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import com.jaymostinkering.neo.event.AddReloadListenerEvent;
 import com.jaymostinkering.neo.event.entity.EntityAttributeModificationEvent;
 import com.jaymostinkering.neo.fluids.RegisterCauldronFluidContentEvent;
@@ -33,6 +34,7 @@ public final class NeoShim {
   public static void init() {
     NeoForgeRegistries.init();
     ConditionCodecs.register();
+    Ingredients.init();
     FluidIngredientTypes.register();
     FluidTransfer.init();
     ItemTransfer.init();

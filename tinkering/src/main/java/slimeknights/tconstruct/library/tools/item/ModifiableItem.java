@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
 import com.jaymostinkering.neo.common.extensions.ITooltipHidingItem;
@@ -75,7 +77,7 @@ import java.util.function.Consumer;
  * A standard modifiable item which implements melee hooks
  * This class handles how all the modifier hooks and display data for items made out of different materials
  */
-public class ModifiableItem extends Item implements IModifiableDisplay, ITooltipHidingItem {
+public class ModifiableItem extends Item implements IItemExtension, IModifiableDisplay, ITooltipHidingItem {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -120,23 +122,8 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   /* Enchanting */
 
   @Override
-  public boolean isEnchantable(ItemStack stack) {
-    return false;
-  }
-
-  @Override
-  public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-    return false;
-  }
-
-  @Override
-  public int getEnchantmentValue() {
-    return 0;
-  }
-
-  @Override
   public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-    return enchantment.is(EnchantmentTags.CURSE) && super.supportsEnchantment(stack, enchantment);
+    return enchantment.is(EnchantmentTags.CURSE) && IItemExtension.super.supportsEnchantment(stack, enchantment);
   }
 
   @Override
@@ -158,7 +145,7 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -202,11 +189,6 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public boolean isValidRepairItem(ItemStack pToRepair, ItemStack pRepair) {
-    return false;
-  }
-
-  @Override
   public boolean canBeDepleted() {
     return true;
   }
@@ -232,9 +214,9 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<T> onBroken) {
+  public boolean damageItem(ItemStack stack, int amount, @Nullable LivingEntity damager, Runnable onBroken) {
     ToolDamageUtil.handleDamageItem(stack, amount, damager, onBroken);
-    return 0;
+    return true;
   }
 
 
@@ -264,21 +246,20 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
     return AttributesModifierHook.getHeldAttributeModifiers(tool, slot);
   }
 
   @Override
-  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
-    if (nbt == null || slot.getType() != Type.HAND) {
+  public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+    if (!ToolStack.isInitialized(stack) || slot.getType() != Type.HAND) {
       return ImmutableMultimap.of();
     }
     return getAttributeModifiers(ToolStack.from(stack), slot);
   }
 
   @Override
-  public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+  public boolean canDisableShield(ItemStack stack, LivingEntity attacker) {
     return canPerformAction(stack, TinkerItemAbilities.SHIELD_DISABLE);
   }
 
@@ -422,12 +403,12 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
 
   @Override
   public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
-    if (super.canContinueUsing(oldStack, newStack)) {
+    if (IItemExtension.super.canContinueUsing(oldStack, newStack)) {
       if (oldStack != newStack) {
         GeneralInteractionModifierHook.finishUsing(ToolStack.from(oldStack));
       }
     }
-    return super.canContinueUsing(oldStack, newStack);
+    return IItemExtension.super.canContinueUsing(oldStack, newStack);
   }
 
   @Override
@@ -444,7 +425,7 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+  public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
     ToolStack tool = ToolStack.from(stack);
     ModifierEntry activeModifier = GeneralInteractionModifierHook.getActiveModifier(tool);
     GeneralInteractionModifierHook hook = activeModifier.getHook(ModifierHooks.GENERAL_INTERACT);
@@ -453,6 +434,7 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
       entry.getHook(ModifierHooks.TOOL_USING).beforeReleaseUsing(tool, entry, entityLiving, duration, timeLeft, activeModifier);
     }
     hook.onStoppedUsing(tool, activeModifier, entityLiving, timeLeft);
+    return true;
   }
 
   @Override
@@ -464,7 +446,7 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public int getUseDuration(ItemStack stack) {
+  public int getUseDuration(ItemStack stack, LivingEntity entity) {
     ToolStack tool = ToolStack.from(stack);
     ModifierEntry activeModifier = GeneralInteractionModifierHook.getActiveModifier(tool);
     if (activeModifier != ModifierEntry.EMPTY) {
@@ -497,8 +479,8 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, level, tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, SafeClientAccess.getLevel(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
   @Override
@@ -548,12 +530,12 @@ public class ModifiableItem extends Item implements IModifiableDisplay, ITooltip
     }
 
     // if the attributes changed, reequip
-    Multimap<Attribute,AttributeModifier> attributesNew = newStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-    Multimap<Attribute, AttributeModifier> attributesOld = oldStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+    Multimap<Holder<Attribute>,AttributeModifier> attributesNew = newStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+    Multimap<Holder<Attribute>, AttributeModifier> attributesOld = oldStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
     if (attributesNew.size() != attributesOld.size()) {
       return true;
     }
-    for (Attribute attribute : attributesOld.keySet()) {
+    for (Holder<Attribute> attribute : attributesOld.keySet()) {
       if (!attributesNew.containsKey(attribute)) {
         return true;
       }

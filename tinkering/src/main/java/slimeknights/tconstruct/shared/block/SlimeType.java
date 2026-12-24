@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.block;
 
+import net.minecraft.core.registries.Registries;
 import lombok.Getter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -51,7 +52,7 @@ public enum SlimeType implements StringRepresentable {
     this.nether = nether;
     this.lightLevel = lightLevel;
     // tags
-    slimeballTag = ItemTags.create(commonResource("slime_balls/" + this.getSerializedName()));
+    slimeballTag = TagKey.create(Registries.ITEM, commonResource("slime_balls/" + this.getSerializedName()));
   }
 
   SlimeType(int color, MapColor mapColor, boolean nether) {

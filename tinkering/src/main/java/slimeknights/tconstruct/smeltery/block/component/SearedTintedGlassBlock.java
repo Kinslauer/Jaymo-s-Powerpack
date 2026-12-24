@@ -10,12 +10,12 @@ public class SearedTintedGlassBlock extends SearedGlassBlock {
   }
 
   @Override
-  protected boolean propagatesSkylightDown(BlockState state, BlockGetter world, BlockPos pos) {
+  protected boolean propagatesSkylightDown(BlockState state) {
     return false;
   }
 
   @Override
-  protected int getLightBlock(BlockState state, BlockGetter world, BlockPos pos) {
+  protected int getLightDampening(BlockState state) {
     return world.getMaxLightLevel();
   }
 }

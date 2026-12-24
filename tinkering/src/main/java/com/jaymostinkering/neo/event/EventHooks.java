@@ -13,6 +13,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +35,11 @@ public final class EventHooks {
       return -1;
     }
     return 0;
+  }
+
+  /** A tool broke a block itself in place of vanilla: tells the other mods, which vanilla's own breaking would have */
+  public static void onBlockBroken(Level level, ServerPlayer player, BlockPos pos, BlockState state, @javax.annotation.Nullable BlockEntity blockEntity) {
+    PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, pos, state, blockEntity);
   }
 
   /** Whether placing a block is stopped; nothing stops it on Fabric */

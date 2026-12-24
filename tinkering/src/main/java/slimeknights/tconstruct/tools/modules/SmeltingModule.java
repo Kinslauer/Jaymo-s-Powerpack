@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules;
 
+import com.jaymostinkering.neo.items.ContainerContents;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -176,7 +177,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
     ResourceMap<ItemContainerContents> inventory = ResourceMap.get(tool, TinkerData.MODIFIER_INVENTORY);
     Identifier inputKey = input.getKey(modifier.getModifier());
     ItemContainerContents inputContents = inventory.getOrDefault(inputKey, ItemContainerContents.EMPTY);
-    int contentSize = inputContents.getSlots();
+    int contentSize = inputContents.size();
     if (contentSize > 0) {
       // if contents are smaller than our slot count, ensure we don't go over
       int max = Math.min(slots, contentSize);
@@ -197,7 +198,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
       for (int i = 0; i < max; i++) {
         // lazily load a few pieces of data
         AbstractCookingRecipe recipe = null;
-        ItemStack stack = inputContents.getStackInSlot(i);
+        ItemStack stack = ContainerContents.get(inputContents, i);
         // fetch the time, will need it in either case
         int originalTime = i < inputTimes.size() ? inputTimes.getInt(i) : 0;
         int time = originalTime;
@@ -416,12 +417,12 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
 
     @Override
     public Identifier decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
-      return buffer.readResourceLocation();
+      return buffer.readIdentifier();
     }
 
     @Override
     public void encode(RegistryFriendlyByteBuf buffer, SmeltingModule module, TypedMap context) {
-      buffer.writeResourceLocation(Objects.requireNonNull(module.output.key()));
+      buffer.writeIdentifier(Objects.requireNonNull(module.output.key()));
     }
   }
 }

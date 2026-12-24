@@ -79,7 +79,7 @@ public record MaterialIngredient(HolderSet<Item> item, IJsonPredicate<MaterialVa
   @Override
   public boolean test(ItemStack stack) {
     // item first, should be faster
-    if (stack.isEmpty() || !item.contains(stack.getItemHolder())) {
+    if (stack.isEmpty() || !item.contains(stack.typeHolder())) {
       return false;
     }
     // no need to read material NBT if the material is the any predicate

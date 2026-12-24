@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.world.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -65,13 +66,13 @@ public class CongealedSlimeBlock extends Block {
   }
 
   @Override
-  public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
+  public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
     // no fall damage on congealed slime
     entityIn.causeFallDamage(fallDistance, 0.0F, worldIn.damageSources().fall());
   }
 
   @Override
-  public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+  protected void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
     if (!worldIn.isClientSide() && !entityIn.isSuppressingBounce()) {
       Vec3 entityPosition = entityIn.position();
       Vec3 direction = entityPosition.subtract(pos.getX() + 0.5f, pos.getY(), pos.getZ() + 0.5f);
@@ -87,7 +88,7 @@ public class CongealedSlimeBlock extends Block {
           // but don't bounce past the halfway point in the block, to avoid bouncing twice
           if (absZ < 0.495) {
             entityIn.setDeltaMovement(new Vec3(velocity * Math.signum(direction.x()), motion.y(), motion.z()));
-            entityIn.hurtMarked = true;
+            entityIn.syncVelocity = true;
             if (velocity > 0.1) {
               worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
@@ -95,7 +96,7 @@ public class CongealedSlimeBlock extends Block {
         } else {
           if (absX < 0.495) {
             entityIn.setDeltaMovement(new Vec3(motion.x(), motion.y(), velocity * Math.signum(direction.z())));
-            entityIn.hurtMarked = true;
+            entityIn.syncVelocity = true;
             if (velocity > 0.1) {
               worldIn.playSound(null, pos, getSoundType(state, worldIn, pos, entityIn).getStepSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }

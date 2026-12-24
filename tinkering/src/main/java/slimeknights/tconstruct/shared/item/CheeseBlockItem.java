@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +40,7 @@ public class CheeseBlockItem extends BlockItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag pIsAdvanced) {
-    tooltip.add(CheeseItem.TOOLTIP);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag pIsAdvanced) {
+    tooltip.accept(CheeseItem.TOOLTIP);
   }
 }

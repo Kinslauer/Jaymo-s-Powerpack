@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.field;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
@@ -21,18 +22,18 @@ public record OptionallyNestedLoadable<T>(Loadable<T> loadable, String objectKey
   }
 
   @Override
-  public JsonElement serialize(T object) {
+  public JsonElement serialize(T object, TypedMap context) {
     // don't bother using the key when serializing, someone else will if needed
-    return loadable.serialize(object);
+    return loadable.serialize(object, context);
   }
 
   @Override
-  public T decode(FriendlyByteBuf buffer, TypedMap context) {
+  public T decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
     return loadable.decode(buffer, context);
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer, T value) {
-    loadable.encode(buffer, value);
+  public void encode(RegistryFriendlyByteBuf buffer, T value, TypedMap context) {
+    loadable.encode(buffer, value, context);
   }
 }

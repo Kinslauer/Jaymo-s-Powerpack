@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.logic;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multiset;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -161,7 +162,7 @@ public class ModifierEvents {
     }
     // this is the latest we can add slot markers to the items so we can return them to slots
     LivingEntity entity = event.getEntity();
-    if (!entity.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && entity instanceof Player player && !(player instanceof FakePlayer)) {
+    if (!entity.level().getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && entity instanceof Player player && !(player instanceof FakePlayer)) {
       // start with the hotbar, must be soulbound or soul belt
       boolean soulBelt = player.getData(TinkerData.SOUL_BELT) > 0;
       Inventory inventory = player.getInventory();
@@ -217,7 +218,7 @@ public class ModifierEvents {
 
     // critical boost is defined where the base value is 150%, setting smaller amounts can reduce the critical damage
     // this event however is defined in terms of adding or subtracting critical, so just treat it as additive
-    Attribute attribute = TinkerAttributes.CRITICAL_DAMAGE.get();
+    Holder<Attribute> attribute = TinkerAttributes.CRITICAL_DAMAGE.get();
     double criticalBoost = living.getAttributeValue(attribute) - attribute.getDefaultValue();
     if (criticalBoost > 0) {
       // make it critical if we meet our simpler conditions, note this does not boost attack damage
@@ -277,7 +278,7 @@ public class ModifierEvents {
       double time = Math.sqrt(living.fallDistance / gravity);
       double velocity = gravity * time;
       living.setDeltaMovement(motion.x / 0.975f, velocity, motion.z / 0.975f);
-      living.hurtMarked = true;
+      living.syncVelocity = true;
 
       // preserve momentum
       SlimeBounceHandler.addBounceHandler(living);
@@ -291,7 +292,7 @@ public class ModifierEvents {
     // update airborn status
     event.setDistance(0.0F);
     if (!living.level().isClientSide()) {
-      living.hasImpulse = true;
+      living.needsSync = true;
       event.setCanceled(true);
       living.setOnGround(false); // need to be on ground for server to process this event
     }
@@ -377,7 +378,7 @@ public class ModifierEvents {
                   hurting.yPower = reboundAngle.y * 0.1;
                   hurting.zPower = reboundAngle.z * 0.1;
                 }
-                if (target.getType() == EntityType.PLAYER) {
+                if (target.getType() == EntityTypes.PLAYER) {
                   TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
                 }
                 level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.5F + level.getRandom().nextFloat() * 0.4F);
@@ -433,7 +434,7 @@ public class ModifierEvents {
         // handle fire
         int remainingFire = target.getRemainingFireTicks();
         if (arrow.isOnFire()) {
-          target.setSecondsOnFire(5);
+          target.igniteForSeconds(5);
         }
 
         // hurt the enderman

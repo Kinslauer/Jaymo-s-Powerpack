@@ -42,7 +42,7 @@ public class MelterBlock extends TinyMultiblockControllerBlock {
   }
 
   @Override
-  protected boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+  protected boolean propagatesSkylightDown(BlockState state) {
     return true;
   }
 

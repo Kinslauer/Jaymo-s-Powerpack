@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.helper;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -170,7 +171,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(ToolStackView tool, int amount, @Nullable LivingEntity entity, EquipmentSlot slot, ModifierId cause) {
     if (damage(tool, amount, entity, entity != null ? entity.getItemBySlot(slot) : ItemStack.EMPTY, cause)) {
-      if (entity != null) entity.broadcastBreakEvent(slot);
+      if (entity != null) CommonHooks.broadcastBreakEvent(entity, slot);
       return true;
     }
     return false;
@@ -200,7 +201,7 @@ public class ToolDamageUtil {
    */
   public static boolean damageAnimated(ToolStackView tool, int amount, @Nullable LivingEntity entity, InteractionHand hand, ModifierId cause) {
     if (damage(tool, amount, entity, entity != null ? entity.getItemInHand(hand) : ItemStack.EMPTY, cause)) {
-      if (entity != null) entity.broadcastBreakEvent(hand);
+      if (entity != null) CommonHooks.broadcastBreakEvent(entity, hand);
       // TODO: why don't we fire ForgeEventFactory.onPlayerDestroyItem here?
       return true;
     }
@@ -234,7 +235,7 @@ public class ToolDamageUtil {
         ItemStack stack = entity.getItemBySlot(slot);
         if (!stack.isEmpty() && tool.isSameStack(stack)) {
           if (damage(tool, amount, entity, stack, cause)) {
-            entity.broadcastBreakEvent(slot);
+            CommonHooks.broadcastBreakEvent(entity, slot);
             return true;
           }
           return false;

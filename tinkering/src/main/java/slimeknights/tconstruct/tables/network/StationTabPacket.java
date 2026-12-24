@@ -40,7 +40,7 @@ public record StationTabPacket(BlockPos pos) implements ISimplePacket {
     }
     BlockState state = level.getBlockState(pos);
     if (state.getBlock() instanceof ITabbedBlock block) {
-      block.openGui(player, player.getCommandSenderWorld(), pos);
+      block.openGui(player, player.level(), pos);
     } else {
       MenuProvider provider = state.getMenuProvider(level, pos);
       if (provider != null) {

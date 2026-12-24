@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.core.Direction;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -59,12 +60,12 @@ public class SearedLanternBlock extends LanternBlock implements ITankBlock, Enti
   }
 
   @Override
-  protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+  protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos, Direction direction) {
     return ITankBlockEntity.getComparatorInputOverride(level, pos);
   }
 
   @Override
-  public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+  protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
     return ITankBlockEntity.getCloneItemStack(new ItemStack(this), level, pos);
   }
 }

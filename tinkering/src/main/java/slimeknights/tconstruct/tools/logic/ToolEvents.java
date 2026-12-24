@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.logic;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Multiset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -464,7 +465,7 @@ public class ToolEvents {
 
     // when damaging ender dragons, may drop scales - must be player caused explosion, end crystals and TNT are examples
     if (amount >= 2 && Config.COMMON.dropDragonScales.get() && entity.getType() == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON
-        && source.is(DamageTypeTags.IS_EXPLOSION) && source.getEntity() != null && source.getEntity().getType() == EntityType.PLAYER) {
+        && source.is(DamageTypeTags.IS_EXPLOSION) && source.getEntity() != null && source.getEntity().getType() == EntityTypes.PLAYER) {
       // drops up to 1 scale per heart lost, capping at 5 scales
       ModifierUtil.dropItem(entity, new ItemStack(TinkerModifiers.dragonScale, 1 + entity.level().getRandom().nextInt(Math.min(5, (int)(amount / 2)))));
     }

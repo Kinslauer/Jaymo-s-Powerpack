@@ -22,7 +22,7 @@ public record UpdateMaterialTraitsPacket(Map<MaterialId,MaterialTraits> material
       int materialCount = buffer.readInt();
       Map<MaterialId,MaterialTraits> materialToTraits = new HashMap<>(materialCount);
       for (int i = 0; i < materialCount; i++) {
-        MaterialId id = MaterialId.create(buffer.readResourceLocation());
+        MaterialId id = MaterialId.create(buffer.readIdentifier());
         MaterialTraits traits = MaterialTraits.read(buffer);
         materialToTraits.put(id, traits);
       }
@@ -33,7 +33,7 @@ public record UpdateMaterialTraitsPacket(Map<MaterialId,MaterialTraits> material
     public void encode(FriendlyByteBuf buffer, UpdateMaterialTraitsPacket packet) {
       buffer.writeInt(packet.materialToTraits.size());
       for (Map.Entry<MaterialId,MaterialTraits> entry : packet.materialToTraits.entrySet()) {
-        buffer.writeResourceLocation(entry.getKey());
+        buffer.writeIdentifier(entry.getKey());
         entry.getValue().write(buffer);
       }
     }

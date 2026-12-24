@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.variable;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -71,7 +72,7 @@ public record VariableFormulaLoadable<V extends IHaveLoader, F extends VariableF
   }
 
   @Override
-  public void serialize(F object, JsonObject json) {
+  public void serializeInto(F object, JsonObject json, TypedMap context) {
     if (boostFallback != percentFallback) {
       json.addProperty("percent", object.percent());
     }
@@ -81,7 +82,7 @@ public record VariableFormulaLoadable<V extends IHaveLoader, F extends VariableF
       GenericLoaderRegistry<V> loader = variableLoader();
       String[] variableNames = object.variableNames();
       for (int i = 0; i < variableNames.length; i++) {
-        variablesObject.add(variableNames[i], loader.serialize(variables.get(i)));
+        variablesObject.add(variableNames[i], loader.serialize(variables.get(i), context));
       }
       json.add("variables", variablesObject);
     }
@@ -89,7 +90,7 @@ public record VariableFormulaLoadable<V extends IHaveLoader, F extends VariableF
   }
 
   @Override
-  public F decode(FriendlyByteBuf buffer, TypedMap context) {
+  public F decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
     boolean percent = boostFallback != percentFallback && buffer.readBoolean();
     ImmutableList.Builder<V> builder = ImmutableList.builder();
     int size = buffer.readVarInt();
@@ -101,14 +102,14 @@ public record VariableFormulaLoadable<V extends IHaveLoader, F extends VariableF
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer, F object) throws EncoderException {
+  public void encode(RegistryFriendlyByteBuf buffer, F object, TypedMap context) throws EncoderException {
     if (boostFallback != percentFallback) {
       buffer.writeBoolean(object.percent());
     }
     List<V> variables = object.variables();
     buffer.writeVarInt(variables.size());
     for (V variable : variables) {
-      variableLoader.encode(buffer, variable);
+      variableLoader.encode(buffer, variable, context);
     }
     object.formula().toNetwork(buffer);
   }

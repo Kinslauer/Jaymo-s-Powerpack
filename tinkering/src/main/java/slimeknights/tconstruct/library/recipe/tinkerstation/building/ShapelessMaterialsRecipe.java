@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -39,7 +40,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
         if (list.size() > max) {
           throw error.create("Too many ingredients for shapeless forge recipe. The maximum is: " + max);
         }
-        return new NonNullList<>(list, Ingredient.EMPTY);
+        return new NonNullList<>(list, Ingredients.EMPTY);
       },
       (list, error) -> list
     ).requiredField("ingredients", r -> r.ingredients),

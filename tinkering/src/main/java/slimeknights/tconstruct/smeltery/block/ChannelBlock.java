@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -226,7 +230,7 @@ public class ChannelBlock extends Block implements EntityBlock {
   }
 
   @Override
-  protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
+  protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
     // down only cares about connected or not
     if (facing == Direction.DOWN) {
       if (state.getValue(DOWN) && facingState.isAir()) {
@@ -346,8 +350,8 @@ public class ChannelBlock extends Block implements EntityBlock {
   }
 
   @Override
-  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-    super.neighborChanged(state, world, pos, blockIn, fromPos, isMoving);
+  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
+    super.neighborChanged(state, world, pos, blockIn, orientation, isMoving);
     if (!world.isClientSide()) {
       boolean isPowered = world.hasNeighborSignal(pos);
       if (isPowered != state.getValue(POWERED)) {

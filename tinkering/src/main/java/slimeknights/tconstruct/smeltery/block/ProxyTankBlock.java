@@ -123,7 +123,7 @@ public class ProxyTankBlock extends Block implements EntityBlock {
   }
 
   @Override
-  protected int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos) {
+  protected int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos, Direction direction) {
     if (world.getBlockEntity(pos) instanceof ProxyTankBlockEntity tank) {
       return tank.getComparatorStrength();
     }

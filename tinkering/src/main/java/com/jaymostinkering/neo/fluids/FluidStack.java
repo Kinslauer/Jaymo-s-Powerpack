@@ -114,6 +114,11 @@ public final class FluidStack implements MutableDataComponentHolder {
     this(fluid, amount, DataComponentPatch.EMPTY);
   }
 
+  /** Copies the fluid and components with a new amount */
+  public FluidStack(FluidStack fluid, int amount) {
+    this(fluid.getFluidHolder(), amount, fluid.getComponentsPatch());
+  }
+
   public FluidStack(Fluid fluid, int amount) {
     this(fluid.builtInRegistryHolder(), amount);
   }

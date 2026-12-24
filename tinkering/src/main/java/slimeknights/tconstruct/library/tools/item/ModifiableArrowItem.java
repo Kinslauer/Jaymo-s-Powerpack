@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
 import com.jaymostinkering.neo.common.extensions.ITooltipHidingItem;
@@ -42,7 +45,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Modifiable item that is usable as arrows in a bow */
-public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay, ITooltipHidingItem {
+public class ModifiableArrowItem extends ArrowItem implements IItemExtension, IModifiableDisplay, ITooltipHidingItem {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -106,7 +109,7 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
   }
 
   @Override
-  public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -161,8 +164,8 @@ public class ModifiableArrowItem extends ArrowItem implements IModifiableDisplay
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, level, tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, SafeClientAccess.getLevel(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
   @Override

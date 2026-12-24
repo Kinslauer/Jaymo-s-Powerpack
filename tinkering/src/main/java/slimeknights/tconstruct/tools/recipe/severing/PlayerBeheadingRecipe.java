@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,7 +19,7 @@ import slimeknights.tconstruct.library.recipe.modifiers.severing.SeveringRecipe;
 public class PlayerBeheadingRecipe extends SeveringRecipe {
   public static final RecordLoadable<PlayerBeheadingRecipe> LOADER = RecordLoadable.create(BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, PlayerBeheadingRecipe::new);
   public PlayerBeheadingRecipe(float baseChance, float lootingBonus) {
-    super(EntityIngredient.of(EntityType.PLAYER), ItemOutput.fromItem(Items.PLAYER_HEAD), baseChance, lootingBonus);
+    super(EntityIngredient.of(EntityTypes.PLAYER), ItemOutput.fromItem(Items.PLAYER_HEAD), baseChance, lootingBonus);
   }
 
   @Override

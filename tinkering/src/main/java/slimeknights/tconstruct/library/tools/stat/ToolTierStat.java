@@ -100,7 +100,7 @@ public class ToolTierStat implements IToolStat<Tier> {
 
   @Override
   public Tier fromNetwork(FriendlyByteBuf buffer) {
-    Identifier id = buffer.readResourceLocation();
+    Identifier id = buffer.readIdentifier();
     Tier tier = TierSortingRegistry.byName(id);
     if (tier != null) {
       return tier;
@@ -110,7 +110,7 @@ public class ToolTierStat implements IToolStat<Tier> {
 
   @Override
   public void toNetwork(FriendlyByteBuf buffer, Tier value) {
-    buffer.writeResourceLocation(Objects.requireNonNull(TierSortingRegistry.getName(value)));
+    buffer.writeIdentifier(Objects.requireNonNull(TierSortingRegistry.getName(value)));
   }
 
   @Override

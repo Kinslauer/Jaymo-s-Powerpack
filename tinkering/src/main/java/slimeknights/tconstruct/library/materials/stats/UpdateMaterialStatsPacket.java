@@ -42,7 +42,7 @@ public record UpdateMaterialStatsPacket(Map<MaterialId, Collection<IMaterialStat
       int materialCount = buffer.readInt();
       Map<MaterialId, Collection<IMaterialStats>> materialToStats = new HashMap<>(materialCount);
       for (int i = 0; i < materialCount; i++) {
-        MaterialId id = MaterialId.create(buffer.readResourceLocation());
+        MaterialId id = MaterialId.create(buffer.readIdentifier());
         int statCount = buffer.readInt();
         List<IMaterialStats> statList = new ArrayList<>();
         for (int j = 0; j < statCount; j++) {
@@ -66,7 +66,7 @@ public record UpdateMaterialStatsPacket(Map<MaterialId, Collection<IMaterialStat
       buffer.writeInt(packet.materialToStats.size());
       for (Map.Entry<MaterialId, Collection<IMaterialStats>> entry : packet.materialToStats.entrySet()) {
         MaterialId materialId = entry.getKey();
-        buffer.writeResourceLocation(materialId.id());
+        buffer.writeIdentifier(materialId.id());
         Collection<IMaterialStats> stats = entry.getValue();
         buffer.writeInt(stats.size());
         for (IMaterialStats stat : stats) {

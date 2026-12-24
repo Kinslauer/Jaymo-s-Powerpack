@@ -78,7 +78,7 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
   public static Identifier[] slotsToIDs(Identifier name, Collection<EquipmentSlot> slots) {
     Identifier[] slotIDs = new Identifier[slots.size()];
     for (EquipmentSlot slot : slots) {
-      slotIDs[slot.getFilterFlag()] = getID(name, slot);
+      slotIDs[slot.getId()] = getID(name, slot);
     }
     return slotIDs;
   }
@@ -87,7 +87,7 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
   public static Set<EquipmentSlot> idsToSlots(Identifier[] uuids) {
     Set<EquipmentSlot> set = EnumSet.noneOf(EquipmentSlot.class);
     for (EquipmentSlot slot : EquipmentSlot.values()) {
-      if (uuids[slot.getFilterFlag()] != null) {
+      if (uuids[slot.getId()] != null) {
         set.add(slot);
       }
     }
@@ -101,7 +101,7 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
   /** Gets the UUID for this slot */
   @Nullable
   private Identifier getID(EquipmentSlot slot) {
-    return slotIDs[slot.getFilterFlag()];
+    return slotIDs[slot.getId()];
   }
 
   /** Creates an attribute for the given slot */
@@ -115,7 +115,7 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
   }
 
   @Override
-  public void addAttributes(ToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Attribute,AttributeModifier> consumer) {
+  public void addAttributes(ToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Holder<Attribute>,AttributeModifier> consumer) {
     if (condition.matches(tool, modifier)) {
       AttributeModifier attributeModifier = createModifier(tool, modifier, slot);
       if (attributeModifier != null) {

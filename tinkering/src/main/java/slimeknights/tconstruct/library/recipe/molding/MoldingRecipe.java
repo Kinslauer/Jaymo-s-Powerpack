@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.molding;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -21,7 +22,7 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     LoadableRecipeSerializer.TYPE.requiredField(),
     LoadableRecipeSerializer.SERIALIZER.requiredField(),
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("material", MoldingRecipe::getMaterial),
-    Loadables.ITEM_INGREDIENT.defaultField("pattern", Ingredient.EMPTY, MoldingRecipe::getPattern),
+    Loadables.ITEM_INGREDIENT.defaultField("pattern", Ingredients.EMPTY, MoldingRecipe::getPattern),
     BooleanLoadable.INSTANCE.defaultField("pattern_consumed", false, false, MoldingRecipe::isPatternConsumed),
     ItemOutput.REQUIRED_ITEM_LOADABLE.requiredField("result", r -> r.recipeOutput),
     MoldingRecipe::new);
@@ -43,7 +44,7 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
     this.serializer = serializer;
     this.material = material;
     this.pattern = pattern;
-    this.patternConsumed = pattern != Ingredient.EMPTY && patternConsumed;
+    this.patternConsumed = !Ingredients.isEmpty(pattern) && patternConsumed;
     this.recipeOutput = recipeOutput;
   }
 
@@ -54,7 +55,7 @@ public class MoldingRecipe implements ICommonRecipe<MoldingRecipeInput> {
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
-    return NonNullList.of(Ingredient.EMPTY, material, pattern);
+    return NonNullList.of(Ingredients.EMPTY, material, pattern);
   }
 
   @Override

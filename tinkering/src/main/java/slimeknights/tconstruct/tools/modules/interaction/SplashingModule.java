@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -196,7 +197,7 @@ public record SplashingModule(LevelingValue strength) implements ModifierModule,
               // damage the tool, we charge for the multiplier and for the number of targets hit
               ItemStack stack = context.getItemInHand();
               if (ToolDamageUtil.damage(tool, Mth.ceil(numTargets * level), player, stack, modifier.id()) && player != null) {
-                player.broadcastBreakEvent(source.getSlot(context.getHand()));
+                CommonHooks.broadcastBreakEvent(player, source.getSlot(context.getHand()));
               }
             }
           }

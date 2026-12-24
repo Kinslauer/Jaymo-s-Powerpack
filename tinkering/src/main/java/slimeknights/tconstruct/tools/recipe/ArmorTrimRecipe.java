@@ -162,7 +162,7 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, MultiNamedRecipe<I
         if (pattern.isPresent()) {
           displayRecipes = registries.lookupOrThrow(Registries.TRIM_MATERIAL).listElements()
             .map(material -> NamedRecipe.<IDisplayModifierRecipe>of(
-              id.withSuffix('/' + material.key().location().toDebugFileName()), parent,
+              id.withSuffix('/' + material.key().identifier().toDebugFileName()), parent,
               new DisplayRecipe(toolInputs, trims, new ArmorTrim(material, pattern.get()))))
             .toList();
         }

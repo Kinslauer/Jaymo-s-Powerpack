@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.item.armor;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
 import com.jaymostinkering.neo.common.extensions.ITooltipHidingItem;
@@ -68,7 +70,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITooltipHidingItem {
+public class ModifiableArmorItem extends Item implements IItemExtension, IModifiableDisplay, ITooltipHidingItem {
   /** Gets all armor types worn by players. */
   public static final ArmorType[] STANDARD_ARMOR = ArmorSlots.HUMANOID;
 
@@ -116,7 +118,7 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   }
 
   @Override
-  public boolean isEnderMask(ItemStack stack, Player player, Enderman endermanEntity) {
+  public boolean isEnderMask(ItemStack stack, Player player) {
     if (type != Type.HELMET) return false;
     return VolatileFlags.hasFlag(stack, VolatileFlags.ENDERMASK);
   }
@@ -135,23 +137,8 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   /* Enchantments */
 
   @Override
-  public boolean isEnchantable(ItemStack stack) {
-    return false;
-  }
-
-  @Override
-  public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-    return false;
-  }
-
-  @Override
-  public int getEnchantmentValue() {
-    return 0;
-  }
-
-  @Override
   public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-    return enchantment.is(EnchantmentTags.CURSE) && super.supportsEnchantment(stack, enchantment);
+    return enchantment.is(EnchantmentTags.CURSE) && IItemExtension.super.supportsEnchantment(stack, enchantment);
   }
 
   @Override
@@ -173,7 +160,7 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   }
 
   @Override
-  public void onCraftedBy(ItemStack stack, Level levelIn, Player playerIn) {
+  public void onCraftedBy(ItemStack stack, Player playerIn) {
     ToolStack.ensureInitialized(stack, getToolDefinition());
   }
 
@@ -254,14 +241,14 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   }
 
   @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<T> onBroken) {
-    // We basically emulate Itemstack.damageItem here. We always return 0 to skip the handling in ItemStack.
+  public boolean damageItem(ItemStack stack, int amount, @Nullable LivingEntity damager, Runnable onBroken) {
+    // We basically emulate Itemstack.damageItem here. We always return true to skip the handling in ItemStack.
     // If we don't tools ignore our damage logic
     if (canBeDepleted() && ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
-      onBroken.accept(damager);
+      onBroken.run();
     }
 
-    return 0;
+    return true;
   }
 
 
@@ -286,36 +273,30 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   /* Armor properties */
 
   @Override
-  public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-    return false;
-  }
-
-
-  @Override
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getAttributeModifiers(ToolStackView tool, EquipmentSlot slot) {
     if (slot != getEquipmentSlot()) {
       return ImmutableMultimap.of();
     }
 
-    ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
+    ImmutableMultimap.Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
     if (!tool.isBroken()) {
       // base stats
       StatValues statValues = tool.getStats();
       UUID uuid = ARMOR_MODIFIER_UUID_PER_TYPE.get(type);
       float armor = statValues.get(ToolStats.ARMOR);
       if (armor > 0) {
-        builder.put(Attributes.ARMOR, new AttributeModifier(uuid, "tconstruct.armor.armor", armor, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ARMOR, new AttributeModifier(uuid, "tconstruct.armor.armor", armor, AttributeModifier.Operation.ADD_VALUE));
       }
       float toughness = statValues.get(ToolStats.ARMOR_TOUGHNESS);
       if (toughness > 0) {
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "tconstruct.armor.toughness", toughness, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "tconstruct.armor.toughness", toughness, AttributeModifier.Operation.ADD_VALUE));
       }
       double knockbackResistance = statValues.get(ToolStats.KNOCKBACK_RESISTANCE);
       if (knockbackResistance > 0) {
-        builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "tconstruct.armor.knockback_resistance", knockbackResistance, AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "tconstruct.armor.knockback_resistance", knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
       }
       // grab attributes from modifiers
-      BiConsumer<Attribute,AttributeModifier> attributeConsumer = builder::put;
+      BiConsumer<Holder<Attribute>,AttributeModifier> attributeConsumer = builder::put;
       for (ModifierEntry entry : tool.getModifierList()) {
         entry.getHook(ModifierHooks.ATTRIBUTES).addAttributes(tool, entry, slot, attributeConsumer);
       }
@@ -325,9 +306,8 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   }
 
   @Override
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
-    if (slot != getEquipmentSlot() || nbt == null) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+    if (slot != getEquipmentSlot() || !ToolStack.isInitialized(stack)) {
       return ImmutableMultimap.of();
     }
     return getAttributeModifiers(ToolStack.from(stack), slot);
@@ -337,7 +317,7 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   /* Elytra */
 
   @Override
-  public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+  public boolean canElytraFly(ItemStack stack) {
     if (type != Type.CHESTPLATE || ToolDamageUtil.isBroken(stack)) return false;
     return VolatileFlags.hasFlag(stack, VolatileFlags.ELYTRA);
   }
@@ -404,8 +384,8 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay, ITo
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, level, tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, SafeClientAccess.getLevel(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
   @Override

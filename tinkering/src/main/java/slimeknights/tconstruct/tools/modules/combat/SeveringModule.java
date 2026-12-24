@@ -40,12 +40,12 @@ public enum SeveringModule implements ModifierModule, ProcessLootModifierHook {
   public void processLoot(ModifierEntries modifiers, ModifierEntry modifier, List<ItemStack> generatedLoot, LootContext context) {
     // if no damage source, probably not a mob
     // otherwise blocks breaking (where THIS_ENTITY is the player) start dropping player heads
-    if (!context.hasParam(LootContextParams.DAMAGE_SOURCE)) {
+    if (!context.hasParameter(LootContextParams.DAMAGE_SOURCE)) {
       return;
     }
 
     // must have an entity
-    Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+    Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
     if (entity != null) {
       // ensure no head so far - TODO: what if the recipe doesn't produce a head?
       if (generatedLoot.stream().noneMatch(stack -> stack.is(ItemTags.SKULLS))) {

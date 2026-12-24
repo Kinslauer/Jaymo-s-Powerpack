@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleType;
@@ -276,7 +277,7 @@ public final class TinkerTools extends TinkerModule {
         if (entity instanceof Player player && player.isBlocking()) {
           player.disableShield();
         }
-      }, EntityType.PLAYER);
+      }, EntityTypes.PLAYER);
 
     });
     ModifierHooks.init();

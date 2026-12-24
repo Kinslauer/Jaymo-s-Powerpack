@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.interaction.edible;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +50,7 @@ public record EdibleConsumeDurabilityModule(LevelingInt durabilityUsage, IJsonPr
       int damage = this.durabilityUsage.compute(modifier.getEffectiveLevel());
       // want to direct damage, so handling the animation ourselves
       if (damage > 0 && ToolDamageUtil.directDamage(tool, damage, player, player.getItemBySlot(eatenSlot))) {
-        player.broadcastBreakEvent(eatenSlot);
+        CommonHooks.broadcastBreakEvent(player, eatenSlot);
       }
     }
   }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.redstone.Orientation;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +59,7 @@ public abstract class AbstractCastingBlock extends TableBlock {
   }
 
   @Override
-  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
     if (!world.isClientSide() && world.getBlockEntity(pos) instanceof CastingBlockEntity casting) {
       casting.handleRedstone(world.hasNeighborSignal(pos));
     }
@@ -81,7 +83,7 @@ public abstract class AbstractCastingBlock extends TableBlock {
   }
 
   @Override
-  protected int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos) {
+  protected int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos, Direction direction) {
     if (world.getBlockEntity(pos) instanceof CastingBlockEntity casting) {
       return casting.getAnalogSignal();
     }

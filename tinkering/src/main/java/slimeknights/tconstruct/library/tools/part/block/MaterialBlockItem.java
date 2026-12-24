@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.tools.part.block;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +17,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Implementation of {@link MaterialItem} on a {@link BlockItem}. */
-public class MaterialBlockItem extends BlockItem implements IMaterialItem {
+public class MaterialBlockItem extends BlockItem implements IItemExtension, IMaterialItem {
   public MaterialBlockItem(Block block, Properties properties) {
     super(block, properties);
   }
@@ -30,9 +33,9 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     MaterialItem.appendHoverText(this, stack, tooltip, flag);
-    super.appendHoverText(stack, context, tooltip, flag);
+    super.appendHoverText(stack, context, display, tooltip, flag);
   }
 
   @Nullable

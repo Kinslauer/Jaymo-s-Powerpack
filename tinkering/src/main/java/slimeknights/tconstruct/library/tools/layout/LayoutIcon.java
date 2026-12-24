@@ -63,7 +63,7 @@ public abstract class LayoutIcon {
       case EMPTY -> EMPTY;
       case ITEM -> new ItemStackIcon(ItemStack.STREAM_CODEC.decode(buffer));
       case PATTERN -> {
-        Pattern pattern = Pattern.create(buffer.readResourceLocation());
+        Pattern pattern = Pattern.create(buffer.readIdentifier());
         yield new PatternIcon(pattern);
       }
     };
@@ -122,7 +122,7 @@ public abstract class LayoutIcon {
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
       buffer.writeEnum(Type.PATTERN);
-      buffer.writeResourceLocation(pattern.id());
+      buffer.writeIdentifier(pattern.id());
     }
 
     @Override

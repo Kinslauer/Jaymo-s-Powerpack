@@ -16,7 +16,7 @@ public class TinkersChestBlock extends ChestBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+  protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
     ItemStack stack = new ItemStack(this);
     if (level.getBlockEntity(pos) instanceof TinkersChestBlockEntity chest && chest.hasColor()) {
       stack.set(DataComponents.DYED_COLOR, new DyedItemColor(chest.getColor(), true));

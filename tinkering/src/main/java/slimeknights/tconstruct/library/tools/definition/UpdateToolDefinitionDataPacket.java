@@ -22,7 +22,7 @@ public record UpdateToolDefinitionDataPacket(Map<Identifier, ToolDefinitionData>
       int size = buffer.readVarInt();
       ImmutableMap.Builder<Identifier, ToolDefinitionData> builder = ImmutableMap.builder();
       for (int i = 0; i < size; i++) {
-        Identifier name = buffer.readResourceLocation();
+        Identifier name = buffer.readIdentifier();
         try {
           ToolDefinitionData data = ToolDefinitionData.LOADABLE.decode(buffer, ToolDefinitionLoader.contextBuilder(name).build());
           builder.put(name, data);
@@ -39,7 +39,7 @@ public record UpdateToolDefinitionDataPacket(Map<Identifier, ToolDefinitionData>
       buffer.writeVarInt(packet.dataMap.size());
       for (Entry<Identifier, ToolDefinitionData> entry : packet.dataMap.entrySet()) {
         Identifier name = entry.getKey();
-        buffer.writeResourceLocation(name);
+        buffer.writeIdentifier(name);
         try {
           ToolDefinitionData.LOADABLE.encode(buffer, entry.getValue());
         } catch (RuntimeException e) {

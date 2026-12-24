@@ -43,6 +43,12 @@ public final class TagBridge {
     return input.read(ROOT).orElseGet(CompoundTag::new);
   }
 
+  /** The running server, or null if this is a client on someone else's */
+  @Nullable
+  public static MinecraftServer getServer() {
+    return server;
+  }
+
   /** Gets registries for saving, from the level if set, otherwise the running server */
   public static HolderLookup.Provider registries(@Nullable Level level) {
     if (level != null) {

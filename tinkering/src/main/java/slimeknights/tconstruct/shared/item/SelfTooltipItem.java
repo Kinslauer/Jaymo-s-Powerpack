@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +17,7 @@ public class SelfTooltipItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    tooltip.add(FixedTooltipItem.makeComponent(stack.getDescriptionId() + ".tooltip"));
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    tooltip.accept(FixedTooltipItem.makeComponent(stack.getDescriptionId() + ".tooltip"));
   }
 }

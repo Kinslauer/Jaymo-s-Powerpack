@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.chest;
 
+import com.jaymostinkering.neo.items.ContainerContents;
 import net.minecraft.world.level.storage.ValueInput;
 import com.jaymostinkering.neo.common.util.TagBridge;
 import net.minecraft.core.component.DataComponentGetter;
@@ -85,9 +86,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     ItemContainerContents contents = components.get(DataComponents.CONTAINER);
     if (contents != null) {
       itemHandler.clear();
-      int max = Math.min(contents.getSlots(), itemHandler.getSlots());
+      int max = Math.min(contents.size(), itemHandler.getSlots());
       for (int i = 0; i < max; i++) {
-        ItemStack stack = contents.getStackInSlot(i);
+        ItemStack stack = ContainerContents.get(contents, i);
         if (!stack.isEmpty()) {
           itemHandler.setStackInSlot(i, stack);
         }

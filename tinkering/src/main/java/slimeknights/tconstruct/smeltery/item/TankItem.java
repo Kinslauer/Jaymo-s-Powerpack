@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -35,7 +37,7 @@ import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType
 import java.util.List;
 import java.util.function.Consumer;
 
-public class TankItem extends FixedTooltipBlockItem {
+public class TankItem extends FixedTooltipBlockItem implements IItemExtension {
   public static final String FLUID_ID = TConstruct.makeTranslationKey("item", "tank.fluid_id");
   private final boolean limitStackSize;
   public TankItem(Block blockIn, Properties builder, boolean limitStackSize) {
@@ -72,18 +74,18 @@ public class TankItem extends FixedTooltipBlockItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     SimpleFluidContent contents = SimpleFluidContent.get(stack);
     if (!contents.isEmpty()) {
-      tooltip.add(contents.getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
+      tooltip.accept(contents.getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
       Fluid fluid = contents.getFluid();
       if (flag.isAdvanced()) {
-        tooltip.add(Component.translatable(FLUID_ID, Loadables.FLUID.getKey(fluid)).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable(FLUID_ID, Loadables.FLUID.getKey(fluid)).withStyle(ChatFormatting.DARK_GRAY));
       }
       FluidTooltipHandler.appendMaterial(fluid, contents.getAmount(), tooltip);
     }
     else {
-      super.appendHoverText(stack, context, tooltip, flag);
+      super.appendHoverText(stack, context, display, tooltip, flag);
     }
   }
 

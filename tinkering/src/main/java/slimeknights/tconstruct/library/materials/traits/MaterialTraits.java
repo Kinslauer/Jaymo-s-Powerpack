@@ -53,7 +53,7 @@ public class MaterialTraits {
     // write map of traits
     buffer.writeVarInt(traitsPerStats.size());
     for (Entry<MaterialStatsId,List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
-      buffer.writeResourceLocation(entry.getKey());
+      buffer.writeIdentifier(entry.getKey());
       writeTraitList(buffer, entry.getValue());
     }
   }
@@ -68,7 +68,7 @@ public class MaterialTraits {
     int statTypeCount = buffer.readVarInt();
     Map<MaterialStatsId,List<ModifierEntry>> statsTraits = new HashMap<>(statTypeCount);
     for (int i = 0; i < statTypeCount; i++) {
-      MaterialStatsId statsId = MaterialStatsId.create(buffer.readResourceLocation());
+      MaterialStatsId statsId = MaterialStatsId.create(buffer.readIdentifier());
       List<ModifierEntry> traitsList = readTraitList(buffer);
       statsTraits.put(statsId, traitsList);
     }

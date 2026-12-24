@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.definition.module.weapon;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -83,7 +84,7 @@ public record SweepWeaponAttack(LevelingValue ranges) implements MeleeHitToolHoo
 
       level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, attacker.getSoundSource(), 1.0F, 1.0F);
       if (attacker instanceof Player player) {
-        player.sweepAttack();
+        CommonHooks.sweepAttack(player);
       }
     }
   }

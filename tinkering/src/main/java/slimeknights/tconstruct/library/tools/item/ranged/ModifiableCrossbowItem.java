@@ -283,7 +283,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
   }
 
   @Override
-  public void releaseUsing(ItemStack bow, Level level, LivingEntity living, int chargeRemaining) {
+  public boolean releaseUsing(ItemStack bow, Level level, LivingEntity living, int chargeRemaining) {
     ToolStack tool = ToolStack.from(bow);
 
     // call the stop using modifier hook
@@ -295,7 +295,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     // any reason we shouldn't load?
     // specifically: broken, not fully charged, already have ammo
     if (tool.isBroken() || getUseDuration(bow) - chargeRemaining < tool.getOrDefault(TinkerData.DRAWTIME, 20) || tool.has(TinkerData.CROSSBOW_AMMO)) {
-      return;
+      return false;
     }
 
     // find ammo and store it on the bow
@@ -312,6 +312,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         }
       }
     }
+    return true;
   }
 
   @Override

@@ -160,7 +160,7 @@ public class Util {
   public static Direction directionFromOffset(BlockPos pos, BlockPos neighbor) {
     BlockPos offset = neighbor.subtract(pos);
     for (Direction direction : Direction.values()) {
-      if (direction.getNormal().equals(offset)) {
+      if (direction.getUnitVec3i().equals(offset)) {
         return direction;
       }
     }
@@ -175,7 +175,7 @@ public class Util {
 
   /** Calculates the given color */
   private static int calcColor(DyeColor color) {
-    float[] diffuse = color.getTextureDiffuseColors();
+    float[] diffuse = color.getTextureDiffuseColor();
     return FastColor.ARGB32.color(255, Math.round(255 * diffuse[0]), Math.round(255 * diffuse[1]), Math.round(255 * diffuse[2]));
   }
 

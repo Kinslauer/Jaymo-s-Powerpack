@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.smeltery.block.controller;
 
+import com.jaymostinkering.neo.common.extensions.IBlockTooltip;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +29,7 @@ import java.util.List;
 /**
  * Multiblock that displays the error from the tile entity on right click
  */
-public abstract class HeatingControllerBlock extends ControllerBlock {
+public abstract class HeatingControllerBlock extends ControllerBlock implements IBlockTooltip {
   protected HeatingControllerBlock(Properties builder) {
     super(builder);
   }
@@ -58,7 +61,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     RetexturedHelper.addTooltip(stack, tooltip, flag);
   }
 
@@ -80,7 +83,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+  protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
     return RetexturedBlock.getPickBlock(level, pos, state);
   }
 

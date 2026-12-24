@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
@@ -18,7 +19,7 @@ public class SnowGolemBeheadingRecipe extends SeveringRecipe {
   public static final RecordLoadable<SnowGolemBeheadingRecipe> LOADER = RecordLoadable.create(BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, SnowGolemBeheadingRecipe::new);
 
   public SnowGolemBeheadingRecipe(float baseChance, float lootingBonus) {
-    super(EntityIngredient.of(EntityType.SNOW_GOLEM), ItemOutput.fromItem(Items.CARVED_PUMPKIN), baseChance, lootingBonus);
+    super(EntityIngredient.of(EntityTypes.SNOW_GOLEM), ItemOutput.fromItem(Items.CARVED_PUMPKIN), baseChance, lootingBonus);
   }
 
   @Override

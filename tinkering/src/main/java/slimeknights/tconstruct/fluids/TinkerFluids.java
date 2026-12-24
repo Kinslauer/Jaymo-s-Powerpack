@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.fluids;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.sounds.SoundEvents;
@@ -458,7 +460,7 @@ public final class TinkerFluids extends TinkerModule {
    * Accepts the given item if the passed ingot is present
    */
   private static void acceptCompat(Output output, ItemLike item, String ingot) {
-    acceptIfTag(output, item, ItemTags.create(commonResource("ingots/" + ingot)));
+    acceptIfTag(output, item, TagKey.create(Registries.ITEM, commonResource("ingots/" + ingot)));
   }
 
   /** Accepts the given item if the passed ingot or material is present */

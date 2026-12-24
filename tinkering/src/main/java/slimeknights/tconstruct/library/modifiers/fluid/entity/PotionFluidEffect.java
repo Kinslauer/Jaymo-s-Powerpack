@@ -40,17 +40,17 @@ public record PotionFluidEffect(float scale, DataComponentPredicate predicate) i
         Entity directSource = context.getDirectSource();
         Entity effectSource = context.getEffectSource();
         // prevent effects like instant damage from hitting hurt resistance
-        int oldInvulnerableTime = target.invulnerableTime;
+        int oldInvulnerableTime = target.damageCooldownTime;
         // report whichever effect used the most
         float used = 0;
         for (MobEffectInstance instance : potion.getAllEffects()) {
           Holder<MobEffect> holder = instance.getEffect();
           MobEffect effect = holder.value();
-          if (effect.isInstantenous()) {
+          if (effect.isInstantaneous()) {
             // instant effects just apply full value always
             used = level.value();
             if (action.execute()) {
-              target.invulnerableTime = 0;
+              target.damageCooldownTime = 0;
               effect.applyInstantenousEffect(directSource, attacker, target, instance.getAmplifier(), used * scale);
             }
           } else {
@@ -82,7 +82,7 @@ public record PotionFluidEffect(float scale, DataComponentPredicate predicate) i
             }
           }
         }
-        target.invulnerableTime = oldInvulnerableTime;
+        target.damageCooldownTime = oldInvulnerableTime;
         return used;
       }
     }

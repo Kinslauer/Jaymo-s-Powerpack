@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.definition.module.weapon;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -68,7 +69,7 @@ public record CircleWeaponAttack(LevelingValue diameters) implements MeleeHitToo
       level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, attacker.getSoundSource(), 1.0F, 1.0F);
       Player player = context.getPlayerAttacker();
       if (!context.isProjectile() && player != null) {
-        player.sweepAttack();
+        CommonHooks.sweepAttack(player);
       }
     }
   }

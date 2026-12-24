@@ -51,6 +51,6 @@ public enum AttachmentTypeLoadable implements StringLoadable<Optional<Attachment
     if (key == null) {
       throw new EncoderException("Cannot encode unregistered attachment type: " + value.get());
     }
-    buffer.writeResourceLocation(key);
+    buffer.writeIdentifier(key);
   }
 }

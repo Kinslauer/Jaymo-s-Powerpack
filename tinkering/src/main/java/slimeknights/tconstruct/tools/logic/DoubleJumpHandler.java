@@ -42,7 +42,7 @@ public class DoubleJumpHandler {
    */
   public static boolean extraJump(Player entity) {
     // validate preconditions, no using when swimming, elytra, or on the ground
-    if (!entity.onGround() && !entity.onClimbable() && !entity.isInWaterOrBubble()) {
+    if (!entity.onGround() && !entity.onClimbable() && !entity.isInWater()) {
       // determine max jumps
       int extraJumps = Mth.floor(entity.getAttributeValue(TinkerAttributes.JUMP_COUNT)) - 1;
       if (extraJumps > 0) {
@@ -51,9 +51,9 @@ public class DoubleJumpHandler {
         if (jumps < extraJumps) {
           // actually jump, this method is nice enough to work in air
           entity.jumpFromGround();
-          RandomSource random = entity.getCommandSenderWorld().getRandom();
+          RandomSource random = entity.level().getRandom();
           for (int i = 0; i < 4; i++) {
-            entity.getCommandSenderWorld().addParticle(ParticleTypes.HAPPY_VILLAGER, entity.getX() - 0.25f + random.nextFloat() * 0.5f, entity.getY(), entity.getZ() - 0.25f + random.nextFloat() * 0.5f, 0, 0, 0);
+            entity.level().addParticle(ParticleTypes.HAPPY_VILLAGER, entity.getX() - 0.25f + random.nextFloat() * 0.5f, entity.getY(), entity.getZ() - 0.25f + random.nextFloat() * 0.5f, 0, 0, 0);
           }
           entity.playSound(Sounds.EXTRA_JUMP.getSound(), 0.5f, 0.5f);
           entity.setData(TinkerData.JUMPS, jumps + 1);

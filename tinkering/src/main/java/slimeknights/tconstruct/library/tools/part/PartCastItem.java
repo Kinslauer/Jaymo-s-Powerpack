@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.part;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -24,10 +26,10 @@ public class PartCastItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     int cost = MaterialCastingLookup.getItemCost(part.get());
     if (cost > 0) {
-      tooltip.add(Component.translatable(COST_KEY, cost).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable(COST_KEY, cost).withStyle(ChatFormatting.GRAY));
     }
   }
 }

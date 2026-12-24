@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -107,11 +108,11 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
     }
     EquipmentSlot slotType = source.getSlot(hand);
     ItemStack stack = player.getItemBySlot(slotType);
-    Level world = player.getCommandSenderWorld();
+    Level world = player.level();
     if (shearEntity(stack, tool, world, player, target)) {
       boolean broken = ToolDamageUtil.damageAnimated(tool, 1, player, slotType, modifier.id());
       player.swing(hand);
-      player.sweepAttack();
+      CommonHooks.sweepAttack(player);
       runShearHook(tool, player, target, true);
 
       // AOE shearing
@@ -119,7 +120,7 @@ public record ShearsModule(float flatBonus, float perLevelBonus, float expandedB
         // includes a flat bonus (legacy AOE), a level bonus (subtract 1 so it starts at level 2), and expanded
         float expanded = flatBonus + perLevelBonus * (modifier.getEffectiveLevel() - 1) + expandedBonus * VolatileIntegers.get(tool, VolatileIntegers.EXPANDED);
         if (expanded > 0) {
-          for (LivingEntity aoeTarget : player.getCommandSenderWorld().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(expanded, 0.25D, expanded))) {
+          for (LivingEntity aoeTarget : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(expanded, 0.25D, expanded))) {
             if (aoeTarget != player && aoeTarget != target && (!(aoeTarget instanceof ArmorStand) || !((ArmorStand)aoeTarget).isMarker())) {
               if (shearEntity(stack, tool, world, player, aoeTarget)) {
                 broken = ToolDamageUtil.damageAnimated(tool, 1, player, slotType, modifier.id());

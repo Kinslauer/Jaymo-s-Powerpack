@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -55,7 +56,7 @@ import java.util.List;
 public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRecipe<IDisplayModifierRecipe> {
   private static final RecipeResult<LazyToolStack> NO_PATTERNS = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "banner.clear.no_patterns"));
   public static final RecordLoadable<BannerModifierRecipe> LOADER = RecordLoadable.create(
-    Loadables.ITEM_INGREDIENT.defaultField("clear_input", Ingredient.EMPTY, false, r -> r.clearInput),
+    Loadables.ITEM_INGREDIENT.defaultField("clear_input", Ingredients.EMPTY, false, r -> r.clearInput),
     BannerModifierRecipe::new);
 
   private final Ingredient clearInput;
@@ -127,7 +128,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
       return RecipeResult.pass();
     }
     // remove the dye if clear
-    if (clearInput != Ingredient.EMPTY) {
+    if (!Ingredients.isEmpty(clearInput)) {
       for (int i = 0; i < inv.getInputCount(); i++) {
         ItemStack stack = inv.getInput(i);
         if (!stack.isEmpty() && clearInput.test(stack)) {
@@ -200,12 +201,12 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, MultiNamedRec
         TConstruct.LOG.error("Unable to create banner modifier display recipes {}: Banner tag {} has no BannerItem", id, ItemTags.BANNERS);
         displayRecipes = List.of();
       } else {
-        List<NamedRecipe<IDisplayModifierRecipe>> recipes = new ArrayList<>(clearInput != Ingredient.EMPTY ? 2 : 1);
+        List<NamedRecipe<IDisplayModifierRecipe>> recipes = new ArrayList<>(!Ingredients.isEmpty(clearInput) ? 2 : 1);
         List<Identifier> parent = List.of(id);
         // create standard recipe
         recipes.add(NamedRecipe.of(id, new DisplayRecipe(toolInputs, banners, List.of(), registries)));
         // if we have an ingredient that makes it clear, add the clear recipe
-        if (clearInput != Ingredient.EMPTY) {
+        if (!Ingredients.isEmpty(clearInput)) {
           // we want a pattern on it to make it more clear what it does
           // but put a white pattern on the black banner for visibility
           BannerPatternLayers patterns, patternsBlack;

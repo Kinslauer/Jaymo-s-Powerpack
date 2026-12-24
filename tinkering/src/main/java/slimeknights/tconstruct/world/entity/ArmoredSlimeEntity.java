@@ -204,7 +204,7 @@ public abstract class ArmoredSlimeEntity extends Slime {
         } else if (dropChance < 1 && random.nextFloat() < 0.25) {
           slime.setItemSlot(EquipmentSlot.HEAD, helmet.copy());
         }
-        slime.moveTo(this.getX() + x, this.getY() + 0.5D, this.getZ() + z, this.random.nextFloat() * 360.0F, 0.0F);
+        slime.snapTo(this.getX() + x, this.getY() + 0.5D, this.getZ() + z, this.random.nextFloat() * 360.0F, 0.0F);
         level.addFreshEntity(slime);
       }
     }

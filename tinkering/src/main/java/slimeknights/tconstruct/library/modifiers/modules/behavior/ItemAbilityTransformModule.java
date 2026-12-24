@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
+import com.jaymostinkering.neo.common.CommonHooks;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -56,7 +57,7 @@ public record ItemAbilityTransformModule(ItemAbility ability, SoundEvent sound, 
 
   @Override
   public boolean shouldHighlight(ToolStackView tool, ModifierEntry modifier, UseOnContext context, BlockPos offset, BlockState state) {
-    return condition.matches(tool, modifier) && state.getToolModifiedState(Util.offset(context, offset), ability, true) != null;
+    return condition.matches(tool, modifier) && CommonHooks.getToolModifiedState(state, Util.offset(context, offset), ability, true) != null;
   }
 
   @Override
@@ -76,7 +77,7 @@ public record ItemAbilityTransformModule(ItemAbility ability, SoundEvent sound, 
 
     // normal action transform
     Player player = context.getPlayer();
-    BlockState transformed = original.getToolModifiedState(context, ability, false);
+    BlockState transformed = CommonHooks.getToolModifiedState(original, context, ability, false);
     if (transformed != null) {
       if (playSound) {
         level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);

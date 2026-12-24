@@ -1,6 +1,7 @@
 package com.jaymostinkering.neo.common.extensions;
 
 import com.jaymostinkering.neo.capabilities.ItemCapability;
+import com.jaymostinkering.neo.common.ItemAbility;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.Nullable;
@@ -15,6 +16,11 @@ public interface IItemStackExtension {
 
   default boolean hasCraftingRemainingItem() {
     return ((ItemStack) (Object) this).getItem().getCraftingRemainder() != null;
+  }
+
+  /** Whether this stack can do the action, such as cast a fishing rod */
+  default boolean canPerformAction(ItemAbility ability) {
+    return ItemAbility.canPerform((ItemStack) (Object) this, ability);
   }
 
   @Nullable

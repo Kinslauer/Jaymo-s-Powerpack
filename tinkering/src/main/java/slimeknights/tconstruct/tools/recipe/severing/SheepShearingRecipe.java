@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.google.common.collect.Maps;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -41,7 +42,7 @@ public class SheepShearingRecipe extends SeveringRecipe {
   public static final RecordLoadable<SheepShearingRecipe> LOADER = RecordLoadable.create(BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, SheepShearingRecipe::new);
 
   public SheepShearingRecipe(float baseChance, float lootingBonus) {
-    super(EntityIngredient.of(EntityType.SHEEP), ItemOutput.fromItem(Blocks.WHITE_WOOL, 2), baseChance, lootingBonus);
+    super(EntityIngredient.of(EntityTypes.SHEEP), ItemOutput.fromItem(Blocks.WHITE_WOOL, 2), baseChance, lootingBonus);
   }
 
   @Override

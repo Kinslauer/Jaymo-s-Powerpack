@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.tables.block;
 
+import com.jaymostinkering.neo.common.extensions.IBlockTooltip;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -12,18 +15,18 @@ import slimeknights.mantle.util.RetexturedHelper;
 
 import java.util.List;
 
-public abstract class RetexturedTableBlock extends TabbedTableBlock {
+public abstract class RetexturedTableBlock extends TabbedTableBlock implements IBlockTooltip {
   public RetexturedTableBlock(Properties builder) {
     super(builder);
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     RetexturedHelper.addTooltip(stack, tooltip, flag);
   }
 
   @Override
-  public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+  protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
     return RetexturedBlock.getPickBlock(level, pos, state);
   }
 }

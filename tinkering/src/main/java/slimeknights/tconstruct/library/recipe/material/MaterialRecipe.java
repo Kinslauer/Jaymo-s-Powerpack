@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.material;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ import java.util.List;
  */
 public class MaterialRecipe implements ICustomOutputRecipe<SingleItemInput>, IMaterialValue, IDisplayMaterialRecipe {
   /** Empty material instance for the cache */
-  public static final MaterialRecipe EMPTY = new MaterialRecipe("", Ingredient.EMPTY, 0, 0, MaterialId.UNKNOWN, ItemOutput.EMPTY);
+  public static final MaterialRecipe EMPTY = new MaterialRecipe("", Ingredients.EMPTY, 0, 0, MaterialId.UNKNOWN, ItemOutput.EMPTY);
   public static final RecordLoadable<MaterialRecipe> LOADER = RecordLoadable.create(
     LoadableRecipeSerializer.RECIPE_GROUP,
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", MaterialRecipe::getIngredient),
@@ -112,7 +113,7 @@ public class MaterialRecipe implements ICustomOutputRecipe<SingleItemInput>, IMa
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
-    return NonNullList.of(Ingredient.EMPTY, ingredient);
+    return NonNullList.of(Ingredients.EMPTY, ingredient);
   }
 
   /** Cache of the display items list */

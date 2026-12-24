@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -64,12 +65,12 @@ public class CreativeSlotItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     SlotType slot = getSlot(stack);
     if (slot != null) {
-      tooltip.add(Component.translatable(TOOLTIP, slot.getLowercaseName()).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable(TOOLTIP, slot.getLowercaseName()).withStyle(ChatFormatting.GRAY));
     } else {
-      tooltip.add(TOOLTIP_MISSING);
+      tooltip.accept(TOOLTIP_MISSING);
     }
   }
 

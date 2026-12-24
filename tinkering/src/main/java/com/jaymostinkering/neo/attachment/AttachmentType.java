@@ -2,7 +2,10 @@ package com.jaymostinkering.neo.attachment;
 
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,12 +22,15 @@ public final class AttachmentType<T> {
   private final Codec<T> codec;
   private final boolean copyOnDeath;
   @Nullable
+  private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
+  @Nullable
   private net.fabricmc.fabric.api.attachment.v1.AttachmentType<T> fabric;
 
   private AttachmentType(Builder<T> builder) {
     this.defaultValue = builder.defaultValue;
     this.codec = builder.codec;
     this.copyOnDeath = builder.copyOnDeath;
+    this.streamCodec = builder.streamCodec;
   }
 
   public static <T> Builder<T> builder(Function<AttachmentTarget, T> defaultValue) {
@@ -44,6 +50,9 @@ public final class AttachmentType<T> {
         }
         if (copyOnDeath) {
           builder.copyOnDeath();
+        }
+        if (streamCodec != null) {
+          builder.syncWith(streamCodec, AttachmentSyncPredicate.all());
         }
       });
     }
@@ -68,6 +77,12 @@ public final class AttachmentType<T> {
     return value;
   }
 
+  /** The value on the target, or null if it has none; never makes the default */
+  @Nullable
+  public T getExistingData(AttachmentTarget target) {
+    return target.getAttached(fabric());
+  }
+
   /** Whether the target has a value */
   public boolean hasData(AttachmentTarget target) {
     return target.hasAttached(fabric());
@@ -90,6 +105,8 @@ public final class AttachmentType<T> {
     @Nullable
     private Codec<T> codec;
     private boolean copyOnDeath;
+    @Nullable
+    private StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
 
     private Builder(Function<AttachmentTarget, T> defaultValue) {
       this.defaultValue = defaultValue;
@@ -104,6 +121,12 @@ public final class AttachmentType<T> {
     /** Keeps the value when a player respawns */
     public Builder<T> copyOnDeath() {
       this.copyOnDeath = true;
+      return this;
+    }
+
+    /** Sends the value to every client that sees the target */
+    public Builder<T> sync(StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+      this.streamCodec = streamCodec;
       return this;
     }
 

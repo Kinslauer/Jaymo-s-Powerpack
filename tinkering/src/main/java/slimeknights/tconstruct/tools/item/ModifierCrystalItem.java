@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -60,18 +61,18 @@ public class ModifierCrystalItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag advanced) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag advanced) {
     ModifierHolder modifier = getModifier(stack);
     if (modifier.isPresent()) {
       if (modifier.isBound()) {
         tooltip.addAll(modifier.get().getDescriptionList());
       }
-      tooltip.add(TOOLTIP_APPLY);
+      tooltip.accept(TOOLTIP_APPLY);
       if (advanced.isAdvanced()) {
-        tooltip.add((Component.translatable(MODIFIER_KEY, modifier.id().toString())).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept((Component.translatable(MODIFIER_KEY, modifier.id().toString())).withStyle(ChatFormatting.DARK_GRAY));
       }
     } else {
-      tooltip.add(TOOLTIP_MISSING);
+      tooltip.accept(TOOLTIP_MISSING);
     }
   }
 

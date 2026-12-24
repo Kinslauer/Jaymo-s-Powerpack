@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.shared.block;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -27,10 +29,10 @@ public class TaggedTooltipBlockItem extends BlockItem {
 
   @SuppressWarnings("deprecation")
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-    super.appendHoverText(stack, context, tooltip, tooltipFlag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+    super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
     if (getBlock().builtInRegistryHolder().is(tag)) {
-      tooltip.add(component);
+      tooltip.accept(component);
     }
   }
 }

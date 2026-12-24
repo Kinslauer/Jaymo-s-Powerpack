@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.world.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -58,13 +60,13 @@ public class SlimeGrassSeedItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
     if (foliage.isNether()) {
-      tooltip.add(NETHER);
+      tooltip.accept(NETHER);
     } else if (foliage == FoliageType.EARTH) {
-      tooltip.add(NO_VINES);
+      tooltip.accept(NO_VINES);
     } else {
-      tooltip.add(VINES);
+      tooltip.accept(VINES);
     }
   }
 
@@ -102,7 +104,7 @@ public class SlimeGrassSeedItem extends Item {
     // will have a state at this point
     if (!world.isClientSide()) {
       world.setBlockAndUpdate(pos, newState);
-      world.playSound(null, pos, newState.getSoundType(world, pos, context.getPlayer()).getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      world.playSound(null, pos, newState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
       Player player = context.getPlayer();
       if (player == null || !player.isCreative()) {
         context.getItemInHand().shrink(1);

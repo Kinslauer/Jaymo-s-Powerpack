@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import net.minecraft.core.BlockPos;
@@ -104,7 +105,7 @@ public class FaucetBlock extends Block implements EntityBlock {
   }
 
   @Override
-  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+  protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean isMoving) {
     if (!world.isClientSide() && world.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
       faucet.handleRedstone(world.hasNeighborSignal(pos));
     }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.utils;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
@@ -20,12 +21,12 @@ public record GsonLoadable<T>(Gson gson, Class<T> classType) implements Loadable
   }
 
   @Override
-  public JsonElement serialize(T object) {
+  public JsonElement serialize(T object, TypedMap context) {
     return gson.toJsonTree(object, classType);
   }
 
   @Override
-  public T decode(FriendlyByteBuf buffer, TypedMap context) {
+  public T decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
     CompoundTag tag = buffer.readAnySizeNbt();
     if (tag != null) {
       return gson.fromJson(NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, tag), classType);
@@ -34,7 +35,7 @@ public record GsonLoadable<T>(Gson gson, Class<T> classType) implements Loadable
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer, T object) {
+  public void encode(RegistryFriendlyByteBuf buffer, T object, TypedMap context) {
     // TODO: do we need to support lists here? probably not as loadable gives us lists
     Tag tag = JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, gson.toJsonTree(object, classType));
     if (tag.getId() == Tag.TAG_COMPOUND) {

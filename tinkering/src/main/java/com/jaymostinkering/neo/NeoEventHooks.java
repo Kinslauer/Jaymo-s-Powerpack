@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.jaymostinkering.neo.common.ItemAbilities;
 import com.jaymostinkering.neo.common.ItemAbility;
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -61,6 +62,11 @@ public final class NeoEventHooks {
       PlayerInteractEvent.RightClickBlock event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
       return event.isCanceled() ? event.getCancellationResult() : InteractionResult.PASS;
     });
+    UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+      ItemStack stack = player.getItemInHand(hand);
+      return !player.isSpectator() && stack.getItem() instanceof IItemExtension extension
+        ? extension.onItemUseFirst(stack, new UseOnContext(player, hand, hit)) : InteractionResult.PASS;
+    });
     UseEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
       if (player.isSpectator() || !NeoForge.EVENT_BUS.hasListeners(PlayerInteractEvent.EntityInteract.class)) {
         return InteractionResult.PASS;
@@ -69,8 +75,15 @@ public final class NeoEventHooks {
       // a cancelled interaction that passes still stops here, as on NeoForge
       return !event.isCanceled() ? InteractionResult.PASS : event.getCancellationResult() == InteractionResult.PASS ? InteractionResult.FAIL : event.getCancellationResult();
     });
-    AttackEntityCallback.EVENT.register((player, level, hand, target, hit) ->
-      NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, target)).isCanceled() ? InteractionResult.FAIL : InteractionResult.PASS);
+    AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+      if (NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, target)).isCanceled()) {
+        return InteractionResult.FAIL;
+      }
+      // SUCCESS stops the attack but still tells the server about it, unlike FAIL
+      ItemStack stack = player.getMainHandItem();
+      boolean handled = !player.isSpectator() && stack.getItem() instanceof IItemExtension extension && extension.onLeftClickEntity(stack, player, target);
+      return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    });
     AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
       NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player, pos, direction, PlayerInteractEvent.LeftClickBlock.Action.START)).isCanceled() ? InteractionResult.FAIL : InteractionResult.PASS);
     // mobs readied for spawning tell of it once they join the level

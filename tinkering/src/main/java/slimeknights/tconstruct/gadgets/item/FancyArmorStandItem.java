@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +46,7 @@ public class FancyArmorStandItem extends SelfTooltipItem {
     Level level = context.getLevel();
     BlockPos pos = new BlockPlaceContext(context).getClickedPos();
     Vec3 center = Vec3.atBottomCenterOf(pos);
-    AABB bounds = EntityType.ARMOR_STAND.getDimensions().makeBoundingBox(center.x(), center.y(), center.z());
+    AABB bounds = EntityTypes.ARMOR_STAND.getDimensions().makeBoundingBox(center.x(), center.y(), center.z());
     if (!level.noCollision(null, bounds) || !level.getEntities(null, bounds).isEmpty()) {
       return InteractionResult.FAIL;
     }
@@ -65,13 +66,13 @@ public class FancyArmorStandItem extends SelfTooltipItem {
       }
 
       float rot = Mth.floor((Mth.wrapDegrees(context.getRotation() - 180f) + 22.5f) / 45f) * 45f;
-      stand.moveTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);
+      stand.snapTo(stand.getX(), stand.getY(), stand.getZ(), rot, 0.0F);
       server.addFreshEntityWithPassengers(stand);
       level.playSound(null, stand.getX(), stand.getY(), stand.getZ(), SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
       stand.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());
     }
 
     stack.shrink(1);
-    return InteractionResult.sidedSuccess(level.isClientSide());
+    return InteractionResult.SUCCESS;
   }
 }

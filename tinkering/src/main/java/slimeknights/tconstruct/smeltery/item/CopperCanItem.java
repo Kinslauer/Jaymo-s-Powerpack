@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,7 +40,7 @@ public class CopperCanItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     FluidComponents fluid = stack.getOrDefault(TinkerData.FLUID, FluidComponents.EMPTY);
     if (!fluid.isEmpty()) {
       MutableComponent text;
@@ -47,12 +49,12 @@ public class CopperCanItem extends Item {
       } else {
         text = Component.translatable(fluid.fluid().getFluidType().getDescriptionId());
       }
-      tooltip.add(Component.translatable(this.getDescriptionId() + ".contents", text).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable(this.getDescriptionId() + ".contents", text).withStyle(ChatFormatting.GRAY));
       if (flag.isAdvanced()) {
-        tooltip.add(Component.translatable(TankItem.FLUID_ID, Loadables.FLUID.getKey(fluid.fluid())).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable(TankItem.FLUID_ID, Loadables.FLUID.getKey(fluid.fluid())).withStyle(ChatFormatting.DARK_GRAY));
       }
     } else {
-      tooltip.add(Component.translatable(this.getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.translatable(this.getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
     }
   }
 }

@@ -75,7 +75,7 @@ public class ModifierBonusLootFunction extends LootItemConditionalFunction {
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
-    int level = ModifierEntries.getLevel(context.getParam(LootContextParams.TOOL), modifier);
+    int level = ModifierEntries.getLevel(context.getParameter(LootContextParams.TOOL), modifier);
     if (!includeBase) {
       level--;
     }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.item;
 
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +75,7 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
 
   @Override
   public boolean hasCast() {
-    return getCast() != Ingredient.EMPTY;
+    return !Ingredients.isEmpty(getCast());
   }
 
   @Override
