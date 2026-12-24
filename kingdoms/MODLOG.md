@@ -30241,3 +30241,11 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - Game tests: a whole raid from ship to freeing, and which kingdom they choose. Not played in the full pack.
 - **Sitting down** (`GroundSeats`): anyone who sat (rulers on thrones, folk round a fire or in a tavern) lost the seat under them
   within a tick, because the new seat was taken for one left over from a restart. They stay seated now.
+
+## 0.25.14 (2026-12-24): Snow play: struggle bar and townsfolk (#4059)
+
+- A hand-sized snowball from Kitchen's snow play is only a splat to townsfolk: they grumble and stay wary, but it's no blow
+  and no crime (`Splatted.soft`).
+- Being swallowed by a snowball or frozen in ice uses the struggle bar: jump, sneak, walk or swing to fight out
+  (`KitchenCompat`). Neither can happen yet: they're left for Cryo.
+- New game tests `SnowPlayTests`. Built; not played.
