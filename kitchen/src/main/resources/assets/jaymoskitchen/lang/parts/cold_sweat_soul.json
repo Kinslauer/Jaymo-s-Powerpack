@@ -1,0 +1,8 @@
+{
+	"block.jaymoskitchen.soul_stalk": "Soul Stalk",
+	"item.jaymoskitchen.soul_sprout": "Soul Sprout",
+	"item.jaymoskitchen.soulspring_lamp": "Soulspring Lamp",
+	"tooltip.jaymoskitchen.soulspring_lamp.fuel": "Fuel: %s / %s",
+	"subtitles.jaymoskitchen.soulspring_lamp.on": "Soulspring lamp lights",
+	"subtitles.jaymoskitchen.soulspring_lamp.off": "Soulspring lamp goes out"
+}

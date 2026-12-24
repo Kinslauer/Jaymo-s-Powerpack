@@ -119,6 +119,7 @@ public final class Climate {
 		WeatherPotions.register();
 		// (Cold Sweat picks) goat fur and hoglin hide gear
 		ColdSweatGear.register();
+		ColdSweatSoul.register();
 		// the climate patch's food, drink and house blocks (bowls of water, the rain barrel, the wall gauge) and the sinew
 		WaterBowls.register();
 		HouseBlocks.register();
@@ -134,8 +135,9 @@ public final class Climate {
 		});
 
 		// class-load the synced attachments on both sides (a dedicated server's clients must know them)
-		JaymosKitchen.LOGGER.debug("climate attachments {} {} {} {} {} {}", Thirst.WATER.identifier(), BodyHeat.HEAT.identifier(),
-			Wetness.METER.identifier(), Stamina.WIND.identifier(), Acclimation.USED.identifier(), ColdSweatGear.FUR_BACK.identifier());
+		JaymosKitchen.LOGGER.debug("climate attachments {} {} {} {} {} {} {}", Thirst.WATER.identifier(), BodyHeat.HEAT.identifier(),
+			Wetness.METER.identifier(), Stamina.WIND.identifier(), Acclimation.USED.identifier(), ColdSweatGear.FUR_BACK.identifier(),
+			ColdSweatSoul.SOUL_DRAWN.identifier());
 		ServerTickEvents.END_SERVER_TICK.register(Climate::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Thirst.forget(handler.player.getUUID());

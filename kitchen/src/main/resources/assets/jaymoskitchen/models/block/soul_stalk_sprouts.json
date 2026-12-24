@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "jaymoskitchen:block/cold_sweat/soul_stalk_sprouts"
+  },
+  "render_type": "cutout"
+}
