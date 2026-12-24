@@ -2973,6 +2973,11 @@ public final class LoreFilmClient {
 			if (f.script != null) {
 				// (its own fades, the stopped clock's light, and the card it ends on; no bars over that)
 				f.script.screen(graphics, t, width, height, Math.round(height * BAR_SHARE * shown));
+				if (Boolean.getBoolean("jaymoskingdoms.filmClock")) {
+					// (a dev flag: the film's tick in the corner, to find a frame of a capture by)
+					graphics.fill(0, 0, 40, 14, 0xC0000000);
+					graphics.text(Minecraft.getInstance().font, String.valueOf(f.tick), 4, 3, 0xFFFFFF00);
+				}
 				return;
 			}
 			float dark = 0.0F;

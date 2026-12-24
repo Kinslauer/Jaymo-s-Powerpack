@@ -206,7 +206,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private final List<Scene> scenes = new ArrayList<>();
 	/** The hall, read by the first scene set in it. */
-	final CityHall hall = new CityHall(this);
+	final CityHall hall;
 	/** The film's clock as the camera last had it, and the last tick it played. */
 	private double now;
 	private int last = -1;
@@ -222,6 +222,7 @@ final class TeaserCity implements LoreFilmClient.Script {
 		this.cellar = at(site, FilmCity.CELLAR);
 		this.gate = at(site, FilmCity.GATE);
 		this.gateOut = site[FilmCity.GATE_OUT];
+		this.hall = new CityHall(this);
 	}
 
 	private static BlockPos at(int[] site, int i) {
