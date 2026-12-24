@@ -17,9 +17,12 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Finds recipes on either side. In 26.3 only the server keeps recipes; the client sees the recipes whose serializers
@@ -44,6 +47,27 @@ public final class RecipeLookup {
       return manager.byKey(key).orElse(null);
     }
     return recipes.getSynchronizedRecipes().get(key);
+  }
+
+  /** Gets a recipe by ID if it has the given type; null if not found or another type */
+  @Nullable
+  @SuppressWarnings("unchecked")
+  public static <T extends Recipe<?>> RecipeHolder<T> byKeyTyped(RecipeAccess recipes, RecipeType<T> type, Identifier id) {
+    RecipeHolder<?> holder = byKey(recipes, id);
+    return holder != null && holder.value().getType() == type ? (RecipeHolder<T>) holder : null;
+  }
+
+  /** Finds the first recipe matching the input: from all recipes on the server, from the synchronized ones on the client */
+  public static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(RecipeType<T> type, I input, Level level) {
+    if (level.recipeAccess() instanceof RecipeManager manager) {
+      return manager.getRecipeFor(type, input, level);
+    }
+    return level.recipeAccess().getSynchronizedRecipes().getFirstMatch(type, input, level);
+  }
+
+  /** Finds every recipe matching the input */
+  public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> getRecipesFor(RecipeType<T> type, I input, Level level) {
+    return allOfType(level.recipeAccess(), type).stream().filter(holder -> holder.value().matches(input, level)).toList();
   }
 
   /**

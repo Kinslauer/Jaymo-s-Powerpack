@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:table_material_casting",
+  "cast": "#tconstruct:casts/single_use/broad_axe_head",
+  "cast_consumed": true,
+  "item_cost": 8,
+  "result": "tconstruct:broad_axe_head"
+}

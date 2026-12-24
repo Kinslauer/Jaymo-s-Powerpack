@@ -1,0 +1,115 @@
+package slimeknights.tconstruct.world.item;
+
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.world.TinkerWorld;
+import slimeknights.tconstruct.world.block.DirtType;
+import slimeknights.tconstruct.world.block.FoliageType;
+import slimeknights.tconstruct.world.block.SlimeVineBlock;
+import slimeknights.tconstruct.world.block.SlimeVineBlock.VineStage;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+public class SlimeGrassSeedItem extends Item {
+  private static final Component NO_VINES = TConstruct.makeTooltip("item", "slime_grass_seeds.no_vines");
+  private static final Component VINES = TConstruct.makeTooltip("item", "slime_grass_seeds.vines");
+  private static final Component NETHER = TConstruct.makeTooltip("item", "slime_grass_seeds.nether");
+
+  private final FoliageType foliage;
+  public SlimeGrassSeedItem(Properties properties, FoliageType foliage) {
+    super(properties);
+    this.foliage = foliage;
+  }
+
+  /** Gets the slime type for the given block */
+  @Nullable
+  private static DirtType getDirtType(Block block) {
+    for (DirtType type : DirtType.values()) {
+      if (TinkerWorld.allDirt.get(type) == block) {
+        return type;
+      }
+    }
+    return null;
+  }
+
+  /** Gets the vines associated with these seeds */
+  @Nullable
+  private Block getVines() {
+    return switch (foliage) {
+      case SKY -> TinkerWorld.skySlimeVine.get();
+      case ENDER -> TinkerWorld.enderSlimeVine.get();
+      default -> null;
+    };
+  }
+
+  @Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+    if (foliage.isNether()) {
+      tooltip.accept(NETHER);
+    } else if (foliage == FoliageType.EARTH) {
+      tooltip.accept(NO_VINES);
+    } else {
+      tooltip.accept(VINES);
+    }
+  }
+
+  @Override
+  public InteractionResult useOn(UseOnContext context) {
+    BlockPos pos = context.getClickedPos();
+    Level world = context.getLevel();
+    BlockState state = world.getBlockState(pos);
+    BlockState newState = null;
+
+    // try vines first
+    if (state.getBlock() == Blocks.VINE) {
+      Block slimyVines = getVines();
+      if (slimyVines != null) {
+        // copy over the directions
+        newState = slimyVines.defaultBlockState().setValue(SlimeVineBlock.STAGE, VineStage.START);
+        for (BooleanProperty prop : VineBlock.PROPERTY_BY_DIRECTION.values()) {
+          if (state.getValue(prop)) {
+            newState = newState.setValue(prop, true);
+          }
+        }
+      }
+    }
+
+    // if vines did not succeed, try grass
+    if (newState == null) {
+      DirtType type = getDirtType(state.getBlock());
+      if (type != null) {
+        newState = TinkerWorld.slimeGrass.get(type).get(foliage).defaultBlockState();
+      } else {
+        return InteractionResult.PASS;
+      }
+    }
+
+    // will have a state at this point
+    if (!world.isClientSide()) {
+      world.setBlockAndUpdate(pos, newState);
+      world.playSound(null, pos, newState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      Player player = context.getPlayer();
+      if (player == null || !player.isCreative()) {
+        context.getItemInHand().shrink(1);
+      }
+    }
+    return InteractionResult.SUCCESS;
+  }
+}

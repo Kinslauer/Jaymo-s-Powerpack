@@ -1,0 +1,8 @@
+{
+  "model": {
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": "tconstruct:seared_stone",
+    "flip_gas": false
+  }
+}

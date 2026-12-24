@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:armors/helmets/constantan"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "#c:armors/helmets/constantan",
+  "result": {
+    "amount": 450,
+    "tag": "c:molten_constantan",
+    "unit_size": 10
+  },
+  "temperature": 920,
+  "time": 143
+}

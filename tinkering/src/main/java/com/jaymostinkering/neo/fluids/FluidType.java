@@ -1,5 +1,8 @@
 package com.jaymostinkering.neo.fluids;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import com.jaymostinkering.neo.common.SoundAction;
 import com.jaymostinkering.neo.common.SoundActions;
 import net.minecraft.core.BlockPos;
@@ -148,6 +151,11 @@ public class FluidType {
     return canSwim;
   }
 
+  /** Whether this entity can drown in the fluid */
+  public boolean canDrownIn(net.minecraft.world.entity.LivingEntity entity) {
+    return canDrown();
+  }
+
   public boolean canDrown() {
     return canDrown;
   }
@@ -236,6 +244,15 @@ public class FluidType {
   /** Whether placing this fluid somewhere boils it away, as water in the Nether */
   public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
     return this == WATER && level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, pos);
+  }
+
+  /** Shows the fluid boiling away: a hiss and a puff of smoke */
+  public void onVaporize(@Nullable Player player, Level level, BlockPos pos, FluidStack stack) {
+    SoundEvent sound = getSound(stack, SoundActions.FLUID_VAPORIZE);
+    level.playSound(player, pos, sound != null ? sound : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
+    for (int i = 0; i < 8; i++) {
+      level.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
+    }
   }
 
   /** Gets the filled bucket for a stack of this fluid, or empty if it has none */

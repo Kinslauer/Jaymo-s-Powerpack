@@ -2,7 +2,6 @@ package slimeknights.mantle.data.listener;
 
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import com.jaymostinkering.neo.fml.ModLoader;
 
 import java.util.concurrent.CompletableFuture;

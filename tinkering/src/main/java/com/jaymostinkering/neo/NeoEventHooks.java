@@ -1,5 +1,16 @@
 package com.jaymostinkering.neo;
 
+import net.minecraft.world.phys.Vec3;
+import com.jaymostinkering.neo.common.extensions.FreshBlockEntities;
+import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import com.jaymostinkering.neo.event.entity.living.FinalizeSpawnEvent;
+import com.jaymostinkering.neo.event.entity.player.AttackEntityEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import com.jaymostinkering.neo.event.server.ServerStoppingEvent;
 import com.jaymostinkering.neo.common.NeoForge;
 import com.jaymostinkering.neo.event.BuildCreativeModeTabContentsEvent;
 import com.jaymostinkering.neo.event.OnDatapackSyncEvent;
@@ -17,6 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.jaymostinkering.neo.common.ItemAbilities;
 import com.jaymostinkering.neo.common.ItemAbility;
+import com.jaymostinkering.neo.common.extensions.IItemExtension;
 import com.jaymostinkering.neo.common.extensions.IToolModifiableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -54,10 +66,49 @@ public final class NeoEventHooks {
       PlayerInteractEvent.RightClickBlock event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
       return event.isCanceled() ? event.getCancellationResult() : InteractionResult.PASS;
     });
+    UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+      ItemStack stack = player.getItemInHand(hand);
+      return !player.isSpectator() && stack.getItem() instanceof IItemExtension extension
+        ? extension.onItemUseFirst(stack, new UseOnContext(player, hand, hit)) : InteractionResult.PASS;
+    });
+    UseEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+      if (player.isSpectator() || !NeoForge.EVENT_BUS.hasListeners(PlayerInteractEvent.EntityInteract.class)) {
+        return InteractionResult.PASS;
+      }
+      PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, target, hit == null ? Vec3.ZERO : hit.getLocation().subtract(target.position())));
+      // a cancelled interaction that passes still stops here, as on NeoForge
+      return !event.isCanceled() ? InteractionResult.PASS : event.getCancellationResult() == InteractionResult.PASS ? InteractionResult.FAIL : event.getCancellationResult();
+    });
+    AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+      if (NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, target)).isCanceled()) {
+        return InteractionResult.FAIL;
+      }
+      // SUCCESS stops the attack but still tells the server about it, unlike FAIL
+      ItemStack stack = player.getMainHandItem();
+      boolean handled = !player.isSpectator() && stack.getItem() instanceof IItemExtension extension && extension.onLeftClickEntity(stack, player, target);
+      return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    });
+    AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
+      NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player, pos, direction, PlayerInteractEvent.LeftClickBlock.Action.START)).isCanceled() ? InteractionResult.FAIL : InteractionResult.PASS);
+    // mobs readied for spawning tell of it once they join the level
+    ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+      if (blockEntity instanceof IBlockEntityExtension) {
+        ((FreshBlockEntities)level).jaymostinkering$addFresh(blockEntity);
+      }
+    });
+    ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+      if (entity instanceof FinalizeSpawnEvent.Pending pending) {
+        FinalizeSpawnEvent event = pending.jaymostinkering$takePendingFinalize();
+        if (event != null) {
+          NeoForge.EVENT_BUS.post(event);
+        }
+      }
+    });
     ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !NeoForge.EVENT_BUS.post(new LivingDeathEvent(entity, source)).isCanceled());
     ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(newPlayer, oldPlayer, !alive)));
     CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(registries, client)));
     ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.level().getServer().getPlayerList(), player)));
+    ServerLifecycleEvents.SERVER_STOPPING.register(server -> NeoForge.EVENT_BUS.post(new ServerStoppingEvent(server)));
     CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(dispatcher, environment, context)));
     CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, output) -> NeoForge.EVENT_BUS.post(new BuildCreativeModeTabContentsEvent(tab, output)));
   }

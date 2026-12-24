@@ -1,0 +1,84 @@
+{
+  "parent": "tconstruct:world/tinkers_gadgetry",
+  "criteria": {
+    "earth": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:slime_balls/earth"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ender": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:slime_balls/ender"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ichor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:slime_balls/ichor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "magma_cream": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:magma_cream"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "sky": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:slime_balls/sky"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.tconstruct.world.slime_collector.description"
+    },
+    "icon": {
+      "id": "tconstruct:ichor_slime_ball"
+    },
+    "title": {
+      "translate": "advancements.tconstruct.world.slime_collector.title"
+    }
+  },
+  "requirements": [
+    [
+      "earth"
+    ],
+    [
+      "sky"
+    ],
+    [
+      "ichor"
+    ],
+    [
+      "ender"
+    ],
+    [
+      "magma_cream"
+    ]
+  ]
+}

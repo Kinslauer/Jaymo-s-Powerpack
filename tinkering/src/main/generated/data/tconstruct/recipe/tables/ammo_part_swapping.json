@@ -1,0 +1,8 @@
+{
+  "type": "tconstruct:part_material_swapping",
+  "max_stack_size": 4,
+  "tools": [
+    "tconstruct:arrow",
+    "tconstruct:shuriken"
+  ]
+}

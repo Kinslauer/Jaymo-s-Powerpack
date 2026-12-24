@@ -1,0 +1,50 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/nickel"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/chromium"
+        },
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "tconstruct:config",
+              "name": "allow_ingotless_alloys"
+            },
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/nicrosil"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 180,
+      "tag": "c:molten_nickel"
+    },
+    {
+      "amount": 90,
+      "tag": "c:molten_chromium"
+    },
+    {
+      "amount": 100,
+      "tag": "tconstruct:molten_quartz"
+    }
+  ],
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_nicrosil"
+  },
+  "temperature": 1100
+}

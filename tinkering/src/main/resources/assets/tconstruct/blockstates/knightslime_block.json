@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/knightslime_metal"
+      }
+    },
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/knightslime_slime"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:snowball",
+    "minecraft:egg",
+    "minecraft:ender_pearl",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "minecraft:experience_bottle",
+    "minecraft:ender_eye",
+    "minecraft:firework_rocket",
+    "#tconstruct:modifiable/ammo/thrown",
+    {
+      "id": "twilightforest:ice_bomb",
+      "required": false
+    }
+  ]
+}

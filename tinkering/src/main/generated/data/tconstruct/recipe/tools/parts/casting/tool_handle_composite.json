@@ -1,0 +1,5 @@
+{
+  "type": "tconstruct:table_composite_casting",
+  "item_cost": 1,
+  "result": "tconstruct:tool_handle"
+}

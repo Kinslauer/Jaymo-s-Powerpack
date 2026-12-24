@@ -30,7 +30,6 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.registration.MantleData;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 

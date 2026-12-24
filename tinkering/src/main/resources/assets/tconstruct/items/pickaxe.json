@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/pickaxe/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:pickaxe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/pickaxe/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:pickaxe_broken",
+            "tconstruct:pickaxe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/pickaxe",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "binding",
+          "index": 2
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:pickaxe"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          300
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          -1,
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

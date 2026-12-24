@@ -1,0 +1,7 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "cuirass": "tconstruct:item/tool/armor/travelers/vest/cuirass",
+    "metal": "tconstruct:item/tool/armor/travelers/vest/metal"
+  }
+}

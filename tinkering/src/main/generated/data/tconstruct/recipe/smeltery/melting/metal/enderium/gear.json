@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:gears/enderium"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:gears/enderium",
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_enderium"
+  },
+  "temperature": 1350,
+  "time": 152
+}

@@ -1,0 +1,69 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/battlesign/blocking",
+          "parts": [
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "handle",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:battlesign"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/battlesign/broken",
+          "parts": [
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "handle",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:battlesign_broken",
+            "tconstruct:battlesign"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/battlesign",
+      "parts": [
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "handle",
+          "index": 1
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:battlesign"
+      ]
+    }
+  }
+}

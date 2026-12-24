@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:part_material_swapping",
+  "max_stack_size": 16,
+  "tools": {
+    "fabric:type": "fabric:difference",
+    "base": "#tconstruct:modifiable/multipart",
+    "subtracted": "#tconstruct:modifiable/unswappable/parts"
+  }
+}

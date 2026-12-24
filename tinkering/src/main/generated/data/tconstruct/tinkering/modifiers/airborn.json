@@ -1,0 +1,11 @@
+{
+  "level_display": "tconstruct:single_level",
+  "modules": [
+    {
+      "type": "tconstruct:protection",
+      "damage_source": "mantle:can_protect",
+      "flat": 2.5,
+      "living_attacker": "tconstruct:airborne"
+    }
+  ]
+}

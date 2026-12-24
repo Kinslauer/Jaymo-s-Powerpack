@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:gears/quartz"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:casting_table",
+  "cast": "#tconstruct:casts/multi_use/gear",
+  "cooling_time": 115,
+  "fluid": {
+    "amount": 400,
+    "tag": "tconstruct:molten_quartz"
+  },
+  "result": {
+    "tag": "c:gears/quartz"
+  }
+}

@@ -1,0 +1,236 @@
+package slimeknights.tconstruct.library.recipe.tinkerstation.swapping;
+
+import com.jaymostinkering.neo.common.crafting.Ingredients;
+import net.minecraft.world.item.crafting.Recipe;
+import lombok.Getter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
+import com.jaymostinkering.neo.common.crafting.SizedIngredient;
+import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.data.loadable.array.ArrayLoadable;
+import slimeknights.mantle.data.loadable.array.IntArrayLoadable;
+import slimeknights.mantle.data.loadable.primitive.IntLoadable;
+import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.recipe.MultiNamedRecipe;
+import slimeknights.mantle.recipe.NamedRecipe;
+import slimeknights.tconstruct.library.client.materials.MaterialTooltipCache;
+import slimeknights.tconstruct.library.materials.MaterialVariant;
+import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
+import slimeknights.tconstruct.library.recipe.RecipeResult;
+import slimeknights.tconstruct.library.recipe.TinkerRecipes;
+import slimeknights.tconstruct.library.recipe.modifiers.adding.ModifierRecipe;
+import slimeknights.tconstruct.library.recipe.tinkerstation.IDisplayToolTinkering;
+import slimeknights.tconstruct.library.recipe.tinkerstation.TinkerStationRecipeInput;
+import slimeknights.tconstruct.library.tools.definition.module.material.ToolMaterialHook;
+import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
+import slimeknights.tconstruct.library.tools.item.IModifiable;
+import slimeknights.tconstruct.library.tools.stack.LazyToolStack;
+import slimeknights.tconstruct.library.tools.component.ToolMaterials;
+import slimeknights.tconstruct.library.tools.stack.ToolStack;
+
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.List;
+
+/** Recipe for swapping a single material on a tool given a specific input ingredient. */
+public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implements MultiNamedRecipe<IDisplayToolTinkering> {
+  public static final RecordLoadable<FixedMaterialSwappingRecipe> LOADER = RecordLoadable.create(
+    TOOLS_FIELD, STACK_SIZE_FIELD,
+    Loadables.SIZED_ITEM_INGREDIENT.requiredField("ingredient", r -> r.ingredient),
+    MaterialVariant.LOADABLE.requiredField("material", r -> r.material),
+    new IntArrayLoadable(IntLoadable.FROM_ZERO, ArrayLoadable.COMPACT, 10).requiredField("index", r -> r.indices),
+    IntLoadable.FROM_ZERO.defaultField("repair_value", 0, false, r -> r.repairValue),
+    EXTRA_REQUIREMENTS_FIELD,
+    FixedMaterialSwappingRecipe::new);
+
+  /** Ingredient matching the input item */
+  private final SizedIngredient ingredient;
+  /** Material to set on the tool */
+  private final MaterialVariant material;
+  /** Options of indexes to set the material */
+  private final int[] indices;
+  /** Amount this swapping repairs the tool */
+  private final int repairValue;
+
+  protected FixedMaterialSwappingRecipe(Ingredient tools, int maxStackSize, SizedIngredient ingredient, MaterialVariant material, int[] indices, int repairValue, List<SizedIngredient> extraRequirements) {
+    super(tools, maxStackSize, extraRequirements);
+    this.ingredient = ingredient;
+    this.material = material;
+    this.indices = indices;
+    this.repairValue = repairValue;
+  }
+
+  @Override
+  public boolean matches(TinkerStationRecipeInput inv, Level world) {
+    ItemStack tinkerable = inv.getTinkerableStack();
+    if (tinkerable.isEmpty() || !tools.test(tinkerable)) {
+      return false;
+    }
+    // must be a valid material index
+    List<MaterialStatsId> materials = ToolMaterialHook.stats(IModifiable.getToolDefinition(tinkerable.getItem()));
+    if (indices[0] >= materials.size()) {
+      return false;
+    }
+    // find the part and mark it as used
+    BitSet used = ModifierRecipe.makeBitset(inv);
+    boolean found = false;
+    for (int i = 0; i < inv.getInputCount(); i++) {
+      ItemStack input = inv.getInput(i);
+      if (!input.isEmpty() && ingredient.test(input)) {
+        found = true;
+        used.set(i);
+        break;
+      }
+    }
+    return found && ModifierRecipe.checkMatch(inv, extraRequirements, used);
+  }
+
+  @Override
+  public RecipeResult<LazyToolStack> getValidatedResult(TinkerStationRecipeInput inv, HolderLookup.Provider registries) {
+    // copy the tool NBT to ensure the original tool is intact
+    List<MaterialStatsId> materials = ToolMaterialHook.stats(inv.getTinkerable().getDefinition());
+
+    // prevent part swapping on large tools in small tables
+    if (materials.size() > inv.getInputCount()) {
+      return TOO_MANY_PARTS;
+    }
+
+    // find the index to swap
+    // actual part swap logic
+    for (int i = 0; i < inv.getInputCount(); i++) {
+      ItemStack stack = inv.getInput(i);
+      if (!stack.isEmpty() && ingredient.test(stack)) {
+        // we already know the item is valid, no need to check again - we just wanted its index
+        // though if the index is not in our indices list, use the first one
+        int index = indices[0];
+        for (int j = 1; j < indices.length; j++) {
+          if (indices[j] == i) {
+            index = i;
+            break;
+          }
+        }
+
+        // ensure this material is valid for the tool. If its not its really the recipes fault, but better a valid tool
+        if (!material.hasStats(materials.get(index))) {
+          return INVALID_MATERIAL;
+        }
+
+        return swapMaterial(inv, material, index, repairValue);
+      }
+    }
+
+    // no item found, should never happen
+    return RecipeResult.pass();
+  }
+
+  @Override
+  protected boolean shrinkPart(TinkerStationRecipeInput.Mutable inv, int index, ItemStack stack) {
+    if (ingredient.test(stack)) {
+      inv.shrinkInput(index, ingredient.count());
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public RecipeSerializer<? extends Recipe<TinkerStationRecipeInput>> getSerializer() {
+    return TinkerRecipes.fixedMaterialSwapping.get();
+  }
+
+
+  /* JEI */
+
+  private List<NamedRecipe<IDisplayToolTinkering>> multiRecipes;
+
+  @Override
+  public List<NamedRecipe<IDisplayToolTinkering>> getRecipes(Identifier id, HolderLookup.Provider registries) {
+    if (multiRecipes == null) {
+      ItemStack[] tools = Ingredients.getItems(this.tools);
+      List<ItemStack> inputs = Arrays.asList(ingredient.getItems());
+      Component variantText = MaterialTooltipCache.getDisplayName(this.material.id());
+      // need 1 recipe per index we can swap into
+      List<Identifier> parent = List.of(id);
+      multiRecipes = Arrays.stream(indices).filter(VALID_SLOT).mapToObj(i -> {
+        // for each index, use first as the material on input, desired material on output
+        List<ItemStack> withoutMaterial = Arrays.stream(tools).map(stack -> withMaterial(stack.copy(), i, ToolBuildHandler.getRenderMaterial(i))).toList();
+        List<ItemStack> withMaterial = Arrays.stream(tools).map(stack -> withMaterial(stack.copy(), i, material)).toList();
+        return NamedRecipe.<IDisplayToolTinkering>of(id.withSuffix("/material_" + i), parent, new DisplayRecipe(variantText, i, inputs, withoutMaterial, withMaterial));
+      }).toList();
+    }
+    return multiRecipes;
+  }
+
+  /** Overrides the title and variant for the display recipe */
+  protected class DisplayRecipe extends MaterialSwappingRecipe.DisplayRecipe {
+    @Getter
+    private final Component variant;
+    public DisplayRecipe(Component variant, int index, List<ItemStack> input, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier) {
+      super(index, input, toolWithoutModifier, toolWithModifier);
+      this.variant = variant;
+    }
+
+    @Override
+    public Component getTitle() {
+      return MATERIAL_TITLE;
+    }
+
+    @Override
+    public Component getTooltip() {
+      return MATERIAL_TOOLTIP;
+    }
+
+    @Override
+    public List<ItemStack> getToolWithoutModifier(ItemStack focus, boolean focusOutput) {
+      if (!focus.isEmpty() && (focusOutput || isTool(focus))) {
+        // if focusing on an input tool, it becomes our tool without modifier provided we can change it
+        ToolMaterials materials = ToolMaterials.get(focus);
+        if (!focusOutput && !materials.get(index).sameVariant(material)) {
+          return focusInput(focus);
+        }
+        // otherwise, copy all materials to the input except the one we plan to swap
+        return createDisplayStack(materials, focus);
+      }
+      return toolWithoutModifier;
+    }
+
+    @Override
+    public List<ItemStack> getToolWithModifier(ItemStack focus, boolean focusOutput) {
+      if (!focus.isEmpty() && (focusOutput || isTool(focus))) {
+        if (focusOutput) {
+          // for output focus, want to make the simplest output with the material
+          ToolMaterials materials = ToolMaterials.get(focus);
+          // skip duplicating if the material is already there
+          if (!materials.get(index).sameVariant(material)) {
+            materials = materials.replaceMaterial(index, material.id());
+          }
+          return List.of(copyMaterials(materials, focus.getItem()));
+        } else {
+          // add the material to the input focus if its lacking
+          ToolStack tool = ToolStack.from(focus);
+          if (!tool.getMaterial(index).sameVariant(material)) {
+            return List.of(replaceMaterial(tool.copy(), material, focus));
+          } else {
+            // if it already has the material, strip unique properties
+            return List.of(copyMaterials(tool, tool.getMaterials()));
+          }
+        }
+      }
+      return toolWithModifier;
+    }
+
+    @Override
+    public boolean isFiltered() {
+      return true;
+    }
+
+    @Override
+    public boolean isVisibleFromItem(ItemStack focus, boolean output) {
+      return output == ToolMaterials.get(focus, index).is(material.holder());
+    }
+  }
+}

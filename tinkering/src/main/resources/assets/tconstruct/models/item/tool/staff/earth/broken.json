@@ -1,0 +1,7 @@
+{
+  "parent": "tconstruct:item/base/staff",
+  "textures": {
+    "tool": "tconstruct:item/tool/staff/earth_broken",
+    "large_tool": "tconstruct:item/tool/staff/earth_large_broken"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "oreberriesreplanted:zinc_oreberry"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "oreberriesreplanted:zinc_oreberry",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_zinc"
+  },
+  "temperature": 420,
+  "time": 16
+}

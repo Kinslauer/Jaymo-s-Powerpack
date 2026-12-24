@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:bronze_shield"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "mekanism:bronze_shield",
+  "result": {
+    "amount": 540,
+    "tag": "c:molten_bronze",
+    "unit_size": 10
+  },
+  "temperature": 700,
+  "time": 139
+}

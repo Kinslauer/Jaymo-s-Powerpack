@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "tconstruct:modifier_slot",
+    "cases": [
+      {
+        "when": "slotless",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/creative_slot/slotless"
+        }
+      },
+      {
+        "when": "upgrades",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/creative_slot/upgrades"
+        }
+      },
+      {
+        "when": "abilities",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/creative_slot/abilities"
+        }
+      },
+      {
+        "when": "souls",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/creative_slot/souls"
+        }
+      },
+      {
+        "when": "defense",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/creative_slot/defense"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "tconstruct:item/creative_slot/default"
+    }
+  }
+}

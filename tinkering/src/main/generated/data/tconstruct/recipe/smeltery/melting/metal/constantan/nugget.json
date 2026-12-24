@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:nuggets/constantan"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:nuggets/constantan",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_constantan"
+  },
+  "temperature": 920,
+  "time": 21
+}

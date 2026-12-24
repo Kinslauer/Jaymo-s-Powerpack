@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 /**

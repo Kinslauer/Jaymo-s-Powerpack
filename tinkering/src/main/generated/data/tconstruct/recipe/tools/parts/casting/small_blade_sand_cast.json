@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:table_material_casting",
+  "cast": "#tconstruct:casts/single_use/small_blade",
+  "cast_consumed": true,
+  "item_cost": 2,
+  "result": "tconstruct:small_blade"
+}

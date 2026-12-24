@@ -1,0 +1,7 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "base": "tconstruct:item/copper_can",
+    "fluid": "tconstruct:item/copper_can_fluid"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "tconstruct:config",
+          "name": "slimy_loot_chests"
+        }
+      ]
+    }
+  ],
+  "name": "minecraft:chests/end_city_treasure",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "tconstruct:ender_slime_grass_seeds",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tconstruct:ender_slime_sapling",
+          "weight": 3
+        }
+      ],
+      "name": "main"
+    }
+  ]
+}

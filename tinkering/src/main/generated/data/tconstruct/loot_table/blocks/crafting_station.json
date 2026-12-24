@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "include": [
+                "minecraft:custom_name"
+              ],
+              "source": "block_entity"
+            },
+            {
+              "type": "minecraft:copy_components",
+              "include": [
+                "mantle:block_texture"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "tconstruct:crafting_station"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

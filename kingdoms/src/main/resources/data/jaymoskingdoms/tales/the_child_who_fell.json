@@ -1,0 +1,416 @@
+{
+  "title": "The Child Who Fell",
+  "start": {
+    "by": "giver",
+    "jobs": [
+      "farmer"
+    ],
+    "female": false,
+    "weight": 3,
+    "needs": [
+      "powers"
+    ]
+  },
+  "cast": {
+    "tavi": {
+      "name": "Tavi",
+      "body": "solmeri",
+      "female": true,
+      "child": true,
+      "at": "hay",
+      "if": "!mark:tavi_gone"
+    },
+    "hesta": {
+      "name": "Hesta",
+      "body": "solmeri",
+      "female": true,
+      "at": "edge",
+      "if": "mark:tavi_coat",
+      "hours": "evening"
+    }
+  },
+  "places": {
+    "home": {
+      "at": "home",
+      "name": "the farm"
+    },
+    "hay": {
+      "at": "hay",
+      "mark": "hay",
+      "name": "the haystack"
+    },
+    "wall": {
+      "at": "hay",
+      "mark": "wall",
+      "name": "the wall by the hay"
+    },
+    "edge": {
+      "at": "near",
+      "from": "hay",
+      "dist": [
+        22,
+        28
+      ],
+      "name": "the edge of the field"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": [
+        "There's a child in my hay. I didn't put her there.",
+        "She came down. I'll say it once and you can think what you like. She came down, and the hay went up, and she sat there and told me she'd meant to.",
+        "She won't take bread off me. She has me put it on the wall and stand back."
+      ],
+      "replies": [
+        {
+          "say": "Say you'll speak to her.",
+          "i_say": "I'll talk to her.",
+          "then": "hay"
+        },
+        {
+          "say": "Say it's none of yours.",
+          "i_say": "I can't help you with that.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "hay": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with the child in the hay ({way:hay})",
+      "say": {
+        "?heritage:solmeri": [
+          "You've got hands! Show me. Show me! ...How did you get it to stay, down here?",
+          "I'm the highest anyone's ever been. Ask anybody. You can't, they're not here.",
+          "Don't come closer. You're from down here. It's catching."
+        ],
+        "?": [
+          "I landed. That was landing.",
+          "I'm the highest anyone's ever been. Ask anybody. You can't, they're not here.",
+          "Don't come closer. You're from down here. It's catching."
+        ]
+      },
+      "journal": "A child fell out of the sky into {giver}'s hay. She says it was a landing. She will not touch any of us in case we are catching.",
+      "replies": [
+        {
+          "say": "Ask what is catching.",
+          "i_say": "What's catching?",
+          "then": "hay_catching"
+        },
+        {
+          "say": "Praise the landing.",
+          "i_say": "That was a good landing.",
+          "then": "hay_landing"
+        },
+        {
+          "say": "Ask after her mother.",
+          "i_say": "Where's your mother?",
+          "then": "hay_mother"
+        }
+      ]
+    },
+    "hay_catching": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi ({way:hay})",
+      "say": "Being weak. Everyone knows that. You wouldn't know, because you've got it.",
+      "then": "roof"
+    },
+    "hay_landing": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi ({way:hay})",
+      "say": "...It was, wasn't it. I didn't cry, either. That was the hay.",
+      "then": "roof"
+    },
+    "hay_mother": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi ({way:hay})",
+      "say": "She's asleep. It's night there. It was night when I left.",
+      "then": "roof"
+    },
+    "roof": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Sit with her on the barn roof tonight ({way:hay})",
+      "say": [
+        "It's that one. No. It was blue. They're all a bit blue.",
+        "Everybody said nobody could go past the top. So I went past the top. Then I turned round, and there were more of them than I'd left.",
+        "I'm not lost. I know where I am. I'm here."
+      ],
+      "when": "night",
+      "journal": "She flew up on a dare and came out among the stars, and could not find her own. She has been counting them out loud so that nobody would hear anything else.",
+      "replies": [
+        {
+          "say": "Offer to take her home.",
+          "i_say": "I'll take you home.",
+          "then": "roof_home"
+        },
+        {
+          "say": "Say somebody will come.",
+          "i_say": "They'll come and look for you.",
+          "then": "roof_look"
+        },
+        {
+          "say": "Say she could stay.",
+          "i_say": "You could stay here a while.",
+          "then": "roof_stay",
+          "mark": "tavi_may_stay"
+        }
+      ]
+    },
+    "roof_home": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi",
+      "say": "You can't even fly right. ...When?",
+      "then": "rest_1"
+    },
+    "roof_look": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi",
+      "say": "They won't know where. I didn't tell anybody. That was the good part.",
+      "then": "rest_1"
+    },
+    "roof_stay": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi",
+      "say": "Just till I've worked out which one it is.",
+      "then": "rest_1"
+    },
+    "rest_1": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "cart"
+    },
+    "cart": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "See how they are getting on at the hay cart ({way:hay})",
+      "say": "I said thank you. She told me not to breathe on her.",
+      "then": {
+        "?zf:child:sky": "calf",
+        "?": "rest_2"
+      }
+    },
+    "rest_2": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "calf"
+    },
+    "calf": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi ({way:hay})",
+      "say": "It licked me. I've been waiting all day to see if I get weak. I picked up the trough and I'm the same.",
+      "then": {
+        "?zf:child:sky": "bread",
+        "?": "rest_3"
+      }
+    },
+    "rest_3": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "bread"
+    },
+    "bread": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Be there when the bread is put out ({way:wall})",
+      "say": "My two are grown and gone. You forget how loud it is. I'd not have said I missed it.",
+      "when": "evening",
+      "scene_talk": [
+        {
+          "op": "hold",
+          "who": "giver",
+          "item": "minecraft:bread",
+          "ticks": 50
+        },
+        {
+          "op": "look",
+          "who": "giver",
+          "at": "tavi"
+        },
+        {
+          "op": "swing",
+          "who": "tavi",
+          "delay": 45
+        },
+        {
+          "op": "hold",
+          "who": "tavi",
+          "item": "minecraft:bread",
+          "ticks": 200,
+          "delay": 50
+        }
+      ],
+      "journal": "She took bread out of {giver}'s hand today. He held very still, the way you do for a bird.",
+      "then": {
+        "?mark:tavi_may_stay": "which",
+        "?": "sky"
+      }
+    },
+    "which": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Speak with Tavi ({way:hay})",
+      "say": "I did work out which one it is. I worked it out yesterday.",
+      "replies": [
+        {
+          "say": "Take her home.",
+          "i_say": "Then I'll take you there.",
+          "then": "sky"
+        },
+        {
+          "say": "Let her stay.",
+          "i_say": "You don't have to go.",
+          "then": "bed"
+        }
+      ]
+    },
+    "bed": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": "There's a bed made up. There has been since the first night.",
+      "then": "stays"
+    },
+    "stays": {
+      "do": "zfighter",
+      "op": "child_end",
+      "arg": "stay",
+      "hidden": true,
+      "then": "rest_coat",
+      "mark": "tavi_gone"
+    },
+    "rest_coat": {
+      "do": "wait",
+      "days": [
+        3,
+        4
+      ],
+      "wake": "none",
+      "then": "field",
+      "mark": "tavi_coat"
+    },
+    "field": {
+      "do": "go",
+      "to": "wall",
+      "when": "evening",
+      "radius": 14,
+      "goal": "Look in at the farm of an evening ({way:wall})",
+      "then": "rest_night"
+    },
+    "rest_night": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "none",
+      "then": "coat"
+    },
+    "coat": {
+      "do": "go",
+      "to": "wall",
+      "when": "day",
+      "radius": 5,
+      "goal": "See what was left on the wall ({way:wall})",
+      "then": "end:stayed"
+    },
+    "sky": {
+      "do": "zfighter",
+      "op": "child_sky",
+      "goal": "Find a way up past the sky",
+      "then": "leave"
+    },
+    "leave": {
+      "do": "talk",
+      "who": "tavi",
+      "goal": "Fetch Tavi from the farm ({way:hay})",
+      "say": "Say goodbye to the calf. No, properly. It doesn't know what's happening.",
+      "mark": "tavi_gone",
+      "then": "fly"
+    },
+    "fly": {
+      "do": "zfighter",
+      "op": "child_fly",
+      "goal": "Take Tavi home to Solmere",
+      "then": "home"
+    },
+    "home": {
+      "do": "zfighter",
+      "op": "child_home",
+      "goal": "Take her to her mother (follow the gold), or leave her with the guards at the gate (follow the white)",
+      "then": {
+        "?zf=home": "home_end",
+        "?": "gate_end"
+      }
+    },
+    "home_end": {
+      "do": "zfighter",
+      "op": "child_end",
+      "arg": "home",
+      "hidden": true,
+      "then": "up"
+    },
+    "gate_end": {
+      "do": "zfighter",
+      "op": "child_end",
+      "arg": "gate",
+      "hidden": true,
+      "then": "end:gate"
+    },
+    "up": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Speak with {giver.first}",
+      "say": "I look up now. I never used to. There's a lot of it.",
+      "then": "end:home"
+    }
+  },
+  "endings": {
+    "refused": {
+      "text": "I left {giver.first} with a child in his hay.",
+      "failed": true
+    },
+    "home": {
+      "text": "Her mother counted her fingers and then gave me soup. I think I am the first person from down here ever to be given soup.",
+      "karma": {
+        "light": 4
+      }
+    },
+    "gate": {
+      "text": "I left her with the guards. She was still telling them about the calf when they shut the gate.",
+      "supper": false
+    },
+    "stayed": {
+      "text": "She stayed. Somebody left her a coat to grow into.",
+      "karma": {
+        "light": 3
+      },
+      "town": [
+        "{giver.first}'s girl put the bell back up. By herself. We've agreed it was a windy day."
+      ]
+    }
+  }
+}

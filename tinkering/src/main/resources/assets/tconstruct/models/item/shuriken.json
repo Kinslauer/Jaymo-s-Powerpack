@@ -1,0 +1,7 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "top": "tconstruct:item/tool/ammo/shuriken_top",
+    "bottom": "tconstruct:item/tool/ammo/shuriken_bottom"
+  }
+}

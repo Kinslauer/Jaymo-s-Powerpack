@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:nuggets/lumium"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:nuggets/lumium",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_lumium"
+  },
+  "temperature": 1050,
+  "time": 23
+}

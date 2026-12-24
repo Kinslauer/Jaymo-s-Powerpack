@@ -1,0 +1,8 @@
+{
+  "model": {
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": "tconstruct:molten_cadmium",
+    "flip_gas": false
+  }
+}

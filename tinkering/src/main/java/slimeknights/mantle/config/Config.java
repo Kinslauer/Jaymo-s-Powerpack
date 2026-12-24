@@ -3,7 +3,6 @@ package slimeknights.mantle.config;
 import com.jaymostinkering.neo.common.ModConfigSpec;
 import com.jaymostinkering.neo.common.ModConfigSpec.BooleanValue;
 import com.jaymostinkering.neo.common.ModConfigSpec.ListValue;
-import com.jaymostinkering.neo.common.ModConfigSpec.ConfigValue;
 import com.jaymostinkering.neo.common.ModConfigSpec.EnumValue;
 import org.jetbrains.annotations.ApiStatus.Internal;
 

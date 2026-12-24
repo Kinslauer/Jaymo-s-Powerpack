@@ -1,0 +1,46 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/lead"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/tin"
+        },
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "tconstruct:config",
+              "name": "allow_ingotless_alloys"
+            },
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/pewter"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 270,
+      "tag": "c:molten_tin"
+    },
+    {
+      "amount": 90,
+      "tag": "c:molten_lead"
+    }
+  ],
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_pewter"
+  },
+  "temperature": 400
+}

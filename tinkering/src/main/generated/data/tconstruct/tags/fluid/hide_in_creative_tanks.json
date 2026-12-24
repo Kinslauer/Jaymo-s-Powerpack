@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mantle:potion",
+    {
+      "id": "#c:hidden_from_recipe_viewers",
+      "required": false
+    }
+  ]
+}

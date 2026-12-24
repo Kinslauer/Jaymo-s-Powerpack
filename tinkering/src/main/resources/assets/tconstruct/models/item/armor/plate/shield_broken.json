@@ -1,0 +1,9 @@
+{
+  "parent": "tconstruct:item/base/shield_large",
+  "textures": {
+    "plating": "tconstruct:item/tool/armor/plate/shield/plating_broken",
+    "core": "tconstruct:item/tool/armor/plate/shield/core_broken",
+    "large_plating": "tconstruct:item/tool/armor/plate/shield/plating_large_broken",
+    "large_core": "tconstruct:item/tool/armor/plate/shield/core_large_broken"
+  }
+}

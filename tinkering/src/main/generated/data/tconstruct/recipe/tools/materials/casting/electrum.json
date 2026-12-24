@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/electrum"
+            },
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/silver"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_electrum"
+  },
+  "output": "tconstruct:electrum",
+  "temperature": 760
+}

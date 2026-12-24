@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "facing=north": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/tinker_station",
+      "retextured": [
+        "leg",
+        "legBottom"
+      ]
+    },
+    "facing=south": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/tinker_station",
+      "y": 180,
+      "retextured": [
+        "leg",
+        "legBottom"
+      ]
+    },
+    "facing=west": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/tinker_station",
+      "y": 270,
+      "retextured": [
+        "leg",
+        "legBottom"
+      ]
+    },
+    "facing=east": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/table/tinker_station",
+      "y": 90,
+      "retextured": [
+        "leg",
+        "legBottom"
+      ]
+    }
+  }
+}

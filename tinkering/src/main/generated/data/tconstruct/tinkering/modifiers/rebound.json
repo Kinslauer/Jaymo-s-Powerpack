@@ -1,0 +1,28 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_power",
+      "direct_target": "mantle:any",
+      "formula": [
+        "$bounces",
+        0.5,
+        "*",
+        "$level",
+        "*",
+        "$multiplier",
+        "*",
+        "$damage",
+        "+"
+      ],
+      "percent": false,
+      "variables": {
+        "bounces": {
+          "type": "tconstruct:attachment",
+          "attachment": "tconstruct:projectile_bounces",
+          "fallback": 1.0
+        }
+      }
+    }
+  ]
+}

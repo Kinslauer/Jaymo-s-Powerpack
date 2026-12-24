@@ -86,6 +86,32 @@ public final class IEventBus {
     }
   }
 
+  /** Adds every instance method marked {@link SubscribeEvent} on the object (and its superclasses) that takes one event */
+  @SuppressWarnings("unchecked")
+  public void register(Object instance) {
+    if (instance instanceof Class<?> holder) {
+      register(holder);
+      return;
+    }
+    for (Class<?> type = instance.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+      for (Method method : type.getDeclaredMethods()) {
+        SubscribeEvent subscribe = method.getAnnotation(SubscribeEvent.class);
+        if (subscribe == null || Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 1) {
+          continue;
+        }
+        method.setAccessible(true);
+        Class<Object> eventType = (Class<Object>) method.getParameterTypes()[0];
+        addListener(subscribe.priority(), subscribe.receiveCanceled(), eventType, event -> {
+          try {
+            method.invoke(instance, event);
+          } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Failed to run listener " + method, e);
+          }
+        });
+      }
+    }
+  }
+
   /** Sends the event to its listeners; returns it */
   public <T> T post(T event) {
     List<Listener> forType = byType.computeIfAbsent(event.getClass(), this::listenersFor);
