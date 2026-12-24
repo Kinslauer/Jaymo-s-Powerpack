@@ -168,7 +168,7 @@ public final class Solmeri {
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (is(entity) && entity instanceof PathfinderMob mob) {
-				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob)) {
+				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob) || SolmereCameDown.astray(mob)) {
 					// (one who was called or came to challenge, left over from before the server stopped)
 					mob.discard();
 				} else {
@@ -252,11 +252,15 @@ public final class Solmeri {
 
 	/** One of them at {@code at}, of {@code standing}, in the world; null without Kingdoms and MCA. */
 	static @Nullable PathfinderMob make(ServerLevel level, Vec3 at, float yaw, int standing) {
+		return make(level, at, yaw, standing, level.getRandom().nextBoolean());
+	}
+
+	static @Nullable PathfinderMob make(ServerLevel level, Vec3 at, float yaw, int standing, boolean female) {
 		if (spawn == null) {
 			return null;
 		}
 		try {
-			if (!(spawn.invoke(null, level, at, yaw, level.getRandom().nextBoolean(), standing == CHILD) instanceof PathfinderMob mob)) {
+			if (!(spawn.invoke(null, level, at, yaw, female, standing == CHILD) instanceof PathfinderMob mob)) {
 				return null;
 			}
 			become(mob, standing);
@@ -267,6 +271,12 @@ public final class Solmeri {
 			spawn = null;
 			return null;
 		}
+	}
+
+	/** {@code mob}, whom Kingdoms made one of them, is of {@code standing} and goes by this class from here on. */
+	static void join(PathfinderMob mob, int standing) {
+		become(mob, standing);
+		LOADED.add(mob);
 	}
 
 	/** Called by Kingdoms (reflection): whether the homeland stands in {@code level}, its cities and all. */
@@ -438,11 +448,12 @@ public final class Solmeri {
 			return true;
 		}
 		Entity by = source.getEntity();
-		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim)) {
+		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim) && !SolmereCameDown.struck(victim)) {
 			// (struck, or struck at: a child is out of anyone's reach, but they all saw it)
 			SolmereVisitors.struck(player, victim);
 		}
-		return !child(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim));
+		return !child(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim)
+			&& !SolmereCameDown.against(by, victim));
 	}
 
 	// ---- their day ------------------------------------------------------------------------------------------------------
@@ -503,7 +514,7 @@ public final class Solmeri {
 			return;
 		}
 		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob)
-			&& !SolmereHearing.leads(level, mob, now) && !SolmereCampaign.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
+			&& !SolmereCameDown.leads(level, mob, now) && !SolmereHearing.leads(level, mob, now) && !SolmereCampaign.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}
@@ -528,6 +539,9 @@ public final class Solmeri {
 		}
 		if (SolmereCampaign.is(mob) || SolmereCampaign.defector(mob)) {
 			return SolmereCampaign.foe(level, mob);
+		}
+		if (SolmereCameDown.is(mob)) {
+			return SolmereCameDown.foe(level, mob);
 		}
 		LivingEntity last = mob.getLastHurtByMob();
 		if (last != null && last.isAlive() && last.level() == level && !is(last) && mob.distanceTo(last) < ANSWERS

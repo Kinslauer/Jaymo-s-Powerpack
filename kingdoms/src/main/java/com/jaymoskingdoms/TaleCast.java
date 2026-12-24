@@ -317,7 +317,9 @@ final class TaleCast {
 		String kind = man ? Tale.string(body, "men_body", own.equals("villager") ? "fighter" : own) : own;
 		Vec3 pos = Vec3.atBottomCenterOf(at);
 		Mob mob;
-		if (kind.equals("villager") || kind.equals("fighter")) {
+		if (kind.equals("solmeri")) {
+			mob = CameDown.solmeri(level, pos, Tale.flag(body, "female"), man ? "" : name);
+		} else if (kind.equals("villager") || kind.equals("fighter")) {
 			boolean fighter = kind.equals("fighter");
 			Boolean female = body.has("female") && !man ? Tale.flag(body, "female") : null;
 			mob = McaCompat.talePerson(level, pos, fighter ? null : profession(Tale.string(body, "job", "none")), female, man ? "" : name, fighter);
@@ -371,7 +373,7 @@ final class TaleCast {
 
 	/** {@code mob}'s strength and gear as {@code body} (of kind {@code kind}) says. */
 	private static void outfit(Mob mob, JsonObject body, String kind, boolean man) {
-		if (!kind.equals("villager")) {
+		if (!kind.equals("villager") && !kind.equals("solmeri")) {
 			attribute(mob, Attributes.MAX_HEALTH, Tale.decimal(body, "health", HEALTH) * (man ? MEN_SHARE : 1.0));
 			mob.setHealth(mob.getMaxHealth());
 			attribute(mob, Attributes.ATTACK_DAMAGE, Tale.decimal(body, "damage", DAMAGE));
@@ -973,6 +975,7 @@ final class TaleCast {
 			if (c != null && !c.over() && c.instance().equals(instance)) {
 				mob.setAttached(CAST, c.done(level.getGameTime()));
 				calm(mob);
+				CameDown.leaves(mob);
 			}
 		}
 	}
@@ -1022,6 +1025,37 @@ final class TaleCast {
 		if (c != null && !c.over()) {
 			mob.setAttached(CAST, new Cast(c.instance(), c.role(), to.asLong(), c.fight(), c.yielded(), c.over(), c.since()));
 		}
+	}
+
+	/** ({@link CameDown}) {@code role} of {@code run}, gone missing, is there again at {@code ground}. */
+	static @Nullable Mob again(ServerLevel level, ServerPlayer player, Tales.Run run, String role, BlockPos ground) {
+		Tale tale = Tale.get(run.tale);
+		JsonObject body = tale == null ? null : tale.role(role);
+		return body == null ? null : setOut(level, player, run, role, body, ground);
+	}
+
+	/** ({@link CameDown}) {@code mob} fights in a fight that isn't a {@code foe} step's, or is out of it: they can be hurt while they do. */
+	static void fighting(Mob mob, boolean on) {
+		Cast c = mob.getAttached(CAST);
+		if (c != null && c.fight() != on) {
+			mob.setAttached(CAST, c.fighting(on));
+			mob.setPermanentlyInvulnerable(!on);
+		}
+	}
+
+	/** ({@link CameDown}) {@code mob} is out of the tale, and stays in the world: at {@code at}, if they had gone out of sight. */
+	static void release(Mob mob, BlockPos at) {
+		if (away(mob)) {
+			BlockPos stand = Construction.standable((ServerLevel)mob.level(), at, 4);
+			mob.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, mob.getYRot(), 0.0F);
+		}
+		back(mob);
+		forgetFrom(mob);
+		GroundSeats.standUp(mob);
+		mob.removeAttached(CAST);
+		LOADED.remove(mob);
+		HELD.remove(mob);
+		mob.setPermanentlyInvulnerable(false);
 	}
 
 	/** ({@link QuestJobs}) {@code mob} is being walked somewhere: where it stands is where it belongs now. */
