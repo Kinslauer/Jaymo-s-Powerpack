@@ -13,6 +13,7 @@ public final class ModelPoses {
 
 	/** After {@code model.setupAnim(state)}: the pulls, swings and reshapes over it, in order. */
 	public static void after(Model<?> model, Object state) {
+		GolemGearModel.pose(model, state);
 		PullerPose.apply(model, state);
 		PickpocketPose.apply(model, state);
 		BioAbsorbPose.apply(model, state);

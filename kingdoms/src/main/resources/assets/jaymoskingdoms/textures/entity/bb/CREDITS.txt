@@ -186,3 +186,19 @@ wither.png, wither_glow.png, wither_pale.png (bbmodels/wither.json, wither_armor
   Our own model, skin and animations, made from nothing by tools/gen_wither.py (editable: kingdoms/art/wither.bbmodel).
   Wither: Reincarnated (All Rights Reserved) gave ideas only; nothing of its art. The half-health shield draws vanilla's
   own wither_armor swirl.
+
+golem_gear_*.png (bbmodels/golem_gear_*.json): the town golems' armour and arms
+  Put together by kingdoms/tools/gen_golem_gear.py from models and textures the pack already has, sized up onto an iron
+  golem's bones; nothing in them is repainted (each sheet is its pieces' own textures, stacked):
+  - noble, paranoid, reveler, and parts of tyrant, warlord, noble_tyrant and haven: our own heraldry armour
+    (kingdoms/tools/gen_heraldry_armour.py); tyrant's plate and noble_tyrant's cape: our own vigil plate
+    (kingdoms/tools/gen_fortress_knight.py).
+  - warlord, purist, the reveler's hammer and the shoulder gun: Frontier Armaments by cleannrooster, MIT
+    (licenses/frontier-armaments-MIT.txt).
+  - faith, noble_tyrant, haven: eanncrod's Reverent Warplate, Kintsugi Armour and Primal Visage (Blockbench Workshop,
+    CC BY 4.0), credited above. Changes: scaled, parts left out, other pieces added.
+  - the battleaxes and the glaive: JMB's Better Weapons by jmb19905, MIT (licenses/jmb-better-weapons-MIT.txt).
+  - the chapel hammer: Marium's Soulslike Weaponry by MariumBacchus, CC0 (licenses/soulslike-weaponry).
+  - the longswords, claymores and shields: Jaymo's Powers' own. The swords are painted in the colours of Spartan
+    Weaponry's sprites (Apache 2.0, licences in Jaymo's Powers).
+  The lanterns, chains, bells, keg, bark, moss and stones are drawn with the game's own textures, none copied here.

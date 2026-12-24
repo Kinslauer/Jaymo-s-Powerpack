@@ -86,6 +86,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		// (fighting AI patch 7) a shield or blade carried on the back
 		com.jaymoskingdoms.client.BackGearLayer.extract(entity, state);
 		com.jaymoskingdoms.client.GolemLiveryLayer.extract(entity, state);
+		com.jaymoskingdoms.client.GolemGearLayer.extract(entity, state);
 		// and an NPC archer's quiver (Sidearms)
 		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
 		// a drummer's drum (Drummers)
