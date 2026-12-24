@@ -105,11 +105,11 @@ public class ChameleonRenderer extends MobRenderer<Chameleon, ChameleonRenderer.
 	public void submit(State state, PoseStack ps, SubmitNodeCollector collector, CameraRenderState camera) {
 		ps.pushPose();
 		if (state.ridingPlayer) {
-			ps.mulPose(Axis.YP.rotation(-Mth.DEG_TO_RAD * state.ridingYaw));
+			ps.rotate(Axis.YP.rotation(-Mth.DEG_TO_RAD * state.ridingYaw));
 			ps.translate(0, -0.4, 0);
-			ps.mulPose(Axis.XP.rotation(Mth.DEG_TO_RAD * state.ridingPitch));
+			ps.rotate(Axis.XP.rotation(Mth.DEG_TO_RAD * state.ridingPitch));
 			ps.translate(0, state.ridingOffset, 0);
-			ps.mulPose(Axis.YP.rotation(Mth.DEG_TO_RAD * state.ridingYaw));
+			ps.rotate(Axis.YP.rotation(Mth.DEG_TO_RAD * state.ridingYaw));
 		}
 		super.submit(state, ps, collector, camera);
 		ps.popPose();
