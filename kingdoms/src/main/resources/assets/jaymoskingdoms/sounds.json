@@ -9632,5 +9632,25 @@
 			"jaymoskingdoms:squad/charge_2"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.squad.charge"
+	},
+	"solmeri_flight.boom": {
+		"subtitle": "subtitles.jaymoskingdoms.solmeri_flight.boom",
+		"sounds": [
+			"jaymoskingdoms:solmeri_flight/sonic_boom"
+		]
+	},
+	"solmeri_flight.wind": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:solmeri_flight/wind_loop",
+				"stream": true
+			}
+		]
+	},
+	"solmeri_flight.takeoff": {
+		"subtitle": "subtitles.jaymoskingdoms.solmeri_flight.takeoff",
+		"sounds": [
+			"jaymoskingdoms:solmeri_flight/takeoff"
+		]
 	}
 }

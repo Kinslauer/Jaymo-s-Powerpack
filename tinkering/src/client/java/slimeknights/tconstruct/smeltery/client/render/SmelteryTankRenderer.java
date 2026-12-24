@@ -2,9 +2,7 @@ package slimeknights.tconstruct.smeltery.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +11,6 @@ import com.jaymostinkering.neo.fluids.FluidStack;
 import com.jaymostinkering.neo.fluids.FluidType;
 import org.joml.Vector3f;
 import slimeknights.mantle.client.render.FluidRenderer;
-import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 import slimeknights.tconstruct.smeltery.client.screen.module.GuiSmelteryTank;
 
 import java.util.List;
@@ -53,15 +50,15 @@ public class SmelteryTankRenderer {
   /**
    * Renders the smeltery tank fluids, relative to tankMinPos
    * @param matrices    Matrix stack instance
-   * @param buffer      Buffer instance
-   * @param tank        Smeltery tank
+   * @param collector   Submit collector
+   * @param fluids      Fluids in the smeltery tank, bottom first
+   * @param capacity    Size of the smeltery tank
    * @param brightness  Packed lighting values
    * @param tankMinPos  Min position for fluid rendering
    * @param tankMaxPos  Max position for fluid rendering
    */
-  public static void renderFluids(PoseStack matrices, MultiBufferSource buffer, SmelteryTank<?> tank,
+  public static void renderFluids(PoseStack matrices, SubmitNodeCollector collector, List<FluidStack> fluids, int capacity,
                                   BlockPos tankMinPos, BlockPos tankMaxPos, int brightness) {
-    List<FluidStack> fluids = tank.getFluids();
     // empty smeltery :(
     if(!fluids.isEmpty()) {
       // determine x and z bounds, constant
@@ -77,19 +74,17 @@ public class SmelteryTankRenderer {
       // calc heights, we use mB capacities and then convert it over to blockheights during rendering
       int yd = 1 + Math.max(0, tankMaxPos.getY() - tankMinPos.getY());
       // one block height = 1000 mb
-      int[] heights = GuiSmelteryTank.calcLiquidHeights(fluids, tank.getCapacity(), yd * 1000 - HEIGHT_OFFSET, 100);
+      int[] heights = GuiSmelteryTank.calcLiquidHeights(fluids, capacity, yd * 1000 - HEIGHT_OFFSET, 100);
 
-      // rendering time
-      VertexConsumer transparent = buffer.getBuffer(FluidRenderer.getRenderType(true, false));
-      VertexConsumer opaque = buffer.getBuffer(FluidRenderer.getRenderType(false, false));
+      // rendering time: each fluid goes in the layer the world draws it in, see-through only for see-through fluids
       float curY = FLUID_OFFSET;
       for (int i = 0; i < fluids.size(); i++) {
         float h = (float) heights[i] / 1000f;
         FluidStack fluid = fluids.get(i);
-        // use transparent render type only for transparent fluids
-        // TODO: validate this renders right
-        VertexConsumer consumer = ItemBlockRenderTypes.getRenderLayer(fluid.getFluid().defaultFluidState()) == RenderType.translucent() ? transparent : opaque;
-        renderLargeFluidCuboid(matrices, consumer, fluids.get(i), brightness, xd, xBounds, zd, zBounds, curY, curY + h);
+        float yMin = curY;
+        float yMax = curY + h;
+        collector.submitCustomGeometry(matrices, FluidRenderer.getRenderType(fluid.getFluid(), false), (pose, consumer) ->
+          renderLargeFluidCuboid(pose, consumer, fluid, brightness, xd, xBounds, zd, zBounds, yMin, yMax));
         curY += h;
       }
     }
@@ -97,7 +92,7 @@ public class SmelteryTankRenderer {
 
   /**
    * Renders a large fluid cuboid
-   * @param matrices   Matrix stack intance
+   * @param pose       Pose to draw at
    * @param builder    Builder instance
    * @param fluid      Fluid to render
    * @param brightness Packed lighting values
@@ -108,7 +103,7 @@ public class SmelteryTankRenderer {
    * @param yMin       Min y position
    * @param yMax       Max y position
    */
-  private static void renderLargeFluidCuboid(PoseStack matrices, VertexConsumer builder, FluidStack fluid, int brightness,
+  private static void renderLargeFluidCuboid(PoseStack.Pose pose, VertexConsumer builder, FluidStack fluid, int brightness,
                                              int xd, float[] xBounds, int zd, float[] zBounds, float yMin, float yMax) {
     if(yMin >= yMax || fluid.isEmpty()) {
       return;
@@ -117,7 +112,7 @@ public class SmelteryTankRenderer {
     IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
     TextureAtlasSprite still = FluidRenderer.getBlockSprite(attributes.getStillTexture(fluid));
     int color = attributes.getTintColor(fluid);
-    FluidType fluidType = fluid.getFluid().getFluidType();
+    FluidType fluidType = FluidType.of(fluid.getFluid());
     brightness = FluidRenderer.withBlockLight(brightness, fluidType.getLightLevel(fluid));
     boolean upsideDown = fluidType.isLighterThanAir();
 
@@ -131,7 +126,6 @@ public class SmelteryTankRenderer {
     float[] yBounds = getBlockBounds(yd, yMin, yMax);
 
     // render each side
-    PoseStack.Pose pose = matrices.last();
     Vector3f from = new Vector3f();
     Vector3f to = new Vector3f();
     int rotation = upsideDown ? 180 : 0;

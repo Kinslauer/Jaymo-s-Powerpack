@@ -41,6 +41,7 @@
 		"block.PistonStructureResolverMixin",
 		"block.WalkNodeEvaluatorMixin",
 		"entity.AbstractArrowKnockbackMixin",
+		"entity.EndermanCookingMixin",
 		"entity.LivingEntitySwimSpeedMixin",
 		"item.CombineRepairMixin",
 		"item.EnchantmentHelperMixin",

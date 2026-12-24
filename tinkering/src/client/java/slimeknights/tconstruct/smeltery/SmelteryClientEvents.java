@@ -1,22 +1,13 @@
 package slimeknights.tconstruct.smeltery;
 
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import com.jaymostinkering.neo.api.distmarker.Dist;
-import com.jaymostinkering.neo.bus.SubscribeEvent;
-import com.jaymostinkering.neo.fml.common.EventBusSubscriber;
-import com.jaymostinkering.neo.fml.event.lifecycle.FMLClientSetupEvent;
-import com.jaymostinkering.neo.client.event.EntityRenderersEvent;
-import com.jaymostinkering.neo.client.event.ModelEvent.RegisterGeometryLoaders;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
-import com.jaymostinkering.neo.client.event.RegisterMenuScreensEvent;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import slimeknights.mantle.client.render.ChannelFluids;
 import slimeknights.mantle.client.render.FaucetFluid;
-import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.ClientEventBase;
-import slimeknights.tconstruct.library.TinkerItemDisplays;
-import slimeknights.tconstruct.library.client.model.block.FluidTextureModel;
-import slimeknights.tconstruct.library.client.model.block.TankModel;
-import slimeknights.tconstruct.library.client.model.tools.ToolModel;
+import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 import slimeknights.tconstruct.smeltery.client.render.CastingBlockEntityRenderer;
 import slimeknights.tconstruct.smeltery.client.render.ChannelBlockEntityRenderer;
 import slimeknights.tconstruct.smeltery.client.render.FaucetBlockEntityRenderer;
@@ -30,50 +21,37 @@ import slimeknights.tconstruct.smeltery.client.screen.HeatingStructureScreen;
 import slimeknights.tconstruct.smeltery.client.screen.MelterScreen;
 import slimeknights.tconstruct.smeltery.client.screen.SingleItemScreenFactory;
 
-@SuppressWarnings("unused")
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT)
-public class SmelteryClientEvents extends ClientEventBase {
-  @SubscribeEvent
-  static void addResourceListener(RegisterClientReloadListenersEvent event) {
-    FaucetFluid.initialize(event);
-    ChannelFluids.initialize(event);
-  }
+/**
+ * Client start-up for the smeltery: what is drawn in and on its blocks, and its screens. Tools lying in a melter, on a
+ * casting block or in the smeltery show their small form through the display lists' {@code small_tools} flag and the
+ * structure renderer, in place of display contexts registered as small.
+ */
+public class SmelteryClientEvents {
+  private SmelteryClientEvents() {}
 
-  @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerBlockEntityRenderer(TinkerSmeltery.tank.get(), TankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.fluidCannon.get(), context -> new TankInventoryBlockEntityRenderer<>(BlockStateProperties.FACING));
-    event.registerBlockEntityRenderer(TinkerSmeltery.faucet.get(), FaucetBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.channel.get(), ChannelBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.gauge.get(), GaugeBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.table.get(), CastingBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.basin.get(), CastingBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.proxyTank.get(), ProxyTankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.melter.get(), context -> new TankInventoryBlockEntityRenderer<>(BlockStateProperties.HORIZONTAL_FACING));
-    event.registerBlockEntityRenderer(TinkerSmeltery.alloyer.get(), TankBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.smeltery.get(), HeatingStructureBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.foundry.get(), HeatingStructureBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(TinkerSmeltery.castingTank.get(), context -> new TankInventoryBlockEntityRenderer<>(BlockStateProperties.HORIZONTAL_FACING));
-  }
+  /** Runs this module's client start-up */
+  public static void init(RegisterClientReloadListenersEvent listeners) {
+    FaucetFluid.initialize(listeners);
+    ChannelFluids.initialize(listeners);
 
-  @SubscribeEvent
-  static void registerScreens(RegisterMenuScreensEvent event) {
-    event.register(TinkerSmeltery.melterContainer.get(), MelterScreen::new);
-    event.register(TinkerSmeltery.smelteryContainer.get(), HeatingStructureScreen::new);
-    event.register(TinkerSmeltery.singleItemContainer.get(), new SingleItemScreenFactory());
-    event.register(TinkerSmeltery.alloyerContainer.get(), AlloyerScreen::new);
-  }
+    BlockEntityRendererRegistry.register(TinkerSmeltery.tank.get(), TankBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.fluidCannon.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.FACING));
+    BlockEntityRendererRegistry.register(TinkerSmeltery.faucet.get(), FaucetBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.channel.get(), ChannelBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.gauge.get(), GaugeBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.table.get(), CastingBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.basin.get(), CastingBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.proxyTank.get(), ProxyTankBlockEntityRenderer::new);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.melter.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
+    BlockEntityRendererRegistry.register(TinkerSmeltery.alloyer.get(), TankBlockEntityRenderer::new);
+    BlockEntityRendererProvider<HeatingStructureBlockEntity, HeatingStructureBlockEntityRenderer.State> structureRenderer = HeatingStructureBlockEntityRenderer::new;
+    BlockEntityRendererRegistry.register(TinkerSmeltery.smeltery.get(), structureRenderer);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.foundry.get(), structureRenderer);
+    BlockEntityRendererRegistry.register(TinkerSmeltery.castingTank.get(), context -> new TankInventoryBlockEntityRenderer<>(context, BlockStateProperties.HORIZONTAL_FACING));
 
-  @SubscribeEvent
-  static void clientSetup(final FMLClientSetupEvent event) {
-    ToolModel.registerSmallTool(TinkerItemDisplays.MELTER);
-    ToolModel.registerSmallTool(TinkerItemDisplays.CASTING_BASIN);
-    ToolModel.registerSmallTool(TinkerItemDisplays.CASTING_TABLE);
-  }
-
-  @SubscribeEvent
-  static void registerModelLoaders(RegisterGeometryLoaders event) {
-    event.register(TConstruct.getResource("tank"), TankModel.LOADER);
-    event.register(TConstruct.getResource("fluid_texture"), FluidTextureModel.LOADER);
+    MenuScreens.register(TinkerSmeltery.melterContainer.get(), MelterScreen::new);
+    MenuScreens.register(TinkerSmeltery.smelteryContainer.get(), HeatingStructureScreen::new);
+    MenuScreens.register(TinkerSmeltery.singleItemContainer.get(), new SingleItemScreenFactory());
+    MenuScreens.register(TinkerSmeltery.alloyerContainer.get(), AlloyerScreen::new);
   }
 }

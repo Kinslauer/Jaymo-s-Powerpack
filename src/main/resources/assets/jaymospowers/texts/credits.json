@@ -72,5 +72,22 @@
         ]
       }
     ]
+  },
+  {
+    "section": "Powers and flight",
+    "disciplines": [
+      {
+        "discipline": "",
+        "titles": [
+          {
+            "title": "Solmeri flight, from Viltrumite Flight",
+            "names": [
+              "baranhan",
+              "curseforge.com/minecraft/mc-mods/viltrumite-flight"
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

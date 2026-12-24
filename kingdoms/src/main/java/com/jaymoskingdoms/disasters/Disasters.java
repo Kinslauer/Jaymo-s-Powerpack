@@ -45,6 +45,9 @@ public final class Disasters {
 	/** {@code jaymoskingdoms:disaster_days}: on average, a disaster this many days apart (0: none). */
 	public static GameRule<Integer> DISASTER_DAYS;
 	static final int DEFAULT_DAYS = 6;
+	/** {@code jaymoskingdoms:weather_fronts}: rain, snow and thunder fall only under the drifting storm cells ({@link Storms#frontsOnly}),
+	 * never everywhere at once. Andy picked it on the four-mods page (2026-12-24). Off brings vanilla's world-wide rain back beside the cells. */
+	public static GameRule<Boolean> WEATHER_FRONTS;
 
 	public static Block STORM_BELL, WEATHERVANE;
 	/** Blocks no disaster breaks (obsidian, iron doors and bars, concrete and a few more), so a shelter of them lasts. */
@@ -71,6 +74,7 @@ public final class Disasters {
 	public static void register() {
 		DISASTER_DAMAGE = GameRuleBuilder.forBoolean(true).category(GameRuleCategory.MISC).buildAndRegister(JaymosKingdoms.id("disaster_damage"));
 		DISASTER_DAYS = GameRuleBuilder.forInteger(DEFAULT_DAYS).category(GameRuleCategory.MISC).buildAndRegister(JaymosKingdoms.id("disaster_days"));
+		WEATHER_FRONTS = GameRuleBuilder.forBoolean(true).category(GameRuleCategory.MISC).buildAndRegister(JaymosKingdoms.id("weather_fronts"));
 		STORM_CLOUD = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosKingdoms.id("storm_cloud"), FabricParticleTypes.simple(true));
 		FUNNEL = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosKingdoms.id("funnel"), FabricParticleTypes.simple(true));
 		GUST = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosKingdoms.id("gust"), FabricParticleTypes.simple(true));

@@ -1,5 +1,4 @@
 {
-  "loader": "tconstruct:tank",
   "parent": "block/block",
   "textures": {
     "particle": "#lantern"
@@ -339,39 +338,5 @@
         }
       }
     }
-  ],
-  "gui": {
-    "parent": "block/template_lantern"
-  },
-  "fluid": {
-    "from": [
-      5.05,
-      1,
-      5.05
-    ],
-    "to": [
-      10.95,
-      6,
-      10.95
-    ],
-    "increments": 10,
-    "faces": {
-      "up": {
-        "flowing": false
-      },
-      "north": {
-        "flowing": false
-      },
-      "east": {
-        "flowing": false
-      },
-      "south": {
-        "flowing": false
-      },
-      "west": {
-        "flowing": false
-      }
-    }
-  },
-  "render_fluid_in_model": true
+  ]
 }

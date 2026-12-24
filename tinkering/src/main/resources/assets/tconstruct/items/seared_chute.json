@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/seared_chute"
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/seared_chute",
+    "retextured": [
+      "bricks"
+    ]
   }
 }

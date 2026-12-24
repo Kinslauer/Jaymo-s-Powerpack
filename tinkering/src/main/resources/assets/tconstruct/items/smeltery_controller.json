@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/smeltery_controller"
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/smeltery_controller",
+    "retextured": [
+      "bricks"
+    ]
   }
 }

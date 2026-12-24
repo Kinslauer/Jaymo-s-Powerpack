@@ -1,25 +1,109 @@
 {
   "variants": {
     "facing=west": {
+      "fabric:type": "tconstruct:tank",
       "model": "tconstruct:block/smeltery/fluid_cannon/front",
-      "y": 270
+      "y": 270,
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     },
     "facing=south": {
+      "fabric:type": "tconstruct:tank",
       "model": "tconstruct:block/smeltery/fluid_cannon/front",
-      "y": 180
+      "y": 180,
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     },
     "facing=north": {
-      "model": "tconstruct:block/smeltery/fluid_cannon/front"
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/smeltery/fluid_cannon/front",
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     },
     "facing=east": {
+      "fabric:type": "tconstruct:tank",
       "model": "tconstruct:block/smeltery/fluid_cannon/front",
-      "y": 90
+      "y": 90,
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     },
     "facing=up": {
-      "model": "tconstruct:block/smeltery/fluid_cannon/up"
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/smeltery/fluid_cannon/up",
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     },
     "facing=down": {
-      "model": "tconstruct:block/smeltery/fluid_cannon/down"
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/smeltery/fluid_cannon/down",
+      "fluid": {
+        "from": [
+          0.08,
+          8.08,
+          0.08
+        ],
+        "to": [
+          15.92,
+          15.92,
+          15.92
+        ],
+        "increments": 128
+      }
     }
   }
 }

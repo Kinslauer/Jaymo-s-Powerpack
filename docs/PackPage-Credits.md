@@ -51,3 +51,12 @@ FALLStudios with a link, never to be sold or uploaded again as a world. Every ma
 Why: VarunaLLC allowed Andy to use anything they upload (2026-12-23) for a credit in the pack's description or main menu. Andy
 promised a credit by name with a link, and that the maps would never be sold or uploaded again as a world. Every map's own page is
 in `MAP-BUILDS-CREDITS.md`.
+
+## baranhan
+
+> **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from
+> [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
+> Thank you, baranhan!
+
+Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
+their name in the credits (`licenses/viltrumite/PERMISSION.md`).

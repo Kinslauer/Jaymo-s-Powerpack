@@ -370,6 +370,54 @@ public class FluidRenderer {
   }
 
 
+  /** Fluid a faucet pours into one block below it: how far down the block is and what is drawn there */
+  public record FaucetLayer(int depth, List<FluidCuboid> cubes) {}
+
+  /**
+   * Finds the fluid drawn in the blocks below a faucet. Read while the block entity is extracted, as drawing has no world.
+   * @param world       World instance
+   * @param pos         Base position
+   * @param direction   Direction to render
+   * @return  Fluids to draw with {@link #renderFaucetFluids(List, PoseStack, VertexConsumer, TextureAtlasSprite, TextureAtlasSprite, int, int)}
+   */
+  public static List<FaucetLayer> collectFaucetFluids(LevelAccessor world, BlockPos pos, Direction direction) {
+    List<FaucetLayer> layers = new java.util.ArrayList<>(1);
+    int i = 0;
+    FaucetFluid faucetFluid;
+    do {
+      // get the faucet data for the block
+      i++;
+      faucetFluid = FaucetFluid.REGISTRY.get(world.getBlockState(pos.below(i)));
+      // if nothing to render, skip it, but allow the next iteration of the loop on the off chance they continue
+      List<FluidCuboid> cubes = faucetFluid.getFluids(direction);
+      if (!cubes.isEmpty()) {
+        layers.add(new FaucetLayer(i, cubes));
+      }
+    } while (faucetFluid.isContinued());
+    return layers;
+  }
+
+  /**
+   * Renders faucet fluids found by {@link #collectFaucetFluids(LevelAccessor, BlockPos, Direction)}
+   * @param layers      Fluids below the faucet
+   * @param matrices    Matrix instance
+   * @param buffer      Builder instance
+   * @param still       Still fluid texture
+   * @param flowing     Flowing fluid texture
+   * @param color       Color to tint fluid
+   * @param light       Fluid light value
+   */
+  public static void renderFaucetFluids(List<FaucetLayer> layers, PoseStack matrices, VertexConsumer buffer, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light) {
+    for (FaucetLayer layer : layers) {
+      matrices.pushPose();
+      matrices.translate(0, -layer.depth(), 0);
+      for (FluidCuboid cube : layer.cubes()) {
+        renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
+      }
+      matrices.popPose();
+    }
+  }
+
   /* Scaling */
 
   /**

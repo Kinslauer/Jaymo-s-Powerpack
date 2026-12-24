@@ -1,14 +1,16 @@
 package slimeknights.tconstruct.smeltery.client.screen;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.mantle.client.screen.MouseButtons;
+import slimeknights.mantle.client.screen.element.TextureElement;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.GuiUtil;
@@ -24,17 +26,16 @@ import slimeknights.tconstruct.smeltery.menu.HeatingStructureContainerMenu;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureContainerMenu> implements IScreenWithFluidTank {
   public static final Identifier BACKGROUND = TConstruct.getResource("textures/gui/heating_structure.png");
-  private static final ElementScreen SCALA = new ElementScreen(BACKGROUND, 176, 0, 80, 106, 256, 256);
+  private static final TextureElement SCALA = new TextureElement(BACKGROUND, 176, 0, 80, 106, 256, 256);
   // slot modes
-  private static final ElementScreen MODE_AUTO = SCALA.move(176, 186, 16, 16);
-  private static final ElementScreen MODE_EMPTY = MODE_AUTO.shift(16, 0);
-  private static final ElementScreen MODE_FILL = MODE_EMPTY.shift(16, 0);
-  private static final ElementScreen BUCKET_ICON = MODE_FILL.shift(16, 0);
-  private static final ElementScreen BUTTON_HOVER = SCALA.move(176, 202, 18, 18);
+  private static final TextureElement MODE_AUTO = SCALA.move(176, 186, 16, 16);
+  private static final TextureElement MODE_EMPTY = MODE_AUTO.shift(16, 0);
+  private static final TextureElement MODE_FILL = MODE_EMPTY.shift(16, 0);
+  private static final TextureElement BUCKET_ICON = MODE_FILL.shift(16, 0);
+  private static final TextureElement BUTTON_HOVER = SCALA.move(176, 202, 18, 18);
 
   /** Tooltips for buckets */
   private static final Component TOOLTIP_CLICKABLE = TConstruct.makeTranslation("gui", "tank.bucket.clickable").withStyle(ChatFormatting.GRAY);
@@ -90,7 +91,7 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
     }
   }
   @Override
-  protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+  protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
     // draw stuff with background
     GuiUtil.drawBackground(graphics, this, BACKGROUND);
     // fuel
@@ -102,7 +103,7 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
 
     // render fluids
-    if (tank != null) tank.renderFluids(graphics.pose());
+    if (tank != null) tank.renderFluids(graphics);
   }
 
   /** Checks if the bucket button is hovered */
@@ -111,8 +112,8 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
   }
 
   @Override
-  protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderLabels(graphics, mouseX, mouseY);
+  protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    super.extractLabels(graphics, mouseX, mouseY);
 
     SCALA.draw(graphics, 8, 16, 110);
 
@@ -143,16 +144,17 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
   }
 
   @Override
-  protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderTooltip(graphics, mouseX, mouseY);
+  protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    super.extractTooltip(graphics, mouseX, mouseY);
 
     // add the hover text giving info on the button
     if (bucketButtonHovered(mouseX - leftPos, mouseY - topPos)) {
-      graphics.renderTooltip(font, switch (menu.getTransferDirection()) {
+      List<Component> tooltip = switch (menu.getTransferDirection()) {
         default -> TOOLTIP_AUTO;
         case EMPTY_ITEM -> TOOLTIP_EMPTY;
         case FILL_ITEM -> TOOLTIP_FILL;
-      }, Optional.empty(), mouseX, mouseY);
+      };
+      graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
     }
 
     // fluid tooltips
@@ -167,7 +169,10 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    int button = MouseButtons.of(event);
     assert minecraft != null && minecraft.player != null && minecraft.gameMode != null;
     if (!minecraft.player.isSpectator()) {
       int checkX = (int)mouseX - cornerX;
@@ -203,7 +208,7 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
         }
       }
     }
-    return super.mouseClicked(mouseX, mouseY, button);
+    return super.mouseClicked(event, doubleClick);
   }
 
   @Nullable

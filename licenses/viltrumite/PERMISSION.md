@@ -1,0 +1,17 @@
+# Viltrumite and Viltrumite Flight (baranhan)
+
+Both mods are All Rights Reserved: https://www.curseforge.com/minecraft/mc-mods/viltrumite and
+https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight.
+
+On 2026-12-22 Andy (Kinslauer) asked baranhan, in a CurseForge message, for leave to port Viltrumite to 26.3 "along with any
+library it needs" (Viltrumite Flight), promising clear credit (their name and page on the port and in the pack's credits), no
+money made from it, nothing that pulls downloads from their page, and to step aside for an official 26.3 version.
+
+baranhan answered on 2026-12-24: "you have my full blessing to port the beast. Just make sure you slap my name in those
+credits!", that they'd keep their hands off our code and art, and asked to be told if we port the whole library so they could
+take some of it back into their own version. (Andy kept a screenshot of the exchange.)
+
+So: the ported code in Jaymo's Kingdoms (`SolmeriFlight`, `GravitasClient`, `SolmeriSteering`) and the three sounds in
+`kingdoms/src/main/resources/assets/jaymoskingdoms/sounds/solmeri_flight/` come from Viltrumite Flight 1.7.0 (Fabric 1.20.1),
+and baranhan is named in the credits screen (`src/main/resources/assets/jaymospowers/texts/credits.json`) and in
+`docs/PackPage-Credits.md`. Tell baranhan once the whole library is ported.

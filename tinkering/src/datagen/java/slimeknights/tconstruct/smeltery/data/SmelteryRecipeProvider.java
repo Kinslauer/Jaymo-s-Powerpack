@@ -2126,7 +2126,11 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     EntityMeltingRecipeBuilder.melting(EntityIngredient.of(EntityTypes.POLAR_BEAR, EntityTypes.PANDA, EntityTypes.RAVAGER, EntityTypes.ZOGLIN), PotionFluidType.potionResult(Potions.STRENGTH, FluidValues.BOTTLE / 5), 4)
                               .save(output, location(folder + "strength"));
 
-    // skeletons and their skulls melt into milk upstream; those two recipes come back with the milk fluid
+    // melt skeletons to get the milk out
+    EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.MELTABLE_SKELETON), TinkerFluids.milk.result(FluidType.BUCKET_VOLUME / 10))
+                              .save(output, location(folder + "skeletons"));
+    MeltingRecipeBuilder.melting(Ingredient.of(Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, TinkerWorld.heads.get(TinkerHeadType.STRAY)), TinkerFluids.milk, FluidType.BUCKET_VOLUME / 4)
+                        .save(output, location(headFolder + "skeleton"));
 
     // slimes melt into slime, shocker
     EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.MELTABLE_SLIME), TinkerFluids.earthSlime.result(FluidValues.SLIMEBALL / 10))
