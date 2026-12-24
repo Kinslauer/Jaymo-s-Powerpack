@@ -23,9 +23,9 @@ pull requests: the world, its people, their coming to ours.
   quietly afraid. It is freed only by beating the one on the seat.
 
 ## Lore
-**The Ones Who Left** (Andy picked it 2026-12-23; the carved sea is his own note, its wording for Andy to approve). In the old age, when the raiders and the orcs came over the Overworld, one city had the strongest fighters of all. The old peoples sent to it for help. By the time the riders reached its gates, the city was empty. Its people had gone up into the sky with everything they owned, and they left the rest to burn. They found a heavier world a long way off and built their towns there the way they remembered them. Its ground made them strong, generation after generation, until a blow that would break a wall did not make them blink. They call it **Solmere**, and themselves the **Solmeri**. They teach their children that the ones left behind were weak and that weakness is catching. They do not teach them that anyone asked for help. That is why no stranger may learn where they are. The sea round their homeland is no true sea. A band of the Solmeri carved it out of the rock by hand, all the way round, and let the water in, so that nothing could walk to them and anyone looking down would see only one more island.
+**The Ones Who Left** (Andy picked it 2026-12-23; the carved sea is his own note; the whole paragraph approved by him 2026-12-23). In the old age, when the raiders and the orcs came over the Overworld, one city had the strongest fighters of all. The old peoples sent to it for help. By the time the riders reached its gates, the city was empty. Its people had gone up into the sky with everything they owned, and they left the rest to burn. They found a heavier world a long way off and built their towns there the way they remembered them. Its ground made them strong, generation after generation, until a blow that would break a wall did not make them blink. They call it **Solmere**, and themselves the **Solmeri**. They teach their children that the ones left behind were weak and that weakness is catching. They do not teach them that anyone asked for help. That is why no stranger may learn where they are. The sea round their homeland is no true sea. A band of the Solmeri carved it out of the rock by hand, all the way round, and let the water in, so that nothing could walk to them and anyone looking down would see only one more island.
 
-## 1. The world (this pull request)
+## 1. The world
 - `power/zfighter/solmere/`: `Solmere` (where it is in the sky, who knows of it, when it can be entered), `SolmereMap` (fetches the
   104 MB map from Silveran666's CurseForge page once a world needs it), `SolmereRegions` (makes its chunks fit).
 - `tools/gen_solmere.py` writes the land round it: the ring of sea out to 1,500 blocks from the middle, the islands from 2,100.
@@ -33,8 +33,26 @@ pull requests: the world, its people, their coming to ours.
 - Game tests: `SolmereTests`.
 
 ## 2. The people
-Bodies and fighting, daily life in the cities, how visitors are taken, the duel, the ruler and the throne, ships over the cities,
-walls that break. Needs the uniform and the planet's own picture in the sky from an art agent.
+Andy's answers (2026-12-23), as built:
+- **Blows.** Ordinary ones, warriors and the ruler hit twice, three times and four and a half times as hard as a tyrant. "they are
+  actually z fighters, but they dont train ki, so only a few throw blasts": only warriors and the ruler do.
+- **The killed are not replaced**; a child may be born to an empty home ("they can still reproduce"). Claude's numbers: one birth about
+  every 10 days in the whole homeland, grown after 20.
+- **Anger** lasts until the visitor leaves Solmere or dies. They are told to go on arrival and again near the end of their day, and
+  attacked when it is up. A new day begins after three days away. Taking gold, diamond or iron blocks out of the walls or things out
+  of chests is stealing, if one of them is near enough to see.
+- **The duel.** Any warrior, asked in talk: they go to open ground, count to three, and yield at a fifth of their health. The visitor
+  loses at a fifth of theirs and may ask again a day later. Anyone else hurting the warrior, or leaving the ground, loses it, and
+  helpers are attacked. Winning lets them stay, enter the castle and speak to the ruler, and ends the sneering.
+- **The throne.** The ruler is asked in the hall after a won duel, or fought uninvited with every guard joining in. Beaten, the ruler
+  kneels, lives on in the castle and serves. Losing is death, and a week's wait. About every 10 days a challenger gives a day's
+  notice, then comes wherever the holder is; losing costs the throne and the three warriors, until that one is beaten.
+- **Called.** Any goat horn brings three warriors out of the sky until it is blown again; one killed is replaced after three days.
+- **Ships** (`SolmereShips`, Kingdoms). The map's two small ships and its great white-sailed one, round the round town, great castle,
+  desert town, white city and harbour, three minutes at each. The ones moored in the map stay there as scenery. A captain killed
+  leaves a ship adrift, and a new crew comes after three days (Claude's number).
+- **Code.** Powers `power/zfighter/solmere/` (`Solmeri`, `SolmereVisitors`, `SolmereDuel`, `SolmereThrone`, `SolmereTalk`) and
+  `WallBreak`; Kingdoms `ZFighterFolk#solmeri`, `SolmereShips`; `tools/castle_downloads/cut_ships.py`. Game tests: `SolmeriTests`.
 
 ## 3. Their coming
 The ship, the conquest, the one on the taken seat, tribute, freeing a kingdom, talk and rumours, and the way to a star chart.

@@ -71,6 +71,8 @@ import org.jspecify.annotations.Nullable;
 public final class Solmeri {
 	/** On every one of them: Kingdoms' {@code ZFighterFolk} knows them by it. */
 	public static final String TAG = "jaymospowers_solmeri";
+	/** On those who sail the homeland's ships (Kingdoms' {@code SolmereShips}): aboard they keep their posts, off her they fly back to her. */
+	static final String CREW_TAG = "jaymospowers_solmeri_crew";
 	/** A home's or a person's standing: an ordinary one, a warrior, the ruler, a child. */
 	public static final int ORDINARY = 0, WARRIOR = 1, RULER = 2, CHILD = 3;
 
@@ -140,7 +142,7 @@ public final class Solmeri {
 
 	private static final Map<PathfinderMob, Flight> FLIGHTS = new WeakHashMap<>();
 
-	private static @Nullable Method spawn, stand, look, dress;
+	private static @Nullable Method spawn, stand, look, dress, post;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms") && FabricLoader.getInstance().isModLoaded("mca")) {
@@ -150,6 +152,7 @@ public final class Solmeri {
 				stand = folk.getMethod("solmeriStanding", LivingEntity.class, int.class);
 				look = folk.getMethod("look", Entity.class);
 				dress = folk.getMethod("dress", LivingEntity.class, String.class, CompoundTag.class);
+				post = Class.forName("com.jaymoskingdoms.SolmereShips").getMethod("post", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				spawn = null;
 				stand = null;
@@ -260,6 +263,43 @@ public final class Solmeri {
 			JaymosPowers.LOGGER.warn("One of the Solmeri couldn't be made", e);
 			spawn = null;
 			return null;
+		}
+	}
+
+	/** Called by Kingdoms (reflection): whether the homeland stands in {@code level}, its cities and all. */
+	public static boolean homeland(ServerLevel level) {
+		return level.dimension() == Solmere.LEVEL && SolmereMap.ready();
+	}
+
+	/** Called by Kingdoms (reflection): one of a ship's crew at {@code at}, a warrior if {@code captain}; null without MCA. */
+	public static @Nullable LivingEntity hand(ServerLevel level, Vec3 at, float yaw, boolean captain) {
+		PathfinderMob mob = make(level, at, yaw, captain ? WARRIOR : ORDINARY);
+		if (mob != null) {
+			mob.addTag(CREW_TAG);
+		}
+		return mob;
+	}
+
+	/** Whether {@code e} is one of a ship's crew. */
+	static boolean sails(Entity e) {
+		return e.entityTags().contains(CREW_TAG);
+	}
+
+	/** One of a ship's crew off her with nobody left to fight: back through the air to their post aboard. */
+	private static void aboard(ServerLevel level, PathfinderMob mob) {
+		if (post == null) {
+			return;
+		}
+		try {
+			if (post.invoke(null, mob) instanceof Vec3 at) {
+				Brawl.flyOver(mob, at, STEP + 4);
+			} else if (!mob.isPassenger() && level.getNearestPlayer(mob, 48.0) == null) {
+				// (her ship is gone, and nobody sees them go)
+				mob.discard();
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("One of the Solmeri couldn't find their ship", e);
+			post = null;
 		}
 	}
 
@@ -432,6 +472,7 @@ public final class Solmeri {
 		LivingEntity foe = foe(level, mob, hunted);
 		if (foe != null) {
 			FLIGHTS.remove(mob);
+			mob.stopRiding();
 			fight(level, mob, foe);
 			return;
 		}
@@ -444,6 +485,12 @@ public final class Solmeri {
 		}
 		if (mob.getHealth() < mob.getMaxHealth()) {
 			mob.heal(mob.getMaxHealth() * MENDS * STEP / 20.0F);
+		}
+		if (sails(mob)) {
+			if (!mob.isPassenger()) {
+				aboard(level, mob);
+			}
+			return;
 		}
 		if (!SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
 			idle(level, mob, now);

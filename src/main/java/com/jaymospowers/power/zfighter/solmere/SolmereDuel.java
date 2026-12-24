@@ -82,7 +82,7 @@ final class SolmereDuel {
 
 	/** Whether {@code player} may ask {@code warrior} for a duel now. */
 	static boolean mayAsk(ServerPlayer player, LivingEntity warrior) {
-		return Solmeri.standing(warrior) == Solmeri.WARRIOR && !SolmereVisitors.welcome(player) && !SolmereVisitors.crossed(player)
+		return Solmeri.standing(warrior) == Solmeri.WARRIOR && !Solmeri.sails(warrior) && !SolmereVisitors.welcome(player) && !SolmereVisitors.crossed(player)
 			&& !DUELS.containsKey(player.getUUID()) && !dueling(warrior) && player.level().getGameTime() >= player.getAttachedOrElse(NEXT, 0L);
 	}
 

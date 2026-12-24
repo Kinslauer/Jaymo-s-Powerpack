@@ -278,7 +278,7 @@ public final class SolmereVisitors {
 		}
 		if (due(v) > v.told()) {
 			PathfinderMob teller = Solmeri.nearest(level, player, SENT);
-			if (teller != null && !SolmereDuel.dueling(teller)) {
+			if (teller != null && !SolmereDuel.dueling(teller) && !teller.isPassenger()) {
 				SENT_TO.put(player.getUUID(), teller.getUUID());
 			}
 		} else if (now - SNEERED.getOrDefault(player.getUUID(), now - SNEER_GAP / 2) > SNEER_GAP) {

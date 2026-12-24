@@ -26,7 +26,8 @@
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
-			"com.jaymoskingdoms.SolmereTests"
+			"com.jaymoskingdoms.SolmereTests",
+			"com.jaymoskingdoms.SolmeriTests"
 		]
 	},
 	"mixins": [
