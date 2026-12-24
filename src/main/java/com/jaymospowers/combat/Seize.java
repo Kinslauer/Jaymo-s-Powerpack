@@ -309,6 +309,7 @@ public final class Seize {
 			return !(attacker != null && HELD_FOES.contains(attacker.getUUID()) || direct != null && HELD_FOES.contains(direct.getUUID()));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Seize::tick);
+		FriendThrow.init();
 		// one entry a player in each, else kept for everyone who ever grabbed until the server stops
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LOCKED.remove(handler.player.getUUID());
@@ -346,6 +347,8 @@ public final class Seize {
 	static boolean canSeize(ServerPlayer holder, LivingEntity foe) {
 		// any player you could hurt (not one in creative), held limp in their own ragdoll till they struggle free
 		boolean player = foe instanceof Player other && other != holder && !other.isCreative() && !other.isSpectator() && holder.canHarmPlayer(other);
+		// (or a friend crouching to be thrown: FriendThrow)
+		player |= FriendThrow.willing(holder, foe);
 		if (foe instanceof Player && !player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
 			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe) && foe.isBaby()
 			|| foe instanceof TamableAnimal pet && pet.isTame() || foe instanceof Mob m && m.isNoAi()
@@ -814,6 +817,9 @@ public final class Seize {
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
+		if (FriendThrow.willing(holder, foe)) {
+			FriendThrow.taken(foe);
+		}
 		if (state.both && foe instanceof ServerPlayer wearer) com.jaymospowers.power.nanite.server.SuitSkin.grab(wearer);
 		// turned to face you before it goes limp, so its shoulders come to the right hands
 		Vec3 face = holder.position().subtract(foe.position());
@@ -1108,10 +1114,19 @@ public final class Seize {
 			fists *= com.jaymospowers.power.zfighter.solmere.SolmereCameDown.THROW;
 		}
 		double speed = Math.min(THROW_CAP * fists, Mth.lerp(power, THROW_MIN, THROW_MAX) * strength * bulk * fists);
+		boolean friend = FriendThrow.isWilling(foe);
+		if (friend) {
+			// a willing friend flies further, to land on a foe (FriendThrow)
+			speed = FriendThrow.speed(speed);
+		}
 		Vec3 look = holder.getLookAngle();
 		release(holder, foe, state, look.x * speed, Math.max(look.y * speed, 0.0) + THROW_LIFT, look.z * speed);
-		com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrow(holder, foe, power);
-		if (taught) {
+		if (friend) {
+			FriendThrow.thrown(holder, foe);
+		} else {
+			com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrow(holder, foe, power);
+		}
+		if (taught && !friend) {
 			com.jaymospowers.power.zfighter.ZFighterImpact.thrown(foe, holder);
 		}
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.6F + 0.3F * (1.0F - power));
@@ -1154,6 +1169,7 @@ public final class Seize {
 				foe.isAlive(), state.limp ? "limp" : "upright");
 		}
 		HELD_FOES.remove(state.foe);
+		FriendThrow.dropped(state.foe);
 		if (holder != null) {
 			LOCKED.put(holderId, holder.level().getGameTime() + lock);
 			holder.removeAttached(GRAB);
