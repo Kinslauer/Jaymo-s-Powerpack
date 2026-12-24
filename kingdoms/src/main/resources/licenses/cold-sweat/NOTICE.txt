@@ -1,0 +1,8 @@
+From Cold Sweat by Mikul (Momo-Softworks), https://github.com/Momo-Studios/Cold-Sweat, GPL-3.0, used unchanged in an
+unofficial Fabric port made with Mikul's blessing (2026-12-24). Licence: LICENSE beside this file.
+
+assets/jaymoskingdoms/textures/entity/chameleon/ (all of it)
+assets/jaymoskingdoms/textures/models/armor/chameleon_layer_*.png
+assets/jaymoskingdoms/textures/item/cold_sweat/ (all of it)
+assets/jaymoskingdoms/animation/chameleon.animation.*.json
+assets/jaymoskingdoms/sounds/chameleon/ (all of it)

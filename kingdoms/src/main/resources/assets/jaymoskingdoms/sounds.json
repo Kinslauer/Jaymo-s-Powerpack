@@ -9652,5 +9652,67 @@
 		"sounds": [
 			"jaymoskingdoms:solmeri_flight/takeoff"
 		]
+	},
+	"chameleon.ambient": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_ambient_0",
+			"jaymoskingdoms:chameleon/chameleon_ambient_1",
+			"jaymoskingdoms:chameleon/chameleon_ambient_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.ambient"
+	},
+	"chameleon.find": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_find_0",
+			"jaymoskingdoms:chameleon/chameleon_find_1",
+			"jaymoskingdoms:chameleon/chameleon_find_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.ambient"
+	},
+	"chameleon.tongue.in": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_tongue_in_0",
+			"jaymoskingdoms:chameleon/chameleon_tongue_in_1"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.tongue"
+	},
+	"chameleon.tongue.out": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_tongue_out_0",
+			"jaymoskingdoms:chameleon/chameleon_tongue_out_1"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.tongue"
+	},
+	"chameleon.death": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.death"
+	},
+	"chameleon.hurt": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_hurt_0",
+			"jaymoskingdoms:chameleon/chameleon_hurt_1",
+			"jaymoskingdoms:chameleon/chameleon_hurt_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.hurt"
+	},
+	"chameleon.shed": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_shed"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.shed"
+	},
+	"chameleon.shed.fail": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_shed_fail"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.shed"
+	},
+	"chameleon.shed.ready": {
+		"sounds": [
+			"jaymoskingdoms:chameleon/chameleon_shed_ready"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.chameleon.shed.ready"
 	}
 }

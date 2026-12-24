@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "#c:scales/chameleon"
+  },
+  "result": {
+    "id": "jaymoskingdoms:chameleon_chestplate",
+    "count": 1
+  }
+}

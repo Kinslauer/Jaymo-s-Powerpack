@@ -56,6 +56,8 @@ public final class CreaturesClient {
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
 			com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.BronzeOwlGeometry::createBodyLayer);
 		EntityRenderers.register(com.jaymoskingdoms.creatures.BronzeOwls.BRONZE_OWL, com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer::new);
+		// (Cold Sweat picks) the chameleon, on Cold Sweat's own model
+		com.jaymoskingdoms.client.chameleon.ChameleonClient.register();
 		// the pegasus, on Mythos & Mortals' own model
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
 			com.jaymoskingdoms.client.mythos.creature.PegasusRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.PegasusGeometry::createBodyLayer);
