@@ -299,7 +299,7 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe, MultiNam
 
             // did we actually find anything? add a fixed recipe for those materials
             if (!inputs.isEmpty()) {
-              recipes.add(NamedRecipe.of(id, parent, new FixedDisplayRecipe(modifiable.asItem(), List.copyOf(inputs), List.of(stack))));
+              recipes.add(NamedRecipe.of(NamedRecipe.idFor(id, modifiable), parent, new FixedDisplayRecipe(modifiable.asItem(), List.copyOf(inputs), List.of(stack))));
               continue;
             }
           }

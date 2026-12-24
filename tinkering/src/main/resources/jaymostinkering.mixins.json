@@ -43,6 +43,7 @@
 		"entity.AbstractArrowKnockbackMixin",
 		"entity.EndermanCookingMixin",
 		"entity.LivingEntitySwimSpeedMixin",
+		"entity.WanderingTraderMixin",
 		"item.CombineRepairMixin",
 		"item.EnchantmentHelperMixin",
 		"item.EnchantmentMixin",

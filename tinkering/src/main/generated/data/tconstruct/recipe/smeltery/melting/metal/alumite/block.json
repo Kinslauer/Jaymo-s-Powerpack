@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": "#c:storage_blocks/alumite",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_alumite"
+  },
+  "temperature": 850,
+  "time": 185
+}

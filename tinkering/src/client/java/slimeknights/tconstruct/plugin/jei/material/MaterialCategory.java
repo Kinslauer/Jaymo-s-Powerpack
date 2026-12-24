@@ -10,14 +10,14 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.gui.widgets.IRecipeWidget;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +29,7 @@ import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.materials.MaterialVariant;
 import slimeknights.tconstruct.library.recipe.material.IDisplayMaterialRecipe;
@@ -115,7 +116,7 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
       .toList());
 
   @Override
-  public void draw(IDisplayMaterialRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+  public void draw(IDisplayMaterialRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     if (!recipe.getFluids().isEmpty()) {
       fluidBar.draw(graphics, 3, 1);
     }
@@ -145,8 +146,8 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     // draw fluids
     if (!fluids.isEmpty()) {
       builder.addInputSlot(4, 2)
-        .addIngredients(NeoForgeTypes.FLUID_STACK, fluids)
-        .setFluidRenderer(100, false, 12, fluidHeight)
+        .addIngredients(JeiFluids.TYPE, JeiFluids.of(fluids))
+        .setFluidRenderer(JeiFluids.capacity(100), false, 12, fluidHeight)
         .setSlotName(FLUID_SLOT);
     }
 
@@ -207,11 +208,11 @@ public class MaterialCategory extends AbstractRecipeCategory<IDisplayMaterialRec
     }
 
     @Override
-    public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
-      FluidStack fluid = fluidSlot.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+    public void drawWidget(GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+      FluidStack fluid = JeiFluids.displayed(fluidSlot);
       if (!fluid.isEmpty()) {
         Component string = Component.translatable(KEY_AMOUNT, fluid.getAmount());
-        graphics.drawString(font, string, 0, 0, Color.GRAY.getRGB(), false);
+        GuiUtil.text(graphics, font, string, 0, 0, Color.GRAY.getRGB(), false);
       }
     }
 

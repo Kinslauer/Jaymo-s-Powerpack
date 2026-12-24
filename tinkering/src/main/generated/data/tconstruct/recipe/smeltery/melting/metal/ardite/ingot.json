@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": "#c:ingots/ardite",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_ardite"
+  },
+  "temperature": 1000,
+  "time": 66
+}

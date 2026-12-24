@@ -10,11 +10,11 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.placement.HorizontalAlignment;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import com.jaymostinkering.neo.fluids.FluidStack;
@@ -67,7 +67,7 @@ public class EntityMeltingRecipeCategory extends NamedRecipeCategory<EntityMelti
   }
 
   @Override
-  public void draw(NamedRecipe<EntityMeltingRecipe> recipe, IRecipeSlotsView slot, GuiGraphics graphics, double mouseX, double mouseY) {
+  public void draw(NamedRecipe<EntityMeltingRecipe> recipe, IRecipeSlotsView slot, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     background.draw(graphics);
   }
 
@@ -85,16 +85,16 @@ public class EntityMeltingRecipeCategory extends NamedRecipeCategory<EntityMelti
 
     // output
     builder.addOutputSlot(115, 11)
-           .setFluidRenderer(FluidValues.INGOT * 2, false, 16, 32)
+           .setFluidRenderer(JeiFluids.capacity(FluidValues.INGOT * 2), false, 16, 32)
            .addRichTooltipCallback(new FluidTooltip(recipe.getDamage()))
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+           .addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getOutput()));
 
     // show fuels that are valid for this recipe
-    builder.addSlot(RecipeIngredientRole.CATALYST, 75, 43)
+    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 75, 43)
            .setFluidRenderer(1, false, 16, 16)
            .setOverlay(tank, 0, 0)
            .addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(1));
+           .addIngredients(JeiFluids.TYPE, JeiFluids.of(MeltingFuelHandler.getUsableFuels(1)));
   }
 
   /** Tooltip for relevant damage on the fluid */

@@ -8,14 +8,14 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.gui.widgets.IRecipeWidget;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,6 +24,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
@@ -50,8 +51,8 @@ public class FuelCategory extends AbstractRecipeCategory<RecipeHolder<MeltingFue
   }
 
   @Override
-  public Identifier getRegistryName(RecipeHolder<MeltingFuel> recipe) {
-    return recipe.id();
+  public Identifier getIdentifier(RecipeHolder<MeltingFuel> recipe) {
+    return recipe.id().identifier();
   }
 
   @Override
@@ -61,8 +62,8 @@ public class FuelCategory extends AbstractRecipeCategory<RecipeHolder<MeltingFue
     // no fluids mean this is the solid fuel info
     if (!fluids.isEmpty()) {
       builder.addInputSlot(4, 4)
-        .addIngredients(NeoForgeTypes.FLUID_STACK, fluids)
-        .setFluidRenderer(100, false, 12, 32)
+        .addIngredients(JeiFluids.TYPE, JeiFluids.of(fluids))
+        .setFluidRenderer(JeiFluids.capacity(100), false, 12, 32)
         .setBackground(fuelBar, -1, -1)
         .setSlotName(FUEL_SLOT);
     } else {
@@ -111,12 +112,12 @@ public class FuelCategory extends AbstractRecipeCategory<RecipeHolder<MeltingFue
     private static final String KEY_DURATION = TConstruct.makeTranslationKey("jei", "fuel.duration.liquid");
 
     @Override
-    public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
-      FluidStack fluid = fuel.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+    public void drawWidget(GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+      FluidStack fluid = JeiFluids.displayed(fuel);
       if (!fluid.isEmpty()) {
-        graphics.drawString(font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
+        GuiUtil.text(graphics, font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
         Component string = Component.translatable(KEY_DURATION, duration, fluid.getAmount());
-        graphics.drawString(font, string, width - font.width(string), 0, Color.GRAY.getRGB(), false);
+        GuiUtil.text(graphics, font, string, width - font.width(string), 0, Color.GRAY.getRGB(), false);
       }
     }
   }
@@ -145,12 +146,14 @@ public class FuelCategory extends AbstractRecipeCategory<RecipeHolder<MeltingFue
     }
 
     @Override
-    public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
+    public void drawWidget(GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
       ItemStack stack = fuel.getDisplayedItemStack().orElse(ItemStack.EMPTY);
-      if (!stack.isEmpty()) {
-        graphics.drawString(font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
-        Component string = Component.translatable(KEY_DURATION, getBurnTime(stack));
-        graphics.drawString(font, string, width - font.width(string), 0, Color.GRAY.getRGB(), false);
+      // a fuel from a data pack may burn for a time the client is not told
+      int seconds = getBurnTime(stack);
+      if (!stack.isEmpty() && seconds > 0) {
+        GuiUtil.text(graphics, font, LASTS, 0, 0, Color.GRAY.getRGB(), false);
+        Component string = Component.translatable(KEY_DURATION, seconds);
+        GuiUtil.text(graphics, font, string, width - font.width(string), 0, Color.GRAY.getRGB(), false);
       }
     }
   }

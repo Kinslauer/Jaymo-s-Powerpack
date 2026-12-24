@@ -1,15 +1,15 @@
 package slimeknights.tconstruct.plugin.jei;
 
 import mezz.jei.api.IModPlugin;
-import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.gui.builder.IIngredientAcceptor;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -27,7 +27,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -36,7 +38,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -47,9 +49,9 @@ import com.jaymostinkering.neo.fml.ModList;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import com.jaymostinkering.neo.fluids.FluidType;
 import slimeknights.mantle.client.SafeClientAccess;
-import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.recipe.MultiNamedRecipe;
 import slimeknights.mantle.recipe.NamedRecipe;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.tconstruct.TConstruct;
@@ -164,7 +166,6 @@ import java.util.stream.Stream;
 
 import static slimeknights.mantle.util.RetexturedHelper.addTagVariants;
 
-@JeiPlugin
 public class JEIPlugin implements IModPlugin {
   /** Recipes that are meant as jokes and tend to confuse players, so are hidden */
   private static final Identifier[] EASTER_EGG_RECIPES = {
@@ -229,15 +230,15 @@ public class JEIPlugin implements IModPlugin {
   }
 
   /** Gets a list of unfiltered casting recipes to give to JEI. */
-  private static List<NamedRecipe<IDisplayableCastingRecipe>> getCastingRecipes(RegistryAccess access, RecipeManager manager, Supplier<? extends RecipeType<ICastingRecipe>> recipeType) {
+  private static List<NamedRecipe<IDisplayableCastingRecipe>> getCastingRecipes(RegistryAccess access, RecipeAccess manager, Supplier<? extends RecipeType<ICastingRecipe>> recipeType) {
     return FilteredRecipe.unfiltered(MultiNamedRecipe.getNamedRecipes(access, manager, recipeType.get(), IDisplayableCastingRecipe.class));
   }
 
   /** Finds the first recipe of the given type */
   @SuppressWarnings("unchecked")
   @Nullable
-  private static <T extends R, C extends RecipeInput, R extends Recipe<C>> RecipeHolder<T> findFirst(RecipeManager manager, RecipeType<R> type, Class<T> clazz) {
-    return manager.byType(type).stream().filter(r -> clazz.isInstance(r.value())).map(r -> (RecipeHolder<T>) r).findFirst().orElse(null);
+  private static <T extends R, C extends RecipeInput, R extends Recipe<C>> RecipeHolder<T> findFirst(RecipeAccess manager, RecipeType<R> type, Class<T> clazz) {
+    return RecipeLookup.allOfType(manager, type).stream().filter(r -> clazz.isInstance(r.value())).map(r -> (RecipeHolder<T>) r).findFirst().orElse(null);
   }
 
   @Override
@@ -245,7 +246,7 @@ public class JEIPlugin implements IModPlugin {
     Level level = Minecraft.getInstance().level;
     assert level != null;
     RegistryAccess access = level.registryAccess();
-    RecipeManager manager = level.getRecipeManager();
+    RecipeAccess manager = level.recipeAccess();
     // casting
     register.addRecipes(TConstructJEIConstants.CASTING_BASIN, getCastingRecipes(access, manager, TinkerRecipes.castingBasinType));
     register.addRecipes(TConstructJEIConstants.CASTING_TABLE, getCastingRecipes(access, manager, TinkerRecipes.castingTableType));
@@ -253,7 +254,7 @@ public class JEIPlugin implements IModPlugin {
     // melting
     // need to register the fuels before the categories so they are available
     MeltingFuelHandler.registerSolidFuels(register.getIngredientManager());
-    List<RecipeHolder<MeltingFuel>> fuels = manager.getAllRecipesFor(TinkerRecipes.fuelType.get());
+    List<RecipeHolder<MeltingFuel>> fuels = List.copyOf(RecipeLookup.allOfType(manager, TinkerRecipes.fuelType.get()));
     MeltingFuelHandler.setMeltingFuels(fuels);
     register.addRecipes(TConstructJEIConstants.FUEL, fuels);
     // register melting recipes
@@ -262,7 +263,7 @@ public class JEIPlugin implements IModPlugin {
     register.addRecipes(TConstructJEIConstants.FOUNDRY, meltingRecipes);
 
     // entity melting
-    List<NamedRecipe<EntityMeltingRecipe>> entityMeltingRecipes = MultiNamedRecipe.getNamedRecipes(access, manager, TinkerRecipes.entityMeltingType.get(), EntityMeltingRecipe.class);
+    List<NamedRecipe<EntityMeltingRecipe>> entityMeltingRecipes = new ArrayList<>(MultiNamedRecipe.getNamedRecipes(access, manager, TinkerRecipes.entityMeltingType.get(), EntityMeltingRecipe.class));
     // generate a "default" recipe for all other entity types
     entityMeltingRecipes.add(NamedRecipe.of(TConstruct.getResource("/default"), List.of(), new DefaultEntityMeltingRecipe(entityMeltingRecipes)));
     register.addRecipes(TConstructJEIConstants.ENTITY_MELTING, entityMeltingRecipes);
@@ -317,13 +318,13 @@ public class JEIPlugin implements IModPlugin {
     RecipeHolder<CraftingTableRepairKitRecipe> craftingRepair = findFirst(manager, RecipeType.CRAFTING, CraftingTableRepairKitRecipe.class);
     RecipeHolder<TinkerStationRepairRecipe> tinkerRepair = findFirst(manager, TinkerRecipes.tinkerStationType.get(), TinkerStationRepairRecipe.class);
     if (craftingRepair != null && tinkerRepair != null) {
-      Identifier id = craftingRepair.id();
-      List<NamedRecipe<IDisplayCraftingTinkering>> recipes = tinkerRepair.value().getRecipes(tinkerRepair.id(), access);
+      Identifier id = craftingRepair.id().identifier();
+      List<NamedRecipe<IDisplayCraftingTinkering>> recipes = tinkerRepair.value().getRecipes(tinkerRepair.id().identifier(), access);
       List<RecipeHolder<CraftingRecipe>> newRecipes = new ArrayList<>();
       TinkerStationRepairRecipe.setParent(id, recipes);
       for (NamedRecipe<IDisplayCraftingTinkering> recipe : recipes) {
         if (!recipe.recipe().isFiltered()) {
-          newRecipes.add(new RecipeHolder<>(recipe.id(), recipe.recipe()));
+          newRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, recipe.id()), recipe.recipe()));
         }
       }
       if (!recipes.isEmpty()) {
@@ -340,7 +341,7 @@ public class JEIPlugin implements IModPlugin {
   }
 
   /** Gets a list of filtered casting recipes to give to JEI. */
-  private static List<NamedRecipe<IDisplayableCastingRecipe>> getFilteredCastingRecipes(RegistryAccess access, RecipeManager manager, Supplier<? extends RecipeType<ICastingRecipe>> recipeType) {
+  private static List<NamedRecipe<IDisplayableCastingRecipe>> getFilteredCastingRecipes(RegistryAccess access, RecipeAccess manager, Supplier<? extends RecipeType<ICastingRecipe>> recipeType) {
     return FilteredRecipe.filtered(MultiNamedRecipe.getNamedRecipes(access, manager, recipeType.get(), IDisplayableCastingRecipe.class));
   }
 
@@ -349,7 +350,7 @@ public class JEIPlugin implements IModPlugin {
     Level level = Minecraft.getInstance().level;
     assert level != null;
     RegistryAccess access = level.registryAccess();
-    RecipeManager manager = level.getRecipeManager();
+    RecipeAccess manager = level.recipeAccess();
 
     IIngredientManager ingredientManager = registration.getJeiHelpers().getIngredientManager();
     registration.addTypedRecipeManagerPlugin(TConstructJEIConstants.CASTING_BASIN, new CastingRecipeManager(ingredientManager, getFilteredCastingRecipes(access, manager, TinkerRecipes.castingBasinType)));
@@ -361,10 +362,10 @@ public class JEIPlugin implements IModPlugin {
     // copy tinker repair recipes to the crafting table
     RecipeHolder<TinkerStationRepairRecipe> tinkerRepair = findFirst(manager, TinkerRecipes.tinkerStationType.get(), TinkerStationRepairRecipe.class);
     if (tinkerRepair != null) {
-      List<NamedRecipe<IDisplayCraftingTinkering>> recipes = tinkerRepair.value().getRecipes(tinkerRepair.id(), access);
+      List<NamedRecipe<IDisplayCraftingTinkering>> recipes = tinkerRepair.value().getRecipes(tinkerRepair.id().identifier(), access);
       for (NamedRecipe<IDisplayCraftingTinkering> recipe : recipes) {
         if (recipe.recipe().isFiltered()) {
-          craftingRecipes.add(new RecipeHolder<>(recipe.id(), recipe.recipe()));
+          craftingRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, recipe.id()), recipe.recipe()));
         }
       }
     }
@@ -375,7 +376,7 @@ public class JEIPlugin implements IModPlugin {
   }
 
   /** Adds a table as a catalys */
-  private static void addTableCatalyst(IRecipeCatalystRegistration registry, ItemLike table, TagKey<Item> tag, boolean addDefault, mezz.jei.api.recipe.RecipeType<?>... types) {
+  private static void addTableCatalyst(IRecipeCatalystRegistration registry, ItemLike table, TagKey<Item> tag, boolean addDefault, IRecipeType<?>... types) {
     List<ItemStack> list = new ArrayList<>();
     // add default variant
     if (addDefault) list.add(new ItemStack(table));
@@ -383,9 +384,8 @@ public class JEIPlugin implements IModPlugin {
       list.add(stack);
       return false;
     }, table, tag);
-    Consumer<IIngredientAcceptor<?>> ingredientAdder = acceptor -> acceptor.addItemStacks(list);
-    for (mezz.jei.api.recipe.RecipeType<?> type : types) {
-      registry.addRecipeCatalyst(type, ingredientAdder);
+    for (IRecipeType<?> type : types) {
+      registry.addCraftingStations(type, VanillaTypes.ITEM_STACK, list);
     }
   }
 
@@ -396,16 +396,16 @@ public class JEIPlugin implements IModPlugin {
    * @param ownCategory  Category to always add
    * @param type         Molding recipe type
    */
-  private static void addCastingCatalyst(IRecipeCatalystRegistration registry, ItemLike item, mezz.jei.api.recipe.RecipeType<NamedRecipe<IDisplayableCastingRecipe>> ownCategory, RecipeType<MoldingRecipe> type) {
+  private static void addCastingCatalyst(IRecipeCatalystRegistration registry, ItemLike item, IRecipeType<NamedRecipe<IDisplayableCastingRecipe>> ownCategory, RecipeType<MoldingRecipe> type) {
     registry.addRecipeCatalyst(item, ownCategory);
     assert Minecraft.getInstance().level != null;
-    if (!Minecraft.getInstance().level.getRecipeManager().byType(type).isEmpty()) {
+    if (!RecipeLookup.allOfType(Minecraft.getInstance().level.recipeAccess(), type).isEmpty()) {
       registry.addRecipeCatalyst(item, TConstructJEIConstants.MOLDING);
     }
   }
 
   /** Adds all entries from the given modifier tag to catalysts for the given recipe type. */
-  private static void addModifierCatalyst(IRecipeCatalystRegistration registry, TagKey<Modifier> tag, mezz.jei.api.recipe.RecipeType<?>... types) {
+  private static void addModifierCatalyst(IRecipeCatalystRegistration registry, TagKey<Modifier> tag, IRecipeType<?>... types) {
     for (Modifier modifier : ModifierManager.getTagValues(tag)) {
       registry.addRecipeCatalyst(TConstructJEIConstants.MODIFIER_TYPE, new ModifierEntry(modifier, 1), types);
     }
@@ -423,7 +423,7 @@ public class JEIPlugin implements IModPlugin {
 
     // smeltery
     registry.addRecipeCatalyst(TinkerSmeltery.searedMelter, TConstructJEIConstants.MELTING, TConstructJEIConstants.FUEL);
-    registry.addRecipeCatalyst(TinkerSmeltery.searedHeater, RecipeTypes.FUELING, TConstructJEIConstants.FUEL);
+    registry.addRecipeCatalyst(TinkerSmeltery.searedHeater, RecipeTypes.SMELTING_FUEL, TConstructJEIConstants.FUEL);
     addCastingCatalyst(registry, TinkerSmeltery.searedTable, TConstructJEIConstants.CASTING_TABLE, TinkerRecipes.moldingTableType.get());
     addCastingCatalyst(registry, TinkerSmeltery.searedBasin, TConstructJEIConstants.CASTING_BASIN, TinkerRecipes.moldingBasinType.get());
     addTableCatalyst(registry, TinkerSmeltery.smelteryController, TinkerTags.BlockItems.SMELTERY_BRICKS.item(), false, TConstructJEIConstants.MELTING, TConstructJEIConstants.ALLOY, TConstructJEIConstants.ENTITY_MELTING, TConstructJEIConstants.FUEL);
@@ -478,10 +478,6 @@ public class JEIPlugin implements IModPlugin {
         return Blocks.AIR;
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        return Loadables.BLOCK.getString(getSubtypeData(stack, context));
-      }
     };
     registry.registerSubtypeInterpreter(TinkerTables.craftingStation.asItem(), tables);
     registry.registerSubtypeInterpreter(TinkerTables.partBuilder.asItem(), tables);
@@ -511,17 +507,6 @@ public class JEIPlugin implements IModPlugin {
         return null;
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        if (context == UidContext.Ingredient) {
-          Block block = RetexturedHelper.getTexture(stack);
-          if (block != Blocks.AIR) {
-            return '#' + RetexturedHelper.getTextureName(block);
-          }
-          return ToolPartSubtypeInterpreter.INSTANCE.getLegacyStringSubtypeInfo(stack, UidContext.Ingredient);
-        }
-        return "";
-      }
     };
     registry.registerSubtypeInterpreter(TinkerTables.tinkersAnvil.asItem(), anvils);
     registry.registerSubtypeInterpreter(TinkerTables.scorchedAnvil.asItem(), anvils);
@@ -544,10 +529,6 @@ public class JEIPlugin implements IModPlugin {
         return FluidComponents.get(stack).fluid();
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        return Loadables.FLUID.getString(getSubtypeData(stack, context));
-      }
     });
     ISubtypeInterpreter<ItemStack> tankInterpreter = new ISubtypeInterpreter<>() {
       @Override
@@ -555,10 +536,6 @@ public class JEIPlugin implements IModPlugin {
         return SimpleFluidContent.get(stack).getFluid();
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        return Loadables.FLUID.getString(getSubtypeData(stack, context));
-      }
     };
     for (TankType type : TankType.values()) {
       registry.registerSubtypeInterpreter(TinkerSmeltery.searedTank.get(type).asItem(), tankInterpreter);
@@ -577,11 +554,6 @@ public class JEIPlugin implements IModPlugin {
         return CreativeSlotItem.getSlot(stack);
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        SlotType slotType = getSubtypeData(stack, context);
-        return slotType != null ? slotType.getName() : "";
-      }
     });
     registry.registerSubtypeInterpreter(TinkerModifiers.modifierCrystal.get(), new ISubtypeInterpreter<>() {
       @Override
@@ -589,10 +561,6 @@ public class JEIPlugin implements IModPlugin {
         return ModifierCrystalItem.getModifier(stack).id();
       }
 
-      @Override
-      public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-        return getSubtypeData(stack, context).toString();
-      }
     });
   }
 
@@ -618,8 +586,8 @@ public class JEIPlugin implements IModPlugin {
    * @param remove  List of ingredients to remove for batching
    * @param fluid   Fluid to remove
    */
-  private static void removeFluid(List<FluidStack> remove, Fluid fluid) {
-    remove.add(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+  private static void removeFluid(List<IJeiFluidIngredient> remove, Fluid fluid) {
+    remove.add(JeiFluids.of(new FluidStack(fluid, FluidType.BUCKET_VOLUME)));
   }
 
   @Override
@@ -703,7 +671,7 @@ public class JEIPlugin implements IModPlugin {
 
     // fluid hiding, buckets are hidden via the creative tab logic
     // hide compat that is not present
-    List<FluidStack> removeFluids = new ArrayList<>();
+    List<IJeiFluidIngredient> removeFluids = new ArrayList<>();
     for (SmelteryCompat compat : SmelteryCompat.values()) {
       // if none of the tags exist, remove the fluid
       if (!compat.isPresent()) {
@@ -731,16 +699,16 @@ public class JEIPlugin implements IModPlugin {
     if (!showItems.isEmpty()) {
       visibility.unhideIngredients(VanillaTypes.ITEM_STACK, showItems, Set.of(UidContext.Ingredient));
     }
-    manager.removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, removeFluids);
+    manager.removeIngredientsAtRuntime(JeiFluids.TYPE, removeFluids);
 
     // hide easter egg recipes
     Level level = SafeClientAccess.getLevel();
     if (level != null) {
-      RecipeManager recipes = level.getRecipeManager();
+      RecipeAccess recipes = level.recipeAccess();
       @SuppressWarnings("unchecked")
       List<RecipeHolder<CraftingRecipe>> easterEggs = Arrays.stream(EASTER_EGG_RECIPES)
-        .flatMap(id -> recipes.byKey(id).stream())
-        .filter(recipe -> recipe.value() instanceof CraftingRecipe)
+        .map(id -> RecipeLookup.byKey(recipes, id))
+        .filter(recipe -> recipe != null && recipe.value() instanceof CraftingRecipe)
         .map(recipe -> (RecipeHolder<CraftingRecipe>) recipe)
         .toList();
       if (!easterEggs.isEmpty()) {

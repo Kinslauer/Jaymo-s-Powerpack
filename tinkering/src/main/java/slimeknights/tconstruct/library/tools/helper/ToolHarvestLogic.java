@@ -114,49 +114,47 @@ public class ToolHarvestLogic {
    * @param tool      Tool instance
    * @param stack     Stack instance for vanilla functions
    * @param context   Harvest context
-   * @param useLastXP If true, fetches the XP from {@link BlockSideHitListener} instead of firing the event. Prevents firing {@link com.jaymostinkering.neo.event.level.BlockEvent.BreakEvent} twice.
+   * @param asked     If true, other mods were already asked whether the block may be broken, as vanilla asks for the block a player mines
    * @return  True if broken
    */
-  protected static boolean breakBlock(ToolStackView tool, ItemStack stack, ToolHarvestContext context, boolean useLastXP) {
-    // have to rerun the event to get the EXP, also ensures extra blocks broken get EXP properly
+  protected static boolean breakBlock(ToolStackView tool, ItemStack stack, ToolHarvestContext context, boolean asked) {
+    // extra blocks are asked about one by one, so protected ones stay; experience comes with the block's own drops
     ServerPlayer player = Objects.requireNonNull(context.getPlayer());
     ServerLevel world = context.getWorld();
     BlockPos pos = context.getPos();
     GameType type = player.gameMode.getGameModeForPlayer();
-    int exp = useLastXP ? BlockSideHitListener.getLastXP(player) : EventHooks.onBlockBreakEvent(world, type, player, pos);
-    if (exp == -1) {
+    if (!asked && !EventHooks.mayBreakBlock(world, player, pos)) {
       return false;
     }
     // checked after the Forge hook, so we have to recheck
-    // TODO: is this needed? Seems its called inside ForgeHooks.onBlockBreakEvent
     if (player.blockActionRestricted(world, pos, type)) {
       return false;
     }
 
     // creative just removes the block
+    BlockState state = context.getState();
+    BlockEntity te = world.getBlockEntity(pos); // ensures tile entity is fetched so it's around for afterBlockBreak
     if (player.isCreative()) {
-      removeBlock(tool, context);
+      if (removeBlock(tool, context)) {
+        EventHooks.onBlockBroken(world, player, pos, state, te);
+      }
       return true;
     }
 
     // determine damage to do
-    BlockState state = context.getState();
     int damage = getDamage(tool, world, pos, state);
 
     // remove the block
     boolean canHarvest = context.canHarvest();
-    BlockEntity te = canHarvest ? world.getBlockEntity(pos) : null; // ensures tile entity is fetched so it's around for afterBlockBreak
     boolean removed = removeBlock(tool, context);
+    if (removed) {
+      EventHooks.onBlockBroken(world, player, pos, state, te);
+    }
 
     // harvest drops
     Block block = state.getBlock();
     if (removed && canHarvest) {
       block.playerDestroy(world, player, pos, state, te, stack);
-    }
-
-    // drop XP
-    if (removed && exp > 0) {
-      block.popExperience(world, pos, exp);
     }
 
     // handle modifiers if not broken

@@ -13,13 +13,13 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.gui.widgets.IRecipeWidget;
 import mezz.jei.api.gui.widgets.IRecipeWidgetTooltipCallback;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,6 +28,7 @@ import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.mantle.plugin.jei.NamedRecipeCategory;
 import slimeknights.mantle.recipe.NamedRecipe;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 import slimeknights.tconstruct.library.recipe.melting.IDisplayableMeltingRecipe;
@@ -60,7 +61,7 @@ public abstract class AbstractMeltingCategory extends NamedRecipeCategory<IDispl
   protected final IDrawableStatic tankOverlay;
   protected final IDrawableStatic plus;
 
-  public AbstractMeltingCategory(IGuiHelper helper, RecipeType<NamedRecipe<IDisplayableMeltingRecipe>> recipeType, Component title, IDrawable icon) {
+  public AbstractMeltingCategory(IGuiHelper helper, IRecipeType<NamedRecipe<IDisplayableMeltingRecipe>> recipeType, Component title, IDrawable icon) {
     super(recipeType, title, icon, 132, 40);
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 0, 132, 40);
     this.tankOverlay = helper.createDrawable(BACKGROUND_LOC, 132, 0, 32, 32);
@@ -103,7 +104,7 @@ public abstract class AbstractMeltingCategory extends NamedRecipeCategory<IDispl
   }
 
   @Override
-  public void draw(NamedRecipe<IDisplayableMeltingRecipe> recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+  public void draw(NamedRecipe<IDisplayableMeltingRecipe> recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     background.draw(graphics);
   }
 
@@ -135,7 +136,7 @@ public abstract class AbstractMeltingCategory extends NamedRecipeCategory<IDispl
   private record MeltingArrowTooltip(IDisplayableMeltingRecipe recipe, IRecipeSlotDrawable fluidSlot) implements IRecipeWidgetTooltipCallback {
     @Override
     public void onTooltip(ITooltipBuilder tooltip) {
-      FluidStack fluid = fluidSlot.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+      FluidStack fluid = JeiFluids.displayed(fluidSlot);
       tooltip.add(Component.translatable(KEY_COOLING_TIME, recipe.getTime(fluid) / 4));
     }
   }
@@ -143,10 +144,10 @@ public abstract class AbstractMeltingCategory extends NamedRecipeCategory<IDispl
   /** Widget to display dynamic temperature with respect to the recipe */
   private record TemperatureWidget(ScreenPosition getPosition, int width, IDisplayableMeltingRecipe recipe, IRecipeSlotDrawable fluidSlot, Font font) implements IRecipeWidget {
     @Override
-    public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
-      FluidStack fluid = fluidSlot.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+    public void drawWidget(GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+      FluidStack fluid = JeiFluids.displayed(fluidSlot);
       Component temperature = Component.translatable(KEY_TEMPERATURE, recipe.getTemperature(fluid));
-      graphics.drawString(font, temperature, (width - font.width(temperature)) / 2, 0, Color.GRAY.getRGB(), false);
+      GuiUtil.text(graphics, font, temperature, (width - font.width(temperature)) / 2, 0, Color.GRAY.getRGB(), false);
     }
   }
 }

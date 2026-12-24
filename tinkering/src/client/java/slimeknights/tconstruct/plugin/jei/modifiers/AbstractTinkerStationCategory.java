@@ -11,12 +11,13 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.plugin.jei.NamedRecipeCategory;
 import slimeknights.mantle.recipe.NamedRecipe;
+import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.RecipeResult;
 import slimeknights.tconstruct.library.recipe.tinkerstation.IDisplayTinkerStationRecipe;
@@ -47,7 +48,7 @@ public abstract class AbstractTinkerStationCategory<T extends IDisplayTinkerStat
    * @param title       Category title
    * @param icon        Category icon
    */
-  public AbstractTinkerStationCategory(IGuiHelper helper, RecipeType<NamedRecipe<T>> recipeType, Component title, IDrawable icon) {
+  public AbstractTinkerStationCategory(IGuiHelper helper, IRecipeType<NamedRecipe<T>> recipeType, Component title, IDrawable icon) {
     super(recipeType, title, icon, 128, 77);
     this.slotIcons = new IDrawable[6];
     for (int i = 0; i < 6; i++) {
@@ -144,7 +145,8 @@ public abstract class AbstractTinkerStationCategory<T extends IDisplayTinkerStat
       // fetch inputs with respect to current focus
       List<List<ItemStack>> inputs = new ArrayList<>(maxInput);
       for (int i = 0; i < maxInput; i++) {
-        inputs.add(recipe.getDisplayItems(i, focusStack, focusOutput));
+        // a tool part without a material draws as nothing, so show one that has a material
+        inputs.add(recipe.getDisplayItems(i, focusStack, focusOutput).stream().map(ToolBuildHandler::getDisplayPart).toList());
       }
 
       return new RecipeLayout(toolWithoutModifier, toolWithModifier, inputs);
@@ -182,7 +184,7 @@ public abstract class AbstractTinkerStationCategory<T extends IDisplayTinkerStat
 
     // hack: if a single part tool is in the recipe, add variants of it as invisible ingredients
     boolean isCatalyst = isToolCatalyst(recipe);
-    RecipeIngredientRole withoutModifierRole = isCatalyst ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT;
+    RecipeIngredientRole withoutModifierRole = isCatalyst ? RecipeIngredientRole.CRAFTING_STATION : RecipeIngredientRole.INPUT;
 
     // add tool slots
     List<ItemStack> toolWithoutModifier = layout.toolWithoutModifier;

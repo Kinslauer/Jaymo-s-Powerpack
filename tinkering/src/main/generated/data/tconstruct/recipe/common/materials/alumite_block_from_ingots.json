@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "tconstruct:alumite_block",
+  "key": {
+    "#": "#c:ingots/alumite",
+    "*": "tconstruct:alumite_ingot"
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "id": "tconstruct:alumite_block"
+  }
+}

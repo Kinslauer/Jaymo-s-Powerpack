@@ -99,7 +99,7 @@ public class PartBuilderCategory extends NamedRecipeCategory<IDisplayPartBuilder
     }
     List<ItemStack> patternItems = recipe.getPatternItems();
     boolean reusablePattern = !patternItems.isEmpty() && patternItems.stream().allMatch(stack -> stack.is(TinkerTags.Items.REUSABLE_PATTERNS));
-    builder.addSlot(reusablePattern ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT, 4, 16)
+    builder.addSlot(reusablePattern ? RecipeIngredientRole.CRAFTING_STATION : RecipeIngredientRole.INPUT, 4, 16)
       .addItemStacks(patternItems).setStandardSlotBackground().addRichTooltipCallback(patternTooltip);
     // patterns
     List<Pattern> patterns = recipe.getPatterns();

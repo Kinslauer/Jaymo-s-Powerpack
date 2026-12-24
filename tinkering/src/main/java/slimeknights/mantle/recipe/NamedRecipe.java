@@ -2,7 +2,9 @@ package slimeknights.mantle.recipe;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -63,5 +65,11 @@ public interface NamedRecipe<T> {
     public Wrapped(Identifier id, T recipe) {
       this(id, List.of(id), recipe);
     }
+  }
+
+  /** Makes an ID for a recipe's page about one item, as two pages with the same ID are one bookmark in JEI */
+  static Identifier idFor(Identifier id, ItemLike item) {
+    Identifier key = BuiltInRegistries.ITEM.getKey(item.asItem());
+    return id.withSuffix("/" + key.getNamespace() + "/" + key.getPath());
   }
 }

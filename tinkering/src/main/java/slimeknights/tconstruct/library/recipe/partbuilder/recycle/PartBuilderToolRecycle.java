@@ -251,7 +251,7 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, MultiNamedRec
             return Stream.empty();
           }
           Collection<IMaterialItem> partItems = parts.keySet();
-          return Stream.of(NamedRecipe.<IDisplayPartBuilderRecipe>of(id, new DisplayRecipe(parts,
+          return Stream.of(NamedRecipe.<IDisplayPartBuilderRecipe>of(NamedRecipe.idFor(id, stack.getItem()), List.of(id), new DisplayRecipe(parts,
             partItems.stream().map(Pattern::fromItem).toList(),
             patternItems,
             List.of(IModifiableDisplay.getDisplayStack(stack)),

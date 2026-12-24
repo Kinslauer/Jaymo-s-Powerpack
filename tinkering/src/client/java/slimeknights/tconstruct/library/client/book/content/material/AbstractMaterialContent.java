@@ -1,10 +1,10 @@
 package slimeknights.tconstruct.library.client.book.content.material;
 
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import com.google.common.collect.Lists;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
@@ -60,7 +60,6 @@ import slimeknights.tconstruct.tools.TinkerToolParts;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map.Entry;
@@ -159,7 +158,7 @@ public abstract class AbstractMaterialContent extends PageContent {
       // not using #getItems or #addItems as we want to keep count of 1
       repairStacks = MaterialRecipeCache.getRecipes(materialVariant.id())
         .stream()
-        .flatMap(recipe -> Arrays.stream(recipe.getIngredient().getItems()))
+        .flatMap(recipe -> IngredientStacks.of(recipe.getIngredient()).stream())
         .toList();
       // no repair items? use the fallbacks
       if (repairStacks.isEmpty()) {
@@ -448,7 +447,7 @@ public abstract class AbstractMaterialContent extends PageContent {
   protected void addDescription(int x, int y, List<BookElement> list) {
     // inspirational quote, or boring description text
     String textKey = getTextKey(materialVariant.material());
-    if (I18n.exists(textKey)) {
+    if (Language.getInstance().has(textKey)) {
       // using forge instead of I18n.format as that prevents % from being interpreted as a format key
       String translated = Language.getInstance().getOrDefault(textKey);
       if (!detailed ) {

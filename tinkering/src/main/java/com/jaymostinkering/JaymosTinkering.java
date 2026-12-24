@@ -25,6 +25,8 @@ import slimeknights.tconstruct.world.WorldEvents;
  */
 public final class JaymosTinkering implements ModInitializer {
   public static final String MOD_ID = "jaymostinkering";
+  /** The mod's name as shown to players, the same as in fabric.mod.json */
+  public static final String NAME = "Jaymo's Tinkering";
 
   @Override
   public void onInitialize() {

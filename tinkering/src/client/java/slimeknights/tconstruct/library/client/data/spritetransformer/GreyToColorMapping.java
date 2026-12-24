@@ -28,11 +28,11 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.ToIntFunction;
 
-import static net.minecraft.util.ARGB.ABGR32.alpha;
-import static net.minecraft.util.ARGB.ABGR32.blue;
-import static net.minecraft.util.ARGB.ABGR32.color;
-import static net.minecraft.util.ARGB.ABGR32.green;
-import static net.minecraft.util.ARGB.ABGR32.red;
+import static net.minecraft.util.ARGB.alpha;
+import static net.minecraft.util.ARGB.blue;
+import static net.minecraft.util.ARGB.color;
+import static net.minecraft.util.ARGB.green;
+import static net.minecraft.util.ARGB.red;
 
 /** Color mcom.mojang.blaze3d.platform.NativeImager each value */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -88,7 +88,7 @@ public class GreyToColorMapping implements IColorMapping {
 
   /** Serializes a color to JSON */
   public static JsonElement serializeColor(int color) {
-    return ColorLoadable.ALPHA.serialize(Util.translateColorBGR(color));
+    return ColorLoadable.ALPHA.serialize(color);
   }
 
   /** Serializes the palette */
@@ -144,7 +144,7 @@ public class GreyToColorMapping implements IColorMapping {
           int color = ColorLoadable.ALPHA.getIfPresent(palettePair, "color");
           // ensure we have 0
           if (i == 0 && grey != 0) {
-            paletteBuilder.addABGR(0, 0xFF000000);
+            paletteBuilder.addARGB(0, 0xFF000000);
           }
           paletteBuilder.addARGB(grey, color);
         }
@@ -159,7 +159,7 @@ public class GreyToColorMapping implements IColorMapping {
           int color = ColorLoadable.ALPHA.convert(entry.getValue(), "color");
           // ensure we have 0
           if (first && grey != 0) {
-            paletteBuilder.addABGR(0, 0xFF000000);
+            paletteBuilder.addARGB(0, 0xFF000000);
           }
           first = false;
           paletteBuilder.addARGB(grey, color);
@@ -178,7 +178,7 @@ public class GreyToColorMapping implements IColorMapping {
 
   /** Creates a new grey to color builder starting with greyscale 0 as white */
   public static Builder builderFromBlack() {
-    return builder().addABGR(0, 0xFF000000);
+    return builder().addARGB(0, 0xFF000000);
   }
 
   /**
@@ -218,17 +218,10 @@ public class GreyToColorMapping implements IColorMapping {
       lastGrey = grey;
     }
 
-    /** Adds a color to the palette in ABGR format */
-    public Builder addABGR(int grey, int color) {
-      checkGrey(grey);
-      builder.add(new ColorMapping(grey, color));
-      return this;
-    }
-
     /** Adds a color to the palette in ARGB format */
     public Builder addARGB(int grey, int color) {
       checkGrey(grey);
-      builder.add(new ColorMapping(grey, Util.translateColorBGR(color)));
+      builder.add(new ColorMapping(grey, color));
       return this;
     }
 
@@ -275,7 +268,7 @@ public class GreyToColorMapping implements IColorMapping {
     int red   = interpolate(red(colorBefore),   red(colorAfter),   diff, divisor);
     int green = interpolate(green(colorBefore), green(colorAfter), diff, divisor);
     int blue  = interpolate(blue(colorBefore),  blue(colorAfter),  diff, divisor);
-    return color(alpha, blue, green, red);
+    return color(alpha, red, green, blue);
   }
 
   /** Gets the largest grey value for the given color */
@@ -287,19 +280,17 @@ public class GreyToColorMapping implements IColorMapping {
   public static int scaleColor(int original, int newColor, int grey) {
     // if the original color was partially transparent, set the alpha
     int alpha = alpha(original);
-    if (alpha < 255) newColor = (newColor & 0x00FFFFFF) | ((alpha * alpha(newColor) / 255) << 24);
+    // grey is based on largest, so scale down as needed: if any of RGB are lower than the max, scale it down
+    return color(
+      alpha < 255 ? alpha * alpha(newColor) / 255 : alpha(newColor),
+      scaleChannel(red(newColor), red(original), grey),
+      scaleChannel(green(newColor), green(original), grey),
+      scaleChannel(blue(newColor), blue(original), grey));
+  }
 
-    // grey is based on largest, so scale down as needed
-    // if any of RGB are lower than the max, scale it down
-    int red = red(original);
-    if (red   < grey) newColor = (newColor & 0xFFFFFF00) | (((newColor & 0x000000FF) * red   / grey) & 0x000000FF);
-    int green = green(original);
-    if (green < grey) newColor = (newColor & 0xFFFF00FF) | (((newColor & 0x0000FF00) * green / grey) & 0x0000FF00);
-    int blue = blue(original);
-    if (blue  < grey) newColor = (newColor & 0xFF00FFFF) | (((newColor & 0x00FF0000) * blue  / grey) & 0x00FF0000);
-
-    // final color
-    return newColor;
+  /** Scales one channel of the new color by how far the original's is below its grey value */
+  private static int scaleChannel(int channel, int original, int grey) {
+    return original < grey ? channel * original / grey : channel;
   }
 
   /** Gets the color value without using the cache */

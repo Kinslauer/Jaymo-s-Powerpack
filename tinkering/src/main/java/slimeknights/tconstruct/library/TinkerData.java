@@ -134,9 +134,6 @@ public class TinkerData {
   /** Last hit face from the block break event. Access through {@link slimeknights.tconstruct.library.utils.BlockSideHitListener}. */
   @Internal
   public static final DeferredAttachment<Direction> LAST_HIT_FACE = ATTACHMENTS.registerType("last_hit_face", () -> AttachmentType.builder(e -> Direction.UP));
-  /** Last XP from the block break event. Access through {@link slimeknights.tconstruct.library.utils.BlockSideHitListener}. */
-  @Internal
-  public static final DeferredAttachment<Integer> LAST_BLOCK_XP = ATTACHMENTS.registerType("last_block_xp", () -> AttachmentType.builder(e -> 0));
 
 
   /** Multiplier for FOV clientside. See {@link slimeknights.tconstruct.tools.modules.FovModule} */

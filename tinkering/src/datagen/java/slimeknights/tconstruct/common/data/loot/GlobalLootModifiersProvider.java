@@ -96,6 +96,7 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
     addLustrous("gold", false);
     addLustrous("copper", false);
     addLustrous("cobalt", false);
+    addLustrous("ardite", false);
     addLustrous("netherite_scrap", false);
     for (SmelteryCompat compat : SmelteryCompat.values()) {
       if (compat.getType() == CompatType.ORE) {

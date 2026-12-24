@@ -7,7 +7,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -63,16 +63,16 @@ public final class CategoryUtil {
         T ingredient = fluids.get(i);
         slotConsumer.accept(builder.addSlot(role.apply(ingredient), fluidX, y)
           .addRichTooltipCallback(tooltip.apply(ingredient))
-          .setFluidRenderer(maxAmount, false, width, height)
-          .addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient)));
+          .setFluidRenderer(JeiFluids.capacity(maxAmount), false, width, height)
+          .addIngredients(JeiFluids.TYPE, JeiFluids.of(mapper.apply(ingredient))));
       }
       // for the last, the width is the full remaining width
       int fluidX = x + last * width;
       T ingredient = fluids.get(last);
       slotConsumer.accept(builder.addSlot(role.apply(ingredient), fluidX, y)
         .addRichTooltipCallback(tooltip.apply(ingredient))
-        .setFluidRenderer(maxAmount, false, totalWidth - (width * last), height)
-        .addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient)));
+        .setFluidRenderer(JeiFluids.capacity(maxAmount), false, totalWidth - (width * last), height)
+        .addIngredients(JeiFluids.TYPE, JeiFluids.of(mapper.apply(ingredient))));
     }
     return maxAmount;
   }

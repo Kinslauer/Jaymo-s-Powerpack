@@ -112,12 +112,14 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
 
     // ores
     this.dropSelf(TinkerMaterials.cobalt.get());
+    this.dropSelf(TinkerMaterials.ardite.get());
     this.dropSelf(TinkerMaterials.steel.get());
     // tier 3
     this.dropSelf(TinkerMaterials.slimesteel.get());
     this.dropSelf(TinkerMaterials.amethystBronze.get());
     this.dropSelf(TinkerMaterials.roseGold.get());
     this.dropSelf(TinkerMaterials.pigIron.get());
+    this.dropSelf(TinkerMaterials.alumite.get());
     // tier 4
     this.dropSelf(TinkerMaterials.manyullyn.get());
     this.dropSelf(TinkerMaterials.hepatizon.get());
@@ -166,6 +168,8 @@ public class BlockLootTableProvider extends FabricBlockLootSubProvider {
   private void addWorld() {
     this.add(TinkerWorld.cobaltOre.get(), block -> createOreDrop(block, TinkerWorld.rawCobalt.asItem()));
     this.dropSelf(TinkerWorld.rawCobaltBlock.get());
+    this.add(TinkerWorld.arditeOre.get(), block -> createOreDrop(block, TinkerWorld.rawArdite.asItem()));
+    this.dropSelf(TinkerWorld.rawArditeBlock.get());
     TinkerWorld.heads.forEach(this::dropSelf);
 
     // slime blocks

@@ -225,6 +225,8 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
       with.accept(MaterialIds.amethystBronze);
       with.accept(MaterialIds.pigIron);
       with.accept(MaterialIds.cobalt);
+      with.accept(MaterialIds.ardite);
+      with.accept(MaterialIds.alumite);
       with.accept(MaterialIds.darkthread);
       with.accept(MaterialIds.ichorskin);
       // tier 4

@@ -14,7 +14,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -25,9 +24,9 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.client.data.material.AbstractMaterialSpriteProvider.MaterialSpriteInfo;
-import slimeknights.tconstruct.library.client.data.material.AbstractPartSpriteProvider.PartSpriteInfo;
-import slimeknights.tconstruct.library.client.data.material.GeneratorPartTextureJsonGenerator.StatOverride;
+import slimeknights.tconstruct.library.client.data.material.MaterialSpriteInfo;
+import slimeknights.tconstruct.library.client.data.material.PartSpriteInfo;
+import slimeknights.tconstruct.library.client.data.material.StatOverride;
 import slimeknights.tconstruct.library.client.data.material.MaterialPartTextureGenerator;
 import slimeknights.tconstruct.library.client.data.util.AbstractSpriteReader;
 import slimeknights.tconstruct.library.client.data.util.ResourceManagerSpriteReader;
@@ -73,7 +72,7 @@ public class ClientGeneratePartTexturesCommand {
     try {
       ResourceManager manager = Minecraft.getInstance().getResourceManager();
       // the forge mod bus is annoying, but stuck using it due to the normal bus not existing at datagen time
-      MaterialPartTextureGenerator.runCallbacks(null, manager);
+      MaterialPartTextureGenerator.runCallbacks(manager);
 
       Player player = Minecraft.getInstance().player;
 
@@ -81,7 +80,7 @@ public class ClientGeneratePartTexturesCommand {
       GeneratorConfiguration generatorConfig = loadGeneratorConfig(manager);
       if (generatorConfig.sprites.isEmpty()) {
         if (player != null) {
-          player.displayClientMessage(NO_PARTS, false);
+          player.sendSystemMessage(NO_PARTS);
         }
         return;
       }
@@ -94,7 +93,7 @@ public class ClientGeneratePartTexturesCommand {
       List<MaterialSpriteInfo> materialSprites = loadMaterialRenderInfoGenerators(manager, validMaterialId);
       if (materialSprites.isEmpty()) {
         if (player != null) {
-          player.displayClientMessage(NO_MATERIALS, false);
+          player.sendSystemMessage(NO_MATERIALS);
         }
         return;
       }
@@ -148,16 +147,16 @@ public class ClientGeneratePartTexturesCommand {
       // success message
       long deltaTime = System.nanoTime() - time;
       int count = generated.getValue();
-      MaterialPartTextureGenerator.runCallbacks(null, null);
+      MaterialPartTextureGenerator.runCallbacks(null);
       log.info("Finished generating {} textures in {} ms", count, deltaTime / 1000000f);
       if (Minecraft.getInstance().player != null) {
-        Minecraft.getInstance().player.displayClientMessage(Component.translatable(SUCCESS_KEY, count, (deltaTime / 1000000) / 1000f, GeneratePackHelper.getOutputComponent(path.toFile())), false);
+        Minecraft.getInstance().player.sendSystemMessage(Component.translatable(SUCCESS_KEY, count, (deltaTime / 1000000) / 1000f, GeneratePackHelper.getOutputComponent(path.toFile())));
       }
     } catch (Exception e) {
       long deltaTime = System.nanoTime() - time;
       log.error("Failed to generate part textures after {} ms", deltaTime / 1000000f, e);
       if (Minecraft.getInstance().player != null) {
-        Minecraft.getInstance().player.displayClientMessage(Component.translatable(FAILURE_KEY, (deltaTime / 1000000) / 1000f, e.getMessage()).withStyle(ChatFormatting.RED), false);
+        Minecraft.getInstance().player.sendSystemMessage(Component.translatable(FAILURE_KEY, (deltaTime / 1000000) / 1000f, e.getMessage()).withStyle(ChatFormatting.RED));
       }
     }
   }
@@ -278,8 +277,7 @@ public class ClientGeneratePartTexturesCommand {
    */
   private static List<MaterialSpriteInfo> loadMaterialRenderInfoGenerators(ResourceManager manager, Predicate<MaterialVariantId> validMaterialId) {
     // first, we need to fetch all relevant JSON files
-    Map<Identifier,JsonElement> jsons = new HashMap<>();
-    SimpleJsonResourceReloadListener.scanDirectory(manager, MaterialRenderInfoLoader.FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    Map<Identifier,JsonElement> jsons = MaterialRenderInfoLoader.readFiles(manager);
     // final results map from texture name to sprite info
     Map<Identifier,MaterialSpriteInfo> builder = new HashMap<>();
 

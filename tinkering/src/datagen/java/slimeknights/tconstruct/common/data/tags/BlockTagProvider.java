@@ -81,6 +81,8 @@ public class BlockTagProvider extends BlockTagProviderExtension {
   private void addCommon() {
     // ores
     addMetalTags(TinkerMaterials.cobalt, true);
+    addMetalTags(TinkerMaterials.ardite, true);
+    addMetalTags(TinkerMaterials.alumite, true);
     addMetalTags(TinkerMaterials.steel, true);
     // tier 3
     addMetalTags(TinkerMaterials.slimesteel, true); // beacon: skyslime and seared stone are expensive enough
@@ -158,6 +160,7 @@ public class BlockTagProvider extends BlockTagProviderExtension {
         .addTag(TinkerMaterials.amethystBronze.getBlockTag())
         .addTag(TinkerMaterials.roseGold.getBlockTag())
         .addTag(TinkerMaterials.pigIron.getBlockTag())
+        .addTag(TinkerMaterials.alumite.getBlockTag())
         // tier 4
         .addTag(TinkerMaterials.cinderslime.getBlockTag())
         .addTag(TinkerMaterials.queensSlime.getBlockTag())
@@ -216,6 +219,7 @@ public class BlockTagProvider extends BlockTagProviderExtension {
     // just logs for lumber axe, but modpack makers can add more
     this.tag(TinkerTags.Blocks.TREE_LOGS).addTag(BlockTags.LOGS);
     // blocks that drop gold and should drop more gold
+    this.tag(TinkerTags.Blocks.STONEFED_ROCK).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.BASE_STONE_NETHER).add(Blocks.COBBLESTONE, Blocks.COBBLED_DEEPSLATE, Blocks.MOSSY_COBBLESTONE);
     this.tag(TinkerTags.Blocks.CHRYSOPHILITE_ORES).addTag(Tags.Blocks.ORES_GOLD).add(Blocks.GILDED_BLACKSTONE);
   }
 
@@ -223,11 +227,13 @@ public class BlockTagProvider extends BlockTagProviderExtension {
   private void addWorld() {
     // ores
     this.tag(TinkerTags.BlockItems.ORES_COBALT).add(TinkerWorld.cobaltOre.get());
-    this.tag(Tags.Blocks.ORES).addTag(TinkerTags.BlockItems.ORES_COBALT);
-    this.tag(Tags.Blocks.ORES_IN_GROUND_NETHERRACK).add(TinkerWorld.cobaltOre.get());
-    this.tag(Tags.Blocks.ORE_RATES_SINGULAR).add(TinkerWorld.cobaltOre.get());
+    this.tag(TinkerTags.BlockItems.ORES_ARDITE).add(TinkerWorld.arditeOre.get());
+    this.tag(Tags.Blocks.ORES).addTag(TinkerTags.BlockItems.ORES_COBALT).addTag(TinkerTags.BlockItems.ORES_ARDITE);
+    this.tag(Tags.Blocks.ORES_IN_GROUND_NETHERRACK).add(TinkerWorld.cobaltOre.get(), TinkerWorld.arditeOre.get());
+    this.tag(Tags.Blocks.ORE_RATES_SINGULAR).add(TinkerWorld.cobaltOre.get(), TinkerWorld.arditeOre.get());
     this.tag(TinkerTags.BlockItems.RAW_BLOCK_COBALT).add(TinkerWorld.rawCobaltBlock.get());
-    this.tag(Tags.Blocks.STORAGE_BLOCKS).addTag(TinkerTags.BlockItems.RAW_BLOCK_COBALT).add(TinkerToolParts.fakeStorageBlock.get());
+    this.tag(TinkerTags.BlockItems.RAW_BLOCK_ARDITE).add(TinkerWorld.rawArditeBlock.get());
+    this.tag(Tags.Blocks.STORAGE_BLOCKS).addTag(TinkerTags.BlockItems.RAW_BLOCK_COBALT).addTag(TinkerTags.BlockItems.RAW_BLOCK_ARDITE).add(TinkerToolParts.fakeStorageBlock.get());
 
     // allow the enderman to hold more blocks
     BlockItemTagAppender endermanHoldable = this.tag(BlockTags.ENDERMAN_HOLDABLE);
@@ -467,6 +473,7 @@ public class BlockTagProvider extends BlockTagProviderExtension {
     tagBlocks(MINEABLE_WITH_AXE, NEEDS_DIAMOND_TOOL, TinkerMaterials.nahuatl);
     tagBlocks(MINEABLE_WITH_PICKAXE, NEEDS_IRON_TOOL,
       TinkerWorld.cobaltOre, TinkerWorld.rawCobaltBlock, TinkerMaterials.steel, TinkerMaterials.cobalt,
+      TinkerWorld.arditeOre, TinkerWorld.rawArditeBlock, TinkerMaterials.ardite, TinkerMaterials.alumite,
       TinkerMaterials.slimesteel, TinkerMaterials.cinderslime, TinkerMaterials.amethystBronze,
       TinkerMaterials.roseGold, TinkerMaterials.pigIron, TinkerToolParts.fakeStorageBlock);
     tagBlocks(MINEABLE_WITH_PICKAXE, NEEDS_DIAMOND_TOOL, TinkerMaterials.queensSlime, TinkerMaterials.manyullyn, TinkerMaterials.hepatizon);

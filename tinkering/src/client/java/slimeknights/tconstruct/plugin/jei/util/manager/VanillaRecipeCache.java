@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.util.manager;
 
 import mezz.jei.api.ingredients.IIngredientHelper;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -14,7 +15,7 @@ import java.util.function.Predicate;
 public class VanillaRecipeCache<T extends Recipe<?> & FilteredItemRecipe> extends AbstractRecipeCache<RecipeHolder<T>, ItemStack> {
   private final boolean output;
   public VanillaRecipeCache(IIngredientHelper<ItemStack> helper, List<RecipeHolder<T>> recipes, boolean output) {
-    super(helper, recipes);
+    super(stack -> helper.getUid(stack, UidContext.Recipe), recipes);
     this.output = output;
   }
 

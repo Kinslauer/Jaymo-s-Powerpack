@@ -238,6 +238,7 @@ import slimeknights.tconstruct.tools.modules.cosmetic.DyeModule;
 import slimeknights.tconstruct.tools.modules.cosmetic.EmbellishmentModule;
 import slimeknights.tconstruct.tools.modules.cosmetic.TrimModule;
 import slimeknights.tconstruct.tools.modules.durability.OverburnModule;
+import slimeknights.tconstruct.tools.modules.durability.RepairOnBreakModule;
 import slimeknights.tconstruct.tools.modules.durability.ShareDurabilityModule;
 import slimeknights.tconstruct.tools.modules.durability.ToolDamageRangeModule;
 import slimeknights.tconstruct.tools.modules.interaction.BrushModule;
@@ -1289,6 +1290,23 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
       .addModule(StatBoostModule.multiplyBase(ToolStats.ATTACK_DAMAGE).eachLevel(0.05f))
       .addModule(StatBoostModule.add(ToolStats.PROJECTILE_DAMAGE).eachLevel(0.25f))
       .addModule(StatBoostModule.add(ToolStats.ARMOR_TOUGHNESS).eachLevel(1));
+    // a point back for about one rock in seven
+    buildModifier(ModifierIds.stonefed).addModule(new RepairOnBreakModule(BlockPredicate.tag(TinkerTags.Blocks.STONEFED_ROCK), LevelingValue.eachLevel(0.15f)));
+    // the more it is worn the less it wears: 1 - 1/(1 + LEVEL * lost / (2 * max)), so a third less at the end of its life at level 1
+    buildModifier(ModifierIds.kilnhard)
+      .addModule(ReduceToolDamageModule.builder()
+        .customVariable("lost", ToolVariable.CURRENT_DAMAGE)
+        .customVariable("max", new ToolStatVariable(ToolStats.DURABILITY))
+        .formula()
+        .constant(1)
+          .constant(1)
+            .constant(1)
+              .customVariable("lost").customVariable("max").divide()
+              .variable(LEVEL).multiply()
+              .constant(0.5f).multiply()
+            .add()
+          .divide()
+        .subtract().build());
     buildModifier(ModifierIds.overshield).addModule(new OvershieldModule(LevelingValue.eachLevel(1.25f), LevelingInt.eachLevel(2)));
     ModifierId overslime = TinkerModifiers.overslime.id();
     ToolVariable overslimeVariable = new CapacityVariable(overslime);

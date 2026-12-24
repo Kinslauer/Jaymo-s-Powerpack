@@ -117,7 +117,7 @@ public class MultilevelIncrementalModifierRecipe extends IncrementalModifierReci
         .isTool(toolRequirement).toolWithoutModifier(getToolWithoutModifier()).toolWithModifier(getToolWithModifier()).maxToolSize(shrinkToolSlotBy());
       displayRecipes = Streams.concat(
         Stream.of(NamedRecipe.<IDisplayModifierRecipe>of(id, parent, this)),
-        levels.stream().skip(1).map(levelEntry -> builder.copy(id.withSuffix("/level_" + levelEntry.level()))
+        levels.stream().skip(1).map(levelEntry -> builder.copy(id.withSuffix("/level_" + levelEntry.level().idSuffix()))
           .result(new ModifierEntry(result, levelEntry.level().min()))
           .level(levelEntry.level()).slots(levelEntry.slots()).build())
       ).toList();

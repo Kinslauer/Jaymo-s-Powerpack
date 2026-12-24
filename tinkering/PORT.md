@@ -360,19 +360,52 @@ traveler's and slime armour on stands, a player, a skeleton and babies, trims, w
 banner, bow, crossbow and staff in hand, every frame with an item and a map by day and night, every armour stand. Not
 checked: capes under wings (the test account has none), fancy frames in glowing outlines.
 
+## Metals, books and JEI
+
+Metals (ours, not in Tinkers' 1.21 branch)
+- Ardite (Nether ore, rarer than cobalt, its large veins under the roof), alumite (an alloy of iron, clay and obsidian,
+  since nobody mines aluminum here) and steel made by pouring blazing blood over iron. The ideas are from older Tinkers';
+  numbers, recipes and traits are our own, and no code or art of Tinkers' Antique is used. `tools/gen_metal_textures.py`
+  draws the pictures from Tinkers' own cobalt
+  and steel (MIT).
+- Part pictures for a material come from Tinkers' own generator, ported as the client command
+  `/tconstruct generate part_textures all|missing [<mod id>|<material>]`. It writes a resource pack; the two new
+  metals' part pictures were made with it.
+
+Odds and ends
+- Slime potions and the fluid bottles are 26.3 brewing recipe JSON. The wandering trader's ancient tool offer is added in
+  code (`WanderingTraderMixin`). Tinkers' heads are in the `skulls` item tag, which is what makes a creeper shaped
+  firework star.
+
+Books
+- `BookScreen` makes its own font object for `minecraft:uniform`, the font every Tinkers' book is set in.
+- Pages list exact stacks, since an ingredient can no longer hold one with its own components.
+- Mantle's command that exports a book as pictures is left out. Only the English pages are kept: Tinkers' nine other
+  languages describe an older version, and would miss our pages.
+- Our pages cover the smeltery's dangers and mending, ardite, alumite, blazing-blood steel and the ores.
+
+JEI (`plugin/jei`, only loaded when JEI is there, through the `jei_mod_plugin` entry point)
+- JEI on Fabric counts fluids in droplets; `JeiFluids` turns Tinkers' millibuckets into them and back.
+- The client is not sent how long a solid fuel burns, so `ClientFuel` reads the game's own data, as JEI's furnace page
+  does. A fuel whose time comes from a data pack is shown without one.
+- Each kind of modifier slot shows a small picture where Tinkers' drew a creative slot item through NeoForge.
+- Mantle's optional tab for filling and emptying items is left out. Tinkers' never turns it on.
+- Tinkers' content keeps its `tconstruct` namespace, so `JeiModNameMixin`, `jade.modName.tconstruct` and `ModList` give
+  this mod's name for it.
+- Faults of the 1.21 branch fixed on the way: a modifier whose later level is a range had no page; the pages of one
+  recycling or repair recipe shared an ID, and so a bookmark; modifier pictures that are item textures were missing, in
+  the worktable too; and amounts of molten metal read in mB instead of ingots, as the branch's fluid unit lists were in
+  an older format.
+- Glass has no melting page: the only part it makes is the arrow head, which cannot be cast. The log says so once.
+
+Checked by game tests: the metals, their ores, alloys and pouring; brewing; the trader; every recipe with several pages;
+fluid units. Checked in a cloud client: every page of all six books; each of the 15 kinds of JEI page, the button that
+fills in a recipe at the crafting station and tinker station, and looking up the fluid in a melter. Not checked: JEI at
+the part builder and tool inventories, and the config options that show more variants in JEI.
+
 ## Still to do
 
-- Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
-  and enderference; redstone longer, glowstone stronger) and the fluid bottles (glass bottle + gunpowder for a splash
-  bottle; splash + dragon breath for lingering; glass bottle + congealed slime for a slime bottle; glass bottle +
-  magma block for a magma bottle) need 26.3 brewing recipe JSON.
-- Wandering trader: `AncientToolItemListing.getOffer(random)` is a plain helper now; add it to the trader's rare
-  offers in code, weighted by `wandererAncientToolWeight`.
-- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick.
-- Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Check in play that material ingredients show their items (the
-  recipe book warning above may mean the list is empty when first asked).
-- `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
-  left-click and block drop stand-ins wired.
+- Our forging, crude tools and town smelteries move over in stage 6, and get their book pages then.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
   apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.

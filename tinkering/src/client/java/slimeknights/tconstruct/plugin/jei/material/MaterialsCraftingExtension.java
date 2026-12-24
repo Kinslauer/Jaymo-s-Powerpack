@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
 import com.google.common.collect.Streams;
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import slimeknights.mantle.client.SafeClientAccess;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialVariant;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
@@ -42,20 +43,25 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
     T recipe = holder.value();
     List<Ingredient> parts = recipe.getParts();
     for (int i = 0; i < recipe.getPartCount(); i++) {
-      if (parts.get(i).getItems().length == 0) {
+      if (IngredientStacks.of(parts.get(i)).isEmpty()) {
         return false;
       }
     }
     return true;
   }
 
-  /** Gets the material slots for the given recipe from {@link CraftingRecipe#getIngredients()} */
+  /** Gets the material slots for the given recipe from {@link MaterialsCraftingTableRecipe#getGrid()} */
   protected abstract int[] getMaterialSlots(T recipe, Ingredient firstPart);
+
+  @Override
+  public List<SlotDisplay> getIngredients(RecipeHolder<T> holder) {
+    return holder.value().getGrid().stream().map(Ingredient::optionalIngredientToDisplay).toList();
+  }
 
   @Override
   public void setRecipe(RecipeHolder<T> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
     T recipe = holder.value();
-    ItemStack plainResult = recipe.getResultItem(SafeClientAccess.getRegistryAccess());
+    ItemStack plainResult = recipe.getPlainResult();
 
     // if we have just the one part, set the output to match its material
     // TODO: cache any of this in the recipe?
@@ -64,7 +70,7 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
     List<int[]> partSlots;
     if (recipe.getPartCount() == 1) {
       Ingredient firstPart = recipe.getParts().get(0);
-      result = Arrays.stream(firstPart.getItems()).map(variant -> {
+      result = IngredientStacks.of(firstPart).stream().map(variant -> {
         ItemStack stack = plainResult.copy();
         recipe.setMaterial(stack, MaterialRecipeCache.getMaterial(variant));
         return stack;
@@ -80,7 +86,7 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
     }
 
     // using Collectors.toList to ensure we can mutate the list
-    List<List<ItemStack>> inputs = recipe.getIngredients().stream().map(ingredient -> List.of(ingredient.getItems())).collect(Collectors.toList());
+    List<List<ItemStack>> inputs = recipe.getGrid().stream().map(ingredient -> ingredient.map(IngredientStacks::of).orElse(List.of())).collect(Collectors.toList());
 
     // if we have a focused tool, use it to filter the inputs to match
     // we just assume the first 9 slots are inputs to avoid needing to make a new list
@@ -93,7 +99,7 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
       for (int i = 0; i < partCount; i++) {
         // find all inputs matching the material
         MaterialVariant material = materials.get(i);
-        List<ItemStack> matchingStacks = Arrays.stream(recipe.getParts().get(i).getItems())
+        List<ItemStack> matchingStacks = IngredientStacks.of(recipe.getParts().get(i)).stream()
           .filter(stack -> material.matchesVariant(MaterialRecipeCache.getMaterial(stack)))
           .toList();
         // if filtered to empty, just display the original stacks
@@ -143,7 +149,7 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
           int width = getWidth(holder);
           int height = getHeight(holder);
           if (width <= 0 || height <= 0) {
-            width = height = CategoryUtil.getShapelessSize(recipe.getIngredients().size());
+            width = height = CategoryUtil.getShapelessSize(recipe.getGrid().size());
           }
           // find input materials and use to set the output
           ToolMaterials.Builder builder = ToolMaterials.builder();
@@ -152,7 +158,7 @@ public abstract class MaterialsCraftingExtension<T extends CraftingRecipe & Mate
             builder.add(MaterialRecipeCache.getMaterial(stack));
           }
           builder.add(recipe.getExtraMaterials());
-          ItemStack plainResult = recipe.getResultItem(SafeClientAccess.getRegistryAccess());
+          ItemStack plainResult = recipe.getPlainResult();
           resultSlot.createDisplayOverrides().addItemStack(builder.build().updateStack(plainResult.copy()));
         }
       }

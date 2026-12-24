@@ -120,6 +120,9 @@ public final class TinkerWorld extends TinkerModule {
   public static final DeferredBlock<Block> cobaltOre = BLOCKS.register("cobalt_ore", () -> new Block(builder(MapColor.NETHER, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(10.0F)));
   public static final DeferredBlock<Block> rawCobaltBlock = BLOCKS.register("raw_cobalt_block", () -> new Block(builder(MapColor.COLOR_BLUE, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(6.0f, 7.0f)));
   public static final DeferredItem<Item> rawCobalt = ITEMS.register("raw_cobalt", ITEM_PROPS);
+  public static final DeferredBlock<Block> arditeOre = BLOCKS.register("ardite_ore", () -> new Block(builder(MapColor.NETHER, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(10.0F)));
+  public static final DeferredBlock<Block> rawArditeBlock = BLOCKS.register("raw_ardite_block", () -> new Block(builder(MapColor.COLOR_ORANGE, SoundType.NETHER_ORE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(6.0f, 7.0f)));
+  public static final DeferredItem<Item> rawArdite = ITEMS.register("raw_ardite", ITEM_PROPS);
 
   // shards
   public static final DeferredItem<Item> steelShard = ITEMS.registerFixedTooltip("steel_shard");
@@ -290,6 +293,11 @@ public final class TinkerWorld extends TinkerModule {
   // large veins, around y=16, up to 48
   public static ResourceKey<Feature> configuredLargeCobaltOre = key(Registries.FEATURE, "cobalt_ore_large");
   public static ResourceKey<PlacedFeature> placedLargeCobaltOre = key(Registries.PLACED_FEATURE, "cobalt_ore_large");
+  // ardite is rarer than cobalt, and its large veins hang under the Nether's roof where cobalt's lie low
+  public static ResourceKey<Feature> configuredSmallArditeOre = key(Registries.FEATURE, "ardite_ore_small");
+  public static ResourceKey<PlacedFeature> placedSmallArditeOre = key(Registries.PLACED_FEATURE, "ardite_ore_small");
+  public static ResourceKey<Feature> configuredLargeArditeOre = key(Registries.FEATURE, "ardite_ore_large");
+  public static ResourceKey<PlacedFeature> placedLargeArditeOre = key(Registries.PLACED_FEATURE, "ardite_ore_large");
 
 
   /*
@@ -375,6 +383,9 @@ public final class TinkerWorld extends TinkerModule {
     output.accept(cobaltOre);
     output.accept(rawCobalt);
     output.accept(rawCobaltBlock);
+    output.accept(arditeOre);
+    output.accept(rawArdite);
+    output.accept(rawArditeBlock);
 
     // monsters
     output.accept(terracubeEntity);

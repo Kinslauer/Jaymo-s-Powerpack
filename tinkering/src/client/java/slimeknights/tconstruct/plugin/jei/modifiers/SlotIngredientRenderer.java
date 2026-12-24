@@ -4,27 +4,26 @@ import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import slimeknights.mantle.client.model.ItemKeyModel;
 import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.SlotType.SlotCount;
 import slimeknights.tconstruct.tools.TinkerModifiers;
+import slimeknights.tconstruct.tools.item.CreativeSlotItem;
 
 import javax.annotation.Nullable;
 import java.awt.Color;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /** Renderer for modifier slot types */
 @SuppressWarnings("removal")
@@ -77,23 +76,10 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
   /** Key for the slot ID advanced tooltip */
   private static final String KEY_ID = TConstruct.makeTranslationKey("jei", "modifier_slot.id");
 
-  /** Cache of sprite for each slot type */
-  private static final Map<SlotType,TextureAtlasSprite> SLOT_SPRITES = new HashMap<>();
-  /** Lookup for sprite for a slot type */
-  private static final Function<SlotType,TextureAtlasSprite> SLOT_LOOKUP = slotType -> {
-    Minecraft minecraft = Minecraft.getInstance();
-    ModelManager modelManager = minecraft.getModelManager();
-    // gets the model for the item, its a sepcial one that gives us texture info
-    // TODO: perhaps use the texture map directly for this?
-    BakedModel model = minecraft.getItemRenderer().getItemModelShaper().getItemModel(TinkerModifiers.creativeSlotItem.get());
-    if (model != null && model.getOverrides() instanceof ItemKeyModel.Overrides overrides) {
-      Material material = overrides.getTexture(slotType == null ? "slotless" : slotType.getName());
-      return modelManager.getAtlas(material.atlasLocation()).getSprite(material.texture());
-    } else {
-      // failed to use the model, use missing texture
-      return modelManager.getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(MissingTextureAtlasSprite.getLocation());
-    }
-  };
+  /** Creative slot items for each slot type, whose model is the type's icon */
+  private static final Map<SlotType,ItemStack> SLOT_ICONS = new HashMap<>();
+  /** Icon shown when a recipe takes no slot */
+  private static final Identifier SLOTLESS_ICON = TConstruct.getResource("item/slot/slotless");
 
   @Override
   public int getWidth() {
@@ -101,18 +87,25 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
   }
 
   @Override
-  public void render(GuiGraphics graphics, @Nullable SlotCount slots) {
+  public void render(GuiGraphicsExtractor graphics, @Nullable SlotCount slots) {
     render(graphics, slots, 0, 0);
   }
 
   @Override
-  public void render(GuiGraphics graphics, @Nullable SlotCount slots, int posX, int posY) {
+  public void render(GuiGraphicsExtractor graphics, @Nullable SlotCount slots, int posX, int posY) {
     if (this != INGREDIENT && slots != null && slots.count() > 0) {
       String text = Integer.toString(slots.count());
       Font fontRenderer = Minecraft.getInstance().font;
-      graphics.drawString(fontRenderer, text, posX + 9 - fontRenderer.width(text), posY + 5, Color.GRAY.getRGB(), false);
+      GuiUtil.text(graphics, fontRenderer, text, posX + 9 - fontRenderer.width(text), posY + 5, Color.GRAY.getRGB(), false);
     }
-    graphics.blit(this == INGREDIENT ? posX : posX + 8, posY, 0, 16, 16, SLOT_SPRITES.computeIfAbsent(SlotCount.type(slots), SLOT_LOOKUP));
+    int iconX = this == INGREDIENT ? posX : posX + 8;
+    SlotType type = SlotCount.type(slots);
+    if (type == null) {
+      TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ITEMS);
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, atlas.getSprite(SLOTLESS_ICON), iconX, posY, 16, 16);
+    } else {
+      graphics.fakeItem(SLOT_ICONS.computeIfAbsent(type, slot -> CreativeSlotItem.withSlot(TinkerModifiers.creativeSlotItem.toStack(), slot)), iconX, posY);
+    }
   }
 
   /** Appends the ID in advanced tooltip */
@@ -127,6 +120,6 @@ public enum SlotIngredientRenderer implements IIngredientRenderer<SlotCount> {
 
   /** Clears any relevant caches on JEI reload */
   public static void clearCache() {
-    SLOT_SPRITES.clear();
+    SLOT_ICONS.clear();
   }
 }

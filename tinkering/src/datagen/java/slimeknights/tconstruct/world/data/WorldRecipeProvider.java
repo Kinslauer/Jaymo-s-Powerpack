@@ -3,6 +3,22 @@ package slimeknights.tconstruct.world.data;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import com.jaymostinkering.neo.data.recipes.RecipeProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.BrewingRecipeBuilder;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.BrewingRecipe;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import slimeknights.mantle.datagen.MantleTags;
+import slimeknights.mantle.registration.deferred.PotionDeferredRegister.PotionType;
+import slimeknights.mantle.registration.object.EnumObject;
+import slimeknights.tconstruct.fluids.TinkerFluids;
+import slimeknights.tconstruct.library.TinkerEffects;
+import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import com.jaymostinkering.neo.data.recipes.RecipeOutput;
@@ -37,6 +53,8 @@ public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRe
 
   @Override
   protected void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) {
+    addBrewingRecipes(output);
+
     // Add recipe for all slimeball <-> congealed and slimeblock <-> slimeball
     // only earth slime recipe we need here slime
     ShapedRecipeBuilder.shaped(RecipeProvider.items(), RecipeCategory.BUILDING_BLOCKS, TinkerWorld.congealedSlime.get(SlimeType.EARTH))
@@ -131,5 +149,57 @@ public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRe
       .unlockedBy("has_dirt", has(dirt))
       .group("tconstruct:slime_dirt")
       .save(output, RecipeOutput.key(location(folder + "crystal_growing")));
+  }
+
+
+  /* Brewing */
+
+  /** Potions of the slime effects, and bottles brewed out of glass bottles */
+  private void addBrewingRecipes(RecipeOutput output) {
+    potion(output, "experienced", TinkerEffects.experiencedPotion, SlimeType.EARTH);
+    potion(output, "ricochet", TinkerEffects.ricochetPotion, SlimeType.SKY);
+    potion(output, "levitation", TinkerEffects.levitationPotion, SlimeType.ICHOR);
+    potion(output, "enderference", TinkerEffects.enderferencePotion, SlimeType.ENDER);
+
+    String folder = "brewing/bottle/";
+    // brew bottles into each other, a bit weird but feels better than shapeless
+    bottle(output, folder + "splash", PotionIngredient.of(Items.GLASS_BOTTLE), Items.GUNPOWDER, TinkerFluids.splashBottle.get());
+    bottle(output, folder + "lingering", new PotionIngredient(Ingredient.of(items().getOrThrow(MantleTags.Items.SPLASH_BOTTLE)), Optional.empty()), Items.DRAGON_BREATH, TinkerFluids.lingeringBottle.get());
+    // brew congealed slime into bottles to get slime bottles, easy melting
+    for (SlimeType slime : SlimeType.values()) {
+      bottle(output, folder + slime.getSerializedName() + "_slime", PotionIngredient.of(Items.GLASS_BOTTLE), TinkerWorld.congealedSlime.get(slime), TinkerFluids.slimeBottle.get(slime));
+    }
+    bottle(output, folder + "magma", PotionIngredient.of(Items.GLASS_BOTTLE), Blocks.MAGMA_BLOCK, TinkerFluids.magmaBottle.get());
+  }
+
+  /** Brews something other than a potion */
+  private void bottle(RecipeOutput output, String name, PotionIngredient input, ItemLike reagent, Item result) {
+    output.accept(location(name), new BrewingRecipe(input, PotionIngredient.of(reagent.asItem()), new ItemStackTemplate(result)), null);
+  }
+
+  /** Adds a potion brewed from congealed slime with its longer and stronger kinds, each in all three bottles */
+  private void potion(RecipeOutput output, String name, EnumObject<PotionType,Potion> potion, SlimeType slime) {
+    String folder = "brewing/" + name + "/";
+    Holder<Potion> normal = potion.getHolder(PotionType.NORMAL);
+    Holder<Potion> longer = potion.getHolderOrNull(PotionType.LONG);
+    Holder<Potion> strong = potion.getHolderOrNull(PotionType.STRONG);
+    for (Item bottle : new Item[] {Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION}) {
+      String prefix = folder + BuiltInRegistries.ITEM.getKey(bottle).getPath();
+      BrewingRecipeBuilder.brewingMix(bottle, Potions.AWKWARD, TinkerWorld.congealedSlime.get(slime).asItem(), normal).save(output, RecipeOutput.key(location(prefix)));
+      if (longer != null) {
+        BrewingRecipeBuilder.brewingMix(bottle, normal, Items.REDSTONE, longer).save(output, RecipeOutput.key(location(prefix + "_long")));
+      }
+      if (strong != null) {
+        BrewingRecipeBuilder.brewingMix(bottle, normal, Items.GLOWSTONE_DUST, strong).save(output, RecipeOutput.key(location(prefix + "_strong")));
+      }
+    }
+    for (PotionType type : PotionType.values()) {
+      Holder<Potion> holder = potion.getHolderOrNull(type);
+      if (holder != null) {
+        String suffix = type == PotionType.NORMAL ? "" : "_" + type.name().toLowerCase(Locale.ROOT);
+        BrewingRecipeBuilder.brewingContainerTransform(Items.POTION, holder, Items.GUNPOWDER, Items.SPLASH_POTION).save(output, RecipeOutput.key(location(folder + "to_splash" + suffix)));
+        BrewingRecipeBuilder.brewingContainerTransform(Items.SPLASH_POTION, holder, Items.DRAGON_BREATH, Items.LINGERING_POTION).save(output, RecipeOutput.key(location(folder + "to_lingering" + suffix)));
+      }
+    }
   }
 }

@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.util.manager;
 
 import lombok.RequiredArgsConstructor;
-import mezz.jei.api.ingredients.IIngredientHelper;
-import mezz.jei.api.ingredients.subtypes.UidContext;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +19,8 @@ import java.util.function.Predicate;
  */
 @RequiredArgsConstructor
 public abstract class AbstractRecipeCache<T,I> {
-  protected final IIngredientHelper<I> helper;
+  /** Gets the key ingredients are grouped by, the one JEI looks recipes up with */
+  protected final Function<I,Object> uid;
   protected final List<? extends T> recipes;
   private final Map<Object, List<T>> cache = new HashMap<>();
   private final Function<Object, List<T>> computeRecipes = this::computeRecipes;
@@ -36,7 +35,7 @@ public abstract class AbstractRecipeCache<T,I> {
 
   /** Logic to compute the recipe list for the given cache key. */
   protected List<T> computeRecipes(Object cacheKey) {
-    Predicate<I> predicate = stack -> cacheKey.equals(helper.getUid(stack, UidContext.Recipe));
+    Predicate<I> predicate = stack -> cacheKey.equals(uid.apply(stack));
     List<T> filtered = new ArrayList<>(recipes.size());
     for (T recipe : recipes) {
       if (matches(recipe, predicate)) {
@@ -53,7 +52,7 @@ public abstract class AbstractRecipeCache<T,I> {
    * @see #filterRecipes(I)
    */
   public List<T> matchingRecipes(I focus) {
-    return cache.computeIfAbsent(helper.getUid(focus, UidContext.Recipe), computeRecipes);
+    return cache.computeIfAbsent(uid.apply(focus), computeRecipes);
   }
 
   /**

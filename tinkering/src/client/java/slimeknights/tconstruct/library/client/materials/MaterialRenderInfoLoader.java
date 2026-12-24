@@ -106,9 +106,8 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
     return TypedMapBuilder.builder().put(MaterialVariantId.CONTEXT_KEY, id).put(ContextKey.DEBUG, "Material Render Info " + id).build();
   }
 
-  @Override
-  public void onReloadSafe(ResourceManager manager) {
-    // first, we need to fetch all relevant JSON files
+  /** Reads every material render info file, by its location without the folder and extension */
+  public static Map<Identifier,JsonElement> readFiles(ResourceManager manager) {
     Map<Identifier,JsonElement> jsons = new HashMap<>();
     FileToIdConverter lister = FileToIdConverter.json(FOLDER);
     for (Entry<Identifier, Resource> entry : lister.listMatchingResources(manager).entrySet()) {
@@ -119,6 +118,13 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
         log.error("Couldn't parse data file {} from {}", id, entry.getKey(), e);
       }
     }
+    return jsons;
+  }
+
+  @Override
+  public void onReloadSafe(ResourceManager manager) {
+    // first, we need to fetch all relevant JSON files
+    Map<Identifier,JsonElement> jsons = readFiles(manager);
     // final result map
     Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
 

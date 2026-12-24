@@ -259,6 +259,8 @@ public class ModifierIds {
   public static final ModifierId keen = id("keen");
   public static final ModifierId rebound = id("rebound");
   public static final ModifierId ductile = id("ductile");
+  public static final ModifierId stonefed = id("stonefed");
+  public static final ModifierId kilnhard = id("kilnhard");
   public static final ModifierId attractive = id("attractive");
   public static final ModifierId explosive = id("explosive");
   public static final ModifierId supercharged = id("supercharged");

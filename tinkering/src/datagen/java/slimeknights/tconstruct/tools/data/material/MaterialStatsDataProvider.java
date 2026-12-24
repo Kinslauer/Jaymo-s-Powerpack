@@ -156,7 +156,15 @@ public class MaterialStatsDataProvider extends AbstractMaterialStatsDataProvider
                      new HeadMaterialStats(175, 9f, GOLD, 1f), // gold mining level technically puts it in tier 0, but lets see if some mod does something weird
                      HandleMaterialStats.multipliers().durability(0.7f).miningSpeed(1.10f).attackSpeed(1.10f).build(),
                      StatlessMaterialStats.BINDING);
+    addMaterialStats(MaterialIds.alumite,
+                     new HeadMaterialStats(860, 6.25f, DIAMOND, 2.25f),
+                     HandleMaterialStats.multipliers().durability(1.15f).attackSpeed(1.05f).build(),
+                     StatlessMaterialStats.BINDING);
     // tier 3 (nether)
+    addMaterialStats(MaterialIds.ardite,
+                     new HeadMaterialStats(900, 5.5f, DIAMOND, 2.75f),
+                     HandleMaterialStats.multipliers().durability(1.10f).attackSpeed(0.9f).attackDamage(1.10f).build(),
+                     StatlessMaterialStats.BINDING);
     addMaterialStats(MaterialIds.cobalt,
                      new HeadMaterialStats(800, 6.5f, DIAMOND, 2.25f),
                      HandleMaterialStats.multipliers().durability(1.05f).miningSpeed(1.05f).attackSpeed(1.05f).build(),
@@ -335,6 +343,12 @@ public class MaterialStatsDataProvider extends AbstractMaterialStatsDataProvider
     addMaterialStats(MaterialIds.cobalt,
                      new LimbMaterialStats(800, 0.05f, 0.05f, 0.05f),
                      new GripMaterialStats(0.05f, 0.05f, 2.25f));
+    addMaterialStats(MaterialIds.ardite,
+                     new LimbMaterialStats(900, -0.15f, 0.15f, 0f),
+                     new GripMaterialStats(0.10f, -0.05f, 2.75f));
+    addMaterialStats(MaterialIds.alumite,
+                     new LimbMaterialStats(860, 0f, 0f, 0.1f),
+                     new GripMaterialStats(0.10f, 0.05f, 2.25f));
     addMaterialStats(MaterialIds.blazingBone,
                      new LimbMaterialStats(530, 0.1f, 0.1f, -0.3f),
                      new GripMaterialStats(-0.15f, -0.10f, 3f));
@@ -496,6 +510,8 @@ public class MaterialStatsDataProvider extends AbstractMaterialStatsDataProvider
     addArmorShieldStats(MaterialIds.roseGold,       PlatingMaterialStats.builder().durabilityFactor( 9).armor(1, 3, 5, 2), StatlessMaterialStats.MAILLE);
     addArmorShieldStats(MaterialIds.pigIron,        PlatingMaterialStats.builder().durabilityFactor(23).armor(1, 3, 4, 1).toughness(1).knockbackResistance(0.1f), StatlessMaterialStats.MAILLE);
     addArmorShieldStats(MaterialIds.cobalt,         PlatingMaterialStats.builder().durabilityFactor(30).armor(2, 5, 7, 2).toughness(1).knockbackResistance(0.05f), StatlessMaterialStats.MAILLE);
+    addArmorShieldStats(MaterialIds.ardite,         PlatingMaterialStats.builder().durabilityFactor(33).armor(2, 5, 7, 2).knockbackResistance(0.10f), StatlessMaterialStats.MAILLE);
+    addArmorShieldStats(MaterialIds.alumite,        PlatingMaterialStats.builder().durabilityFactor(34).armor(2, 5, 6, 2).toughness(1), StatlessMaterialStats.MAILLE);
     addArmorShieldStats(MaterialIds.steel,          PlatingMaterialStats.builder().durabilityFactor(29).armor(2, 5, 7, 2).toughness(2), StatlessMaterialStats.MAILLE);
     // tier 3 - compat
     addMaterialStats(MaterialIds.necronium, StatlessMaterialStats.SHIELD_CORE);

@@ -2,10 +2,11 @@ package slimeknights.tconstruct.plugin.jei.casting;
 
 import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ public class CastingRecipeManager implements ISimpleRecipeManagerPlugin<NamedRec
   public CastingRecipeManager(IIngredientManager ingredientManager, List<NamedRecipe<IDisplayableCastingRecipe>> recipes) {
     this.allRecipes = FilteredRecipe.alwaysVisible(recipes);
     IIngredientHelper<ItemStack> itemHelper = ingredientManager.getIngredientHelper(VanillaTypes.ITEM_STACK);
-    IIngredientHelper<FluidStack> fluidHelper = ingredientManager.getIngredientHelper(NeoForgeTypes.FLUID_STACK);
+    IIngredientHelper<IJeiFluidIngredient> fluidHelper = ingredientManager.getIngredientHelper(JeiFluids.TYPE);
     inputItemCache = new ItemRecipeCache<>(itemHelper, recipes, false);
     outputItemCache = new ItemRecipeCache<>(itemHelper, recipes, true);
     fluidCache = new FluidRecipeCache<>(fluidHelper, recipes, false);
@@ -37,7 +38,7 @@ public class CastingRecipeManager implements ISimpleRecipeManagerPlugin<NamedRec
   @Override
   public boolean isHandledInput(ITypedIngredient<?> input) {
     IIngredientType<?> type = input.getType();
-    return type == VanillaTypes.ITEM_STACK || type == NeoForgeTypes.FLUID_STACK;
+    return type == VanillaTypes.ITEM_STACK || type == JeiFluids.TYPE;
   }
 
   @Override
@@ -51,9 +52,9 @@ public class CastingRecipeManager implements ISimpleRecipeManagerPlugin<NamedRec
     if (item != null) {
       return inputItemCache.filterRecipes(item.getIngredient());
     }
-    ITypedIngredient<FluidStack> fluid = input.cast(NeoForgeTypes.FLUID_STACK);
-    if (fluid != null) {
-      return fluidCache.filterRecipes(fluid.getIngredient());
+    FluidStack fluid = JeiFluids.stack(input);
+    if (!fluid.isEmpty()) {
+      return fluidCache.filterRecipes(fluid);
     }
     return List.of();
   }

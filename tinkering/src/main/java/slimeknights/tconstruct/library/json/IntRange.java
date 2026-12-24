@@ -29,6 +29,11 @@ public record IntRange(int min, int max) implements IntPredicate, Loadable<IntRa
     return min == value && max == value;
   }
 
+  /** Gets this range as text that can be used in an ID, such as {@code 2} or {@code 2-3} */
+  public String idSuffix() {
+    return min == max ? Integer.toString(min) : min + "-" + max;
+  }
+
   /* Creating */
 
   /**

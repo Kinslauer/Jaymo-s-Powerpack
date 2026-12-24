@@ -272,6 +272,9 @@ public class FluidEffectProvider extends AbstractFluidEffectProvider {
     addFluid(TinkerFluids.moltenKnightslime, slimeMetal).addEffect(ExplosionFluidEffect.radius(1, 1).damage(LevelingValue.eachLevel(4)).knockback(LevelingValue.flat(0)).ignoreBlocks().build());
     // tinkers nether
     addMetal(TinkerFluids.moltenCobalt).fireDamage(3).addEffect(FluidMobEffect.builder().effect(MobEffects.HASTE, 20 * 7, 1).effect(MobEffects.SPEED, 20 * 7, 1), TimeAction.SET);
+    addMetal(TinkerFluids.moltenArdite).fireDamage(3).addEffect(FluidMobEffect.builder().effect(MobEffects.STRENGTH, 20 * 7, 1), TimeAction.SET);
+    // our alloy of iron, clay and obsidian: hardens you like the kiln hardened it
+    addMetal(TinkerFluids.moltenAlumite).fireDamage(3).addEffect(FluidMobEffect.builder().effect(MobEffects.RESISTANCE, 20 * 7, 1), TimeAction.SET);
     addMetal(TinkerFluids.moltenManyullyn).fireDamage(4).addEffect(FluidMobEffect.builder().effect(TinkerEffects.bleeding, 20 * 3, 1), TimeAction.SET);
     addMetal(TinkerFluids.moltenHepatizon).coldDamage(4).addEffect(FluidMobEffect.builder().effect(MobEffects.WITHER, 20 * 8, 1), TimeAction.SET);
     addMetal(TinkerFluids.moltenNetherite).impactDamage(5).addEffect(FluidMobEffect.builder().effect(MobEffects.BLINDNESS, 20 * 5, 1), TimeAction.SET);

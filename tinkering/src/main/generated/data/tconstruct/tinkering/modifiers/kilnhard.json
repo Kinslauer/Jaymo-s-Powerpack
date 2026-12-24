@@ -1,0 +1,30 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:reduce_tool_damage",
+      "formula": [
+        1.0,
+        1.0,
+        1.0,
+        "$lost",
+        "$max",
+        "/",
+        "$level",
+        "*",
+        0.5,
+        "*",
+        "+",
+        "/",
+        "-"
+      ],
+      "variables": {
+        "lost": "tconstruct:tool_lost_durability",
+        "max": {
+          "type": "tconstruct:tool_stat",
+          "stat": "tconstruct:durability"
+        }
+      }
+    }
+  ]
+}

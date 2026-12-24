@@ -4,20 +4,20 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import com.jaymostinkering.client.jei.ClientFuel;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
+import com.jaymostinkering.neo.common.crafting.Ingredients;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
 import com.jaymostinkering.neo.common.util.Lazy;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.recipe.TinkerRecipes;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 
 import java.util.ArrayList;
@@ -36,10 +36,8 @@ public class MeltingFuelHandler {
   private static List<ItemStack> allSolidFuels = List.of();
   /** Map of fuel durations for all stacks */
   private static Object2IntMap<Object> fuelDurations = Object2IntMaps.emptyMap();
-  /** Ingredient showing examples of fuels */
-  private static final Ingredient FUEL_EXAMPLES = Ingredient.of(TinkerTags.Items.FUEL_EXAMPLES);
   /** List of solid fuels for solid melting examples */
-  public static final Lazy<List<ItemStack>> SOLID_FUELS = Lazy.of(() -> List.of(FUEL_EXAMPLES.getItems()));
+  public static final Lazy<List<ItemStack>> SOLID_FUELS = Lazy.of(() -> IngredientStacks.of(Ingredients.of(TinkerTags.Items.FUEL_EXAMPLES)));
   /** Item stack helper for grabbing cache keys */
   private static IIngredientHelper<ItemStack> itemHelper = null;
 
@@ -87,11 +85,10 @@ public class MeltingFuelHandler {
     List<ItemStack> fuels = new ArrayList<>(allStacks.size());
     Object2IntMap<Object> newFuels = new Object2IntOpenHashMap<>(allStacks.size());
     itemHelper = ingredientManager.getIngredientHelper(VanillaTypes.ITEM_STACK);
-    RecipeType<?> fuel = TinkerRecipes.fuelType.get();
     for (ItemStack stack : allStacks) {
       try {
-        int burnTime = stack.getBurnTime(fuel);
-        if (burnTime > 0) {
+        int burnTime = ClientFuel.burnTime(stack);
+        if (burnTime != 0) {
           fuels.add(stack);
           newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);
         }

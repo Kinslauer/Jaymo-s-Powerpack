@@ -6,6 +6,7 @@ import slimeknights.tconstruct.library.materials.MaterialVariant;
 import slimeknights.tconstruct.library.materials.MaterialVariantId;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Common methods between {@link ShapelessMaterialsRecipe} and {@link ShapedMaterialsRecipe} */
 public interface MaterialsCraftingTableRecipe {
@@ -14,6 +15,12 @@ public interface MaterialsCraftingTableRecipe {
 
   /** Gets the number of parts in this recipe. */
   int getPartCount();
+
+  /** Gets the ingredients in the order they lie in the grid, empty for a blank place. Used by JEI. */
+  List<Optional<Ingredient>> getGrid();
+
+  /** Gets the result with no materials set. Used by JEI. */
+  ItemStack getPlainResult();
 
   /** Gets a list of extra materials to add after the parts. */
   List<MaterialVariantId> getExtraMaterials();

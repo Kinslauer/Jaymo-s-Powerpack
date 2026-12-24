@@ -4,7 +4,7 @@ import lombok.Getter;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ArmorItem;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.tables.TinkerTables;
@@ -27,11 +26,11 @@ import java.util.Optional;
 @Internal
 public class TinkerStationTransferInfo<T> implements IRecipeTransferInfo<TinkerStationContainerMenu,T>, IRecipeTransferHandler<TinkerStationContainerMenu,T> {
   @Getter
-  private final RecipeType<T> recipeType;
+  private final IRecipeType<T> recipeType;
   private final IRecipeTransferHandlerHelper handlerHelper;
   private final IRecipeTransferHandler<TinkerStationContainerMenu,T> handler;
 
-  public TinkerStationTransferInfo(RecipeType<T> recipeType, IRecipeTransferHandlerHelper handlerHelper) {
+  public TinkerStationTransferInfo(IRecipeType<T> recipeType, IRecipeTransferHandlerHelper handlerHelper) {
     this.recipeType = recipeType;
     this.handlerHelper = handlerHelper;
     this.handler = handlerHelper.createUnregisteredRecipeTransferHandler(this);
@@ -84,7 +83,7 @@ public class TinkerStationTransferInfo<T> implements IRecipeTransferInfo<TinkerS
   public List<Slot> getInventorySlots(TinkerStationContainerMenu container, T recipe) {
     List<Slot> slots = new ArrayList<>();
     // skip over inputs, output slot, tool slot, armor, and offhand
-    int start = container.getInputSlots().size() + 3 + ArmorItem.Type.values().length;
+    int start = container.getInputSlots().size() + 3 + 4;
     for(int i = start; i < start + 36; i++) {
       Slot slot = container.getSlot(i);
       slots.add(slot);

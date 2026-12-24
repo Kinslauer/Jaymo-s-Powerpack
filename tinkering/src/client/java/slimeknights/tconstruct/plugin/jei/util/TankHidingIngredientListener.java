@@ -3,7 +3,7 @@ package slimeknights.tconstruct.plugin.jei.util;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.jaymostinkering.client.jei.JeiFluids;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IIngredientManager.IIngredientListener;
 import net.minecraft.world.item.Item;
@@ -23,7 +23,7 @@ public record TankHidingIngredientListener(IIngredientManager manager, List<Item
   private List<ItemStack> getTanks(Collection<? extends ITypedIngredient<?>> ingredients) {
     List<ItemStack> list = new ArrayList<>();
     for (ITypedIngredient<?> ingredient : ingredients) {
-      FluidStack fluid = ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+      FluidStack fluid = JeiFluids.stack(ingredient);
       if (!fluid.isEmpty()) {
         for (Item item : tanks) {
           ItemStack tank = new ItemStack(item);

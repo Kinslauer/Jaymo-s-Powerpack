@@ -29,6 +29,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       MaterialIds.gold, MaterialIds.slimewood,
       // tier 3
       MaterialIds.nahuatl, MaterialIds.obsidian, MaterialIds.darkthread, MaterialIds.steel,
+      MaterialIds.alumite,
       // tier 4
       MaterialIds.ancient
     ).addTag(TinkerTags.Materials.NETHER_GATED);
@@ -40,7 +41,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       // tier 2
       MaterialIds.scorchedStone, MaterialIds.necroticBone,
       // tier 3
-      MaterialIds.cobalt,
+      MaterialIds.cobalt, MaterialIds.ardite,
       // tier 4
       MaterialIds.manyullyn, MaterialIds.hepatizon, MaterialIds.cinderslime,
       MaterialIds.queensSlime, MaterialIds.blazingBone, MaterialIds.blazewood,
@@ -79,7 +80,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
     tag(TinkerTags.Materials.BARTERED).add(
       // tier 3
       MaterialIds.nahuatl, MaterialIds.obsidian, MaterialIds.darkthread,
-      MaterialIds.cobalt, MaterialIds.steel,
+      MaterialIds.cobalt, MaterialIds.ardite, MaterialIds.steel,
       // tier 4
       MaterialIds.manyullyn, MaterialIds.hepatizon,
       MaterialIds.cinderslime, MaterialIds.queensSlime,
@@ -108,7 +109,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       // tier 2
       MaterialIds.iron, MaterialIds.slimewood,
       // tier 3
-      MaterialIds.slimesteel, MaterialIds.pigIron, MaterialIds.roseGold, MaterialIds.cobalt,
+      MaterialIds.slimesteel, MaterialIds.pigIron, MaterialIds.roseGold, MaterialIds.cobalt, MaterialIds.alumite,
       // tier 4
       MaterialIds.cinderslime, MaterialIds.queensSlime, MaterialIds.enderslimeVine
     ).addOptional(
@@ -127,7 +128,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       // tier 2
       MaterialIds.searedStone, MaterialIds.whitestone, MaterialIds.skyslimeVine, MaterialIds.twistingVine,
       // tier 3
-      MaterialIds.amethystBronze,
+      MaterialIds.amethystBronze, MaterialIds.ardite,
       // tier 4
       MaterialIds.hepatizon, MaterialIds.jeweledHide, MaterialIds.knightslime
     ).addOptional(
@@ -163,7 +164,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       MaterialIds.slimewood, MaterialIds.necroticBone,
       MaterialIds.skyslimeVine, MaterialIds.cheese,
       // tier 3
-      MaterialIds.slimesteel, MaterialIds.darkthread, MaterialIds.cobalt, MaterialIds.pigIron,
+      MaterialIds.slimesteel, MaterialIds.darkthread, MaterialIds.cobalt, MaterialIds.pigIron, MaterialIds.alumite,
       // tier 4
       MaterialIds.blazingBone, MaterialIds.jeweledHide, MaterialIds.enderslimeVine
     ).addOptional(
@@ -197,7 +198,7 @@ public class MaterialTagProvider extends AbstractMaterialTagProvider {
       // tier 2
       MaterialIds.iron, MaterialIds.weepingVine,
       // tier 3
-      MaterialIds.amethystBronze, MaterialIds.steel,
+      MaterialIds.amethystBronze, MaterialIds.steel, MaterialIds.ardite,
       // tier 4
       MaterialIds.manyullyn, MaterialIds.cinderslime, MaterialIds.knightmetal
     ).addOptional(

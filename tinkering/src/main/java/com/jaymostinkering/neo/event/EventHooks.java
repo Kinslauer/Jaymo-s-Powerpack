@@ -19,7 +19,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,13 +37,9 @@ public final class EventHooks {
   /** Crafting result taken; Fabric has no crafting event, the stack's own onCraftedBy is called by the caller */
   public static void firePlayerCraftingEvent(Player player, ItemStack crafted, Container craftMatrix) {}
 
-  /** A player is about to break a block with a tool's area effect: -1 if another mod stops it, else 0 experience to add */
-  public static int onBlockBreakEvent(Level level, GameType gameType, ServerPlayer player, BlockPos pos) {
-    BlockState state = level.getBlockState(pos);
-    if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos))) {
-      return -1;
-    }
-    return 0;
+  /** A player is about to break a block with a tool's area effect: false if another mod stops it */
+  public static boolean mayBreakBlock(Level level, ServerPlayer player, BlockPos pos) {
+    return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, level.getBlockState(pos), level.getBlockEntity(pos));
   }
 
   /** A tool broke a block itself in place of vanilla: tells the other mods, which vanilla's own breaking would have */

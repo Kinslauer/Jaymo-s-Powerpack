@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "#c:ingots/alumite",
+  "material": "tconstruct:alumite",
+  "needed": 1,
+  "value": 1
+}

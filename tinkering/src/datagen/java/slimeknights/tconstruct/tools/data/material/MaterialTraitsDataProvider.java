@@ -110,10 +110,14 @@ public class MaterialTraitsDataProvider extends AbstractMaterialTraitDataProvide
     addDefaultTraits(MaterialIds.nahuatl, TinkerModifiers.lacerating);
     addDefaultTraits(MaterialIds.roseGold, ModifierIds.enhanced);
     addDefaultTraits(MaterialIds.pigIron, ModifierIds.tasty);
+    addDefaultTraits(MaterialIds.alumite, ModifierIds.kilnhard);
     addTraits(MaterialIds.obsidian, ARMOR, ModifierIds.blastProtection);
     // tier 3 - nether
     addDefaultTraits(MaterialIds.cobalt, ModifierIds.lightweight);
     addTraits(MaterialIds.cobalt, ARMOR, ModifierIds.meleeProtection);
+    addTraits(MaterialIds.ardite, MELEE_HARVEST, ModifierIds.stonefed);
+    addTraits(MaterialIds.ardite, RANGED, ModifierIds.punch);
+    addTraits(MaterialIds.ardite, ARMOR, ModifierIds.fireProtection);
     addDefaultTraits(MaterialIds.steel, ModifierIds.ductile);
     // tier 3 - binding
     addDefaultTraits(MaterialIds.darkthread, ModifierIds.looting);

@@ -66,9 +66,11 @@ public final class MaterialIds {
   public static final MaterialId nahuatl = id("nahuatl");
   public static final MaterialId pigIron = id("pig_iron");
   public static final MaterialId roseGold = id("rose_gold");
+  public static final MaterialId alumite = id("alumite");
   public static final MaterialId magnetite = id("magnetite");
   // tier 3 (nether)
   public static final MaterialId cobalt = id("cobalt");
+  public static final MaterialId ardite = id("ardite");
   public static final MaterialId steel = id("steel");
   public static final MaterialId kobold = id("kobold");
   // tier 3 - bindings
@@ -138,8 +140,8 @@ public final class MaterialIds {
 
   /** List of custom trim materials we support */
   public static final MaterialId[] TRIM_MATERIALS = {
-    slimesteel, amethystBronze, pigIron, roseGold,
-    steel, cobalt, manyullyn, hepatizon, cinderslime, queensSlime,
+    slimesteel, amethystBronze, pigIron, roseGold, alumite,
+    steel, cobalt, ardite, manyullyn, hepatizon, cinderslime, queensSlime,
     knightmetal, knightslime,
     earthslime, skyslime, ichor, enderslime
   };

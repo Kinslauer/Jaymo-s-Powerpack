@@ -2,13 +2,10 @@ package slimeknights.tconstruct.library.utils;
 
 import lombok.Getter;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import com.jaymostinkering.neo.bus.EventPriority;
 import com.jaymostinkering.neo.common.NeoForge;
 import com.jaymostinkering.neo.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import com.jaymostinkering.neo.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action;
-import com.jaymostinkering.neo.event.level.BlockDropsEvent;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.library.TinkerData;
 
@@ -28,7 +25,6 @@ public class BlockSideHitListener {
     }
     init = true;
     NeoForge.EVENT_BUS.addListener(LeftClickBlock.class, BlockSideHitListener::onLeftClickBlock);
-    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockDropsEvent.class, BlockSideHitListener::breakBlock);
   }
 
   /** Called when the player left-clicks a block to store the face */
@@ -46,14 +42,6 @@ public class BlockSideHitListener {
     }
   }
 
-  /** Called on block break to store the last break XP */
-  private static void breakBlock(BlockDropsEvent event) {
-    Entity entity = event.getBreaker();
-    if (entity != null) {
-      entity.setData(TinkerData.LAST_BLOCK_XP, event.getDroppedExperience());
-    }
-  }
-
   /**
    * Gets the side this player last hit, should return correct values in most modifier hooks related to block breaking
    * @param player  Player
@@ -64,11 +52,5 @@ public class BlockSideHitListener {
       return clientSideHit;
     }
     return player.getData(TinkerData.LAST_HIT_FACE);
-  }
-
-  /** Gets the last XP from the break block event */
-  public static int getLastXP(Player player) {
-    // TODO: is this still necessasry?
-    return player.getData(TinkerData.LAST_BLOCK_XP);
   }
 }

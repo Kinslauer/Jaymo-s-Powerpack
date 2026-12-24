@@ -43,7 +43,7 @@ public class ModifierWorktableCategory extends NamedRecipeCategory<IModifierWork
     IModifierWorktableRecipe recipe = holder.recipe();
     builder.addText(recipe.getTitle(), 115, 9)
       .setPosition(3, 2)
-      .setColor(0x404040);
+      .setColor(0xFF404040);
     builder.addTooltipArea(0, 2, 121, 11).setTooltip(recipe.getDescription(null));
   }
 
@@ -52,7 +52,7 @@ public class ModifierWorktableCategory extends NamedRecipeCategory<IModifierWork
     IModifierWorktableRecipe recipe = holder.recipe();
     // tools
     List<ItemStack> tools = recipe.getInputTools();
-    IRecipeSlotBuilder toolSlot = builder.addSlot(recipe.isToolInput() ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CATALYST, 23, 16)
+    IRecipeSlotBuilder toolSlot = builder.addSlot(recipe.isToolInput() ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CRAFTING_STATION, 23, 16)
       .addItemStacks(tools).setStandardSlotBackground();
     if (tools.isEmpty()) {
       toolSlot.setOverlay(toolIcon, 0, 0);
@@ -69,7 +69,7 @@ public class ModifierWorktableCategory extends NamedRecipeCategory<IModifierWork
     }
     // modifier input
     List<ModifierEntry> modifiers = recipe.getModifierOptions(null);
-    IRecipeSlotBuilder modifierSlot = builder.addSlot(recipe.isModifierOutput() ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.CATALYST, 82, 16)
+    IRecipeSlotBuilder modifierSlot = builder.addSlot(recipe.isModifierOutput() ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.CRAFTING_STATION, 82, 16)
       .addIngredients(TConstructJEIConstants.MODIFIER_TYPE, modifiers)
       .setBackground(modifierButton, -1, -1);
     if (recipe.linkToolsModifiers() && tools.size() == modifiers.size()) {

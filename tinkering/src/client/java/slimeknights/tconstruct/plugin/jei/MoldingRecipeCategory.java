@@ -62,7 +62,7 @@ public class MoldingRecipeCategory extends NamedRecipeCategory<MoldingRecipe> {
     Ingredient pattern = recipe.getPattern();
     if (!pattern.isEmpty()) {
       boolean patternConsumed = recipe.isPatternConsumed();
-      IRecipeSlotBuilder inputSlot = builder.addSlot(patternConsumed ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CATALYST, 3, 1)
+      IRecipeSlotBuilder inputSlot = builder.addSlot(patternConsumed ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CRAFTING_STATION, 3, 1)
         .addIngredients(pattern);
       if (patternConsumed) {
         inputSlot.addRichTooltipCallback(PATTERN_CONSUMED_TOOLTIP);

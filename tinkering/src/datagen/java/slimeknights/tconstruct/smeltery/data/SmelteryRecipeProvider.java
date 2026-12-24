@@ -1262,6 +1262,15 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                             .setFluidAndTime(TinkerFluids.blazingBlood, FluidType.BUCKET_VOLUME / 5)
                             .setCast(TinkerTags.Items.WITHER_BONES, true)
                             .save(output, location(folder + "blaze/bone"));
+    // blazing blood burns the slag out of iron and leaves steel
+    ItemCastingRecipeBuilder.tableRecipe(TinkerMaterials.steel.getIngot())
+                            .setFluidAndTime(TinkerFluids.blazingBlood, FluidType.BUCKET_VOLUME / 10)
+                            .setCast(Tags.Items.INGOTS_IRON, true)
+                            .save(output, location(folder + "blaze/steel_ingot"));
+    ItemCastingRecipeBuilder.basinRecipe(TinkerMaterials.steel)
+                            .setFluidAndTime(TinkerFluids.blazingBlood, FluidType.BUCKET_VOLUME * 9 / 10)
+                            .setCast(Tags.Items.STORAGE_BLOCKS_IRON, true)
+                            .save(output, location(folder + "blaze/steel_block"));
 
     // honey
     ItemCastingRecipeBuilder.tableRecipe(Items.HONEY_BOTTLE)
@@ -1870,6 +1879,12 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                       .addInput(TinkerFluids.meatSoup.ingredient(FluidValues.SLIMEBALL * 2))
                       .addInput(MantleFluids.honey.ingredient(FluidValues.BOTTLE))
                       .save(output, prefix(TinkerFluids.moltenPigIron, folder));
+    // alumite: 1 iron + 2 clay + 1 obsidian pane = 2; the clay stands in for the aluminum nobody mines here
+    AlloyRecipeBuilder.alloy(TinkerFluids.moltenAlumite, FluidValues.INGOT * 2)
+                      .addInput(TinkerFluids.moltenIron.ingredient(FluidValues.INGOT))
+                      .addInput(TinkerFluids.moltenClay.ingredient(FluidValues.BRICK * 2))
+                      .addInput(TinkerFluids.moltenObsidian.ingredient(FluidValues.GLASS_PANE))
+                      .save(output, prefix(TinkerFluids.moltenAlumite, folder));
     // obsidian: 1 lava = 1 obsidian, but require some water is present
     // water being a catalyst makes this friendlier in the nether as we just need 1 bottle instead of collecting a bunch
     // note this is not a progression break, as the same tier lets you make other alloys like amethyst bronze
@@ -2220,6 +2235,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     metal(output, TinkerFluids.moltenIron  ).ore(Byproduct.STEEL        ).metal().dust().plate().gear().coin().sheetmetal().geore().oreberry().minecraftTools().toolCostMelting(11, "tools_costing_11").common(HAMMER, FLAKES).rod();
     metal(output, TinkerFluids.moltenCobalt).ore(Byproduct.SMALL_DIAMOND).metal().dust()
       .melting(1/9f, "raw_nugget", 1/2f, false);
+    metal(output, TinkerFluids.moltenArdite).ore(Byproduct.SMALL_GOLD).metal();
     metal(output, TinkerFluids.moltenSteel ).metal().dust().plate().gear().coin().sheetmetal().common(SHOVEL_PLUS, SWORD, AXES, MEKANISM_SHIELD, FLAKES).common(ARMOR_PLUS).wire().rod().optional().rawOre(Byproduct.IRON)
       .toolItemMelting(11, "railcraft", "spike_maul")
       .melting(1/9f, "raw_nugget", 1/2f, false);
@@ -2239,6 +2255,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     metal(output, TinkerFluids.moltenAmethystBronze).metal().dust();
     metal(output, TinkerFluids.moltenRoseGold      ).metal().dust().plate().coin().gear();
     metal(output, TinkerFluids.moltenPigIron       ).metal();
+    metal(output, TinkerFluids.moltenAlumite       ).metal();
     // tier 4
     metal(output, TinkerFluids.moltenManyullyn  ).metal();
     metal(output, TinkerFluids.moltenHepatizon  ).metal();

@@ -167,6 +167,7 @@ public final class TinkerFluids extends TinkerModule {
   public static final FlowingFluidObject<BaseFlowingFluid> moltenGold   = FLUIDS.registerMetal("molten_gold").type(hot("molten_gold").temperature(1000).lightLevel(12)).block(createBurning(MapColor.GOLD, 12, 10, 5f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenCopper = FLUIDS.registerMetal("molten_copper").type(hot("molten_copper").temperature(800).lightLevel(12)).block(createBurning(MapColor.COLOR_ORANGE, 12, 10, 5f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenCobalt = FLUIDS.registerMetal("molten_cobalt").type(hot("molten_cobalt").temperature(1250).lightLevel(8)).block(createBurning(MapColor.WATER, 8, 10, 6f)).bucket().commonTag().flowing();
+  public static final FlowingFluidObject<BaseFlowingFluid> moltenArdite = FLUIDS.registerMetal("molten_ardite").type(hot("molten_ardite").temperature(1300).lightLevel(12)).block(createBurning(MapColor.COLOR_ORANGE, 12, 10, 6f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenSteel  = FLUIDS.registerMetal("molten_steel").type(hot("molten_steel").temperature(1250).lightLevel(13)).block(createBurning(MapColor.STONE, 13, 10, 6f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenKnightmetal = FLUIDS.registerMetal("molten_knightmetal").type(hot("molten_knightmetal").temperature(1600).lightLevel(10)).block(createBurning(MapColor.GRASS, 10, 10, 8f)).bucket().flowing();
   // alloys
@@ -174,6 +175,7 @@ public final class TinkerFluids extends TinkerModule {
   public static final FlowingFluidObject<BaseFlowingFluid> moltenAmethystBronze = FLUIDS.registerMetal("molten_amethyst_bronze").type(hot("molten_amethyst_bronze").temperature(1120).lightLevel(12)).block(createBurning(MapColor.COLOR_MAGENTA, 12, 10, 6f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenRoseGold       = FLUIDS.registerMetal("molten_rose_gold").type(hot("molten_rose_gold").temperature(850).lightLevel(12)).block(createBurning(MapColor.COLOR_PINK, 12, 10, 6f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenPigIron        = FLUIDS.registerMetal("molten_pig_iron").type(hot("molten_pig_iron").temperature(1111).lightLevel(10)).block(createBurning(MapColor.TERRACOTTA_WHITE, 10, 10, 6f)).bucket().flowing();
+  public static final FlowingFluidObject<BaseFlowingFluid> moltenAlumite        = FLUIDS.registerMetal("molten_alumite").type(hot("molten_alumite").temperature(1150).lightLevel(10)).block(createBurning(MapColor.TERRACOTTA_MAGENTA, 10, 10, 6f)).bucket().commonTag().flowing();
 
   public static final FlowingFluidObject<BaseFlowingFluid> moltenManyullyn   = FLUIDS.registerMetal("molten_manyullyn").type(hot("molten_manyullyn").temperature(1500).lightLevel(11)).block(createBurning(MapColor.COLOR_PURPLE, 11, 10, 8f)).bucket().commonTag().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenHepatizon   = FLUIDS.registerMetal("molten_hepatizon").type(hot("molten_hepatizon").temperature(1700).lightLevel(8)).block(createBurning(MapColor.TERRACOTTA_BLUE, 8, 10, 7f)).bucket().commonTag().flowing();
@@ -323,11 +325,13 @@ public final class TinkerFluids extends TinkerModule {
       DispenserBlock.registerBehavior(moltenGold, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenCopper, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenCobalt, DISPENSE_BUCKET);
+      DispenserBlock.registerBehavior(moltenArdite, DISPENSE_BUCKET);
       // alloys
       DispenserBlock.registerBehavior(moltenSlimesteel, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenAmethystBronze, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenRoseGold, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenPigIron, DISPENSE_BUCKET);
+      DispenserBlock.registerBehavior(moltenAlumite, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenManyullyn, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenHepatizon, DISPENSE_BUCKET);
       DispenserBlock.registerBehavior(moltenQueensSlime, DISPENSE_BUCKET);
@@ -412,6 +416,7 @@ public final class TinkerFluids extends TinkerModule {
     output.accept(moltenIron);
     output.accept(moltenGold);
     output.accept(moltenCobalt);
+    output.accept(moltenArdite);
     output.accept(moltenSteel);
 
     // overworld alloys
@@ -419,6 +424,7 @@ public final class TinkerFluids extends TinkerModule {
     output.accept(moltenAmethystBronze);
     output.accept(moltenRoseGold);
     output.accept(moltenPigIron);
+    output.accept(moltenAlumite);
     // nether alloys
     output.accept(moltenCinderslime);
     output.accept(moltenQueensSlime);

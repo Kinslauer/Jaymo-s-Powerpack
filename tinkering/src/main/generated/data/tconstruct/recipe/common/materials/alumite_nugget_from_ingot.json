@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "tconstruct:alumite_nugget",
+  "ingredients": [
+    "tconstruct:alumite_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "tconstruct:alumite_nugget"
+  }
+}
