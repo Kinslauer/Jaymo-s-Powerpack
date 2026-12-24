@@ -112,7 +112,7 @@ public final class GuiUtil {
     if (!stack.isEmpty()) {
       IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(stack.getFluid());
       TextureAtlasSprite fluidSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(clientFluid.getStillTexture(stack));
-      renderTiledTextureAtlas(graphics, screen, fluidSprite, clientFluid.getTintColor(stack), x, y, width, height, stack.getFluid().getFluidType().isLighterThanAir());
+      renderTiledTextureAtlas(graphics, screen, fluidSprite, clientFluid.getTintColor(stack), x, y, width, height, stack.getFluidType().isLighterThanAir());
     }
   }
 

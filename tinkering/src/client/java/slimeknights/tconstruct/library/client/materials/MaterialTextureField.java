@@ -2,7 +2,7 @@ package slimeknights.tconstruct.library.client.materials;
 
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.data.loadable.field.RecordField;
@@ -35,7 +35,7 @@ enum MaterialTextureField implements RecordField<Identifier, MaterialRenderInfo>
   }
 
   @Override
-  public void serialize(MaterialRenderInfo parent, JsonObject json) {
+  public void serializeInto(MaterialRenderInfo parent, JsonObject json, TypedMap context) {
     Identifier texture = parent.texture();
     if (texture == null) {
       json.add("texture", JsonNull.INSTANCE);
@@ -56,16 +56,16 @@ enum MaterialTextureField implements RecordField<Identifier, MaterialRenderInfo>
 
   @Nullable
   @Override
-  public Identifier decode(FriendlyByteBuf buffer, TypedMap context) {
+  public Identifier decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
     return switch (buffer.readEnum(TextureType.class)) {
       case NONE -> null;
       case DEFAULT -> Objects.requireNonNull(context.get(MaterialVariantId.CONTEXT_KEY)).getLocation('_');
-      case NAME -> buffer.readResourceLocation();
+      case NAME -> buffer.readIdentifier();
     };
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer, MaterialRenderInfo parent) {
+  public void encode(RegistryFriendlyByteBuf buffer, MaterialRenderInfo parent, TypedMap context) {
     Identifier texture = parent.texture();
     // save some network traffic if the texture is the ID, since we already need an extra byte to specify null
     if (texture == null) {
@@ -74,7 +74,7 @@ enum MaterialTextureField implements RecordField<Identifier, MaterialRenderInfo>
       buffer.writeEnum(TextureType.DEFAULT);
     } else {
       buffer.writeEnum(TextureType.NAME);
-      buffer.writeResourceLocation(texture);
+      buffer.writeIdentifier(texture);
     }
   }
 }

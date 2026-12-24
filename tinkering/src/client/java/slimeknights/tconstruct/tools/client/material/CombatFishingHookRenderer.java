@@ -1,26 +1,24 @@
 package slimeknights.tconstruct.tools.client.material;
 
+import com.jaymostinkering.neo.common.ItemAbilities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.client.renderer.entity.FishingHookRenderer;
+import net.minecraft.client.renderer.entity.state.FishingHookRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import com.jaymostinkering.neo.common.ItemAbilities;
-import org.joml.Matrix4f;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.client.armor.texture.ArmorTextureSupplier;
-import slimeknights.tconstruct.library.client.armor.texture.TintedArmorTexture;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
 import slimeknights.tconstruct.library.materials.MaterialId;
@@ -31,19 +29,26 @@ import slimeknights.tconstruct.tools.entity.CombatFishingHook;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-/** Renderer for {@link CombatFishingHookRenderer}. Mostly a recreation of {@link net.minecraft.client.renderer.entity.FishingHookRenderer} */
-public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook> {
+/** Renderer for {@link CombatFishingHook}. Mostly a recreation of {@link net.minecraft.client.renderer.entity.FishingHookRenderer} */
+public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook, CombatFishingHookRenderer.State> {
+  /** Folder shared with the armour textures */
+  private static final String FOLDER = "textures/tinker_armor";
   /** Texture under the local folder */
   private static final Identifier LOCAL = TConstruct.getResource("fishing_hook/material");
   /** Easier to append material variants without root */
-  private static final Identifier BASE = ArmorTextureSupplier.getTexturePath(LOCAL);
+  private static final Identifier BASE = getTexturePath(LOCAL);
+
+  /** Gets the texture file for a name under the shared folder */
+  private static Identifier getTexturePath(Identifier name) {
+    return name.withPath(FOLDER + '/' + name.getPath() + ".png");
+  }
 
   /** Checks if the given texture is valid */
   @Nullable
   private static Identifier tryTexture(String material) {
-    Identifier texture = LOCAL.withSuffix(material);
-    if (ArmorTextureSupplier.TEXTURE_VALIDATOR.test(texture)) {
-      return ArmorTextureSupplier.getTexturePath(texture);
+    Identifier texture = getTexturePath(LOCAL.withSuffix(material));
+    if (Minecraft.getInstance().getResourceManager().getResource(texture).isPresent()) {
+      return texture;
     }
     return null;
   }
@@ -75,7 +80,7 @@ public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook>
         }
       }
       // tint base texture
-      return new MaterialTexture(ArmorTextureSupplier.getTexturePath(LOCAL), color, luminosity);
+      return new MaterialTexture(BASE, color, luminosity);
     }
     return MaterialTexture.EMPTY;
   });
@@ -90,110 +95,149 @@ public class CombatFishingHookRenderer extends EntityRenderer<CombatFishingHook>
   }
 
   @Override
-  public void render(CombatFishingHook hook, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-    Player player = hook.getPlayerOwner();
-    if (player != null) {
-      // setup rendering
-      poseStack.pushPose();
-      poseStack.pushPose();
-      poseStack.scale(0.5F, 0.5F, 0.5F);
-      poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-      poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+  public boolean shouldRender(CombatFishingHook entity, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
+    return super.shouldRender(entity, culler, camX, camY, camZ, partialTicks) && entity.getPlayerOwner() != null;
+  }
 
-      // select material
-      MaterialTexture texture = TEXTURE_CACHE.apply(hook.getMaterial());
-      VertexConsumer consumer = buffer.getBuffer(texture.texture);
-      int bobberLight = texture.applyLuminosity(packedLight);
+  @Override
+  protected boolean affectedByCulling(CombatFishingHook entity) {
+    return false;
+  }
 
-      // render bobber
-      PoseStack.Pose lastPose = poseStack.last();
-      Matrix4f pose = lastPose.pose();
-      texture.vertex(consumer, pose, lastPose, bobberLight, 0f, 0, 0, 1);
-      texture.vertex(consumer, pose, lastPose, bobberLight, 1f, 0, 1, 1);
-      texture.vertex(consumer, pose, lastPose, bobberLight, 1f, 1, 1, 0);
-      texture.vertex(consumer, pose, lastPose, bobberLight, 0f, 1, 0, 0);
-      poseStack.popPose();
+  @Override
+  public State createRenderState() {
+    return new State();
+  }
 
-      // handle hand side
-      int sideOffset = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-      ItemStack itemstack = player.getMainHandItem();
-      if (!itemstack.canPerformAction(ItemAbilities.FISHING_ROD_CAST)) {
-        sideOffset = -sideOffset;
-      }
+  @Override
+  public void extractRenderState(CombatFishingHook hook, State state, float partialTicks) {
+    super.extractRenderState(hook, state, partialTicks);
+    state.texture = TEXTURE_CACHE.apply(hook.getMaterial());
+    Player owner = hook.getPlayerOwner();
+    if (owner == null) {
+      state.lineOriginOffset = Vec3.ZERO;
+    } else {
+      float swing = Mth.sin(Mth.sqrt(owner.getSwingAnimation(partialTicks)) * (float) Math.PI);
+      Vec3 playerPos = getPlayerHandPos(owner, swing, partialTicks);
+      Vec3 hookPos = hook.getPosition(partialTicks).add(0.0, 0.25, 0.0);
+      state.lineOriginOffset = playerPos.subtract(hookPos);
+    }
+  }
 
-      // prepare string rendering
-      double playerXo, playerYo, playerZo;
-      float eyeHeight;
-      if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
-        double fov = 960.0 / this.entityRenderDispatcher.options.fov().get();
-        Vec3 point = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(sideOffset * 0.525f, -0.1f);
-        point = point.scale(fov);
-        float attackSin = Mth.sin(Mth.sqrt(player.getAttackAnim(partialTicks)) * (float)Math.PI);
-        point = point.yRot(attackSin * 0.5f);
-        point = point.xRot(-attackSin * 0.7f);
-        playerXo = Mth.lerp(partialTicks, player.xo, player.getX()) + point.x;
-        playerYo = Mth.lerp(partialTicks, player.yo, player.getY()) + point.y;
-        playerZo = Mth.lerp(partialTicks, player.zo, player.getZ()) + point.z;
-        eyeHeight = player.getEyeHeight();
-      } else {
-        float rotation = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * ((float)Math.PI / 180F);
-        double rotationSin = Mth.sin(rotation);
-        double rotationCos = Mth.cos(rotation);
-        double scaledSide = sideOffset * 0.35D;
-        playerXo = Mth.lerp(partialTicks, player.xo, player.getX()) - rotationCos * scaledSide - rotationSin * 0.8D;
-        playerYo = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * (double)partialTicks - 0.45D;
-        playerZo = Mth.lerp(partialTicks, player.zo, player.getZ()) - rotationSin * scaledSide + rotationCos * 0.8D;
-        eyeHeight = player.isCrouching() ? -0.1875f : 0f;
-      }
+  /** Gets the arm holding the tool that cast the hook */
+  private static HumanoidArm getHoldingArm(Player owner) {
+    return owner.getMainHandItem().canPerformAction(ItemAbilities.FISHING_ROD_CAST) ? owner.getMainArm() : owner.getMainArm().getOpposite();
+  }
 
-      // render the string
-      float hookXOff = (float)(playerXo - Mth.lerp(partialTicks, hook.xo, hook.getX()));
-      float hookYOff = (float)(playerYo - Mth.lerp(partialTicks, hook.yo, hook.getY()) - 0.25D) + eyeHeight;
-      float hookZOff = (float)(playerZo - Mth.lerp(partialTicks, hook.zo, hook.getZ()));
-      consumer = buffer.getBuffer(RenderType.lineStrip());
-      lastPose = poseStack.last();
-      for (int i = 0; i <= 16; i++) {
-        FishingHookRenderer.stringVertex(hookXOff, hookYOff, hookZOff, consumer, lastPose, i / 16f, (i + 1) / 16f);
-      }
-
-      poseStack.popPose();
-      super.render(hook, yaw, partialTicks, poseStack, buffer, packedLight);
+  /** Finds where the line leaves the player's hand */
+  private Vec3 getPlayerHandPos(Player owner, float swing, float partialTicks) {
+    int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
+    if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player) {
+      float fov = this.entityRenderDispatcher.options.fov().get().intValue();
+      double viewBobbingScale = 960.0 / fov;
+      Vec3 viewVec = this.entityRenderDispatcher.camera
+        .getNearPlane(fov)
+        .getPointOnPlane(invert * 0.525F, -0.1F)
+        .scale(viewBobbingScale)
+        .yRot(swing * 0.5F)
+        .xRot(-swing * 0.7F);
+      return owner.getEyePosition(partialTicks).add(viewVec);
+    } else {
+      float ownerYRot = Mth.lerp(partialTicks, owner.yBodyRotO, owner.yBodyRot) * (float) (Math.PI / 180.0);
+      double sin = Mth.sin(ownerYRot);
+      double cos = Mth.cos(ownerYRot);
+      float playerScale = owner.getScale();
+      double rightOffset = invert * 0.35 * playerScale;
+      double forwardOffset = 0.8 * playerScale;
+      float yOffset = owner.isCrouching() ? -0.1875F : 0.0F;
+      return owner.getEyePosition(partialTicks)
+        .add(-cos * rightOffset - sin * forwardOffset, yOffset - 0.45 * playerScale, -sin * rightOffset + cos * forwardOffset);
     }
   }
 
   @Override
-  public Identifier getTextureLocation(CombatFishingHook pEntity) {
-    return BASE;
+  public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    poseStack.pushPose();
+    poseStack.pushPose();
+    poseStack.scale(0.5F, 0.5F, 0.5F);
+    poseStack.rotate(camera.orientation);
+
+    // bobber in the material's texture
+    MaterialTexture texture = state.texture;
+    int bobberLight = texture.applyLuminosity(state.lightCoords);
+    collector.submitCustomGeometry(poseStack, texture.texture, (pose, buffer) -> {
+      texture.vertex(buffer, pose, bobberLight, 0f, 0, 0, 1);
+      texture.vertex(buffer, pose, bobberLight, 1f, 0, 1, 1);
+      texture.vertex(buffer, pose, bobberLight, 1f, 1, 1, 0);
+      texture.vertex(buffer, pose, bobberLight, 0f, 1, 0, 0);
+    });
+    poseStack.popPose();
+
+    // the line back to the hand
+    float xa = (float)state.lineOriginOffset.x;
+    float ya = (float)state.lineOriginOffset.y;
+    float za = (float)state.lineOriginOffset.z;
+    float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+    collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+      for (int i = 0; i < 16; i++) {
+        float a0 = i / 16f;
+        float a1 = (i + 1) / 16f;
+        stringVertex(xa, ya, za, buffer, pose, a0, a1, width);
+        stringVertex(xa, ya, za, buffer, pose, a1, a0, width);
+      }
+    });
+    poseStack.popPose();
+    super.submit(state, poseStack, collector, camera);
   }
 
-  private record MaterialTexture(RenderType texture, int luminosity, int alpha, int red, int green, int blue) {
+  /** Adds one end of a line piece */
+  private static void stringVertex(float xa, float ya, float za, VertexConsumer buffer, PoseStack.Pose pose, float aa, float nexta, float width) {
+    float x = xa * aa;
+    float y = ya * (aa * aa + aa) * 0.5F + 0.25F;
+    float z = za * aa;
+    float nx = xa * nexta - x;
+    float ny = ya * (nexta * nexta + nexta) * 0.5F + 0.25F - y;
+    float nz = za * nexta - z;
+    float length = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+    nx /= length;
+    ny /= length;
+    nz /= length;
+    buffer.addVertex(pose, x, y, z).setColor(0xFF000000).setNormal(pose, nx, ny, nz).setLineWidth(width);
+  }
+
+  /** Hook state that also carries the bobber's material texture */
+  public static class State extends FishingHookRenderState {
+    private MaterialTexture texture = MaterialTexture.EMPTY;
+  }
+
+  private record MaterialTexture(RenderType texture, int luminosity, int color) {
     public static final MaterialTexture EMPTY = new MaterialTexture(BASE, -1, 0);
 
     public MaterialTexture(Identifier texture, int color, int luminosity) {
-      this(RenderType.entityCutout(texture), luminosity,
-        color >> 24 & 255,
-        color >> 16 & 255,
-        color >> 8 & 255,
-        color & 255
-      );
+      this(RenderTypes.entityCutout(texture), luminosity, color);
     }
 
     /** Applies luminosity to the given lightmap color */
     public int applyLuminosity(int packedLight) {
+      if (luminosity >= 15) {
+        return 0xF000F0;
+      }
       if (luminosity > 0) {
-        return TintedArmorTexture.applyLuminosity(packedLight, luminosity);
+        // raises both the block and the sky light to the material's glow
+        return Math.max(luminosity, (packedLight & 0xFFFF) >> 4) << 4
+          | Math.max(luminosity, packedLight >> 20 & 0xFFFF) << 20;
       }
       return packedLight;
     }
 
     /** Draws a vertex using this texture. */
-    public void vertex(VertexConsumer consumer, Matrix4f pose, PoseStack.Pose normal, int lightmap, float pX, int pY, int pU, int pV) {
+    public void vertex(VertexConsumer consumer, PoseStack.Pose pose, int lightmap, float pX, int pY, int pU, int pV) {
       consumer.addVertex(pose, pX - 0.5f, pY - 0.5f, 0f)
-        .setColor(red, green, blue, alpha)
+        .setColor(color)
         .setUv(pU, pV)
         .setOverlay(OverlayTexture.NO_OVERLAY)
         .setLight(lightmap)
-        .setNormal(normal, 0.0F, 1.0F, 0.0F);
+        .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
   }
 }

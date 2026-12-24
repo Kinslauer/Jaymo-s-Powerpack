@@ -55,6 +55,20 @@ def laterClientStages = [
 	'slimeknights/tconstruct/library/client/data/',
 	'slimeknights/tconstruct/tools/data/',
 	'slimeknights/tconstruct/shared/client/ClientGeneratePartTexturesCommand.java',
+	// stage 3: block models of the tanks, casting blocks and connected glass, and what only they draw with
+	'slimeknights/tconstruct/library/client/model/block/',
+	'slimeknights/tconstruct/library/client/model/UniqueGuiModel.java',
+	'slimeknights/tconstruct/library/client/model/tools/MaterialBlockModel.java',
+	'slimeknights/tconstruct/library/client/RenderUtils.java',
+	'slimeknights/tconstruct/library/client/TinkerRenderTypes.java',
+	// stage 5: armour drawn on the body, the hand a tool is held in, the shield banner textures and the part
+	// texture generator's material settings
+	'slimeknights/tconstruct/library/client/armor/',
+	'slimeknights/tconstruct/library/client/item/',
+	'slimeknights/tconstruct/library/client/materials/MaterialGeneratorInfo.java',
+	'slimeknights/tconstruct/tools/client/SlimeskullArmorModel.java',
+	'slimeknights/tconstruct/tools/client/SlimeskullModifierModel.java',
+	'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java',
 ]
 
 def mantleModels = [

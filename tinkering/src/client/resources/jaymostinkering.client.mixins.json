@@ -3,6 +3,6 @@
 	"minVersion": "0.8",
 	"package": "com.jaymostinkering.mixin.client",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["ClientLevelEntityTickMixin", "ScreenEffectRendererMixin"],
+	"client": ["AbstractClientPlayerFovMixin", "ClientLevelEntityTickMixin", "LocalPlayerUseSpeedMixin", "ScreenEffectRendererMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -1,29 +1,25 @@
 package slimeknights.tconstruct.fluids;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import com.jaymostinkering.neo.api.distmarker.Dist;
-import com.jaymostinkering.neo.bus.SubscribeEvent;
-import com.jaymostinkering.neo.fml.common.EventBusSubscriber;
-import com.jaymostinkering.neo.fml.event.lifecycle.FMLClientSetupEvent;
-import com.jaymostinkering.neo.client.event.EntityRenderersEvent;
+import com.jaymostinkering.neo.client.extensions.common.ClientFluidHooks;
 import com.jaymostinkering.neo.client.extensions.common.RegisterClientExtensionsEvent;
 import com.jaymostinkering.neo.fluids.FluidType;
-import slimeknights.mantle.fluid.InvertedFluid;
-import slimeknights.mantle.fluid.MantleFluids;
-import slimeknights.mantle.fluid.texture.ClientInvertedFluidType;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import slimeknights.mantle.fluid.texture.ClientTextureFluidType;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
 import slimeknights.mantle.registration.object.FluidObject;
-import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.common.ClientEventBase;
+import slimeknights.mantle.fluid.InvertedFluid;
+import slimeknights.mantle.fluid.texture.ClientInvertedFluidType;
 import slimeknights.tconstruct.fluids.client.FluidEffectProjectileRenderer;
 
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT)
-public class FluidClientEvents extends ClientEventBase {
-  @SubscribeEvent
-  static void clientSetup(final FMLClientSetupEvent event) {
-    setTranslucent(MantleFluids.honey);
+/** Client start-up for the fluids: how each looks, which are see through, and the fluid shot renderer */
+public class FluidClientEvents {
+  private FluidClientEvents() {}
+
+  /** Runs this module's client start-up */
+  public static void init() {
+    registerClientExtensions(new RegisterClientExtensionsEvent());
+
+    // honey is made see through by Mantle
     // slime
     setTranslucent(TinkerFluids.earthSlime);
     setTranslucent(TinkerFluids.skySlime);
@@ -32,21 +28,16 @@ public class FluidClientEvents extends ClientEventBase {
     setTranslucent(TinkerFluids.moltenDiamond);
     setTranslucent(TinkerFluids.moltenEmerald);
     setTranslucent(TinkerFluids.moltenGlass);
-    setTranslucent(TinkerFluids.moltenGlass);
     setTranslucent(TinkerFluids.liquidSoul);
     setTranslucent(TinkerFluids.moltenAmethyst);
+
+    EntityRendererRegistry.register(TinkerFluids.fluidProjectile.get(), FluidEffectProjectileRenderer::new);
   }
 
   private static void setTranslucent(FlowingFluidObject<?> fluid) {
-    ItemBlockRenderTypes.setRenderLayer(fluid.getStill(), RenderType.translucent());
-    ItemBlockRenderTypes.setRenderLayer(fluid.getFlowing(), RenderType.translucent());
+    ClientFluidHooks.setTranslucent(fluid.getStill());
+    ClientFluidHooks.setTranslucent(fluid.getFlowing());
   }
-
-  @SubscribeEvent
-  static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(TinkerFluids.fluidProjectile.get(), FluidEffectProjectileRenderer::new);
-  }
-
 
   /** Registers the texture extension for the given fluid */
   private static void textureExtension(RegisterClientExtensionsEvent event, FluidObject<?> fluid) {
@@ -60,8 +51,8 @@ public class FluidClientEvents extends ClientEventBase {
     event.registerFluidType(new ClientInvertedFluidType(type), type);
   }
 
-  @SubscribeEvent
-  static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+  /** Gives every fluid its textures, tint, camera overlay and fog */
+  private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
     // slime
     textureExtension(event, TinkerFluids.earthSlime);
     textureExtension(event, TinkerFluids.skySlime);

@@ -71,7 +71,7 @@ public class FluidParticle extends SingleQuadParticle {
     @Nullable
     @Override
     public Particle createParticle(FluidParticleData data, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
-      FluidStack fluid = data.getFluid();
+      FluidStack fluid = data.fluid();
       if (fluid.isEmpty()) {
         return null;
       }

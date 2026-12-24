@@ -1,8 +1,8 @@
 package slimeknights.tconstruct.library.utils;
 
-import com.jaymostinkering.neo.fml.ModList;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
-import com.jaymostinkering.neo.common.ForgeI18n;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.locale.Language;
 import org.apache.commons.lang3.text.WordUtils;
 import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
 
@@ -36,15 +36,15 @@ public class DomainDisplayName {
   private static String nameForUncached(String domain) {
     // first, check if the resource pack translated the thing
     String langKey = "domain." + domain + ".display_name";
-    String translated = ForgeI18n.getPattern(langKey);
+    String translated = Language.getInstance().getOrDefault(langKey);
     if (!translated.equals(langKey)) {
       return translated;
     }
 
     // that failed? try a mod container lookup
-    return ModList.get().getModContainerById(domain)
-                  .map(container -> container.getModInfo().getDisplayName())
-                  .orElseGet(() -> formatDomainName(domain));
+    return FabricLoader.getInstance().getModContainer(domain)
+                       .map(container -> container.getMetadata().getName())
+                       .orElseGet(() -> formatDomainName(domain));
   }
 
   /**

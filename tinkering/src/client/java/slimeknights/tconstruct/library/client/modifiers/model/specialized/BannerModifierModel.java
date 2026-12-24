@@ -17,7 +17,7 @@ import slimeknights.tconstruct.library.client.materials.MaterialRenderInfo;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.stack.ToolStackView;
-import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
+import net.minecraft.resources.FileToIdConverter;
 import slimeknights.tconstruct.tools.modules.cosmetic.BannerModule;
 
 import javax.annotation.Nullable;
@@ -26,7 +26,7 @@ import java.util.function.Function;
 
 /** Modifier model that renders all banner patterns on a tool */
 public record BannerModifierModel(@Nullable Identifier smallPrefix, @Nullable Identifier largePrefix) implements ModifierModel {
-  public static final ResourceValidator BANNER_TEXTURES = new ResourceValidator(ShieldBannerModifierSpriteSource.BANNER_TEXTURES);
+  public static final ResourceValidator BANNER_TEXTURES = new ResourceValidator(new FileToIdConverter("textures/entity/shield", ".png"));
   public static final RecordLoadable<BannerModifierModel> LOADER = RecordLoadable.create(
     Loadables.RESOURCE_LOCATION.nullableField("prefix", BannerModifierModel::smallPrefix),
     Loadables.RESOURCE_LOCATION.nullableField("prefix_large", BannerModifierModel::largePrefix),

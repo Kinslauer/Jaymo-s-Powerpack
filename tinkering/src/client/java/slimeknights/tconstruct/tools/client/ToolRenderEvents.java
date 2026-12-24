@@ -1,21 +1,19 @@
 package slimeknights.tconstruct.tools.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import net.minecraft.client.Camera;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.BlockDestructionProgress;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -25,36 +23,53 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import com.jaymostinkering.neo.fml.common.EventBusSubscriber;
-import com.jaymostinkering.neo.api.distmarker.Dist;
-import com.jaymostinkering.neo.client.event.RenderHighlightEvent;
-import com.jaymostinkering.neo.client.event.RenderLevelStageEvent;
-import com.jaymostinkering.neo.client.event.RenderLevelStageEvent.Stage;
-import com.jaymostinkering.neo.bus.SubscribeEvent;
-import slimeknights.tconstruct.TConstruct;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import slimeknights.tconstruct.common.TinkerTags;
-import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
-import slimeknights.tconstruct.library.tools.definition.module.aoe.AreaOfEffectIterator;
-import slimeknights.tconstruct.library.tools.definition.module.aoe.AreaOfEffectIterator.AOEMatchType;
 import slimeknights.tconstruct.library.tools.definition.module.mining.IsEffectiveToolHook;
+import slimeknights.tconstruct.library.tools.definition.module.aoe.AreaOfEffectIterator.AOEMatchType;
+import slimeknights.tconstruct.library.tools.helper.ToolHarvestLogic;
+import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.stack.ToolStack;
 import slimeknights.tconstruct.library.utils.BlockSideHitListener;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
-@EventBusSubscriber(modid = TConstruct.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
+/**
+ * Shows which extra blocks a wide tool will take: an outline on each while aiming, and the cracks spreading over all
+ * of them while breaking. The level is read while the frame's state is gathered, and the outlines drawn from what was
+ * kept.
+ */
 public class ToolRenderEvents {
+  private ToolRenderEvents() {}
+
   /** Maximum number of blocks from the iterator to render */
   private static final int MAX_BLOCKS = 60;
 
-  /**
-   * Renders the outline on the extra blocks
-   *
-   * @param event the highlight event
-   */
-  @SubscribeEvent
-  static void renderBlockHighlights(RenderHighlightEvent.Block event) {
-    Level world = Minecraft.getInstance().level;
+  /** Outline of one extra block */
+  private record Outline(BlockPos pos, VoxelShape shape) {}
+
+  /** Outlines gathered for this frame */
+  private static final List<Outline> OUTLINES = new ArrayList<>();
+  /** Block the outlines were gathered around */
+  @Nullable
+  private static BlockPos outlineOrigin = null;
+
+  /** Runs the client start-up of the wide tool overlays */
+  public static void init() {
+    LevelRenderEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register(ToolRenderEvents::extractBlockHighlights);
+    LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(ToolRenderEvents::renderBlockHighlights);
+    LevelRenderEvents.END_EXTRACTION.register(ToolRenderEvents::extractBlockDamageProgress);
+  }
+
+  /** Finds the extra blocks to outline around the block being aimed at */
+  private static void extractBlockHighlights(LevelExtractionContext context, @Nullable HitResult hit) {
+    OUTLINES.clear();
+    outlineOrigin = null;
+    Level world = context.level();
     Player player = Minecraft.getInstance().player;
     if (world == null || player == null) {
       return;
@@ -65,8 +80,7 @@ public class ToolRenderEvents {
       return;
     }
     // must be targeting a block
-    HitResult result = Minecraft.getInstance().hitResult;
-    if (result == null || result.getType() != Type.BLOCK) {
+    if (!(hit instanceof BlockHitResult blockTrace) || hit.getType() != Type.BLOCK) {
       return;
     }
     // must not be broken, must be right interface
@@ -74,7 +88,6 @@ public class ToolRenderEvents {
     if (tool.isBroken()) {
       return;
     }
-    BlockHitResult blockTrace = event.getTarget();
     BlockPos origin = blockTrace.getBlockPos();
     BlockState state = world.getBlockState(origin);
     AOEMatchType matchType = AOEMatchType.BREAKING;
@@ -84,54 +97,76 @@ public class ToolRenderEvents {
     } else if (!IsEffectiveToolHook.isEffective(tool, state)) {
       return;
     }
-    UseOnContext context = new UseOnContext(world, player, InteractionHand.MAIN_HAND, stack, blockTrace);
-    Iterator<BlockPos> extraBlocks = tool.getHook(ToolHooks.AOE_ITERATOR).getBlocks(tool, context, state, matchType).iterator();
+    UseOnContext useContext = new UseOnContext(world, player, InteractionHand.MAIN_HAND, stack, blockTrace);
+    Iterator<BlockPos> extraBlocks = tool.getHook(ToolHooks.AOE_ITERATOR).getBlocks(tool, useContext, state, matchType).iterator();
     if (!extraBlocks.hasNext()) {
       return;
     }
-
-    // set up renderer
-    LevelRenderer worldRender = event.getLevelRenderer();
-    PoseStack matrices = event.getPoseStack();
-    MultiBufferSource.BufferSource buffers = worldRender.renderBuffers.bufferSource();
-    VertexConsumer vertexBuilder = buffers.getBuffer(RenderType.lines());
-    matrices.pushPose();
-
-    // start drawing
-    Camera renderInfo = Minecraft.getInstance().gameRenderer.getMainCamera();
-    Entity viewEntity = renderInfo.getEntity();
-    Vec3 vector3d = renderInfo.getPosition();
-    double x = vector3d.x();
-    double y = vector3d.y();
-    double z = vector3d.z();
+    CollisionContext collision = CollisionContext.of(context.camera().entity());
     int rendered = 0;
     do {
       BlockPos pos = extraBlocks.next();
       if (world.getWorldBorder().isWithinBounds(pos)) {
-        rendered++;
-        worldRender.renderHitOutline(matrices, vertexBuilder, viewEntity, x, y, z, pos, world.getBlockState(pos));
+        BlockState extra = world.getBlockState(pos);
+        if (!extra.isAir()) {
+          rendered++;
+          OUTLINES.add(new Outline(pos.immutable(), extra.getShape(world, pos, collision)));
+        }
       }
-    } while(rendered < MAX_BLOCKS && extraBlocks.hasNext());
-    matrices.popPose();
-    buffers.endBatch();
+    } while (rendered < MAX_BLOCKS && extraBlocks.hasNext());
+    outlineOrigin = origin.immutable();
   }
 
-  /** Renders the block damage process on the extra blocks */
-  @SubscribeEvent
-  static void renderBlockDamageProgress(RenderLevelStageEvent event) {
-    // TODO: validate this is the right stage for block breaking particles, maybe I want a bit earlier
-    if (event.getStage() != Stage.AFTER_TRIPWIRE_BLOCKS) {
-      return;
+  /**
+   * Draws the outlines on the extra blocks, the same way the game draws the one on the aimed block
+   * @return  True always, so the game draws its own outline too
+   */
+  private static boolean renderBlockHighlights(LevelRenderContext context, BlockOutlineRenderState state) {
+    if (OUTLINES.isEmpty() || !state.pos().equals(outlineOrigin)) {
+      return true;
     }
+    PoseStack matrices = context.poseStack();
+    SubmitNodeCollector collector = context.submitNodeCollector();
+    Vec3 camera = context.levelState().cameraRenderState.pos;
+    boolean highContrast = state.highContrast();
+    int color = highContrast ? 0xFF57FFE1 : ARGB.black(102);
+    RenderType type;
+    if (highContrast) {
+      type = RenderTypes.linesDepthBias();
+    } else if (context.gameRenderer().useImprovedTransparency()) {
+      type = RenderTypes.linesTranslucentNoDepthWrite();
+    } else {
+      type = RenderTypes.linesTranslucent();
+    }
+    float width = context.gameRenderer().gameRenderState().windowRenderState.appropriateLineWidth;
+    for (Outline outline : OUTLINES) {
+      BlockPos pos = outline.pos;
+      matrices.pushPose();
+      matrices.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+      if (highContrast) {
+        collector.submitShapeOutline(matrices, outline.shape, RenderTypes.secondaryBlockOutline(), 0xFF000000, 7.0F, state.isTranslucent());
+      }
+      collector.submitShapeOutline(matrices, outline.shape, type, color, width, state.isTranslucent());
+      matrices.popPose();
+    }
+    return true;
+  }
 
+  /** Spreads the cracks of the block being broken over the extra blocks */
+  private static void extractBlockDamageProgress(LevelExtractionContext context) {
     // validate required variables are set
-    MultiPlayerGameMode controller = Minecraft.getInstance().gameMode;
+    Minecraft minecraft = Minecraft.getInstance();
+    MultiPlayerGameMode controller = minecraft.gameMode;
     if (controller == null || !controller.isDestroying()) {
       return;
     }
-    Level world = Minecraft.getInstance().level;
-    Player player = Minecraft.getInstance().player;
-    if (world == null || player == null || Minecraft.getInstance().getCameraEntity() == null) {
+    int progress = controller.getDestroyStage();
+    if (progress < 0) {
+      return;
+    }
+    Level world = context.level();
+    Player player = minecraft.player;
+    if (world == null || player == null || minecraft.getCameraEntity() == null) {
       return;
     }
     // must have the right tags
@@ -140,8 +175,8 @@ public class ToolRenderEvents {
       return;
     }
     // must be targeting a block
-    HitResult result = Minecraft.getInstance().hitResult;
-    if (result == null || result.getType() != Type.BLOCK) {
+    HitResult result = minecraft.hitResult;
+    if (!(result instanceof BlockHitResult blockTrace) || result.getType() != Type.BLOCK) {
       return;
     }
     // must not be broken, must be right interface
@@ -149,57 +184,21 @@ public class ToolRenderEvents {
     if (tool.isBroken()) {
       return;
     }
-    // find breaking progress
-    BlockHitResult blockTrace = (BlockHitResult)result;
-    BlockPos target = blockTrace.getBlockPos();
-    BlockDestructionProgress progress = null;
-    for (Int2ObjectMap.Entry<BlockDestructionProgress> entry : Minecraft.getInstance().levelRenderer.destroyingBlocks.int2ObjectEntrySet()) {
-      if (entry.getValue().getPos().equals(target)) {
-        progress = entry.getValue();
-        break;
-      }
-    }
-    if (progress == null) {
-      return;
-    }
     // determine extra blocks to highlight
+    BlockPos target = blockTrace.getBlockPos();
     BlockState state = world.getBlockState(target);
-    // must not be broken, and the tool definition must be effective
+    // the tool definition must be effective
     if (!IsEffectiveToolHook.isEffective(tool, state)) {
       return;
     }
-    UseOnContext context = new UseOnContext(world, player, InteractionHand.MAIN_HAND, stack, blockTrace.withDirection(BlockSideHitListener.getClientSideHit()));
-    Iterator<BlockPos> extraBlocks = tool.getHook(ToolHooks.AOE_ITERATOR).getBlocks(tool, context, state, AreaOfEffectIterator.AOEMatchType.BREAKING).iterator();
-    if (!extraBlocks.hasNext()) {
-      return;
-    }
-
-    // set up buffers
-    PoseStack matrices = event.getPoseStack();
-    matrices.pushPose();
-    MultiBufferSource.BufferSource vertices = event.getLevelRenderer().renderBuffers.crumblingBufferSource();
-    VertexConsumer vertexBuilder = vertices.getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress()));
-
-    // finally, render the blocks
-    Camera renderInfo = Minecraft.getInstance().gameRenderer.getMainCamera();
-    double x = renderInfo.getPosition().x;
-    double y = renderInfo.getPosition().y;
-    double z = renderInfo.getPosition().z;
-    BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
+    UseOnContext useContext = new UseOnContext(world, player, InteractionHand.MAIN_HAND, stack, blockTrace.withDirection(BlockSideHitListener.getSideHit(player)));
+    Iterator<BlockPos> extraBlocks = tool.getHook(ToolHooks.AOE_ITERATOR).getBlocks(tool, useContext, state, AOEMatchType.BREAKING).iterator();
+    List<BlockBreakingRenderState> breaking = context.levelState().blockBreakingRenderStates;
     int rendered = 0;
-    do {
-      BlockPos pos = extraBlocks.next();
-      matrices.pushPose();
-      matrices.translate(pos.getX() - x, pos.getY() - y, pos.getZ() - z);
-      PoseStack.Pose entry = matrices.last();
-      VertexConsumer blockBuilder = new SheetedDecalTextureGenerator(vertexBuilder, entry.pose(), entry.normal(), 1);
-      // TODO: is it practical to fetch model data here?
-      dispatcher.renderBreakingTexture(world.getBlockState(pos), pos, world, matrices, blockBuilder);
-      matrices.popPose();
+    while (rendered < MAX_BLOCKS && extraBlocks.hasNext()) {
+      BlockPos pos = extraBlocks.next().immutable();
+      breaking.add(new BlockBreakingRenderState(pos, world.getBlockState(pos), progress));
       rendered++;
-    } while (rendered < MAX_BLOCKS && extraBlocks.hasNext());
-    // finish rendering
-    matrices.popPose();
-    vertices.endBatch();
+    }
   }
 }

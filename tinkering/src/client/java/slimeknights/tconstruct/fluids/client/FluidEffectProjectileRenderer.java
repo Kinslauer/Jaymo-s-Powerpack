@@ -1,22 +1,21 @@
 package slimeknights.tconstruct.fluids.client;
 
+import com.jaymostinkering.neo.fluids.FluidStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import slimeknights.mantle.client.render.FluidCuboid;
 import slimeknights.mantle.client.render.FluidRenderer;
-import slimeknights.mantle.client.render.MantleRenderTypes;
 import slimeknights.tconstruct.fluids.entity.FluidEffectProjectile;
 
 import java.util.List;
 
 /** Renderer for {@link FluidEffectProjectile} */
-public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectProjectile> {
+public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectProjectile, FluidEffectProjectileRenderer.State> {
   private final List<FluidCuboid> fluids;
   public FluidEffectProjectileRenderer(Context context) {
     super(context);
@@ -30,18 +29,38 @@ public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectPro
   }
 
   @Override
-  public void render(FluidEffectProjectile pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight) {
-    pMatrixStack.pushPose();
-    pMatrixStack.translate(0.0D, 0.15F, 0.0D);
-    pMatrixStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F));
-    pMatrixStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot())));
-    FluidRenderer.renderCuboids(pMatrixStack, pBuffer.getBuffer(MantleRenderTypes.FLUID), fluids, pEntity.getFluid(), pPackedLight);
-    pMatrixStack.popPose();
-    super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
+  public State createRenderState() {
+    return new State();
   }
 
   @Override
-  public Identifier getTextureLocation(FluidEffectProjectile pEntity) {
-    return InventoryMenu.BLOCK_ATLAS;
+  public void extractRenderState(FluidEffectProjectile entity, State state, float partialTicks) {
+    super.extractRenderState(entity, state, partialTicks);
+    state.yRot = entity.getYRot(partialTicks);
+    state.xRot = entity.getXRot(partialTicks);
+    state.fluid = entity.getFluid().copy();
+  }
+
+  @Override
+  public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    FluidStack fluid = state.fluid;
+    if (!fluid.isEmpty()) {
+      poseStack.pushPose();
+      poseStack.translate(0.0D, 0.15F, 0.0D);
+      poseStack.rotateDegrees(Axis.YP, state.yRot - 90.0F);
+      poseStack.rotateDegrees(Axis.ZP, state.xRot);
+      int light = state.lightCoords;
+      collector.submitCustomGeometry(poseStack, FluidRenderer.getRenderType(fluid.getFluid()), (pose, buffer) ->
+        FluidRenderer.renderCuboids(FluidRenderer.poseStack(pose), buffer, fluids, fluid, light));
+      poseStack.popPose();
+    }
+    super.submit(state, poseStack, collector, camera);
+  }
+
+  /** What the renderer keeps of a fluid shot between the tick and the draw */
+  public static class State extends EntityRenderState {
+    public FluidStack fluid = FluidStack.EMPTY;
+    public float yRot;
+    public float xRot;
   }
 }
