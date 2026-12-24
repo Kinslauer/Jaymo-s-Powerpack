@@ -228,6 +228,8 @@ public final class Arcana {
 		if (ForbiddenArts.forbidden(spell) && ForbiddenArts.stayed(player)) {
 			return false;
 		}
+		// (what Ernmore's school has taught them)
+		power *= Academy.power(player);
 		boolean took = switch (spell) {
 			case "raising" -> raising(level, player, power);
 			case "draining" -> draining(level, player, power);
@@ -257,6 +259,7 @@ public final class Arcana {
 			Quips.cast(level, player);
 			// charm, hold, warding, mending ... are practice in their school too
 			MageSchools.castOffered(player, spell);
+			Academy.cast(player, spell);
 		}
 		return took;
 	}

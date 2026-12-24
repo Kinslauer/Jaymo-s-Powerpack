@@ -76,13 +76,25 @@ public final class CastleTests {
 		return f;
 	}
 
-	/** How far a tile {@code d} from its build's middle is from the start of the structure that places it (0 for another quarter's tile). */
+	/** How far a tile {@code d} from its build's middle is from the start of the structure that places it (a quarter's or a grid cell's own; 0 for another's tile). */
 	private static int reach(final MapBuilds.Site site, final int d, final boolean x) {
-		if (site.quarter.isEmpty()) {
-			return Math.abs(d);
+		final int cell;
+		if (!site.quarter.isEmpty()) {
+			final int side = site.quarter.get(x ? 0 : 1);
+			if ((d < 0 ? 0 : 1) != side) {
+				return 0;
+			}
+			cell = (side == 0 ? -1 : 1) * MapBuilds.QUARTER_CHUNKS * 16;
+		} else if (!site.grid.isEmpty()) {
+			final int n = site.grid.get(2), i = site.grid.get(x ? 0 : 1), across = MapBuilds.GRID_CHUNKS * 16;
+			if (Math.clamp(Math.floorDiv(d + n * across / 2, across), 0, n - 1) != i) {
+				return 0;
+			}
+			cell = (i * 2 - (n - 1)) * across / 2;
+		} else {
+			cell = 0;
 		}
-		final int side = site.quarter.get(x ? 0 : 1);
-		return (d < 0 ? 0 : 1) != side ? 0 : Math.abs(d - (side == 0 ? -1 : 1) * MapBuilds.QUARTER_CHUNKS * 16);
+		return Math.abs(d - cell);
 	}
 
 	/** Every build's tiles are there, and none reaches further from its start than a structure may. */
@@ -234,7 +246,7 @@ public final class CastleTests {
 			check(helper, !Vampires.isVampire(towns), "a townsman was turned");
 			check(helper, CastleCourts.home(guard), "the guard isn't at home");
 			final LivingEntity prey = CastleCourts.quarry(level, guard, 16.0, -7L);
-			check(helper, prey == player, "they'd go for %s", prey);
+			check(helper, prey == player, "they'd go for %s (role %s of %s; the court is %s)", prey, prey instanceof Worker w ? w.role() : null, prey instanceof Worker w ? w.factionId() : null, f.id());
 			check(helper, !CastleCourts.still(level, guard, towns), "they'd go for their own town");
 			CastleCourts.end(server, f, null);
 			check(helper, guard.isRemoved() && !CastleCourts.vampires(server, Factions.get(server, f.id())), "the court stayed");

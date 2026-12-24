@@ -1,0 +1,29 @@
+{
+ "area": "area/va_stm",
+ "origin": [
+  -140,
+  -64,
+  -140
+ ],
+ "box": [
+  -99,
+  -2,
+  -99,
+  -2
+ ],
+ "bottom": 65,
+ "top": 158,
+ "ground": 66,
+ "id": "jaymoskingdoms:download/rust_factory/",
+ "name": "rust_factory",
+ "out": "out/rust_factory",
+ "chunk_entities": [
+  "/tmp/svz/va_stm/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "whole_box": true,
+ "swap": {
+  "bedrock": "deepslate"
+ }
+}

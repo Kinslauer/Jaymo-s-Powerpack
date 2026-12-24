@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:mage_city",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 80,
+    "separation": 32,
+    "salt": 1224180111
+  }
+}

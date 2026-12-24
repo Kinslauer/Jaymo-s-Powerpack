@@ -1150,6 +1150,10 @@ public final class Approaches {
 					said = MohkneeTalk.gossip(level, a.mob);
 				}
 				if (said == null) {
+					// a place there is only one of, that nobody has on a map (FarPlaces)
+					said = FarPlaces.gossip(level, a.mob);
+				}
+				if (said == null) {
 					// the wood-wisps: just say "youth" (YouthWisp)
 					said = com.jaymoskingdoms.inhabitants.YouthWisp.gossip(level);
 				}

@@ -1,0 +1,28 @@
+{
+ "area": "area/edo_castle",
+ "origin": [
+  -200,
+  -64,
+  -190
+ ],
+ "box": [
+  -150,
+  222,
+  -150,
+  140
+ ],
+ "bottom": 96,
+ "top": 236,
+ "ground": 125,
+ "id": "jaymoskingdoms:download/great_castle/",
+ "name": "great_castle",
+ "out": "out/great_castle",
+ "chunk_entities": [
+  "/tmp/svz/edo_castle/up_e"
+ ],
+ "close": 18,
+ "margin": 3,
+ "blend": 24,
+ "rise": 20,
+ "lift": 3
+}

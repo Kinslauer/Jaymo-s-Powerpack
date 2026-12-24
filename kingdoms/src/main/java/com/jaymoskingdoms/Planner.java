@@ -395,7 +395,7 @@ public final class Planner {
 	 */
 	static Result plan(ServerLevel level, Faction f, boolean force, @Nullable String only, long deadline) {
 		MinecraftServer server = level.getServer();
-		if (!force && !ready(level, f)) {
+		if (!force && !ready(level, f) || FarRealms.finished(server, f)) {
 			return Result.NONE;
 		}
 		Works.Site works = Works.of(server, f.id());

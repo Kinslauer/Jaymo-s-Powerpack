@@ -1,0 +1,65 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/rust_factory",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 24,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_0_0",
+      "ground": 1,
+      "dx": -24,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_1_0",
+      "ground": 1,
+      "dx": 24,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_2_0",
+      "ground": 1,
+      "dx": 48,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_0_1",
+      "ground": 1,
+      "dx": -24,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_1_1",
+      "ground": 1,
+      "dx": 24,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_2_1",
+      "ground": 1,
+      "dx": 48,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_0_2",
+      "ground": 1,
+      "dx": -24,
+      "dz": 48
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_1_2",
+      "ground": 1,
+      "dx": 24,
+      "dz": 48
+    },
+    {
+      "template": "jaymoskingdoms:download/rust_factory/rust_factory_2_2",
+      "ground": 1,
+      "dx": 48,
+      "dz": 48
+    }
+  ]
+}

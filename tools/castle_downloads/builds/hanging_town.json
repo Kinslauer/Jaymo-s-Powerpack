@@ -1,0 +1,27 @@
+{
+ "area": "area/mc_mid",
+ "origin": [
+  -155,
+  -64,
+  -15
+ ],
+ "box": [
+  -122,
+  24,
+  88,
+  305
+ ],
+ "bottom": 125,
+ "top": 272,
+ "ground": 160,
+ "id": "jaymoskingdoms:download/hanging_town/",
+ "name": "hanging_town",
+ "out": "out/hanging_town",
+ "chunk_entities": [
+  "/tmp/svz/mc_mid/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "hang": 26,
+ "floating": 900
+}

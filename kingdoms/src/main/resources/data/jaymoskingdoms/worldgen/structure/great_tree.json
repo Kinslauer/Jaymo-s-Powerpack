@@ -1,0 +1,107 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/great_tree",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 14,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_0_0",
+      "ground": 23,
+      "dx": -52,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_1_0",
+      "ground": 23,
+      "dx": -4,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_2_0",
+      "ground": 23,
+      "dx": 44,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_3_0",
+      "ground": 23,
+      "dx": 72,
+      "dz": -52
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_0_1",
+      "ground": 23,
+      "dx": -52,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_1_1",
+      "ground": 23,
+      "dx": -4,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_2_1",
+      "ground": 23,
+      "dx": 44,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_3_1",
+      "ground": 23,
+      "dx": 72,
+      "dz": -4
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_0_2",
+      "ground": 23,
+      "dx": -52,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_1_2",
+      "ground": 23,
+      "dx": -4,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_2_2",
+      "ground": 23,
+      "dx": 44,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_3_2",
+      "ground": 23,
+      "dx": 72,
+      "dz": 44
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_0_3",
+      "ground": 23,
+      "dx": -52,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_1_3",
+      "ground": 23,
+      "dx": -4,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_2_3",
+      "ground": 23,
+      "dx": 44,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/great_tree/great_tree_3_3",
+      "ground": 23,
+      "dx": 72,
+      "dz": 72
+    }
+  ]
+}

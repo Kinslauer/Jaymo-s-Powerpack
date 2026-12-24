@@ -1,0 +1,167 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/nomport",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 14,
+  "quarter": [
+    0,
+    0
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_0",
+      "ground": 7,
+      "dx": -64,
+      "dz": -105
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_0",
+      "ground": 7,
+      "dx": -16,
+      "dz": -105
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_0",
+      "ground": 7,
+      "dx": 32,
+      "dz": -105
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_0",
+      "ground": 7,
+      "dx": 72,
+      "dz": -105
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_1",
+      "ground": 7,
+      "dx": -64,
+      "dz": -57
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_1",
+      "ground": 7,
+      "dx": -16,
+      "dz": -57
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_1",
+      "ground": 7,
+      "dx": 32,
+      "dz": -57
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_1",
+      "ground": 7,
+      "dx": 72,
+      "dz": -57
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_2",
+      "ground": 7,
+      "dx": -64,
+      "dz": -9
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_2",
+      "ground": 7,
+      "dx": -16,
+      "dz": -9,
+      "seat": [
+        -22,
+        51,
+        -45,
+        16,
+        80,
+        5
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_2",
+      "ground": 7,
+      "dx": 32,
+      "dz": -9
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_2",
+      "ground": 7,
+      "dx": 72,
+      "dz": -9
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_3",
+      "ground": 7,
+      "dx": -64,
+      "dz": 39
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_3",
+      "ground": 7,
+      "dx": -16,
+      "dz": 39
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_3",
+      "ground": 7,
+      "dx": 32,
+      "dz": 39
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_3",
+      "ground": 7,
+      "dx": 72,
+      "dz": 39
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_4",
+      "ground": 7,
+      "dx": -64,
+      "dz": 87
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_4",
+      "ground": 7,
+      "dx": -16,
+      "dz": 87
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_4",
+      "ground": 7,
+      "dx": 32,
+      "dz": 87
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_4",
+      "ground": 7,
+      "dx": 72,
+      "dz": 87
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_0_5",
+      "ground": 7,
+      "dx": -64,
+      "dz": 120
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_1_5",
+      "ground": 7,
+      "dx": -16,
+      "dz": 120
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_2_5",
+      "ground": 7,
+      "dx": 32,
+      "dz": 120
+    },
+    {
+      "template": "jaymoskingdoms:download/nomport/nomport_3_5",
+      "ground": 7,
+      "dx": 72,
+      "dz": 120
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "area": "area/mg_ring",
+ "origin": [
+  -40,
+  -64,
+  -5
+ ],
+ "box": [
+  -8,
+  192,
+  30,
+  212
+ ],
+ "bottom": 40,
+ "top": 287,
+ "ground": 65,
+ "id": "jaymoskingdoms:download/mage_city/",
+ "name": "mage_city",
+ "out": "out/mage_city",
+ "chunk_entities": [
+  "/tmp/svz/mg_ring/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "hang": 30,
+ "blend": 0
+}

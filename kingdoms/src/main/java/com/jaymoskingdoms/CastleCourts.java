@@ -98,7 +98,7 @@ final class CastleCourts {
 	/** Townsfolk settled at founding: one bed in so many has someone, at least and at most so many to a quarter. */
 	private static final int BEDS_PER = 3, HAUNTED_BEDS_PER = 2, LEAST = 6, MOST = 16;
 	private static final int TICK = 20, COURT_TICK = 100;
-	private static final double COURT_RANGE = 176.0;
+	static final double COURT_RANGE = 176.0;
 	private static final int LINES = 8, WARN_LINES = 3, GATE_LINES = 4;
 	private static final long LINE_GAP = 20L * 90, WARN_GAP = 20L * 45, GIFT_WALK = 20L * 60;
 
@@ -166,12 +166,13 @@ final class CastleCourts {
 			WARNED.clear();
 			SPARED.clear();
 			OUT.clear();
+			HiddenCourt.clear();
 		});
 	}
 
 	// ---- which court ---------------------------------------------------------------------------------------------------
 
-	private static Map<String, Court> all(MinecraftServer server) {
+	static Map<String, Court> all(MinecraftServer server) {
 		return server.overworld().getAttachedOrElse(COURTS, Map.of());
 	}
 
@@ -184,8 +185,23 @@ final class CastleCourts {
 		return c != null && !c.over() && c.castle().equals(castle) ? c : null;
 	}
 
-	/** {@code f} is the vampire court's, and it still holds. */
+	/** {@code f} is a vampire court's, and it still holds: the haunted castle's, or the hill palace's that hides it ({@link HiddenCourt}). */
 	static boolean vampires(@Nullable MinecraftServer server, @Nullable Faction f) {
+		return night(server, f) != null;
+	}
+
+	/** The vampire court {@code f} is, if it is one and it still holds. */
+	private static @Nullable Court night(@Nullable MinecraftServer server, @Nullable Faction f) {
+		Court c = of(server, f);
+		return c != null && !c.over() && night(c.castle()) ? c : null;
+	}
+
+	private static boolean night(String castle) {
+		return castle.equals(HAUNTED) || castle.equals(FarRealms.HILL);
+	}
+
+	/** {@code f}'s town stands half empty, for fear of its court. */
+	static boolean halfEmpty(@Nullable MinecraftServer server, @Nullable Faction f) {
 		return standing(server, f, HAUNTED) != null;
 	}
 
@@ -194,7 +210,7 @@ final class CastleCourts {
 		return f != null && standing(Rulers.server(), f, FANTASY) != null;
 	}
 
-	private static void put(MinecraftServer server, int id, UnaryOperator<Court> change) {
+	static void put(MinecraftServer server, int id, UnaryOperator<Court> change) {
 		Map<String, Court> next = new HashMap<>(all(server));
 		Court c = next.get(Integer.toString(id));
 		if (c != null) {
@@ -228,40 +244,63 @@ final class CastleCourts {
 				: new Court(had.castle(), box, had.gift(), had.over(), had.welcomed(), had.deeds()));
 			server.overworld().setAttached(COURTS, Map.copyOf(next));
 		}
-		people(level, start, castle, had == null);
+		List<Villager> folk = people(level, start, castle, had == null);
 		if (castle.equals(FANTASY)) {
 			Havens.make(level, f, "sylvan");
 		} else if (castle.equals(ICE)) {
 			Havens.make(level, f, "frostborn");
+		} else if (FarRealms.ours(castle)) {
+			FarRealms.settled(level, f, castle, folk);
 		}
 	}
 
 	/** Townsfolk in some of this quarter's beds (about the first quarter's hall too, where its beds are few). */
-	private static void people(ServerLevel level, StructureStart start, String castle, boolean first) {
+	private static List<Villager> people(ServerLevel level, StructureStart start, String castle, boolean first) {
 		BoundingBox box = start.getBoundingBox();
 		int reach = Math.max(box.getXSpan(), box.getZSpan());
 		List<BlockPos> beds = Homes.loadedHomes(level, box.getCenter(), reach, PoiManager.Occupancy.ANY).map(PoiRecord::getPos)
 			.filter(box::isInside).map(BlockPos::immutable).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
 		RandomSource random = level.getRandom();
-		int want = Math.min(MOST, beds.size() / (castle.equals(HAUNTED) ? HAUNTED_BEDS_PER : BEDS_PER));
+		boolean far = FarRealms.ours(castle);
+		int want = Math.min(MOST, beds.size() / (castle.equals(HAUNTED) || far ? HAUNTED_BEDS_PER : BEDS_PER));
 		if (first) {
 			want = Math.max(LEAST, want);
 		}
 		Villager last = null;
+		List<Villager> out = new ArrayList<>();
 		for (int i = 0; i < want; i++) {
 			Vec3 at = i < beds.size() ? beside(level, beds.get((int)((long)i * beds.size() / Math.max(want, 1)))) : null;
+			if (at == null && FarRealms.aloft(castle)) {
+				// (no land about it: only where it has beds)
+				continue;
+			}
 			if (at == null) {
 				BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 					new BlockPos(box.getCenter().getX() + random.nextInt(25) - 12, 0, box.getCenter().getZ() + random.nextInt(25) - 12));
 				at = Vec3.atBottomCenterOf(ground);
 			}
-			Villager v = McaCompat.visitor(level, at, trade(random), false);
+			Villager v = McaCompat.visitor(level, at, trade(castle, i, random), false);
 			// (some of them couples)
 			if (v != null && last != null && i % 4 == 1) {
 				McaCompat.marry(last, v);
 			}
+			if (v != null) {
+				out.add(v);
+			}
 			last = v;
 		}
+		return out;
+	}
+
+	/** Priests for one in two of the Truth's people, millers' farmers and cooks for the hanging town, scholars for the mages'; any trade elsewhere. */
+	private static net.minecraft.world.entity.npc.villager.VillagerProfession trade(String castle, int i, RandomSource random) {
+		var job = switch (castle) {
+			case FarRealms.CATHEDRAL, FarRealms.NOMPORT -> i % 2 == 0 ? net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC : null;
+			case FarRealms.MAGES, FarRealms.ERNMORE -> i % 3 != 2 ? net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN : null;
+			case FarRealms.HANGING -> i % 3 == 0 ? net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER : null;
+			default -> null;
+		};
+		return job == null ? trade(random) : net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job).value();
 	}
 
 	private static net.minecraft.world.entity.npc.villager.VillagerProfession trade(RandomSource random) {
@@ -293,7 +332,7 @@ final class CastleCourts {
 		}
 		for (Map.Entry<String, Court> e : courts.entrySet()) {
 			Court c = e.getValue();
-			if (!c.castle().equals(HAUNTED) && !c.castle().equals(FANTASY)) {
+			if (!night(c.castle()) && !c.castle().equals(FANTASY)) {
 				continue;
 			}
 			Faction f = Factions.get(server, Integer.parseInt(e.getKey()));
@@ -310,7 +349,7 @@ final class CastleCourts {
 					visit(level, f, c, p, now);
 				}
 			}
-			if (c.castle().equals(HAUNTED) && now % COURT_TICK == 0) {
+			if (night(c.castle()) && now % COURT_TICK == 0) {
 				if (c.over()) {
 					leave(level, f);
 				} else {
@@ -351,7 +390,7 @@ final class CastleCourts {
 			}
 		}
 		long day = Production.day(level.getServer());
-		if (night && day - c.gift() >= GIFT_DAYS && give(level, f, now)) {
+		if (night && c.castle().equals(HAUNTED) && day - c.gift() >= GIFT_DAYS && give(level, f, now)) {
 			put(level.getServer(), f.id(), x -> x.withGift(day));
 		}
 	}
@@ -433,6 +472,10 @@ final class CastleCourts {
 			}
 			return;
 		}
+		if (c.castle().equals(FarRealms.HILL)) {
+			HiddenCourt.visit(level, f, c, p, now);
+			return;
+		}
 		long t = Math.floorMod(level.getOverworldClockTime(), 24000L);
 		if (inside && t >= 11000L && t < 13000L) {
 			// (the last of the daylight: one of the court sees them politely to the gate, in words)
@@ -453,7 +496,7 @@ final class CastleCourts {
 		}
 	}
 
-	private static @Nullable PathfinderMob nearest(ServerLevel level, Faction f, Entity to, double range) {
+	static @Nullable PathfinderMob nearest(ServerLevel level, Faction f, Entity to, double range) {
 		return Workers.near(level, to.getBoundingBox().inflate(range), w -> w.factionId() == f.id() && w.role() == Folk.GUARD && w.mob().isAlive()
 			&& !w.mob().isSleeping()).stream().map(Worker::mob).min(Comparator.comparingDouble(m -> m.distanceToSqr(to))).orElse(null);
 	}
@@ -467,19 +510,19 @@ final class CastleCourts {
 	private static @Nullable Court courtOf(PathfinderMob mob) {
 		Integer id = mob.getAttached(COURTIER);
 		MinecraftServer server = mob.level().getServer();
-		return id == null || server == null || mob.level() != server.overworld() ? null : standing(server, Factions.get(server, id), HAUNTED);
+		return id == null || server == null || mob.level() != server.overworld() ? null : night(server, Factions.get(server, id));
 	}
 
 	/** {@code mob} is one of the vampire court's, inside its own walls. */
 	static boolean home(PathfinderMob mob) {
 		Court c = courtOf(mob);
-		return c != null && c.inside(mob);
+		return c != null && c.inside(mob) || FarTowns.red(mob);
 	}
 
 	/** Who one of the court in its walls goes for now: the nearest of the living in them who isn't of the realm, or null. */
 	static @Nullable LivingEntity quarry(ServerLevel level, PathfinderMob mob, double range, long nightNo) {
 		Court c = courtOf(mob);
-		if (c == null) {
+		if (c == null && !FarTowns.red(mob)) {
 			return null;
 		}
 		return level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(range, range / 2, range), e -> e != mob && intruder(level, mob, c, e)
@@ -487,11 +530,18 @@ final class CastleCourts {
 	}
 
 	/** {@code e} is alive, in the walls, and nobody of the realm's (nor in its service, nor on their way to its throne). */
-	private static boolean intruder(ServerLevel level, PathfinderMob mob, Court c, LivingEntity e) {
+	private static boolean intruder(ServerLevel level, PathfinderMob mob, @Nullable Court c, LivingEntity e) {
+		if (c == null) {
+			return FarTowns.fair(level, mob, e);
+		}
 		if (!c.inside(e) || Downed.isDowned(e) || Captives.bound(e)) {
 			return false;
 		}
 		int id = mob.getAttachedOrElse(COURTIER, -1);
+		if (c.castle().equals(FarRealms.HILL) && !(e instanceof ServerPlayer found && HiddenCourt.proven(c, found.getUUID()))) {
+			// (a court that hides hunts nobody at home but whoever has found it out)
+			return false;
+		}
 		if (e instanceof ServerPlayer p) {
 			Faction f = Factions.get(level.getServer(), id);
 			return Vampires.mortal(p) && f != null && !f.members().containsKey(p.getUUID()) && !Careers.passes(p, id) && !Audiences.passing(id, p.getUUID(), level.getGameTime());
@@ -503,7 +553,7 @@ final class CastleCourts {
 	/** Still fair game for one of the court in its walls. */
 	static boolean still(ServerLevel level, PathfinderMob mob, LivingEntity prey) {
 		Court c = courtOf(mob);
-		return c != null && intruder(level, mob, c, prey);
+		return (c != null || FarTowns.red(mob)) && intruder(level, mob, c, prey);
 	}
 
 	/** The court has had {@code prey}: it leaves them be until tomorrow night. */
@@ -526,7 +576,7 @@ final class CastleCourts {
 		if (!(e instanceof PathfinderMob mob)) {
 			return e instanceof ServerPlayer p && refuge(p);
 		}
-		return spares(mob, mob);
+		return spares(mob, mob) || FarTowns.red(mob);
 	}
 
 	/** A vampire player on a vampire court's land: hidden from nobody, minded by nobody. */
@@ -631,11 +681,14 @@ final class CastleCourts {
 
 	/** {@code f} is the high elves' and {@code p} isn't Sylvan (mask or no mask): no work, no oath, no crown there. */
 	static boolean barred(@Nullable Faction f, Player p) {
-		return elves(f) && !Heritage.is(p, Heritage.Kind.SYLVAN);
+		return elves(f) && !Heritage.is(p, Heritage.Kind.SYLVAN) || FarRealms.sacred(Rulers.server(), f);
 	}
 
 	/** As {@link #barred(Faction, Player)}; one who isn't about to be asked is taken for an outsider. */
 	static boolean barred(MinecraftServer server, @Nullable Faction f, UUID player) {
+		if (FarRealms.sacred(server, f)) {
+			return true;
+		}
 		if (!elves(f)) {
 			return false;
 		}

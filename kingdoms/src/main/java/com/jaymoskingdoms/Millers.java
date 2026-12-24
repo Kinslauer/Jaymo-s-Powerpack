@@ -182,7 +182,7 @@ public final class Millers {
 		long t = Royals.timeOfDay(level);
 		JOBS.keySet().removeIf(id -> level.getEntity(id) == null);
 		for (Faction f : Factions.all(server)) {
-			if (!Mills.farming(level, f) || !level.isPositionEntityTicking(f.seat())) {
+			if (!Mills.working(level, f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			List<Mills.Site> sites = Mills.of(level, f);

@@ -1,0 +1,29 @@
+{
+ "area": "area/wc_town",
+ "origin": [
+  -1115,
+  -64,
+  -500
+ ],
+ "box": [
+  -1032,
+  -930,
+  -468,
+  -318
+ ],
+ "bottom": 50,
+ "top": 214,
+ "ground": 67,
+ "id": "jaymoskingdoms:download/grey_town/",
+ "name": "grey_town",
+ "out": "out/grey_town",
+ "chunk_entities": [
+  "/tmp/svz/wc_town/up_e"
+ ],
+ "close": 18,
+ "margin": 3,
+ "blend": 20,
+ "rise": 16,
+ "sky": 30,
+ "lift": 3
+}

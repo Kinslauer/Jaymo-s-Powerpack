@@ -1,5 +1,7 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.mixin.StructureStateAccessor;
+import com.jaymoskingdoms.seas.Mohknee;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,9 +14,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
@@ -27,6 +32,7 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -60,14 +66,16 @@ import org.jspecify.annotations.Nullable;
  * {@code tools/castle_downloads}; credits in {@code MAP-BUILDS-CREDITS.md}). One structure type for the lot
  * ({@code jaymoskingdoms:map_build}): the json names the tiles a build was cut into, side by side as cut and all turned
  * together, and the kind of place it wants ({@link Where}): level enough land, a shore with its gate to the mainland, open
- * sea, the Nether's lava sea or its cavern floors. One that stands in a single known spot ({@link Fixed}) asks nothing.
+ * sea, the Nether's lava sea or its cavern floors, or the open air between the Aether's islands. One that stands in a single
+ * known spot ({@link Fixed}, {@link Lone}) asks nothing ({@code sure}).
  * <ul>
  * <li>Each tile clears the world's own ground out of its columns above the build's ground before it is placed, and under
  * every column that stood on the map's ground ({@code footing}, the block the cutter left there) it fills down to the
  * world's, so nothing hangs and nothing is buried. Posts in the water are carried down to the bed.</li>
  * <li>A structure's blocks may only lie so far from the chunk it starts in ({@link #REACH}). A build wider than that is
  * four structures, one to a quarter ({@code quarter}), placed by {@link Quarter}: each works out the same middle, the same
- * turn and the same floor, and places the tiles in its own quarter of the world.</li>
+ * turn and the same floor, and places the tiles in its own quarter of the world. One wider still is a square of more
+ * structures ({@code grid}: this one's column and row, and how many each way), {@link #GRID_CHUNKS} chunks apart.</li>
  * <li>The tile with the main hall carries its box ({@link Piece#seat}), where court is held ({@link Seats#buildings}).</li>
  * </ul>
  */
@@ -79,6 +87,8 @@ public final class MapBuilds {
 	static final int REACH = 134;
 	/** A quarter's start chunk lies this many chunks each way from the build's middle. */
 	static final int QUARTER_CHUNKS = 6;
+	/** The pieces of a build wider than four quarters start this many chunks apart. */
+	static final int GRID_CHUNKS = 10;
 	/** The ground, or the sea's bed, is read this far apart (blocks). */
 	static final int STEP = 16;
 	/** How far down a column is filled to the world's ground, and a post carried to the sea bed. */
@@ -95,6 +105,10 @@ public final class MapBuilds {
 	static final int SHORE_HIGHEST = 14, GATE_HIGHEST = 9, SHORE_SHIFT = 24;
 	/** A cavern floor is looked for between these heights, with this much air over it. */
 	static final int NETHER_LOW = 34, NETHER_HIGH = 72, NETHER_AIR = 12;
+	/** In the sky: the grounds tried (the band's own heights), the share of the build that may cut into an island, and how much air over the highest roof. */
+	static final int[] SKY_GROUNDS = {150, 190, 120, 220, 90};
+	static final double SKY_CLEAR = 0.88;
+	static final int SKY_OVER = 6;
 	/** A build set in its one spot stands on the lowest ground this near its middle, read this far apart. */
 	static final int SET_ROUND = 32, SET_STEP = 8;
 
@@ -107,7 +121,7 @@ public final class MapBuilds {
 
 	/** The kind of place a build wants. */
 	enum Where implements StringRepresentable {
-		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND, CAVE, SET;
+		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND, CAVE, SET, SKY;
 
 		static final Codec<Where> CODEC = StringRepresentable.fromEnum(Where::values);
 
@@ -139,6 +153,8 @@ public final class MapBuilds {
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("cave_middle"), CaveHollow.Middle.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("quarter"), Quarter.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("fixed"), Fixed.CODEC);
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("lone"), Lone.CODEC);
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("kept_to"), KeptTo.CODEC);
 	}
 
 	/** The piece of {@code start} that holds the build's main hall, or null (none was marked, or another quarter has it). */
@@ -185,7 +201,10 @@ public final class MapBuilds {
 			Codec.INT.listOf(2, 2).optionalFieldOf("gate", List.of()).forGetter(s -> s.gate),
 			Codec.INT.listOf(2, 2).optionalFieldOf("quarter", List.of()).forGetter(s -> s.quarter),
 			Codec.INT.optionalFieldOf("headroom", 0).forGetter(s -> s.headroom),
-			BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("footing", Blocks.STONE).forGetter(s -> s.footing)
+			BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("footing", Blocks.STONE).forGetter(s -> s.footing),
+			Codec.INT.listOf(3, 3).optionalFieldOf("grid", List.of()).forGetter(s -> s.grid),
+			Codec.BOOL.optionalFieldOf("sure", false).forGetter(s -> s.sure),
+			Codec.doubleRange(0.0, 1.0).optionalFieldOf("dry", DRY_SHARE).forGetter(s -> s.dry)
 		).apply(i, Site::new));
 
 		final List<Part> parts;
@@ -200,9 +219,15 @@ public final class MapBuilds {
 		final int headroom;
 		/** The block the map's ground was cut with. Air: the build has parts that hang, and the land under those is left alone. */
 		final Block footing;
+		/** One of a square of structures: this one's column, its row, and how many there are each way. */
+		final List<Integer> grid;
+		/** It stands wherever it was placed, whatever the ground: the only one there is. */
+		final boolean sure;
+		/** On land: the share of its ground that must be dry (a town of the swamps stands with its feet in them). */
+		final double dry;
 
 		public Site(StructureSettings settings, List<Part> parts, Where where, int overSea, int slope, List<Integer> gate, List<Integer> quarter, int headroom,
-			Block footing) {
+			Block footing, List<Integer> grid, boolean sure, double dry) {
 			super(settings);
 			this.parts = List.copyOf(parts);
 			this.where = where;
@@ -212,6 +237,30 @@ public final class MapBuilds {
 			this.quarter = List.copyOf(quarter);
 			this.headroom = headroom;
 			this.footing = footing;
+			this.grid = List.copyOf(grid);
+			this.sure = sure;
+			this.dry = dry;
+		}
+
+		/** The way {@code i} of the grid's {@code n} lies off its middle (chunks). */
+		private static int off(int i, int n) {
+			return i * GRID_CHUNKS - (n - 1) * GRID_CHUNKS / 2;
+		}
+
+		/** Whether a tile whose middle is {@code dx}, {@code dz} from the build's (turned with it) is this structure's to place. */
+		private boolean ours(int dx, int dz) {
+			if (!this.quarter.isEmpty()) {
+				return (dx < 0 ? 0 : 1) == this.quarter.get(0) && (dz < 0 ? 0 : 1) == this.quarter.get(1);
+			}
+			if (this.grid.isEmpty()) {
+				return true;
+			}
+			int n = this.grid.get(2);
+			return cell(dx, n) == this.grid.get(0) && cell(dz, n) == this.grid.get(1);
+		}
+
+		private static int cell(int d, int n) {
+			return Math.clamp(Math.floorDiv(d + n * GRID_CHUNKS * 8, GRID_CHUNKS * 16), 0, n - 1);
 		}
 
 		@Override
@@ -220,13 +269,16 @@ public final class MapBuilds {
 			if (!this.quarter.isEmpty()) {
 				anchor = new ChunkPos(anchor.x() + (this.quarter.get(0) == 0 ? QUARTER_CHUNKS : -QUARTER_CHUNKS),
 					anchor.z() + (this.quarter.get(1) == 0 ? QUARTER_CHUNKS : -QUARTER_CHUNKS));
+			} else if (!this.grid.isEmpty()) {
+				anchor = new ChunkPos(anchor.x() - off(this.grid.get(0), this.grid.get(2)), anchor.z() - off(this.grid.get(1), this.grid.get(2)));
 			}
 			// (from the middle's chunk, not the start's own: every quarter must draw the same)
 			WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
 			random.setLargeFeatureSeed(context.seed(), anchor.x(), anchor.z());
 			int mx = anchor.getMiddleBlockX(), mz = anchor.getMiddleBlockZ();
 			Ground ground = new Ground(context);
-			BlockPos early = new BlockPos(mx, this.where.nether() ? NETHER_LOW : this.where == Where.CAVE ? CaveHollow.BIOME_AT : ground.top(mx, mz), mz);
+			BlockPos early = new BlockPos(mx, this.where.nether() ? NETHER_LOW : this.where == Where.CAVE ? CaveHollow.BIOME_AT
+				: this.where == Where.SKY ? SKY_GROUNDS[0] : ground.top(mx, mz), mz);
 			if (!context.validBiome().test(context.biomeResolver().getNoiseBiome(early.getX() >> 2, early.getY() >> 2, early.getZ() >> 2))) {
 				// (the wrong land: nothing else need be read)
 				return Optional.empty();
@@ -249,6 +301,7 @@ public final class MapBuilds {
 				case NETHER_LAND -> this.cavern(ground, sizes, mx, mz, Rotation.getRandom(random));
 				case CAVE -> this.under(ground, manager, sizes, mx, mz, Rotation.getRandom(random));
 				case SET -> set(ground, mx, mz);
+				case SKY -> this.sky(ground, manager, sizes, mx, mz, this.sure ? Rotation.NONE : Rotation.getRandom(random));
 			};
 			if (spot == null) {
 				return Optional.empty();
@@ -263,7 +316,7 @@ public final class MapBuilds {
 			}
 			for (Part part : this.parts) {
 				BlockPos middle = at(spot, part.dx(), part.dz());
-				if (!this.quarter.isEmpty() && ((middle.getX() < spot.x() ? 0 : 1) != this.quarter.get(0) || (middle.getZ() < spot.z() ? 0 : 1) != this.quarter.get(1))) {
+				if (!this.ours(middle.getX() - spot.x(), middle.getZ() - spot.z())) {
 					continue;
 				}
 				Vec3i size = sizes.get(part);
@@ -355,13 +408,18 @@ public final class MapBuilds {
 			int wet = 0;
 			for (int i = 0; i < heights.length; i++) {
 				heights[i] = ground.top(under.get(i).getX(), under.get(i).getZ());
-				if (heights[i] < ground.sea() && ++wet > heights.length * (1.0 - DRY_SHARE)) {
+				if (heights[i] < ground.sea() && ++wet > heights.length * (1.0 - this.dry) && !this.sure) {
 					return null;
 				}
 			}
 			int[] sorted = heights.clone();
 			Arrays.sort(sorted);
 			int middle = sorted[sorted.length / 2];
+			if (this.sure) {
+				// (its roofs stay under the world's)
+				int tall = sizes.entrySet().stream().mapToInt(e -> e.getValue().getY() - e.getKey().ground()).max().orElse(0);
+				return new Spot(mx, mz, rotation, Math.min(Math.max(middle, ground.sea() + 2), ground.highest() - tall - 1));
+			}
 			long near = Arrays.stream(heights).filter(h -> Math.abs(h - middle) <= this.slope).count();
 			return middle > ground.sea() && near >= heights.length * LEVEL_SHARE ? new Spot(mx, mz, rotation, middle) : null;
 		}
@@ -413,6 +471,9 @@ public final class MapBuilds {
 		private @Nullable Spot sea(Ground ground, Map<Part, Vec3i> sizes, int mx, int mz, Rotation rotation) {
 			int sea = ground.sea();
 			Spot spot = new Spot(mx, mz, rotation, sea + this.overSea);
+			if (this.sure) {
+				return spot;
+			}
 			List<BlockPos> under = this.under(sizes, spot);
 			int wet = 0;
 			for (BlockPos p : under) {
@@ -429,6 +490,40 @@ public final class MapBuilds {
 				double a = Math.PI / 8.0 * k;
 				if (ground.top(mx + (int)Math.round(Math.cos(a) * LAND_NEAR), mz + (int)Math.round(Math.sin(a) * LAND_NEAR)) > sea) {
 					return spot;
+				}
+			}
+			return null;
+		}
+
+		/**
+		 * Hanging in the open air, at the first of a few heights where hardly any of it meets an island (at {@code over_sea}, if
+		 * the json gives it, and then wherever that is).
+		 */
+		private @Nullable Spot sky(Ground ground, StructureTemplateManager manager, Map<Part, Vec3i> sizes, int mx, int mz, Rotation rotation) {
+			if (this.sure) {
+				return new Spot(mx, mz, rotation, this.overSea);
+			}
+			int tall = sizes.entrySet().stream().mapToInt(e -> e.getValue().getY() - e.getKey().ground()).max().orElse(0);
+			List<BlockPos> under = this.under(sizes, new Spot(mx, mz, rotation, 0));
+			List<NoiseColumn> columns = new ArrayList<>();
+			for (BlockPos p : under) {
+				columns.add(ground.column(p));
+			}
+			int deep = this.parts.getFirst().ground();
+			for (int g : SKY_GROUNDS) {
+				if (g + tall + SKY_OVER > ground.highest()) {
+					continue;
+				}
+				int clear = 0;
+				for (NoiseColumn column : columns) {
+					boolean open = true;
+					for (int y = g - deep; open && y < g + deep; y += 4) {
+						open = !solid(column.getBlock(y));
+					}
+					clear += open ? 1 : 0;
+				}
+				if (clear >= columns.size() * SKY_CLEAR) {
+					return new Spot(mx, mz, rotation, g);
 				}
 			}
 			return null;
@@ -490,6 +585,11 @@ public final class MapBuilds {
 		/** The sea's top block. */
 		int sea() {
 			return this.context.chunkGenerator().getSeaLevel() - 1;
+		}
+
+		/** The highest block there may be. */
+		int highest() {
+			return this.context.heightAccessor().getMaxY();
 		}
 
 		/** The ground's top block (the sea's bed under water). */
@@ -712,6 +812,32 @@ public final class MapBuilds {
 		@Override
 		public boolean isStructureChunk(ChunkGeneratorStructureState state, int x, int z) {
 			return this.of.isStructureChunk(state, x - this.dx, z - this.dz);
+		}
+
+		@Override
+		public MapCodec<? extends StructurePlacement> codec() {
+			return CODEC;
+		}
+	}
+
+	// ---- one land's own builds ------------------------------------------------------------------------------------------
+
+	/**
+	 * A structure set's placement that holds only in one land or one world: on Mohknee ({@code land}: "mohknee"), or in a
+	 * world with no biomes but {@code world_of} (the planet Rustfall, all badlands, whose own biomes the Overworld shares).
+	 */
+	record KeptTo(StructurePlacement of, String land, Optional<HolderSet<Biome>> worldOf) implements StructurePlacement {
+		static final MapCodec<KeptTo> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			StructurePlacement.CODEC.fieldOf("of").forGetter(KeptTo::of),
+			Codec.STRING.optionalFieldOf("land", "").forGetter(KeptTo::land),
+			RegistryCodecs.holderSet(Registries.BIOME).optionalFieldOf("world_of").forGetter(KeptTo::worldOf)).apply(i, KeptTo::new));
+
+		@Override
+		public boolean isStructureChunk(ChunkGeneratorStructureState state, int x, int z) {
+			if (this.land.equals("mohknee") && !Mohknee.on((x << 4) + 8, (z << 4) + 8) || !this.of.isStructureChunk(state, x, z)) {
+				return false;
+			}
+			return this.worldOf.isEmpty() || ((StructureStateAccessor)state).jaymoskingdoms$biomeSource().possibleBiomes().stream().allMatch(this.worldOf.get()::contains);
 		}
 
 		@Override

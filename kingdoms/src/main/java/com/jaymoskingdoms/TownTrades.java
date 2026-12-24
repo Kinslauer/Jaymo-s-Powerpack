@@ -138,7 +138,7 @@ public final class TownTrades {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow());
 		}
 		// and a miller, once the town has a windmill or a horse mill to work (Millers)
-		if (Mills.farming(level, f) && Mills.any(level, f)) {
+		if (Mills.working(level, f) && Mills.any(level, f)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.MILLER).orElseThrow());
 		}
 		// and a baker to bake its flour, with Kitchen's flour to bake (Bakers)

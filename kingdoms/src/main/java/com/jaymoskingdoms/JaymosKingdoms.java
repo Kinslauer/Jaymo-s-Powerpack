@@ -1011,6 +1011,17 @@ public final class JaymosKingdoms implements ModInitializer {
 		HighCitadels.register();
 		CastleCourts.register();
 		PinkCastle.register();
+		// the far places: their people, the seven realms in them, the rulers' meeting, and the ways there
+		FarFolk.register();
+		FarSites.register();
+		FarRealms.register();
+		Council.register();
+		SwordSchool.register();
+		QuietPlaces.register();
+		FarTowns.register();
+		WonHolds.register();
+		Academy.register();
+		Agnoia.register();
 		// who lives in the castles cut from downloaded maps, and in Castle Shift's
 		MapHolds.register();
 		com.jaymoskingdoms.nether.NetherHolds.register();
@@ -1460,6 +1471,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.509) the eight patrons, favour and blessings
 		LOGGER.debug("patron attachment: {}", Patrons.STATE);
 		LOGGER.debug("castle court attachments: {} {}", CastleCourts.COURTS, CastleCourts.COURTIER);
+		LOGGER.debug("far places' attachments: {} {} {} {} {} {} {} {} {} {}", FarFolk.ROLE, FarFolk.STOCKED, FarSites.SITES, FarPlaces.KNOWN, Council.STATE,
+			SwordSchool.BESTED, QuietPlaces.VISITED, QuietPlaces.BATHED, Academy.STUDY, Agnoia.SHUT);
 		LOGGER.debug("pink castle attachments: {} {} {} {}", PinkCastle.HOMES, PinkCastle.PERSON, PinkCastle.GRUDGE, PinkCastle.TAKER);
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own

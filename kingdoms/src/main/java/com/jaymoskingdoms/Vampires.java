@@ -364,6 +364,7 @@ public final class Vampires {
 		if (self.level() instanceof ServerLevel asleep && com.jaymoskingdoms.creatures.OldRules.stakeAsleep(asleep, self)) {
 			return 0.0F;
 		}
+		HiddenCourt.burned(self, source.getEntity() instanceof LivingEntity by ? by : null);
 		if (self.level() instanceof ServerLevel level) {
 			level.sendParticles(Fx.wisp(0x5A0A0A, 1.2F), self.getX(), self.getY(0.65), self.getZ(), 14, 0.2, 0.2, 0.2, 0.0);
 			level.sendParticles(ParticleTypes.SMOKE, self.getX(), self.getY(0.65), self.getZ(), 6, 0.15, 0.15, 0.15, 0.01);
@@ -400,6 +401,9 @@ public final class Vampires {
 				self.igniteForSeconds(TORCH_BURN_SECONDS);
 			}
 			level.sendParticles(ParticleTypes.FLAME, self.getX(), self.getY(0.6), self.getZ(), 10, 0.2, 0.3, 0.2, 0.02);
+		}
+		if (torch(attacker.getMainHandItem()) || torch(attacker.getOffhandItem()) || silver(attacker.getMainHandItem())) {
+			HiddenCourt.burned(self, attacker);
 		}
 		if (silver(attacker.getMainHandItem())) {
 			factor *= player ? PLAYER_SILVER_FACTOR : SILVER_FACTOR;
