@@ -84,6 +84,10 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   the Sun Herald, the Void Sovereign and its void wraiths (code, models, animations, textures), the Ruined Capital and
   the three sanctums, their blocks and items (art in kingdoms/art/<boss>/); the Frost, Tide and Magma Titans and their
   shrines; the Titan armour model and skins; and the trade cities' templates, blocks and art.
+- Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/cold-sweat/): the chameleon, its goals, model, animations and
+  molt armour shapes (kingdoms/src/main/java/com/jaymoskingdoms/chameleon/, kingdoms/src/client/java/com/jaymoskingdoms/client/chameleon/)
+  and the art, animations and sounds listed in its NOTICE.txt, ported from Mikul's Cold Sweat (GPL v3) in an unofficial port
+  made with his blessing. Each ported file names what was changed.
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/spirit-of-fight/): the hammer and axe sets' animations
   (converted to Player Animation Library clips) and their swing and impact sounds, from SolarMoon's Spirit of Fight (GPL v3).
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/future-wear/): the future's people's clothes, from

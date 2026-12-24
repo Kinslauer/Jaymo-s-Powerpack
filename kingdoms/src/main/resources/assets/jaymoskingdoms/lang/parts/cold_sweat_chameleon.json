@@ -1,0 +1,15 @@
+{
+	"entity.jaymoskingdoms.chameleon": "Chameleon",
+	"item.jaymoskingdoms.chameleon_spawn_egg": "Chameleon Spawn Egg",
+	"item.jaymoskingdoms.chameleon_molt": "Chameleon Molt",
+	"item.jaymoskingdoms.chameleon_helmet": "Chameleon Molt Hood",
+	"item.jaymoskingdoms.chameleon_chestplate": "Chameleon Molt Coat",
+	"item.jaymoskingdoms.chameleon_leggings": "Chameleon Molt Leggings",
+	"item.jaymoskingdoms.chameleon_boots": "Chameleon Molt Boots",
+	"subtitles.jaymoskingdoms.chameleon.ambient": "Chameleon chirps",
+	"subtitles.jaymoskingdoms.chameleon.death": "Chameleon dies",
+	"subtitles.jaymoskingdoms.chameleon.hurt": "Chameleon hurts",
+	"subtitles.jaymoskingdoms.chameleon.shed": "Chameleon sheds",
+	"subtitles.jaymoskingdoms.chameleon.shed.ready": "Chameleon's skin loosens",
+	"subtitles.jaymoskingdoms.chameleon.tongue": "Chameleon's tongue snaps"
+}
