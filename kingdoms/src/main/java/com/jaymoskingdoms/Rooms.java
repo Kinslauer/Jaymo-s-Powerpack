@@ -120,6 +120,11 @@ public final class Rooms {
 	 * null) for the great hall. Read only from loaded land.
 	 */
 	public static List<Room> read(ServerLevel level, BoundingBox box, @Nullable BlockPos entrance) {
+		return read(level, box, entrance, ROOF_SCAN);
+	}
+
+	/** ... looking {@code roof} blocks up for one (a great hall's vault may be far over the floor). */
+	static List<Room> read(ServerLevel level, BoundingBox box, @Nullable BlockPos entrance, int roof) {
 		if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
 			return List.of();
 		}
@@ -131,10 +136,10 @@ public final class Rooms {
 			for (int x = box.minX(); x <= box.maxX(); x++) {
 				for (int z = box.minZ(); z <= box.maxZ(); z++) {
 					at.set(x, y, z);
-					if (seen.contains(at) || !cell(level, at)) {
+					if (seen.contains(at) || !cell(level, at, roof)) {
 						continue;
 					}
-					List<BlockPos> cells = flood(level, at.immutable(), box, seen);
+					List<BlockPos> cells = flood(level, at.immutable(), box, seen, roof);
 					if (cells.size() >= LEAST) {
 						rooms.add(name(level, y, cells, marks));
 					}
@@ -192,9 +197,13 @@ public final class Rooms {
 
 	/** Where someone stands: two blocks to stand in, something to stand on, dry, and a roof over it. */
 	static boolean cell(ServerLevel level, BlockPos at) {
+		return cell(level, at, ROOF_SCAN);
+	}
+
+	private static boolean cell(ServerLevel level, BlockPos at, int roof) {
 		BlockPos below = at.below();
 		return passable(level, at) && passable(level, at.above()) && !passable(level, below) && level.getFluidState(at).isEmpty()
-			&& roofed(level, at);
+			&& Seats.roofed(level, at, roof);
 	}
 
 	/** Nothing to bump into but a carpet, a pressure plate, a torch or the like. */
@@ -207,19 +216,8 @@ public final class Rooms {
 		return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.1875;
 	}
 
-	private static boolean roofed(ServerLevel level, BlockPos at) {
-		for (int dy = 2; dy <= ROOF_SCAN; dy++) {
-			BlockPos up = at.above(dy);
-			BlockState state = level.getBlockState(up);
-			if (!state.isAir() && !state.getCollisionShape(level, up).isEmpty()) {
-				return true;
-			}
-		}
-		return false;
-	}
-
 	/** The room on the floor at {@code start}'s height round it, inside {@code box}. */
-	private static List<BlockPos> flood(ServerLevel level, BlockPos start, BoundingBox box, Set<BlockPos> seen) {
+	private static List<BlockPos> flood(ServerLevel level, BlockPos start, BoundingBox box, Set<BlockPos> seen, int roof) {
 		List<BlockPos> cells = new ArrayList<>();
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		queue.add(start);
@@ -229,7 +227,7 @@ public final class Rooms {
 			cells.add(c);
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos n = c.relative(d);
-				if (box.isInside(n) && !seen.contains(n) && cell(level, n)) {
+				if (box.isInside(n) && !seen.contains(n) && cell(level, n, roof)) {
 					seen.add(n);
 					queue.add(n);
 				}

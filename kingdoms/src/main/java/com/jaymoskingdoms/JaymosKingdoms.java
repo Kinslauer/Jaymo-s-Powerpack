@@ -1008,6 +1008,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		HauntedManors.register();
 		JungleCities.register();
 		HighCitadels.register();
+		CastleCourts.register();
+		PinkCastle.register();
 		// who lives in the castles cut from downloaded maps, and in Castle Shift's
 		MapHolds.register();
 		com.jaymoskingdoms.nether.NetherHolds.register();
@@ -1452,6 +1454,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		PlayerTemperaments.register();
 		// (0.7.509) the eight patrons, favour and blessings
 		LOGGER.debug("patron attachment: {}", Patrons.STATE);
+		LOGGER.debug("castle court attachments: {} {}", CastleCourts.COURTS, CastleCourts.COURTIER);
+		LOGGER.debug("pink castle attachments: {} {} {} {}", PinkCastle.HOMES, PinkCastle.PERSON, PinkCastle.GRUDGE, PinkCastle.TAKER);
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own
 		Commandments.register();

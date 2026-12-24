@@ -116,13 +116,16 @@ public final class Purists {
 
 	/** A purist realm: its own ruler is a purist (a fief's lord is his own man). */
 	static boolean is(@Nullable Faction f) {
-		return f != null && !f.fallen() && Tempers.of(f) == Tempers.Temper.PURIST;
+		return f != null && !f.fallen() && (Tempers.of(f) == Tempers.Temper.PURIST || CastleCourts.elves(f));
 	}
 
 	/** {@code f}'s ruler's blood, drawn from who he is (as his temper is); null without a ruler of its own. */
 	static Heritage.@Nullable Kind blood(@Nullable Faction f) {
 		if (f == null || f.leader().isEmpty()) {
-			return null;
+			return CastleCourts.elves(f) ? Heritage.Kind.SYLVAN : null;
+		}
+		if (CastleCourts.elves(f)) {
+			return Heritage.Kind.SYLVAN;
 		}
 		// (0.7.138) a villager crowned is of their own blood
 		Heritage.Kind crowned = Rulers.blood(f);
@@ -164,6 +167,10 @@ public final class Purists {
 	/** {@code e} is of the purist {@code f}'s blood ((0.7.381) or a player {@code f} took in on their story's start: {@link StoryHomes}). */
 	static boolean kin(Faction f, Entity e) {
 		if (StoryHomes.of(f, e)) {
+			return true;
+		}
+		if (CastleCourts.passes(f, e) && CastleCourts.elves(f)) {
+			// (behind a mask the high elves haven't seen under)
 			return true;
 		}
 		Heritage.Kind blood = blood(f);
@@ -216,7 +223,8 @@ public final class Purists {
 		boolean kin = kin(f, player);
 		for (MerchantOffer offer : villager.getOffers()) {
 			int cost = offer.getBaseCostA().getCount();
-			int diff = kin ? -(int)Math.floor(cost * KIN_DISCOUNT) : Math.max(1, (int)Math.ceil(cost * Reforms.markup(level.getServer(), f, OUTSIDER_MARKUP)));
+			int diff = kin ? -(int)Math.floor(cost * KIN_DISCOUNT) : Math.max(1, (int)Math.ceil(cost
+				* (CastleCourts.elves(f) ? CastleCourts.markup(f, player) : Reforms.markup(level.getServer(), f, OUTSIDER_MARKUP))));
 			offer.addToSpecialPriceDiff(diff);
 		}
 	}

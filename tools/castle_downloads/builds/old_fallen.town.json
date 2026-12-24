@@ -1,0 +1,11 @@
+{
+ "castle": "old_fallen",
+ "spacing": 80,
+ "salt": 1224170105,
+ "structure": {
+  "where": "sea",
+  "terrain_adaptation": "none"
+ },
+ "houses": [],
+ "off_villages": false
+}

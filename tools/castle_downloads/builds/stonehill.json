@@ -1,0 +1,35 @@
+{
+ "area": "area/stonehill",
+ "origin": [
+  -460,
+  40,
+  -20
+ ],
+ "box": [
+  -400,
+  -268,
+  160,
+  290
+ ],
+ "bottom": 80,
+ "top": 180,
+ "ground": 103,
+ "id": "jaymoskingdoms:download/stonehill/",
+ "name": "stonehill",
+ "out": "out/stonehill",
+ "chunk_entities": [
+  "/tmp/tzu/stonehill/up_e"
+ ],
+ "blend": 20,
+ "close": 8,
+ "margin": 3,
+ "rise": 14,
+ "seat": [
+  -360,
+  -335,
+  129,
+  140,
+  204,
+  226
+ ]
+}

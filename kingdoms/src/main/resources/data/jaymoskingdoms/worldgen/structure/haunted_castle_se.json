@@ -1,0 +1,305 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/haunted_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 16,
+  "quarter": [
+    1,
+    1
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_0",
+      "ground": 26,
+      "dx": -70,
+      "dz": -173
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_0",
+      "ground": 26,
+      "dx": -22,
+      "dz": -173
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_0",
+      "ground": 26,
+      "dx": 26,
+      "dz": -173
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_0",
+      "ground": 26,
+      "dx": 72,
+      "dz": -173
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_1",
+      "ground": 26,
+      "dx": -70,
+      "dz": -125
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_1",
+      "ground": 26,
+      "dx": -22,
+      "dz": -125
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_1",
+      "ground": 26,
+      "dx": 26,
+      "dz": -125
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_1",
+      "ground": 26,
+      "dx": 72,
+      "dz": -125
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_2",
+      "ground": 26,
+      "dx": -70,
+      "dz": -77
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_2",
+      "ground": 26,
+      "dx": -22,
+      "dz": -77
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_2",
+      "ground": 26,
+      "dx": 26,
+      "dz": -77
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_2",
+      "ground": 26,
+      "dx": 72,
+      "dz": -77
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_3",
+      "ground": 26,
+      "dx": -70,
+      "dz": -29
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_3",
+      "ground": 26,
+      "dx": -22,
+      "dz": -29
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_3",
+      "ground": 26,
+      "dx": 26,
+      "dz": -29
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_3",
+      "ground": 26,
+      "dx": 72,
+      "dz": -29
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_4",
+      "ground": 26,
+      "dx": -70,
+      "dz": 19
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_4",
+      "ground": 26,
+      "dx": -22,
+      "dz": 19
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_4",
+      "ground": 26,
+      "dx": 26,
+      "dz": 19
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_4",
+      "ground": 26,
+      "dx": 72,
+      "dz": 19
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_5",
+      "ground": 26,
+      "dx": -70,
+      "dz": 67
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_5",
+      "ground": 26,
+      "dx": -22,
+      "dz": 67,
+      "seat": [
+        -20,
+        33,
+        17,
+        0,
+        48,
+        81
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_5",
+      "ground": 26,
+      "dx": 26,
+      "dz": 67
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_5",
+      "ground": 26,
+      "dx": 72,
+      "dz": 67
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_6",
+      "ground": 26,
+      "dx": -70,
+      "dz": 115
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_6",
+      "ground": 26,
+      "dx": -22,
+      "dz": 115
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_6",
+      "ground": 26,
+      "dx": 26,
+      "dz": 115
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_6",
+      "ground": 26,
+      "dx": 72,
+      "dz": 115
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_7",
+      "ground": 26,
+      "dx": -70,
+      "dz": 163
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_7",
+      "ground": 26,
+      "dx": -22,
+      "dz": 163
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_7",
+      "ground": 26,
+      "dx": 26,
+      "dz": 163
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_3_7",
+      "ground": 26,
+      "dx": 72,
+      "dz": 163
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_0_8",
+      "ground": 26,
+      "dx": -70,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_1_8",
+      "ground": 26,
+      "dx": -22,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/haunted_castle_2_8",
+      "ground": 26,
+      "dx": 26,
+      "dz": 192
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_11_0_0",
+      "ground": 7,
+      "dx": -123,
+      "dz": -166
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_4_0_0",
+      "ground": 7,
+      "dx": -130,
+      "dz": -106
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_5_0_0",
+      "ground": 7,
+      "dx": -121,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_6_0_0",
+      "ground": 7,
+      "dx": -129,
+      "dz": 17
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_7_0_0",
+      "ground": 7,
+      "dx": -127,
+      "dz": 86
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_8_0_0",
+      "ground": 7,
+      "dx": -130,
+      "dz": 160
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_0_0_0",
+      "ground": 7,
+      "dx": 130,
+      "dz": -166
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_10_0_0",
+      "ground": 7,
+      "dx": 131,
+      "dz": -107
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_1_0_0",
+      "ground": 7,
+      "dx": 128,
+      "dz": -43
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_2_0_0",
+      "ground": 7,
+      "dx": 131,
+      "dz": 22
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_3_0_0",
+      "ground": 7,
+      "dx": 124,
+      "dz": 88
+    },
+    {
+      "template": "jaymoskingdoms:download/haunted_castle/house_9_0_0",
+      "ground": 7,
+      "dx": 132,
+      "dz": 159
+    }
+  ]
+}

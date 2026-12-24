@@ -433,7 +433,11 @@ public final class VampirePlayers {
 		Commandments.act(player, "blood");
 		VampireMask.fed(player);
 		// (0.7.332) villagers who saw it suspect them by name ({@link Suspicion}); a player bitten remembers the biter ({@link VictimMemory})
-		Suspicion.witnessed(level, player, Suspicion.VAMPIRE, Suspicion.ADD_FEEDING, player.isShiftKeyDown() ? Suspicion.FEED_RANGE * Suspicion.SNEAK_SHARE : Suspicion.FEED_RANGE, false);
+		// (on a vampire court's land nobody minds it: CastleCourts)
+		boolean refuge = CastleCourts.refuge(player);
+		if (!refuge) {
+			Suspicion.witnessed(level, player, Suspicion.VAMPIRE, Suspicion.ADD_FEEDING, player.isShiftKeyDown() ? Suspicion.FEED_RANGE * Suspicion.SNEAK_SHARE : Suspicion.FEED_RANGE, false);
+		}
 		if (target instanceof ServerPlayer victim && Vampires.isVampire(player)) {
 			VictimMemory.bitten(victim, player);
 		}
@@ -441,11 +445,11 @@ public final class VampirePlayers {
 		BloodFever.bit(player, thrall);
 		// (a master's Grue is fed by blood)
 		com.jaymoskingdoms.spirits.Grue.drank(player);
-		if (Vampires.night(clock)) {
+		if (Vampires.night(clock) && !refuge) {
 			Vampires.expose(player, nightNo);
 		}
 		Faction f = Theft.lawAt(level, target.blockPosition());
-		if (f != null) {
+		if (f != null && !refuge) {
 			Theft.commit(player, level, f, Theft.Crime.BLOODLETTING, target.blockPosition(), null, false);
 		}
 	}

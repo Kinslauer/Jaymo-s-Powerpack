@@ -55,6 +55,10 @@ import org.jspecify.annotations.Nullable;
 final class Seats {
 	/** A building's rooms: open cells under a roof at most this far above; fewer cells than this isn't a building. */
 	static final int ROOF_SCAN = 12, MIN_CELLS = 6;
+	/** ... in a map's castle's main hall ({@link #HALL}), marked as it was cut: its vault may be far higher. */
+	static final int HALL_ROOF_SCAN = 40;
+	/** What a marked main hall's {@link Building} is called. */
+	static final String HALL = "main_hall";
 	/** How many candidate buildings are looked over (each is scanned block by block). */
 	static final int MAX_CANDIDATES = 8;
 	/** Archer posts: how many, how high above the seat's floor a rooftop must be, how far apart, the ring round the bell. */
@@ -209,7 +213,7 @@ final class Seats {
 		if (MapBuilds.seat(start) instanceof MapBuilds.Piece hall) {
 			// (cut from a map in tiles, which say nothing of what stands in them: its main hall was marked as it was cut)
 			castle = hall.seat;
-			out.add(new Building(hall.seat, "main_hall"));
+			out.add(new Building(hall.seat, HALL));
 		}
 		for (StructurePiece piece : start.getPieces()) {
 			if (piece instanceof SeatCompounds.Clean) {
@@ -278,9 +282,15 @@ final class Seats {
 		}
 	}
 
+	/** How far up a roof is looked for in {@code b}. */
+	private static int roof(Building b) {
+		return b.name().equals(HALL) ? HALL_ROOF_SCAN : ROOF_SCAN;
+	}
+
 	/** Its rooms, if {@code b} is a building with a floor under a roof (and all its chunks are loaded); null if not. */
 	static @Nullable Room room(ServerLevel level, Building b, BlockPos toward) {
 		BoundingBox box = b.box();
+		int roof = roof(b);
 		if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
 			return null;
 		}
@@ -290,7 +300,7 @@ final class Seats {
 			for (int z = box.minZ(); z <= box.maxZ(); z++) {
 				for (int y = box.minY() + 1; y <= box.maxY() - 1; y++) {
 					at.set(x, y, z);
-					if (cell(level, at)) {
+					if (cell(level, at, roof)) {
 						byFloor.computeIfAbsent(y, k -> new ArrayList<>()).add(at.immutable());
 					}
 				}
@@ -323,7 +333,7 @@ final class Seats {
 					Direction facing = state.getValue(DoorBlock.FACING);
 					for (Direction out : new Direction[] {facing, facing.getOpposite()}) {
 						BlockPos o = door.relative(out), i = door.relative(out.getOpposite());
-						if (open(level, o) && open(level, o.above()) && !roofed(level, o) && (set.contains(i) || cell(level, i))) {
+						if (open(level, o) && open(level, o.above()) && !roofed(level, o) && (set.contains(i) || cell(level, i, roof))) {
 							double d = door.distSqr(toward);
 							if (d < best) {
 								best = d;
@@ -357,7 +367,7 @@ final class Seats {
 		if (base == null) {
 			return null;
 		}
-		Rooms.Room court = Rooms.court(Rooms.read(level, b.box(), base.inside()));
+		Rooms.Room court = Rooms.court(Rooms.read(level, b.box(), base.inside(), roof(b)));
 		if (court == null) {
 			return base;
 		}
@@ -367,9 +377,9 @@ final class Seats {
 	}
 
 	/** Two blocks of room, a sturdy floor, dry, and a roof over it. */
-	private static boolean cell(ServerLevel level, BlockPos at) {
+	private static boolean cell(ServerLevel level, BlockPos at, int roof) {
 		return open(level, at) && open(level, at.above()) && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
-			&& level.getFluidState(at).isEmpty() && roofed(level, at);
+			&& level.getFluidState(at).isEmpty() && roofed(level, at, roof);
 	}
 
 	private static boolean open(ServerLevel level, BlockPos at) {
@@ -378,7 +388,12 @@ final class Seats {
 
 	/** Something solid overhead, within {@link #ROOF_SCAN}. */
 	static boolean roofed(ServerLevel level, BlockPos at) {
-		for (int dy = 2; dy <= ROOF_SCAN; dy++) {
+		return roofed(level, at, ROOF_SCAN);
+	}
+
+	/** Something solid overhead, within {@code most}. */
+	static boolean roofed(ServerLevel level, BlockPos at, int most) {
+		for (int dy = 2; dy <= most; dy++) {
 			BlockPos up = at.above(dy);
 			BlockState state = level.getBlockState(up);
 			if (!state.isAir() && !state.getCollisionShape(level, up).isEmpty()) {

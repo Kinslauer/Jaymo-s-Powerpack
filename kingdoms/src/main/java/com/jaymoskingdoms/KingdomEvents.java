@@ -658,6 +658,11 @@ public final class KingdomEvents {
 		}
 	}
 
+	/** One of {@code faction}'s people (not its leader) has left it for good: a place to fill, nobody blamed. */
+	static void departed(MinecraftServer server, Faction faction, int role) {
+		lostHand(server, faction, role, null, true);
+	}
+
 	static void folkDied(ServerLevel level, Folk folk, DamageSource source) {
 		MinecraftServer server = level.getServer();
 		Faction faction = Factions.get(server, folk.factionId());

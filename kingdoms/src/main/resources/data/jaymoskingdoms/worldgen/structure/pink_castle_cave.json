@@ -1,0 +1,139 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/pink_castle_cave",
+  "step": "strongholds",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "cave",
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_0_0",
+      "ground": 28,
+      "dx": -75,
+      "dz": -71
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_1_0",
+      "ground": 28,
+      "dx": -27,
+      "dz": -71
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_2_0",
+      "ground": 28,
+      "dx": 21,
+      "dz": -71
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_3_0",
+      "ground": 28,
+      "dx": 69,
+      "dz": -71
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_4_0",
+      "ground": 28,
+      "dx": 96,
+      "dz": -71
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_0_1",
+      "ground": 28,
+      "dx": -75,
+      "dz": -23
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_1_1",
+      "ground": 28,
+      "dx": -27,
+      "dz": -23,
+      "seat": [
+        -27,
+        10,
+        -57,
+        17,
+        22,
+        35
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_2_1",
+      "ground": 28,
+      "dx": 21,
+      "dz": -23
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_3_1",
+      "ground": 28,
+      "dx": 69,
+      "dz": -23
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_4_1",
+      "ground": 28,
+      "dx": 96,
+      "dz": -23
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_0_2",
+      "ground": 28,
+      "dx": -75,
+      "dz": 25
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_1_2",
+      "ground": 28,
+      "dx": -27,
+      "dz": 25
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_2_2",
+      "ground": 28,
+      "dx": 21,
+      "dz": 25
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_3_2",
+      "ground": 28,
+      "dx": 69,
+      "dz": 25
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_4_2",
+      "ground": 28,
+      "dx": 96,
+      "dz": 25
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_0_3",
+      "ground": 28,
+      "dx": -75,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_1_3",
+      "ground": 28,
+      "dx": -27,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_2_3",
+      "ground": 28,
+      "dx": 21,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_3_3",
+      "ground": 28,
+      "dx": 69,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/pink_castle/pink_castle_4_3",
+      "ground": 28,
+      "dx": 96,
+      "dz": 72
+    }
+  ],
+  "headroom": 4
+}
