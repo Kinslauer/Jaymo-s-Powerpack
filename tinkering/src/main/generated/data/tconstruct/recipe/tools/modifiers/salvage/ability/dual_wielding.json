@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:dual_wielding",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:difference",
+    "base": {
+      "fabric:type": "fabric:all",
+      "ingredients": [
+        "#tconstruct:modifiable/melee/weapon",
+        "#tconstruct:modifiable/interactable/right"
+      ]
+    },
+    "subtracted": "tconstruct:dagger"
+  }
+}

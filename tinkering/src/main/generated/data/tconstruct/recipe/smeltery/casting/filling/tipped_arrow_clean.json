@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:casting_table",
+  "cast": {
+    "fabric:type": "mantle:potion_display",
+    "items": "minecraft:tipped_arrow"
+  },
+  "cast_consumed": true,
+  "cooling_time": 1,
+  "fluid": {
+    "amount": 50,
+    "tag": "c:water"
+  },
+  "result": "minecraft:arrow"
+}

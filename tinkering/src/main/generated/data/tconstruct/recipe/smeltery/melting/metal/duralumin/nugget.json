@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:nuggets/duralumin"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:nuggets/duralumin",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_duralumin"
+  },
+  "temperature": 625,
+  "time": 18
+}

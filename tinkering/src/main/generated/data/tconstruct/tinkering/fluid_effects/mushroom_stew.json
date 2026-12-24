@@ -1,0 +1,13 @@
+{
+  "amount": 50,
+  "entity_effects": [
+    {
+      "type": "tconstruct:restore_hunger",
+      "can_always_eat": false,
+      "hunger": 1,
+      "representative_item": "minecraft:mushroom_stew",
+      "saturation": 0.72
+    }
+  ],
+  "fluid": "#c:mushroom_stew"
+}

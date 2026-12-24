@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "allomancy:iron_flakes"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "allomancy:iron_flakes",
+  "result": {
+    "amount": 30,
+    "tag": "c:molten_iron"
+  },
+  "temperature": 800,
+  "time": 35
+}

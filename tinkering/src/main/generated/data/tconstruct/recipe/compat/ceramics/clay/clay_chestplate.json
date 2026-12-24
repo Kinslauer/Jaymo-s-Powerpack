@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ceramics"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "ceramics:clay_chestplate",
+  "result": {
+    "amount": 2000,
+    "fluid": "tconstruct:molten_clay",
+    "unit_size": 50
+  },
+  "temperature": 450,
+  "time": 144
+}

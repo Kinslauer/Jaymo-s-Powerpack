@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "headlight"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:headlight",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": "#tconstruct:modifiable/armor/helmets"
+}

@@ -1,0 +1,44 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "check_trait_level": true,
+  "inputs": [
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#c:ingots/steel"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    }
+  ],
+  "level": 1,
+  "result": "tconstruct:blocking",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:difference",
+    "base": {
+      "fabric:type": "fabric:all",
+      "ingredients": [
+        "#tconstruct:modifiable/interactable/charge",
+        "#tconstruct:modifiable/durability"
+      ]
+    },
+    "subtracted": {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        "#tconstruct:modifiable/melee/parry",
+        "#tconstruct:modifiable/shields"
+      ]
+    }
+  }
+}

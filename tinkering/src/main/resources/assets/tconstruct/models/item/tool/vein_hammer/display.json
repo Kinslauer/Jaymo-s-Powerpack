@@ -1,0 +1,4 @@
+{
+  "parent": "mantle:item/default_tool",
+  "gui_light": "front"
+}

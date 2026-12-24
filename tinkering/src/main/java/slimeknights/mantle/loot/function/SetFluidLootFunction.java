@@ -12,9 +12,7 @@ import com.jaymostinkering.neo.capabilities.Capabilities;
 import com.jaymostinkering.neo.fluids.FluidStack;
 import com.jaymostinkering.neo.fluids.capability.IFluidHandler.FluidAction;
 import com.jaymostinkering.neo.fluids.capability.IFluidHandlerItem;
-import slimeknights.mantle.loot.MantleLoot;
 
-import java.util.List;
 
 /**
  * Loot function to set the fluid on a dropped item

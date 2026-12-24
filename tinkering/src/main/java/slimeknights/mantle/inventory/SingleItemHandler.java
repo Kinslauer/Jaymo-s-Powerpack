@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import com.jaymostinkering.neo.items.IItemHandlerModifiable;
@@ -155,5 +157,17 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
    */
   public void readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
     stack = nbt.isEmpty() ? ItemStack.EMPTY : ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), nbt).result().orElse(ItemStack.EMPTY);
+  }
+
+  /** Saves the stack under the given key, leaving it out when empty */
+  public void write(ValueOutput output, String key) {
+    if (!stack.isEmpty()) {
+      output.store(key, ItemStack.CODEC, stack);
+    }
+  }
+
+  /** Reads the stack saved under the given key */
+  public void read(ValueInput input, String key) {
+    stack = input.read(key, ItemStack.CODEC).orElse(ItemStack.EMPTY);
   }
 }

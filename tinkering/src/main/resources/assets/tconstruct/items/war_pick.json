@@ -1,0 +1,619 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/pulling_1",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/1",
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.58
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/pulling_2",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/2",
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/pulling_3",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/3",
+            "tconstruct:war_pick"
+          ],
+          "ammo": {
+            "flip": false,
+            "left": true,
+            "offset": [
+              1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/blocking",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/blocking_1",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/1",
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.58
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/blocking_2",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/2",
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/blocking_3",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/3",
+            "tconstruct:war_pick"
+          ],
+          "ammo": {
+            "flip": false,
+            "left": true,
+            "offset": [
+              1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/pulling_3",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/3",
+            "tconstruct:war_pick"
+          ],
+          "ammo": {
+            "flip": false,
+            "left": true,
+            "offset": [
+              1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 1,
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/blocking_3",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/3",
+            "tconstruct:war_pick"
+          ],
+          "ammo": {
+            "flip": false,
+            "left": true,
+            "offset": [
+              1.0,
+              -1.0
+            ],
+            "component": "tconstruct:crossbow_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/firework",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "ammo"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:ammo": 2,
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/firework_blocking",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            },
+            {
+              "name": "ammo"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/war_pick/broken",
+          "parts": [
+            {
+              "name": "body",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 2
+            },
+            {
+              "name": "limb",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:war_pick/broken",
+            "tconstruct:war_pick"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/war_pick",
+      "parts": [
+        {
+          "name": "body",
+          "index": 1
+        },
+        {
+          "name": "bowstring",
+          "index": 2
+        },
+        {
+          "name": "limb",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:war_pick"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          290
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

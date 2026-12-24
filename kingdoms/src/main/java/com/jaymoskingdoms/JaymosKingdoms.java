@@ -730,6 +730,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SolmeriKin.register();
 		GoldenHand.register();
 		DobsWall.register();
+		HayYard.register();
 		Gravitas.register();
 		GravitasPlayers.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE);

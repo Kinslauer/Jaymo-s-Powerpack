@@ -814,8 +814,8 @@ public final class SolmeriTests {
 		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 2.5));
 		final VillagerEntityMCA dob = farmhand(helper);
 		final String clothes = dob.getClothes();
-		final net.minecraft.world.entity.Mob ilvane = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)), true, "Ilvane");
-		final net.minecraft.world.entity.Mob orrend = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 3.5)), false, "Orrend");
+		final net.minecraft.world.entity.Mob ilvane = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 5.5)), true, false, "Ilvane");
+		final net.minecraft.world.entity.Mob orrend = CameDown.solmeri(level, helper.absoluteVec(new Vec3(6.5, 1.0, 3.5)), false, false, "Orrend");
 		check(helper, ilvane != null && orrend != null, "nobody came for him");
 		dressed(helper, (PathfinderMob)ilvane, "warrior_");
 		powers(CAME_DOWN, "begin", player, "test", dob, ilvane, orrend, helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
@@ -826,9 +826,12 @@ public final class SolmeriTests {
 		check(helper, orrend.getHealth() == orrend.getMaxHealth(), "struck before it began");
 		final Map<?, ?> out = (Map<?, ?>)field(CAME_DOWN, "CAME_OUT");
 		helper.succeedWhen(() -> {
-			dob.hurtServer(level, blow, 1000.0F);
-			ilvane.hurtServer(level, blow, 1000.0F);
-			orrend.hurtServer(level, blow, 1000.0F);
+			// (once it is over they can be killed like anyone, and that isn't what is asked here)
+			if (!out.containsKey("test")) {
+				dob.hurtServer(level, blow, 1000.0F);
+				ilvane.hurtServer(level, blow, 1000.0F);
+				orrend.hurtServer(level, blow, 1000.0F);
+			}
 			check(helper, dob.isAlive() && ilvane.isAlive() && orrend.isAlive(), "one of them died of it");
 			check(helper, "won".equals(out.get("test")), "it came out as %s", out.get("test"));
 			out.remove("test");
@@ -875,7 +878,7 @@ public final class SolmeriTests {
 			Tales.go(p, (Tales.Run)run, new com.google.gson.JsonPrimitive(p == lets ? "let_end" : "hand_end"), null);
 		}
 		helper.succeedWhen(() -> {
-			check(helper, CameDown.instance(lets).isEmpty(), "it isn't over");
+			check(helper, CameDown.instance(lets, DobsWall.TALE).isEmpty(), "it isn't over");
 			check(helper, Tales.atStep(hands, DobsWall.TALE, "gloves"), "nobody has found the gloves");
 			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", hands), "no leave to stay");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "earned", lets), "leave to stay for nothing");
@@ -883,6 +886,135 @@ public final class SolmeriTests {
 			lets.discard();
 			hands.discard();
 		});
+	}
+
+	private static final String CHILD_FELL = SOLMERE + "SolmereChild";
+
+	/** The yard she fell in: room to stand wherever the tale has her, a ridge to sit on, and a wall that holds a folded coat. */
+	@GameTest
+	public void theHayYardIsPutUp(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		// (high over the other tests, and taken away again at once)
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 60, 0));
+		final HayYard.Yard yard = new HayYard.Yard(at, at, true, false, false);
+		HayYard.build(level, at);
+		HayYard.coat(level, yard);
+		String blocked = "";
+		for (final String mark : List.of("hay", "cart", "calf", "wall", "barn")) {
+			final BlockPos p = HayYard.mark(yard, mark);
+			if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || level.getBlockState(p.below()).isAir()) {
+				blocked += mark + " ";
+			}
+		}
+		final BlockPos seat = BlockPos.containing(HayYard.roof(yard));
+		final boolean ridge = level.getBlockState(seat).is(Blocks.DARK_OAK_SLAB) && level.getBlockState(seat.above()).isAir();
+		final boolean coat = level.getBlockState(HayYard.mark(yard, "wall").offset(0, 1, -1)).is(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.GREEN));
+		for (final BlockPos p : BlockPos.betweenClosed(at.offset(DobsWall.X0 - 1, -6, DobsWall.Z0 - 1), at.offset(DobsWall.X1 + 1, DobsWall.CLEAR + 1, DobsWall.Z1 + 1))) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+		}
+		check(helper, blocked.isEmpty(), "nobody could stand at: %s", blocked);
+		check(helper, ridge, "there is no ridge to sit on");
+		check(helper, coat, "there is no coat on the wall");
+		helper.succeed();
+	}
+
+	/** Up on their back nobody goes for them, the warriors have their say, and home is worth leave to stay where the gate isn't. */
+	@GameTest(maxTicks = 600)
+	public void theChildWhoFellGoesHome(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer home = visitor(helper, new Vec3(1.5, 1.0, 1.5)), gate = visitor(helper, new Vec3(2.5, 1.0, 5.5));
+		final VillagerEntityMCA him = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 4));
+		HayYard.keep(level, new HayYard.Yard(him.blockPosition(), him.blockPosition(), false, true, false));
+		final Tale tale = Tale.get(HayYard.TALE);
+		check(helper, tale != null, "there is no such tale");
+		for (final ServerPlayer p : List.of(home, gate)) {
+			final Object run = powers("com.jaymoskingdoms.Tales", "start", level, p, tale, him, 0, him.blockPosition(), null);
+			check(helper, Tales.atStep(p, HayYard.TALE, "ask"), "it doesn't open with him");
+			Tales.go(p, (Tales.Run)run, new com.google.gson.JsonPrimitive("fly"), null);
+		}
+		@SuppressWarnings("unchecked")
+		final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object> with = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object>)field(CHILD_FELL, "WITH");
+		final java.util.Set<ServerPlayer> met = new java.util.HashSet<>();
+		helper.succeedWhen(() -> {
+			for (final ServerPlayer p : List.of(home, gate)) {
+				if (met.contains(p)) {
+					continue;
+				}
+				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with them");
+				final PathfinderMob tavi = (PathfinderMob)((Map<?, ?>)field(CHILD_FELL, "BODIES")).get(p.getUUID());
+				check(helper, tavi != null && tavi.getVehicle() == p && tavi.isBaby(), "she isn't on their back");
+				check(helper, tavi.getName().getString().equals("Tavi"), "she is called %s", tavi.getName().getString());
+				powers(SOLMERE + "SolmereVisitors", "cross", p, "struck");
+				check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "crossed", p), "they would be struck with her there");
+				meets(helper, p, tavi, with);
+				met.add(p);
+				final Object now = p.getAttached(with);
+				p.setAttached(with, powersOn(now, "said", p == home ? 5 : 6));
+			}
+			check(helper, Tales.atStep(home, HayYard.TALE, "up"), "she isn't home");
+			check(helper, CameDown.instance(gate, HayYard.TALE).isEmpty(), "it isn't over at the gate");
+			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", home), "no leave to stay");
+			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "earned", gate), "leave to stay for nothing");
+			check(helper, !home.hasAttached(with) && !gate.hasAttached(with), "she is still with them");
+			him.discard();
+			home.discard();
+			gate.discard();
+		});
+	}
+
+	/** The warriors come, and she lifts one of them over her head. */
+	private static void meets(final GameTestHelper helper, final ServerPlayer p, final PathfinderMob tavi, final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Object> with) {
+		long now = helper.getLevel().getGameTime();
+		powers(CHILD_FELL, "meet", p, now);
+		final Object scene = ((Map<?, ?>)field(CHILD_FELL, "SCENES")).get(p.getUUID());
+		boolean lifted = false;
+		for (int i = 0; i < 6; i++) {
+			now += 400;
+			powers(CHILD_FELL, "step", p, p.getAttached(with), scene, tavi, now);
+			lifted |= tavi.getVehicle() == null && tavi.getPassengers().size() == 1;
+		}
+		check(helper, lifted, "she lifted nobody");
+		check(helper, tavi.getPassengers().isEmpty(), "she never put them down");
+		final Object w = p.getAttached(with);
+		check(helper, (int)powersOn(w, "said") == 4, "they weren't met");
+		check(helper, ((java.util.Optional<?>)powersOn(w, "house")).isPresent() && ((java.util.Optional<?>)powersOn(w, "gate")).isPresent(), "there is no way home");
+	}
+
+	private static Object powersOn(final Object on, final String name, final Object... args) {
+		try {
+			for (final Method m : on.getClass().getDeclaredMethods()) {
+				if (m.getName().equals(name) && fits(m, args)) {
+					m.setAccessible(true);
+					return m.invoke(on, args);
+				}
+			}
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(name, e);
+		}
+		throw new IllegalStateException("no " + name);
+	}
+
+	/** She stays: nothing hurts her, as a child or grown, and twenty days on she is grown. */
+	@GameTest
+	public void theChildWhoFellStays(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final PathfinderMob tavi = (PathfinderMob)CameDown.solmeri(level, helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)), true, true, "Tavi");
+		check(helper, tavi != null && tavi.isBaby(), "she is no child");
+		dressed(helper, tavi, "child_");
+		final java.lang.reflect.Constructor<?> farm = Class.forName(CHILD_FELL + "$Farm").getDeclaredConstructors()[0];
+		farm.setAccessible(true);
+		powers(CHILD_FELL, "settle", tavi, farm.newInstance(tavi.blockPosition(), "Perrin"));
+		check(helper, (boolean)powers(CHILD_FELL, "is", tavi), "the farm hasn't got her");
+		tavi.hurtServer(level, level.damageSources().generic(), 50.0F);
+		check(helper, tavi.getHealth() == tavi.getMaxHealth(), "she was hurt");
+		powers(SOLMERE + "Solmeri", "growUp", tavi);
+		check(helper, !tavi.isBaby(), "she never grew up");
+		tavi.hurtServer(level, level.damageSources().generic(), 50.0F);
+		check(helper, tavi.getHealth() == tavi.getMaxHealth(), "she was hurt, grown");
+		tavi.discard();
+		helper.succeed();
 	}
 
 	private static Object notYet() {

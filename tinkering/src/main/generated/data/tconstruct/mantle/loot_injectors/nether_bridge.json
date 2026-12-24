@@ -1,0 +1,19 @@
+{
+  "name": "minecraft:chests/nether_bridge",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "tconstruct:add_tool_data",
+            "damage_percent": 0.0
+          },
+          "name": "tconstruct:flint_and_brick",
+          "weight": 5
+        }
+      ],
+      "name": "main"
+    }
+  ]
+}

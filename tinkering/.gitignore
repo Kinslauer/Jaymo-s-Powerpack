@@ -1,0 +1,5 @@
+# Fabric data generation keeps its hash cache beside the output; only the data is kept
+src/main/generated/.cache/
+
+# Tinkers' Construct has packages named build; the root .gitignore means Gradle's output folder by that name
+!src/**/build/

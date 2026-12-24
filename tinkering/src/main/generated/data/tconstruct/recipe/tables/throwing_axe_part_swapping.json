@@ -1,0 +1,5 @@
+{
+  "type": "tconstruct:part_material_swapping",
+  "max_stack_size": 2,
+  "tools": "tconstruct:throwing_axe"
+}

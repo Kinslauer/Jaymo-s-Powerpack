@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 250,
+    "fluid": "#c:slime"
+  },
+  "input": "tconstruct:wood",
+  "output": "tconstruct:slimewood#composite",
+  "temperature": 50
+}

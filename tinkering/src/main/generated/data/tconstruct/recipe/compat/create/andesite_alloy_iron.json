@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "create:andesite_alloy"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:casting_basin",
+  "cast": "minecraft:andesite",
+  "cast_consumed": true,
+  "cooling_time": 20,
+  "fluid": {
+    "amount": 10,
+    "tag": "c:molten_iron"
+  },
+  "result": "create:andesite_alloy"
+}

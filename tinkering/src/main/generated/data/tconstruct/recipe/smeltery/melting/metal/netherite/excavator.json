@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tools_complement:netherite_excavator"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "byproducts": [
+    {
+      "amount": 1100,
+      "fluid": "tconstruct:molten_diamond",
+      "unit_size": 25
+    }
+  ],
+  "ingredient": "tools_complement:netherite_excavator",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_netherite",
+    "unit_size": 10
+  },
+  "temperature": 1250,
+  "time": 74
+}

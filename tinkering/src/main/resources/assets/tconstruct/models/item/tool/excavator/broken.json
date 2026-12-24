@@ -1,0 +1,13 @@
+{
+  "parent": "tconstruct:item/base/tall",
+  "textures": {
+    "head": "tconstruct:item/tool/excavator/head_broken",
+    "handle": "tconstruct:item/tool/excavator/handle",
+    "grip": "tconstruct:item/tool/excavator/grip",
+    "binding": "tconstruct:item/tool/excavator/binding",
+    "large_head": "tconstruct:item/tool/excavator/large/head_broken",
+    "large_handle": "tconstruct:item/tool/excavator/large/handle",
+    "large_grip": "tconstruct:item/tool/excavator/large/grip",
+    "large_binding": "tconstruct:item/tool/excavator/large/binding"
+  }
+}

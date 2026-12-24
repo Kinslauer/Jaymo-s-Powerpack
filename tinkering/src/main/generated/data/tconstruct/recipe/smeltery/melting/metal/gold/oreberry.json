@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "oreberriesreplanted:gold_oreberry"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "oreberriesreplanted:gold_oreberry",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_gold"
+  },
+  "temperature": 700,
+  "time": 19
+}

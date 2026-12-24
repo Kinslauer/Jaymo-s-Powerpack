@@ -1,0 +1,28 @@
+{
+  "amount": 10,
+  "entity_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "direct_target": {
+        "type": "mantle:inverted",
+        "inverted_type": "mantle:fire_immune"
+      },
+      "effect": {
+        "type": "tconstruct:damage",
+        "damage": 3.0,
+        "damage_type": {
+          "melee": "tconstruct:fluid_fire_melee",
+          "ranged": "tconstruct:fluid_fire_ranged"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:restore_hunger",
+      "can_always_eat": false,
+      "hunger": 2,
+      "representative_item": "tconstruct:bacon",
+      "saturation": 0.7
+    }
+  ],
+  "fluid": "#tconstruct:molten_pig_iron"
+}

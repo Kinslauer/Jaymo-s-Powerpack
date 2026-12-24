@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:gears/rose_gold"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:gears/rose_gold",
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_rose_gold"
+  },
+  "temperature": 550,
+  "time": 103
+}

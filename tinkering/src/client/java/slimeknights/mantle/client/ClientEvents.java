@@ -19,6 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,7 +36,10 @@ import slimeknights.mantle.block.GaugeBlock;
 import slimeknights.mantle.client.book.BookLoader;
 import slimeknights.mantle.client.book.repository.FileRepository;
 import slimeknights.mantle.client.book.structure.StructureRenderer;
+import slimeknights.mantle.client.model.FluidContainerModel;
+import slimeknights.mantle.client.model.RetexturedModel;
 import slimeknights.mantle.client.model.TextureColorHelper;
+import slimeknights.mantle.client.model.util.MantleItemLayerModel;
 import slimeknights.mantle.client.model.util.ModelHelper;
 import slimeknights.mantle.client.render.FluidModel;
 import slimeknights.mantle.client.render.RenderItem;
@@ -62,7 +66,7 @@ import java.util.List;
  *   <li>the book structure picture renderer.</li>
  * </ul>
  * Not carried over: wood sign materials (26.3 finds sign textures from the wood type's name), the potion bucket tint
- * (now in its item asset), the custom model loaders (ported in stage 2 with the blocks that use them) and datagen.
+ * (now in its item asset), the custom model loaders that no block uses yet and datagen.
  */
 public class ClientEvents {
   private ClientEvents() {}
@@ -70,6 +74,7 @@ public class ClientEvents {
   /** Runs Mantle's client start-up */
   public static void init() {
     registerListeners(new RegisterClientReloadListenersEvent());
+    registerModels();
     registerClientExtensions(new RegisterClientExtensionsEvent());
     ClientFluidHooks.init();
     clientSetup();
@@ -77,6 +82,14 @@ public class ClientEvents {
     HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Mantle.getResource("offhand_hotbar_indicator"), (graphics, delta) -> renderOffhandAttackIndicator(graphics, delta, true));
     HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Mantle.getResource("gauge_tooltip"), ClientEvents::renderGaugeTooltip);
     PictureInPictureRendererRegistry.register(context -> new StructureRenderer());
+  }
+
+  /** Registers Mantle's item model types and block state model types */
+  static void registerModels() {
+    ItemModels.ID_MAPPER.put(MantleItemLayerModel.ID, MantleItemLayerModel.Unbaked.MAP_CODEC);
+    ItemModels.ID_MAPPER.put(FluidContainerModel.ID, FluidContainerModel.Unbaked.MAP_CODEC);
+    ItemModels.ID_MAPPER.put(RetexturedModel.ID, RetexturedModel.Item.Unbaked.MAP_CODEC);
+    RetexturedModel.register();
   }
 
   static void registerListeners(RegisterClientReloadListenersEvent event) {

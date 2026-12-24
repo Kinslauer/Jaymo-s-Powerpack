@@ -1,0 +1,57 @@
+{
+  "amount": 50,
+  "block_effects": [
+    {
+      "type": "tconstruct:potion_cloud",
+      "components": {
+        "create:potion_fluid_bottle_type": "regular"
+      },
+      "scale": 0.25
+    },
+    {
+      "type": "tconstruct:potion_cloud",
+      "components": {
+        "create:potion_fluid_bottle_type": "splash"
+      },
+      "scale": 0.5
+    },
+    {
+      "type": "tconstruct:potion_cloud",
+      "components": {
+        "create:potion_fluid_bottle_type": "lingering"
+      },
+      "scale": 0.75
+    }
+  ],
+  "conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:potion",
+      "components": {
+        "create:potion_fluid_bottle_type": "regular"
+      },
+      "scale": 0.25
+    },
+    {
+      "type": "tconstruct:potion",
+      "components": {
+        "create:potion_fluid_bottle_type": "splash"
+      },
+      "scale": 0.5
+    },
+    {
+      "type": "tconstruct:potion",
+      "components": {
+        "create:potion_fluid_bottle_type": "lingering"
+      },
+      "scale": 0.75
+    }
+  ],
+  "fluid": "create:potion",
+  "hidden": true
+}

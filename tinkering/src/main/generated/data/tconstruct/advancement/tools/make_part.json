@@ -1,0 +1,35 @@
+{
+  "parent": "tconstruct:tools/part_builder",
+  "criteria": {
+    "crafted_part": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#tconstruct:parts"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.tconstruct.tools.make_part.description"
+    },
+    "icon": {
+      "components": {
+        "tconstruct:material": "tconstruct:wood"
+      },
+      "id": "tconstruct:pick_head"
+    },
+    "title": {
+      "translate": "advancements.tconstruct.tools.make_part.title"
+    }
+  },
+  "requirements": [
+    [
+      "crafted_part"
+    ]
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/charging_1",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/1",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.4
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/charging_2",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/2",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.7
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/charging_3",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/3",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.9
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/charging_4",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/4",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/charging_5",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/5",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking_1",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/1",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.4
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking_2",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/2",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.7
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking_3",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/3",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.9
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking_4",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/4",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/blocking_5",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/5",
+            "tconstruct:staff/earth",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/earth/broken",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/earth/broken",
+            "tconstruct:staff/earth",
+            "tconstruct:staff/broken",
+            "tconstruct:staff"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/earth_staff",
+      "large": true,
+      "modifier_maps": [
+        "tconstruct:staff/earth",
+        "tconstruct:staff"
+      ]
+    }
+  }
+}

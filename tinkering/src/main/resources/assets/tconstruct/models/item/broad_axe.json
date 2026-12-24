@@ -1,0 +1,13 @@
+{
+  "parent": "tconstruct:item/base/tall_axe",
+  "textures": {
+    "head": "tconstruct:item/tool/broad_axe/blade",
+    "handle": "tconstruct:item/tool/broad_axe/handle",
+    "back": "tconstruct:item/tool/broad_axe/back",
+    "binding": "tconstruct:item/tool/broad_axe/binding",
+    "large_head": "tconstruct:item/tool/broad_axe/large/blade",
+    "large_handle": "tconstruct:item/tool/broad_axe/large/handle",
+    "large_back": "tconstruct:item/tool/broad_axe/large/back",
+    "large_binding": "tconstruct:item/tool/broad_axe/large/binding"
+  }
+}

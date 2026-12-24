@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ceramics"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "ceramics:clay_leggings",
+  "result": {
+    "amount": 1750,
+    "fluid": "tconstruct:molten_clay",
+    "unit_size": 50
+  },
+  "temperature": 450,
+  "time": 132
+}

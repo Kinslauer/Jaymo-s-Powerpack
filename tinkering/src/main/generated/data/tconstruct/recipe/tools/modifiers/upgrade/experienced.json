@@ -1,0 +1,31 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": "minecraft:experience_bottle"
+    },
+    {
+      "ingredient": "minecraft:experience_bottle"
+    },
+    {
+      "ingredient": "minecraft:experience_bottle"
+    }
+  ],
+  "level": {
+    "max": 5
+  },
+  "result": "tconstruct:experienced",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/melee",
+      "#tconstruct:modifiable/harvest",
+      "#tconstruct:modifiable/ranged/launcher",
+      "#tconstruct:modifiable/armor/leggings"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "p": "tconstruct:pattern",
+    "w": {
+      "fabric:type": "fabric:difference",
+      "base": "#c:workbenches",
+      "subtracted": "tconstruct:crafting_station"
+    }
+  },
+  "pattern": [
+    "p",
+    "w"
+  ],
+  "result": {
+    "id": "tconstruct:crafting_station"
+  }
+}

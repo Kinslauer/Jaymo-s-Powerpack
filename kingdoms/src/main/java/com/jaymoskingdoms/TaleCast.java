@@ -318,7 +318,7 @@ final class TaleCast {
 		Vec3 pos = Vec3.atBottomCenterOf(at);
 		Mob mob;
 		if (kind.equals("solmeri")) {
-			mob = CameDown.solmeri(level, pos, Tale.flag(body, "female"), man ? "" : name);
+			mob = CameDown.solmeri(level, pos, Tale.flag(body, "female"), Tale.flag(body, "child"), man ? "" : name);
 		} else if (kind.equals("villager") || kind.equals("fighter")) {
 			boolean fighter = kind.equals("fighter");
 			Boolean female = body.has("female") && !man ? Tale.flag(body, "female") : null;
@@ -1022,7 +1022,7 @@ final class TaleCast {
 	/** {@code mob} of a tale's cast is sent to stand at {@code to}: it walks there, and that's where it waits from now. */
 	static void send(Mob mob, BlockPos to) {
 		Cast c = mob.getAttached(CAST);
-		if (c != null && !c.over()) {
+		if (c != null && !c.over() && c.anchor() != to.asLong()) {
 			mob.setAttached(CAST, new Cast(c.instance(), c.role(), to.asLong(), c.fight(), c.yielded(), c.over(), c.since()));
 		}
 	}

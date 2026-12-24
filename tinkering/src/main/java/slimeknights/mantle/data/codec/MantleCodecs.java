@@ -1,5 +1,7 @@
 package slimeknights.mantle.data.codec;
 
+import com.jaymostinkering.neo.registries.holdersets.OrHolderSet;
+import com.jaymostinkering.neo.registries.holdersets.NotHolderSet;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -83,7 +85,23 @@ public class MantleCodecs {
 
   /** Creates a holder set codec for the given registry. */
   public static <T> Codec<HolderSet<T>> holderSet(Registry<T> registry) {
-    return HolderSetCodec.create(registry.key(), registry.holderByNameCodec(), false);
+    Codec<HolderSet<T>> vanilla = HolderSetCodec.create(registry.key(), registry.holderByNameCodec(), false);
+    // NeoForge lets any holder set be a composite written as {"type": "neoforge:not" or "neoforge:or", ...};
+    // Minecraft's holder set codec is closed, so Mantle's holder sets read and write the two forms its data uses here
+    return Codec.recursive("HolderSet[" + registry.key().identifier() + "]", self -> {
+      MapCodec<HolderSet<T>> not = self.fieldOf("value").xmap(value -> new NotHolderSet<>(registry, value), set -> ((NotHolderSet<T>) set).value());
+      MapCodec<HolderSet<T>> or = self.listOf().fieldOf("values").xmap(OrHolderSet::new, set -> ((OrHolderSet<T>) set).values());
+      Codec<HolderSet<T>> composite = Codec.STRING.dispatch("type",
+        set -> set instanceof NotHolderSet ? "neoforge:not" : "neoforge:or",
+        type -> switch (type) {
+          case "neoforge:not" -> not;
+          case "neoforge:or" -> or;
+          default -> MapCodec.unit(() -> { throw new IllegalArgumentException("Unknown holder set type " + type); });
+        });
+      return Codec.either(composite, vanilla).xmap(
+        either -> either.map(Function.identity(), Function.identity()),
+        set -> set instanceof NotHolderSet || set instanceof OrHolderSet ? Either.left(set) : Either.right(set));
+    });
   }
 
   /** Codec for a registry that is not the default value. */

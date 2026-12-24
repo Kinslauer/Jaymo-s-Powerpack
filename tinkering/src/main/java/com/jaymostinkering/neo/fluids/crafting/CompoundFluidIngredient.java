@@ -34,6 +34,10 @@ public final class CompoundFluidIngredient extends FluidIngredient {
     return new CompoundFluidIngredient(children);
   }
 
+  public static FluidIngredient of(FluidIngredient... children) {
+    return of(List.of(children));
+  }
+
   public static FluidIngredient of(Stream<FluidIngredient> children) {
     return of(children.toList());
   }

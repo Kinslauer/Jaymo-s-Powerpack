@@ -1,0 +1,39 @@
+{
+  "type": "tconstruct:swappable_modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "ingredient": "#c:nuggets/cobalt"
+    },
+    {
+      "ingredient": "minecraft:end_crystal"
+    },
+    {
+      "ingredient": "#c:nuggets/cobalt"
+    },
+    {
+      "ingredient": "tconstruct:earth_slime_crystal_block"
+    },
+    {
+      "ingredient": "tconstruct:earth_slime_crystal_block"
+    }
+  ],
+  "result": "tconstruct:rebalanced",
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          "#tconstruct:modifiable/armor",
+          "#tconstruct:modifiable/held"
+        ]
+      },
+      "#tconstruct:modifiable/bonus_slots"
+    ]
+  },
+  "value": {
+    "type": "tconstruct:slot_type",
+    "slot_type": "defense"
+  }
+}

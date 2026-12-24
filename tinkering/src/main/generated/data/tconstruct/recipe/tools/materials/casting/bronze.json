@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/bronze"
+            },
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/tin"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_bronze"
+  },
+  "output": "tconstruct:bronze",
+  "temperature": 700
+}

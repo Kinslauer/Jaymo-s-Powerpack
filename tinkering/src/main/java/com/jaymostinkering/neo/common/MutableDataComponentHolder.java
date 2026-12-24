@@ -1,5 +1,7 @@
 package com.jaymostinkering.neo.common;
 
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentType;
 import org.jspecify.annotations.Nullable;
@@ -18,6 +20,10 @@ public interface MutableDataComponentHolder extends DataComponentHolder {
   <T> @Nullable T set(DataComponentType<T> type, @Nullable T value);
 
   <T> @Nullable T remove(DataComponentType<? extends T> type);
+
+  void applyComponents(DataComponentPatch patch);
+
+  void applyComponents(DataComponentMap components);
 
   default <T> @Nullable T get(Supplier<? extends DataComponentType<? extends T>> type) {
     return get(type.get());

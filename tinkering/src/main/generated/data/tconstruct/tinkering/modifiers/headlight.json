@@ -1,0 +1,26 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:variant_color",
+      "component": "headlight:level"
+    },
+    {
+      "type": "tconstruct:variant_name",
+      "formatter": {
+        "type": "tconstruct:argument",
+        "component": "headlight:level"
+      }
+    },
+    {
+      "type": "tconstruct:remove_component",
+      "component": "headlight:level"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "headlight"
+    }
+  ]
+}

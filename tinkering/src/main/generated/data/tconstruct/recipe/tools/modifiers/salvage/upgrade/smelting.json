@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:smelting",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/interactable",
+      "#tconstruct:modifiable/armor/worn"
+    ]
+  }
+}

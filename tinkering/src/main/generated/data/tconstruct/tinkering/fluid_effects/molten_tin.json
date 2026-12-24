@@ -1,0 +1,57 @@
+{
+  "amount": 10,
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "cures": [],
+          "effect": "minecraft:night_vision",
+          "level": 1,
+          "time": 160
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "tconstruct:config",
+          "name": "force_integration_materials"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/tin"
+        }
+      ]
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "direct_target": {
+        "type": "mantle:inverted",
+        "inverted_type": "mantle:fire_immune"
+      },
+      "effect": {
+        "type": "tconstruct:damage",
+        "damage": 2.0,
+        "damage_type": {
+          "melee": "tconstruct:fluid_fire_melee",
+          "ranged": "tconstruct:fluid_fire_ranged"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:mob_effect",
+      "action": "set",
+      "cures": [],
+      "effect": "minecraft:night_vision",
+      "level": 1,
+      "time": 160
+    }
+  ],
+  "fluid": "#c:molten_tin"
+}

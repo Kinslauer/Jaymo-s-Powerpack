@@ -1,0 +1,13 @@
+{
+  "parent": "tconstruct:item/base/bow",
+  "textures": {
+    "limb_bottom": "tconstruct:item/tool/longbow/limb_bottom",
+    "limb_top": "tconstruct:item/tool/longbow/limb_top",
+    "grip": "tconstruct:item/tool/longbow/grip",
+    "bowstring": "tconstruct:item/tool/longbow/bowstring_broken",
+    "large_limb_bottom": "tconstruct:item/tool/longbow/large/limb_bottom",
+    "large_limb_top": "tconstruct:item/tool/longbow/large/limb_top",
+    "large_grip": "tconstruct:item/tool/longbow/large/grip",
+    "large_bowstring": "tconstruct:item/tool/longbow/large/bowstring_broken"
+  }
+}

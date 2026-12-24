@@ -1,0 +1,159 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/vein_hammer/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "grip",
+              "index": 2
+            },
+            {
+              "name": "front",
+              "index": 3
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:vein_hammer"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              315
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              3,
+              -3,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/vein_hammer/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "grip",
+              "index": 2
+            },
+            {
+              "name": "front",
+              "index": 3
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:vein_hammer_broken",
+            "tconstruct:vein_hammer"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              315
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              3,
+              -3,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/vein_hammer",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "grip",
+          "index": 2
+        },
+        {
+          "name": "front",
+          "index": 3
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -2,
+        2
+      ],
+      "modifier_maps": [
+        "tconstruct:vein_hammer"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          315
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          3,
+          -3,
+          0
+        ]
+      }
+    }
+  }
+}

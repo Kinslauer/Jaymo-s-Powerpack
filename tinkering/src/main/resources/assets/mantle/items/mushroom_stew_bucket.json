@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mantle:item/mushroom_stew_bucket"
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": {
+      "name": "mantle:mushroom_stew",
+      "optional": true
+    },
+    "flip_gas": false
   }
 }

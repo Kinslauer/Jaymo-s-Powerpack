@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "mantle:item_layer",
+    "model": "tconstruct:item/blazing_bone",
+    "layers": [
+      {
+        "luminosity": 15
+      }
+    ]
+  }
+}

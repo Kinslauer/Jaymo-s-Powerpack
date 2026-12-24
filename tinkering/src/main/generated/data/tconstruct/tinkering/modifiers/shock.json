@@ -1,0 +1,95 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_melee_damage",
+      "direct_target": "mantle:any",
+      "formula": [
+        "$water",
+        "$level",
+        "*",
+        "$multiplier",
+        "*",
+        "$damage",
+        "+"
+      ],
+      "percent": false,
+      "variables": {
+        "water": {
+          "type": "tconstruct:entity",
+          "entity_type": "tconstruct:water",
+          "fallback": 2.0,
+          "which": "target"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:conditional_power",
+      "direct_target": "mantle:any",
+      "formula": [
+        "$water",
+        2.0,
+        "/",
+        "$level",
+        "*",
+        "$multiplier",
+        "*",
+        "$damage",
+        "+"
+      ],
+      "percent": false,
+      "variables": {
+        "water": {
+          "type": "tconstruct:entity",
+          "entity_type": "tconstruct:water",
+          "fallback": 2.0,
+          "which": "target"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:thorns",
+      "chance": {
+        "each_level": 0.2
+      },
+      "constant_damage": {
+        "flat": 2.0
+      },
+      "damage_type": "tconstruct:shock",
+      "direct_attacker": {
+        "type": "mantle:or",
+        "predicates": [
+          "mantle:eyes_in_water",
+          "mantle:feet_in_water"
+        ]
+      },
+      "durability_usage": 1,
+      "random_damage": {
+        "flat": 3.0
+      },
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor"
+      }
+    },
+    {
+      "type": "tconstruct:thorns",
+      "chance": {
+        "each_level": 0.1
+      },
+      "constant_damage": {
+        "flat": 2.0
+      },
+      "damage_type": "tconstruct:shock",
+      "direct_attacker": "mantle:raining_at",
+      "durability_usage": 1,
+      "random_damage": {
+        "flat": 3.0
+      },
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "twilightforest"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:part_builder_recycling",
+  "pattern": "tconstruct:venom_bottle",
+  "results": {
+    "tconstruct:scale": {
+      "count": 8,
+      "item": "twilightforest:naga_scale"
+    }
+  },
+  "tool": "twilightforest:naga_chestplate"
+}

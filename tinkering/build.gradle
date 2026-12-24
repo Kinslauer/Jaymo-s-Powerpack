@@ -33,11 +33,74 @@ loom {
 
 // Mantle's custom block and item model loaders are ported in stage 2 with the tables and blocks that use them, on the
 // 26.3 model system; until then they stay in the tree but out of the build. The two helpers other client code needs stay in.
+// Slime islands and slime trees are world generation, ported in stage 4 on the 26.3 feature system; until then they stay
+// in the tree but out of the build. The sapling growers stay in, saplings need them.
+sourceSets.main.java {
+	exclude { element ->
+		def path = element.relativePath.pathString
+		!element.directory && path.startsWith('slimeknights/tconstruct/world/worldgen/') &&
+			path != 'slimeknights/tconstruct/world/worldgen/trees/SlimeTree.java'
+	}
+}
+
+// Client code of the later stages stays in the tree but out of the build until its stage ports it: the smeltery's
+// screens and renderers (stage 3), the slime world (stage 4), and gadgets, books, the JEI plugin and the part texture
+// generator (stage 5).
+def laterClientStages = [
+	'slimeknights/tconstruct/smeltery/',
+	'slimeknights/tconstruct/world/',
+	'slimeknights/tconstruct/gadgets/',
+	'slimeknights/tconstruct/plugin/',
+	'slimeknights/tconstruct/library/client/book/',
+	'slimeknights/tconstruct/library/client/data/',
+	'slimeknights/tconstruct/tools/data/',
+	'slimeknights/tconstruct/shared/client/ClientGeneratePartTexturesCommand.java',
+	// stage 3: block models of the tanks, casting blocks and connected glass, and what only they draw with
+	'slimeknights/tconstruct/library/client/model/block/',
+	'slimeknights/tconstruct/library/client/model/UniqueGuiModel.java',
+	'slimeknights/tconstruct/library/client/model/tools/MaterialBlockModel.java',
+	'slimeknights/tconstruct/library/client/RenderUtils.java',
+	'slimeknights/tconstruct/library/client/TinkerRenderTypes.java',
+	// stage 5: armour drawn on the body, the hand a tool is held in, the shield banner textures and the part
+	// texture generator's material settings
+	'slimeknights/tconstruct/library/client/armor/',
+	'slimeknights/tconstruct/library/client/item/',
+	'slimeknights/tconstruct/library/client/materials/MaterialGeneratorInfo.java',
+	'slimeknights/tconstruct/tools/client/SlimeskullArmorModel.java',
+	'slimeknights/tconstruct/tools/client/SlimeskullModifierModel.java',
+	'slimeknights/tconstruct/tools/client/ShieldBannerModifierSpriteSource.java',
+]
+
+def mantleModels = [
+	'TextureColorHelper.java',
+	'util/ModelHelper.java',
+	'util/ItemLayerBuilder.java',
+	'util/ItemModelBase.java',
+	'util/JsonMapCodec.java',
+	'util/MantleItemLayerModel.java',
+	'util/RetexturedQuads.java',
+	'FluidContainerModel.java',
+	'RetexturedModel.java',
+].collect { 'slimeknights/mantle/client/model/' + it }
+
 sourceSets.client.java {
 	exclude { element ->
 		def path = element.relativePath.pathString
-		!element.directory && path.startsWith('slimeknights/mantle/client/model/') &&
-			!(path in ['slimeknights/mantle/client/model/TextureColorHelper.java', 'slimeknights/mantle/client/model/util/ModelHelper.java'])
+		if (element.directory) {
+			return false
+		}
+		// the tool inventory screen shows a tank, so the tank classes build with the tools
+		if (path in ['slimeknights/tconstruct/smeltery/client/screen/IScreenWithFluidTank.java',
+								 'slimeknights/tconstruct/smeltery/client/screen/module/ClickableTankModule.java',
+								 'slimeknights/tconstruct/smeltery/client/screen/module/GuiTankModule.java']) {
+			return false
+		}
+		if (laterClientStages.any { path.startsWith(it) }) {
+			return true
+		}
+		// Mantle's NeoForge model loaders have no 26.3 counterpart: the classes listed are the ones rewritten on the 26.3
+		// item model and Fabric block model systems, the rest stay out of the build
+		path.startsWith('slimeknights/mantle/client/model/') && !(path in mantleModels)
 	}
 }
 
@@ -106,4 +169,43 @@ loom {
 			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
 		}
 	}
+}
+
+// Data generation: Tinkers' Construct writes its recipes, tags, loot tables, materials, modifiers and tool definitions
+// from code (src/datagen, its own providers on Fabric's data generator). gradlew runDatagen starts a bare server with
+// this mod, writes src/main/generated and stops; the output is committed and packed with the mod.
+sourceSets {
+	datagen {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+	main {
+		resources {
+			srcDir "src/main/generated"
+			exclude ".cache"
+		}
+	}
+}
+loom {
+	mods {
+		"jaymostinkering-datagen" {
+			sourceSet sourceSets.datagen
+		}
+	}
+	runs {
+		datagen {
+			server()
+			name "Data Generation"
+			source sourceSets.datagen
+			runDir "build/datagen"
+			vmArg "-Xmx2G"
+			property "fabric-api.datagen"
+			property "fabric-api.datagen.output-dir", file("src/main/generated").absolutePath
+			property "fabric-api.datagen.modid", "jaymostinkering-datagen"
+		}
+	}
+}
+dependencies {
+	datagenCompileOnly "org.projectlombok:lombok:1.18.42"
+	datagenAnnotationProcessor "org.projectlombok:lombok:1.18.42"
 }
