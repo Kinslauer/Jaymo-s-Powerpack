@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import lombok.Getter;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -71,7 +72,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
   public boolean handleMouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (mouseButton == 0) {
       for (T button : this.buttons) {
-        if (button.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false)) {
+        if (button.mouseClicked(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(mouseButton)), false)) {
           this.clickedButton = button;
           return true;
         }
@@ -83,7 +84,7 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
 
   public boolean handleMouseReleased(double mouseX, double mouseY, int state) {
     if (clickedButton != null) {
-      clickedButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+      clickedButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(state)));
       clickedButton = null;
       return true;
     }

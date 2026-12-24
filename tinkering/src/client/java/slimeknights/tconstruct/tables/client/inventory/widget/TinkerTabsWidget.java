@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import com.google.common.collect.Lists;
 import com.jaymostinkering.neo.network.PacketDistributor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -130,7 +131,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     if (isMouseOver(mouseX, mouseY)) {
       this.tabs.handleMouseClicked((int) mouseX, (int) mouseY, mouseButton);
       return true;
@@ -143,7 +144,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     this.tabs.handleMouseReleased();
 
     return true;

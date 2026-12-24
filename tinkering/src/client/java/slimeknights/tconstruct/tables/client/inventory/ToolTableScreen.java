@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import net.minecraft.client.Minecraft;
 import org.joml.Vector3fc;
 import org.joml.Vector3f;
@@ -233,7 +234,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     int armorStandBoxW = this.armorStandScale + 30;
     int armorStandBoxH = this.armorStandScale * 2;
     int armorStandBoxX = this.armorStandX - armorStandBoxW / 2;
@@ -247,7 +248,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     this.clickedOnArmorStand = false;
     this.armorStandLastMouseX = -1;
 
@@ -258,7 +259,7 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int clickedMouseButton = event.button();
+    int clickedMouseButton = MouseButtons.of(event);
     double timeSinceLastClick = dragX;
     double unkowwn = dragY;
     if (this.enableArmorStandPreview && this.clickedOnArmorStand && this.armorStandLastMouseX != -1) {

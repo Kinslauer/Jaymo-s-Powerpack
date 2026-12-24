@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import com.google.common.collect.Lists;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -327,7 +328,7 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     this.clickedOnScrollBar = false;
 
     if (this.infoPanelScreen.handleMouseClicked(mouseX, mouseY, mouseButton) || this.tile == null) {
@@ -361,7 +362,7 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int clickedMouseButton = event.button();
+    int clickedMouseButton = MouseButtons.of(event);
     double timeSinceLastClick = dragX;
     double unknown = dragY;
     if (this.infoPanelScreen.handleMouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick)) {
@@ -401,7 +402,7 @@ public class PartBuilderScreen extends BaseTabbedScreen<PartBuilderBlockEntity,P
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     if (this.infoPanelScreen.handleMouseReleased(mouseX, mouseY, state)) {
       return false;
     }

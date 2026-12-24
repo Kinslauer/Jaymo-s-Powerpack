@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -273,7 +274,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     this.clickedOnScrollBar = false;
 
     if (this.tinkerInfo.handleMouseClicked(mouseX, mouseY, mouseButton)
@@ -307,7 +308,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int clickedMouseButton = event.button();
+    int clickedMouseButton = MouseButtons.of(event);
     double timeSinceLastClick = dragX;
     double unknown = dragY;
     if (this.tinkerInfo.handleMouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick)
@@ -350,7 +351,7 @@ public class ModifierWorktableScreen extends ToolTableScreen<ModifierWorktableBl
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     if (this.tinkerInfo.handleMouseReleased(mouseX, mouseY, state)
         || this.modifierInfo.handleMouseReleased(mouseX, mouseY, state)) {
       return false;

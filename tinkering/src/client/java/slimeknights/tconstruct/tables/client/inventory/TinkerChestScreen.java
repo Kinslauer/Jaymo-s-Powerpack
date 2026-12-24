@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -40,7 +41,7 @@ public class TinkerChestScreen extends BaseTabbedScreen<AbstractChestBlockEntity
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     if (this.scalingChestScreen == null) {
       return false;
     }
@@ -56,7 +57,7 @@ public class TinkerChestScreen extends BaseTabbedScreen<AbstractChestBlockEntity
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int button = event.button();
+    int button = MouseButtons.of(event);
     if (this.scalingChestScreen == null) {
       return false;
     }
@@ -80,7 +81,7 @@ public class TinkerChestScreen extends BaseTabbedScreen<AbstractChestBlockEntity
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     if (this.scalingChestScreen == null) {
       return false;
     }

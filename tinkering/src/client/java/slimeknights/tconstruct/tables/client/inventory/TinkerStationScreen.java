@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import com.google.common.collect.Lists;
 import org.joml.Matrix3x2fStack;
 import com.jaymostinkering.neo.network.PacketDistributor;
@@ -442,7 +443,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int mouseButton = event.button();
+    int mouseButton = MouseButtons.of(event);
     if (this.tinkerInfo.handleMouseClicked(mouseX, mouseY, mouseButton)) {
       return false;
     }
@@ -462,7 +463,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int clickedMouseButton = event.button();
+    int clickedMouseButton = MouseButtons.of(event);
     double timeSinceLastClick = dragX;
     double unkowwn = dragY;
     if (this.tinkerInfo.handleMouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick)) {
@@ -493,7 +494,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     if (this.tinkerInfo.handleMouseReleased(mouseX, mouseY, state)) {
       return false;
     }

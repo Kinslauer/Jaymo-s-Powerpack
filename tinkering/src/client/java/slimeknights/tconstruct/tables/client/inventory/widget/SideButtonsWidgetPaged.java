@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -91,11 +92,11 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         if (mouseButton == 0) {
             int button_num = this.buttons.size();
             if (button_num > columns * MAX_ROWS) { // Page button shows
-                if (this.previousPageButton.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false)) {
+                if (this.previousPageButton.mouseClicked(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(mouseButton)), false)) {
                     this.clickedButtonIndex = 1;
                     return true;
                 }
-                if (this.nextPageButton.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false)) {
+                if (this.nextPageButton.mouseClicked(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(mouseButton)), false)) {
                     this.clickedButtonIndex = 2;
                     return true;
                 }
@@ -107,12 +108,12 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     @Override
     public boolean handleMouseReleased(double mouseX, double mouseY, int state) {
         if (this.clickedButtonIndex == 1) {
-            this.previousPageButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+            this.previousPageButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(state)));
             this.clickedButtonIndex = 0;
             return true;
         }
         if (this.clickedButtonIndex == 2) {
-            this.nextPageButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+            this.nextPageButton.mouseReleased(new MouseButtonEvent(mouseX, mouseY, MouseButtons.info(state)));
             this.clickedButtonIndex = 0;
             return true;
         }
