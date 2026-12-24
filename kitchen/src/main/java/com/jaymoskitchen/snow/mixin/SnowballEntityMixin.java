@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -18,7 +19,8 @@ public class SnowballEntityMixin {
     @Inject(method={"onHit"}, at={@At(value="TAIL")})
     private void snow$frost(HitResult hit, CallbackInfo ci) {
         Entity entity;
-        if (!((Object)this instanceof Snowball self)) {
+        // (only a snowball: a rock, a smoke bomb or an ice shard wears the same entity and leaves no snow)
+        if (!((Object)this instanceof Snowball self) || !self.getItem().is(Items.SNOWBALL)) {
             return;
         }
         Level level = self.level();

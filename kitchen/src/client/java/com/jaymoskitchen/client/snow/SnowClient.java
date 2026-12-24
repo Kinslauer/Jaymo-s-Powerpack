@@ -22,6 +22,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import com.jaymoskitchen.snow.Compat;
 import com.jaymoskitchen.snow.Snow;
@@ -67,7 +68,7 @@ public class SnowClient {
         for (Entity e : client.level.entitiesForRendering()) {
             if (!(e instanceof Snowball)) continue;
             Snowball ball = (Snowball)e;
-            if (ball.tickCount < 3) continue;
+            if (ball.tickCount < 3 || !ball.getItem().is(Items.SNOWBALL)) continue;
             Vec3 v = ball.getDeltaMovement();
             for (int i = 0; i < 2; ++i) {
                 double t = client.level.getRandom().nextDouble();
