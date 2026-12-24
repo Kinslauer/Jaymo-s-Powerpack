@@ -1,11 +1,12 @@
 package slimeknights.mantle.recipe.crafting.fallback;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -22,15 +23,19 @@ public interface FallbackCraftingRecipe {
     return getAlternatives(level).stream().noneMatch(recipe -> recipe.matches(input, level));
   }
 
-  /** Computes the alternatives for the given list of IDs. */
+  /** Computes the alternatives for the given list of IDs. Recipes live on the server in 26.3, so a client level finds none. */
   static List<CraftingRecipe> computeAlternatives(Level level, List<Identifier> ids) {
+    if (!(level instanceof ServerLevel serverLevel)) {
+      return List.of();
+    }
     List<CraftingRecipe> alternatives = new ArrayList<>();
-    RecipeManager manager = level.getRecipeManager();
+    RecipeManager manager = serverLevel.recipeAccess();
     for (Identifier id : ids) {
-      RecipeHolder<CraftingRecipe> holder = manager.byKeyTyped(RecipeType.CRAFTING, id);
-      if (holder != null) {
-        alternatives.add(holder.value());
-      }
+      manager.byKey(ResourceKey.create(Registries.RECIPE, id)).ifPresent(holder -> {
+        if (holder.value() instanceof CraftingRecipe crafting) {
+          alternatives.add(crafting);
+        }
+      });
     }
     return List.copyOf(alternatives);
   }

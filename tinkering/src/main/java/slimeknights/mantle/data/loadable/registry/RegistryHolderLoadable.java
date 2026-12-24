@@ -33,7 +33,7 @@ public record RegistryHolderLoadable<T>(Registry<T> registry, StreamCodec<Regist
 
   @Override
   public Holder<T> fromKey(Identifier name, String key, TypedMap context) {
-    Optional<Reference<T>> holder = registry.getHolder(name);
+    Optional<Reference<T>> holder = registry.get(name);
     if (holder.isPresent()) {
       return holder.get();
     }

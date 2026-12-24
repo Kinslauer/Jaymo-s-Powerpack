@@ -23,6 +23,11 @@
 		"java": ">=25",
 		"fabric-api": "*"
 	},
+	"custom": {
+		"loom:injected_interfaces": {
+			"net/minecraft/world/item/ItemStack": ["com/jaymostinkering/neo/common/MutableDataComponentHolder"]
+		}
+	},
 	"suggests": {
 		"jei": "*"
 	}

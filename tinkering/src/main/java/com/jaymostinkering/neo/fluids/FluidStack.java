@@ -24,6 +24,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
+import com.jaymostinkering.neo.common.MutableDataComponentHolder;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -34,7 +35,7 @@ import java.util.function.Predicate;
  * Tinkers' Construct pass everywhere. Fabric's transfer API counts droplets (81 a millibucket); {@link #toVariant()},
  * {@link #droplets()} and {@link #fromDroplets(FluidVariant, long)} cross between the two.
  */
-public final class FluidStack implements DataComponentHolder {
+public final class FluidStack implements MutableDataComponentHolder {
   /** Droplets in one millibucket */
   public static final long DROPLETS_PER_MB = FluidConstants.BUCKET / FluidType.BUCKET_VOLUME;
   public static final FluidStack EMPTY = new FluidStack(Fluids.EMPTY.builtInRegistryHolder(), 0, new PatchedDataComponentMap(DataComponentMap.EMPTY));

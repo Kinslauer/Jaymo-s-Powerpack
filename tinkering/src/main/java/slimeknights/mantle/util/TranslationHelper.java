@@ -5,12 +5,14 @@ import lombok.NoArgsConstructor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.Locale;
 
 /**
@@ -37,7 +39,23 @@ public class TranslationHelper {
    * @param tooltip  List of tooltips
    */
   public static void addOptionalTooltip(ItemStack stack, List<Component> tooltip) {
-    addOptionalTooltip(stack.getDescriptionId() + ".tooltip", tooltip);
+    addOptionalTooltip(stack, (Consumer<Component>) tooltip::add);
+  }
+
+  /**
+   * Gets the stack sensitive translation key for the stack's name. 26.3 dropped {@code ItemStack#getDescriptionId()},
+   * so this reads the key back out of {@link ItemStack#getHoverName()} when the name is a plain translation.
+   */
+  public static String getDescriptionId(ItemStack stack) {
+    if (stack.getItem().getName(stack).getContents() instanceof TranslatableContents translatable) {
+      return translatable.getKey();
+    }
+    return stack.getItem().getDescriptionId();
+  }
+
+  /** Adds the stack's optional tooltip, if its language key exists */
+  public static void addOptionalTooltip(ItemStack stack, Consumer<Component> tooltip) {
+    addOptionalTooltip(getDescriptionId(stack) + ".tooltip", tooltip);
   }
 
   /**
@@ -46,6 +64,11 @@ public class TranslationHelper {
    * @param tooltip  List of tooltips
    */
   public static void addOptionalTooltip(String key, List<Component> tooltip) {
+    addOptionalTooltip(key, (Consumer<Component>) tooltip::add);
+  }
+
+  /** Adds the localized tooltip line by line, if the key exists */
+  public static void addOptionalTooltip(String key, Consumer<Component> tooltip) {
     Language language = Language.getInstance();
     if (language.has(key)) {
       addEachLine(language.getOrDefault(key), tooltip);
@@ -58,8 +81,13 @@ public class TranslationHelper {
    * @param tooltip  List of tooltip strings to add to
    */
   public static void addEachLine(String text, List<Component> tooltip) {
+    addEachLine(text, (Consumer<Component>) tooltip::add);
+  }
+
+  /** Adds the text line by line */
+  public static void addEachLine(String text, Consumer<Component> tooltip) {
     for (String string : text.split("\n")) {
-      tooltip.add(Component.literal(string).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.literal(string).withStyle(ChatFormatting.GRAY));
     }
   }
 

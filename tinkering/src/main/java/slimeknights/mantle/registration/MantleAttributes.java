@@ -60,13 +60,13 @@ public class MantleAttributes {
     addToAll(event, FORTUNE_BOOST);
     addToAll(event, EXPERIENCE_MULTIPLIER);
     // player attributes
-    event.add(EntityTypes.PLAYER, EQUIPMENT_DROP_CHANCE_BOOST.getDelegate());
+    event.add(EntityTypes.PLAYER, EQUIPMENT_DROP_CHANCE_BOOST);
   }
 
   /** Adds an attribute to all entities with the given default value. */
   public static void addToAll(EntityAttributeModificationEvent event, DeferredHolder<Attribute,?> attribute, double defaultValue) {
     for (EntityType<? extends LivingEntity> entity : event.getTypes()) {
-      event.add(entity, attribute.getDelegate(), defaultValue);
+      event.add(entity, attribute, defaultValue);
     }
   }
 
@@ -81,7 +81,7 @@ public class MantleAttributes {
   /** Called when an entity takes knockback to apply {@link #KNOCKBACK_MULTIPLIER} */
   @SubscribeEvent
   static void onKnockback(LivingKnockBackEvent event) {
-    event.setStrength((float) (event.getStrength() * event.getEntity().getAttributeValue(KNOCKBACK_MULTIPLIER.getDelegate())));
+    event.setStrength((float) (event.getStrength() * event.getEntity().getAttributeValue(KNOCKBACK_MULTIPLIER)));
   }
 
   /** Called when a block is broken to boost its XP using {@link #EXPERIENCE_MULTIPLIER}. */
@@ -89,7 +89,7 @@ public class MantleAttributes {
   static void blockDrops(BlockDropsEvent event) {
     int experience = event.getDroppedExperience();
     if (experience > 0 && event.getBreaker() instanceof LivingEntity living) {
-      event.setDroppedExperience((int) Math.round(experience * living.getAttributeValue(EXPERIENCE_MULTIPLIER.getDelegate())));
+      event.setDroppedExperience((int) Math.round(experience * living.getAttributeValue(EXPERIENCE_MULTIPLIER)));
     }
   }
 
@@ -99,7 +99,7 @@ public class MantleAttributes {
     Player player = event.getAttackingPlayer();
     int experience = event.getDroppedExperience();
     if (experience > 0 && player != null) {
-      event.setDroppedExperience((int) Math.round(experience * player.getAttributeValue(EXPERIENCE_MULTIPLIER.getDelegate())));
+      event.setDroppedExperience((int) Math.round(experience * player.getAttributeValue(EXPERIENCE_MULTIPLIER)));
     }
   }
 
@@ -118,7 +118,7 @@ public class MantleAttributes {
         killer = player;
       }
       if (killer != null) {
-        event.setChance((float)(event.getChance() + killer.getAttributeValue(EQUIPMENT_DROP_CHANCE_BOOST.getDelegate())));
+        event.setChance((float)(event.getChance() + killer.getAttributeValue(EQUIPMENT_DROP_CHANCE_BOOST)));
       }
     }
   }
@@ -139,7 +139,7 @@ public class MantleAttributes {
   @SubscribeEvent
   static void blockEnchantment(EnchantedBlockLootEvent event) {
     if (event.getEnchantment().is(Enchantments.FORTUNE) && event.getEntity() instanceof LivingEntity holder) {
-      event.setEnchantmentLevel(getEnchantmentLevel(holder, FORTUNE_BOOST.getDelegate(), event.getEnchantmentLevel()));
+      event.setEnchantmentLevel(getEnchantmentLevel(holder, FORTUNE_BOOST, event.getEnchantmentLevel()));
     }
   }
 
@@ -147,7 +147,7 @@ public class MantleAttributes {
   @SubscribeEvent
   static void entityEnchantment(EnchantedEntityLootEvent event) {
     if (event.getEnchantment().is(Enchantments.LOOTING) && event.getAttacker() instanceof LivingEntity attacker) {
-      event.setEnchantmentLevel(getEnchantmentLevel(attacker, LOOTING_BOOST.getDelegate(), event.getEnchantmentLevel()));
+      event.setEnchantmentLevel(getEnchantmentLevel(attacker, LOOTING_BOOST, event.getEnchantmentLevel()));
     }
   }
 }

@@ -57,9 +57,9 @@ public class RecipeSerializerDeferredRegister extends DeferredRegister<RecipeSer
     return (DeferredRecipeSerializer<T>) register(name, constructor);
   }
 
-  /** Registers a {@link SimpleRecipeSerializer} from the given codecs. */
+  /** Registers a {@link RecipeSerializer} from the given codecs. */
   public <T extends Recipe<?>> DeferredRecipeSerializer<T> registerSimple(String name, MapCodec<T> codec, StreamCodec<RegistryFriendlyByteBuf,T> streamCodec) {
-    return registerSerializer(name, id -> new SimpleRecipeSerializer<>(codec, streamCodec));
+    return registerSerializer(name, id -> new RecipeSerializer<>(codec, streamCodec));
   }
 
   /** Registers a {@link SimpleRecipeSerializer} from the given singleton instance. */

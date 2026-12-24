@@ -64,7 +64,7 @@ public record PotionDisplayIngredient(HolderSet<Item> items) implements ICustomI
 
   @Override
   public Stream<ItemStack> getItems() {
-    return BuiltInRegistries.POTION.holders()
+    return BuiltInRegistries.POTION.listElements()
       .flatMap(potion -> {
         PotionContents contents = new PotionContents(potion);
         return this.items.stream().map(item -> {

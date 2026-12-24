@@ -199,7 +199,7 @@ public class MantleFluids {
   @SubscribeEvent
   static void addCreativeTabs(BuildCreativeModeTabContentsEvent event) {
     if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS && potion.isBound()) {
-      BuiltInRegistries.POTION.holders()
+      BuiltInRegistries.POTION.listElements()
         .filter(potion -> !potion.equals(Potions.WATER))
         .forEachOrdered(holder -> event.accept(PotionFluidType.potionBucket(holder)));
     }

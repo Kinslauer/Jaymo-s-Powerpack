@@ -1,6 +1,9 @@
 package com.jaymostinkering.neo.registries;
 
+import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -10,15 +13,21 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
- * A registry entry that may not exist yet, as NeoForge's DeferredHolder. The game's {@link Holder} is sealed, so this
- * is only a supplier: {@link #getDelegate()} gives the real holder once the entry is registered.
+ * A registry entry that may not exist yet, as NeoForge's DeferredHolder. The game's {@link Holder} is sealed, but
+ * {@link Holder.Reference} is open, so this is a reference that hands every question to the registry's own holder
+ * once the entry is registered ({@link #getDelegate()}). It can be passed anywhere a holder is wanted.
  * @param <R> Registry type
  * @param <T> Entry type
  */
-public class DeferredHolder<R, T extends R> implements Supplier<T> {
+public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implements Supplier<T> {
+  /** Owner for the unbound holder; serialisation checks go to the bound holder's real owner */
+  private static final HolderOwner<?> UNBOUND_OWNER = new HolderOwner<>() {};
+
   protected final ResourceKey<R> key;
   private @Nullable Holder<R> holder;
 
@@ -30,8 +39,10 @@ public class DeferredHolder<R, T extends R> implements Supplier<T> {
     return new DeferredHolder<>(key);
   }
 
+  @SuppressWarnings("unchecked")
   protected DeferredHolder(ResourceKey<R> key) {
-    this.key = Objects.requireNonNull(key);
+    super(Type.STAND_ALONE, (HolderOwner<R>) UNBOUND_OWNER, Objects.requireNonNull(key), null);
+    this.key = key;
   }
 
   @SuppressWarnings("unchecked")
@@ -60,6 +71,7 @@ public class DeferredHolder<R, T extends R> implements Supplier<T> {
     return (T) Objects.requireNonNull(holder).value();
   }
 
+  @Override
   public T value() {
     return get();
   }
@@ -75,9 +87,16 @@ public class DeferredHolder<R, T extends R> implements Supplier<T> {
     return isBound() ? Optional.of(get()) : Optional.empty();
   }
 
+  @Override
   public boolean isBound() {
     bind(false);
     return holder != null && holder.isBound();
+  }
+
+  @Override
+  public boolean areComponentsBound() {
+    bind(false);
+    return holder != null && holder.areComponentsBound();
   }
 
   public Identifier getId() {
@@ -88,29 +107,69 @@ public class DeferredHolder<R, T extends R> implements Supplier<T> {
     return key;
   }
 
+  @Override
+  public ResourceKey<R> key() {
+    return key;
+  }
+
+  @Override
   public Optional<ResourceKey<R>> unwrapKey() {
     return Optional.of(key);
   }
 
+  @Override
+  public Either<ResourceKey<R>, R> unwrap() {
+    return Either.left(key);
+  }
+
+  @Override
+  public Holder.Kind kind() {
+    return Holder.Kind.REFERENCE;
+  }
+
+  @Override
   public boolean is(Identifier id) {
     return id.equals(key.identifier());
   }
 
+  @Override
   public boolean is(ResourceKey<R> resourceKey) {
     return resourceKey == key;
   }
 
+  @Override
+  public boolean is(Predicate<ResourceKey<R>> predicate) {
+    return predicate.test(key);
+  }
+
+  @Override
   public boolean is(TagKey<R> tag) {
     return getDelegate().is(tag);
   }
 
+  @Override
   public boolean is(Holder<R> other) {
     return other.is(key);
   }
 
   @Override
+  public Stream<TagKey<R>> tags() {
+    return getDelegate().tags();
+  }
+
+  @Override
+  public DataComponentMap components() {
+    return getDelegate().components();
+  }
+
+  @Override
+  public boolean canSerializeIn(HolderOwner<R> owner) {
+    return getDelegate().canSerializeIn(owner);
+  }
+
+  @Override
   public boolean equals(Object obj) {
-    return this == obj || obj instanceof DeferredHolder<?, ?> other && other.key == key;
+    return this == obj || obj instanceof Holder<?> other && other.kind() == Holder.Kind.REFERENCE && other.unwrapKey().orElse(null) == key;
   }
 
   @Override

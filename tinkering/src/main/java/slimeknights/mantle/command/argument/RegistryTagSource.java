@@ -75,7 +75,7 @@ public record RegistryTagSource<T>(Registry<T> registry) implements TagSource<T>
 
   @Override
   public Stream<TagKey<T>> tagsFor(T value) {
-    return registry.getHolder(registry.getId(value)).stream().flatMap(Holder::tags);
+    return registry.get(registry.getId(value)).stream().flatMap(Holder::tags);
   }
 
   @Override

@@ -1,8 +1,8 @@
 package slimeknights.mantle.recipe.cooking;
 
 import lombok.Getter;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -20,31 +20,32 @@ import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 /** Extension of {@link BlastingRecipe} to support {@link ItemOutput} */
 @Getter
 public class BlastingResultRecipe extends BlastingRecipe implements CookingResultRecipe {
-  public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 100, true, AbstractCookingRecipe::getCookingTime);
+  public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 100, true, AbstractCookingRecipe::cookingTime);
   public static final RecordLoadable<BlastingResultRecipe> LOADABLE = RecordLoadable.create(
-    LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
-    Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", r -> r.ingredient),
+    CookingResultRecipe.NOTIFICATION_FIELD, LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
+    Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", AbstractCookingRecipe::input),
     RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
     BlastingResultRecipe::new);
 
   private final ItemOutput result;
-  public BlastingResultRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
-    super(group, category, ingredient, ItemStack.EMPTY, experience, cookingTime);
+  public BlastingResultRecipe(boolean showNotification, String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    super(CookingResultRecipe.commonInfo(showNotification), CookingResultRecipe.bookInfo(group, category), ingredient, PLACEHOLDER, experience, cookingTime);
     this.result = result;
   }
 
+  @SuppressWarnings("unchecked")
   @Override
-  public RecipeSerializer<?> getSerializer() {
-    return MantleRecipes.BLASTING.get();
+  public RecipeSerializer<BlastingRecipe> getSerializer() {
+    return (RecipeSerializer<BlastingRecipe>) (RecipeSerializer<?>) MantleRecipes.BLASTING.get();
   }
 
   @Override
-  public ItemStack getResultItem(Provider registries) {
-    return result.get();
+  protected ItemStackTemplate result() {
+    return resultTemplate();
   }
 
   @Override
-  public ItemStack assemble(SingleRecipeInput input, Provider registries) {
+  public ItemStack assemble(SingleRecipeInput input) {
     return result.copy();
   }
 }

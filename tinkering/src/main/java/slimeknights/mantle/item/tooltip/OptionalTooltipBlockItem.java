@@ -1,5 +1,7 @@
 package slimeknights.mantle.item.tooltip;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +23,8 @@ public class OptionalTooltipBlockItem extends BlockItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    super.appendHoverText(stack, context, tooltip, flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    super.appendHoverText(stack, context, display, tooltip, flag);
     TranslationHelper.addOptionalTooltip(stack, tooltip);
   }
 }

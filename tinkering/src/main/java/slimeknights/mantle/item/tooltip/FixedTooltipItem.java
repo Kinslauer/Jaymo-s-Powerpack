@@ -1,5 +1,7 @@
 package slimeknights.mantle.item.tooltip;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.network.chat.Component;
@@ -57,7 +59,7 @@ public class FixedTooltipItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-    tooltip.addAll(this.tooltip);
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    this.tooltip.forEach(tooltip);
   }
 }

@@ -1,5 +1,7 @@
 package slimeknights.mantle.item.book;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,7 +55,7 @@ public abstract class AbstractBookItem extends LecternBookItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     // if the stack is in the player inventory, show the right click to open tooltip
     Level level = context.level();
     if (level != null && level.isClientSide()) {
@@ -61,11 +63,11 @@ public abstract class AbstractBookItem extends LecternBookItem {
       if (player != null && isValidContainer(player.containerMenu)) {
         Inventory inventory = player.getInventory();
         if (inventory.items.contains(stack) || inventory.offhand.contains(stack)) {
-          tooltip.add(CLICK_TO_OPEN);
+          tooltip.accept(CLICK_TO_OPEN);
         }
       }
     }
-    super.appendHoverText(stack, context, tooltip, flag);
+    super.appendHoverText(stack, context, display, tooltip, flag);
   }
 
   /** Called on the client to open the screen when used on right click in the hand */

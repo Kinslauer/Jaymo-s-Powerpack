@@ -65,7 +65,7 @@ public class RegistryArgument {
   public static Registry<?> get(CommandContext<? extends SharedSuggestionProvider> context, String name) throws CommandSyntaxException {
     Identifier id = context.getArgument(name, Identifier.class);
     return context.getSource().registryAccess()
-                   .registry(ResourceKey.createRegistryKey(id))
+                   .lookup(ResourceKey.createRegistryKey(id))
                    .orElseThrow(() -> NOT_FOUND.create(id));
   }
 

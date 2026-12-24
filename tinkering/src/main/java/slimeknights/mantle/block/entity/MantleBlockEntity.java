@@ -1,8 +1,12 @@
 package slimeknights.mantle.block.entity;
 
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 
 /** Block entity with additional utilities to make NBT syncing easier. */
+@Slf4j
 public class MantleBlockEntity extends BlockEntity {
 
   public MantleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -44,7 +49,7 @@ public class MantleBlockEntity extends BlockEntity {
 
   /**
    * If true, this TE syncs when {@link net.minecraft.world.level.Level#blockUpdated(BlockPos, Block) is called
-   * Syncs data from {@link #saveSynced(CompoundTag, Provider) }
+   * Syncs data from {@link #saveSynced(ValueOutput)}
    */
   protected boolean shouldSyncOnUpdate() {
     return false;
@@ -57,23 +62,23 @@ public class MantleBlockEntity extends BlockEntity {
   }
 
   /**
-   * Write to NBT that is synced to the client in {@link #getUpdateTag(Provider)} and in {@link #saveAdditional(CompoundTag, Provider)}
-   *
-   * @param nbt         NBT
-   * @param registries  Registry access for saving
+   * Writes data that is synced to the client in {@link #getUpdateTag(Provider)} and saved in {@link #saveAdditional(ValueOutput)}
+   * @param output  Output to write to
    */
-  protected void saveSynced(CompoundTag nbt, Provider registries) {}
+  protected void saveSynced(ValueOutput output) {}
 
   @Override
   public CompoundTag getUpdateTag(Provider registries) {
-    CompoundTag nbt = new CompoundTag();
-    saveSynced(nbt, registries);
-    return nbt;
+    try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), log)) {
+      TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+      saveSynced(output);
+      return output.buildResult();
+    }
   }
 
   @Override
-  public void saveAdditional(CompoundTag nbt, Provider registries) {
-    super.saveAdditional(nbt, registries);
-    saveSynced(nbt, registries);
+  protected void saveAdditional(ValueOutput output) {
+    super.saveAdditional(output);
+    saveSynced(output);
   }
 }

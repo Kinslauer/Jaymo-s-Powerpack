@@ -86,7 +86,7 @@ public class EmptyPotionTransfer extends EmptyFluidContainerTransfer {
       Optional<Fluid> potionFluidOptional = TagPreference.getPreference(Tags.Fluids.POTION);
       if (potionFluidOptional.isPresent()) {
         Fluid potionFluid = potionFluidOptional.get();
-        Iterator<Holder.Reference<Potion>> iterator = BuiltInRegistries.POTION.holders().iterator();
+        Iterator<Holder.Reference<Potion>> iterator = BuiltInRegistries.POTION.listElements().iterator();
         while (iterator.hasNext()) {
           Holder<Potion> potion = iterator.next();
           if (potion.equals(Potions.WATER)) {

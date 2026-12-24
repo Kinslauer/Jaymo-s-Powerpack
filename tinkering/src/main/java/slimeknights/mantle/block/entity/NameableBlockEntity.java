@@ -3,13 +3,13 @@ package slimeknights.mantle.block.entity;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.component.DataComponentMap.Builder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Component.Serializer;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,9 +40,9 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
   /* Item stack components */
 
   @Override
-  protected void applyImplicitComponents(DataComponentInput componentInput) {
-    super.applyImplicitComponents(componentInput);
-    this.customName = componentInput.get(DataComponents.CUSTOM_NAME);
+  protected void applyImplicitComponents(DataComponentGetter components) {
+    super.applyImplicitComponents(components);
+    this.customName = components.get(DataComponents.CUSTOM_NAME);
   }
 
   @Override
@@ -53,28 +53,24 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
 
   @SuppressWarnings("deprecation")
   @Override
-  public void removeComponentsFromTag(CompoundTag tag) {
+  public void removeComponentsFromTag(ValueOutput output) {
     // custom name is passed to the stack directly, don't keep it in BE data
-    super.removeComponentsFromTag(tag);
-    tag.remove(TAG_CUSTOM_NAME);
+    super.removeComponentsFromTag(output);
+    output.discard(TAG_CUSTOM_NAME);
   }
 
 
   /* BE NBT */
 
   @Override
-  protected void loadAdditional(CompoundTag tags, Provider registries) {
-    super.loadAdditional(tags, registries);
-    if (tags.contains(TAG_CUSTOM_NAME, Tag.TAG_STRING)) {
-      this.customName = BlockEntity.parseCustomNameSafe(tags.getString(TAG_CUSTOM_NAME), registries);
-    }
+  protected void loadAdditional(ValueInput input) {
+    super.loadAdditional(input);
+    this.customName = BlockEntity.parseCustomNameSafe(input, TAG_CUSTOM_NAME);
   }
 
   @Override
-  public void saveSynced(CompoundTag tags, Provider registries) {
-    super.saveSynced(tags, registries);
-    if (this.customName != null) {
-      tags.putString(TAG_CUSTOM_NAME, Serializer.toJson(this.customName, registries));
-    }
+  public void saveSynced(ValueOutput output) {
+    super.saveSynced(output);
+    output.storeNullable(TAG_CUSTOM_NAME, ComponentSerialization.CODEC, this.customName);
   }
 }

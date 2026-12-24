@@ -94,6 +94,6 @@ public class SourcesCommand {
   /** Suggests values as from a registry */
   public static void register(ResourceKey<? extends Registry<?>> registry) {
     register(registry.identifier().getPath(), (context, builder) ->
-      SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().registryOrThrow(registry).keySet(), builder));
+      SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().lookupOrThrow(registry).keySet(), builder));
   }
 }

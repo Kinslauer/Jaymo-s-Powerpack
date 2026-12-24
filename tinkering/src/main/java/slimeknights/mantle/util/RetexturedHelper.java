@@ -30,6 +30,7 @@ import slimeknights.mantle.registration.MantleData;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -139,7 +140,6 @@ public final class RetexturedHelper {
     // update the texture in BE data
     Level level = self.getLevel();
     if (level != null && level.isClientSide()) {
-      self.requestModelDataUpdate();
       BlockState state = self.getBlockState();
       level.sendBlockUpdated(self.getBlockPos(), state, state, 0);
     }
@@ -172,13 +172,13 @@ public final class RetexturedHelper {
    * @param tooltip  Tooltip
    * @param flag     Tooltip flag instance
    */
-  public static void addTooltip(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+  public static void addTooltip(ItemStack stack, Consumer<Component> tooltip, TooltipFlag flag) {
     Block block = getTexture(stack);
     if (block != Blocks.AIR) {
-      tooltip.add(block.getName().withStyle(ChatFormatting.GRAY));
+      tooltip.accept(block.getName().withStyle(ChatFormatting.GRAY));
       // advanced includes the ID of the texture
       if (flag.isAdvanced()) {
-        tooltip.add(Component.translatableEscape(KEY_ID, BuiltInRegistries.BLOCK.getKey(block)).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatableEscape(KEY_ID, BuiltInRegistries.BLOCK.getKey(block)).withStyle(ChatFormatting.DARK_GRAY));
       }
     }
   }

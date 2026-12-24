@@ -1,14 +1,14 @@
 package slimeknights.mantle.recipe.cooking;
 
 import lombok.Getter;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
@@ -20,31 +20,32 @@ import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 /** Extension of {@link SmeltingRecipe} to support {@link ItemOutput} */
 @Getter
 public class SmeltingResultRecipe extends SmeltingRecipe implements CookingResultRecipe {
-  public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 200, true, AbstractCookingRecipe::getCookingTime);
+  public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 200, true, AbstractCookingRecipe::cookingTime);
   public static final RecordLoadable<SmeltingResultRecipe> LOADABLE = RecordLoadable.create(
-    LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
-    Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", r -> r.ingredient),
+    CookingResultRecipe.NOTIFICATION_FIELD, LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
+    Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("ingredient", AbstractCookingRecipe::input),
     RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
     SmeltingResultRecipe::new);
 
   private final ItemOutput result;
-  public SmeltingResultRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
-    super(group, category, ingredient, ItemStack.EMPTY, experience, cookingTime);
+  public SmeltingResultRecipe(boolean showNotification, String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    super(CookingResultRecipe.commonInfo(showNotification), CookingResultRecipe.bookInfo(group, category), ingredient, PLACEHOLDER, experience, cookingTime);
     this.result = result;
   }
 
+  @SuppressWarnings("unchecked")
   @Override
-  public RecipeSerializer<?> getSerializer() {
-    return MantleRecipes.SMELTING.get();
+  public RecipeSerializer<SmeltingRecipe> getSerializer() {
+    return (RecipeSerializer<SmeltingRecipe>) (RecipeSerializer<?>) MantleRecipes.SMELTING.get();
   }
 
   @Override
-  public ItemStack getResultItem(Provider registries) {
-    return result.get();
+  protected ItemStackTemplate result() {
+    return resultTemplate();
   }
 
   @Override
-  public ItemStack assemble(SingleRecipeInput input, Provider registries) {
+  public ItemStack assemble(SingleRecipeInput input) {
     return result.copy();
   }
 }

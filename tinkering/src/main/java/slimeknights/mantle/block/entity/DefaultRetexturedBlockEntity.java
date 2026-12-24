@@ -2,10 +2,10 @@ package slimeknights.mantle.block.entity;
 
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,10 +30,15 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
     super(type, pos, state);
   }
 
+  /** Model data for the block's model, holding the texture */
   @Nonnull
-  @Override
   public ModelData getModelData() {
     return RetexturedHelper.getModelData(texture);
+  }
+
+  @Override
+  public Object getRenderData() {
+    return getModelData();
   }
 
   @Override
@@ -55,9 +60,9 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
   /* Item stack components */
 
   @Override
-  protected void applyImplicitComponents(DataComponentInput componentInput) {
-    super.applyImplicitComponents(componentInput);
-    this.texture = componentInput.getOrDefault(MantleData.BLOCK_TEXTURE, Blocks.AIR);
+  protected void applyImplicitComponents(DataComponentGetter components) {
+    super.applyImplicitComponents(components);
+    this.texture = components.getOrDefault(MantleData.BLOCK_TEXTURE.get(), Blocks.AIR);
   }
 
   @Override
@@ -68,10 +73,10 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
 
   @SuppressWarnings("deprecation")
   @Override
-  public void removeComponentsFromTag(CompoundTag tag) {
+  public void removeComponentsFromTag(ValueOutput output) {
     // texture is passed to the stack directly, so remove from pick block
-    super.removeComponentsFromTag(tag);
-    tag.remove(TAG_TEXTURE);
+    super.removeComponentsFromTag(output);
+    output.discard(TAG_TEXTURE);
   }
 
   @Override
@@ -80,18 +85,19 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
   }
 
   @Override
-  protected void saveSynced(CompoundTag tags, Provider registries) {
-    super.saveSynced(tags, registries);
+  protected void saveSynced(ValueOutput output) {
+    super.saveSynced(output);
     if (texture != Blocks.AIR) {
-      tags.putString(TAG_TEXTURE, getTextureName());
+      output.putString(TAG_TEXTURE, getTextureName());
     }
   }
 
   @Override
-  public void loadAdditional(CompoundTag tags, Provider registries) {
-    super.loadAdditional(tags, registries);
-    if (tags.contains(TAG_TEXTURE, Tag.TAG_STRING)) {
-      texture = RetexturedHelper.getBlock(tags.getString(TAG_TEXTURE));
+  public void loadAdditional(ValueInput input) {
+    super.loadAdditional(input);
+    Block newTexture = input.getString(TAG_TEXTURE).map(RetexturedHelper::getBlock).orElse(Blocks.AIR);
+    if (newTexture != texture) {
+      texture = newTexture;
       RetexturedHelper.onTextureUpdated(this);
     }
   }
