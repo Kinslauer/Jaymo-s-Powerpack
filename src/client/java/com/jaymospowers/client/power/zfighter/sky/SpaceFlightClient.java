@@ -151,7 +151,7 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
 				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
 		}
-		int[] home = view.place(SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS);
+		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
 		if (home != null) {
 			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
 			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));

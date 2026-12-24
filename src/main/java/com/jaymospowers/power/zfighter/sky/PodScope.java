@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.sky;
 
 import com.jaymospowers.core.Solar;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -66,9 +67,13 @@ public final class PodScope {
 		return Math.PI * 2.0 * ((Math.floorMod(clockTime, 24000L) - 6000L + partial) / 24000.0);
 	}
 
-	/** The direction to {@code world}'s light at {@code turn}: east is +x, up is +y. Not the Pale Moon's: see {@link #moon}. */
+	/**
+	 * The direction to {@code world}'s light at {@code turn}: east is +x, up is +y. Its right ascension is where it is now on
+	 * its orbit as home sees it ({@link Solar#skyRa}, home's clock as deep space last saw it), so the lights wander slowly
+	 * against the stars as the worlds go round. Not the Pale Moon's: see {@link #moon}.
+	 */
 	public static Vec3 direction(int world, double turn) {
-		double ra = Math.toRadians(Solar.SKY[world][0]), dec = Math.toRadians(Solar.SKY[world][1]);
+		double ra = Math.toRadians(Solar.skyRa(world, SpaceFlight.clock())), dec = Math.toRadians(Solar.SKY[world][1]);
 		double x0 = Math.cos(dec) * Math.sin(ra), y0 = Math.cos(dec) * Math.cos(ra), z0 = Math.sin(dec);
 		double c = Math.cos(turn), s = Math.sin(turn);
 		return new Vec3(x0 * c - y0 * s, x0 * s + y0 * c, z0);

@@ -265,6 +265,9 @@ public final class FlightClient {
 	}
 
 	private static Component place(int index) {
+		if (index == PodSpace.SUN_ORE) {
+			return Component.translatable("space.jaymospowers.sun");
+		}
 		return Component.translatable("space.jaymospowers.dest." + (index < 0 || index >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[index].key()));
 	}
 
