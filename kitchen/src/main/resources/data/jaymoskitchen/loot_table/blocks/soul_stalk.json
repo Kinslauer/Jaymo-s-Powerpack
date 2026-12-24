@@ -12,23 +12,23 @@
               "condition": "minecraft:any_of",
               "terms": [
                 {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskitchen:soul_stalk",
-                  "properties": {
+                  "condition": "minecraft:match_block",
+                  "blocks": "jaymoskitchen:soul_stalk",
+                  "state": {
                     "section": "bud"
                   }
                 },
                 {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskitchen:soul_stalk",
-                  "properties": {
+                  "condition": "minecraft:match_block",
+                  "blocks": "jaymoskitchen:soul_stalk",
+                  "state": {
                     "section": "top"
                   }
                 },
                 {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskitchen:soul_stalk",
-                  "properties": {
+                  "condition": "minecraft:match_block",
+                  "blocks": "jaymoskitchen:soul_stalk",
+                  "state": {
                     "section": "middle_sprout"
                   }
                 }
