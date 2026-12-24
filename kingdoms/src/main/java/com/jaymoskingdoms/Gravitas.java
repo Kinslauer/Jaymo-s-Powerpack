@@ -203,6 +203,12 @@ public final class Gravitas {
 		}
 	}
 
+	/** Called by Powers (reflection): {@code e}'s plates reach over both shoulders. */
+	public static void whole(LivingEntity e) {
+		Data had = of(e);
+		e.setAttached(GRAVITAS, new Data(had == null ? 0 : had.shape(), SHOULDER));
+	}
+
 	/** {@code e} is born with golden hands, and no more than that; as they are if they have it already. */
 	public static void born(LivingEntity e) {
 		if (of(e) == null) {

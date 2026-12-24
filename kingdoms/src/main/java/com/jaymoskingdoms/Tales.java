@@ -2894,6 +2894,11 @@ public final class Tales {
 		}
 		ServerLevel level = Factions.level(server);
 		long today = day(level);
+		for (ServerPlayer player : new ArrayList<>(server.getPlayerList().getPlayers())) {
+			if (player.level().dimension() == SOLMERE && !player.isSpectator() && player.isAlive()) {
+				onSolmere(level, player);
+			}
+		}
 		for (ServerPlayer player : new ArrayList<>(level.players())) {
 			State s = stateOrNull(player);
 			Long last = DAY.put(player.getUUID(), today);
@@ -2914,6 +2919,33 @@ public final class Tales {
 			}
 			visits(level, player, s, today);
 			TaleWays.later(level, player, s, today);
+		}
+	}
+
+	private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> SOLMERE = net.minecraft.resources.ResourceKey.create(
+		net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymospowers", "solmere"));
+	/** Those of Powers' steps that are played out on Solmere, by how they begin. */
+	private static final List<String> ON_SOLMERE = List.of("bell_", "letter", "child_fly", "child_home", "child_end");
+
+	/**
+	 * A tale waits for {@code player} to be home again, as its people and places are; but one that has gone to Solmere with them
+	 * goes on there, a step after another, as long as each is Powers' to play.
+	 */
+	private static void onSolmere(ServerLevel level, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return;
+		}
+		for (Run run : new ArrayList<>(s.runs)) {
+			Tale tale = Tale.get(run.tale);
+			JsonObject step = tale == null || !run.taken ? null : tale.step(run.step);
+			if (step == null || !Tale.string(step, "do", "").equals("zfighter")) {
+				continue;
+			}
+			String op = Tale.pickString(step, "op", facts(player, run), "");
+			if (ON_SOLMERE.stream().anyMatch(op::startsWith) && s.runs.contains(run)) {
+				zfighter(level, player, run, step);
+			}
 		}
 	}
 

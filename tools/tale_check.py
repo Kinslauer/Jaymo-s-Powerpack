@@ -33,7 +33,8 @@ ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
 ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
           "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp",
-          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter", "dob_fight", "dob_end", "child_sky", "child_fly", "child_home", "child_end"}
+          "cw_marks", "cw_ask", "cw_story", "cw_trial", "fm_trail", "fm_rebuild", "fm_elder", "fm_fire", "fm_night", "fm_walk", "tc_spot", "tc_follow", "tc_meet", "tc_bring", "tc_leave", "letter_sky", "letter", "dob_fight", "dob_end", "child_sky", "child_fly", "child_home", "child_end",
+          "bell_asked", "bell_up", "bell_told", "bell_say", "bell_end"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
                      r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|child:sky|step>=\d+)$")
 STEP_FIELDS = {
@@ -1028,6 +1029,9 @@ def check_tale(path):
                 c.err(where, "'bestiary_kind' is the bestiary page's name")
         elif do == "zfighter":
             # (Jaymo's Powers plays it: Tales.zfighter, ZFighterTales; how it came out is "zf" after)
+            if step["op"] == "bell_say":
+                # (he keeps the bell a night first)
+                has_wait = True
             if step["op"] not in ZF_OPS:
                 c.err(where, f"op must be one of {sorted(ZF_OPS)}")
             if "arg" in step and not isinstance(step["arg"], str):
