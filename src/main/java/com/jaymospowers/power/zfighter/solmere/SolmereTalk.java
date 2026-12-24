@@ -25,7 +25,7 @@ public final class SolmereTalk {
 		if (!(npc instanceof PathfinderMob mob)) {
 			return false;
 		}
-		if (SolmereChild.talk(player, mob) || SolmereCameDown.talk(player, mob) || SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
+		if (SolmereChild.talk(player, mob) || SolmereBell.talk(player, mob) || SolmereCameDown.talk(player, mob) || SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
 			return true;
 		}
 		if (SolmereVisitors.crossed(player)) {
@@ -33,6 +33,11 @@ public final class SolmereTalk {
 			return true;
 		}
 		if (Solmeri.child(npc)) {
+			Component rang = SolmereBell.after(player, mob);
+			if (rang != null) {
+				ZFighterNpcs.ask(player, mob, rang, List.of(arms(player, mob, "hands", "child")));
+				return true;
+			}
 			ask(player, mob, "talk.child", 4, List.of(arms(player, mob, "hands", "child")));
 			return true;
 		}
@@ -85,6 +90,9 @@ public final class SolmereTalk {
 			}
 		}
 		Component letter = SolmereHearing.after(player, mob);
+		if (letter == null) {
+			letter = SolmereBell.after(player, mob);
+		}
 		if (letter != null) {
 			ZFighterNpcs.ask(player, mob, letter, options);
 			return true;
