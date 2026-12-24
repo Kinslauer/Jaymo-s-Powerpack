@@ -5,8 +5,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import slimeknights.tconstruct.library.recipe.FluidValues;
+import slimeknights.tconstruct.smeltery.block.ChannelBlock;
 import slimeknights.tconstruct.smeltery.block.FaucetBlock;
 import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity;
 import com.jaymostinkering.neo.capabilities.Capabilities;
 import com.jaymostinkering.neo.fluids.FluidStack;
@@ -265,6 +267,40 @@ public final class SmelteryTests implements ModInitializer {
     helper.succeedWhen(() -> {
       check(helper, helper.getBlockState(pos).getValue(BlockStateProperties.LIT), "the furnace burns blazing blood");
       check(helper, furnace.getItem(1).is(Items.BUCKET), "the bucket is left");
+    });
+  }
+
+  /** What the channel at that place in the channel test holds, and the way it points */
+  private static String carried(GameTestHelper helper, int x) {
+    BlockPos pos = new BlockPos(x, 2, 2);
+    return helper.getBlockEntity(pos, ChannelBlockEntity.class).getFluid().getAmount() + " " + helper.getBlockState(pos).getValues().toList();
+  }
+
+  @GameTest(maxTicks = 500)
+  public void channelsCarryMetalToABasin(GameTestHelper helper) {
+    BlockPos tank = new BlockPos(1, 3, 3);
+    BlockPos basin = new BlockPos(3, 1, 2);
+    helper.setBlock(tank, TinkerSmeltery.searedTank.get(TankType.FUEL_TANK));
+    helper.setBlock(new BlockPos(1, 3, 2), TinkerSmeltery.searedFaucet.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.NORTH));
+    helper.setBlock(basin, TinkerSmeltery.searedBasin.get());
+    BlockState channel = TinkerSmeltery.searedChannel.get().defaultBlockState();
+    helper.setBlock(new BlockPos(1, 2, 2), channel.setValue(ChannelBlock.EAST, ChannelBlock.ChannelConnection.OUT));
+    helper.setBlock(new BlockPos(2, 2, 2), channel.setValue(ChannelBlock.WEST, ChannelBlock.ChannelConnection.IN).setValue(ChannelBlock.EAST, ChannelBlock.ChannelConnection.OUT));
+    helper.setBlock(new BlockPos(3, 2, 2), channel.setValue(ChannelBlock.WEST, ChannelBlock.ChannelConnection.IN).setValue(ChannelBlock.DOWN, true));
+    helper.runAfterDelay(2, () -> {
+      fluids(helper, tank, "the tank").fill(new FluidStack(TinkerFluids.moltenIron.get(), 4000), FluidAction.EXECUTE);
+      IFluidHandler into = Capabilities.FluidHandler.BLOCK.getCapability(helper.getLevel(), helper.absolutePos(basin), Direction.UP);
+      check(helper, into != null, "the basin takes fluid from above");
+      int takes = into.fill(new FluidStack(TinkerFluids.moltenIron.get(), 10), FluidAction.SIMULATE);
+      check(helper, takes == 10, "the basin takes iron, 10 mB and not %s", takes);
+      // redstone keeps the faucet open for as long as the channels have room
+      helper.setBlock(new BlockPos(1, 4, 2), Blocks.REDSTONE_BLOCK);
+      helper.succeedWhen(() -> {
+        CastingBlockEntity casting = helper.getBlockEntity(basin, CastingBlockEntity.class);
+        check(helper, casting.getItem(CastingBlockEntity.OUTPUT).is(Items.IRON_BLOCK), "a block of iron is cast (tank %s, channels %s/%s/%s, basin %s mB)",
+              fluids(helper, tank, "the tank").getFluidInTank(0).getAmount(), carried(helper, 1), carried(helper, 2), carried(helper, 3),
+              fluids(helper, basin, "the basin").getFluidInTank(0).getAmount());
+      });
     });
   }
 }

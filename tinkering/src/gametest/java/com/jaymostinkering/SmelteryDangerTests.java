@@ -75,8 +75,15 @@ public final class SmelteryDangerTests {
         Vec3 away = helper.absoluteVec(new Vec3(3.5, 2, 6.6));
         leaning.snapTo(away.x, away.y, away.z);
         check(helper, !HotWalls.touch(leaning), "a step away from the wall doesn't burn");
-        leaning.discard();
-        helper.succeed();
+        // the controller is part of the wall
+        Vec3 controller = helper.absoluteVec(new Vec3(3.5, 2, 0.68));
+        leaning.snapTo(controller.x, controller.y, controller.z);
+        leaning.setHealth(leaning.getMaxHealth());
+        helper.runAfterDelay(45, () -> {
+          check(helper, HotWalls.touch(leaning) || leaning.getHealth() < leaning.getMaxHealth(), "leaning on the controller burns too");
+          leaning.discard();
+          helper.succeed();
+        });
       });
     });
   }

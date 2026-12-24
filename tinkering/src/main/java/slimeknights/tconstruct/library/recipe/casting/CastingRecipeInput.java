@@ -12,4 +12,10 @@ public interface CastingRecipeInput extends SingleItemInput {
    * @return  Contained fluid
    */
   FluidStack getFluid();
+
+  /** Holds something while there is fluid: recipe lookup skips empty inputs, and most basin recipes use no cast */
+  @Override
+  default boolean isEmpty() {
+    return getItem().isEmpty() && getFluid().isEmpty();
+  }
 }

@@ -13,9 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.smeltery.block.entity.multiblock.MultiblockStructureData;
 
 import java.util.HashMap;
@@ -122,8 +120,8 @@ public final class HotWalls {
   private static boolean isHot(ServerLevel level, BlockPos pos, Map<BlockPos,Hot> hot) {
     for (Hot working : hot.values()) {
       if (working.structure.contains(pos)) {
-        BlockState state = level.getBlockState(pos);
-        return state.is(TinkerTags.Blocks.SMELTERY) || state.is(TinkerTags.Blocks.FOUNDRY);
+        // the structure was checked when it formed; a block taken out of it since is air until it's checked again
+        return !level.getBlockState(pos).isAir();
       }
     }
     return false;
