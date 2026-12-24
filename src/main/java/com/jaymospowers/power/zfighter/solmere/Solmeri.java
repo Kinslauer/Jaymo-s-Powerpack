@@ -501,7 +501,8 @@ public final class Solmeri {
 			}
 			return;
 		}
-		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob) && !SolmereVisitors.errand(level, mob, now)) {
+		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob)
+			&& !SolmereLetter.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}

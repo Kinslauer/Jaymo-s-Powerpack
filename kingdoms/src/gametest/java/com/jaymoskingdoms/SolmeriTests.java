@@ -16,15 +16,21 @@ import net.conczin.mca.entity.ai.relationship.Gender;
 import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -654,5 +660,105 @@ public final class SolmeriTests {
 			watching.discard();
 			awake(level, at, 3, false);
 		});
+	}
+
+	private static final String LETTER = SOLMERE + "SolmereLetter";
+
+	/** The letter as the tale hands it over. */
+	private static ItemStack letter() {
+		final ItemStack stack = new ItemStack(Items.PAPER);
+		final CompoundTag tag = new CompoundTag();
+		tag.putString(Tales.KEY_THING, GoldenHand.TALE);
+		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		return stack;
+	}
+
+	/** An axe breaks on her hand, and whoever saw it is in the tale. */
+	@GameTest
+	public void aHandTurnsGoldAndTheTaleBegins(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(1.5, 1.0, 1.5));
+		final VillagerEntityMCA her = helper.spawn(net.conczin.mca.registry.EntitiesMCA.FEMALE_VILLAGER, new BlockPos(4, 1, 4));
+		final Zombie by = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 1, 4));
+		by.setNoAi(true);
+		by.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		check(helper, Tales.mayFind(player, GoldenHand.TALE), "nobody could find the tale");
+		check(helper, GoldenHand.raise(helper.getLevel(), her, by, player), "the tale didn't start");
+		check(helper, by.getMainHandItem().isEmpty(), "the axe is whole");
+		check(helper, Gravitas.of(her) != null && her.entityTags().contains(GoldenHand.TAG), "her hand isn't gold");
+		check(helper, Tales.atStep(player, GoldenHand.TALE, "saw"), "the tale isn't at its first step");
+		check(helper, !Tales.mayFind(player, GoldenHand.TALE), "it could begin twice");
+		check(helper, !GoldenHand.carries(player), "the letter was handed over already");
+		Tales.handOver(player, GoldenHand.TALE, "city");
+		check(helper, GoldenHand.carries(player), "the letter isn't known for what it is");
+		check(helper, (boolean)powers(LETTER, "carries", player), "Powers doesn't know the letter Kingdoms wrote");
+		her.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
+		check(helper, her.isAlive(), "she died before her tale was told");
+		her.discard();
+		by.discard();
+		player.discard();
+		helper.succeed();
+	}
+
+	/** The burnt city is laid out, with everything the tale looks for in it. */
+	@GameTest(maxTicks = 2400)
+	public void theBurntCityStands(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		BurntCity.wanted(level, helper.absolutePos(BlockPos.ZERO));
+		helper.succeedWhen(() -> {
+			final BurntCity.City city = BurntCity.of(level);
+			check(helper, city != null, "no ground was found");
+			check(helper, city.built(), "the city isn't built");
+			check(helper, city.camped(), "the camp isn't laid out");
+			for (final String key : List.of("street", "hooks", "long_table", "rack", "bracket", "horse", "tower", "camp", "box")) {
+				final BlockPos at = BurntCity.mark(city, key);
+				check(helper, level.getBlockState(at).getCollisionShape(level, at).isEmpty(), "%s is inside %s at %s", key, level.getBlockState(at), at);
+				check(helper, at.closerThan(BurntCity.mark(city, "street"), Tales.CLUE_RANGE) || key.equals("tower") || key.equals("camp") || key.equals("box"),
+					"%s is out of a clue's range", key);
+			}
+			check(helper, !level.getBlockState(BurntCity.rider(city)).isAir(), "no rider at the camp");
+			check(helper, !level.getBlockState(BurntCity.table(city)).isAir(), "no table in the tower");
+		});
+	}
+
+	/** Its bearer is heard, each way it can end leaves its own thing, and only a reading tells the Solmeri. */
+	@GameTest(maxTicks = 1600)
+	public void theLetterIsAnswered(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer gives = visitor(helper, new Vec3(1.5, 1.0, 1.5)), reads = visitor(helper, new Vec3(2.5, 1.0, 5.5));
+		gives.getInventory().add(letter());
+		final ServerLevel overworld = helper.getLevel().getServer().overworld();
+		powers(SOLMERE + "SolmereVisitors", "cross", gives, "castle");
+		check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "crossed", gives), "set upon with the letter in hand");
+		check(helper, powers(LETTER, "check", gives, "letter") == null, "it ended by itself");
+		powers(LETTER, "end", gives, ending("GIVEN"));
+		check(helper, "given".equals(powers(LETTER, "check", gives, "letter")), "given, it came out as %s", powers(LETTER, "check", gives, "letter"));
+		check(helper, !GoldenHand.carries(gives) && gives.getInventory().contains(s -> s.is(Items.HONEYCOMB)), "the seal wasn't kept");
+		check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", gives), "no leave to stay");
+		check(helper, !(boolean)powers(LETTER, "known", overworld.getServer()), "the Solmeri know of a letter nobody read");
+		reads.getInventory().add(letter());
+		final List<PathfinderMob> crowd = List.of(make(helper, new Vec3(5.5, 1.0, 2.5), ORDINARY), make(helper, new Vec3(5.5, 1.0, 4.5), WARRIOR), make(helper, new Vec3(5.5, 1.0, 6.5), ORDINARY));
+		powers(LETTER, "read", reads, crowd);
+		helper.succeedWhen(() -> {
+			check(helper, "read".equals(powers(LETTER, "check", reads, "letter")), "still reading");
+			check(helper, reads.getInventory().contains(s -> s.is(Items.WRITTEN_BOOK)), "the open letter wasn't kept");
+			check(helper, (boolean)powers(LETTER, "known", overworld.getServer()), "it was read, and they don't know");
+			crowd.forEach(PathfinderMob::discard);
+			gives.discard();
+			reads.discard();
+		});
+	}
+
+	private static Object ending(final String name) {
+		try {
+			for (final Object e : Class.forName(LETTER + "$Ending").getEnumConstants()) {
+				if (((Enum<?>)e).name().equals(name)) {
+					return e;
+				}
+			}
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		throw new IllegalStateException(name);
 	}
 }

@@ -1,7 +1,8 @@
 # Plan: four quests about the Solmeri
 
 Andy, 2026-12-24: "can you make a quest revolving around the solmeri?" Answers from
-https://claude.ai/artifact/5Vuuys1TamBdKqkQdj5Q9f (all four stories ticked, no notes). Nothing is built yet. The people:
+https://claude.ai/artifact/5Vuuys1TamBdKqkQdj5Q9f (all four stories ticked, no notes). Built: The Unanswered Letter
+(its words: https://claude.ai/artifact/X3jEoBpZsjsQPgQkSfFAKu); the other three aren't. The people:
 `docs/Hidden-World-Plan.md`. Their golden arms and heritage: `docs/Solmeri-Heritage-Plan.md`. The tale format:
 `docs/StoryQuests-Plan.md`, section 3.
 
@@ -34,13 +35,15 @@ visitors.
 On Solmere. Someone who helped carve the ring wants one last thing brought up from its floor before they die.
 
 ## How they are built
+- The Unanswered Letter: `the_unanswered_letter.json`; `GoldenHand` (Tamsin's hand, where she is, what becomes of her), `BurntCity` (the
+  gate, tower, stone table and riders' camp, one a world) in Kingdoms; `SolmereLetter` (the way there, the hearing, the ruler, the endings) in Powers.
 - The Overworld parts are tales of the usual kind (`data/jaymoskingdoms/tales/`). Names already taken: `the_deserters_coat`,
   `the_deserters_toll`.
 - Steps on Solmere need new code: `Tales.place` finds only Overworld places. Powers answers places that start with `zf:`
   (`ZFighterTales.place`) and steps that say `"do": "zfighter"`, so the parts on Solmere go through those.
 - The arm turning gold needs Gravitas on an ordinary villager (`Gravitas`, Kingdoms), thin and at the hands, shown while they are afraid.
 - **How the letter ended** is kept in one place, `SolmereLetter` (Powers, `power/zfighter/solmere`): not yet, read aloud, given to the ruler
-  or burnt unread, and which player chose it. The ships' coming to the Overworld (part 3 of `docs/Hidden-World-Plan.md`) reads it from there.
+  or burnt unread, and which player chose it (`SolmereLetter.ended(server)`, `SolmereLetter.known(server)`). The ships' coming to the Overworld (part 3 of `docs/Hidden-World-Plan.md`) reads it from there.
   Only "read aloud" means that the Solmeri know: some of them refuse to come, and one warns that player before a ship arrives.
 
 ## Order
