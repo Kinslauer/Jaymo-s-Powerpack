@@ -90,6 +90,7 @@ public final class HonorCityTests {
 		for (final String book : HonorHints.BOOKS) {
 			check(helper, !LoreBooks.book(book).isEmpty(), "no book %s", book);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -119,6 +120,7 @@ public final class HonorCityTests {
 		check(helper, harness == 5, "%s harness parts", harness);
 		check(helper, HonorCity.armour(level, city).size() == 6 && HonorCity.armour(level, city).stream().noneMatch(ItemStack::isEmpty), "a new knight's arms");
 		gone(server, city);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -154,6 +156,7 @@ public final class HonorCityTests {
 		Banners.dropWar(server, war.id());
 		gone(server, city, foe);
 		level.getEntitiesOfClass(SiegeEngine.class, new net.minecraft.world.phys.AABB(seat).inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -175,6 +178,7 @@ public final class HonorCityTests {
 		check(helper, HonorCity.defend(level, city, seat.offset(8, 0, 0), 48.0, 16.0, 2.5, by -> torn[0] = true) && !torn[0], "a guard near by doesn't trouble the siege");
 		guard.mob().discard();
 		gone(server, city);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -207,6 +211,7 @@ public final class HonorCityTests {
 		check(helper, FarPlaces.known(player, FarRealms.HONOR) && RoadDeeds.has(player, HonorCity.FOUND_DEED), "the city unfound");
 		server.getPlayerList().remove(player);
 		gone(server, city);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -222,6 +227,7 @@ public final class HonorCityTests {
 		HonorHints.read(player, "jaymoskingdoms:a_muster_roll");
 		check(helper, player.getAttached(HonorHints.HEARD).size() == HonorHints.NEEDED, "%s hints", player.getAttached(HonorHints.HEARD));
 		helper.getLevel().getServer().getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 }
