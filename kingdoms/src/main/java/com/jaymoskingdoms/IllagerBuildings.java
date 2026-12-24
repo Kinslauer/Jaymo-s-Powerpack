@@ -281,7 +281,8 @@ final class IllagerBuildings {
 
 	/**
 	 * An evoker's lab (5 x 4): a dark oak lean-to like the loot pile's, with a brewing stand on a bench, a lectern, a
-	 * cauldron and shelves, and one chest: a cache of the evokers' notes ({@link RaiderGear}), locked ({@link #stockLab}).
+	 * cauldron and shelves, and one chest: a cache of the evokers' notes ({@link RaiderGear}), a Reinforced Chest
+	 * ({@link ReinforcedChest}), locked ({@link #stockLab}).
 	 */
 	static Blueprint lab() {
 		CampBuildings.Draft t = new CampBuildings.Draft();
@@ -301,7 +302,7 @@ final class IllagerBuildings {
 		}
 		t.set(1, 0, 2, planks());
 		t.set(1, 1, 2, Blocks.BREWING_STAND.defaultBlockState());
-		t.set(2, 0, 2, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+		t.set(2, 0, 2, ReinforcedChest.BLOCK.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
 		t.set(3, 0, 2, Blocks.CAULDRON.defaultBlockState());
 		t.set(3, 0, 1, Blocks.LECTERN.defaultBlockState());
 		return t.done(LAB);
