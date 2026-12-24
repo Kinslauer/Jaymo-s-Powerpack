@@ -275,6 +275,10 @@ public final class SolmeriTests {
 		final var bite = helper.getLevel().damageSources().mobAttack(wolf);
 		check(helper, HeritagePaths.ringKeeps(player, bite) == 1.0F, "the ring keeps one who never kept it");
 		HeritagePaths.deed(player, HeritagePaths.Path.SM_RING, HeritagePaths.Path.SM_RING.open);
+		check(helper, HeritagePaths.walked(player) == HeritagePaths.Path.SM_RING && HeritagePaths.ringKeeps(player, bite) == 1.0F, "walking %s, and its first step woke with no great foe fallen",
+			HeritagePaths.walked(player));
+		// (as every path's: each step wants its great foe too)
+		Knowledge.set(player, 1);
 		check(helper, HeritagePaths.step(player, HeritagePaths.Path.SM_RING) == 1, "the Keeper of the Ring is at step %s", HeritagePaths.step(player, HeritagePaths.Path.SM_RING));
 		final float kept = HeritagePaths.ringKeeps(player, bite);
 		check(helper, kept <= 1.0F - HeritagePaths.RING_KEEPS + 0.001F && kept >= 1.0F - 2 * HeritagePaths.RING_KEEPS - 0.001F, "a wolf's bite comes to %s", kept);
