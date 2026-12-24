@@ -47,7 +47,8 @@ public final class ShoreSpawnTests {
 				final WorldGenRegion region = new WorldGenRegion(level, held, step, level.getChunk(middle.x(), middle.z()));
 				boolean threw = false;
 				try {
-					region.getBiome(pos.offset(Crow.SHORE_LAND, 0, 0));
+					// (half a chunk more: biome edges are blurred by a few blocks, and may read back into the chunk beside)
+					region.getBiome(pos.offset(Crow.SHORE_LAND + 8, 0, 0));
 				} catch (ReportedException e) {
 					threw = true;
 				}

@@ -29792,3 +29792,75 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
 - For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
 - Game tests pass; not played.
+
+## 0.24.91 (2026-12-24): town golems in 3D armour and arms (#4039)
+
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
+
+## 0.24.92 (2026-12-24): Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane (#4041)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods. Immersive Aircraft (GPL-3.0-only, by
+  Conczin / Luke100000) has no 26.3 build yet, so the pack ships its 1.7.0 source ported to 26.3 under its own name and
+  with Conczin credited (ports/immersive-aircraft, PORT.md lists every change). Everything the pack changes sits in
+  Jaymo's Kingdoms (AircraftCompat) and Jaymo's Powers, so his own jar can take over once he releases for 26.3.
+- **No biplane** ("Cut: too modern for the pack"): it has no recipe, isn't in the creative tab (whose icon is now the
+  gyrodyne), and nobody sells it. The bamboo hopper, which took two biplanes, takes two propellers instead.
+- **Gyrodyne at steam town tier**, with the rest: steam town aeronauts sell the gyrodyne (18 emeralds' worth), the
+  quadrocopter, a builder's hover (24), the bamboo hopper (28) and the airship (32), one of each a day. The cargo
+  airship and the warship are built.
+- **The bamboo hopper by the water**: fishermen in towns by the sea or a river, and on island and raft havens, sell it too
+  (32), since it lands on water.
+- **Iron parts from Tinkers or the steam towns**: the hull, propeller, bomb bay, hull plating, landing gear, industrial
+  gears, steel boiler and sturdy pipes are forged at the Tool Station (see Jaymo's Powers) or bought from a steam town's
+  tinkers (5 to 16). The wood, copper and cloth parts (boiler, engine, sail, gyroscopes, engines' upgrades) stay on the
+  grid.
+- **Coke is the best fuel**: coal coke runs an engine for 3,200 ticks (twice coal), a block of it 32,000. Steam town
+  engineers already sell both.
+- **Bombs break blocks**, as the ships' bomb hatches do.
+- **Where they fly**: the Overworld, the Nether, the Cloud Sea and the Aether. Every other dimension (deep space, the
+  Moon, the End...) refuses them: "there's no air to fly on".
+- **HUD**: the electronic gyroscope's HUD is drawn only while flying, not while standing on the ground or floating.
+- **Keys**: his defaults that clashed with the pack's are moved: leave the aircraft on U (was R, a power's first ability),
+  boost on N (was B, a power's fourth ability), mouse steering on P (was `, combat mode and the backpack) and look
+  around on J (was Left Alt, the dodge). His keys only count for the key clash window while you're aboard one of his
+  aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
+- Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
+  haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
