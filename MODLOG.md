@@ -18804,3 +18804,7 @@ Not tested in game: only built by the PR checks.
 ## 0.38.10 (2026-12-24): Honor City on the credits screen (#4077)
 
 - Silveran666 is credited for Honor City on the credits screen.
+
+## 0.38.11 (2026-12-24): credits: Honor City's harbours (#4094)
+
+- Nevas Buildings (Syphon) is named in the credits screen beside Silveran666 for Honor City.
