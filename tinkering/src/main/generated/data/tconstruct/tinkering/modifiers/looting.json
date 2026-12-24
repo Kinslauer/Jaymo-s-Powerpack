@@ -1,0 +1,51 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:constant_enchantment",
+      "level": 1,
+      "name": "minecraft:looting",
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/melee"
+      }
+    },
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:looting_boost",
+      "each_level": 1.0,
+      "operation": "add_value",
+      "slots": [
+        "feet",
+        "legs",
+        "chest",
+        "head"
+      ],
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor/worn"
+      }
+    },
+    {
+      "type": "tconstruct:projectile_enchantment",
+      "level": 1,
+      "name": "minecraft:looting"
+    },
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:equipment_drop_chance_boost",
+      "each_level": 1.0,
+      "operation": "add_value",
+      "slots": [
+        "feet",
+        "legs",
+        "chest",
+        "head"
+      ],
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor/worn"
+      }
+    }
+  ]
+}

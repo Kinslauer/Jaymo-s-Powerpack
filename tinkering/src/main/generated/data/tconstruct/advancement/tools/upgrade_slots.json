@@ -1,0 +1,78 @@
+{
+  "parent": "tconstruct:tools/modified",
+  "criteria": {
+    "has_modified": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "mantle:and",
+                "predicates": [
+                  {
+                    "type": "tconstruct:has_modifier",
+                    "check": "crafted",
+                    "modifier": {
+                      "type": "tconstruct:single",
+                      "modifier": "tconstruct:writable"
+                    }
+                  },
+                  {
+                    "type": "tconstruct:has_modifier",
+                    "check": "crafted",
+                    "modifier": {
+                      "type": "tconstruct:single",
+                      "modifier": "tconstruct:recapitated"
+                    }
+                  },
+                  {
+                    "type": "tconstruct:has_modifier",
+                    "check": "crafted",
+                    "modifier": {
+                      "type": "tconstruct:single",
+                      "modifier": "tconstruct:harmonious"
+                    }
+                  },
+                  {
+                    "type": "tconstruct:has_modifier",
+                    "check": "crafted",
+                    "modifier": {
+                      "type": "tconstruct:single",
+                      "modifier": "tconstruct:forecast"
+                    }
+                  },
+                  {
+                    "type": "tconstruct:has_modifier",
+                    "check": "crafted",
+                    "modifier": {
+                      "type": "tconstruct:single",
+                      "modifier": "tconstruct:gilded"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.tconstruct.tools.upgrade_slots.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.tconstruct.tools.upgrade_slots.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_modified"
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "fabric:remove": [
+    "#tconstruct:modifiable/armor"
+  ],
+  "values": []
+}

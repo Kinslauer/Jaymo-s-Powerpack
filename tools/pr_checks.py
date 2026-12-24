@@ -19,7 +19,8 @@ Fails (exit 1) when:
   6. an item or block texture the PR adds or changes looks script-made: per-pixel noise, soft gradients, far more
      colours than vanilla uses, half-transparent pixels (tools/art_audit.py, the Reason look's art check).
 
-A deliberate exception for 3, 4 or 5: add the file's repo path to tools/pr_checks_allow.txt with a short reason.
+A deliberate exception for 3, 4 or 6: add the file's repo path to tools/pr_checks_allow.txt with a short reason. A path
+ending in "/" lets a whole folder through: only for another mod's art that Andy has said to ship as it is.
 """
 import json
 import re
@@ -48,11 +49,22 @@ def vtuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v or ""))
 
 
+class Allowed(set):
+    """Paths let through by name, or by being inside a folder that is listed with a "/" at its end."""
+
+    def __init__(self, paths=()):
+        super().__init__(paths)
+        self.folders = tuple(p for p in self if p.endswith("/"))
+
+    def __contains__(self, path):
+        return super().__contains__(path) or path.startswith(self.folders)
+
+
 def allowed():
     f = ROOT / "tools/pr_checks_allow.txt"
     if not f.exists():
-        return set()
-    return {line.split("#")[0].strip() for line in f.read_text().splitlines() if line.split("#")[0].strip()}
+        return Allowed()
+    return Allowed(line.split("#")[0].strip() for line in f.read_text().splitlines() if line.split("#")[0].strip())
 
 
 def models_in(node, out):

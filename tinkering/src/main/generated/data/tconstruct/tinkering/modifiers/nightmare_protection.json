@@ -1,0 +1,30 @@
+{
+  "level_display": "tconstruct:single_level",
+  "modules": [
+    {
+      "type": "tconstruct:protection",
+      "damage_source": "mantle:can_protect",
+      "direct_attacker": "mantle:any",
+      "formula": [
+        10.0,
+        "$light",
+        "-",
+        "non-negative",
+        0.125,
+        "*",
+        "$level",
+        "*",
+        "$value",
+        "+"
+      ],
+      "variables": {
+        "light": {
+          "type": "tconstruct:entity",
+          "entity_type": "tconstruct:light",
+          "fallback": 0.0,
+          "which": "target"
+        }
+      }
+    }
+  ]
+}

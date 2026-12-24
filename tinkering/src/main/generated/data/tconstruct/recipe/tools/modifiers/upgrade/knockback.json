@@ -1,0 +1,26 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": "minecraft:piston"
+    },
+    {
+      "ingredient": "minecraft:slime_block"
+    }
+  ],
+  "level": {
+    "max": 3
+  },
+  "result": "tconstruct:knockback",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/melee",
+      "#tconstruct:modifiable/armor/chestplate"
+    ]
+  }
+}

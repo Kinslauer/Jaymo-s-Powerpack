@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "tconstruct:seared_stone",
+      {
+        "fabric:type": "fabric:difference",
+        "base": "#tconstruct:seared_bricks",
+        "subtracted": "tconstruct:seared_fancy_bricks"
+      }
+    ]
+  },
+  "result": {
+    "id": "tconstruct:seared_fancy_bricks"
+  }
+}

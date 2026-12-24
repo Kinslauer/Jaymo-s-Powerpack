@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tools_complement:lead_excavator"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "tools_complement:lead_excavator",
+  "result": {
+    "amount": 990,
+    "tag": "c:molten_lead",
+    "unit_size": 10
+  },
+  "temperature": 330,
+  "time": 144
+}

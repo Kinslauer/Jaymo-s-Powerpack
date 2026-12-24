@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "mantle:retextured",
+    "model": "tconstruct:item/tinker_station",
+    "retextured": [
+      "leg",
+      "legBottom"
+    ]
+  }
+}

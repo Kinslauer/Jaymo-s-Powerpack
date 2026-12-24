@@ -1,0 +1,14 @@
+{
+  "type": "mantle:empty_item",
+  "fluid": {
+    "amount": 250,
+    "fluid": "tconstruct:fiery_liquid"
+  },
+  "input": "twilightforest:fiery_tears",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "twilightforest:fiery_tears"
+    }
+  ]
+}

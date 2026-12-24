@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "cost": 6,
+  "material": "tconstruct:rock",
+  "pattern": "tconstruct:chestplate_plating",
+  "pattern_item": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:patterns/default",
+      "tconstruct:chestplate_plating_cast"
+    ]
+  },
+  "result": "tconstruct:chestplate_plating_dummy"
+}

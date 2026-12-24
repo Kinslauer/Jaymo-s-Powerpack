@@ -1,0 +1,21 @@
+{
+  "type": "tconstruct:swappable_modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "ingredient": "tconstruct:greenheart_planks"
+    },
+    {
+      "ingredient": "tconstruct:pattern"
+    },
+    {
+      "ingredient": "tconstruct:greenheart_planks"
+    }
+  ],
+  "result": "tconstruct:embellishment",
+  "tools": "#tconstruct:modifiable/embellishment/wood",
+  "value": {
+    "type": "tconstruct:material",
+    "material": "tconstruct:slimewood#greenheart"
+  }
+}

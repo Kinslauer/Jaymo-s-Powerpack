@@ -3,7 +3,6 @@ package slimeknights.mantle.registration.object;
 import net.minecraft.core.registries.Registries;
 import lombok.Getter;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;

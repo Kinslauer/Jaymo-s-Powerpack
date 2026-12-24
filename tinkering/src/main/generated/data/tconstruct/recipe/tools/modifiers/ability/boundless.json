@@ -1,0 +1,31 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "count": 4,
+      "ingredient": "tconstruct:obsidian_pane"
+    },
+    {
+      "ingredient": "minecraft:writable_book"
+    },
+    {
+      "count": 4,
+      "ingredient": "tconstruct:obsidian_pane"
+    },
+    {
+      "count": 2,
+      "ingredient": "tconstruct:ichor_slime_crystal"
+    },
+    {
+      "count": 2,
+      "ingredient": "tconstruct:ichor_slime_crystal"
+    }
+  ],
+  "level": 1,
+  "result": "tconstruct:boundless",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": "#tconstruct:modifiable/shields"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "tconstruct:item/tool/war_pick/display",
+  "textures": {
+    "limb": "tconstruct:item/tool/war_pick/limb",
+    "body": "tconstruct:item/tool/war_pick/body",
+    "bowstring": "tconstruct:item/tool/war_pick/bowstring_broken"
+  }
+}

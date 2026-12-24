@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mantle:item/beetroot_soup_bucket"
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": {
+      "name": "mantle:beetroot_soup",
+      "optional": true
+    },
+    "flip_gas": false
   }
 }

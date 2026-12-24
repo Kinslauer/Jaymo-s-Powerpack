@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_combination_filled",
+          "ignore": "tconstruct:variant_horns",
+          "match": [
+            "minecraft:goat_horns"
+          ],
+          "registry": "minecraft:instrument"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material",
+  "ingredient": {
+    "fabric:type": "tconstruct:instrument",
+    "instrument": "#tconstruct:variant_horns",
+    "item": "minecraft:goat_horn"
+  },
+  "material": "tconstruct:horn",
+  "needed": 1,
+  "value": 4
+}

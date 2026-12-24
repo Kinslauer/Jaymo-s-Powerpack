@@ -1,0 +1,6 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "slime": "tconstruct:item/tool/armor/slime/helmet/slime_broken"
+  }
+}

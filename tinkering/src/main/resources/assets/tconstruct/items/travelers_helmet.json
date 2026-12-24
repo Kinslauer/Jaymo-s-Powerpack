@@ -1,0 +1,53 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/travelers/helmet_broken",
+          "parts": [
+            {
+              "name": "base"
+            },
+            {
+              "name": "cuirass",
+              "index": 1
+            },
+            {
+              "name": "metal",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:travelers/goggles_broken",
+            "tconstruct:travelers/goggles"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/travelers_helmet",
+      "parts": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "cuirass",
+          "index": 1
+        },
+        {
+          "name": "metal",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:travelers/goggles"
+      ]
+    }
+  }
+}

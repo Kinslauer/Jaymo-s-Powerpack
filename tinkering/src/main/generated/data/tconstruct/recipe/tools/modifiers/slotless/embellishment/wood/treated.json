@@ -1,0 +1,32 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:treated_wood"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:swappable_modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "ingredient": "#c:treated_wood"
+    },
+    {
+      "ingredient": "tconstruct:pattern"
+    },
+    {
+      "ingredient": "#c:treated_wood"
+    }
+  ],
+  "result": "tconstruct:embellishment",
+  "tools": "#tconstruct:modifiable/embellishment/wood",
+  "value": {
+    "type": "tconstruct:material",
+    "material": "tconstruct:treated_wood"
+  }
+}

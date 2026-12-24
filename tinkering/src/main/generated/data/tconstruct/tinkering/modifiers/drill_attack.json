@@ -1,0 +1,23 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:item_abilities",
+      "abilities": [
+        "drill_attack"
+      ]
+    },
+    {
+      "type": "tconstruct:requirements",
+      "requirement": {
+        "type": "tconstruct:has_modifier",
+        "check": "all",
+        "modifier": {
+          "type": "mantle:tag",
+          "tag": "tconstruct:drill_attacks"
+        }
+      },
+      "translation_key": "modifier.tconstruct.drill_attack.requirements"
+    }
+  ]
+}

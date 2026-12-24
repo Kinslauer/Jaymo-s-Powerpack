@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:part_builder",
+  "cost": 8,
+  "pattern": "tconstruct:broad_blade",
+  "pattern_item": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:patterns/default",
+      "tconstruct:broad_blade_cast"
+    ]
+  },
+  "result": {
+    "item": "tconstruct:broad_blade"
+  }
+}

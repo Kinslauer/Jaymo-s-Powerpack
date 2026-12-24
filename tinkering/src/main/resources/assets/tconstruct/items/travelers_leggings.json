@@ -1,0 +1,49 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/travelers/leggings_broken",
+          "parts": [
+            {
+              "name": "cuirass",
+              "index": 1
+            },
+            {
+              "name": "metal",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:travelers/pants_broken",
+            "tconstruct:travelers/pants",
+            "tconstruct:armor/leggings"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/travelers_leggings",
+      "parts": [
+        {
+          "name": "cuirass",
+          "index": 1
+        },
+        {
+          "name": "metal",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:travelers/pants",
+        "tconstruct:armor/leggings"
+      ]
+    }
+  }
+}

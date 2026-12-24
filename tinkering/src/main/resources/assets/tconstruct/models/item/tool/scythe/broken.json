@@ -1,0 +1,13 @@
+{
+  "parent": "tconstruct:item/tool/scythe/display",
+  "textures": {
+    "head": "tconstruct:item/tool/scythe/head_broken",
+    "handle": "tconstruct:item/tool/scythe/handle",
+    "binding": "tconstruct:item/tool/scythe/binding",
+    "accessory": "tconstruct:item/tool/scythe/accessory",
+    "large_head": "tconstruct:item/tool/scythe/large/head_broken",
+    "large_handle": "tconstruct:item/tool/scythe/large/handle",
+    "large_binding": "tconstruct:item/tool/scythe/large/binding",
+    "large_accessory": "tconstruct:item/tool/scythe/large/accessory"
+  }
+}

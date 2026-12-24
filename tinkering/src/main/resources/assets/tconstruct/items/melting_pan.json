@@ -1,0 +1,122 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/melting_pan/charged",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "overlay"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:melting_pan/charged",
+            "tconstruct:melting_pan"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/melting_pan/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:melting_pan"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/melting_pan/blocking_charged",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "overlay"
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:melting_pan/charged",
+            "tconstruct:melting_pan"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/melting_pan/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:melting_pan/broken",
+            "tconstruct:melting_pan"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/melting_pan",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:melting_pan"
+      ]
+    }
+  }
+}

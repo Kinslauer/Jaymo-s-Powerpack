@@ -1,0 +1,14 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_power",
+      "direct_target": {
+        "type": "mantle:tag",
+        "tag": "minecraft:sensitive_to_smite"
+      },
+      "each_level": 0.75,
+      "percent": false
+    }
+  ]
+}

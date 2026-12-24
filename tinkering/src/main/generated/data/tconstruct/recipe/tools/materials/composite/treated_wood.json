@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "registry": "minecraft:fluid",
+          "tag": "c:creosote"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 125,
+    "fluid": "#c:creosote"
+  },
+  "input": "tconstruct:wood",
+  "output": "tconstruct:treated_wood",
+  "temperature": 600
+}

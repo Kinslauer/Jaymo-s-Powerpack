@@ -1,0 +1,50 @@
+{
+  "amount": 10,
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "cures": [],
+          "effect": "tconstruct:experienced",
+          "level": 1,
+          "time": 100
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "tconstruct:config",
+          "name": "force_integration_materials"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/steeleaf"
+        }
+      ]
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:damage",
+      "damage": 2.0,
+      "damage_type": {
+        "melee": "tconstruct:fluid_magic_melee",
+        "ranged": "tconstruct:fluid_magic_ranged"
+      }
+    },
+    {
+      "type": "tconstruct:mob_effect",
+      "action": "set",
+      "cures": [],
+      "effect": "tconstruct:experienced",
+      "level": 1,
+      "time": 100
+    }
+  ],
+  "fluid": "#tconstruct:molten_steeleaf"
+}

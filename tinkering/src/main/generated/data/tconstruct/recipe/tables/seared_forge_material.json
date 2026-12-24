@@ -1,0 +1,29 @@
+{
+  "type": "tconstruct:crafting_shaped_materials",
+  "key": {
+    "m": {
+      "fabric:type": "tconstruct:material",
+      "item": "tconstruct:fake_storage_block",
+      "material": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:compatibility_metals/alloys"
+      }
+    },
+    "s": "#tconstruct:seared_blocks",
+    "t": "tconstruct:tinker_station"
+  },
+  "parts": "m",
+  "pattern": [
+    "sss",
+    "mtm",
+    "m m"
+  ],
+  "result": {
+    "components": {
+      "minecraft:item_name": {
+        "translate": "block.tconstruct.tool_forge"
+      }
+    },
+    "id": "tconstruct:tinkers_anvil"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "amount": 25,
+  "block_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "block": {
+        "type": "tconstruct:harvest_tier",
+        "tier": "minecraft:iron"
+      },
+      "effect": {
+        "type": "tconstruct:break_block",
+        "hardness": 5.0
+      }
+    }
+  ],
+  "fluid": "#tconstruct:molten_quartz"
+}

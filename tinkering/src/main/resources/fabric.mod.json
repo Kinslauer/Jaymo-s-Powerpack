@@ -25,7 +25,12 @@
 	},
 	"custom": {
 		"loom:injected_interfaces": {
-			"net/minecraft/world/item/ItemStack": ["com/jaymostinkering/neo/common/MutableDataComponentHolder"]
+			"net/minecraft/world/item/ItemStack": ["com/jaymostinkering/neo/common/MutableDataComponentHolder", "com/jaymostinkering/neo/common/extensions/IItemStackExtension"],
+			"net/minecraft/world/effect/MobEffect": ["com/jaymostinkering/neo/common/extensions/IMobEffectExtension"],
+			"net/minecraft/world/effect/MobEffectInstance": ["com/jaymostinkering/neo/common/extensions/IMobEffectInstanceExtension"],
+			"net/minecraft/world/entity/Entity": ["com/jaymostinkering/neo/attachment/IAttachmentHolder"],
+			"net/minecraft/world/level/block/entity/BlockEntity": ["com/jaymostinkering/neo/attachment/IAttachmentHolder"],
+			"net/minecraft/world/level/Level": ["com/jaymostinkering/neo/common/extensions/ILevelExtension"]
 		}
 	},
 	"suggests": {

@@ -1,0 +1,17 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#c:storage_blocks/copper",
+      "minecraft:waxed_copper_block"
+    ]
+  },
+  "leftover": {
+    "count": 1,
+    "tag": "c:ingots/copper"
+  },
+  "material": "tconstruct:copper",
+  "needed": 1,
+  "value": 9
+}

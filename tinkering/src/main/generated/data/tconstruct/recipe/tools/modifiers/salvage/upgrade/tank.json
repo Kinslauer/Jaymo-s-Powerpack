@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:tank",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/held",
+      "#tconstruct:modifiable/armor"
+    ]
+  }
+}

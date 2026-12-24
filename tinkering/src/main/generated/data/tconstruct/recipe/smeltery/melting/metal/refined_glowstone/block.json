@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:storage_blocks/refined_glowstone"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:storage_blocks/refined_glowstone",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_refined_glowstone"
+  },
+  "temperature": 825,
+  "time": 183
+}

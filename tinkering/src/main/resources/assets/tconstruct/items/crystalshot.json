@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "tconstruct:variant",
+    "cases": [
+      {
+        "when": "amethyst",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/amethyst"
+        }
+      },
+      {
+        "when": "earthslime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/earthslime"
+        }
+      },
+      {
+        "when": "enderslime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/enderslime"
+        }
+      },
+      {
+        "when": "ichor",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/ichor"
+        }
+      },
+      {
+        "when": "quartz",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/quartz"
+        }
+      },
+      {
+        "when": "skyslime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "tconstruct:item/crystalshot/skyslime"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "tconstruct:item/crystalshot/default"
+    }
+  }
+}

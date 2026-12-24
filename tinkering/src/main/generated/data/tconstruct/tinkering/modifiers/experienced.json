@@ -1,0 +1,35 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:stat_boost",
+      "each_level": 0.5,
+      "operation": "add",
+      "stat": "tconstruct:experience_multiplier"
+    },
+    {
+      "type": "tconstruct:projectile_experience",
+      "each_level": 0.5
+    },
+    {
+      "type": "tconstruct:attribute",
+      "attribute": "mantle:experience_multiplier",
+      "each_level": 0.25,
+      "operation": "add_multiplied_base",
+      "slots": [
+        "mainhand",
+        "offhand",
+        "feet",
+        "legs",
+        "chest",
+        "head",
+        "body",
+        "saddle"
+      ],
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor"
+      }
+    }
+  ]
+}

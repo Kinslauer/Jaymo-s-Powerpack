@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "tconstruct:tool",
+    "model": "tconstruct:item/arrow",
+    "parts": [
+      {
+        "name": "shaft",
+        "index": 1
+      },
+      {
+        "name": "head",
+        "index": 0
+      },
+      {
+        "name": "feather",
+        "index": 2
+      }
+    ],
+    "modifier_maps": [
+      "tconstruct:arrow"
+    ],
+    "thrown": {
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "translation": [
+        2,
+        -2,
+        0
+      ]
+    }
+  }
+}

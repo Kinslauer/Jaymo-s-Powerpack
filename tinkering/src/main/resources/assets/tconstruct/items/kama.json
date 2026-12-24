@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/kama/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:kama"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/kama/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:kama_broken",
+            "tconstruct:kama"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/kama",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "binding",
+          "index": 2
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:kama"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          300
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          -1,
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

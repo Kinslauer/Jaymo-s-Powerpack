@@ -1,7 +1,7 @@
 # Porting notes
 
 Jaymo's Tinkering is a Fabric 26.3 port of Mantle (branch `1.21`, NeoForge 1.21.1) and, from stage 2, Tinkers'
-Construct 3.12.1 (branch `1.20.1`), both MIT, by SlimeKnights. Mantle's code keeps its `slimeknights.mantle` package.
+Construct 3.13.0 (KnightMiner's `1.21` branch, NeoForge 1.21.1, itself unfinished), both MIT, by SlimeKnights. Mantle's code keeps its `slimeknights.mantle` package.
 NeoForge classes Mantle uses are stood in for by small Fabric versions under `com.jaymostinkering.neo`, with the same
 names and shapes so Mantle's code changes as little as possible.
 
@@ -87,3 +87,188 @@ names and shapes so Mantle's code changes as little as possible.
 - Book structures are upgraded with the game's structure data fixer before they load, as 26.3's own structure loading
   does; older files name their blocks in a form 26.3 no longer reads and showed nothing.
 - Mantle's test book (`assets/mantle/books/test`, opened with `/mantle book open mantle:test`) ships as Mantle's does.
+
+## What changed from Tinkers' Construct, and why
+
+Tinkers' code keeps its `slimeknights.tconstruct` package and its `tconstruct` namespace. Its `1.21` branch still had
+calls from 1.20 in many files, so some parts were ported by what the code is for, not by renaming.
+
+Blocks and world
+- Congealed slime and slimesteel bounce through the block's `bounceRestitution`; the antigravity ceiling bounce
+  mirrors it. `ControllerBlock` gives its path type through the block stand-in.
+- Stained glass colours beacons through `BeaconBeamBlock` and a mixin, as NeoForge's beacon colour hook is gone.
+- `AlloyerBlock` rechecks all its sides on a neighbour change.
+- World generation (`world/worldgen`, all but the slime tree grower) is left out of the build until the slime island
+  stage; its types (`WorldgenTypes`) must be registered again then. The enderbark tall tree weights are 3:17.
+- Wall heads take their loot table by name. Charged creeper heads drop as a built item entity.
+- A fuel's burn time is unknown on the client and reads as 200 there.
+
+Recipes and data
+- Nested ingredient JSON is always under `"match"` (26.3 ingredients are a string, list or tag, never a map).
+- Shaped and shapeless material recipes use 26.3's common and book info fields.
+- Material JSON conditions are read through `ICondition.CODEC`; the JSON listeners use Mantle's shared Gson.
+- Armour trims: 26.3 patterns and materials no longer name their items. The template's pattern is read from the
+  smithing trim recipes (sent to clients for this), the material from the item's `provides_trim_material` component.
+  Anything listing these recipes on a client must call `ArmorTrimRecipe.getTemplatePatterns` first.
+- Armour dyeing reads the `dye` component instead of NeoForge's dye tags.
+- `FakeRegistryEntry` (a data generator helper that added stand-in entries for other mods) is gone: 26.3 registries
+  can't be reopened.
+
+Tools and combat
+- A tool's display name is kept in the vanilla `item_name` component. Stat names no longer cover enchantments.
+- Held armour modifiers use the ids `tconstruct:held_armor.<hand>`; armour modifier ids match vanilla's.
+- The armour maths that undoes vanilla's reduction ignores armour effects from the attacker's weapon enchantments.
+- Mining speed under water comes from the `submerged_mining_speed` attribute (0.2 when a mob lacks it).
+- Arrows: infinity never applies to tool arrows; NeoForge's arrow nock and loose events are gone; punch knockback
+  is kept on the arrow by a mixin (26.3 arrows only know the bow's enchantments). The enderference arrow path awards
+  26.3's killed-by-arrow advancement trigger, which replaced the crossbow one.
+- Shurikens pass portals and gateways through the game's own block effects after they move.
+- A reflected fireball only needs its new heading: 26.3 fireballs speed up along the way they move.
+- Drill and spin attacks hit with the held tool and the wielder's attack damage (26.3 wants both named).
+- Shield disabling goes through the `blocks_attacks` component, so only items with that component can be knocked
+  away. Tinkers' own shields need the component before they block at all (shield stage).
+- Indestructible dropped tools stay by being marked invulnerable and winding their age back.
+- Teleporting keeps the look direction and momentum through 26.3's relative movement flags.
+- The sling's knockback ray uses the target's pick radius instead of a fixed 0.3 margin.
+- Soul speed treats fences, walls and gates as reaching up into the block above (NeoForge asked the block).
+- Fire modifiers light TNT through vanilla priming, so the TNT game rule and adventure mode can refuse it.
+- With a chestplate interaction, sneaking only skips the block when the other hand holds something.
+- The brush modifier hands the used tool to the brushed block as the brush.
+
+Effects and loot
+- Effect cures by item are named cures: milk, honey, or the item's id; a worn piece's effects are cured by
+  `remove_<piece>`.
+- Looting and fortune: the loot enchantment events carry what NeoForge's do (the mob and damage source, or the block,
+  position, tool and breaker). The mob event is also posted with a level of 0 when nothing living made the kill, so
+  bleeding kills still count. Severing reads its looting level through the same event.
+- Tinkers' fluids never drown anything: 26.3 only drowns in the water tag, and `canDrownIn` is not asked.
+
+## Data: generated, not hand-kept
+
+Tinkers' data (recipes, tags, loot tables, advancements, materials, modifiers, tool definitions, fluid effects and the
+rest) comes from Tinkers' own data providers, which live in the `datagen` source set and run on Fabric's data
+generator: `gradlew runDatagen` (entry point `com.jaymostinkering.datagen.TinkeringDataGenerator`). The output is
+`src/main/generated` and is committed; rerun the task after changing a provider.
+
+- Mantle's bottle, bowl and potion transfers are generated too. Mantle's tags stay hand-kept in
+  `src/main/resources/data`; the four that Tinkers adds to (`mantle:gauges/attached`, `hides_gauge_amount`, `soup`,
+  the `replaceable` menu tag) are in `src/datagen/resources/tag_seeds` instead and the tag provider starts those tags
+  from the seed, since one jar can hold only one file per tag.
+- Left out: Tinkers' mock recipes and the melting-recipe dump command config (development helpers); the piggyback
+  pack's recipe and advancement (the pack is not part of this port); milk melting for skeletons and skulls until the
+  milk fluid exists (smeltery stage).
+- A tag that does not exist is a load error in 26.3 (it was an empty ingredient before), and recipes are a registry,
+  so one bad recipe stops the server from starting. So: `c:storage_blocks/amethyst` and `c:storage_blocks/quartz`
+  (Forge tags that the common tags on Fabric lack) are defined here with the vanilla blocks in them; the loot
+  modifiers for other mods' ores carry a load condition on their nugget tag (`neoforge:conditions` in the loot
+  modifier file, read by our loot modifier manager); loot table injections for other mods use
+  `fabric:load_conditions`.
+- Tag ingredients made in code hold Mantle's lazy tag set (tags are bound after everything else loads). A mixin on
+  `HolderSetCodec` writes any holder set that names a tag as that tag; without it they were written as empty lists.
+- Nothing that loads from data may build an `ItemStack`: item components are bound after recipes and reload
+  listeners have run. Loaders keep an `ItemStackTemplate` and make the stack on use (`ItemStackLoadable.*_TEMPLATE*`,
+  the fluid container ingredient, removal recipe leftovers, the edible, infinity and block item provider modules,
+  the cure effect, station layout icons); the castable lookup reads an output's item without making its stack.
+- Data that names registry entries (advancements, tool definitions, fluid effects, mob equipment, station layouts) is
+  written and read with registry access. `RegistryOwners` (datagen only) makes holders and tag sets for entries the
+  run does not create, such as the instrument tag, by reading a registry's owner from one of its entries by reflection.
+- Armour trim templates are listed item by item (there is no template tag); `LOGS_THAT_BURN`, `DYEABLE` and
+  `TRIM_TEMPLATES` tag entries are gone with their tags; compost chances are item components
+  (`tconstruct:compostable/chance_35` and `chance_40`); loot counts are whole-number ranges.
+- The five slime island advancements cannot be earned until the islands exist: an advancement naming a missing
+  structure fails to load. `AdvancementsProvider.SLIME_ISLANDS` turns the real criterion on in the slime island stage.
+- Fixed on the way (wrong in the 1.21 branch too): the silica glass block tag copied the pane tag; `HasComponentPredicate`
+  registered its registry instead of its loader; the projectile loot enchantment module named the wrong hook; both
+  material repair modules read their JSON nested under a key they are not written under; modifier redirects looked
+  for their target in the previous reload's modifiers; the modifier repair recipe asked for a recipe id that no
+  longer reaches recipes; the melting fuel and incremental recipe checks compared against the wrong empty value;
+  the attribute module failed on a missing name; registry aliases were added before their targets existed.
+- Known and harmless: at start vanilla warns that eleven material recipes "can't be placed due to empty ingredients"
+  (their ingredients are worked out from materials, which the recipe book cannot place); "No key layers in MapLike"
+  is vanilla reading the default `generator-settings`.
+
+## Client and assets
+
+Assets: converted, not hand-kept
+- `python3 tools/convert_assets.py <Tinkers' Construct source> <vanilla assets>` writes `assets/tconstruct` from
+  Tinkers' own resources and `src/generated` assets (about 16,900 files). It rewrites models, item definitions and
+  block states each run; rerun it after pulling new upstream assets. Hand-kept beside it: Mantle's flat item parents
+  (`mantle:item/default`, `default_tool`, `bucket_drip`), the block atlas additions (`fluid/`, `gui/modifiers/`,
+  `gui/tinker_pattern/`) and the key category name.
+- Every item has a 26.3 item definition. NeoForge model loaders became item model types: `tconstruct:tool`,
+  `tconstruct:material`, `tconstruct:overrides` (model overrides, each with its own tool settings),
+  `mantle:item_layer`, `mantle:fluid_container`, `mantle:retextured`; keyed models became `minecraft:select` on a
+  component; composite blocks became `minecraft:composite` items and multipart block states.
+- Flat item models without a `layer0` use Mantle's parents, as vanilla's `item/generated` names `layer0` as its
+  particle. Model `colors` became `light_emission` elements (glow) and recoloured textures under
+  `textures/block/tinted` (tint); a root `transform` is applied to the elements.
+- Tinkers' display contexts no longer exist as their own contexts: melter, table and casting basin read as `none`,
+  casting table, fluid cannon and thrown as `fixed`. A tool model keeps its thrown transform in a `thrown` setting
+  and applies it when the model is drawn for a projectile.
+- Left for later stages, and logged or blank until then: connected textures (clear glass draws unconnected), tank,
+  fluid texture, gui and material block models, smeltery block templates and the small-tool display on melter and
+  casting blocks (smeltery stage); spawn egg textures (four eggs dropped), slimy mud items and foliage tints (slime
+  island stage); armour on the body, the slimeskull model (one "Unknown Modifier Model loader tconstruct:slimeskull"
+  error at start), mob heads (blank), fancy item frames, books, trims and the part texture generator (stage 5).
+- Not carried over: the per-pixel layer mask (`ItemLayerPixels`), texture validation at load, fluid container
+  component overrides and the ray tracer helper. The fluid container and retextured models were written for 26.3
+  rather than converted; NeoForge's bucket mask is not used.
+
+Client code
+- Server packets reach the client through Fabric's client play networking (`PayloadRegistrar.hookUpClient`), the
+  client's block entity lookup (`SafeClientAccess.client`) and packet sender are installed at client start. Without
+  these, tools drew as "Missing tool data" and table screens crashed on open; stage 1 shipped without them.
+- Minecraft numbers the left mouse button 1 and the right 3. Screens read mouse events through
+  `MouseButtons` (0 left, 1 right, 2 middle), never the event's own number.
+- The tinker station's cover and slot backs are drawn see-through through a tinted draw, as shader colour is gone.
+- Recipe caches are told to reload when the server's tags reach the client.
+- Tint sources need an alpha: the chest's default dye colour is opaque; modifier crystals take their modifier's
+  colour through the `tconstruct:modifier_crystal` tint source.
+
+Found in play and fixed (wrong in the 1.21 branch too unless noted)
+- `ModifierEntries.createUnchecked` never kept an entry, so every modifier list read back empty from the network and
+  from a save: tools lost their added modifiers on the client and on reload.
+- `ModifierSlots` did not compare by value, so no two modified tools were ever the same stack.
+- A part or anvil without a material had its rarity component removed, which marks the stack as changed; it now
+  takes the item's own rarity back.
+- Tag conditions on recipes, advancements and loot tables that Minecraft loads itself saw no tags on the first
+  load (ours: they load before any reload listener is handed the registries), so every tag-guarded recipe was
+  dropped, the plain planks and logs material recipes among them. `NeoForgeConditions` now reads the tags the tag
+  loader just read.
+- Equipment slot arrays are sized by the number of slots (26.3 has eight; six crashed the server on join).
+- The melting fuel lookups compared an empty fluid set by identity, which failed for a set read from the network and
+  dropped players on join.
+- Creative tabs threw on a stack added twice (pattern, signs, arrow cast, repeated material variants); tabs now add
+  each stack once.
+- Smaller fixes made while porting the models: the tool model's ammo setting reads `component`, the compound
+  modifier model's cache key, and the trident's display.
+
+Checked in a cloud client (software rendering, no sound): the part builder makes a part and shows material stats;
+the tinker station builds a tool from parts and its layout buttons work; the anvil adds haste; the tool mines, wears
+and drops the block; the modifier worktable removes a modifier and returns the sponge; the tinkers chest stores a
+tool; the crafting station crafts and shows its items on the table; all seven creative tabs open. Not checked: sound,
+thrown tools, bows, armour, and anything on a real graphics card.
+
+## Still to do
+
+- Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
+  and enderference; redstone longer, glowstone stronger) and the fluid bottles (glass bottle + gunpowder for a splash
+  bottle; splash + dragon breath for lingering; glass bottle + congealed slime for a slime bottle; glass bottle +
+  magma block for a magma bottle) need 26.3 brewing recipe JSON.
+- Wandering trader: `AncientToolItemListing.getOffer(random)` is a plain helper now; add it to the trader's rare
+  offers in code, weighted by `wandererAncientToolWeight`.
+- Blazing blood bucket: furnace fuel of 30000 through the `cooking_fuel` component.
+- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick; hook
+  the client block entity load event to `IBlockEntityExtension.onLoad`; register the item client extensions on the
+  client (hand transform for tools and launchers, crossbow, multilayer and slimeskull armour models, the helmet
+  charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
+- Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Milk fluid and its two
+  melting recipes come with the smeltery stage. Check in play that material ingredients show their items (the
+  recipe book warning above may mean the list is empty when first asked).
+- Slime island stage: Tinkers' NeoForge biome modifiers (geodes, cobalt ore, slime and terracube spawns) become
+  Fabric `BiomeModifications` in code.
+- `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
+  left-click and block drop stand-ins wired; the casting block entity should save its recipe id.
+- The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
+  apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
+  entity interaction stand-in assumes Fabric hands over the click position in world space.

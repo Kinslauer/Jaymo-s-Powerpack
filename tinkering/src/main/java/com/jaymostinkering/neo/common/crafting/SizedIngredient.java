@@ -1,7 +1,8 @@
 package com.jaymostinkering.neo.common.crafting;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.TagKey;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -34,6 +35,10 @@ public record SizedIngredient(Ingredient ingredient, int count) {
 
   public static SizedIngredient of(ItemLike item, int count) {
     return new SizedIngredient(Ingredient.of(item), count);
+  }
+
+  public static SizedIngredient of(TagKey<Item> tag, int count) {
+    return new SizedIngredient(Ingredients.of(tag), count);
   }
 
   /** Whether the stack matches and has enough items */

@@ -25,6 +25,11 @@ public record TextureElement(Identifier texture, int u, int v, int width, int he
     graphics.blit(RenderPipelines.GUI_TEXTURED, texture, xPos, yPos, this.u, this.v, this.width, this.height, this.texWidth, this.texHeight);
   }
 
+  /** Draws the element tinted with the given ARGB colour, its alpha making the element see-through */
+  public void draw(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int color) {
+    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, xPos, yPos, this.u, this.v, this.width, this.height, this.texWidth, this.texHeight, color);
+  }
+
   @Override
   public void drawInternal(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int uOffset, int vOffset, int width, int height) {
     graphics.blit(RenderPipelines.GUI_TEXTURED, texture, xPos, yPos, this.u + uOffset, this.v + vOffset, width, height, this.texWidth, this.texHeight);

@@ -1,0 +1,40 @@
+{
+  "parent": "tconstruct:block/template/pane/noside_alt",
+  "connection": {
+    "predicate": "pane",
+    "textures": {
+      "pane": "cornerless_full"
+    }
+  },
+  "loader": "mantle:connected",
+  "textures": {
+    "pane": "tconstruct:block/clear_stained_glass",
+    "pane_tinted": "tconstruct:block/tinted/clear_stained_glass_664c33",
+    "particle": "tconstruct:block/tinted/clear_stained_glass_664c33"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ],
+          "texture": "#pane_tinted"
+        }
+      }
+    }
+  ]
+}

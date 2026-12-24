@@ -1,0 +1,159 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/scythe/blocking",
+          "parts": [
+            {
+              "name": "accessory",
+              "index": 3
+            },
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:scythe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              3,
+              -3,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/scythe/broken",
+          "parts": [
+            {
+              "name": "accessory",
+              "index": 3
+            },
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:scythe_broken",
+            "tconstruct:scythe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              290
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              3,
+              -3,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/scythe",
+      "parts": [
+        {
+          "name": "accessory",
+          "index": 3
+        },
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "binding",
+          "index": 2
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -2,
+        2
+      ],
+      "modifier_maps": [
+        "tconstruct:scythe"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          290
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          3,
+          -3,
+          0
+        ]
+      }
+    }
+  }
+}

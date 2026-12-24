@@ -245,7 +245,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     ModuleScreen<?,?> module = this.getModuleForPoint(event.x(), event.y());
 
     if (module != null) {
-      if (module.handleMouseClicked(event.x(), event.y(), event.button())) {
+      if (module.handleMouseClicked(event.x(), event.y(), MouseButtons.of(event))) {
         return false;
       }
     }
@@ -259,7 +259,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
     if (module != null) {
       // the old drag callback's fourth value was the time since the last click, which mouse drags no longer carry
-      if (module.handleMouseClickMove(event.x(), event.y(), event.button(), 0)) {
+      if (module.handleMouseClickMove(event.x(), event.y(), MouseButtons.of(event), 0)) {
         return false;
       }
     }
@@ -284,7 +284,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   public boolean mouseReleased(MouseButtonEvent event) {
     double mouseX = event.x();
     double mouseY = event.y();
-    int state = event.button();
+    int state = MouseButtons.of(event);
     // every module gets the release, even ones the cursor has left; a module tracking a drag needs the button up to stop tracking
     // the default implementation still bounds checks before running the module's own handler, so only modules that opt in see releases outside their area
     boolean handled = false;

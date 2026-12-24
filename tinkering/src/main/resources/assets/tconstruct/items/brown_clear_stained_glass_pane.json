@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "mantle:item_layer",
+    "model": "tconstruct:item/brown_clear_stained_glass_pane",
+    "layers": [
+      {
+        "color": "FF664C33"
+      }
+    ]
+  }
+}
