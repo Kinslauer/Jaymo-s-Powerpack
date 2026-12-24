@@ -36,6 +36,7 @@
 		"TagLoaderMixin",
 		"block.BeaconBlockEntityMixin",
 		"block.LevelChunkRemoveMixin",
+		"block.LevelFreshBlockEntitiesMixin",
 		"block.PistonMovingBlockEntityMixin",
 		"block.PistonStructureResolverMixin",
 		"block.WalkNodeEvaluatorMixin",

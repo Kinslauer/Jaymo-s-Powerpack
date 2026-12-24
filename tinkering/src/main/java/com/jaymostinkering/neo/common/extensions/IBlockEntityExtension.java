@@ -5,6 +5,9 @@ package com.jaymostinkering.neo.common.extensions;
  * {@link com.jaymostinkering.neo.NeoEventHooks} calls them from Fabric's block entity events.
  */
 public interface IBlockEntityExtension {
-  /** Called when the block entity is added to a level, by placing it or by its chunk loading. The level is set by then. */
+  /**
+   * Called before the level next ticks its block entities, once the block entity was placed or its chunk loaded. Other
+   * blocks can be read by then, see {@link FreshBlockEntities}.
+   */
   default void onLoad() {}
 }

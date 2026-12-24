@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
+import com.jaymospowers.power.zfighter.solmere.SolmereCameDown;
 import com.jaymospowers.core.Shakes;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -92,6 +93,10 @@ public final class ZFighterImpact {
 	public static void thrown(Entity thrown, Entity by) {
 		if (thrown instanceof LivingEntity target && SolmereArms.walls(by) > 0) {
 			launched(target, by, THROWN);
+		} else if (thrown instanceof LivingEntity target && SolmereCameDown.taught(by)) {
+			// (Dob's throw: through one wall, whoever throws it)
+			launched(target, by, THROWN);
+			FLYING.get(target).walls = 1;
 		}
 	}
 

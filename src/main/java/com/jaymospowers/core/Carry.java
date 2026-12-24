@@ -2377,6 +2377,8 @@ public final class Carry {
 		double fast = speed * scale * (1.0 + BRAWN_THROW * brawn);
 		if (SolmereArms.strong(thrower)) {
 			fast *= STRONG_THROW;
+		} else if (com.jaymospowers.power.zfighter.solmere.SolmereCameDown.taught(thrower)) {
+			fast *= com.jaymospowers.power.zfighter.solmere.SolmereCameDown.THROW;
 		}
 		return thrower.getViewVector(1.0F).scale(fast).add(0.0, THROW_LIFT * Math.sqrt(scale), 0.0);
 	}

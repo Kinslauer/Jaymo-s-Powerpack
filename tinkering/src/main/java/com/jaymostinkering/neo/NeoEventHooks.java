@@ -1,6 +1,7 @@
 package com.jaymostinkering.neo;
 
 import net.minecraft.world.phys.Vec3;
+import com.jaymostinkering.neo.common.extensions.FreshBlockEntities;
 import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import com.jaymostinkering.neo.event.entity.living.FinalizeSpawnEvent;
@@ -91,8 +92,8 @@ public final class NeoEventHooks {
       NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player, pos, direction, PlayerInteractEvent.LeftClickBlock.Action.START)).isCanceled() ? InteractionResult.FAIL : InteractionResult.PASS);
     // mobs readied for spawning tell of it once they join the level
     ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
-      if (blockEntity instanceof IBlockEntityExtension extension) {
-        extension.onLoad();
+      if (blockEntity instanceof IBlockEntityExtension) {
+        ((FreshBlockEntities)level).jaymostinkering$addFresh(blockEntity);
       }
     });
     ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {

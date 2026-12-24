@@ -18746,3 +18746,13 @@ Not tested in game: only built by the PR checks.
 - Townsfolk gifted with Cryokinesis make a little snow for children out of season, and freeze people solid in a snowball fight as you do in Snow mode.
 - A snowball to the head never puts anyone down, however big. Before, a big one could.
 - Snow golems and snowmen melt or fall apart when they die. Before, they could lie wounded first.
+
+## 0.38.4 (2026-12-24): The One Who Came Down - Dob, his sister and the man who trained them (#4070)
+
+- `SolmereCameDown`: the fight in the field (Dob and the player against Ilvane and Orrend, 400 health each; everyone is out of it at a
+  quarter and nobody dies) and what follows each ending.
+- If he stays he lives by the wall, his golden arms out, and fights whoever attacks the town; nothing but a player can kill him.
+- He teaches the player who helped him one throw: anyone they throw by hand goes half as hard again, and through one wall.
+- Handing him over earns leave to stay on Solmere. Handed over or lost, he is met there beside another door; hidden, his sister is
+  met there; if the two were beaten, both of them.
+- Game tests are in Kingdoms. Not played; the throw and the meetings on Solmere have no test.
