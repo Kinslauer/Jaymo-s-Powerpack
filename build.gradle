@@ -1181,6 +1181,20 @@ tasks.register("buildImmersiveAircraft", GradleBuild) {
 }
 def immersiveAircraftLibs = file(file("E:/").exists() ? "E:/immersive-aircraft-port-build/libs" : "ports/immersive-aircraft/build/libs")
 def immersiveAircraftJar = fileTree(immersiveAircraftLibs) { include "immersive-aircraft-${immersiveAircraftProps.mod_version}.jar" }.builtBy("buildImmersiveAircraft")
+// Immersive Machinery (GPL-3.0, by Conczin/Luke100000; github.com/Luke100000/ImmersiveMachinery): the tunnel digger,
+// bamboo bee, redstone sheep and copperfin, built on Immersive Aircraft. Its newest build is 26.2, so
+// ports/immersive-machinery is its 0.2.3 source ported to 26.3 Fabric under its own name, Conczin credited, compiled
+// against our Immersive Aircraft port (built first). Changes in ports/immersive-machinery/PORT.md, sound credits in its
+// licences.txt. How the pack plays it is in Kingdoms' MachineryCompat and Powers' ToolBuilds and CaveIns. Client and server.
+def immersiveMachineryProps = new Properties()
+file("ports/immersive-machinery/gradle.properties").withInputStream { immersiveMachineryProps.load(it) }
+tasks.register("buildImmersiveMachinery", GradleBuild) {
+	dependsOn "buildImmersiveAircraft"
+	dir = file("ports/immersive-machinery")
+	tasks = ["build"]
+}
+def immersiveMachineryLibs = file(file("E:/").exists() ? "E:/immersive-machinery-port-build/libs" : "ports/immersive-machinery/build/libs")
+def immersiveMachineryJar = fileTree(immersiveMachineryLibs) { include "immersive-machinery-${immersiveMachineryProps.mod_version}.jar" }.builtBy("buildImmersiveMachinery")
 def tempestraProps = new Properties()
 file("ports/tempestra/gradle.properties").withInputStream { tempestraProps.load(it) }
 tasks.register("buildTempestra", GradleBuild) {
@@ -1401,6 +1415,7 @@ tasks.register("modpackMods", Sync) {
 	from tempestraJar
 	from ancientRemnantsJar
 	from immersiveAircraftJar
+	from immersiveMachineryJar
 	from yungsJar
 	from lukiJar
 	from planeshiftJar
@@ -1430,7 +1445,7 @@ tasks.register("checkPackMods") {
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(superfortJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
-		"ports/ancient-remnants/fabric/src", "ports/immersive-aircraft/fabric/src",
+		"ports/ancient-remnants/fabric/src", "ports/immersive-aircraft/fabric/src", "ports/immersive-machinery/fabric/src",
 		"ports/yungs/api/src", "ports/yungs/betterdungeons/src", "ports/yungs/betteroceanmonuments/src", "ports/yungs/yungsextras/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
@@ -1558,6 +1573,7 @@ tasks.register("curseforgePack", Zip) {
 		from tempestraJar
 		from ancientRemnantsJar
 		from immersiveAircraftJar
+		from immersiveMachineryJar
 		from yungsJar
 	from yungsJar
 		from lukiJar
@@ -1611,7 +1627,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + immersiveAircraftJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + immersiveAircraftJar.files + immersiveMachineryJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1657,6 +1673,7 @@ tasks.register("serverMods", Sync) {
 	from tempestraJar
 	from ancientRemnantsJar
 	from immersiveAircraftJar
+	from immersiveMachineryJar
 	from yungsJar
 	from lukiJar
 	from planeshiftJar
@@ -1687,6 +1704,7 @@ tasks.register("profileMods") {
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		ancientRemnantsJar.files.each { wanted << [jar: it, prefix: "ancient-remnants-"] }
 		immersiveAircraftJar.files.each { wanted << [jar: it, prefix: "immersive-aircraft-"] }
+		immersiveMachineryJar.files.each { wanted << [jar: it, prefix: "immersive-machinery-"] }
 		yungsJar.files.each { wanted << [jar: it, prefix: it.name.substring(0, it.name.indexOf('-') + 1)] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
 		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }

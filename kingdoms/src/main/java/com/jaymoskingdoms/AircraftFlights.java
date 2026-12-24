@@ -837,7 +837,7 @@ public final class AircraftFlights {
 	}
 
 	/** The indices of its slots of {@code type} (boiler, weapon, inventory, banner, dye). */
-	private static List<Integer> slots(Entity craft, String type) {
+	static List<Integer> slots(Entity craft, String type) {
 		if (!looked) {
 			look();
 		}

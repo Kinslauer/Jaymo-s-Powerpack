@@ -123,6 +123,7 @@ public final class SteamTrades {
 		sell(list, 3, SteamGoods.item(k, "windsock"), 1);
 		// Immersive Aircraft's iron parts (forged at the Tool Station otherwise)
 		AircraftCompat.steamTinker(list);
+		MachineryCompat.steamTinker(list);
 		boolean noKitchen = list.isEmpty();
 		// (Dege's implant picks, 2026-12-13: "steam town tinkers sell them") Jaymo's Powers' brass implants, in brass; a
 		// smith or the Mad Tinkerer fits them
@@ -155,6 +156,8 @@ public final class SteamTrades {
 		sell(list, 2, SteamGoods.item(p, "coke_oven_brick"), 8);
 		sell(list, 3, SteamGoods.item(p, "firebrick"), 8);
 		ImmersiveArmorsCompat.steamEngineer(list);
+		// Immersive Machinery's tunnel digger, a steam town machine for mines, and its iron drill
+		MachineryCompat.steamEngineer(list);
 		sell(list, 3, SteamGoods.item(p, "tin_ingot"), 2);
 		// the steam work harness: the towns' own make, sold nowhere else, one a day (SteamHarnesses)
 		Item harness = SteamGoods.item(p, "steam_harness");
