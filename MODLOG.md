@@ -18544,3 +18544,19 @@ Not tested in game: only built by the PR checks.
 - **Credits screen**: the makers of the maps in the pack are named first, each with a link.
 - For us: `power/zfighter/solmere`, `core/MapDownload` (the downloader Los Perrito had, now shared), `tools/gen_solmere.py`, `MapMakersCreditsMixin`, `texts/credits.json`, `docs/Hidden-World-Plan.md`.
 - Checked in a test world: the fetch from start to finish (22 seconds), all 12,381 finished chunks kept, the coast sloping into the new sea, the sea and islands. Not played: the look from space, the star map and the credits screen haven't been seen in the game. It wears home's picture in the sky until an artist draws its own.
+
+## 0.37.82 (2026-12-24): Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (#4041)
+
+- Andy's Immersive Aircraft picks (2026-12-23): iron parts "are forged through Tinkers or bought from steam town
+  tinkers, never made on the grid", and the biplane is cut. Each part is put together at the Tool Station (any metal
+  unless named):
+  - hull: a metal large plate, a wooden large plate and two logs;
+  - propeller: two metal large plates, a metal binding and a plank;
+  - bomb bay: two metal large plates, TNT and a wooden trapdoor;
+  - hull plating: three metal large plates and a hull;
+  - improved landing gear: a metal tough handle, a metal binding and two coal or charcoal;
+  - industrial gears: two metal bindings, a copper binding and a lever;
+  - steel boiler: two metal large plates, a boiler and a blast furnace;
+  - sturdy pipes: a metal tool handle, a copper tool handle and two copper ingots.
+- Their grid recipes, the biplane's and the old bamboo hopper's (two biplanes) are gone; Jaymo's Kingdoms gives the
+  hopper a recipe with two propellers.

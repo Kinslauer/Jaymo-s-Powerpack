@@ -1,0 +1,84 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = "immersive-aircraft" }
+
+// build output outside OneDrive on the home PC, like Kitchen, Kingdoms and the other ports
+if (file("E:/").exists()) {
+	layout.buildDirectory = file("E:/immersive-aircraft-port-build")
+}
+
+// Upstream's common/ and fabric/ folders are kept as they are (so the port can go back to Conczin as a pull request);
+// this one Loom project compiles both together. Upstream's neoforge/ module is not ported.
+sourceSets {
+	main {
+		java.srcDirs = ["common/src/main/java", "fabric/src/main/java"]
+		resources.srcDirs = ["common/src/main/resources", "fabric/src/main/resources"]
+	}
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+	exclusiveContent {
+		forRepository { maven { url = "https://maven.shedaniel.me/" } }
+		filter { includeGroup "me.shedaniel.cloth" }
+	}
+	exclusiveContent {
+		forRepository { maven { url = "https://cursemaven.com" } }
+		filter { includeGroup "curse.maven" }
+	}
+}
+
+loom {
+	accessWidenerPath = file("common/src/main/resources/immersive_aircraft.accessWidener")
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	implementation "org.mariuszgromada.math:MathParser.org-mXparser:5.2.1"
+	include "org.mariuszgromada.math:MathParser.org-mXparser:5.2.1"
+
+	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+	compileOnly("maven.modrinth:cloth-config:${project.cloth_version}") { transitive = false }
+	compileOnly("maven.modrinth:jei:${project.jei_version}") { transitive = false }
+	compileOnly("maven.modrinth:rei:${project.rei_version}") { transitive = false }
+	compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
+	compileOnly("maven.modrinth:controlify:${project.controlify_version}") { transitive = false }
+	compileOnly("curse.maven:controllable-317269:${project.controllable_fabric_version}") { transitive = false }
+	// its gamepad constants (inlined at compile time; GLFW is gone from 26.3, midnightcontrols has no 26.3 build)
+	compileOnly "org.lwjgl:lwjgl-glfw:3.3.3"
+	compileOnly("maven.modrinth:midnightcontrols:${project.midnightcontrols_version}") { transitive = false }
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "3000"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	// the licence and the port's notes travel with the jar
+	from("LICENSE") { rename { "LICENSE_${project.name}" } }
+	from("PORT.md") { rename { "PORT_${project.name}.md" } }
+}

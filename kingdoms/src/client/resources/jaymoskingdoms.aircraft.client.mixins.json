@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.aircraft",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AircraftHudMixin", "AircraftKeysMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

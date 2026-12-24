@@ -1598,6 +1598,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the steam towns' gas lamps, lit at dusk
 		GasLamps.register();
 		SteamTrades.register();
+		AircraftCompat.register();
 		SteamHarnesses.register();
 		SteamAirships.register();
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
