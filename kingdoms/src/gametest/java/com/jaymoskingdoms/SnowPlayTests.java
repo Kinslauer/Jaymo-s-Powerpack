@@ -288,6 +288,15 @@ public final class SnowPlayTests {
 		});
 	}
 
+	/** The hillside is taken down again: it stands over the plots of the tests after, and an eagle there flies up into it. */
+	private static void level(final GameTestHelper helper) {
+		for (final BlockPos pos : BlockPos.betweenClosed(-8, 0, -9, 34, 30, 9)) {
+			if (!helper.getBlockState(pos).isAir()) {
+				helper.setBlock(pos, Blocks.AIR);
+			}
+		}
+	}
+
 	/** (By itself: a slide runs on well past its own plot.) */
 	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:avalanche")
 	public void aGiantBringsASnowySlopeDown(final GameTestHelper helper) {
@@ -303,7 +312,10 @@ public final class SnowPlayTests {
 		check(helper, !Avalanches.loose(level, helper.absoluteVec(new Vec3(0.5, 12.0, 0.5))), "nothing slides from under the hill");
 		final BlockPos high = new BlockPos(3, 23, 0);
 		check(helper, Avalanches.loose(level, helper.absoluteVec(new Vec3(3.5, 24.0, 0.5))), "the slope lets go");
-		helper.succeedWhen(() -> check(helper, !helper.getBlockState(high).is(Blocks.SNOW_BLOCK), "the snow up there went down"));
+		helper.succeedWhen(() -> {
+			check(helper, !helper.getBlockState(high).is(Blocks.SNOW_BLOCK), "the snow up there went down");
+			level(helper);
+		});
 	}
 
 	private static boolean jail(final GameTestHelper helper, final Method jailed, final LivingEntity who) {
@@ -469,6 +481,177 @@ public final class SnowPlayTests {
 			end.invoke(null, maker, false);
 			check(helper, snowmen(helper, maker).isEmpty(), "they go with it");
 			maker.discard();
+			helper.succeed();
+		}));
+	}
+
+	private static Method cryoMove(final String name, final String method, final Class<?>... of) throws ReflectiveOperationException {
+		final Method m = Class.forName("com.jaymospowers.power.cryo." + name).getDeclaredMethod(method, of);
+		m.setAccessible(true);
+		return m;
+	}
+
+	/** Turned to look {@code at} something, body and all. */
+	private static void face(final ServerPlayer who, final Entity at) {
+		who.lookAt(EntityAnchorArgument.Anchor.EYES, at.getEyePosition());
+		who.setYHeadRot(who.getYRot());
+	}
+
+	/** A Blizzard's snow drifts: thin and patchy in the open, deep behind a wall, and it piles up. (By itself: it reaches the plots beside its own.) */
+	@GameTest(maxTicks = 260, skyAccess = true, environment = "jaymoskingdoms-test:cryo_blizzard")
+	public void theBlizzardDriftsBehindWalls(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		for (int z = 0; z < 8; z++) {
+			helper.setBlock(new BlockPos(5, 1, z), Blocks.STONE);
+			helper.setBlock(new BlockPos(5, 2, z), Blocks.STONE);
+		}
+		final ServerPlayer caller = cryo(helper);
+		final Method depth = cryoMove("CryoBlizzard", "depth", ServerLevel.class, Vec3.class, BlockPos.class);
+		final Method start = cryoMove("CryoBlizzard", "start", ServerPlayer.class), end = cryoMove("CryoBlizzard", "end", ServerPlayer.class, boolean.class);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, caller, 1.5, 3.5);
+			final Vec3 from = caller.position();
+			final int lee = (int) depth.invoke(null, helper.getLevel(), from, helper.absolutePos(new BlockPos(6, 1, 3)));
+			final int open = (int) depth.invoke(null, helper.getLevel(), from, helper.absolutePos(new BlockPos(4, 1, 3)));
+			check(helper, lee == 7, "deep behind the wall (got %s)", lee);
+			check(helper, open >= 1 && open <= 3, "thin before it (got %s)", open);
+			start.invoke(null, caller);
+		}));
+		helper.runAfterDelay(ARRIVED + 200, step(helper, () -> {
+			int most = 0;
+			for (int z = 0; z < 8; z++) {
+				final var state = helper.getBlockState(new BlockPos(6, 1, z));
+				most = Math.max(most, state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : 0);
+			}
+			check(helper, most >= 2, "it piled up behind the wall (deepest %s)", most);
+			end.invoke(null, caller, false);
+			caller.discard();
+			helper.succeed();
+		}));
+	}
+
+	/** Sprint + X: the snow uphill comes down past whoever called it, and takes others with it. (By itself, as the giant's.) */
+	@GameTest(maxTicks = 300, environment = "jaymoskingdoms-test:cryo_avalanche")
+	public void cryoBringsTheSlopeAboveDown(final GameTestHelper helper) throws ReflectiveOperationException {
+		for (int x = -8; x <= 34; x++) {
+			final int top = 26 - Math.clamp(x, 0, 24);
+			for (int z = -9; z <= 9; z++) {
+				helper.setBlock(new BlockPos(x, top - 1, z), Blocks.STONE);
+				helper.setBlock(new BlockPos(x, top, z), Blocks.SNOW_BLOCK);
+			}
+		}
+		final ServerPlayer caller = cryo(helper);
+		final Husk foe = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(20, 7, 3));
+		final Method slope = cryoMove("CryoWall", "slope", ServerPlayer.class);
+		final Vec3 at = helper.absoluteVec(new Vec3(16.5, 11.0, 0.5));
+		final boolean[] called = {false};
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			caller.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			caller.setOnGround(true);
+			check(helper, (boolean) slope.invoke(null, caller), "the snow above lets go");
+			called[0] = true;
+		}));
+		final BlockPos high = new BlockPos(4, 22, 0);
+		helper.succeedWhen(() -> {
+			check(helper, called[0], "not called yet");
+			check(helper, !helper.getBlockState(high).is(Blocks.SNOW_BLOCK), "the snow uphill went down");
+			check(helper, foe.getHealth() < foe.getMaxHealth(), "it caught the one below");
+			check(helper, caller.getHealth() == caller.getMaxHealth(), "it hurt whoever called it (%s)", caller.getHealth());
+			check(helper, helper.getLevel().getBlockState(BlockPos.containing(at)).isAir(), "it buried whoever called it");
+			caller.discard();
+			level(helper);
+		});
+	}
+
+	/** Ice Slide packs thin snow into a track: quicker once it has set, and others go over on it. */
+	@GameTest(maxTicks = 160)
+	public void aSlidePacksATrack(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		snow(helper, 1);
+		final ServerPlayer skater = cryo(helper);
+		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
+		final Method skate = cryoMove("CryoTracks", "skate", ServerPlayer.class, Vec3.class), glide = cryoMove("CryoTracks", "glide", Player.class);
+		final Method slip = cryoMove("CryoTracks", "slip", ServerLevel.class, LivingEntity.class, Vec3.class, long.class);
+		final Method packed = kitchen("SnowHooks").getMethod("packed", net.minecraft.world.level.block.state.BlockState.class);
+		final Vec3 way = new Vec3(0.3, 0.0, 0.0);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			for (double x = 1.5; x < 6.0; x += 0.5) {
+				place(helper, skater, x, 3.5);
+				skater.setOnGround(true);
+				skate.invoke(null, skater, way);
+			}
+			check(helper, (boolean) packed.invoke(null, helper.getBlockState(new BlockPos(3, 1, 3))), "the snow is packed");
+			check(helper, (boolean) packed.invoke(null, helper.getBlockState(new BlockPos(3, 1, 4))), "and beside it");
+			check(helper, helper.getBlockState(new BlockPos(3, 1, 6)).is(Blocks.SNOW), "but no wider");
+			check(helper, (double) glide.invoke(null, skater) == 1.0, "a fresh track is no quicker");
+		}));
+		helper.runAfterDelay(ARRIVED + 50, step(helper, () -> {
+			place(helper, skater, 3.5, 3.5);
+			skater.setOnGround(true);
+			skate.invoke(null, skater, way);
+			check(helper, (double) glide.invoke(null, skater) > 1.0, "a set one is");
+			slip.invoke(null, helper.getLevel(), husk, way, helper.getLevel().getGameTime());
+			final Object down = Class.forName("com.jaymospowers.core.wounds.Tripped").getMethod("tripped", Entity.class).invoke(null, husk);
+			check(helper, (boolean) down, "whoever slips goes down");
+			skater.discard();
+			helper.succeed();
+		}));
+	}
+
+	/** An Ice Throw locks in the air with a giant ball coming at it, and with a fireball. */
+	@GameTest(maxTicks = 120)
+	public void anIceThrowLocksInTheAir(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer one = cryo(helper);
+		final Husk other = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 1));
+		final Method ice = cryoMove("CryoSpikes", "iceThrow", ServerPlayer.class, boolean.class);
+		final Method clashing = kitchen("SnowHooks").getMethod("clashing", LivingEntity.class);
+		final net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball[] shot = {null};
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, one, 1.0, 1.5);
+			face(one, other);
+			ready(one);
+			final Vec3 back = one.getEyePosition().subtract(other.getEyePosition()).normalize();
+			shot[0] = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(helper.getLevel(), other, back, 0);
+			final Vec3 mid = one.getEyePosition().lerp(other.getEyePosition(), 0.6);
+			shot[0].setPos(mid.x, mid.y - 0.5, mid.z);
+			shot[0].setDeltaMovement(back.scale(0.3));
+			helper.getLevel().addFreshEntity(shot[0]);
+			ice.invoke(null, one, false);
+		}));
+		helper.runAfterDelay(ARRIVED + 6, step(helper, () -> {
+			check(helper, (boolean) clashing.invoke(null, one), "the lump and the fireball lock");
+			check(helper, shot[0].isAlive(), "the fireball is held");
+			one.discard();
+		}));
+		helper.runAfterDelay(ARRIVED + 12, step(helper, () -> {
+			check(helper, !(boolean) clashing.invoke(null, other), "it ends when one of them is gone");
+			shot[0].discard();
+			helper.succeed();
+		}));
+	}
+
+	/** Two Frost Breaths meeting lock into a beam battle. */
+	@GameTest(maxTicks = 100)
+	public void frostBreathsLock(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer one = cryo(helper), two = cryo(helper);
+		final Method start = cryoMove("CryoBreath", "start", ServerPlayer.class);
+		final Method clashing = Class.forName("com.jaymospowers.core.BeamClash").getMethod("clashing", LivingEntity.class);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, one, 1.0, 4.5);
+			place(helper, two, 7.0, 4.5);
+			face(one, two);
+			face(two, one);
+			ready(one);
+			ready(two);
+			start.invoke(null, one);
+			start.invoke(null, two);
+		}));
+		helper.runAfterDelay(ARRIVED + 5, step(helper, () -> {
+			check(helper, (boolean) clashing.invoke(null, one) && (boolean) clashing.invoke(null, two), "the breaths lock");
+			one.discard();
+			two.discard();
 			helper.succeed();
 		}));
 	}

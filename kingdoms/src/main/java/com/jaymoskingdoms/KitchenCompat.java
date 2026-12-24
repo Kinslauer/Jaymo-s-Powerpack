@@ -527,6 +527,18 @@ public final class KitchenCompat {
 			// a giant ball coming down a snowy slope brings the slope with it, and companions by its thrower help them lift
 			snow.getMethod("setAvalanche", java.util.function.BiPredicate.class)
 				.invoke(null, (java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3>) com.jaymoskingdoms.disasters.Avalanches::loose);
+			// and Cryokinesis brings one down by itself, past its own side
+			java.lang.reflect.Method spares = snow.getMethod("spares", net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.entity.LivingEntity.class);
+			snow.getMethod("setSlope", java.util.function.Predicate.class).invoke(null, (java.util.function.Predicate<Object[]>) asked -> {
+				var by = (net.minecraft.server.level.ServerPlayer) asked[0];
+				return com.jaymoskingdoms.disasters.Avalanches.loosen(by, (boolean) asked[1], (int) asked[2], body -> {
+					try {
+						return (boolean) spares.invoke(null, by, body);
+					} catch (ReflectiveOperationException e) {
+						return false;
+					}
+				});
+			});
 			snow.getMethod("setHelpers", java.util.function.ToIntFunction.class)
 				.invoke(null, (java.util.function.ToIntFunction<net.minecraft.world.entity.player.Player>) Followers::lifters);
 		} catch (ReflectiveOperationException e) {

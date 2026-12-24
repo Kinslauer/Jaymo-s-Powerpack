@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
  */
 public final class Rime extends XenoForm {
 	// ---- tuning ----
-	public static final int BREATH_COOLDOWN = 60, SHARDS_COOLDOWN = 60, FREEZE_COOLDOWN = 200, WALL_COOLDOWN = 240;
+	public static final int BREATH_COOLDOWN = 60, SHARDS_COOLDOWN = 60, FREEZE_COOLDOWN = 200, WALL_COOLDOWN = 240, SLOPE_COOLDOWN = 600;
 	/** Ticks without sprinting before the slide ends. */
 	public static final int SKATE_GRACE = 15;
 	/** Frost armour: how long an attacker in reach is chilled (ticks), and how frozen it gets. */
@@ -118,8 +118,13 @@ public final class Rime extends XenoForm {
 					// sneak + B: a ball of ice that roots
 					CryoLent.ball(player);
 				} else if (down && ready(player, live, B)) {
-					CryoLent.wall(player);
-					cooldown(player, live, B, WALL_COOLDOWN);
+					// sprinting on a snowy slope, the snow above comes down instead
+					if (player.isSprinting() && CryoLent.slope(player)) {
+						cooldown(player, live, B, SLOPE_COOLDOWN);
+					} else {
+						CryoLent.wall(player);
+						cooldown(player, live, B, WALL_COOLDOWN);
+					}
 				}
 			}
 			default -> {

@@ -59,11 +59,11 @@ public final class BeamClashClient {
 	private static final int CHIP = 20;
 	private static final float PUSH_FULL = BeamClash.BASE_PUSH * 2.0F + BeamClash.SURGE_MAX;
 	/** Colours by kind: wind, smoke, soot, ki, fire. */
-	private static final int[] COLORS = {0xBFF4EA, 0x9A9A9A, 0x3A3030, 0xFFE070, 0xFF7A2A};
+	private static final int[] COLORS = {0xBFF4EA, 0x9A9A9A, 0x3A3030, 0xFFE070, 0xFF7A2A, 0x7CC8FF, 0xF2F8FF};
 	/** A spell's fire stream is pushed with Jaymo's Kingdoms' class key. */
 	private static final String FIRE_KEY_NAME = "key.jaymoskingdoms.imbue";
 	/** The power skill key (registered in {@code WebSymbioteClient}); a ki beam is pushed with V (ability 3). */
-	private static final String KEY_NAME = "key.jaymospowers.web_symbiote", KI_KEY_NAME = "key.jaymospowers.ability_3";
+	private static final String KEY_NAME = "key.jaymospowers.web_symbiote", KI_KEY_NAME = "key.jaymospowers.ability_3", FROST_KEY_NAME = "key.jaymospowers.ability_2";
 
 	/** Lead player's entity id → the knot's roar and grind. */
 	private static final Map<Integer, KnotSound[]> SOUNDS = new HashMap<>();
@@ -185,6 +185,7 @@ public final class BeamClashClient {
 			ParticleOptions particle = kind == BeamClash.KIND_WIND ? (random.nextInt(4) == 0 ? ParticleTypes.CLOUD : ParticleTypes.WHITE_SMOKE)
 				: kind == BeamClash.KIND_SOOT ? (random.nextInt(5) == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.LARGE_SMOKE)
 				: kind == BeamClash.KIND_FIRE ? (random.nextInt(4) == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME)
+				: cold(kind) ? cold(random, kind)
 				: (share > 0.4 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE);
 			level.addParticle(particle, p.x + random.nextGaussian() * r, p.y + random.nextGaussian() * r, p.z + random.nextGaussian() * r, v.x, v.y, v.z);
 		}
@@ -219,6 +220,7 @@ public final class BeamClashClient {
 					: kind == BeamClash.KIND_KI ? (i % 3 == 0 ? MagicFx.LIGHT : MagicFx.CRACKLE)
 					: kind == BeamClash.KIND_SOOT ? (i % 3 == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.LARGE_SMOKE)
 					: kind == BeamClash.KIND_FIRE ? (i % 3 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME)
+					: cold(kind) ? cold(random, kind)
 					: (i % 2 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE);
 				if (particle == ParticleTypes.CAMPFIRE_COSY_SMOKE && random.nextInt(3) != 0) {
 					particle = ParticleTypes.SMOKE;
@@ -242,6 +244,7 @@ public final class BeamClashClient {
 			level.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), k.x, k.y, k.z, 0.0, 0.0, 0.0);
 			boolean smoky = state.kind() != BeamClash.KIND_WIND && state.theirKind() != BeamClash.KIND_WIND
 				&& state.kind() != BeamClash.KIND_FIRE && state.theirKind() != BeamClash.KIND_FIRE
+				&& !cold(state.kind()) && !cold(state.theirKind())
 				&& (state.kind() != BeamClash.KIND_KI || state.theirKind() != BeamClash.KIND_KI);
 			for (int i = 0; i < RING_PUFFS; i++) {
 				double a = i * Mth.TWO_PI / RING_PUFFS;
@@ -254,6 +257,15 @@ public final class BeamClashClient {
 		if (other == null && random.nextInt(2) == 0) {
 			level.addParticle(ParticleTypes.POOF, k.x, k.y, k.z, 0.0, 0.0, 0.0);
 		}
+	}
+
+	/** Frost Breath, icy or (Snow mode) snowy. */
+	private static boolean cold(int kind) {
+		return kind == BeamClash.KIND_FROST || kind == BeamClash.KIND_SNOW;
+	}
+
+	private static ParticleOptions cold(RandomSource random, int kind) {
+		return random.nextInt(4) == 0 ? ParticleTypes.CLOUD : kind == BeamClash.KIND_SNOW && random.nextBoolean() ? ParticleTypes.ITEM_SNOWBALL : ParticleTypes.SNOWFLAKE;
 	}
 
 	private static @Nullable KeyMapping key(Minecraft minecraft, String name) {
@@ -306,8 +318,8 @@ public final class BeamClashClient {
 		graphics.outline(x, y, PANEL_W, PANEL_H, 0xC0000000 | rim);
 		// the title, and the key to mash
 		boolean ki = state.kind() == BeamClash.KIND_KI;
-		KeyMapping mapping = key(minecraft, ki ? KI_KEY_NAME : state.kind() == BeamClash.KIND_FIRE ? FIRE_KEY_NAME : KEY_NAME);
-		String keyLabel = mapping == null ? (ki ? "V" : "X") : mapping.getTranslatedKeyMessage().getString();
+		KeyMapping mapping = key(minecraft, ki ? KI_KEY_NAME : state.kind() == BeamClash.KIND_FIRE ? FIRE_KEY_NAME : cold(state.kind()) ? FROST_KEY_NAME : KEY_NAME);
+		String keyLabel = mapping == null ? (ki ? "V" : cold(state.kind()) ? "G" : "X") : mapping.getTranslatedKeyMessage().getString();
 		graphics.text(font, Component.translatable("hud.jaymospowers.beam_clash.title"), x + 3, y + 3, 0xFFFFFFFF, true);
 		Component mash = Component.translatable("hud.jaymospowers.beam_clash.mash", keyLabel);
 		int mashColor = (int)(time * 0.5F) % 2 == 0 ? 0xFFFFE070 : 0xFFFFFFFF;

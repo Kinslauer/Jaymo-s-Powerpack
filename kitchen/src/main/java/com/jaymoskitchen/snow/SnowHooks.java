@@ -2,7 +2,11 @@ package com.jaymoskitchen.snow;
 
 import com.jaymoskitchen.snow.entity.BigSnowballEntity;
 import com.jaymoskitchen.snow.entity.SnowmanEntity;
+import com.jaymoskitchen.climate.BodyHeat;
+import com.jaymoskitchen.snow.registry.ModBlocks;
 import com.jaymoskitchen.snow.registry.ModEntities;
+import com.jaymoskitchen.snow.util.SnowAngel;
+import com.jaymoskitchen.snow.util.SnowClash;
 import com.jaymoskitchen.snow.util.SnowmanBuilder;
 import com.jaymoskitchen.snow.util.SnowEngulf;
 import com.jaymoskitchen.snow.util.SnowFrost;
@@ -13,7 +17,10 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -46,6 +53,7 @@ public final class SnowHooks {
 	private static Predicate<Player> ridesSnowmen = rider -> false;
 	private static Predicate<@Nullable LivingEntity> clashes = thrower -> false;
 	private static BiPredicate<ServerLevel, Vec3> avalanche = (level, at) -> false;
+	private static Predicate<Object[]> slope = asked -> false;
 	private static final List<Predicate<Player>> COVERED_HANDS = new CopyOnWriteArrayList<>();
 
 	/** What a struggle is against. */
@@ -157,6 +165,39 @@ public final class SnowHooks {
 	/** For Kingdoms (Avalanches): what a big ball rolling down a slope sets off; true if it started one. */
 	public static void setAvalanche(BiPredicate<ServerLevel, Vec3> start) {
 		avalanche = start;
+	}
+
+	/**
+	 * For Kingdoms (Avalanches): given {who asks, whether the snow above them is to come down (or else what lies below), its
+	 * strength from 1 to 5}, breaks a snowy slope loose; true if there was one.
+	 */
+	public static void setSlope(Predicate<Object[]> start) {
+		slope = start;
+	}
+
+	/** {@code by} breaks a snowy slope loose: from {@code above} them, down past them, or away below. It passes them and their own by. */
+	public static boolean loosen(ServerPlayer by, boolean above, int strength) {
+		return slope.test(new Object[] {by, above, strength});
+	}
+
+	/** Thin snow at {@code pos}, one or two layers, is packed down into a track. True if it was. */
+	public static boolean pack(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos), track = ModBlocks.SNOW_TRACK.at(pos);
+		if (!state.is(net.minecraft.world.level.block.Blocks.SNOW) || state.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) > 2
+			|| !track.canSurvive(level, pos)) {
+			return false;
+		}
+		return level.setBlockAndUpdate(pos, track);
+	}
+
+	/** Whether {@code state} is snow packed flat: a track or a snow angel. */
+	public static boolean packed(net.minecraft.world.level.block.state.BlockState state) {
+		return ModBlocks.isPressedSnow(state);
+	}
+
+	/** Whether {@code player} lies in a snow angel, cold through. */
+	public static boolean freezingInAngel(ServerPlayer player) {
+		return SnowAngel.isLying(player) && (player.getTicksFrozen() > 0 || BodyHeat.body(player) <= BodyHeat.FREEZING);
 	}
 
 	/** For any mod with something worn on the hands (Powers' and Kingdoms' hand places): hands it covers. */
@@ -420,6 +461,65 @@ public final class SnowHooks {
 		}
 		snowman.wokenBy(player, true, storm);
 		return true;
+	}
+
+	/**
+	 * Something big another mod flies by itself, not as an entity (an Ice Throw, a ki blast, a fireball), for {@link #meets} and
+	 * {@link #clash}: who threw it, how big it is, where its middle is, and what's done to it while it's locked and after.
+	 */
+	public static Object clashThing(LivingEntity thrower, float size, Supplier<Vec3> at, Consumer<Vec3> place, BooleanSupplier gone, Runnable breaks,
+		Consumer<LivingEntity> flies) {
+		return new SnowClash.Thing() {
+			@Override
+			public LivingEntity thrower() {
+				return thrower;
+			}
+
+			@Override
+			public float size() {
+				return size;
+			}
+
+			@Override
+			public Vec3 at() {
+				return at.get();
+			}
+
+			@Override
+			public void place(Vec3 to) {
+				place.accept(to);
+			}
+
+			@Override
+			public boolean gone() {
+				return gone.getAsBoolean();
+			}
+
+			@Override
+			public void breaks() {
+				breaks.run();
+			}
+
+			@Override
+			public void flies(LivingEntity to) {
+				flies.accept(to);
+			}
+		};
+	}
+
+	/** {@code thing} ({@link #clashThing}), crossing {@code from} to {@code to} this tick, locks with a big ball or shot coming at it. */
+	public static boolean meets(ServerLevel level, Object thing, Vec3 from, Vec3 to) {
+		return SnowClash.meets(level, (SnowClash.Thing)thing, from, to);
+	}
+
+	/** Two of them ({@link #clashThing}) have met: true if they locked. */
+	public static boolean clash(ServerLevel level, Object a, Object b) {
+		return SnowClash.tryStart(level, (SnowClash.Thing)a, (SnowClash.Thing)b);
+	}
+
+	/** Whether {@code who} is in a clash in the air. */
+	public static boolean clashing(LivingEntity who) {
+		return SnowClash.isClashing(who);
 	}
 
 	/** The Blizzard is over: the snowmen it raised go with it. */

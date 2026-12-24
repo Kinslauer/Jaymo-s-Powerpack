@@ -2,7 +2,11 @@ package com.jaymoskingdoms.disasters;
 
 import com.jaymoskingdoms.Loaded;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Avalanches and landslides (medieval picks, nd-slides). Snow, or loose earth, breaks from a slope above someone and comes
@@ -47,6 +52,8 @@ public final class Avalanches {
 	/** How hard it sweeps what's in its way, how much it hurts (once a second). */
 	static final double SWEEP = 0.25;
 	static final float HURT = 2.0F;
+	/** How much one that someone brought down hurts each body it catches, once. */
+	static final float STRIKE = 5.0F;
 	/** Falling stones and snow tumbling at its front for looks (at most a tick). */
 	static final int TUMBLE = 2;
 	/** At most this many at once. */
@@ -63,6 +70,11 @@ public final class Avalanches {
 		double front, speed;
 		int row = -1, carried;
 		long nextHurt;
+		/** Who brought it down (none: the weather, or a ball), and whom it passes by. */
+		@Nullable ServerPlayer by;
+		Predicate<LivingEntity> spared = e -> false;
+		/** Whom one someone brought down has struck: each once. */
+		final Set<UUID> struck = new HashSet<>();
 
 		Slide(Vec3 top, Vec3 dir, int magnitude, boolean snow, boolean mud) {
 			this.top = top;
@@ -199,29 +211,121 @@ public final class Avalanches {
 		if (!snowy(level.getBlockState(surface)) && !snowy(level.getBlockState(surface.below()))) {
 			return false;
 		}
+		Vec3 down = downhill(level, at, here);
+		if (down == null) {
+			return false;
+		}
+		start(level, new Vec3(at.x, here, at.z), down, Magnitude.MINOR, null, e -> false);
+		return true;
+	}
+
+	/** How far uphill the snow is broken loose (blocks), and how much higher that must be at least. */
+	private static final int UPHILL = 14, UPHILL_RISE = 5;
+	/** Where a storm looks for a slope round whoever raised it, and how far down it from them the snow goes. */
+	private static final int STORM_LOOK = 9;
+	/** The ground round whoever brought it down that it leaves alone (blocks). */
+	private static final double PARTED = 2.5;
+
+	/**
+	 * {@code by} brings a snowy slope down, {@code strength} strong. {@code above}: the snow uphill of them, down past them;
+	 * else snow falling away from them somewhere near, so it runs away from where they stand. It parts round them and passes
+	 * {@code spared} by. Whether there was a slope to bring down.
+	 */
+	public static boolean loosen(ServerPlayer by, boolean above, int strength, Predicate<LivingEntity> spared) {
+		ServerLevel level = by.level();
+		if (SLIDES.size() >= MOST || level != level.getServer().overworld() || !level.getGameRules().get(Disasters.DISASTER_DAMAGE)) {
+			return false;
+		}
+		int magnitude = Magnitude.clamp(strength);
+		Vec3 from = by.position();
+		if (above) {
+			int here = height(level, Mth.floor(from.x), Mth.floor(from.z));
+			if (here == Integer.MIN_VALUE || Math.abs(here - Mth.floor(from.y)) > 3) {
+				return false;
+			}
+			Vec3 up = null;
+			int highest = here + UPHILL_RISE - 1;
+			for (int i = 0; i < 16; i++) {
+				Vec3 dir = way(i);
+				int half = height(level, Mth.floor(from.x + dir.x * UPHILL / 2.0), Mth.floor(from.z + dir.z * UPHILL / 2.0));
+				int x = Mth.floor(from.x + dir.x * UPHILL), z = Mth.floor(from.z + dir.z * UPHILL), far = height(level, x, z);
+				// (a slope all the way up, not a cliff's foot or a dip)
+				if (half > here && far > half && far > highest && snowLies(level, x, far, z)) {
+					highest = far;
+					up = dir;
+				}
+			}
+			if (up != null) {
+				Vec3 top = from.add(up.scale(UPHILL));
+				start(level, new Vec3(top.x, highest, top.z), up.scale(-1.0), magnitude, by, spared);
+				return true;
+			}
+		}
+		// at the crest already, or a storm: from the snow that falls away from them
+		Vec3 best = null, down = null;
+		int drop = LOOSE_FALL - 1;
+		for (int i = above ? 16 : 0; i <= 16; i++) {
+			Vec3 at = i == 16 ? from : from.add(way(i).scale(STORM_LOOK));
+			int here = height(level, Mth.floor(at.x), Mth.floor(at.z));
+			if (here == Integer.MIN_VALUE || Math.abs(here - from.y) > STORM_LOOK || !snowLies(level, Mth.floor(at.x), here, Mth.floor(at.z))) {
+				continue;
+			}
+			Vec3 dir = downhill(level, at, here);
+			// (away from whoever raised the storm, never back at them)
+			if (dir == null || i < 16 && dir.dot(way(i)) < 0.3) {
+				continue;
+			}
+			int fall = here - height(level, Mth.floor(at.x + dir.x * LOOSE_REACH), Mth.floor(at.z + dir.z * LOOSE_REACH));
+			if (fall > drop) {
+				drop = fall;
+				best = new Vec3(at.x, here, at.z);
+				down = dir;
+			}
+		}
+		if (best == null) {
+			return false;
+		}
+		start(level, best, down, magnitude, by, spared);
+		return true;
+	}
+
+	private static Vec3 way(int sixteenth) {
+		double turn = sixteenth * Math.PI / 8.0;
+		return new Vec3(Math.cos(turn), 0.0, Math.sin(turn));
+	}
+
+	/** Whether snow lies on the ground at a column whose top is {@code y}. */
+	private static boolean snowLies(ServerLevel level, int x, int y, int z) {
+		BlockPos at = new BlockPos(x, y, z);
+		return snowy(level.getBlockState(at)) || snowy(level.getBlockState(at.below()));
+	}
+
+	/** The way the ground falls most steeply from {@code at} (its top {@code here}), or null if it's no slope. */
+	private static @Nullable Vec3 downhill(ServerLevel level, Vec3 at, int here) {
 		Vec3 down = null;
 		int lowest = here - LOOSE_FALL;
 		for (int i = 0; i < 16; i++) {
-			double turn = i * Math.PI / 8.0;
-			Vec3 dir = new Vec3(Math.cos(turn), 0.0, Math.sin(turn));
-			int x = Mth.floor(at.x + dir.x * LOOSE_REACH), z = Mth.floor(at.z + dir.z * LOOSE_REACH);
-			int half = height(level, Mth.floor(at.x + dir.x * LOOSE_REACH / 2.0), Mth.floor(at.z + dir.z * LOOSE_REACH / 2.0)), far = height(level, x, z);
+			Vec3 dir = way(i);
+			int half = height(level, Mth.floor(at.x + dir.x * LOOSE_REACH / 2.0), Mth.floor(at.z + dir.z * LOOSE_REACH / 2.0));
+			int far = height(level, Mth.floor(at.x + dir.x * LOOSE_REACH), Mth.floor(at.z + dir.z * LOOSE_REACH));
 			// a slope, not a rise with a drop behind it
 			if (far != Integer.MIN_VALUE && half < here && far < half && far <= lowest) {
 				lowest = far - 1;
 				down = dir;
 			}
 		}
-		if (down == null) {
-			return false;
-		}
-		Slide s = new Slide(new Vec3(at.x, here, at.z), down, Magnitude.MINOR, true, false);
+		return down;
+	}
+
+	private static void start(ServerLevel level, Vec3 top, Vec3 down, int magnitude, @Nullable ServerPlayer by, Predicate<LivingEntity> spared) {
+		Slide s = new Slide(top, down, magnitude, true, false);
+		s.by = by;
+		s.spared = spared;
 		SLIDES.add(s);
-		level.playSound(null, surface, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 6.0F, 0.4F);
-		level.playSound(null, surface, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.0F, 0.4F);
+		level.playSound(null, top.x, top.y, top.z, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 6.0F, 0.4F);
+		level.playSound(null, top.x, top.y, top.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.0F, 0.4F);
 		Vec3 mid = s.at(s.length / 2.0, 0.0);
-		com.jaymoskingdoms.DisasterRelief.struck(level, mid.x, mid.z, s.length, "avalanche", Magnitude.MINOR);
-		return true;
+		com.jaymoskingdoms.DisasterRelief.struck(level, mid.x, mid.z, s.length, "avalanche", magnitude);
 	}
 
 	private static int height(ServerLevel level, int x, int z) {
@@ -264,7 +368,7 @@ public final class Avalanches {
 		for (int i = 0; i < s.width; i++) {
 			Vec3 at = s.at(r, i - s.width / 2.0);
 			int x = Mth.floor(at.x), z = Mth.floor(at.z);
-			if (!Loaded.made(level, x, z)) {
+			if (!Loaded.made(level, x, z) || parts(s, x + 0.5, z + 0.5)) {
 				continue;
 			}
 			int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -318,21 +422,31 @@ public final class Avalanches {
 				level.setBlock(p, look, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 				FallingBlockEntity tumble = FallingBlockEntity.fall(level, p, look);
 				tumble.setDeltaMovement(s.dir.x * s.speed * 1.2, 0.15, s.dir.z * s.speed * 1.2);
-				tumble.setHurtsEntities(1.0F, 8);
+				if (s.by == null) {
+					tumble.setHurtsEntities(1.0F, 8);
+				}
 				s.carried--;
 			}
 		}
 	}
 
+	/** Whether it leaves the ground at {@code x}, {@code z} alone: whoever brought it down stands there. */
+	private static boolean parts(Slide s, double x, double z) {
+		return s.by != null && s.by.isAlive() && Math.abs(s.by.getX() - x) < PARTED && Math.abs(s.by.getZ() - z) < PARTED;
+	}
+
 	/** What's in its front is swept along and hurt. */
 	private static void sweep(ServerLevel level, Slide s) {
-		Vec3 mid = s.at(s.front, 0.0);
+		Vec3 line = s.at(s.front, 0.0);
+		// (down where the front is now, not up where it let go)
+		int ground = height(level, Mth.floor(line.x), Mth.floor(line.z));
+		Vec3 mid = ground == Integer.MIN_VALUE ? line : new Vec3(line.x, ground, line.z);
 		boolean hurt = ticks >= s.nextHurt;
 		if (hurt) {
 			s.nextHurt = ticks + 20;
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(mid, mid).inflate(s.width / 2.0 + 2.0, 12.0, s.width / 2.0 + 2.0),
-			LivingEntity::isAlive)) {
+			e -> e.isAlive() && e != s.by && !s.spared.test(e))) {
 			Vec3 rel = e.position().subtract(s.top);
 			double along = rel.dot(s.dir), across = rel.dot(s.perp);
 			if (Math.abs(across) > s.width / 2.0 + 1.0 || Math.abs(along - s.front) > 3.0) {
@@ -344,7 +458,11 @@ public final class Avalanches {
 				// mired: it drags at the legs of whatever it catches
 				e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, MIRED, 2, false, false));
 			}
-			if (hurt) {
+			if (s.by != null) {
+				if (s.struck.add(e.getUUID())) {
+					e.hurtServer(level, level.damageSources().thrown(s.by, s.by), STRIKE * Magnitude.harm(s.magnitude));
+				}
+			} else if (hurt) {
 				e.hurtServer(level, level.damageSources().generic(), HURT * Magnitude.harm(s.magnitude));
 			}
 		}

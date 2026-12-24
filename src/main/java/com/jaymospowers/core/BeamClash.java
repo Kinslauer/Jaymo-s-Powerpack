@@ -170,8 +170,13 @@ public final class BeamClash {
 	public static final int KIND_WIND = 0, KIND_SMOKE = 1, KIND_SOOT = 2, KIND_KI = 3;
 	/** A held stream of fire that is a spell's, not a power's ({@link SpellBeam}). */
 	public static final int KIND_FIRE = 4;
+	/** Cryokinesis' Frost Breath, and in Snow mode, which never hurts. */
+	public static final int KIND_FROST = 5, KIND_SNOW = 6;
 	/** Fire overwhelms: the loser is set alight this long (ticks). */
 	public static final int FIRE_BURN_TICKS = 120;
+	/** Frost overwhelms: this much freezing (ticks) and Frostbite; snow buries them in this much (blocks across, as a ball), {@link #SNOW_BURIES} times. */
+	public static final int FROST_FREEZE = 200, FROST_BITES = 5, SNOW_BURIES = 6;
+	public static final float SNOW_BALL = 1.0F;
 	// ---- NPC beams (NPC fights 3) ----
 	/** An NPC pushes on its own: the chance each tick of a surge (a tap's worth) at rank 0 and 1, and how far the knot must be past its middle on it for its last stand. */
 	public static final float NPC_TAP_CHANCE_MIN = 0.12F, NPC_TAP_CHANCE_MAX = 0.3F, NPC_LAST_STAND = 0.6F;
@@ -685,12 +690,15 @@ public final class BeamClash {
 		shake(s.user, LOCK_SHAKE, k);
 		shake(t.user, LOCK_SHAKE, k);
 		if (clash.intro <= 0) {
-			say(s.user, lockedMessage(s.beam));
-			say(t.user, lockedMessage(t.beam));
+			say(s.user, lockedMessage(s.beam, kindOf(clash.a, s.user)));
+			say(t.user, lockedMessage(t.beam, kindOf(clash.b, t.user)));
 		}
 	}
 
-	private static Component lockedMessage(@Nullable Beam beam) {
+	private static Component lockedMessage(@Nullable Beam beam, int kind) {
+		if (kind == KIND_FROST || kind == KIND_SNOW) {
+			return Component.translatable("message.jaymospowers.beam_clash.locked_key", Component.keybind("key.jaymospowers.ability_2"));
+		}
 		return beam == null || beam.shape() == null ? Component.translatable("message.jaymospowers.beam_clash.locked")
 			: Component.translatable("message.jaymospowers.beam_clash.locked_key", Component.keybind(beam.shape().pushKey()));
 	}
@@ -763,8 +771,8 @@ public final class BeamClash {
 			}
 			knot(level, clash, a, b);
 			if (clash.intro == 0) {
-				say(a, lockedMessage(clash.a.beam));
-				say(b, lockedMessage(clash.b.beam));
+				say(a, lockedMessage(clash.a.beam, clash.a.kind));
+				say(b, lockedMessage(clash.b.beam, clash.b.kind));
 			}
 			sync(clash, a, b);
 			return true;
@@ -994,8 +1002,9 @@ public final class BeamClash {
 				out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
 				e.setDeltaMovement(e.getDeltaMovement().add(out.scale(KNOT_THROW)).add(0.0, KNOT_THROW * 0.5, 0.0));
 				e.syncVelocity = true;
-				if (e instanceof LivingEntity living) {
-					living.hurtServer(level, hit(a), KNOT_DAMAGE);
+				// (snow never hurts: against anything else, the other stream does)
+				if (e instanceof LivingEntity living && (clash.a.kind != KIND_SNOW || clash.b.kind != KIND_SNOW)) {
+					living.hurtServer(level, hit(clash.a.kind == KIND_SNOW ? b : a), KNOT_DAMAGE);
 				}
 			}
 		}
@@ -1022,8 +1031,18 @@ public final class BeamClash {
 		Side lose = clash.side(loser.getUUID());
 		Vec3 at = loser.position().add(0.0, 1.0, 0.0);
 		throwBack(loser, winner.position(), OVERWHELM_THROW, OVERWHELM_LIFT);
-		loser.hurtServer(level, hit(winner), OVERWHELM_DAMAGE);
-		if (win.kind == KIND_WIND) {
+		if (win.kind != KIND_SNOW) {
+			loser.hurtServer(level, hit(winner), OVERWHELM_DAMAGE);
+		}
+		if (win.kind == KIND_FROST || win.kind == KIND_SNOW) {
+			boolean snow = win.kind == KIND_SNOW;
+			com.jaymospowers.power.cryo.CryoBreath.overwhelm(level, winner, loser, snow);
+			level.sendParticles(snow ? ParticleTypes.ITEM_SNOWBALL : ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 60, 0.6, 0.9, 0.6, 0.12);
+			level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 20, 0.6, 0.8, 0.6, 0.08);
+			level.playSound(null, at.x, at.y, at.z, snow ? SoundEvents.POWDER_SNOW_BREAK : SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 1.4F, 0.6F);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, snow ? 0.4F : 1.1F, 0.6F);
+			screen(loser, snow ? 0xF4F9FF : 0xA8DCFF);
+		} else if (win.kind == KIND_WIND) {
 			// thrown and spun
 			if (loser instanceof ServerPlayer player) {
 				ServerPlayNetworking.send(player, new Spin(SPIN_DEGREES * (level.getRandom().nextBoolean() ? 1.0F : -1.0F), SPIN_TICKS));
@@ -1083,7 +1102,9 @@ public final class BeamClash {
 		Side hold = clash.side(holder.getUUID());
 		stopBeam(clash.side(quitter.getUUID()), quitter);
 		throwBack(quitter, holder.position(), ROLL_THROW, ROLL_THROW * 0.3);
-		quitter.hurtServer(level, hit(holder), ROLL_DAMAGE);
+		if (hold.kind != KIND_SNOW) {
+			quitter.hurtServer(level, hit(holder), ROLL_DAMAGE);
+		}
 		// the stream rushing on, all the way
 		Vec3 from = clash.knot, to = quitter.getEyePosition();
 		Vec3 dir = to.subtract(from);
@@ -1091,11 +1112,11 @@ public final class BeamClash {
 		for (int i = 0; i <= n; i++) {
 			Vec3 p = from.add(dir.scale(i / (double)n));
 			level.sendParticles(hold.kind == KIND_WIND ? ParticleTypes.CLOUD : hold.kind == KIND_KI ? MagicFx.CRACKLE
-				: hold.kind == KIND_FIRE ? ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE,
+				: hold.kind == KIND_FIRE ? ParticleTypes.FLAME : hold.kind == KIND_FROST || hold.kind == KIND_SNOW ? ParticleTypes.SNOWFLAKE : ParticleTypes.LARGE_SMOKE,
 				p.x, p.y, p.z, 2, 0.15, 0.15, 0.15, 0.02);
 		}
 		level.playSound(null, to.x, to.y, to.z, hold.kind == KIND_WIND ? SoundEvents.BREEZE_SHOOT : hold.kind == KIND_KI ? SoundEvents.BEACON_DEACTIVATE
-			: SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.6F);
+			: hold.kind == KIND_FROST || hold.kind == KIND_SNOW ? SoundEvents.POWDER_SNOW_BREAK : SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.6F);
 		shake(quitter, ROLL_SHAKE, from);
 		end(clash, holder, quitter);
 	}
@@ -1121,7 +1142,9 @@ public final class BeamClash {
 		}
 		for (LivingEntity user : new LivingEntity[] {a, b}) {
 			throwBack(user, k, DETONATE_THROW, DETONATE_LIFT);
-			user.hurtServer(level, level.damageSources().explosion(null, null), DETONATE_DAMAGE);
+			if ((user == a ? clash.b : clash.a).kind != KIND_SNOW) {
+				user.hurtServer(level, level.damageSources().explosion(null, null), DETONATE_DAMAGE);
+			}
 			stopBeam(clash.side(user.getUUID()), user);
 			rest(user, DETONATE_COOLDOWN);
 			screen(user, 0xFFFFFF);

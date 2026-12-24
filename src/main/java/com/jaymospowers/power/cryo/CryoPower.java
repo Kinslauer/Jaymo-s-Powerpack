@@ -84,6 +84,8 @@ public final class CryoPower implements Power {
 		CryoIce.init();
 		CryoShards.init();
 		CryoSpikes.init();
+		CryoBreath.init();
+		CryoTracks.init();
 		CryoFlashFreeze.init();
 		CryoPicks.init();
 		// (Awakening picks) Frostbite, the Glacier Rampart, the Ice Javelin
@@ -267,6 +269,10 @@ public final class CryoPower implements Power {
 			}
 			case ABILITY_2 -> {
 				// sneak + G: the cold gaze; sprint + G: Ice Throw; plain G: Frost Breath
+				if (com.jaymospowers.core.BeamClash.input(player, down)) {
+					// (locked in a beam battle: taps and let-gos are the battle's)
+					return;
+				}
 				if (down && player.isShiftKeyDown()) {
 					CryoPicks.eyes(player, true);
 				} else if (down && player.isSprinting() && ready(player, CryoState.SHARDS)) {

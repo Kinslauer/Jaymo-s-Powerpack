@@ -15,13 +15,26 @@ No mixins.
   crash: `9 x (speed^2 - 0.45^2)` damage (`CryoNet.Crash`, server-judged, none in creative). Hunger 0.006 a tick plus
   0.014 a block; it ends at 6 food, R, in deep water, riding, gliding or dead (20-tick cooldown after).
   On land the lane is drawn flat on the ground for everyone (`CryoLaneClient`, 10 s, fading at the end); nothing solid
-  is replaced. Water under you and 3 blocks ahead (3 wide) freezes into frosted ice that melts back to water 10 s
+  is replaced (snow is packed, below). Water under you and 3 blocks ahead (3 wide) freezes into frosted ice that melts back to water 10 s
   later: a real bridge.
+- **Tracks** (`CryoTracks`): a slide over lying snow packs one 3 blocks wide: one or two layers become Kitchen's flat
+  `snow_track` block (falling snow covers it again), deeper snow keeps its depth. Packed snow (tracks, angels, snow blocks)
+  and your own track, 2 s after you made it, push and go 25% faster (`cryo_fast`, synced to you alone). For a minute anyone
+  else moving over it, not sneaking, skating or in creative, has a 35% chance a step to slip, at most once in 4 s: thrown on
+  and to a side, and down 1.5 s if built like a person (a player one time in five).
 - **G (hold), Frost Breath** (`CryoBreath`): a cone 8 blocks long (0.3 wide at the mouth, +0.3 a block; a wall stops
   it), up to 5 s. What it catches: Slowness II, +5 freezing a tick (powder snow's `ticksFrozen`, up to 80 past frozen
   through); frozen through, it's held stiff (Slowness VII, Mining Fatigue, Weakness). Fire on creatures goes out.
   Every 4 ticks water surfaces along it freeze to ice (melting back after 30 s) and smoke along it turns to freezing
   fog. Hunger 0.02 a tick; cooldown 1.5-7 s by how long it blew.
+  Head-on into another held stream (Wind Whistle, Smoke Jet, a ki wave, a spell beam, another breath) it joins the beam
+  clash (`BeamClash`, `KIND_FROST`; `KIND_SNOW` in Snow mode); mash G. Overwhelming freezes through and lays 5 Frostbite; snow
+  buries them instead, and nothing on snow's side of a clash hurts.
+- **Clashes in the air** (`core/AirClash`, Kitchen's `SnowClash`): a giant ball or an Ice Throw (Sprint + G, now a lump that
+  really flies, 2.2 blocks a tick) meeting something big coming the other way locks with it, pushed with W/A/S/D: a ball, an
+  Ice Throw, a ki blast, bomb, Spirit Bomb or Nova sphere, a fighter's ki ball, Ember's fireball, and the entities in
+  `jaymoskitchen:clashes_with_snow` (fireballs, cannonballs, siege stones). The bigger starts ahead; the winner's flies on at
+  the other. One of the two throwers must have Cryokinesis (or be Rime). Barrages and shards never lock.
 - **V, Ice Shards** (`CryoShards`): five shards 8 degrees apart at 1.7 b/t. Each is a snowball wearing the
   `cryo_ice_shard` item (a look only, no recipe), tracked like Smoke's bomb; the path ahead is checked each tick so a
   creature on it takes 4 damage (thrown), Slowness II 3 s and +70 freezing, and the shard shatters. Smoke a shard
@@ -36,6 +49,11 @@ No mixins.
   of packed ice 5 wide and 3 high where you look (24 blocks), square across your look, standing on the ground there.
   It only goes into air, water sources, snow layers and plants (not double plants, not block entities), never into a
   creature, and melts after 15 s. Cooldown 10 s. Unlocks with the third ability.
+- **Sprint + X, the avalanche** (`CryoWall.slope`, Kingdoms' `Avalanches.loosen`): every ability learned, on a slope whose
+  snow rises at least 5 blocks within 14 uphill, that snow comes down past you: magnitude 2 (9 wide, 50 long), 5 damage
+  times the magnitude's harm to each it catches, once. At a crest, it runs from your feet. It leaves 2.5 blocks round
+  you alone and passes your own side. Shares the wall's cooldown, 30 s. No such slope: the wall, as ever. Overworld only, and
+  only with disaster damage on. Rime: Sprint + B, 30 s.
 - **Z, Snow mode** (`cryo_snow`, saved): Frost Breath and Ice Shards turn to snow: Slowness, no damage, and
   snow piling up on the body (`compat/KitchenSnow`, Kitchen's `SnowFrost`): slower hands, slower feet, no jumping, iced
   over at 6 points (a shard is 1, the breath 1 every 10 ticks), then frozen solid after 10 more hits or 15 s. Never
@@ -70,10 +88,12 @@ No mixins.
   snow blocks). All six layers: 7 shards for 5, an ice ball half as big again that roots half as long again, and a quarter
   off the wait. Standing in or on snow, every wait runs a quarter faster (Rime too).
 - **C, Blizzard** (`CryoBlizzard`): 20 s, 16 blocks round you, moving with you. Snow drives through it (particles) and
-  lies (three tries a tick at a snow layer on the top block, only into air on a full top face); every 10 ticks
+  lies (eight tries a tick at one more layer on the top block, on a full top face: 1 to 3 deep in the open in patches,
+  5 to 7 within 3 blocks behind anything that stops the wind, which blows out from you); every 10 ticks
   everything in it but you (and creative players) gets Slowness I and +20 freezing, burning things go out, and smoke
   in it freezes; mobs hunting you lose you unless within 5 blocks. Two snowmen of its own (four at the top Mastery rank)
-  stand up in it over the first seconds, over and above yours, and go when it ends. Others inside see a whiteout
+  stand up in it over the first seconds, over and above yours, and go when it ends. From 2 s in, every 2 s until one goes: a snowy slope within 9 blocks
+  that falls away from you lets go (magnitude 1). Others inside see a whiteout
   (`CryoBlizzardClient`, from the synced `cryo_blizzard`), you a faint veil. Cooldown 2 min.
   **C answers once every ability is mastered**, not on ascension: no ascension exists yet (the plan's open question
   3 about fates is still open), so `Power` gained `ultimateAnswers(Player)` (default: ascended, or corrupted for

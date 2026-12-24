@@ -47,6 +47,11 @@ public final class CryoLent {
 		CryoWall.raise(player);
 	}
 
+	/** The snow uphill comes down past the player; false if there's no snowy slope. */
+	public static boolean slope(ServerPlayer player) {
+		return CryoWall.slope(player);
+	}
+
 	/** Ice Slide on; false if it can't start here. */
 	public static boolean slideOn(ServerPlayer player) {
 		if (CryoSlide.active(player)) {

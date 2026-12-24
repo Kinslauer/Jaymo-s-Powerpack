@@ -10,10 +10,14 @@ import com.jaymospowers.power.cryo.CryoSnowmen;
 import java.lang.reflect.Method;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -36,7 +40,8 @@ public final class KitchenSnow {
 	public static final String OWN_SNOW = "jaymoskitchen.own_snow";
 
 	private static @Nullable Method hit, frozen, setIce, conjure, raise, lift, held, swell, hurl, setDown, skate, inside,
-		wake, raiseSnowman, endStorm, ask, growRidden, theirs;
+		wake, raiseSnowman, endStorm, ask, growRidden, theirs,
+		clashThing, clashMeets, clash, clashing, loosen, pack, packed, freezingInAngel;
 
 	/** The biggest ball anyone without Cryokinesis rolls up (Kitchen's own limit, blocks across). */
 	private static final double EVERYDAY = 2.0;
@@ -83,6 +88,18 @@ public final class KitchenSnow {
 			growRidden = hooks.getMethod("growRidden", ServerPlayer.class, float.class);
 			theirs = hooks.getMethod("theirs", ServerPlayer.class, Entity.class);
 			wake = hooks.getMethod("wake", ServerPlayer.class, double.class, int.class);
+			// big things locking in the air
+			clashThing = hooks.getMethod("clashThing", LivingEntity.class, float.class, Supplier.class, Consumer.class, BooleanSupplier.class, Runnable.class,
+				Consumer.class);
+			clash = hooks.getMethod("clash", ServerLevel.class, Object.class, Object.class);
+			clashing = hooks.getMethod("clashing", LivingEntity.class);
+			clashMeets = hooks.getMethod("meets", ServerLevel.class, Object.class, Vec3.class, Vec3.class);
+			// slopes, tracks and angels
+			loosen = hooks.getMethod("loosen", ServerPlayer.class, boolean.class, int.class);
+			pack = hooks.getMethod("pack", ServerLevel.class, BlockPos.class);
+			packed = hooks.getMethod("packed", BlockState.class);
+			freezingInAngel = hooks.getMethod("freezingInAngel", ServerPlayer.class);
+			hooks.getMethod("setClashes", Predicate.class).invoke(null, (Predicate<LivingEntity>)KitchenSnow::cryo);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Jaymo's Kitchen is too old for Cryokinesis' snow: {}", e.toString());
 		}
@@ -196,6 +213,55 @@ public final class KitchenSnow {
 	/** Whether {@code entity} is a snowman {@code player} woke. */
 	public static boolean theirs(ServerPlayer player, Entity entity) {
 		return Boolean.TRUE.equals(call(theirs, player, entity));
+	}
+
+	/** Whether big things can lock in the air here ({@code AirClash}). */
+	public static boolean clashes() {
+		return clashMeets != null;
+	}
+
+	/** One big thing Powers flies by hand, as Kitchen's clash knows it. */
+	public static @Nullable Object clashThing(LivingEntity thrower, float size, Supplier<Vec3> at, Consumer<Vec3> place, BooleanSupplier gone, Runnable breaks,
+		Consumer<LivingEntity> flies) {
+		return call(clashThing, thrower, size, at, place, gone, breaks, flies);
+	}
+
+	/** It locks with a thrown ball or a shot coming at it between {@code from} and {@code to}. */
+	public static boolean clashMeets(ServerLevel level, @Nullable Object thing, Vec3 from, Vec3 to) {
+		return thing != null && Boolean.TRUE.equals(call(clashMeets, level, thing, from, to));
+	}
+
+	/** Two of them lock. */
+	public static boolean clash(ServerLevel level, @Nullable Object a, @Nullable Object b) {
+		return a != null && b != null && Boolean.TRUE.equals(call(clash, level, a, b));
+	}
+
+	/** Whether {@code who} is pushing in a clash in the air. */
+	public static boolean clashing(LivingEntity who) {
+		return Boolean.TRUE.equals(call(clashing, who));
+	}
+
+	/**
+	 * {@code by} brings a snowy slope down ({@code strength} 1 to 5): the snow {@code above} them, past them, or some near that
+	 * falls away from them. It passes them and their own by. False if there's no such slope (or no Kingdoms).
+	 */
+	public static boolean loosen(ServerPlayer by, boolean above, int strength) {
+		return Boolean.TRUE.equals(call(loosen, by, above, strength));
+	}
+
+	/** Thin snow at {@code pos} is packed down into a track; true if it was. */
+	public static boolean pack(ServerLevel level, BlockPos pos) {
+		return Boolean.TRUE.equals(call(pack, level, pos));
+	}
+
+	/** Whether {@code state} is snow packed flat (a track, a snow angel). */
+	public static boolean packed(BlockState state) {
+		return Boolean.TRUE.equals(call(packed, state));
+	}
+
+	/** Whether {@code player} lies in a snow angel, cold through. */
+	public static boolean freezingInAngel(ServerPlayer player) {
+		return Boolean.TRUE.equals(call(freezingInAngel, player));
 	}
 
 	private static @Nullable Object call(@Nullable Method method, @Nullable Object... args) {

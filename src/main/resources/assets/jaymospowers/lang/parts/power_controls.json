@@ -41,7 +41,7 @@
  "power.jaymospowers.cryo.key.ability_3.hud": "%3$s|Ice Shards\n%12$s + %3$s|Ice Javelin\n%3$s locked on|Slide kick\nHold %3$s in Snow mode|Snowballs",
  "power.jaymospowers.cryo.key.ability_4.hud": "%4$s|Flash Freeze",
  "power.jaymospowers.cryo.key.mode.hud": "%5$s|Snow mode on/off\n%11$s + %5$s|Wake or raise a snowman",
- "power.jaymospowers.cryo.key.special.hud": "%7$s|Ice Wall\n%11$s + %7$s|Glacier Rampart",
+ "power.jaymospowers.cryo.key.special.hud": "%7$s|Ice Wall\n%11$s + %7$s|Glacier Rampart\n%12$s + %7$s on a snowy slope|Avalanche",
  "power.jaymospowers.cryo.key.starter.hud": "%1$s|Faint Ice Slide on/off\nHold %11$s + %1$s|Snowball",
  "power.jaymospowers.cryo.key.ultimate.hud": "%6$s|Blizzard",
  "power.jaymospowers.darktide.key.ability_1.hud": "%1$s|Undertow\n%11$s + %1$s|Geyser",

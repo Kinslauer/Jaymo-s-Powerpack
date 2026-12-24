@@ -35,7 +35,7 @@ public class ModBlocks {
 
     private static SnowTrackBlock registerTrack() {
         ResourceKey key = ResourceKey.create((ResourceKey)Registries.BLOCK, (Identifier)Snow.id("snow_track"));
-        return (SnowTrackBlock)(Registry.register((Registry)BuiltInRegistries.BLOCK, (ResourceKey)key, (new SnowTrackBlock(BlockBehaviour.Properties.of().setId(key).strength(0.1f).sound(SoundType.SNOW).noCollision().replaceable().noLootTable()))));
+        return (SnowTrackBlock)(Registry.register((Registry)BuiltInRegistries.BLOCK, (ResourceKey)key, (new SnowTrackBlock(BlockBehaviour.Properties.of().randomTicks().setId(key).strength(0.1f).sound(SoundType.SNOW).noCollision().replaceable().noLootTable()))));
     }
 
     private static Block register(String name) {

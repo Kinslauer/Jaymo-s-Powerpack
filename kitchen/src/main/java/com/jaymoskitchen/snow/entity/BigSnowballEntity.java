@@ -1143,6 +1143,9 @@ extends Entity {
         if (ballHit != null && (entity = ballHit.getEntity()) instanceof BigSnowballEntity && this.collideWith(world, other = (BigSnowballEntity)entity, ballHit.getLocation())) {
             return;
         }
+        if (this.getSize() >= 1.0f && SnowHooks.clashes(this.thrower()) && SnowClash.ballMeets(world, this, from.add(offset), to.add(offset))) {
+            return;
+        }
         if (this.feedCarriedBall(world, thrower, from.add(offset), to.add(offset))) {
             return;
         }
