@@ -285,7 +285,7 @@ public class BlockTagProvider extends BlockTagProviderExtension {
     TinkerWorld.slimeDirt.forEach((type, block) -> this.tag(type.getTag()).add(block));
     IntrinsicTagAppender<Block> enderBarkRoots = this.tag(TinkerTags.BlockItems.ENDERBARK_ROOTS).add(TinkerWorld.enderbarkRoots.get());
     TinkerWorld.slimyEnderbarkRoots.forEach((type, block) -> {
-      this.tag(type.getDirtType().getTag()).add(block);
+      this.tag(type.asDirt().getTag()).add(block);
       enderBarkRoots.add(block);
     });
     endermanHoldable.addTag(TinkerTags.BlockItems.SLIMY_SOIL);

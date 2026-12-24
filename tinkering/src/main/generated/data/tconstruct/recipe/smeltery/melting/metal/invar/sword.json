@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "tconstruct:melting/invar/tools_costing_2"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "#tconstruct:melting/invar/tools_costing_2",
+  "result": {
+    "amount": 180,
+    "tag": "c:molten_invar",
+    "unit_size": 10
+  },
+  "temperature": 900,
+  "time": 90
+}

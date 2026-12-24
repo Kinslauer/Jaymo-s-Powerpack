@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "fabric:type": "fabric:difference",
+    "base": "#tconstruct:scorched_blocks",
+    "subtracted": "tconstruct:scorched_bricks"
+  },
+  "result": {
+    "id": "tconstruct:scorched_bricks"
+  }
+}

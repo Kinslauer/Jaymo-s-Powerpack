@@ -1,5 +1,7 @@
 package com.jaymostinkering.neo.common.data;
 
+import java.util.HashMap;
+import com.jaymostinkering.neo.common.conditions.ICondition;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -29,6 +31,8 @@ public abstract class GlobalLootModifierProvider implements DataProvider {
   /** Registries, set just before {@link #start()} runs */
   protected HolderLookup.Provider registries;
   private final Map<String, IGlobalLootModifier> modifiers = new LinkedHashMap<>();
+  /** Load conditions by modifier name, for the modifiers that have any */
+  private final Map<String, List<ICondition>> conditions = new HashMap<>();
 
   public GlobalLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modId) {
     this.output = output;
@@ -46,6 +50,14 @@ public abstract class GlobalLootModifierProvider implements DataProvider {
     }
   }
 
+  /** Adds a modifier that only loads when the conditions pass */
+  public void add(String name, IGlobalLootModifier modifier, ICondition... conditions) {
+    add(name, modifier);
+    if (conditions.length > 0) {
+      this.conditions.put(name, List.of(conditions));
+    }
+  }
+
   @Override
   public CompletableFuture<?> run(CachedOutput cache) {
     return lookupProvider.thenCompose(lookup -> {
@@ -59,6 +71,10 @@ public abstract class GlobalLootModifierProvider implements DataProvider {
         Identifier id = Identifier.fromNamespaceAndPath(modId, name);
         entries.add(id.toString());
         JsonElement json = IGlobalLootModifier.DIRECT_CODEC.encodeStart(ops, modifier).getOrThrow(IllegalStateException::new);
+        List<ICondition> loadConditions = conditions.get(name);
+        if (loadConditions != null) {
+          json.getAsJsonObject().add(ICondition.CONDITIONS_KEY, ICondition.LIST_CODEC.encodeStart(ops, loadConditions).getOrThrow(IllegalStateException::new));
+        }
         futures.add(DataProvider.saveStable(cache, json, paths.json(id)));
       });
       JsonObject list = new JsonObject();

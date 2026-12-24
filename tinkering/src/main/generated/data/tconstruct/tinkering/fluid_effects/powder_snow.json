@@ -1,0 +1,29 @@
+{
+  "amount": 100,
+  "block_effects": [
+    {
+      "type": "tconstruct:place_block",
+      "block": "minecraft:snow"
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "direct_target": "mantle:can_freeze",
+      "effect": {
+        "type": "tconstruct:damage",
+        "damage": 2.0,
+        "damage_type": {
+          "melee": "tconstruct:fluid_cold_melee",
+          "ranged": "tconstruct:fluid_cold_ranged"
+        }
+      }
+    },
+    {
+      "type": "tconstruct:freeze",
+      "action": "add",
+      "time": 80
+    }
+  ],
+  "fluid": "#c:powder_snow"
+}

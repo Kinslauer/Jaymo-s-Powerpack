@@ -60,7 +60,7 @@ public class IncrementalModifierRecipeBuilder extends AbstractModifierRecipeBuil
    */
   @Override
   public IncrementalModifierRecipeBuilder input(Ingredient input, int amountPerItem, int neededPerLevel) {
-    if (this.input != null) {
+    if (this.input != Ingredients.EMPTY) {
       throw new IllegalStateException("Input already set");
     }
     IncrementalModifierRecipesBuilder.validate(amountPerItem, neededPerLevel);

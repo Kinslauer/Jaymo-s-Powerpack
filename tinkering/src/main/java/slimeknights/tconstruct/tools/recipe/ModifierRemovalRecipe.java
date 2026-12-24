@@ -4,6 +4,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import com.jaymostinkering.neo.common.crafting.SizedIngredient;
@@ -49,7 +50,7 @@ public class ModifierRemovalRecipe extends AbstractWorktableRecipe {
 
   protected static final LoadableField<String,ModifierRemovalRecipe> NAME_FIELD = StringLoadable.DEFAULT.defaultField("name", "modifiers", true, r -> r.name);
   protected static final LoadableField<SizedIngredient,ModifierRemovalRecipe> TOOLS_FIELD = Loadables.SIZED_ITEM_INGREDIENT.defaultField("tools", DEFAULT_TOOLS, true, r -> r.sizedTool);
-  protected static final LoadableField<List<ItemStack>,ModifierRemovalRecipe> LEFTOVERS_FIELD = ItemStackLoadable.REQUIRED_STACK_DATA.list(0).defaultField("leftovers", List.of(), r -> r.leftovers);
+  protected static final LoadableField<List<ItemStackTemplate>,ModifierRemovalRecipe> LEFTOVERS_FIELD = ItemStackLoadable.REQUIRED_STACK_TEMPLATE_DATA.list(0).defaultField("leftovers", List.of(), r -> r.leftovers);
   protected static final LoadableField<IJsonPredicate<ModifierId>,ModifierRemovalRecipe> MODIFIER_PREDICATE_FIELD = ModifierPredicate.LOADER.defaultField("modifier_predicate", false, r -> r.modifierPredicate);
 
   /** Recipe loadable */
@@ -59,13 +60,13 @@ public class ModifierRemovalRecipe extends AbstractWorktableRecipe {
   @Getter
   private final Component title;
   private final SizedIngredient sizedTool;
-  private final List<ItemStack> leftovers;
+  private final List<ItemStackTemplate> leftovers;
   private final IJsonPredicate<ModifierId> modifierPredicate;
 
   protected final Predicate<ModifierEntry> entryPredicate;
   private List<ModifierEntry> displayModifiers;
 
-  public ModifierRemovalRecipe(String name, SizedIngredient toolRequirement, List<SizedIngredient> inputs, List<ItemStack> leftovers, IJsonPredicate<ModifierId> modifierPredicate) {
+  public ModifierRemovalRecipe(String name, SizedIngredient toolRequirement, List<SizedIngredient> inputs, List<ItemStackTemplate> leftovers, IJsonPredicate<ModifierId> modifierPredicate) {
     super(toolRequirement.ingredient(), inputs);
     this.name = name;
     this.title = Component.translatable(getBaseKey() + "." + name);
@@ -150,8 +151,8 @@ public class ModifierRemovalRecipe extends AbstractWorktableRecipe {
   public void updateInputs(LazyToolStack result, TinkerableRecipeInput.Mutable inv, ModifierEntry selected, boolean isServer) {
     super.updateInputs(result, inv, selected, isServer);
     if (isServer) {
-      for (ItemStack stack : leftovers) {
-        inv.giveItem(stack.copy());
+      for (ItemStackTemplate leftover : leftovers) {
+        inv.giveItem(leftover.create());
       }
     }
   }

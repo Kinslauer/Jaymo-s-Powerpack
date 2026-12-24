@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/nicrosil"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:ingots/nicrosil",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_nicrosil"
+  },
+  "temperature": 1100,
+  "time": 69
+}

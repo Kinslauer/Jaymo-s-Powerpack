@@ -2,6 +2,7 @@ package slimeknights.tconstruct.library.recipe.casting;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.util.RegistryHelper;
@@ -53,12 +54,12 @@ public class CastingRecipeLookup {
 
   /** Marks the given item output as castable */
   public static void registerCastable(ItemOutput output) {
-    TagKey<Item> tag = output.getValueOrTag().right().orElse(null);
-    if (tag != null) {
-      registerCastable(tag);
-    } else if (!output.isEmpty()) {
-      registerCastable(output.get().getItem());
-    }
+    // read the item from the output without making a stack: recipes load before item components are bound
+    output.getValueOrTag().ifRight(CastingRecipeLookup::registerCastable).ifLeft(item -> {
+      if (item != Items.AIR) {
+        registerCastable(item);
+      }
+    });
   }
 
   /** Checks if the given item is castable */

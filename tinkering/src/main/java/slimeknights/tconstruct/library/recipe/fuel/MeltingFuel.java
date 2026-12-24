@@ -34,7 +34,7 @@ public class MeltingFuel implements ICustomOutputRecipe<SingleFluidInput> {
     IntLoadable.FROM_ONE.requiredField("rate", MeltingFuel::getRate),
     MeltingFuel::new).validate((fuel, error) -> {
       // duration is optional (and ignored) for solid
-      if (fuel.input != null && fuel.duration == 0) {
+      if (fuel.input != FluidStackSet.EMPTY && fuel.duration == 0) {
         throw error.create("Missing JSON field duration");
       }
       return fuel;

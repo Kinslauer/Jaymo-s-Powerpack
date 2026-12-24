@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -27,14 +28,14 @@ import java.util.List;
  * Module adding a representative item to tool eating. Affects the particles shown and the foods reported to Diet.
  * @param representativeItem  Stack used for mods like Diet to know what we ate.
  */
-public record EdibleRepresentativeItemModule(ItemStack representativeItem, ModifierCondition<ToolStackView> condition) implements ModifierModule, UsingToolModifierHook, EdibleEffectHook, ConditionalModule<ToolStackView> {
+public record EdibleRepresentativeItemModule(ItemStackTemplate representativeItem, ModifierCondition<ToolStackView> condition) implements ModifierModule, UsingToolModifierHook, EdibleEffectHook, ConditionalModule<ToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<EdibleRepresentativeItemModule>defaultHooks(ModifierHooks.TOOL_USING, ModifierHooks.EDIBLE_EFFECT);
   public static final RecordLoadable<EdibleRepresentativeItemModule> LOADER = RecordLoadable.create(
-    ItemStackLoadable.REQUIRED_ITEM.requiredField("representative_item", EdibleRepresentativeItemModule::representativeItem),
+    ItemStackLoadable.REQUIRED_ITEM_TEMPLATE.requiredField("representative_item", EdibleRepresentativeItemModule::representativeItem),
     ModifierCondition.TOOL_FIELD, EdibleRepresentativeItemModule::new);
 
   public EdibleRepresentativeItemModule(ItemLike representativeItem) {
-    this(new ItemStack(representativeItem), ModifierCondition.ANY_TOOL);
+    this(new ItemStackTemplate(representativeItem.asItem()), ModifierCondition.ANY_TOOL);
   }
 
   @Override
@@ -50,7 +51,7 @@ public record EdibleRepresentativeItemModule(ItemStack representativeItem, Modif
   @Override
   public void onToolEaten(ToolStackView tool, ModifierEntry modifier, Player player, EquipmentSlot eatenSlot, int hunger, float saturation, List<ItemStack> representativeItems) {
     if (!tool.isBroken() && condition.matches(tool, modifier)) {
-      representativeItems.add(representativeItem);
+      representativeItems.add(representativeItem.create());
     }
   }
 
@@ -72,12 +73,12 @@ public record EdibleRepresentativeItemModule(ItemStack representativeItem, Modif
         int duration = stats.getInt(EdibleModule.EAT_DURATION);
         if (useTime == duration) {
           if (entity instanceof Player player && player.canEat(false)) {
-            eatEffects(entity, representativeItem, 16);
+            eatEffects(entity, representativeItem.create(), 16);
           }
         }
         // if we have not finished drinking, and we can drink, play effects
         else if (useTime < duration && useTime % 4 == 0 && entity instanceof Player player && player.canEat(false)) {
-          eatEffects(entity, representativeItem, 5);
+          eatEffects(entity, representativeItem.create(), 5);
         }
       }
     }
@@ -88,7 +89,7 @@ public record EdibleRepresentativeItemModule(ItemStack representativeItem, Modif
     if (!tool.isBroken() && condition.matches(tool, modifier) && entity instanceof Player player && player.canEat(false)) {
       StatValues stats = tool.getStats();
       if (stats.getInt(EdibleModule.HUNGER) > 0 && useDuration - timeLeft == stats.getInt(EdibleModule.EAT_DURATION)) {
-        eatEffects(entity, representativeItem, 5);
+        eatEffects(entity, representativeItem.create(), 5);
       }
     }
   }

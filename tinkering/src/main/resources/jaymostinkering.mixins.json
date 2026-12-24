@@ -13,6 +13,7 @@
 		"ClearAllEffectsCureMixin",
 		"EnchantedBonusChanceMixin",
 		"EnchantedCountIncreaseMixin",
+		"HolderSetCodecMixin",
 		"ItemPropertiesMixin",
 		"ItemStackCapabilitiesMixin",
 		"ItemStackComponentsMixin",

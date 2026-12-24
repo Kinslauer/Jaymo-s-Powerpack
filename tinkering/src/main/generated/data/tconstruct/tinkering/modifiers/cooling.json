@@ -1,0 +1,11 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_melee_damage",
+      "direct_target": "mantle:fire_immune",
+      "each_level": 1.6,
+      "percent": false
+    }
+  ]
+}

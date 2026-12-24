@@ -363,7 +363,7 @@ public final class TinkerTools extends TinkerModule {
       ToolContextPredicate.LOADER.register(getResource("has_modifier"), HasModifierPredicate.LOADER);
       ToolContextPredicate.LOADER.register(getResource("has_material"), HasMaterialPredicate.LOADER);
       ToolContextPredicate.LOADER.register(getResource("has_stat_type"), HasStatTypePredicate.LOADER);
-      ToolContextPredicate.LOADER.register(getResource("has_component"), HasComponentPredicate.LOADER);
+      ToolContextPredicate.LOADER.register(getResource("has_component"), HasComponentPredicate.LOADABLE);
       ToolContextPredicate.LOADER.register(getResource("has_hook"), HasToolHookPredicate.LOADER);
       ToolStackPredicate.LOADER.register(getResource("not_broken"), ToolStackPredicate.NOT_BROKEN.getLoader());
       ToolStackPredicate.LOADER.register(getResource("stat_in_range"), StatInRangePredicate.LOADER);

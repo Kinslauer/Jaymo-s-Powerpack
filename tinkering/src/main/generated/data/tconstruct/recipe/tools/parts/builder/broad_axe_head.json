@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:part_builder",
+  "cost": 8,
+  "pattern": "tconstruct:broad_axe_head",
+  "pattern_item": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:patterns/default",
+      "tconstruct:broad_axe_head_cast"
+    ]
+  },
+  "result": {
+    "item": "tconstruct:broad_axe_head"
+  }
+}

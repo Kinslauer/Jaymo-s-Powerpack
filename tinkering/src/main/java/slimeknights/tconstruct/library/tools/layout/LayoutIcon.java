@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.layout;
 
+import slimeknights.mantle.data.loadable.field.ContextKey;
+import slimeknights.mantle.util.typed.TypedMap;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -13,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 
@@ -44,7 +47,7 @@ public abstract class LayoutIcon {
 
   /** Creates a stack icon */
   public static LayoutIcon ofItem(ItemStack stack) {
-    return new ItemStackIcon(stack);
+    return new ItemStackIcon(ItemStackTemplate.fromNonEmptyStack(stack));
   }
 
   /** Creates an icon from a pattern */
@@ -61,7 +64,7 @@ public abstract class LayoutIcon {
     Type type = buffer.readEnum(Type.class);
     return switch (type) {
       case EMPTY -> EMPTY;
-      case ITEM -> new ItemStackIcon(ItemStack.STREAM_CODEC.decode(buffer));
+      case ITEM -> new ItemStackIcon(ItemStackTemplate.STREAM_CODEC.decode(buffer));
       case PATTERN -> {
         Pattern pattern = Pattern.create(buffer.readIdentifier());
         yield new PatternIcon(pattern);
@@ -75,16 +78,21 @@ public abstract class LayoutIcon {
   /** Writes this object to json */
   public abstract JsonObject toJson();
 
-  /** Icon drawing an item stack */
+  /** Icon drawing an item stack. Layouts load before item components are bound, so the stack is made on first use */
   @RequiredArgsConstructor @VisibleForTesting
   protected static class ItemStackIcon extends LayoutIcon {
-    private final ItemStack stack;
+    private final ItemStackTemplate template;
+    @Nullable
+    private ItemStack stack;
 
     @SuppressWarnings("unchecked")
     @Nullable
     @Override
     public <T> T getValue(Class<T> clazz) {
       if (clazz == ItemStack.class) {
+        if (stack == null) {
+          stack = template.create();
+        }
         return (T) stack;
       }
       return null;
@@ -93,13 +101,13 @@ public abstract class LayoutIcon {
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
       buffer.writeEnum(Type.ITEM);
-      ItemStack.STREAM_CODEC.encode(buffer, stack);
+      ItemStackTemplate.STREAM_CODEC.encode(buffer, template);
     }
 
     @Override
     public JsonObject toJson() {
       JsonObject json = new JsonObject();
-      ItemStackLoadable.REQUIRED_ITEM_DATA.serializeInto(stack, json);
+      ItemStackLoadable.REQUIRED_ITEM_TEMPLATE_DATA.serializeInto(template, json, registryContext());
       return json;
     }
   }
@@ -140,6 +148,11 @@ public abstract class LayoutIcon {
     PATTERN
   }
 
+  /** Context for reading and writing an icon's stack, as its components are parsed with the registries */
+  private static TypedMap registryContext() {
+    return ContextKey.lookupContext(StationSlotLayoutLoader.getInstance().getRegistryLookup()).build();
+  }
+
   /** Serializer class */
   protected static class Serializer implements JsonSerializer<LayoutIcon>, JsonDeserializer<LayoutIcon> {
     @Override
@@ -150,7 +163,7 @@ public abstract class LayoutIcon {
         return new PatternIcon(pattern);
       }
       if (object.has("item")) {
-        return new ItemStackIcon(ItemStackLoadable.REQUIRED_ITEM_DATA.deserialize(object));
+        return new ItemStackIcon(ItemStackLoadable.REQUIRED_ITEM_TEMPLATE_DATA.deserialize(object, registryContext()));
       }
       // not sure why this would be needed, but might as well
       if (object.entrySet().isEmpty()) {

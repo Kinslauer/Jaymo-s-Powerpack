@@ -34,7 +34,7 @@ public sealed class MaterialRepairModule implements ModifierModule, MaterialRepa
   private static final LoadableField<MaterialId, MaterialRepairModule> MATERIAL_FIELD = MaterialId.LOADABLE.requiredField("material", m -> m.material);
   private static final RecordLoadable<MaterialRepairModule> CONSTANT = RecordLoadable.create(MATERIAL_FIELD, IntLoadable.FROM_ONE.requiredField("durability", m -> m.repairAmount), ModifierCondition.TOOL_FIELD, MaterialRepairModule::new);
   private static final RecordLoadable<StatType> STAT_TYPE = RecordLoadable.create(MATERIAL_FIELD, MaterialStatsId.LOADABLE.requiredField("stat_type", m -> m.statType), ModifierCondition.TOOL_FIELD, StatType::new);
-  public static final RecordLoadable<MaterialRepairModule> LOADER = DispatchLoadable.<MaterialRepairModule>builder().nested("durability", CONSTANT).nested("stat_type", STAT_TYPE).network(CONSTANT).build((module, json, context) -> {
+  public static final RecordLoadable<MaterialRepairModule> LOADER = DispatchLoadable.<MaterialRepairModule>builder().direct(CONSTANT, "durability").direct(STAT_TYPE, "stat_type").network(CONSTANT).build((module, json, context) -> {
     if (module instanceof StatType statType) {
       STAT_TYPE.serializeInto(statType, json, context);
     } else {

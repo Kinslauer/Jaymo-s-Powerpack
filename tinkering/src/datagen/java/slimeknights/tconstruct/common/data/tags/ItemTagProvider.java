@@ -199,7 +199,7 @@ public class ItemTagProvider extends ItemTagProviderExtension {
     copy(Tags.Blocks.GLASS_BLOCKS, Tags.Items.GLASS_BLOCKS);
     copy(Tags.Blocks.GLASS_PANES, Tags.Items.GLASS_PANES);
     copy(Tags.Blocks.GLASS_BLOCKS_CHEAP, Tags.Items.GLASS_BLOCKS_CHEAP);
-    copy(TinkerTags.BlockItems.GLASS_PANES_SILICA);
+    copy(TinkerTags.BlockItems.GLASS_BLOCKS_SILICA);
     copy(TinkerTags.BlockItems.GLASS_PANES_SILICA);
     copy(Tags.Blocks.GLASS_BLOCKS_COLORLESS, Tags.Items.GLASS_BLOCKS_COLORLESS);
     copy(Tags.Blocks.GLASS_PANES_COLORLESS, Tags.Items.GLASS_PANES_COLORLESS);
@@ -565,6 +565,9 @@ public class ItemTagProvider extends ItemTagProviderExtension {
   }
 
   private void addSmeltery() {
+    // Forge had storage block tags for these two and the common tags on Fabric do not; a recipe naming a missing tag fails to load
+    this.tag(TagKey.create(Registries.ITEM, commonResource("storage_blocks/amethyst"))).add(Items.AMETHYST_BLOCK);
+    this.tag(TagKey.create(Registries.ITEM, commonResource("storage_blocks/quartz"))).add(Items.QUARTZ_BLOCK);
     this.copy(TinkerTags.BlockItems.SEARED_BRICKS);
     this.copy(TinkerTags.BlockItems.SEARED_BLOCKS);
     this.copy(TinkerTags.BlockItems.SEARED_TANKS);

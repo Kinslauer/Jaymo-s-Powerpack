@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -23,15 +24,15 @@ import slimeknights.tconstruct.library.tools.stack.ToolStackView;
 import java.util.List;
 
 /** Module for making eating a tool remove all effects using an item. */
-public record EdibleCureEffectsModule(ItemStack curativeItem, IJsonPredicate<LivingEntity> holder, ModifierCondition<ToolStackView> condition) implements ModifierModule, EdibleEffectHook, ConditionalModule<ToolStackView> {
+public record EdibleCureEffectsModule(ItemStackTemplate curativeItem, IJsonPredicate<LivingEntity> holder, ModifierCondition<ToolStackView> condition) implements ModifierModule, EdibleEffectHook, ConditionalModule<ToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<EdibleCureEffectsModule>defaultHooks(ModifierHooks.EDIBLE_EFFECT);
   public static final RecordLoadable<EdibleCureEffectsModule> LOADER = RecordLoadable.create(
-    ItemStackLoadable.REQUIRED_ITEM.requiredField("curative_item", EdibleCureEffectsModule::curativeItem),
+    ItemStackLoadable.REQUIRED_ITEM_TEMPLATE.requiredField("curative_item", EdibleCureEffectsModule::curativeItem),
     LivingEntityPredicate.LOADER.defaultField("holder", EdibleCureEffectsModule::holder),
     ModifierCondition.TOOL_FIELD, EdibleCureEffectsModule::new);
 
   public EdibleCureEffectsModule(ItemLike item) {
-    this(new ItemStack(item), LivingEntityPredicate.ANY, ModifierCondition.ANY_TOOL);
+    this(new ItemStackTemplate(item.asItem()), LivingEntityPredicate.ANY, ModifierCondition.ANY_TOOL);
   }
 
   @Override
@@ -47,7 +48,7 @@ public record EdibleCureEffectsModule(ItemStack curativeItem, IJsonPredicate<Liv
   @Override
   public void onToolEaten(ToolStackView tool, ModifierEntry modifier, Player player, EquipmentSlot eatenSlot, int hunger, float saturation, List<ItemStack> representativeItems) {
     if (condition.matches(tool, modifier) && holder.matches(player)) {
-      EffectCures.cure(player, EffectCures.forItem(curativeItem));
+      EffectCures.cure(player, EffectCures.forItem(curativeItem.create()));
     }
   }
 }

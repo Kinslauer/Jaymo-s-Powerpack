@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.definition;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.util.ExtraCodecs;
 import com.jaymostinkering.neo.resource.ContextAwareReloadListener;
@@ -78,10 +79,16 @@ public class ToolDefinitionLoader extends SimpleJsonResourceReloadListener<JsonE
     return TypedMapBuilder.builder().put(ContextKey.ID, key).put(ContextKey.DEBUG, "Tool Definition " + key);
   }
 
+  /** Creates context for reading or writing a definition as JSON, where modules that hold components need the registries */
+  public static TypedMapBuilder contextBuilder(HolderLookup.Provider registries, Identifier key) {
+    return ContextKey.lookupContext(registries).put(ContextKey.ID, key).put(ContextKey.DEBUG, "Tool Definition " + key);
+  }
+
   @Override
   protected void apply(Map<Identifier,JsonElement> splashList, ResourceManager resourceManagerIn, ProfilerFiller profilerIn) {
     long time = System.nanoTime();
     ImmutableMap.Builder<Identifier, ToolDefinitionData> builder = ImmutableMap.builder();
+    HolderLookup.Provider registries = getRegistryLookup();
     for (Entry<Identifier,ToolDefinition> entry : definitions.entrySet()) {
       Identifier key = entry.getKey();
       ToolDefinition definition = entry.getValue();
@@ -94,7 +101,7 @@ public class ToolDefinitionLoader extends SimpleJsonResourceReloadListener<JsonE
       }
       try {
         // TODO: do we want to allow load conditions for tool definitions? might make merging harder should we go that route instead
-        ToolDefinitionData data = ToolDefinitionData.LOADABLE.convert(element, key.toString(), contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, conditionContext).build());
+        ToolDefinitionData data = ToolDefinitionData.LOADABLE.convert(element, key.toString(), contextBuilder(registries, key).put(ContextKey.CONDITION_CONTEXT, conditionContext).build());
         builder.put(key, data);
         definition.setData(data);
       } catch (Exception e) {

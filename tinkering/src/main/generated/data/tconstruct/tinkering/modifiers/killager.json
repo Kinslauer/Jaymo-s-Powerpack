@@ -1,0 +1,14 @@
+{
+  "level_display": "tconstruct:default",
+  "modules": [
+    {
+      "type": "tconstruct:conditional_melee_damage",
+      "direct_target": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:killagers"
+      },
+      "each_level": 2.0,
+      "percent": false
+    }
+  ]
+}

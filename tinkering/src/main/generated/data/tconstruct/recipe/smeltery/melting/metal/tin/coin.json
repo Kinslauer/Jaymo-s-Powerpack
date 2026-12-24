@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:coins/tin"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:coins/tin",
+  "result": {
+    "amount": 30,
+    "tag": "c:molten_tin"
+  },
+  "temperature": 225,
+  "time": 26
+}

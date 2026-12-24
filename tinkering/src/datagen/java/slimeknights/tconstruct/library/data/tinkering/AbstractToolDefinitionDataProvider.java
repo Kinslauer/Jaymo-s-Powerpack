@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import net.minecraft.core.HolderLookup;
 import slimeknights.tconstruct.library.tools.helper.ArmorSlots;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,8 +35,12 @@ public abstract class AbstractToolDefinitionDataProvider extends GenericDataProv
   /** Mod ID to filter definitions we care about */
   private final String modId;
 
-  public AbstractToolDefinitionDataProvider(PackOutput packOutput, String modId) {
+  /** Registries, as modules that hold components are written with them */
+  private final CompletableFuture<HolderLookup.Provider> registries;
+
+  public AbstractToolDefinitionDataProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries, String modId) {
     super(packOutput, Target.DATA_PACK, ToolDefinitionLoader.FOLDER);
+    this.registries = registries;
     this.modId = modId;
   }
 
@@ -67,6 +72,10 @@ public abstract class AbstractToolDefinitionDataProvider extends GenericDataProv
 
   @Override
   public CompletableFuture<?> run(CachedOutput cache) {
+    return registries.thenCompose(lookup -> run(cache, lookup));
+  }
+
+  private CompletableFuture<?> run(CachedOutput cache, HolderLookup.Provider lookup) {
     addToolDefinitions();
     Map<Identifier,ToolDefinition> relevantDefinitions = ToolDefinitionLoader.getInstance().getRegisteredToolDefinitions().stream()
                                                                                    .filter(def -> def.id().getNamespace().equals(modId))
@@ -86,7 +95,7 @@ public abstract class AbstractToolDefinitionDataProvider extends GenericDataProv
       if (definition == null) {
         throw new IllegalStateException("Unknown tool definition with ID " + id);
       }
-      tasks.add(saveJson(cache, id, ToolDefinitionData.LOADABLE.serialize(entry.getValue().build())));
+      tasks.add(saveJson(cache, id, ToolDefinitionData.LOADABLE.serialize(entry.getValue().build(), ToolDefinitionLoader.contextBuilder(lookup, id).build())));
     }
     return allOf(tasks);
   }

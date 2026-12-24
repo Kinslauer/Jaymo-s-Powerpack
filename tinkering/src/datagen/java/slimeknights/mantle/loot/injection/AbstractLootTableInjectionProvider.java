@@ -1,5 +1,8 @@
 package slimeknights.mantle.loot.injection;
 
+import com.jaymostinkering.neo.common.conditions.NeoForgeConditions;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
@@ -37,7 +40,10 @@ public abstract class AbstractLootTableInjectionProvider extends GenericRegistry
     // add all builders to the output
     return allOf(builders.stream().map(builder -> {
       JsonObject json = JsonHelper.serialize(ops, LootTableInjection.CODEC, builder.build()).getAsJsonObject();
-      JsonHelper.serializeConditions(json, builder.conditions);
+      // injections are a datapack registry here, loaded by Minecraft, so the conditions go where Fabric looks for them
+      if (builder.conditions.length > 0) {
+        json.add(ResourceConditions.CONDITIONS_KEY, JsonHelper.serialize(ResourceCondition.LIST_CODEC, List.<ResourceCondition>of(new NeoForgeConditions(List.of(builder.conditions)))));
+      }
       return saveJson(output, Identifier.fromNamespaceAndPath(domain, builder.path), json);
     }));
   }

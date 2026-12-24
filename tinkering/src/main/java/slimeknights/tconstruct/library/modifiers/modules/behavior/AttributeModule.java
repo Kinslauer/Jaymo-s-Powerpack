@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
+import slimeknights.tconstruct.TConstruct;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.core.Holder;
@@ -74,11 +75,15 @@ public record AttributeModule(Identifier unique, Holder<Attribute> attribute, Op
     return base.withSuffix('_' + slot.getSerializedName());
   }
 
-  /** Converts a list of slots to an array of UUIDs at each index */
-  public static Identifier[] slotsToIDs(Identifier name, Collection<EquipmentSlot> slots) {
-    Identifier[] slotIDs = new Identifier[slots.size()];
+  /** Stands in for the name of a module built in code without one; such a module is only written to JSON, and on load the name defaults to the modifier's ID */
+  private static final Identifier UNNAMED = TConstruct.getResource("unnamed");
+
+  /** Converts a list of slots to an array of IDs, indexed by slot ID so a subset of slots still fits */
+  public static Identifier[] slotsToIDs(@Nullable Identifier name, Collection<EquipmentSlot> slots) {
+    Identifier base = name == null ? UNNAMED : name;
+    Identifier[] slotIDs = new Identifier[EquipmentSlot.values().length];
     for (EquipmentSlot slot : slots) {
-      slotIDs[slot.getId()] = getID(name, slot);
+      slotIDs[slot.getId()] = getID(base, slot);
     }
     return slotIDs;
   }

@@ -114,10 +114,16 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
     if (optional) {
       builder.addCondition(new TagFilledCondition<>(nuggets));
     }
-    add("lustrous/" + name, builder.addCondition(new HasModifierLootCondition(ModifierIds.lustrous))
+    AddEntryLootModifier modifier = builder.addCondition(new HasModifierLootCondition(ModifierIds.lustrous))
       .addFunction(SetItemCountFunction.setCount(ContextIntProviders.between(2, 4)).build())
       .addFunction(ModifierBonusLootFunction.oreDrops(ModifierIds.lustrous, false).build())
       .addFunction(ApplyExplosionDecay.explosionDecay().build())
-      .build());
+      .build();
+    if (optional) {
+      // a missing tag is an error on load here, so another mod's ore is only read once its nugget tag has something in it
+      add("lustrous/" + name, modifier, new TagFilledCondition<>(nuggets));
+    } else {
+      add("lustrous/" + name, modifier);
+    }
   }
 }

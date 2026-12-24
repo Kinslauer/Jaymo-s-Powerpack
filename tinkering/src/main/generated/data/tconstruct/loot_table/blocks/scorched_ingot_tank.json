@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "tconstruct:tank"
+            ],
+            "source": "block_entity"
+          },
+          "name": "tconstruct:scorched_ingot_tank"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.common.data;
 
+import net.minecraft.data.DataProvider;
+import java.nio.file.Path;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.data.CachedOutput;
@@ -28,8 +30,12 @@ import java.util.concurrent.CompletableFuture;
 /** Data generator for someone-off JSON files used for command configuration */
 public class ConfigurationDataProvider extends GenericDataProvider {
   private final Map<Identifier, JsonObject> configuration = new LinkedHashMap<>();
+  /** Data folder, as these files sit straight under their namespace and a path provider always adds a folder */
+  private final Path dataRoot;
+
   public ConfigurationDataProvider(PackOutput output) {
     super(output, Target.DATA_PACK, "");
+    this.dataRoot = output.getOutputFolder(Target.DATA_PACK);
   }
 
   @Override
@@ -84,7 +90,7 @@ public class ConfigurationDataProvider extends GenericDataProvider {
     recipeType(removeNetheriteSmithing, RecipeType.SMITHING);
 
     // save all JSON
-    return allOf(configuration.entrySet().stream().map(entry -> saveJson(output, entry.getKey(), entry.getValue())));
+    return allOf(configuration.entrySet().stream().map(entry -> DataProvider.saveStable(output, entry.getValue(), entry.getKey().withSuffix(".json").resolveAgainst(dataRoot))));
   }
 
   @Override

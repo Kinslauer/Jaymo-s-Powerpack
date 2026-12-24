@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ceramics"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": [
+    "ceramics:clay_faucet",
+    "ceramics:clay_channel"
+  ],
+  "result": {
+    "amount": 500,
+    "fluid": "tconstruct:molten_clay"
+  },
+  "temperature": 450,
+  "time": 31
+}

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import slimeknights.mantle.data.loadable.field.ContextKey;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.core.HolderLookup;
@@ -37,7 +38,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericRegistryDataPr
   @Override
   public CompletableFuture<?> run(CachedOutput cache, HolderLookup.Provider registries) {
     addEquipment(registries);
-    return allOf(equipment.entrySet().stream().map(entry -> saveJson(cache, Identifier.fromNamespaceAndPath(modId, entry.getKey()), entry.getValue().serialize())));
+    return allOf(equipment.entrySet().stream().map(entry -> saveJson(cache, Identifier.fromNamespaceAndPath(modId, entry.getKey()), entry.getValue().serialize(registries))));
   }
 
   /** Creates a builder for the given entity */
@@ -98,7 +99,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericRegistryDataPr
   /** JSON entry for the given equipment entry */
   private record EquipmentJson(String[] entity, MobEquipment.Builder equipment, ICondition[] conditions) {
     /** Serializes this to JSON */
-    public JsonObject serialize() {
+    public JsonObject serialize(HolderLookup.Provider registries) {
       JsonObject json = new JsonObject();
       // serialize entity
       if (entity.length == 1) {
@@ -111,7 +112,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericRegistryDataPr
         json.add("entity", array);
       }
       // serialize equipment
-      json.add("equip", MobEquipment.LIST_LOADABLE.serialize(equipment.build()));
+      json.add("equip", MobEquipment.LIST_LOADABLE.serialize(equipment.build(), ContextKey.lookupContext(registries).build()));
       // serialize conditions
       if (conditions.length > 0) {
         json.add("neoforge:conditions", JsonHelper.serializeArray(ICondition.CODEC, conditions));

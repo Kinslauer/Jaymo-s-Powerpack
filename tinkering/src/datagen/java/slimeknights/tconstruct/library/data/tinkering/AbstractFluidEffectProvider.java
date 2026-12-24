@@ -71,7 +71,7 @@ public abstract class AbstractFluidEffectProvider extends GenericRegistryDataPro
   @Override
   public CompletableFuture<?> run(CachedOutput cache, HolderLookup.Provider registries) {
     addFluids(registries);
-    return allOf(entries.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), entry.getValue().build(entry.getKey()))));
+    return allOf(entries.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), entry.getValue().build(registries, entry.getKey()))));
   }
 
   /* Helpers */
@@ -319,7 +319,7 @@ public abstract class AbstractFluidEffectProvider extends GenericRegistryDataPro
 
     /** Builds the instance */
     @CheckReturnValue
-    private JsonObject build(Identifier id) {
+    private JsonObject build(HolderLookup.Provider registries, Identifier id) {
       JsonObject json = new JsonObject();
       if (!conditions.isEmpty()) {
         json.add("conditions", JsonHelper.serializeList(ICondition.CODEC, conditions));
@@ -329,7 +329,7 @@ public abstract class AbstractFluidEffectProvider extends GenericRegistryDataPro
       }
       FluidEffects effects = new FluidEffects(fluid, blockEffects, entityEffects, hidden);
       try {
-        FluidEffects.LOADABLE.serializeInto(effects, json);
+        FluidEffects.LOADABLE.serializeInto(effects, json, FluidEffectManager.contextBuilder(registries, id).build());
       } catch (Exception e) {
         throw new RuntimeException("Error serializing fluid effect ID " + id + " with value " + effects, e);
       }

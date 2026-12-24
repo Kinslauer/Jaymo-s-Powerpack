@@ -1,0 +1,31 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:item_abilities",
+      "abilities": [
+        "theoneprobe:probe_hand"
+      ],
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/held"
+      }
+    },
+    {
+      "type": "tconstruct:item_abilities",
+      "abilities": [
+        "theoneprobe:probe_head"
+      ],
+      "tool": {
+        "type": "mantle:tag",
+        "tag": "tconstruct:modifiable/armor/helmets"
+      }
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "theoneprobe"
+    }
+  ]
+}

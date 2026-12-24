@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tools.data;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
@@ -95,8 +97,8 @@ import static slimeknights.tconstruct.tools.TinkerToolParts.toughBinding;
 import static slimeknights.tconstruct.tools.TinkerToolParts.toughHandle;
 
 public class ToolDefinitionDataProvider extends AbstractToolDefinitionDataProvider {
-  public ToolDefinitionDataProvider(PackOutput packOutput) {
-    super(packOutput, TConstruct.MOD_ID);
+  public ToolDefinitionDataProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
+    super(packOutput, registries, TConstruct.MOD_ID);
   }
 
   @Override

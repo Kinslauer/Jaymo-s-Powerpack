@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import com.jaymostinkering.neo.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import com.jaymostinkering.neo.common.crafting.SizedIngredient;
@@ -23,8 +24,8 @@ import java.util.List;
 /** Builder for {@link ModifierRemovalRecipe} and {@link ExtractModifierRecipe} */
 @RequiredArgsConstructor(staticName = "removal")
 public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeBuilder<ModifierRemovalRecipeBuilder> {
-  private final Function5<String, SizedIngredient, List<SizedIngredient>, List<ItemStack>, IJsonPredicate<ModifierId>, ModifierRemovalRecipe> constructor;
-  private final List<ItemStack> leftovers = new ArrayList<>();
+  private final Function5<String, SizedIngredient, List<SizedIngredient>, List<ItemStackTemplate>, IJsonPredicate<ModifierId>, ModifierRemovalRecipe> constructor;
+  private final List<ItemStackTemplate> leftovers = new ArrayList<>();
   @Accessors(chain = true)
   @Setter
   private String name = "modifiers";
@@ -59,7 +60,7 @@ public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeB
 
   /** Adds a leftover stack to the recipe. */
   public ModifierRemovalRecipeBuilder addLeftover(ItemStack stack) {
-    leftovers.add(stack);
+    leftovers.add(ItemStackTemplate.fromNonEmptyStack(stack));
     return this;
   }
 
@@ -70,7 +71,7 @@ public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeB
 
   @Override
   public void save(RecipeOutput output) {
-    save(output, BuiltInRegistries.ITEM.getKey(leftovers.get(0).getItem()));
+    save(output, BuiltInRegistries.ITEM.getKey(leftovers.get(0).item().value()));
   }
 
   @Override

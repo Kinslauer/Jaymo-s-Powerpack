@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.data.material;
 
+import com.jaymostinkering.datagen.RegistryOwners;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.HolderSet;
 import com.jaymostinkering.neo.common.crafting.Ingredients;
@@ -64,10 +65,13 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
 
   /** Instruments, for the goat horn recipes */
   private HolderLookup.RegistryLookup<Instrument> instruments;
+  /** All registries, for naming the horn tag */
+  private HolderLookup.Provider registries;
 
   @Override
   protected void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) {
     this.instruments = registries.lookupOrThrow(Registries.INSTRUMENT);
+    this.registries = registries;
     addMaterialItems(output);
     addMaterialSmeltery(output);
   }
@@ -259,7 +263,7 @@ public class MaterialRecipeProvider extends BaseRecipeProvider implements IMater
     // goat horns
     // fallback recipe if mods add a new goat horn variant
     materialRecipe(output.withConditions(new TagCombinationCondition<>(List.of(InstrumentTags.GOAT_HORNS), TinkerTags.Instruments.VARIANT_HORNS)),
-      MaterialIds.horn, InstrumentIngredient.of(Items.GOAT_HORN, HolderSet.emptyNamed(instruments, TinkerTags.Instruments.VARIANT_HORNS)), 4, 1, folder + "horn/default");
+      MaterialIds.horn, InstrumentIngredient.of(Items.GOAT_HORN, RegistryOwners.tag(registries, TinkerTags.Instruments.VARIANT_HORNS)), 4, 1, folder + "horn/default");
     hornMaterial(output, Instruments.PONDER_GOAT_HORN, folder);
     hornMaterial(output, Instruments.SING_GOAT_HORN,   folder);
     hornMaterial(output, Instruments.SEEK_GOAT_HORN,   folder);

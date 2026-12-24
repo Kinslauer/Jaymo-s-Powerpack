@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:wires/lead"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:casting_table",
+  "cast": "#tconstruct:casts/multi_use/wire",
+  "cooling_time": 31,
+  "fluid": {
+    "amount": 45,
+    "tag": "c:molten_lead"
+  },
+  "result": {
+    "tag": "c:wires/lead"
+  }
+}

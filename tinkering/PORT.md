@@ -143,6 +143,50 @@ Effects and loot
   bleeding kills still count. Severing reads its looting level through the same event.
 - Tinkers' fluids never drown anything: 26.3 only drowns in the water tag, and `canDrownIn` is not asked.
 
+## Data: generated, not hand-kept
+
+Tinkers' data (recipes, tags, loot tables, advancements, materials, modifiers, tool definitions, fluid effects and the
+rest) comes from Tinkers' own data providers, which live in the `datagen` source set and run on Fabric's data
+generator: `gradlew runDatagen` (entry point `com.jaymostinkering.datagen.TinkeringDataGenerator`). The output is
+`src/main/generated` and is committed; rerun the task after changing a provider.
+
+- Mantle's bottle, bowl and potion transfers are generated too. Mantle's tags stay hand-kept in
+  `src/main/resources/data`; the four that Tinkers adds to (`mantle:gauges/attached`, `hides_gauge_amount`, `soup`,
+  the `replaceable` menu tag) are in `src/datagen/resources/tag_seeds` instead and the tag provider starts those tags
+  from the seed, since one jar can hold only one file per tag.
+- Left out: Tinkers' mock recipes and the melting-recipe dump command config (development helpers); the piggyback
+  pack's recipe and advancement (the pack is not part of this port); milk melting for skeletons and skulls until the
+  milk fluid exists (smeltery stage).
+- A tag that does not exist is a load error in 26.3 (it was an empty ingredient before), and recipes are a registry,
+  so one bad recipe stops the server from starting. So: `c:storage_blocks/amethyst` and `c:storage_blocks/quartz`
+  (Forge tags that the common tags on Fabric lack) are defined here with the vanilla blocks in them; the loot
+  modifiers for other mods' ores carry a load condition on their nugget tag (`neoforge:conditions` in the loot
+  modifier file, read by our loot modifier manager); loot table injections for other mods use
+  `fabric:load_conditions`.
+- Tag ingredients made in code hold Mantle's lazy tag set (tags are bound after everything else loads). A mixin on
+  `HolderSetCodec` writes any holder set that names a tag as that tag; without it they were written as empty lists.
+- Nothing that loads from data may build an `ItemStack`: item components are bound after recipes and reload
+  listeners have run. Loaders keep an `ItemStackTemplate` and make the stack on use (`ItemStackLoadable.*_TEMPLATE*`,
+  the fluid container ingredient, removal recipe leftovers, the edible, infinity and block item provider modules,
+  the cure effect, station layout icons); the castable lookup reads an output's item without making its stack.
+- Data that names registry entries (advancements, tool definitions, fluid effects, mob equipment, station layouts) is
+  written and read with registry access. `RegistryOwners` (datagen only) makes holders and tag sets for entries the
+  run does not create, such as the instrument tag, by reading a registry's owner from one of its entries by reflection.
+- Armour trim templates are listed item by item (there is no template tag); `LOGS_THAT_BURN`, `DYEABLE` and
+  `TRIM_TEMPLATES` tag entries are gone with their tags; compost chances are item components
+  (`tconstruct:compostable/chance_35` and `chance_40`); loot counts are whole-number ranges.
+- The five slime island advancements cannot be earned until the islands exist: an advancement naming a missing
+  structure fails to load. `AdvancementsProvider.SLIME_ISLANDS` turns the real criterion on in the slime island stage.
+- Fixed on the way (wrong in the 1.21 branch too): the silica glass block tag copied the pane tag; `HasComponentPredicate`
+  registered its registry instead of its loader; the projectile loot enchantment module named the wrong hook; both
+  material repair modules read their JSON nested under a key they are not written under; modifier redirects looked
+  for their target in the previous reload's modifiers; the modifier repair recipe asked for a recipe id that no
+  longer reaches recipes; the melting fuel and incremental recipe checks compared against the wrong empty value;
+  the attribute module failed on a missing name; registry aliases were added before their targets existed.
+- Known and harmless: at start vanilla warns that eleven material recipes "can't be placed due to empty ingredients"
+  (their ingredients are worked out from materials, which the recipe book cannot place); "No key layers in MapLike"
+  is vanilla reading the default `generator-settings`.
+
 ## Still to do
 
 - Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
@@ -156,15 +200,13 @@ Effects and loot
   the client block entity load event to `IBlockEntityExtension.onLoad`; register the item client extensions on the
   client (hand transform for tools and launchers, crossbow, multilayer and slimeskull armour models, the helmet
   charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
-- Data: `src/generated` is 1.20.1 data and must be regenerated or converted. Advancement item sub-predicates
-  (`tconstruct:tool`, `tconstruct:fluid_full`) go under the item predicate's `predicates` map; tinker heads must be
-  added to the firework star creeper shape, which is data in 26.3; ingredient JSON takes the forms above.
-- Data generators: `InstrumentIngredient.of` helpers need a registry-lookup version.
+- Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Milk fluid and its two
+  melting recipes come with the smeltery stage. Check in play that material ingredients show their items (the
+  recipe book warning above may mean the list is empty when first asked).
 - Slime island stage: Tinkers' NeoForge biome modifiers (geodes, cobalt ore, slime and terracube spawns) become
   Fabric `BiomeModifications` in code.
-- `TinkerData` reuses three component ids (`projectile_potion`, `sleeves_slot`, `spitting_time`) for two components
-  each; the second of each needs its own id. `GlowBlock` needs `noLootTable`.
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
   left-click and block drop stand-ins wired; the casting block entity should save its recipe id.
-- Nothing here has been run yet: every mixin target and access-widener line is unchecked until the mod boots. The
+- The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
+  and everything that needs a player (events, capabilities, tool behaviour) are unchecked until the client runs. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.

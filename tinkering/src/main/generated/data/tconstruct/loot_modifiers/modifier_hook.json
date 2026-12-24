@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:modifier_hook",
+  "conditions": [
+    {
+      "type": "tconstruct:block_or_entity"
+    }
+  ]
+}

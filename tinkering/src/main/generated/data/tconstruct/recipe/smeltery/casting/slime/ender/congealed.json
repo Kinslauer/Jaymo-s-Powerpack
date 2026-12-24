@@ -1,0 +1,8 @@
+{
+  "type": "tconstruct:casting_basin",
+  "cooling_time": 106,
+  "fluid": {
+    "tag": "tconstruct:ender_slime"
+  },
+  "result": "tconstruct:ender_congealed_slime"
+}

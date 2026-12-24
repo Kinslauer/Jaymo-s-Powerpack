@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "allomancy:brass_flakes"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "allomancy:brass_flakes",
+  "result": {
+    "amount": 30,
+    "tag": "c:molten_brass"
+  },
+  "temperature": 605,
+  "time": 31
+}

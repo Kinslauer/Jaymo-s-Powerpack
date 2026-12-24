@@ -46,14 +46,21 @@ public class SwappableModifierRecipe extends ModifierRecipe {
 
   /** Value of the modifier being swapped, distinguishing this recipe from others for the same modifier */
   private final SwappableVariant value;
-  /** Display component for the variant string */
-  @Getter
-  private final Component variant;
+  /** Display component for the variant string, made on first use as it reads the modifier and recipes can load before modifiers */
+  @Nullable
+  private Component variant;
 
   public SwappableModifierRecipe(List<SizedIngredient> inputs, Ingredient toolRequirement, int maxToolSize, ModifierId result, SwappableVariant value, @Nullable SlotCount slots, boolean allowCrystal) {
     super(inputs, toolRequirement, maxToolSize, result, new IntRange(1, 1), slots, allowCrystal, false);
     this.value = value;
-    this.variant = value.formatVariant(this.result);
+  }
+
+  /** Gets the display component for the variant string */
+  public Component getVariant() {
+    if (variant == null) {
+      variant = value.formatVariant(this.result);
+    }
+    return variant;
   }
 
   @Override
@@ -79,7 +86,7 @@ public class SwappableModifierRecipe extends ModifierRecipe {
 
     // do not allow adding the modifier if this variant is already present
     if (level > 0 && value.isPresent(tool, result)) {
-      return RecipeResult.failure(ALREADY_PRESENT, result.get().getDisplayName(), variant);
+      return RecipeResult.failure(ALREADY_PRESENT, result.get().getDisplayName(), getVariant());
     }
 
     // consume slots
@@ -147,7 +154,7 @@ public class SwappableModifierRecipe extends ModifierRecipe {
     }
     // if we already have it, ensure the variant is changing
     if (value.isPresent(tool, result)) {
-      return Component.translatable(ALREADY_PRESENT, this.result.get().getDisplayName(), variant);
+      return Component.translatable(ALREADY_PRESENT, this.result.get().getDisplayName(), getVariant());
     }
     return null;
   }

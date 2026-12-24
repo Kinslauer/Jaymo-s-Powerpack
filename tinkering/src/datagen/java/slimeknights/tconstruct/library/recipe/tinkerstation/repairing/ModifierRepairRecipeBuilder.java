@@ -35,6 +35,6 @@ public class ModifierRepairRecipeBuilder extends AbstractRecipeBuilder<ModifierR
 
   @Override
   public void save(RecipeOutput output, Identifier id) {
-    output.accept(id, new ModifierRepairTinkerStationRecipe(id, modifier, ingredient, repairAmount), buildOptionalAdvancement(output, id, "tinker_station"));
+    output.accept(id, new ModifierRepairTinkerStationRecipe(modifier, ingredient, repairAmount), buildOptionalAdvancement(output, id, "tinker_station"));
   }
 }

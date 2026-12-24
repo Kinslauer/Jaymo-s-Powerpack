@@ -1,5 +1,8 @@
 package com.jaymostinkering.neo.common.loot;
 
+import com.google.gson.JsonParseException;
+import com.jaymostinkering.neo.common.conditions.LookupConditionContext;
+import com.jaymostinkering.neo.common.conditions.ICondition;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -103,6 +106,14 @@ public final class LootModifierManager implements PreparableReloadListener {
       manager.getResource(file).ifPresentOrElse(resource -> {
         try (Reader reader = resource.openAsReader()) {
           JsonElement json = JsonParser.parseReader(reader);
+          // load conditions, as on NeoForge: a modifier for another mod's ore names tags that only exist beside that mod
+          if (json.isJsonObject() && json.getAsJsonObject().has(ICondition.CONDITIONS_KEY)) {
+            JsonElement conditions = json.getAsJsonObject().remove(ICondition.CONDITIONS_KEY);
+            List<ICondition> parsed = ICondition.LIST_CODEC.parse(ops, conditions).getOrThrow(JsonParseException::new);
+            if (!ICondition.conditionsMatched(parsed, new LookupConditionContext(registries))) {
+              return;
+            }
+          }
           IGlobalLootModifier.DIRECT_CODEC.parse(ops, json)
             .ifSuccess(modifier -> loaded.put(id, modifier))
             .ifError(error -> LOGGER.error("Couldn't parse loot modifier {}: {}", id, error.message()));

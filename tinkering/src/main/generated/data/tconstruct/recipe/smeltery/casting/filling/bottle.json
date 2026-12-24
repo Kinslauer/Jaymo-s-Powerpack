@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:table_potion_casting",
+  "bottle": "minecraft:glass_bottle",
+  "fluid": {
+    "amount": 250,
+    "tag": "c:potion"
+  },
+  "result": "minecraft:potion"
+}

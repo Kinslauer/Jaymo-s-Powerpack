@@ -196,10 +196,15 @@ public class ModifierManager extends SimpleJsonResourceReloadListener<JsonElemen
     for (Entry<ModifierId, ModifierId> redirect : redirects.entrySet()) {
       ModifierId from = redirect.getKey();
       ModifierId to = redirect.getValue();
-      if (!contains(to)) {
+      // look in the modifiers just read, the field still holds the last reload's
+      Modifier target = staticModifiers.get(to);
+      if (target == null) {
+        target = dynamicModifiers.get(to);
+      }
+      if (target == null) {
         log.error("Invalid modifier redirect {} as modifier {} does not exist", from, to);
       } else {
-        resolvedRedirects.put(from, get(to));
+        resolvedRedirects.put(from, target);
       }
     }
     // build final dynamic modifier map

@@ -1,5 +1,11 @@
 package slimeknights.tconstruct.common.data.advancement;
 
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.advancements.triggers.ImpossibleTrigger;
+import com.jaymostinkering.datagen.RegistryOwners;
+import com.mojang.serialization.JsonOps;
+import com.google.gson.JsonElement;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.core.ClientAsset;
@@ -125,6 +131,25 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
   private HolderGetter<Item> items;
   private HolderGetter<Block> blocks;
 
+  /** All registries, set when generation starts */
+  private HolderLookup.Provider registries;
+
+  /** Names a structure or loot table that is not made by this generator run, so only its key is known here */
+  private <T> Holder<T> reference(ResourceKey<T> key) {
+    return RegistryOwners.reference(registries, key);
+  }
+
+  /** Whether the slime island structures exist in this build. They arrive with world generation; an advancement naming a missing structure fails to load */
+  private static final boolean SLIME_ISLANDS = false;
+
+  /** Criterion for standing in the given slime island. Until the islands exist it can't be met, which keeps the advancements below it in place */
+  private Criterion<?> foundIsland(ResourceKey<Structure> island) {
+    if (!SLIME_ISLANDS) {
+      return CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance());
+    }
+    return PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(reference(island)));
+  }
+
   /** Wraps a single component predicate for an item predicate */
   private static <T extends DataComponentPredicate> DataComponentMatchers sub(DataComponentPredicate.Type<T> type, T predicate) {
     return DataComponentMatchers.Builder.components().partial(type, predicate).build();
@@ -140,7 +165,7 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
   protected BiConsumer<Identifier,WithConditions<Advancement>> conditionalConsumer;
 
   public AdvancementsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-    super(output, "advancements", registries);
+    super(output, "advancement", registries);
   }
 
   @Override
@@ -446,15 +471,15 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
     AdvancementHolder tinkersGadgetry = builder(TinkerCommons.tinkersGadgetry, resource("world/tinkers_gadgetry"), materialsAndYou, AdvancementType.TASK, builder ->
       builder.addCriterion("crafted_book", hasItem(TinkerCommons.tinkersGadgetry)));
     builder(TinkerWorld.slimeSapling.get(FoliageType.EARTH), resource("world/earth_island"), tinkersGadgetry, AdvancementType.GOAL, builder ->
-      builder.addCriterion("found_island", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(registries.getOrThrow(TinkerStructures.earthSlimeIsland)))));
+      builder.addCriterion("found_island", foundIsland(TinkerStructures.earthSlimeIsland)));
     AdvancementHolder skyslimeIsland = builder(TinkerWorld.slimeSapling.get(FoliageType.SKY), resource("world/sky_island"), tinkersGadgetry, AdvancementType.GOAL, builder ->
-      builder.addCriterion("found_island", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(registries.getOrThrow(TinkerStructures.skySlimeIsland)))));
+      builder.addCriterion("found_island", foundIsland(TinkerStructures.skySlimeIsland)));
     builder(TinkerWorld.slimeSapling.get(FoliageType.BLOOD), resource("world/blood_island"), tinkersGadgetry, AdvancementType.GOAL, builder ->
-      builder.addCriterion("found_island", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(registries.getOrThrow(TinkerStructures.bloodIsland)))));
+      builder.addCriterion("found_island", foundIsland(TinkerStructures.bloodIsland)));
     builder(TinkerWorld.slimeSapling.get(FoliageType.ENDER), resource("world/ender_island"), tinkersGadgetry, AdvancementType.GOAL, builder ->
-      builder.addCriterion("found_island", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(registries.getOrThrow(TinkerStructures.endSlimeIsland)))));
+      builder.addCriterion("found_island", foundIsland(TinkerStructures.endSlimeIsland)));
     builder(Items.CLAY_BALL, resource("world/clay_island"), tinkersGadgetry, AdvancementType.GOAL, builder ->
-      builder.addCriterion("found_island", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(registries.getOrThrow(TinkerStructures.clayIsland)))));
+      builder.addCriterion("found_island", foundIsland(TinkerStructures.clayIsland)));
     builder(TinkerCommons.slimeball.get(SlimeType.ICHOR), resource("world/slime_collector"), tinkersGadgetry, AdvancementType.TASK, builder -> {
       for (SlimeType type : SlimeType.values()) {
         builder.addCriterion(type.getSerializedName(), hasTag(type.getSlimeballTag()));
@@ -501,7 +526,7 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
     // internal advancements
     hiddenBuilder(resource("internal/starting_book"), ConfigEnabledCondition.SPAWN_WITH_BOOK, builder -> {
       builder.addCriterion("tick", CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty())));
-      builder.rewards(AdvancementRewards.Builder.loot(Holder.Reference.createStandAlone(registries.lookupOrThrow(Registries.LOOT_TABLE), ResourceKey.create(Registries.LOOT_TABLE, TConstruct.getResource("gameplay/starting_book")))));
+      builder.rewards(AdvancementRewards.Builder.loot(reference(ResourceKey.create(Registries.LOOT_TABLE, TConstruct.getResource("gameplay/starting_book")))));
     });
 
     // grant vanilla advancements
@@ -618,12 +643,15 @@ public class AdvancementsProvider extends GenericRegistryDataProvider {
         conditionals.add(new Conditional(id, advancement));
       }
     };
+    // advancements name items, structures and loot tables by registry key, so they are written with registry access
+    RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+    this.registries = registries;
     generate(registries);
     return allOf(Stream.concat(
-      advancements.stream().map(advancement -> saveJson(cache, advancement.id(), Advancement.CODEC, advancement.value())),
+      advancements.stream().map(advancement -> saveJson(cache, advancement.id(), Advancement.CODEC.encodeStart(ops, advancement.value()).getOrThrow())),
       conditionals.stream().map(conditional -> {
         // Minecraft loads advancements itself, so the conditions go where Fabric looks for them
-        JsonObject json = JsonHelper.serialize(Advancement.CODEC, conditional.advancement.carrier()).getAsJsonObject();
+        JsonObject json = Advancement.CODEC.encodeStart(ops, conditional.advancement.carrier()).getOrThrow().getAsJsonObject();
         json.add(ResourceConditions.CONDITIONS_KEY, JsonHelper.serialize(ResourceCondition.LIST_CODEC, List.<ResourceCondition>of(new NeoForgeConditions(conditional.advancement.conditions()))));
         return saveJson(cache, conditional.id, json);
       })

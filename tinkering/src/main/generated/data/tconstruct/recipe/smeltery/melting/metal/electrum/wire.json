@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:wires/electrum"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:wires/electrum",
+  "result": {
+    "amount": 45,
+    "tag": "c:molten_electrum"
+  },
+  "temperature": 760,
+  "time": 12
+}

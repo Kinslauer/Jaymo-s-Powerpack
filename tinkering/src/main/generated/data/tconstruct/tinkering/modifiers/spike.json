@@ -1,0 +1,15 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:item_abilities",
+      "abilities": [
+        "shield_disable"
+      ]
+    },
+    {
+      "type": "tconstruct:arrow_pierce",
+      "flat": 1
+    }
+  ]
+}

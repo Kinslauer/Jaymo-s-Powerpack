@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.common.data.loot;
 
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.predicates.NbtPredicate;
@@ -53,9 +54,10 @@ public class EntityLootTableProvider extends FabricEntityLootSubProvider {
       made.add(key);
       consumer.accept(key, table);
     });
-    // every Tinkers' entity that drops loot needs its table
+    // every Tinkers' mob needs its table; projectiles and the like are never killed for loot, as vanilla's own check has it
     List<Identifier> missing = BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
       .filter(entry -> TConstruct.MOD_ID.equals(entry.getKey().identifier().getNamespace()))
+      .filter(entry -> entry.getValue().getCategory() != MobCategory.MISC)
       .filter(entry -> entry.getValue().getDefaultLootTable().filter(table -> !made.contains(table)).isPresent())
       .map(entry -> entry.getKey().identifier())
       .toList();

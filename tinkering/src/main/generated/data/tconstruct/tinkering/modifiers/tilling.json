@@ -1,0 +1,27 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:item_ability_transform",
+      "ability": "till",
+      "require_ground": false,
+      "sound": "minecraft:item.hoe.till"
+    },
+    {
+      "type": "tconstruct:item_ability_walk_transform",
+      "ability": "till",
+      "radius": {
+        "each_level": 1.0,
+        "flat": 0.5
+      },
+      "sound": "minecraft:item.hoe.till"
+    },
+    {
+      "type": "tconstruct:show_offhand",
+      "mode": "disallow_broken"
+    },
+    {
+      "type": "tconstruct:show_interaction_source"
+    }
+  ]
+}

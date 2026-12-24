@@ -16,7 +16,7 @@ public class FunctionProvider extends GenericStringProvider {
   private final Map<Identifier,String> functions = new HashMap<>();
 
   public FunctionProvider(PackOutput output) {
-    super(output, Target.DATA_PACK, "functions", "mcfunction");
+    super(output, Target.DATA_PACK, "function", "mcfunction");
   }
 
   /** Generates all functions */
