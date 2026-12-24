@@ -361,15 +361,16 @@ public final class Storms {
 	}
 
 	/**
-	 * A thunderstorm gathering over (x, z) and staying there (a Storm Titan's fight, {@code titans.StormTitan}): it comes on
-	 * half gathered and doesn't drift. Null if the sky is already full.
+	 * A thunderstorm gathering over (x, z) and staying there (a Storm Titan's fight, {@code titans.StormTitan}; a Wind
+	 * user's Call the Storm, Jaymo's Powers' {@code WindCallStorm}): it comes on half gathered and doesn't drift. Null if
+	 * the sky is already full, or the world has no storms.
 	 */
 	public static @Nullable Storm over(ServerLevel level, double x, double z, float radius, int life) {
-		if (SERVER.size() >= MOST + 2) {
+		if (!stormy(level) || cells(level).size() >= MOST + 2) {
 			return null;
 		}
 		Storm s = new Storm(nextId(), Storm.THUNDER, x, z, 0.0, 0.0, radius, GATHER_TICKS / 2, life + GATHER_TICKS / 2);
-		SERVER.add(s);
+		cells(level).add(s);
 		return s;
 	}
 
