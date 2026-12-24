@@ -42,14 +42,12 @@ public class CastingRecipeLookup {
 
   /** Marks the given item as castable */
   public static void registerCastable(ItemLike item) {
-    INVALIDATOR.checkClear();
-    CASTABLE_ITEMS.put(item.asItem(), true);
+    INVALIDATOR.add(() -> CASTABLE_ITEMS.put(item.asItem(), true));
   }
 
   /** Marks the given tag as castable */
   public static void registerCastable(TagKey<Item> tag) {
-    INVALIDATOR.checkClear();
-    CASTABLE_TAGS.add(tag);
+    INVALIDATOR.add(() -> CASTABLE_TAGS.add(tag));
   }
 
   /** Marks the given item output as castable */

@@ -47,7 +47,6 @@ sourceSets.main.java {
 // screens and renderers (stage 3), the slime world (stage 4), and gadgets, books, the JEI plugin and the part texture
 // generator (stage 5).
 def laterClientStages = [
-	'slimeknights/tconstruct/smeltery/',
 	'slimeknights/tconstruct/world/',
 	'slimeknights/tconstruct/gadgets/',
 	'slimeknights/tconstruct/plugin/',
@@ -55,12 +54,10 @@ def laterClientStages = [
 	'slimeknights/tconstruct/library/client/data/',
 	'slimeknights/tconstruct/tools/data/',
 	'slimeknights/tconstruct/shared/client/ClientGeneratePartTexturesCommand.java',
-	// stage 3: block models of the tanks, casting blocks and connected glass, and what only they draw with
+	// block models of the tanks and casting blocks, still to port
 	'slimeknights/tconstruct/library/client/model/block/',
 	'slimeknights/tconstruct/library/client/model/UniqueGuiModel.java',
 	'slimeknights/tconstruct/library/client/model/tools/MaterialBlockModel.java',
-	'slimeknights/tconstruct/library/client/RenderUtils.java',
-	'slimeknights/tconstruct/library/client/TinkerRenderTypes.java',
 	// stage 5: armour drawn on the body, the hand a tool is held in, the shield banner textures and the part
 	// texture generator's material settings
 	'slimeknights/tconstruct/library/client/armor/',

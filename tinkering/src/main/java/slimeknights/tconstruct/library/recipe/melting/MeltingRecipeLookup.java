@@ -62,8 +62,7 @@ public class MeltingRecipeLookup {
     if (meltingFrozen) {
       return;
     }
-    CACHE.checkClear();
-    FLUIDS.add(new MeltingFluid(ingredient, result, temperature));
+    CACHE.add(() -> FLUIDS.add(new MeltingFluid(ingredient, result, temperature)));
   }
 
   /** Logic to find a fluid for a given item */

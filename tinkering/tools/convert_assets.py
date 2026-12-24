@@ -59,6 +59,8 @@ FLAT_TYPES = {"tconstruct:tool", "tconstruct:material", "mantle:item_layer", "tc
 # display context NeoForge let Tinkers add for thrown tools; the tool item model takes it as a setting instead
 THROWN = "tconstruct:thrown"
 # the other added display contexts, by the vanilla context each fell back to
+# contexts Tinkers registered as showing large tools in their small form
+SMALL_TOOL_CONTEXTS = {"tconstruct:melter", "tconstruct:casting_basin", "tconstruct:casting_table"}
 DISPLAY_CONTEXTS = {"tconstruct:table": "none", "tconstruct:melter": "none", "tconstruct:casting_basin": "none", "tconstruct:casting_table": "fixed", "tconstruct:fluid_cannon": "fixed"}
 # The upstream generated folder was last written before the soups, potion and powder snow fluids moved to Mantle.
 # Fluid texture files for fluids Mantle now owns are left out, and textures that moved with them are renamed.
@@ -509,7 +511,10 @@ class Converter:
     def item_list(self, data):
         """Lists of items shown on a block name the display context to show them in."""
         if isinstance(data, dict):
-            return {key: DISPLAY_CONTEXTS.get(value, value) if key == "transform" and isinstance(value, str) else self.item_list(value) for key, value in data.items()}
+            converted = {key: DISPLAY_CONTEXTS.get(value, value) if key == "transform" and isinstance(value, str) else self.item_list(value) for key, value in data.items()}
+            if data.get("transform") in SMALL_TOOL_CONTEXTS:
+                converted["small_tools"] = True
+            return converted
         if isinstance(data, list):
             return [self.item_list(value) for value in data]
         return data
