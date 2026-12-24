@@ -18808,3 +18808,24 @@ Not tested in game: only built by the PR checks.
 ## 0.38.11 (2026-12-24): credits: Honor City's harbours (#4094)
 
 - Nevas Buildings (Syphon) is named in the credits screen beside Silveran666 for Honor City.
+
+## 0.38.12 (2026-12-24): Wind: Call the Storm (#4089)
+
+- **Call the Storm** (Andy's pick from Integrated Superheroes' weather control, our own code): in the Tempest mode, Sneak + B
+  pulls a real thunderstorm over the spot you aim at, up to 64 blocks off. It comes in half gathered, sits there for two
+  minutes without drifting, and rains (or snows, in a cold land) and strikes lightning as any storm does. Three minutes'
+  cooldown and a good bite of hunger. It needs open sky over the spot, the Overworld or Solmere, and room in the sky; it does
+  nothing without Jaymo's Kingdoms.
+- Call Lightning (Stormbound B) now also works under a storm cell's thunder, not only in vanilla's thunderstorms, so it works
+  under a storm you called.
+- Code: `WindCallStorm`, `WindPower` (Zephyr's key), `WindModes#callLightning`; Kingdoms `Storms#over` now puts the cell in
+  the world it's called in. Built by CI; not played.
+
+## 0.38.13 (2026-12-24): Throw a friend at a foe (#4090)
+
+- **Throw a friend** (Andy's pick from Integrated Superheroes, our own code): crouch as a friend's grapple reaches you and
+  you're taken up willing instead of grabbed. They can throw you (Sneak + use, as any throw) half again as far as anyone
+  else, and the first creature you reach in flight takes your weight as a heavy blow (more the faster you fly) and is
+  knocked on. The fall and any wall don't hurt you. A Z Fighter's or a Solmeri's fists throw harder, so their friends hit
+  harder. Mash Sneak to get down, as from any hold.
+- Code: `FriendThrow`, `Seize` (willing hold and throw). Built by CI; not played.

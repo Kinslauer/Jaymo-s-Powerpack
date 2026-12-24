@@ -30531,3 +30531,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - The city is now a square of five by five structures (`honor_city_0_0` to `honor_city_4_4`), and its spot in the far ocean wants open
   water 420 blocks round (was 330), so in a world that has made part of the city already the rest would not meet it.
 - Built and tested by game tests; not seen in a client.
+
+## 0.25.35 (2026-12-24): Storms: a standing storm can be called on Solmere (#4089)
+
+- A storm that gathers over one spot (a Storm Titan's, or Wind's new Call the Storm) now forms in the world it's called in, so
+  it works on Solmere as well as the Overworld. Built by CI; not played.
