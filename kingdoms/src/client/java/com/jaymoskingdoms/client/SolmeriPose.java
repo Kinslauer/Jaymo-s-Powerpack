@@ -139,7 +139,7 @@ public final class SolmeriPose {
 		float cruise = Mth.clamp(throttle / CRUISE_FULL, 0.0F, 1.0F);
 		fr.cruise = cruise;
 		drift(player, f, dt, partialTicks);
-		if (fr.weight > 0.0F && (player.swinging || player.isUsingItem())) {
+		if (fr.weight > 0.0F && (player.getSwingAnimation(partialTicks) > 0.0F || player.isUsingItem())) {
 			goTo(f, 0, HAND_HOLD);
 		}
 		idles(f, dt, flying);
