@@ -30274,3 +30274,8 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 ## 0.25.18 (2026-12-24): Snowmen stay where they were made (#4067)
 
 - A snowman or snow golem made on a roof or a wall is no longer put down in the street.
+
+## 0.25.19 (2026-12-24): Avalanches at the foot of a slope (#4068)
+
+- An avalanche catches people all the way down the slope. Before, it passed over anyone more than 12 blocks below where it started.
+- A Cryokinesis user can bring one down on purpose.

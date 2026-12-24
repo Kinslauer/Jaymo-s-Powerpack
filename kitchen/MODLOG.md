@@ -5346,3 +5346,8 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - With Jaymo's Powers, a Cryokinesis user can wake a snowman, raise one out of the snow, ride it and make it taller. Snowmen woken with a pumpkin are as they were.
 - Riding a snowman, tap Sneak to get down.
+
+## 0.10.8 (2026-12-24): Snow clashes with more than snow (#4068)
+
+- With Jaymo's Powers, a Cryokinesis user's big snowball can lock in the air with fireballs, cannonballs, siege stones and ki blasts.
+- Falling snow covers old snowball tracks again.

@@ -18728,3 +18728,14 @@ Not tested in game: only built by the PR checks.
 - Riding one, you gather its big snowball twice as fast, and Sneak + R puts another ball under it.
 - Your Blizzard raises two to four of its own. They go when it does.
 - Rime has the snowmen too: Sneak + tap Z, and Sneak + V when riding.
+
+## 0.38.2 (2026-12-24): Cryokinesis: clashes, avalanches and tracks (#4068)
+
+- A giant snowball or an Ice Throw can lock in the air with something big coming at you: another ball, a ki blast, a fireball, a cannonball or a siege stone. Push with W, A, S and D; the winner's flies on at the other.
+- The Ice Throw really flies now, and hits when it gets there.
+- Frost Breath joins beam clashes against Wind Whistle, Smoke Jet, ki waves and spell beams. Mash its key. Win and they're frozen through, or only buried in snow in Snow mode.
+- Sprint + X on a snowy slope brings the snow above you down as an avalanche, once every ability is learned. It parts round you and passes your friends. It shares the Ice Wall's wait.
+- Your Blizzard's snow drifts, deepest behind walls, and near a snowy slope it sets off an avalanche away from you.
+- Ice Slide packs a track in snow. You're faster on packed snow and on your own track, and anyone else hurrying over it slips. Sneak to cross safely.
+- Lying in a snow angel while freezing counts toward Cryokinesis' calling.
+- Rime has all of it too. Its avalanche is Sprint + B.
