@@ -122,7 +122,12 @@ final class EagleDay extends Goal implements EagleMind.Ours {
 		double flat = this.aim.subtract(this.mob.position()).horizontalDistance();
 		// (high enough to clear what stands round it: a cliff, a wall, the next tree)
 		double over = level.canSeeSky(BlockPos.containing(this.aim).above()) ? OVER_IT : 1.0;
-		this.mind.fly(flat > 1.0 ? this.aim.add(0.0, over, 0.0) : this.aim, flat > 4.0 ? EagleMind.PACE : EagleMind.PACE * 0.6);
+		if (flat <= 1.0 && Math.abs(this.mob.getY() - this.aim.y) < 0.5) {
+			// (just over it: it lets go of the air, and settles)
+			this.mind.drop();
+		} else {
+			this.mind.fly(flat > 1.0 ? this.aim.add(0.0, over, 0.0) : this.aim, flat > 4.0 ? EagleMind.PACE : EagleMind.PACE * 0.6);
+		}
 		if (this.mob.isInWater()) {
 			this.aim = null;
 		} else if (this.mob.onGround()) {

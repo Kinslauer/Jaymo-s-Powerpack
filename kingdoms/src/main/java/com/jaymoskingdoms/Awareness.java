@@ -207,6 +207,7 @@ public final class Awareness {
 		Double reach = SOUNDS.get(event);
 		Entity source = context == null ? null : context.sourceEntity();
 		ShyDeer.startled(level, event, at, source);
+		com.jaymoskingdoms.wild.SnakeWays.heard(level, event, at);
 		Hearing.Kind kind = event == GameEvent.EXPLODE || event == GameEvent.LIGHTNING_STRIKE ? Hearing.Kind.BLAST : Hearing.Kind.ACTION;
 		// (a thrown thing, a rock or a snowball, not an arrow: the townsfolk go and look at it, Curiosity)
 		boolean thrownLanded = false;

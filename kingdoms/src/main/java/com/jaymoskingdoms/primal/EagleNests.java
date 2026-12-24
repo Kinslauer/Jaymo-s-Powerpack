@@ -65,6 +65,11 @@ public final class EagleNests {
 		return BlockPos.betweenClosed(nest.offset(-1, 0, -1), nest.offset(1, 0, 1));
 	}
 
+	/** Whether {@code mob} is a chick with a nest: up a tree or a cliff is where it belongs. */
+	public static boolean nestling(Mob mob) {
+		return mob.isBaby() && mob.hasAttached(EagleMind.NEST);
+	}
+
 	/** The young of the nest. */
 	static List<Mob> chicks(ServerLevel level, BlockPos nest) {
 		return level.getEntitiesOfClass(Mob.class, new AABB(nest).inflate(4.0), m -> m.isBaby() && m.isAlive() && eagle(m));
@@ -78,6 +83,21 @@ public final class EagleNests {
 	private static boolean by(Mob m, BlockPos nest) {
 		BlockPos own = m.getAttached(EagleMind.NEST);
 		return own != null && own.closerThan(nest, 3.0);
+	}
+
+	/** Whether {@code state} is a nest with eggs in it. */
+	public static boolean eggsIn(BlockState state) {
+		return state.is(PrimalEagles.NEST) && state.getValue(EagleNest.EGGS) > 0;
+	}
+
+	/** {@code by} takes an egg out of the nest at {@code pos}, and its birds go for it. */
+	public static void eggTaken(ServerLevel level, BlockPos pos, LivingEntity by) {
+		BlockState state = level.getBlockState(pos);
+		if (eggsIn(state)) {
+			int left = state.getValue(EagleNest.EGGS) - 1;
+			level.setBlock(pos, state.setValue(EagleNest.EGGS, left).setValue(EagleNest.HATCH, left == 0 ? 0 : state.getValue(EagleNest.HATCH)), 3);
+			robbed(level, pos, by);
+		}
 	}
 
 	/** Whether there are eggs or young in it. */

@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * could have spawned anyway (dark enough, its own ground), and with no such ground near it isn't spawned at all
  * ({@link #turnedAway}, from {@code NaturalSpawnerMixin}).</li>
  * <li><b>Kept up</b> (e1, e2, {@link #keptUp}): a castle's archer posts on its walls and towers, anyone aboard a ship, the
- * sky folk's land, and anything over water or open air (a dock, a ship, a sky island).</li>
+ * sky folk's land, an eagle's chick in its nest, and anything over water or open air (a dock, a ship, a sky island).</li>
  * <li><b>Already up there</b> (u1, {@link #tick}): one who has stood about on a roof for {@link #IDLE_TICKS} with nothing to
  * do walks down to the ground, the way it walks anywhere ({@link Stranded} lets its path take the drop). Never put there.
  * Anyone fighting, chasing or fleeing is left alone, so a fight taken up a roof stays up there.</li>
@@ -144,9 +144,9 @@ public final class OffRoofs {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
-	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, or at one of a castle's archer posts. */
+	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, a chick in an eagle's nest, or at one of a castle's archer posts. */
 	static boolean keptUp(ServerLevel level, Mob mob, BlockPos feet) {
-		if (com.jaymoskingdoms.sailing.Ships.aboard(mob) != null) {
+		if (com.jaymoskingdoms.sailing.Ships.aboard(mob) != null || com.jaymoskingdoms.primal.EagleNests.nestling(mob)) {
 			return true;
 		}
 		for (BlockPos post : posts(level.getServer())) {

@@ -1,0 +1,17 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "naturalist:great_white_shark",
+			"required": false
+		},
+		{
+			"id": "cubeanimals:shark",
+			"required": false
+		},
+		{
+			"id": "alexsmobs:hammerhead_shark",
+			"required": false
+		}
+	]
+}

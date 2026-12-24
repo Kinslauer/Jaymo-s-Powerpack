@@ -340,6 +340,12 @@ final class WildYear {
 		}
 	}
 
+	/** {@code m} has stripped the bush at {@code pos}: it may carry its seeds. */
+	static void ate(Mob m, BlockPos pos) {
+		BERRIES.put(m, pos.immutable());
+		BERRY_AT.put(m, m.level().getGameTime());
+	}
+
 	/** One that's been at a berry bush leaves a new one where it wanders, now and then. */
 	private static void seeds(ServerLevel level, Mob m) {
 		BlockPos at = m.blockPosition();

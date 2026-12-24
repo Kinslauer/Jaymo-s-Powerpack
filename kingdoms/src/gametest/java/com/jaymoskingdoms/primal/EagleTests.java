@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.primal;
 
+import com.jaymoskingdoms.wild.FedPredators;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The harpy and Philippine eagles ({@link WildEagle}) and their nests: the snatch, the way home, the theft and the hatching. */
 public final class EagleTests {
@@ -58,13 +60,19 @@ public final class EagleTests {
 		BlockPos nest = nest(helper, 0);
 		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));
 		eagle.mind.nest(nest);
+		// (fed, so it doesn't go after the animals of the tests beside this one)
+		FedPredators.feed(eagle);
 		eagle.mind.takeOff();
 		boolean[] flown = {false};
-		helper.onEachTick(() -> flown[0] |= eagle.getY() > nest.getY() + 4.0);
+		double[] near = {Double.MAX_VALUE};
+		helper.onEachTick(() -> {
+			flown[0] |= eagle.getY() > nest.getY() + 4.0;
+			near[0] = flown[0] ? Math.min(near[0], Math.sqrt(eagle.distanceToSqr(Vec3.atCenterOf(nest)))) : near[0];
+		});
 		helper.succeedWhen(() -> {
 			if (!flown[0] || eagle.way().aloft() || !eagle.blockPosition().closerThan(nest, 1.5)) {
-				throw helper.assertionException("it should have flown (%s) and be sitting at %s, not %s at %s", flown[0], nest, eagle.way(),
-					eagle.blockPosition());
+				throw helper.assertionException("it should have flown (%s) and be sitting at %s, not %s at %s (nearest since: %s, nest: %s, after: %s, over: %s)", flown[0],
+					nest, eagle.way(), eagle.blockPosition(), near[0], eagle.mind.nest(), eagle.getTarget(), eagle.mind.wheeling());
 			}
 		});
 	}

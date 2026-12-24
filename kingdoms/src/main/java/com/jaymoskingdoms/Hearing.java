@@ -553,6 +553,7 @@ public final class Hearing {
 					noise(level, at, WHISTLE, player.getUUID(), Kind.CALL);
 				}
 				Curiosity.whistled(player);
+				com.jaymoskingdoms.wild.SnakeWays.whistled(level, at);
 				// (the horse whistle, now the wheel's Whistle: Andy, "freeing that bind")
 				com.jaymoskingdoms.equestrian.Bonding.whistled(player);
 				// an Emberborn at a lava sea calls a Nethermaw over

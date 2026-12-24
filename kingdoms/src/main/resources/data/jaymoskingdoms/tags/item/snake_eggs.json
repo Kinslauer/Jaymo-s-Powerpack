@@ -1,0 +1,10 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:turtle_egg",
+		"jaymoskingdoms:harpy_eagle_egg",
+		"jaymoskingdoms:philippine_eagle_egg",
+		"jaymoskingdoms:golden_eagle_egg",
+		"jaymoskingdoms:bald_eagle_egg"
+	]
+}

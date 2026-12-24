@@ -213,7 +213,7 @@ public final class WolfStalkers {
 	/** A wolf that may stalk at all: wild, grown, free, awake, armed, not on Peaceful. */
 	static boolean able(Mob wolf) {
 		return wolf.isAlive() && !wolf.isBaby() && !tamed(wolf) && !wolf.isLeashed()
-			&& !wolf.isPassenger() && !wolf.isVehicle() && wolf.level().getDifficulty() != Difficulty.PEACEFUL && !wolf.isSleeping()
+			&& !wolf.isPassenger() && !wolf.isVehicle() && wolf.level().getDifficulty() != Difficulty.PEACEFUL && !wolf.isSleeping() && !Postures.held(wolf)
 			&& wolf.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
 	}
 
@@ -701,14 +701,14 @@ public final class WolfStalkers {
 			}
 			if (watched) {
 				s.seenAt = now;
-				if (d <= SPOTTED_RUSH && StalkWays.mayRush(s, quarry)) {
+				if (d <= SPOTTED_RUSH && StalkWays.mayRush(s, quarry) && LionPride.mayRush(this.wolf)) {
 					rush(level, s, quarry);
 				} else {
 					s.frozenUntil = now + FREEZE_TICKS;
 				}
 				return;
 			}
-			if (d <= RUSH_RANGE && StalkWays.mayRush(s, quarry)
+			if (d <= RUSH_RANGE && StalkWays.mayRush(s, quarry) && LionPride.mayRush(this.wolf)
 				&& (turnedAway(quarry, this.wolf) || busy(quarry) || !visible(quarry, this.wolf) || now - s.since > PATIENCE_TICKS)) {
 				rush(level, s, quarry);
 				return;
@@ -835,8 +835,8 @@ public final class WolfStalkers {
 					level.playSound(null, o.wolf.blockPosition(),
 						SoundEvents.WOLF_SOUNDS.get(WolfSoundVariants.SoundSet.ANGRY).adultSounds().growlSound().value(),
 						SoundSource.HOSTILE, growled ? 0.6F : 1.0F, pitch);
-				} else {
-					// a big cat or a bear: its own voice
+				} else if (!LionPride.cries(level, o.wolf)) {
+					// a big cat or a bear: its own voice (a maned lion roars)
 					o.wolf.playAmbientSound();
 				}
 				growled = true;
