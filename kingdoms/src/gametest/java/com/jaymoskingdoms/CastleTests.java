@@ -111,6 +111,8 @@ public final class CastleTests {
 				final StructureTemplate t = manager.get(part.template()).orElse(null);
 				check(helper, t != null && t.getSize().getX() > 0, "%s lacks %s", e.getKey().identifier(), part.template());
 				check(helper, reach(site, part.dx(), true) + t.getSize().getX() / 2 + 1 <= MapBuilds.REACH && reach(site, part.dz(), false) + t.getSize().getZ() / 2 + 1 <= MapBuilds.REACH, "%s reaches too far", part.template());
+				// (the game keeps every template it has read, and all of them at once are more than the tests' memory)
+				manager.remove(part.template());
 			}
 		}
 		check(helper, builds >= 25, "only %s builds", builds);

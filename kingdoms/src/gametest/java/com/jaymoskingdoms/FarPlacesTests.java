@@ -132,6 +132,7 @@ public final class FarPlacesTests {
 			for (final var block : BuiltInBlocks.of(t)) {
 				hall.put(block.pos().offset(corner), block.state());
 			}
+			helper.getLevel().getServer().getStructureTemplateManager().remove(part.template());
 		}
 		// the Judge, where they wake, the master, the fortune teller, the ring's middle and rim, and the hall's ends
 		for (final double[] at : new double[][] {{0.5, -3.5}, {0.5, 5.5}, {-16.5, 33.5}, {2.5, 67.5}, {2.5, 49.5}, {14.5, 49.5}, {-9.5, 49.5}, {2.5, -28.5}, {-15.5, -27.5}, {20.5, 62.5}}) {
@@ -386,6 +387,7 @@ public final class FarPlacesTests {
 				final BlockPos corner = middle.offset(new BlockPos(x, -part.ground(), z).rotate(turn));
 				t.placeInWorld(level, corner, corner, new StructurePlaceSettings().setRotation(turn), level.getRandom(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 			}
+			site.parts.forEach(p -> level.getServer().getStructureTemplateManager().remove(p.template()));
 			for (final int[] hub : new int[][] {{-50, 26, 1}, {-50, 12, 1}, {-28, 26, -1}, {-28, 12, -1}}) {
 				final BlockPos pos = middle.offset(new BlockPos(hub[0], 10, hub[1]).rotate(turn)), stone = middle.offset(new BlockPos(hub[0] + hub[2] * 4, 4, hub[1]).rotate(turn));
 				final Direction in = turn.rotate(hub[2] > 0 ? Direction.EAST : Direction.WEST);
