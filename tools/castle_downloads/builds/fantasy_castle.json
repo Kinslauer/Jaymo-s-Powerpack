@@ -1,0 +1,36 @@
+{
+ "area": "area/fantasy",
+ "origin": [
+  480,
+  30,
+  -400
+ ],
+ "box": [
+  545,
+  664,
+  -338,
+  -50
+ ],
+ "bottom": 62,
+ "top": 278,
+ "ground": 81,
+ "id": "jaymoskingdoms:download/fantasy_castle/",
+ "name": "fantasy_castle",
+ "out": "out/fantasy_castle",
+ "chunk_entities": [
+  "/tmp/tzu/fantasy/up_e"
+ ],
+ "blend": 20,
+ "close": 8,
+ "margin": 3,
+ "rise": 10,
+ "floating": 9000,
+ "seat": [
+  593,
+  639,
+  101,
+  112,
+  -173,
+  -140
+ ]
+}

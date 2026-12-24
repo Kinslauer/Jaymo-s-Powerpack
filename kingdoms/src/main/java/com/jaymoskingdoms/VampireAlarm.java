@@ -95,6 +95,10 @@ public final class VampireAlarm {
 
 	/** {@code vampire} just bit {@code victim}: whoever sees it takes alarm. */
 	static void seen(ServerLevel level, PathfinderMob vampire, LivingEntity victim) {
+		if (CastleCourts.known(vampire)) {
+			// (a vampire court on its own land: everyone there knows, and nobody dares)
+			return;
+		}
 		long now = level.getGameTime();
 		boolean cried = now - CRIED.getOrDefault(vampire.getUUID(), Long.MIN_VALUE / 2) < CRY_GAP;
 		boolean called = false;

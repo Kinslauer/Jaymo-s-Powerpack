@@ -1,0 +1,149 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/stonehill",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 20,
+  "quarter": [
+    1,
+    1
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_0_0",
+      "ground": 23,
+      "dx": -62,
+      "dz": -61
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_1_0",
+      "ground": 23,
+      "dx": -14,
+      "dz": -61
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_2_0",
+      "ground": 23,
+      "dx": 34,
+      "dz": -61
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_3_0",
+      "ground": 23,
+      "dx": 72,
+      "dz": -61
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_0_1",
+      "ground": 23,
+      "dx": -62,
+      "dz": -13
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_1_1",
+      "ground": 23,
+      "dx": -14,
+      "dz": -13,
+      "seat": [
+        -26,
+        26,
+        -21,
+        -1,
+        37,
+        1
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_2_1",
+      "ground": 23,
+      "dx": 34,
+      "dz": -13
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_3_1",
+      "ground": 23,
+      "dx": 72,
+      "dz": -13
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_0_2",
+      "ground": 23,
+      "dx": -62,
+      "dz": 35
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_1_2",
+      "ground": 23,
+      "dx": -14,
+      "dz": 35
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_2_2",
+      "ground": 23,
+      "dx": 34,
+      "dz": 35
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_3_2",
+      "ground": 23,
+      "dx": 72,
+      "dz": 35
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_0_3",
+      "ground": 23,
+      "dx": -62,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_1_3",
+      "ground": 23,
+      "dx": -14,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_2_3",
+      "ground": 23,
+      "dx": 34,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/stonehill_3_3",
+      "ground": 23,
+      "dx": 72,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/house_1_0_0",
+      "ground": 7,
+      "dx": -116,
+      "dz": -62
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/house_2_0_0",
+      "ground": 7,
+      "dx": -123,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/house_3_0_0",
+      "ground": 7,
+      "dx": -119,
+      "dz": 64
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/house_0_0_0",
+      "ground": 7,
+      "dx": 114,
+      "dz": -39
+    },
+    {
+      "template": "jaymoskingdoms:download/stonehill/house_4_0_0",
+      "ground": 7,
+      "dx": 127,
+      "dz": 38
+    }
+  ]
+}

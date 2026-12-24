@@ -1,0 +1,12 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:pink_castle_cave",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:cave_middle",
+    "share": 0.45
+  }
+}

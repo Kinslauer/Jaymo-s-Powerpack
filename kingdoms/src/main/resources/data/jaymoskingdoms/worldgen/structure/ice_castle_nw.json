@@ -1,0 +1,299 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/ice_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 16,
+  "quarter": [
+    0,
+    0
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_0",
+      "ground": 19,
+      "dx": -94,
+      "dz": -133
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_0",
+      "ground": 19,
+      "dx": -46,
+      "dz": -133
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_0",
+      "ground": 19,
+      "dx": 2,
+      "dz": -133
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_0",
+      "ground": 19,
+      "dx": 50,
+      "dz": -133
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_0",
+      "ground": 19,
+      "dx": 96,
+      "dz": -133
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_1",
+      "ground": 19,
+      "dx": -94,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_1",
+      "ground": 19,
+      "dx": -46,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_1",
+      "ground": 19,
+      "dx": 2,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_1",
+      "ground": 19,
+      "dx": 50,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_1",
+      "ground": 19,
+      "dx": 96,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_2",
+      "ground": 19,
+      "dx": -94,
+      "dz": -37
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_2",
+      "ground": 19,
+      "dx": -46,
+      "dz": -37
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_2",
+      "ground": 19,
+      "dx": 2,
+      "dz": -37
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_2",
+      "ground": 19,
+      "dx": 50,
+      "dz": -37
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_2",
+      "ground": 19,
+      "dx": 96,
+      "dz": -37
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_3",
+      "ground": 19,
+      "dx": -94,
+      "dz": 11
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_3",
+      "ground": 19,
+      "dx": -46,
+      "dz": 11
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_3",
+      "ground": 19,
+      "dx": 2,
+      "dz": 11,
+      "seat": [
+        -38,
+        67,
+        -35,
+        36,
+        94,
+        33
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_3",
+      "ground": 19,
+      "dx": 50,
+      "dz": 11
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_3",
+      "ground": 19,
+      "dx": 96,
+      "dz": 11
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_4",
+      "ground": 19,
+      "dx": -94,
+      "dz": 59
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_4",
+      "ground": 19,
+      "dx": -46,
+      "dz": 59
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_4",
+      "ground": 19,
+      "dx": 2,
+      "dz": 59
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_4",
+      "ground": 19,
+      "dx": 50,
+      "dz": 59
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_4",
+      "ground": 19,
+      "dx": 96,
+      "dz": 59
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_5",
+      "ground": 19,
+      "dx": -94,
+      "dz": 107
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_5",
+      "ground": 19,
+      "dx": -46,
+      "dz": 107
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_5",
+      "ground": 19,
+      "dx": 2,
+      "dz": 107
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_5",
+      "ground": 19,
+      "dx": 50,
+      "dz": 107
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_4_5",
+      "ground": 19,
+      "dx": 96,
+      "dz": 107
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_0_6",
+      "ground": 19,
+      "dx": -94,
+      "dz": 144
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_1_6",
+      "ground": 19,
+      "dx": -46,
+      "dz": 144
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_2_6",
+      "ground": 19,
+      "dx": 2,
+      "dz": 144
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/ice_castle_3_6",
+      "ground": 19,
+      "dx": 50,
+      "dz": 144
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_0_0_0",
+      "ground": 7,
+      "dx": -143,
+      "dz": -149
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_11_0_0",
+      "ground": 7,
+      "dx": -152,
+      "dz": -88
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_1_0_0",
+      "ground": 5,
+      "dx": -148,
+      "dz": -19
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_7_0_0",
+      "ground": 6,
+      "dx": -153,
+      "dz": 39
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_8_0_0",
+      "ground": 6,
+      "dx": -149,
+      "dz": 92
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_9_0_0",
+      "ground": 7,
+      "dx": -156,
+      "dz": 148
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_10_0_0",
+      "ground": 7,
+      "dx": 147,
+      "dz": -143
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_2_0_0",
+      "ground": 7,
+      "dx": 152,
+      "dz": -85
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_3_0_0",
+      "ground": 7,
+      "dx": 148,
+      "dz": -33
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_4_0_0",
+      "ground": 6,
+      "dx": 153,
+      "dz": 18
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_5_0_0",
+      "ground": 7,
+      "dx": 149,
+      "dz": 79
+    },
+    {
+      "template": "jaymoskingdoms:download/ice_castle/house_6_0_0",
+      "ground": 6,
+      "dx": 154,
+      "dz": 143
+    }
+  ]
+}

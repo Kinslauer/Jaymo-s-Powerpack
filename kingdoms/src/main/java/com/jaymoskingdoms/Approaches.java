@@ -1134,6 +1134,10 @@ public final class Approaches {
 					said = Recollections.gossip(a.mob, player, level.getRandom());
 				}
 				if (said == null) {
+					// the fairy people and the Rubber-folk, each on the other
+					said = PinkCastle.gossip(level, a.mob, player);
+				}
+				if (said == null) {
 					// now and then, their own blood (VillagerHeritage)
 					said = VillagerHeritage.gossip(level, a.mob, player);
 				}
@@ -1616,6 +1620,10 @@ public final class Approaches {
 				a.mob.setTarget(player);
 			}
 		} else if (option == 1) {
+			if (CastleCourts.elves(f) && Identities.maskKey(player) instanceof String under) {
+				// (the high elves look under it too)
+				Identities.link(level, player, under, f, a.mob, "lifted");
+			}
 			// (Andy's picks p2-p4: past a fine, a find costs the cells or banishment, by what it's worth)
 			StolenGoods.Haul haul = StolenGoods.haul(player, f);
 			boolean sus = suspected(player, f.id(), now);

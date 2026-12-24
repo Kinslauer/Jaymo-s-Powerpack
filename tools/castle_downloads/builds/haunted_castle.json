@@ -1,0 +1,36 @@
+{
+ "area": "area/haunted",
+ "origin": [
+  -290,
+  30,
+  -60
+ ],
+ "box": [
+  -64,
+  76,
+  4,
+  350
+ ],
+ "bottom": 90,
+ "top": 286,
+ "ground": 116,
+ "id": "jaymoskingdoms:download/haunted_castle/",
+ "name": "haunted_castle",
+ "out": "out/haunted_castle",
+ "chunk_entities": [
+  "/tmp/tzu/haunted/up_e"
+ ],
+ "blend": 24,
+ "close": 8,
+ "margin": 3,
+ "skin": "minecraft:podzol[snowy=false]",
+ "rise": 16,
+ "seat": [
+  -14,
+  6,
+  149,
+  164,
+  194,
+  258
+ ]
+}

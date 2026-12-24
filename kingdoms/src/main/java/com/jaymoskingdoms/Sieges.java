@@ -480,6 +480,7 @@ public final class Sieges {
 				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
 				if (p != null && party.sides.get(id) == DEFEND && p.distanceToSqr(Vec3.atCenterOf(target.seat())) < ASK_RANGE * ASK_RANGE) {
 					Reputation.change(p, target, BROKEN_REP);
+					CastleCourts.deed(level, p, target, "siege");
 				}
 			}
 		}

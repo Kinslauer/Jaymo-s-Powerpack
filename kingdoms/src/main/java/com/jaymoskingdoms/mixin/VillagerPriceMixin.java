@@ -32,6 +32,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.WeatherWise.offers((Villager)(Object)this, player);
 		// olives, oil and jars on a plains or warm realm's farmers' counters, marble on its masons'
 		com.jaymoskingdoms.OliveLands.offers((Villager)(Object)this, player);
+		// a fairy person's sweets, flowers and potions
+		com.jaymoskingdoms.PinkCastle.offers((Villager)(Object)this, player);
 		// (0.7.519) and a trade charter partner's people pay less
 		com.jaymoskingdoms.Treaties.prices((Villager)(Object)this, player);
 		// (0.7.523) and how they feel about you: fond ones charge less, sour ones more

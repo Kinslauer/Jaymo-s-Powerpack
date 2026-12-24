@@ -1001,6 +1001,11 @@ public final class McaCompat {
 
 	/** A villager who has turned their back on you won't talk: their menu closes as it opens ({@link Introductions#shunned}); true if so. */
 	public static boolean shunOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		if (LOADED && villager instanceof Villager sore && PinkCastle.shuns(player, sore)) {
+			// (one who has a caught fairy to hold against them)
+			PinkCastle.shunned(player, sore);
+			return true;
+		}
 		if (!LOADED || !(villager instanceof Villager v) || !Introductions.shuns(player, v)) {
 			return false;
 		}

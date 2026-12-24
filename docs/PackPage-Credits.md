@@ -31,6 +31,15 @@ credits screen and a link to their page, and Andy promised they'd never be sold 
 isn't in the pack (only its three flying ships, cut out and flown by our own code): the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
 names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.
 
+## TryzzMC and FALLStudios
+
+> **Seven castles by TryzzMC and FALLStudios.** [Stonehill Castle](https://www.curseforge.com/minecraft/worlds/stonehill-castle-medieval-castle),
+> Old Fallen Castle, Haunted Castle, Ice Castle, Fantasy Castle, Pink Castle and Castle Ruins stand in the world with TryzzMC's
+> permission. Thank you!
+
+Why: the maps are All Rights Reserved. TryzzMC allowed Andy to use them (2026-12-23) on condition of credit to TryzzMC and
+FALLStudios with a link, never to be sold or uploaded again as a world. Every map's own page is in `MAP-BUILDS-CREDITS.md`.
+
 ## baranhan
 
 > **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from

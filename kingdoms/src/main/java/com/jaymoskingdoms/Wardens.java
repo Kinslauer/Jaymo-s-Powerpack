@@ -163,6 +163,9 @@ public final class Wardens {
 		if (offer == null || offer.faction() != faction.id() || offer.until() < Factions.level(server).getGameTime()) {
 			return "message.jaymoskingdoms.warden.no_offer";
 		}
+		if (CastleCourts.barred(faction, player)) {
+			return "message.jaymoskingdoms.elves.barred";
+		}
 		Faction sworn = Factions.of(server, player.getUUID());
 		if (sworn != null && sworn.id() != faction.id()) {
 			return "message.jaymoskingdoms.already_sworn";

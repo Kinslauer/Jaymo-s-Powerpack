@@ -302,7 +302,7 @@ final class Staredowns {
 		}
 		boolean poor = Wealth.of(server, f) == Wealth.Tier.POOR;
 		boolean hall = level == Factions.level(server) && ruler.blockPosition().closerThan(Crowns.throne(server, f), HALL_RANGE);
-		if (poor && hall && Crowns.sovereign(server, f) == null && Crowns.crownOf(server, sp.getUUID()) == null) {
+		if (poor && hall && !CastleCourts.barred(f, sp) && Crowns.sovereign(server, f) == null && Crowns.crownOf(server, sp.getUUID()) == null) {
 			yields(level, sp, ruler, f);
 			return;
 		}

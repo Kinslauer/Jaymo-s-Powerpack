@@ -72,8 +72,11 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class MapBuilds {
-	/** A structure's pieces are looked for this far (blocks) from its start chunk's middle: eight chunks, less the chunk's own half. */
-	static final int REACH = 127;
+	/**
+	 * A structure's pieces are looked for this far (blocks) from its start chunk's middle: chunks up to eight away have it, so
+	 * eight chunks and the start's own half, less one.
+	 */
+	static final int REACH = 134;
 	/** A quarter's start chunk lies this many chunks each way from the build's middle. */
 	static final int QUARTER_CHUNKS = 6;
 	/** The ground, or the sea's bed, is read this far apart (blocks). */
@@ -95,14 +98,26 @@ public final class MapBuilds {
 	/** A build set in its one spot stands on the lowest ground this near its middle, read this far apart. */
 	static final int SET_ROUND = 32, SET_STEP = 8;
 
+	/** In a candy cave: the build's ground (the caves' own floors start eight blocks over it), and this much rock left over its roofs. */
+	static final int CAVE_GROUND = -56, CAVE_ROOF = 8;
+	/** It is tried on the cave's middle first, then this many steps of {@link #STEP} blocks off it each way. */
+	private static final int CAVE_SHIFT = 2;
+	/** Nothing of a build goes into the bedrock: it starts this far over the world's bottom. */
+	private static final int BEDROCK = 5;
+
 	/** The kind of place a build wants. */
 	enum Where implements StringRepresentable {
-		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND, SET;
+		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND, CAVE, SET;
 
 		static final Codec<Where> CODEC = StringRepresentable.fromEnum(Where::values);
 
 		boolean nether() {
 			return this == LAVA_SEA || this == NETHER_LAND;
+		}
+
+		/** Rock hangs over it, there or as it is dug. */
+		boolean roofed() {
+			return this.nether() || this == CAVE;
 		}
 
 		@Override
@@ -120,6 +135,8 @@ public final class MapBuilds {
 	static void register() {
 		TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, JaymosKingdoms.id("map_build"), () -> Site.CODEC);
 		PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, JaymosKingdoms.id("map_build_piece"), (StructurePieceType.StructureTemplateType)Piece::new);
+		CaveHollow.register();
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("cave_middle"), CaveHollow.Middle.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("quarter"), Quarter.CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("fixed"), Fixed.CODEC);
 	}
@@ -209,7 +226,7 @@ public final class MapBuilds {
 			random.setLargeFeatureSeed(context.seed(), anchor.x(), anchor.z());
 			int mx = anchor.getMiddleBlockX(), mz = anchor.getMiddleBlockZ();
 			Ground ground = new Ground(context);
-			BlockPos early = new BlockPos(mx, this.where.nether() ? NETHER_LOW : ground.top(mx, mz), mz);
+			BlockPos early = new BlockPos(mx, this.where.nether() ? NETHER_LOW : this.where == Where.CAVE ? CaveHollow.BIOME_AT : ground.top(mx, mz), mz);
 			if (!context.validBiome().test(context.biomeResolver().getNoiseBiome(early.getX() >> 2, early.getY() >> 2, early.getZ() >> 2))) {
 				// (the wrong land: nothing else need be read)
 				return Optional.empty();
@@ -230,6 +247,7 @@ public final class MapBuilds {
 				case SEA -> this.sea(ground, sizes, mx, mz, Rotation.getRandom(random));
 				case LAVA_SEA -> this.lavaSea(ground, sizes, mx, mz, Rotation.getRandom(random));
 				case NETHER_LAND -> this.cavern(ground, sizes, mx, mz, Rotation.getRandom(random));
+				case CAVE -> this.under(ground, manager, sizes, mx, mz, Rotation.getRandom(random));
 				case SET -> set(ground, mx, mz);
 			};
 			if (spot == null) {
@@ -239,6 +257,10 @@ public final class MapBuilds {
 			int sx = start.getMiddleBlockX(), sz = start.getMiddleBlockZ();
 			BlockPos gate = this.gate.isEmpty() ? null : at(spot, this.gate.get(0), this.gate.get(1)).atY(spot.ground() + 1);
 			StructurePiecesBuilder pieces = new StructurePiecesBuilder();
+			if (this.where == Where.CAVE) {
+				// (first, so the build is laid into it)
+				pieces.addPiece(new CaveHollow(spot.x(), spot.ground(), spot.z()));
+			}
 			for (Part part : this.parts) {
 				BlockPos middle = at(spot, part.dx(), part.dz());
 				if (!this.quarter.isEmpty() && ((middle.getX() < spot.x() ? 0 : 1) != this.quarter.get(0) || (middle.getZ() < spot.z() ? 0 : 1) != this.quarter.get(1))) {
@@ -251,7 +273,7 @@ public final class MapBuilds {
 					List<Integer> s = part.seat();
 					hall = BoundingBox.fromCorners(at(spot, s.get(0), s.get(2)).atY(spot.ground() + s.get(1)), at(spot, s.get(3), s.get(5)).atY(spot.ground() + s.get(4)));
 				}
-				Piece piece = new Piece(manager, part.template(), corner, spot.rotation(), spot.ground(), this.headroom, this.where.nether(), this.footing, hall, gate);
+				Piece piece = new Piece(manager, part.template(), corner, spot.rotation(), spot.ground(), this.headroom, this.where.roofed(), this.footing, hall, gate);
 				BoundingBox box = piece.getBoundingBox();
 				if (box.minX() < sx - REACH || box.maxX() > sx + REACH || box.minZ() < sz - REACH || box.maxZ() > sz + REACH) {
 					JaymosKingdoms.LOGGER.warn("{} would reach past {} blocks from its start at {}; not placed", part.template(), REACH, start);
@@ -263,6 +285,52 @@ public final class MapBuilds {
 				return Optional.empty();
 			}
 			return Optional.of(new GenerationStub(early, com.mojang.datafixers.util.Either.right(pieces)));
+		}
+
+		/** Deep down, wherever about the cave's middle its roofs all stay under rock; turned each way until one does. */
+		private @Nullable Spot under(Ground ground, StructureTemplateManager manager, Map<Part, Vec3i> sizes, int mx, int mz, Rotation first) {
+			for (int ring = 0; ring <= CAVE_SHIFT; ring++) {
+				for (int ox = -ring; ox <= ring; ox++) {
+					for (int oz = -ring; oz <= ring; oz++) {
+						if (Math.max(Math.abs(ox), Math.abs(oz)) != ring) {
+							continue;
+						}
+						for (int turn = 0; turn < 4; turn++) {
+							Spot spot = new Spot(mx + ox * STEP, mz + oz * STEP, first.getRotated(Rotation.values()[turn]), CAVE_GROUND);
+							if (this.roofed(ground, manager, sizes, spot)) {
+								return spot;
+							}
+						}
+					}
+				}
+			}
+			return null;
+		}
+
+		/** Whether the land over every {@link MapBuilds#STEP} blocks of the build stands clear of the highest block under it. */
+		private boolean roofed(Ground ground, StructureTemplateManager manager, Map<Part, Vec3i> sizes, Spot spot) {
+			for (Map.Entry<Part, Vec3i> e : sizes.entrySet()) {
+				Part part = e.getKey();
+				Columns columns = Columns.of(manager.get(part.template()).orElseThrow());
+				int w = columns.width(), d = columns.high().length / w;
+				for (int x0 = 0; x0 < w; x0 += STEP) {
+					for (int z0 = 0; z0 < d; z0 += STEP) {
+						int most = -1;
+						for (int x = x0; x < Math.min(w, x0 + STEP); x++) {
+							for (int z = z0; z < Math.min(d, z0 + STEP); z++) {
+								most = Math.max(most, columns.high()[z * w + x]);
+							}
+						}
+						BlockPos at = at(spot, part.dx() + x0 + STEP / 2 - w / 2, part.dz() + z0 + STEP / 2 - d / 2);
+						// (its low outworks need no reading: no land is that low)
+						int roof = spot.ground() + most - part.ground() + this.headroom + CAVE_ROOF;
+						if (roof > spot.ground() + 60 && ground.top(at.getX(), at.getZ()) < roof) {
+							return false;
+						}
+					}
+				}
+			}
+			return true;
 		}
 
 		/** The build's footprint turned at {@code spot}, read every {@link MapBuilds#STEP} blocks: only where a tile stands. */
@@ -595,7 +663,9 @@ public final class MapBuilds {
 					}
 				}
 			}
-			super.postProcess(level, structures, generator, random, chunkBox, chunk, reference);
+			int bottom = level.getMinY() + BEDROCK;
+			super.postProcess(level, structures, generator, random, this.templatePosition.getY() >= bottom || chunkBox.minY() >= bottom ? chunkBox
+				: new BoundingBox(chunkBox.minX(), bottom, chunkBox.minZ(), chunkBox.maxX(), chunkBox.maxY(), chunkBox.maxZ()), chunk, reference);
 			this.stand();
 			for (BlockPos foot : feet) {
 				this.found(level, foot, at);
