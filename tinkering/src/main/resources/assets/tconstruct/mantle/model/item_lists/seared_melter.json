@@ -8,7 +8,8 @@
           12.0
         ],
         "size": 7.5,
-        "transform": "none"
+        "transform": "none",
+        "small_tools": true
       },
       {
         "center": [
@@ -17,7 +18,8 @@
           4.0
         ],
         "size": 7.5,
-        "transform": "none"
+        "transform": "none",
+        "small_tools": true
       },
       {
         "center": [
@@ -26,7 +28,8 @@
           4.0
         ],
         "size": 7.5,
-        "transform": "none"
+        "transform": "none",
+        "small_tools": true
       }
     ]
   }

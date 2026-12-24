@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.fluids;
 
+import slimeknights.mantle.fluid.UnplaceableFluid;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -105,9 +109,15 @@ public final class TinkerFluids extends TinkerModule {
       .updateInterval(10)
       .dontTrackDeltas());
 
+  /** Furnace burn time of a bucket of blazing blood: half again as long as lava. The number is in the data file of this name. */
+  private static final ResourceKey<ContextIntProvider> BLAZING_BLOOD_BURN_TIME = ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, TConstruct.getResource("cooking/time_blazing_blood_bucket"));
+
   // basic
   public static final FlowingFluidObject<BaseFlowingFluid> venom = FLUIDS.register("venom").type(slime("venom").temperature(310)).bucket().block(createEffect(MapColor.QUARTZ, 0, () -> new MobEffectInstance(MobEffects.POISON, 5*20))).flowing();
   public static final DeferredItem<Item> venomBottle = ITEMS.register("venom_bottle", () -> new EdibleItem(ItemUseAnimation.DRINK, TinkerFood.VENOM_BOTTLE.drink(new Item.Properties()).stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
+
+  /** Milk, held by the vanilla bucket. NeoForge has a milk fluid of its own, Fabric only the tag for one. */
+  public static final FluidObject<UnplaceableFluid> milk = FLUIDS.register("milk").bucket(() -> Items.MILK_BUCKET).type(cool("milk").density(1024).viscosity(1024)).commonTag().unplacable();
 
   // slime -  note second name parameter is forge tag name
   public static final FlowingFluidObject<SlimeFluid> earthSlime = FLUIDS.registerSlime("earth_slime", slime("earth_slime").temperature(350)).bucket().block(createEffect(MapColor.GRASS, 0, () -> new MobEffectInstance(TinkerEffects.bouncy, 5*20))).commonTag("slime").flowing(SlimeFluid.Source::new, SlimeFluid.Flowing::new);
@@ -144,7 +154,7 @@ public final class TinkerFluids extends TinkerModule {
   // fancy molten fluids
   public static final FlowingFluidObject<BaseFlowingFluid> moltenObsidian = FLUIDS.registerStone("molten_obsidian").type(hot("molten_obsidian").temperature(1300).lightLevel(3)).block(createBurning(MapColor.COLOR_BLACK, 3, 12, 4f)).bucket().flowing();
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEnder    = FLUIDS.registerStone("molten_ender").type(hot("molten_ender").temperature(777).lightLevel(5)).block(createEffect(MapColor.PLANT, 5, () -> new MobEffectInstance(TinkerEffects.enderference, 5 * 20))).bucket().commonTag("ender").flowing();
-  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f)).bucket().flowing();
+  public static final FlowingFluidObject<BaseFlowingFluid> blazingBlood   = FLUIDS.register("blazing_blood").type(hot("blazing_blood").temperature(1800).lightLevel(15).density(3500)).block(createBurning(MapColor.COLOR_ORANGE, 15, 15, 5f)).bucket(fluid -> new BucketItem(fluid, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).cookingFuel(BLAZING_BLOOD_BURN_TIME))).flowing();
 
   // ores
   public static final FlowingFluidObject<BaseFlowingFluid> moltenEmerald  = FLUIDS.registerGem("molten_emerald").type(hot("molten_emerald").temperature(1234).lightLevel(9)).block(createBurning(MapColor.EMERALD, 9, 10, 6f)).bucket().flowing();
@@ -267,6 +277,7 @@ public final class TinkerFluids extends TinkerModule {
     });
     event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new ConstantFluidHandlerItem(new FluidStack(magma.get(), FluidValues.BOTTLE), stack), magmaBottle);
     event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new ConstantFluidHandlerItem(new FluidStack(venom.get(), FluidValues.BOTTLE), stack), venomBottle);
+    event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new ConstantFluidHandlerItem(new FluidStack(milk.get(), FluidType.BUCKET_VOLUME), stack), Items.MILK_BUCKET);
   }
 
   @SubscribeEvent

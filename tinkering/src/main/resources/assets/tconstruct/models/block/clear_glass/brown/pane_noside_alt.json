@@ -1,12 +1,5 @@
 {
   "parent": "tconstruct:block/template/pane/noside_alt",
-  "connection": {
-    "predicate": "pane",
-    "textures": {
-      "pane": "cornerless_full"
-    }
-  },
-  "loader": "mantle:connected",
   "textures": {
     "pane": "tconstruct:block/clear_stained_glass",
     "pane_tinted": "tconstruct:block/tinted/clear_stained_glass_664c33",

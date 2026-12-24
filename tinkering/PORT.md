@@ -155,8 +155,7 @@ generator: `gradlew runDatagen` (entry point `com.jaymostinkering.datagen.Tinker
   the `replaceable` menu tag) are in `src/datagen/resources/tag_seeds` instead and the tag provider starts those tags
   from the seed, since one jar can hold only one file per tag.
 - Left out: Tinkers' mock recipes and the melting-recipe dump command config (development helpers); the piggyback
-  pack's recipe and advancement (the pack is not part of this port); milk melting for skeletons and skulls until the
-  milk fluid exists (smeltery stage).
+  pack's recipe and advancement (the pack is not part of this port).
 - A tag that does not exist is a load error in 26.3 (it was an empty ingredient before), and recipes are a registry,
   so one bad recipe stops the server from starting. So: `c:storage_blocks/amethyst` and `c:storage_blocks/quartz`
   (Forge tags that the common tags on Fabric lack) are defined here with the vanilla blocks in them; the loot
@@ -205,9 +204,7 @@ Assets: converted, not hand-kept
 - Tinkers' display contexts no longer exist as their own contexts: melter, table and casting basin read as `none`,
   casting table, fluid cannon and thrown as `fixed`. A tool model keeps its thrown transform in a `thrown` setting
   and applies it when the model is drawn for a projectile.
-- Left for later stages, and logged or blank until then: connected textures (clear glass draws unconnected), tank,
-  fluid texture, gui and material block models, smeltery block templates and the small-tool display on melter and
-  casting blocks (smeltery stage); spawn egg textures (four eggs dropped), slimy mud items and foliage tints (slime
+- Left for later stages, and logged or blank until then: spawn egg textures (four eggs dropped), slimy mud items and foliage tints (slime
   island stage); armour on the body, the slimeskull model (one "Unknown Modifier Model loader tconstruct:slimeskull"
   error at start), mob heads (blank), fancy item frames, books, trims and the part texture generator (stage 5).
 - Not carried over: the per-pixel layer mask (`ItemLayerPixels`), texture validation at load, fluid container
@@ -249,6 +246,47 @@ and drops the block; the modifier worktable removes a modifier and returns the s
 tool; the crafting station crafts and shows its items on the table; all seven creative tabs open. Not checked: sound,
 thrown tools, bows, armour, and anything on a real graphics card.
 
+## Smeltery and foundry
+
+Drawing
+- Block entity renderers are split in 26.3: they copy what they need into a render state, then submit it. Every
+  smeltery renderer was rewritten that way. The cast item fading in goes through `CastingItemFade`.
+- Block models with their own logic (tank, fluid texture, material block, connected textures) are Fabric custom block
+  state models under `library/client/model/block`, `library/client/model/tools` and `mantle/client/model/connected`;
+  their items are item model types of the same names. The gui-only model is part of the tank item type.
+- `convert_assets.py` converts all of these loaders, and writes block states after models because a connected model's
+  faces are named in both. Recoloured glass joins through texture names worked out from the face's tint slot.
+- Melter and casting blocks show tools small through the `small_tools` item tag, as before.
+
+Behaviour that differs from Tinkers'
+- Block entities hear `onLoad` at the start of the next block entity tick, on both sides, as NeoForge does. Calling it
+  while the chunk was still loading froze the server when a saved tank looked for its controller.
+- Recipe caches that hold registry entries are rebuilt on each data load and never read before the tags are bound.
+- Milk is Tinkers' own `tconstruct:milk` fluid (NeoForge supplied one): it can't be placed, fills the vanilla bucket and
+  is in `c:milk`. A bucket of blazing blood burns for 30,000 ticks, through a context int provider file.
+- A basin with no cast used to refuse every pour: recipe lookup skips an input whose item slots are all empty, so
+  `CastingRecipeInput` now counts as filled while it holds fluid. A cast that was cooling when the world saved
+  finishes after loading (the recipe's name was saved unreadably). Channels are unpowered by default, so one placed
+  by a command or structure keeps its spout.
+
+Our dangers (`com.jaymostinkering.dangers`)
+- `HotWalls`: while fuel burns, leaning on any block of the structure burns for half a heart a second. The
+  `HotWalls.SPARED` event lets gear spare its wearer; Powers' gloves are to use it at the switch-over.
+- `SmelteryDangers`: rain into an open top burns the fuel three times as fast. A thunderstorm puts the fire out for as
+  long as it lasts and cracks one brick. Each melt has a 1 in 400 chance to crack a brick. Each cracked brick has a 1
+  in 40 chance a second to leak a nugget's worth of metal.
+- `CrackedBricks`: seared bricks turn into Tinkers' cracked seared bricks. A hammer (`jaymostinkering:brick_hammers`)
+  in one hand and grout in the other mends one for one grout.
+- Endermen in a smeltery cannot teleport out while they cook.
+- Different from the old remake: a storm costs the fuel already burning, not the tank's lava. Scorched bricks have no
+  cracked kind in Tinkers', so the foundry burns and drowns in rain but does not crack.
+
+Checked by game tests: forming, melting, alloying, faucet casts, channels into a basin, a cast saved while cooling,
+foundry byproducts, skeleton milk, the blazing blood furnace, and each danger. Checked in a cloud client (software
+rendering, no sound): the smeltery, foundry, melter, alloyer and duct screens, pouring and casting, joined glass and
+panes, tanks and gauges, a wall burn, rain, a storm, and mending a brick. Not seen in the client, only tested: the leak's
+particles and the held enderman. Not checked: sound and anything on a real graphics card.
+
 ## Still to do
 
 - Brewing: the effect potions (awkward + congealed earth/sky/ichor/ender slime for experienced, ricochet, levitation
@@ -257,18 +295,16 @@ thrown tools, bows, armour, and anything on a real graphics card.
   magma block for a magma bottle) need 26.3 brewing recipe JSON.
 - Wandering trader: `AncientToolItemListing.getOffer(random)` is a plain helper now; add it to the trader's rare
   offers in code, weighted by `wandererAncientToolWeight`.
-- Blazing blood bucket: furnace fuel of 30000 through the `cooking_fuel` component.
-- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick; hook
-  the client block entity load event to `IBlockEntityExtension.onLoad`; register the item client extensions on the
+- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick;
+  register the item client extensions on the
   client (hand transform for tools and launchers, crossbow, multilayer and slimeskull armour models, the helmet
   charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
-- Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Milk fluid and its two
-  melting recipes come with the smeltery stage. Check in play that material ingredients show their items (the
+- Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Check in play that material ingredients show their items (the
   recipe book warning above may mean the list is empty when first asked).
 - Slime island stage: Tinkers' NeoForge biome modifiers (geodes, cobalt ore, slime and terracube spawns) become
   Fabric `BiomeModifications` in code.
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the
-  left-click and block drop stand-ins wired; the casting block entity should save its recipe id.
+  left-click and block drop stand-ins wired.
 - The dedicated server starts and loads all data, so the common mixins and access-widener lines apply. Client mixins
   apply in the cloud client; of what needs a player, only what "Checked in a cloud client" lists has been tried. The
   entity interaction stand-in assumes Fabric hands over the click position in world space.

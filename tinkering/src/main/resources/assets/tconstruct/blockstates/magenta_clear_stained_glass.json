@@ -1,7 +1,18 @@
 {
   "variants": {
     "": {
-      "model": "tconstruct:block/clear_glass/magenta/block"
+      "fabric:type": "mantle:connected",
+      "model": "tconstruct:block/clear_glass/magenta/block",
+      "connection": {
+        "textures": {
+          "down_tinted": "cornerless_full",
+          "east_tinted": "cornerless_full",
+          "north_tinted": "cornerless_full",
+          "south_tinted": "cornerless_full",
+          "up_tinted": "cornerless_full",
+          "west_tinted": "cornerless_full"
+        }
+      }
     }
   }
 }

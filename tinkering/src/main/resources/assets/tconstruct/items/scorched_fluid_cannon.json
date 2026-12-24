@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/scorched_fluid_cannon"
+    "type": "tconstruct:tank",
+    "model": "tconstruct:item/scorched_fluid_cannon",
+    "gui": "tconstruct:block/template/half_tank_gui",
+    "fluid": {
+      "from": [
+        0.08,
+        8.08,
+        0.08
+      ],
+      "to": [
+        15.92,
+        15.92,
+        15.92
+      ],
+      "increments": 128
+    }
   }
 }

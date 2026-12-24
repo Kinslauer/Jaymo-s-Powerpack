@@ -38,6 +38,7 @@ import slimeknights.mantle.client.book.repository.FileRepository;
 import slimeknights.mantle.client.book.structure.StructureRenderer;
 import slimeknights.mantle.client.model.FluidContainerModel;
 import slimeknights.mantle.client.model.RetexturedModel;
+import slimeknights.mantle.client.model.connected.ConnectedModel;
 import slimeknights.mantle.client.model.TextureColorHelper;
 import slimeknights.mantle.client.model.util.MantleItemLayerModel;
 import slimeknights.mantle.client.model.util.ModelHelper;
@@ -90,6 +91,7 @@ public class ClientEvents {
     ItemModels.ID_MAPPER.put(FluidContainerModel.ID, FluidContainerModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(RetexturedModel.ID, RetexturedModel.Item.Unbaked.MAP_CODEC);
     RetexturedModel.register();
+    ConnectedModel.register();
   }
 
   static void registerListeners(RegisterClientReloadListenersEvent event) {

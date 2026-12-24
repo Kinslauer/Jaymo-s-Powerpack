@@ -1,13 +1,10 @@
 package slimeknights.mantle.client.model.connected;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.Direction;
-import net.minecraft.util.GsonHelper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,27 +34,17 @@ public class ConnectedModelRegistry {
   }
 
   /**
-   * Gets the connection predicate for the given JSON
-   * @param json  JsonObject parent
-   * @param key   Predicate key
+   * Gets a predicate by name
+   * @param name  Predicate name
    * @return  Connection predicate
+   * @throws JsonSyntaxException  If there is no such predicate
    */
-  public static BiPredicate<BlockState,BlockState> deserializePredicate(JsonObject json, String key) {
-    String name = GsonHelper.getAsString(json, key, "block");
-    if (!CONNECTION_PREDICATES.containsKey(name)) {
+  public static BiPredicate<BlockState,BlockState> getPredicate(String name) {
+    BiPredicate<BlockState,BlockState> predicate = CONNECTION_PREDICATES.get(name);
+    if (predicate == null) {
       throw new JsonSyntaxException("Unknown connection predicate " + name);
     }
-    return CONNECTION_PREDICATES.get(name);
-  }
-
-  /**
-   * Gets a single predicate by name
-   * @param name  Predicate name
-   * @return  Predicate
-   */
-  @SuppressWarnings("unused")
-  public static BiPredicate<BlockState,BlockState> getPredicate(String name) {
-    return CONNECTION_PREDICATES.getOrDefault(name, BLOCK_CONNECTION_PREDICATE);
+    return predicate;
   }
 
   /**
@@ -110,17 +97,17 @@ public class ConnectedModelRegistry {
   }
 
   /**
-   * Gets the connection type from the given JSON
-   * @param json  JsonObject parent
-   * @param key   Predicate key
-   * @return  Connection predicate
+   * Gets a connection type by name
+   * @param name  Type name
+   * @return  Suffix of the texture for each set of connections
+   * @throws JsonSyntaxException  If there is no such type
    */
-  public static String[] deserializeType(JsonElement json, String key) {
-    String name = GsonHelper.convertToString(json, key);
-    if (!CONNECTION_TYPES.containsKey(name)) {
+  public static String[] getType(String name) {
+    String[] type = CONNECTION_TYPES.get(name);
+    if (type == null) {
       throw new JsonSyntaxException("Unknown connection type " + name);
     }
-    return CONNECTION_TYPES.get(name);
+    return type;
   }
 
   static {

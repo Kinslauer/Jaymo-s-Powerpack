@@ -1,7 +1,13 @@
 {
   "variants": {
     "": {
-      "model": "tconstruct:block/soul_glass/block"
+      "fabric:type": "mantle:connected",
+      "model": "tconstruct:block/soul_glass/block",
+      "connection": {
+        "textures": {
+          "all": "cornerless_full"
+        }
+      }
     }
   }
 }

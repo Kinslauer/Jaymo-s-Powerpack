@@ -1,9 +1,12 @@
 package com.jaymostinkering.client;
 
+import com.jaymostinkering.neo.common.extensions.FreshBlockEntities;
+import com.jaymostinkering.neo.common.extensions.IBlockEntityExtension;
 import com.jaymostinkering.neo.network.PacketDistributor;
 import com.jaymostinkering.neo.network.handling.IPayloadContext;
 import com.jaymostinkering.neo.network.registration.PayloadRegistrar;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -25,6 +28,11 @@ public final class JaymosTinkeringClient implements ClientModInitializer {
     // packets to the client were registered by the common start-up, which cannot name the client's networking
     PayloadRegistrar.hookUpClient(JaymosTinkeringClient::receive);
     PacketDistributor.clientSender = ClientPlayNetworking::send;
+    ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+      if (blockEntity instanceof IBlockEntityExtension) {
+        ((FreshBlockEntities)level).jaymostinkering$addFresh(blockEntity);
+      }
+    });
     ClientEvents.init();
     TinkerClientHooksImpl.init();
     TinkerClient.init();

@@ -8,7 +8,8 @@
     "size": 14.0,
     "transform": "fixed",
     "x": 270,
-    "y": 180
+    "y": 180,
+    "small_tools": true
   },
   {
     "center": [
@@ -19,6 +20,7 @@
     "size": 14.1,
     "transform": "fixed",
     "x": 270,
-    "y": 180
+    "y": 180,
+    "small_tools": true
   }
 ]

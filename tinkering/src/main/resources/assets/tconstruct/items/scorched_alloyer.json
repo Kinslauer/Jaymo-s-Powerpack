@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/scorched_alloyer"
+    "type": "tconstruct:tank",
+    "model": "tconstruct:item/scorched_alloyer",
+    "gui": "tconstruct:block/foundry/controller/alloyer_gui",
+    "fluid": {
+      "from": [
+        0.08,
+        5.08,
+        0.08
+      ],
+      "to": [
+        15.92,
+        15.92,
+        15.92
+      ],
+      "increments": 128
+    }
   }
 }
