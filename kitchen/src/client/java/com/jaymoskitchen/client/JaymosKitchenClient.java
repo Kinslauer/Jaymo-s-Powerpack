@@ -81,6 +81,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
 		com.jaymoskitchen.client.climate.ShiverView.register();
+		com.jaymoskitchen.client.climate.HeatSway.register();
+		com.jaymoskitchen.client.climate.coldsweat.ColdSweatArmourClient.register();
 		// (Andy's water picks) scum and midges over foul water, a glint on clear running water
 		com.jaymoskitchen.client.climate.WaterSigns.register();
 		com.jaymoskitchen.client.herb.PmehTooltip.register();

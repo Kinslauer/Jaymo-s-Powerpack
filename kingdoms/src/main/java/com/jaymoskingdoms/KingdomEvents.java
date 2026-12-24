@@ -769,7 +769,8 @@ public final class KingdomEvents {
 		}
 		// one of three fates, at random
 		Faction victor = killer == null ? null : Factions.of(server, killer.getUUID());
-		int fate = level.getRandom().nextInt(3);
+		// (Honor City has always an heir)
+		int fate = HonorCity.is(server, faction) ? 0 : level.getRandom().nextInt(3);
 		long heir = level.getGameTime() + SUCCESSION_TICKS;
 		if (fate == 1 && victor != null && victor.id() != faction.id() && victor.type().isRealm() && victor.id() != faction.overlord()) {
 			if (faction.overlord() >= 0) {

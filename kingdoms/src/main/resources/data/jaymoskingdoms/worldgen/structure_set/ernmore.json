@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:ernmore",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:lone",
+    "near": 6000,
+    "far": 10000,
+    "biomes": "#jaymoskingdoms:has_structure/ernmore",
+    "round": 110,
+    "salt": 1224180115
+  }
+}

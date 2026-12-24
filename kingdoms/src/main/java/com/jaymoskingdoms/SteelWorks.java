@@ -61,7 +61,7 @@ final class SteelWorks {
 			return;
 		}
 		for (Faction f : Factions.all(server, FactionType.KINGDOM)) {
-			if (f.fallen() || has(level, f) || !level.isPositionEntityTicking(f.seat()) || !SteelRealms.richestSteel(server, f)) {
+			if (f.fallen() || FarRealms.finished(server, f) || has(level, f) || !level.isPositionEntityTicking(f.seat()) || !SteelRealms.richestSteel(server, f)) {
 				continue;
 			}
 			raise(level, f);

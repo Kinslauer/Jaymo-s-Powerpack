@@ -64,6 +64,9 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 	static final RawAnimation HURT = RawAnimation.begin().thenPlay("hurt");
 	static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
 
+	/** One of many that stand together (a factory's hands): no bar of its own. */
+	public static final String QUIET_TAG = "jaymospowers.quiet_mech";
+
 	static final double HEALTH = 220.0, DAMAGE = 16.0, SPEED = 0.2, FOLLOW = 64.0, ARMOR = 20.0, TOUGHNESS = 8.0;
 	/** Its cannons: a heavy machine gun's bursts out to here, and closer than this it smashes instead. */
 	static final double CANNON_RANGE = 40.0, CANNON_NEAREST = 5.0;
@@ -100,7 +103,24 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 
 	/** Whether it carries a boss bar (a foe does; the Maw holdouts' own walker doesn't). */
 	protected boolean barShown() {
-		return true;
+		return !entityTags().contains(QUIET_TAG);
+	}
+
+	/** Its bar goes by its name, if it has one. */
+	@Override
+	public void setCustomName(net.minecraft.network.chat.@org.jspecify.annotations.Nullable Component name) {
+		super.setCustomName(name);
+		if (bar != null) {
+			bar.setName(getDisplayName());
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+		super.readAdditionalSaveData(input);
+		if (hasCustomName()) {
+			bar.setName(getDisplayName());
+		}
 	}
 
 	/** Which skin it wears (AndroidMechModel's builds): one of the four by its id, so it keeps it; a rig has its own. */

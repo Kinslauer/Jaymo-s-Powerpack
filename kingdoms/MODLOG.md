@@ -30394,3 +30394,108 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   stay of The Unanswered Letter and The Child Who Fell used to come only once the player was home again.
 - `Gravitas.whole`: plates that reach over both shoulders.
 - Game tests: the drowned street, the bell in the hand, the three endings, the tale from start to end. Not played.
+
+## 0.25.28 (2026-12-24): Weather: rain seen under far storms, and fog inside clouds (#4081)
+
+- **Rain under far storms** (Andy's pick from BetterWeather Renewed, our own code): a storm cell off toward the horizon now has
+  grey veils of rain hanging under its cloud, from the cloud's base to the ground, thickest at its heart, fading with the
+  cell's strength and darker at night. They show from about 40 blocks past the cell's edge (nearer than that, the real rain is
+  falling round you) out to where the storm clouds stop showing. Not drawn with a shader pack; Low-end mode draws half as many.
+- **Fog inside clouds**: fly up into a cloud deck or a storm's cloud and the world closes in to a few blocks of white (a storm's
+  is dark grey), easing in as you enter and out as you leave; skimming a deck's edge is a haze. The cloud decks no longer stay
+  40 blocks over your head wherever you fly: they keep clear of the ground under you instead, so a flier can reach them.
+- Code: `RainVeils`, `CloudFog`, `CalamityFogMixin#cloudFog`, `CloudDecks` (where each deck was drawn, kept clear of the ground).
+- The clouds already follow the weather overhead now that rain only falls under storm cells. Not in this one: storms on Solmere.
+  Built by CI; not played.
+
+## 0.25.29 (2026-12-24): the Aether Dragon - a feathered sky dragon over the Aether (#4083)
+
+- **The Aether Dragon** (`AetherDragon`, `jaymoskingdoms:aether_dragon`): a white-plumed dragon with blue-feathered wings,
+  a gold crest and whiskers, drawn with the Aether Dragon mod's own model, skin and animations (hp12138, its CurseForge
+  listing dedicated to the public domain; credits in `kingdoms/art/aether_dragon-CREDITS.md`). Everything it does is ours.
+- It turns up flying over the Aether like Aetherion (Andy: "it should fly around the Aether"): each player there is weighed
+  about once an hour for a dragon, now shared Aetherion 4, the Aether Dragon 4, Notus 2, Boreas 2, Zephyrus 2. It leaves
+  players be until one hurts it; once crashed it can be tamed (golden apples are its favourite, the Divine-born bond twice
+  as fast), saddled and ridden like the other dragons.
+- Its fight, besides the swoop, hover and tail sweep every dragon has: a **gale breath** (20 blocks of wind that hurts a
+  little and hurls back whatever it catches; R when ridden), a **feather volley** (blade-feathers at up to five foes in
+  sight, 8 each), and below 60% health **thunder marks** (rings on the ground under its foes, then a bolt on each a moment
+  later, 13 and a throw; no real lightning, nothing burns). On the ground its bite is a claw swipe. No block is touched.
+- **It raids the Aether** (Andy: "it should attack kingdoms up there and be dreaded by all npcs. they fight it with
+  everything they have. and it leaves when below 35%. none of them have been able to kill it yet"): now and then a wild
+  one comes down on a sky village, town or the sky castle within 160 blocks and goes for its people one after another.
+  The first to see it cries the alarm; everyone who isn't a fighter runs and hides, again and again while it's overhead;
+  guards, archers, the sky lord, his wardens and the brave loose arrows at it, and the villages' elders call the
+  wind-faith's light down on it (`SkyDragonRaids`). Below, it is a feared beast too: realm folk run from a wild one on sight.
+- **It leaves** below 35% of its health, or when a raid has gone on two minutes or nobody is left out of doors: it climbs
+  away and is gone once no player is within 96 blocks (a minute at most). Nothing but a player (or a player's dragon) can
+  take it below 35%, so none of the people have ever killed it. A player still can, by bringing it under a third before it
+  gets away: it crashes as every dragon does, to be finished or tamed. (So taming it means downing it in one push.)
+- Animations used: idle, walk, fly (beat follows its wingbeat, slowed for a glide), hover, landing, claw left and right,
+  feathers, thunder, tail spin. The renderer adds head look, climb pitch, the breath jaw, the saddle when saddled and the
+  boarding pose (`AetherDragonRenderer`).
+- `kingdoms/tools/gen_aether_dragon.py` turns the mod's GeckoLib files into `kingdoms/art/aether_dragon.bbmodel` (all 26
+  animations kept for later moves) and writes the spawn egg; `tools/bbmodel_geckolib.py` writes the game's files.
+- `/kingdom dragon aether [tame]` (operators). Loot: leather, bone, feathers, amethyst, gold, diamonds. Added to the
+  bosses, saddle and Horseman tags.
+- Cost: 145 cubes and 103 bones a dragon, about Aetherion's; at most one wild dragon near a player. Its moves' effects
+  are a few typed Fx calls every few ticks while they play. A raid looks for villagers every 10 ticks within 56 blocks of
+  the settlement (one box search); the settlement search runs once in 200 ticks while it is free.
+- Built by CI only (no local build here); not played. Its seat, mouth and hitbox are set from the model's numbers and
+  haven't been seen in game.
+
+## 0.25.30 (2026-12-24): Silveran666's and Varuna's castles (#4074)
+
+- Eighteen more builds stand in new land, used with permission (`MAP-BUILDS-CREDITS.md`): fourteen by Silveran666, four from VarunaLLC.
+  Rarity is one try every 80 chunks (128 for the hill palace, 36 for the fishing village) unless it says "one in the world".
+- **Mohknee**: one great castle, its lord above every other lord there (`WonHolds`, `HighCitadels`). Sword schools with three masters,
+  each harder; beat all three in fair bouts and the last gives you their own blade (`SwordSchool`). Great trees whose hermit trades
+  herbs, tells stories and has a gift for a guest who comes back three times. Bathhouses where a paid bath and bed leave you with
+  more health for a day, with guests of every people (`QuietPlaces`).
+- **The island cathedral** (one, 7,000 to 11,000 blocks out at sea; `Council`): every 30 days rulers come for three days, wars may end
+  and pledges may be made, and a player who rules may speak. A priest of the Truth who trusts you tells you which way it lies.
+  Nobody can seize it. Draw a weapon there and every realm that keeps the Truth hears of it.
+- **The hill palace** (`HiddenCourt`): a vampire court that hides. Small signs give it away; prove it and court and town turn on you.
+- **The red town** (`FarTowns`): vampires who trade from dusk to dawn. Safe inside an inn, fair game on the street at night.
+- **The dark spires**: a town of mages in swamps and dark forests, selling potions, books, staffs and reagents a little cheaper.
+- **Ernmore** (one, 6,000 to 10,000 blocks out; `Academy`): enrol, one lesson a day makes the magic you have stronger up to a limit,
+  three tests make you a full mage. Once you have stood in it, each mage or scholar you meet pays about 40 emeralds, once.
+- **Agnoia** (one, an island 9,000 to 14,000 blocks out; `Agnoia`): Sylvan druids who let you stay and heal you. Harm a tree or beast
+  and they put you out and hide the way back for ten days.
+- **Pirate star forts** in stolen Mohknee armour, two Mohknee-built ships and one captain; beat the captain and the fort can be yours.
+  **The old town** held by bandits: once cleared, settlers come over ten days and like you.
+- **A cathedral town** of the Truth, and **fishing villages on stilts**.
+- **In the high sky**: the Divine-born's city, whose gate turns killers and outlaws away, and the hanging town of ordinary sky folk,
+  where four of Jaymo's Kitchen's windmills grind the grain. Both can be seized. Judge's palace: see Jaymo's Powers.
+- People can be asked about far places, and gossip about them.
+- Game tests cover all of these but the look of them. Not played.
+
+## 0.25.31 (2026-12-24): Honor City, the kingdom of knights (#4077)
+
+- One city in the world, whole, on its own island 19,000 to 21,000 blocks from the start (Silveran666's, with permission; the parts
+  signed by Nevas Buildings are left out). Sixteen structures make it up, 572 by 512 blocks with 425 beds (`HighCitadels`, `FarRealms`).
+- Its guard is 36 strong, twice the richest kingdom's, all in steel, with an order of twenty knights in netherite, the city's colours,
+  capes and full harness. A fallen knight's place is filled from the guard, one a day (`HonorCity`).
+- **The great siege**: its crown can't be won by a staredown, a murder, an election, a rising or a war won on points. A banner stands at
+  its seat only with 60 fighters on your side and two finished siege engines within 200 blocks, and has to be held for three days while
+  its guards go for it. Holding only counts while somebody is near enough to keep the city loaded.
+- **Squire to knight**: ask the order's master in the great hall. Keep a vigil (five minutes awake inside the walls by night, over as
+  many nights as you like), bring down twelve raiders or monsters where people live, then win a fair bout with the master. A knight is
+  given the guard's steel, a cape, a shield and a steel blade, and a great name in the city.
+- **The way there**: travellers and ship's crews each know one tale of it, and three old books lie in old chests. Three different ones
+  give you a direction, never a mark (`HonorHints`).
+- **A new start, Honor City Squire**: opened by standing in the city.
+- The island cathedral's guards keep their netherite when they dress for duty, and bandits or a pretender no longer seize the cathedral.
+- Game tests cover the guards' arms, the siege's rules, the three steps, the hints and the start. The city was looked at only as a
+  picture, not played.
+- A leftover creature taken away as its chunk wakes can no longer stop the server (`ChunkWakesMixin`).
+
+## 0.25.32 (2026-12-24): Weather: storms on Solmere (#4084)
+
+- **Solmere has its own storms** (Andy's pick on the four-mods page): rain cells and thunderstorms form upwind of whoever is on
+  Solmere about as often as in the Overworld, drift on the same wind, rain only under themselves and strike lightning there.
+  The rain veils under far storms and the fog inside a storm's cloud work there too. No supercells, tornadoes or dust devils on
+  Solmere.
+- Solmere no longer rains whenever the Overworld does: its storm cells are all its weather.
+- Code: `Storms` (`SOLMERE_SERVER`, `stormy`, `cells`, `tickSolmere`), `LevelWeatherMixin`, `StormsClient` (the cells held
+  are dropped on a change of world), `RainVeils`, `CloudFog`. Built by CI; not played.

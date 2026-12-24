@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:agnoia_sw",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:lone",
+    "near": 9000,
+    "far": 14000,
+    "biomes": "#minecraft:is_ocean",
+    "round": 220,
+    "salt": 1224180117,
+    "dx": -6,
+    "dz": 6
+  }
+}

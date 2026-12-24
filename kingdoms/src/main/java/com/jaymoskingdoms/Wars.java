@@ -398,6 +398,9 @@ public final class Wars {
 		if (from.fallen() || on.fallen() || !from.type().isRealm() || !on.type().isRealm()) {
 			return "message.jaymoskingdoms.war.not_realm";
 		}
+		if (FarRealms.sacred(server, from) || FarRealms.sacred(server, on)) {
+			return "message.jaymoskingdoms.war.sacred";
+		}
 		Faction a = top(server, from), d = top(server, on);
 		if (SolmereConquests.busy(server, a.id()) || SolmereConquests.busy(server, d.id())) {
 			// (nobody dares, and it may not)
@@ -600,6 +603,10 @@ public final class Wars {
 			if (current == null) {
 				continue;
 			}
+			if (HonorCity.besieged(server, current)) {
+				// (its seat is being held: three days decide it, not points or weariness)
+				continue;
+			}
 			Side sa = current.attacker(), sd = current.defender();
 			int lead = Math.abs(sa.score() - sd.score());
 			Side ahead = sa.score() >= sd.score() ? sa : sd;
@@ -673,7 +680,7 @@ public final class Wars {
 	 */
 	static List<Faction> heads(MinecraftServer server) {
 		return Factions.all(server).stream().filter(f -> f.type() == FactionType.KINGDOM && !f.fallen() && f.overlord() < 0 && f.leader().isPresent()
-			&& !FreeCities.free(server, f.id()) && !SolmereConquests.busy(server, f.id())).toList();
+			&& !FreeCities.free(server, f.id()) && !FarRealms.sacred(server, f) && !HonorCity.is(server, f) && !SolmereConquests.busy(server, f.id())).toList();
 	}
 
 	/** Now and then a king at peace looks at his rivals: a weaker one near enough, and he declares. */
@@ -832,6 +839,10 @@ public final class Wars {
 	 */
 	static boolean rulerFell(ServerLevel level, Faction faction, DamageSource source) {
 		MinecraftServer server = level.getServer();
+		if (HonorCity.is(server, faction)) {
+			// (another knight takes the throne, and the war goes on)
+			return false;
+		}
 		for (War war : WarData.wars(server)) {
 			if (!war.active() || !war.involves(faction.id())) {
 				continue;
@@ -878,6 +889,10 @@ public final class Wars {
 	 */
 	static Terms terms(MinecraftServer server, War war, int winner, int lead, boolean decisive) {
 		GreatWars.Goal goal = GreatWars.goal(server, war, winner);
+		if (!decisive && HonorCity.is(server, Factions.get(server, otherSide(war, winner)))) {
+			// (it pays, and gives up neither land nor freedom, till its seat is taken)
+			return lead >= goal.tribute() ? Terms.TRIBUTE : Terms.WHITE;
+		}
 		if (decisive || lead >= goal.vassal()) {
 			return Terms.VASSAL;
 		}

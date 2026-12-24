@@ -189,13 +189,15 @@ public final class LifeStory {
 	/** Every start's kit: bread; a capital's few coins; a merchant's child's purse; a caver's torches. */
 	// (0.7.498) the start purses are silver coins in a filled coin purse (1 old emerald = 1 silver)
 	static final int KIT_BREAD = 4, CITY_SILVER = 2, MERCHANT_SILVER = 8, CAVE_TORCHES = 8;
+	/** The Honor City Squire's purse. */
+	static final int HONOR_SILVER = 2;
 	/** (0.7.381) The village start, the easiest: more bread on top of the kit's, and a few silver coins. */
 	static final int VILLAGE_BREAD = 4, VILLAGE_SILVER = 4;
 	/**
 	 * (Andy) the starts that come with their class's gear, armour worn ("it wouldn't make sense to start as an unarmed royal
 	 * guardsman"). (0.7.412) The evicted keep the tools of their trade.
 	 */
-	static final Set<Start> GEARED = Set.of(Start.SWORN, Start.BANISHED, Start.CITY, Start.CAVE, Start.VILLAGE, Start.EVICTED);
+	static final Set<Start> GEARED = Set.of(Start.SWORN, Start.BANISHED, Start.CITY, Start.CAVE, Start.VILLAGE, Start.EVICTED, Start.HONOR_SQUIRE);
 	/** The unarmed start's limb, one of these Jaymo's Powers part bits (right arm, left arm, right leg, left leg). */
 	static final int[] LIMBS = {2, 4, 8, 16};
 	/** The arm rock bottom starts without: the left (its story picture's). */
@@ -280,6 +282,8 @@ public final class LifeStory {
 	static final int HORNKIN_LAND = 8;
 	/** (Andy 2026-12-11) The peoples' kits: a Hornkin's gold nuggets, an illager's crossbow bolts, a Scalebound's arrows. */
 	static final int HORNKIN_GOLD = 6, ILLAGER_BOLTS = 12, SCALEBANE_ARROWS = 16;
+	/** Honor City's land made round its seat before a squire wakes in it (chunks). */
+	static final int HONOR_LAND = 6;
 	/** A matching start takes this off the power's wait (ticks): a day. */
 	static final int ECHO_TICKS = 24000;
 	/** (0.7.451) "Let fate decide": how its pick is shown across the screen on waking (ticks to fade in, to stay, to fade out). */
@@ -318,7 +322,9 @@ public final class LifeStory {
 		// (Andy 2026-12-12, "vile soul") born a monster, from the harder life's Vile soul tick (Flaws#VILE): a page after the
 		// card picks the orc, the goblin, the Hornkin or the illager (RaisedPeoples.People#vile), open to everyone; it sets
 		// out as the "Raised by another people" road does, among that people ({@link #setsOutAs})
-		VILE_SOUL(false);
+		VILE_SOUL(false),
+		// (Andy 2026-12-24) a squire in the service of Honor City's order, opened by finding the city (HonorCity)
+		HONOR_SQUIRE(false);
 
 		public final boolean realm;
 
@@ -360,6 +366,7 @@ public final class LifeStory {
 	static {
 		TERMS.put(Start.VILLAGE, new Terms(Mark.EASY, VILLAGE_SILVER));
 		TERMS.put(Start.SWORN, new Terms(Mark.EASY, 0));
+		TERMS.put(Start.HONOR_SQUIRE, new Terms(Mark.FAIR, HONOR_SILVER));
 		TERMS.put(Start.CITY, new Terms(Mark.FAIR, CITY_SILVER));
 		TERMS.put(Start.WILD, new Terms(Mark.FAIR, 0));
 		TERMS.put(Start.MONOLITH, new Terms(Mark.FAIR, 0));
@@ -734,6 +741,7 @@ public final class LifeStory {
 				Answer.road(Start.CAVE, Items.COBWEB),
 				Answer.road(Start.SHIPWRECK, Items.OAK_BOAT),
 				Answer.road(Start.SWORN, Items.IRON_CHESTPLATE),
+				Answer.road(Start.HONOR_SQUIRE, Items.SHIELD),
 				Answer.road(Start.VILLAGE, Items.BELL),
 				Answer.road(Start.MONOLITH, Items.CHISELED_STONE_BRICKS),
 				Answer.road(Start.WILD, Items.COMPASS),
@@ -1883,6 +1891,14 @@ public final class LifeStory {
 				PENDING.put(id, new Pending(named, realmRoad, pending.since()));
 				named.go(server, realmRoad);
 			});
+		} else if (road0 == Start.HONOR_SQUIRE) {
+			// (its island lies far out at sea and is made first; the road only opens to one who has found it, so it is there to make)
+			BlockPos there = HonorCity.where(server);
+			if (there == null) {
+				departure.elsewhere(server, road0);
+			} else {
+				StoryGround.aheadIn(player, server.overworld(), there, HONOR_LAND, () -> go.accept(road0));
+			}
 		} else if (road0 == Start.CITY && capital(server, random) == null) {
 			StoryGround.capital(server, player, () -> go.accept(Start.CITY));
 		} else if (road0 == Start.WHALERS) {
@@ -2204,7 +2220,8 @@ public final class LifeStory {
 		Hunt hunt = HUNTS.get(player.getUUID());
 		StoryTalk.landed(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player)
-			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id() : -1);
+			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id()
+			: landed == Start.HONOR_SQUIRE && HonorCity.realm(player.level().getServer()) instanceof Faction city ? city.id() : -1);
 		// (Andy's pick, 2026-12-08) chained, an escaped captive or in the cells: old wounds, already bandaged and healing
 		CaptiveCare.oldWounds(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player) : -1, roadRealm);
@@ -2439,6 +2456,21 @@ public final class LifeStory {
 							Factions.update(server, named.id(), f -> f.withMember(player.getUUID(), new Faction.Member(Rank.PEASANT.ordinal(), 0)));
 						}
 					}
+				}
+			}
+			case HONOR_SQUIRE -> {
+				// (its seat is everyone's who takes this road: it is one city, and has room)
+				BlockPos there = HonorCity.where(server);
+				if (there != null) {
+					place = there;
+					to = spot(level, mate, there, CITY_MIN, CITY_MAX, random, true);
+				}
+				if (to != null) {
+					Faction city = HonorCity.realm(server);
+					if (city != null) {
+						atLeast(player, city, SWORN_REPUTATION);
+					}
+					HonorCity.enrol(player);
 				}
 			}
 			case CAVE -> {
@@ -3674,6 +3706,14 @@ public final class LifeStory {
 		}
 		if (landed == Start.CITY) {
 			give(player, purse(player, CITY_SILVER));
+		}
+		if (landed == Start.HONOR_SQUIRE) {
+			// (a squire's own: mail and a shield to carry, the steel yet to be earned)
+			give(player, purse(player, HONOR_SILVER));
+			if (!RAGS_ONLY) {
+				equip(player, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+				equip(player, new ItemStack(Items.SHIELD));
+			}
 		}
 		if (landed == Start.EVICTED) {
 			give(player, purse(player, EVICTED_SILVER));

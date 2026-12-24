@@ -102,7 +102,7 @@ final class StoryMeds {
 			case BANISHED -> List.of(new Need(BANDAGE, 2), new Need(RAG, 1));
 			case CAVE -> List.of(new Need(BANDAGE, 2), new Need(YARROW, 1));
 			// a home, a ship's stores, a trader's goods
-			case VILLAGE -> List.of(new Need(BANDAGE, 2), new Need(WILLOW, 1));
+			case VILLAGE, HONOR_SQUIRE -> List.of(new Need(BANDAGE, 2), new Need(WILLOW, 1));
 			case WHALERS -> List.of(new Need(BANDAGE, 2), new Need(NEEDLE, 1));
 			case TRADER -> List.of(new Need(BANDAGE, 2), new Need(WILLOW, 1), new Need(SALVE, 1));
 			// what the trouble calls for

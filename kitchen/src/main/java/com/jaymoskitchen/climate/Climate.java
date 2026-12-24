@@ -115,6 +115,10 @@ public final class Climate {
 		Shivering.register();
 		WaterQuality.register();
 		Warmth.register();
+		// (Cold Sweat picks) Warmth and Ice Resistance
+		WeatherPotions.register();
+		// (Cold Sweat picks) goat fur and hoglin hide gear
+		ColdSweatGear.register();
 		// the climate patch's food, drink and house blocks (bowls of water, the rain barrel, the wall gauge) and the sinew
 		WaterBowls.register();
 		HouseBlocks.register();
@@ -130,8 +134,8 @@ public final class Climate {
 		});
 
 		// class-load the synced attachments on both sides (a dedicated server's clients must know them)
-		JaymosKitchen.LOGGER.debug("climate attachments {} {} {} {}", Thirst.WATER.identifier(), BodyHeat.HEAT.identifier(),
-			Wetness.METER.identifier(), Stamina.WIND.identifier());
+		JaymosKitchen.LOGGER.debug("climate attachments {} {} {} {} {} {}", Thirst.WATER.identifier(), BodyHeat.HEAT.identifier(),
+			Wetness.METER.identifier(), Stamina.WIND.identifier(), Acclimation.USED.identifier(), ColdSweatGear.FUR_BACK.identifier());
 		ServerTickEvents.END_SERVER_TICK.register(Climate::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Thirst.forget(handler.player.getUUID());
@@ -241,11 +245,25 @@ public final class Climate {
 	/** Poured over yourself: wet through, any fire on you put out; a bottle gives its glass back, a waterskin loses a sip. */
 	private static void douse(ServerPlayer player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
+		int temp = 0;
 		if (chills(held)) {
 			WaterskinItem.Water water = WaterskinItem.water(held);
+			temp = water.tempAt(player.level().getGameTime());
 			held.set(WATERSKIN_WATER, new WaterskinItem.Water(water.sips() - 1, water.clean(), water.temp(), water.until()));
 		} else {
 			player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.GLASS_BOTTLE)));
+		}
+		if (temp > 0) {
+			// (Cold Sweat picks) hot water poured over you warms you at once, and only damps your clothes
+			BodyHeat.warm(player, Warmth.POUR);
+			Wetness.set(player, Math.max(Wetness.meter(player), Warmth.POUR_WET));
+			player.clearFire();
+			player.level().playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.6F, 1.2F);
+			return;
+		}
+		if (temp < 0) {
+			// cold water poured over you cools you at once, on top of the soaking
+			BodyHeat.cool(player, Warmth.POUR);
 		}
 		Wetness.douse(player);
 	}

@@ -1,0 +1,28 @@
+{
+ "area": "area/edo_temple",
+ "origin": [
+  -290,
+  -64,
+  -260
+ ],
+ "box": [
+  -258,
+  -150,
+  -228,
+  -55
+ ],
+ "bottom": 96,
+ "top": 219,
+ "ground": 118,
+ "id": "jaymoskingdoms:download/sword_school/",
+ "name": "sword_school",
+ "out": "out/sword_school",
+ "chunk_entities": [
+  "/tmp/svz/edo_temple/up_e"
+ ],
+ "close": 18,
+ "margin": 3,
+ "blend": 18,
+ "rise": 8,
+ "lift": 3
+}

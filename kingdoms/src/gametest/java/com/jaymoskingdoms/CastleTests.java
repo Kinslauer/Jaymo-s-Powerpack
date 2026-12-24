@@ -76,17 +76,29 @@ public final class CastleTests {
 		return f;
 	}
 
-	/** How far a tile {@code d} from its build's middle is from the start of the structure that places it (0 for another quarter's tile). */
+	/** How far a tile {@code d} from its build's middle is from the start of the structure that places it (a quarter's or a grid cell's own; 0 for another's tile). */
 	private static int reach(final MapBuilds.Site site, final int d, final boolean x) {
-		if (site.quarter.isEmpty()) {
-			return Math.abs(d);
+		final int cell;
+		if (!site.quarter.isEmpty()) {
+			final int side = site.quarter.get(x ? 0 : 1);
+			if ((d < 0 ? 0 : 1) != side) {
+				return 0;
+			}
+			cell = (side == 0 ? -1 : 1) * MapBuilds.QUARTER_CHUNKS * 16;
+		} else if (!site.grid.isEmpty()) {
+			final int n = site.grid.get(2), i = site.grid.get(x ? 0 : 1), across = MapBuilds.GRID_CHUNKS * 16;
+			if (Math.clamp(Math.floorDiv(d + n * across / 2, across), 0, n - 1) != i) {
+				return 0;
+			}
+			cell = (i * 2 - (n - 1)) * across / 2;
+		} else {
+			cell = 0;
 		}
-		final int side = site.quarter.get(x ? 0 : 1);
-		return (d < 0 ? 0 : 1) != side ? 0 : Math.abs(d - (side == 0 ? -1 : 1) * MapBuilds.QUARTER_CHUNKS * 16);
+		return Math.abs(d - cell);
 	}
 
 	/** Every build's tiles are there, and none reaches further from its start than a structure may. */
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void everyCastleHasItsTiles(final GameTestHelper helper) {
 		final var manager = helper.getLevel().getServer().getStructureTemplateManager();
 		int builds = 0;
@@ -99,6 +111,8 @@ public final class CastleTests {
 				final StructureTemplate t = manager.get(part.template()).orElse(null);
 				check(helper, t != null && t.getSize().getX() > 0, "%s lacks %s", e.getKey().identifier(), part.template());
 				check(helper, reach(site, part.dx(), true) + t.getSize().getX() / 2 + 1 <= MapBuilds.REACH && reach(site, part.dz(), false) + t.getSize().getZ() / 2 + 1 <= MapBuilds.REACH, "%s reaches too far", part.template());
+				// (the game keeps every template it has read, and all of them at once are more than the tests' memory)
+				manager.remove(part.template());
 			}
 		}
 		check(helper, builds >= 25, "only %s builds", builds);
@@ -106,10 +120,11 @@ public final class CastleTests {
 		for (final String set : List.of("pink_castles", "pink_castle_caves", "old_fallens", "castle_ruinss", "haunted_castles_nw", "fantasy_castles_se", "ice_castles_ne", "stonehills_sw")) {
 			check(helper, sets.containsKey(JaymosKingdoms.id(set)), "no set %s", set);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:castles")
 	public void everyRoomsChestHasSomething(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (final String room : List.of("armory", "kitchen", "library", "treasury", "ruin")) {
@@ -121,11 +136,12 @@ public final class CastleTests {
 			}
 			check(helper, items >= 20, "%s gave %s things in twenty chests", room, items);
 		}
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
 	/** The hollow: open over its floor, rock left under the land, water in its walls gone. */
-	@GameTest(skyAccess = true)
+	@GameTest(skyAccess = true, environment = "jaymoskingdoms-test:castles")
 	public void theHollowIsDugUnderTheLand(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (int x = 0; x < 8; x++) {
@@ -143,11 +159,12 @@ public final class CastleTests {
 		check(helper, !level.getBlockState(b.offset(-3, -2, -3)).isAir(), "it breaks through the land");
 		final CaveHollow hollow = new CaveHollow(0, MapBuilds.CAVE_GROUND, 0);
 		check(helper, hollow.floor(0.0) == MapBuilds.CAVE_GROUND && hollow.floor(121.0) > MapBuilds.CAVE_GROUND + 8 && hollow.top(0.0) >= MapBuilds.CAVE_GROUND + 118, "its shape is wrong");
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
 	/** A fairy person: Faerie, half as tall; sells sweets; a caught small one shuts them and the Rubber-folk up; letting her go mends it with the first. */
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:castles")
 	public void theFairiesRememberABottle(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -206,6 +223,7 @@ public final class CastleTests {
 			final Map<String, PinkCastle.Home> rest = new HashMap<>(PinkCastle.all(server));
 			rest.remove(key);
 			server.overworld().setAttached(PinkCastle.HOMES, Map.copyOf(rest));
+			Leftovers.clear(helper);
 			helper.succeed();
 		});
 	}
@@ -234,17 +252,17 @@ public final class CastleTests {
 			check(helper, !Vampires.isVampire(towns), "a townsman was turned");
 			check(helper, CastleCourts.home(guard), "the guard isn't at home");
 			final LivingEntity prey = CastleCourts.quarry(level, guard, 16.0, -7L);
-			check(helper, prey == player, "they'd go for %s", prey);
+			check(helper, prey == player, "they'd go for %s (role %s of %s; the court is %s)", prey, prey instanceof Worker w ? w.role() : null, prey instanceof Worker w ? w.factionId() : null, f.id());
 			check(helper, !CastleCourts.still(level, guard, towns), "they'd go for their own town");
 			CastleCourts.end(server, f, null);
 			check(helper, guard.isRemoved() && !CastleCourts.vampires(server, Factions.get(server, f.id())), "the court stayed");
 			server.getPlayerList().remove(player);
-			Factions.put(server, Factions.get(server, f.id()).withLeader(Optional.empty()));
+			Leftovers.clear(helper);
 		});
 	}
 
 	/** The high elves: five times the price, no work or crown for an outsider; three deeds bring the price down, the crown stays theirs. */
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:castles")
 	public void theHighElves(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -263,6 +281,7 @@ public final class CastleTests {
 		check(helper, CastleCourts.thanked(f, player) && CastleCourts.markup(f, player) == CastleCourts.THANKED_PRICE - 1.0, "three deeds changed nothing");
 		check(helper, CastleCourts.barred(f, player), "the thanked may rule");
 		server.getPlayerList().remove(player);
+		Leftovers.clear(helper);
 		helper.succeed();
 	}
 
@@ -270,7 +289,7 @@ public final class CastleTests {
 	 * A thrown stick stays in a vampire and burns it, and lights it again if something puts it out (as going down does). It
 	 * lands on the chest: in the head it would put them down, which puts them out for a moment.
 	 */
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:castles")
 	public void aThrownStickStakes(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -290,6 +309,7 @@ public final class CastleTests {
 		helper.runAfterDelay(Stakes.CHECK_EVERY + 1, () -> {
 			check(helper, vampire.isOnFire(), "put out, and not alight again with %s in it", Stakes.count(vampire));
 			vampire.discard();
+			Leftovers.clear(helper);
 			helper.succeed();
 		});
 	}

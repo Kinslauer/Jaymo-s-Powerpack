@@ -370,6 +370,7 @@ public final class BodyHeat {
 	public static void newCharacter(ServerPlayer player) {
 		player.removeAttached(CLEMENCY);
 		player.removeAttached(STEEL_TOLD);
+		player.removeAttached(Acclimation.USED);
 		if (Warmth.CLEMENCY_EFFECT != null) {
 			player.removeEffect(Warmth.CLEMENCY_EFFECT);
 		}
@@ -475,6 +476,14 @@ public final class BodyHeat {
 		ArmourKinds.forget(id);
 	}
 
+	/** (Cold Sweat picks) A hot waterskin poured over you or the like: a cold body comes up by {@code by}, never past comfortable. */
+	static void warm(ServerPlayer player, float by) {
+		Heat heat = heat(player);
+		if (heat.body() < 0.0F) {
+			set(player, new Heat(Math.min(0.0F, heat.body() + by), heat.ambient(), heat.air()));
+		}
+	}
+
 	/** A cooling drink or the like. */
 	static void cool(ServerPlayer player, float by) {
 		Heat heat = heat(player);
@@ -540,9 +549,13 @@ public final class BodyHeat {
 			HARM.remove(player.getUUID());
 			slow(player, 0);
 			Shivering.second(player, 0.0F, true);
+			ColdHands.second(player, 0.0F);
 			return;
 		}
+		// (Cold Sweat picks) a body used to the cold or the heat by long living in it feels it less
 		float ambient = ambient(player);
+		Acclimation.second(player, BARE.getOrDefault(player.getUUID(), ambient));
+		ambient = Acclimation.ease(player, ambient);
 		Heat heat = heat(player);
 		float body = heat.body();
 		float drift = player.isInWater() ? WATER_DRIFT : DRIFT;
@@ -589,6 +602,10 @@ public final class BodyHeat {
 		boolean downed = player.entityTags().contains(DOWNED_TAG);
 		// shivering, and frostbite ten seconds into a hard shiver
 		Shivering.second(player, body, false);
+		// (Cold Sweat picks) freezing: cold hands, weak footing, iced hearts that heal slower
+		ColdHands.second(player, body);
+		// (Cold Sweat picks) holding fuel by a lit hearth or icebox shows the air it fills
+		Warmth.showRooms(player);
 		// seconds in a row in heatstroke: the first hurt waits for HURT_DELAY of them
 		int harm = 0;
 		if (body >= HEATSTROKE) {
@@ -756,6 +773,8 @@ public final class BodyHeat {
 
 		// the Nether's open caverns count as out of doors: it's no building, and lava is everywhere
 		air += fire(player, sky || realm == Level.NETHER);
+		// (Cold Sweat picks) hot and cold creatures near you: a blaze, a magma cube, a stray, a frost giant
+		air += CreatureHeat.creatures(player);
 		// (Hardrock picks) a lit hearth's or icebox's room
 		air = Warmth.room(player, air);
 
@@ -776,7 +795,9 @@ public final class BodyHeat {
 		boolean heldWarm = player.getMainHandItem().is(WARMS_IN_HAND) || player.getOffhandItem().is(WARMS_IN_HAND);
 		boolean heldCool = player.getMainHandItem().is(COOLS_IN_HAND) || player.getOffhandItem().is(COOLS_IN_HAND);
 		if (air < 0.0F) {
-			air = Math.min(0.0F, air + warm * WARM_PIECE + (heldWarm ? HELD_WARM : 0.0F) + (warmMount(player) ? MOUNT_WARMTH : 0.0F));
+			// (Cold Sweat picks) a lava bucket or magma block carried in your pack counts too
+			air = Math.min(0.0F, air + warm * WARM_PIECE + (heldWarm ? HELD_WARM : 0.0F) + (warmMount(player) ? MOUNT_WARMTH : 0.0F)
+				+ CreatureHeat.carried(player, true));
 			// plate and mail drink warmth, harder the colder it is (the weather's chill too) and wet through; padding under them stops it
 			float bite = dress.bite() * ArmourKinds.BITE_PER_POINT * ArmourKinds.biteScale(bare + weather)
 				* (Wetness.soaked(player) ? ArmourKinds.WET_BITE : 1.0F);
@@ -787,7 +808,8 @@ public final class BodyHeat {
 			}
 		} else {
 			// wool, fur and padding are stuffy; leather and plain cloth breathe
-			air += Math.max(0.0F, warm - dress.breathable() - (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F)) * STUFFY_PIECE - cool * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F);
+			air += Math.max(0.0F, warm - dress.breathable() - (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F)) * STUFFY_PIECE - cool * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F)
+				- CreatureHeat.carried(player, false);
 			if (!spring) air -= chill(player);
 			if (bare > 0.0F) {
 				// plate holds the heat in, shade or sun
@@ -803,6 +825,8 @@ public final class BodyHeat {
 		}
 		air += Warmth.drinkPush(player);
 		air += weather;
+		// (Cold Sweat picks) Warmth and Ice Resistance
+		air = WeatherPotions.apply(player, air);
 		// (0.5.28) Comfort, from a hot bowl of something, keeps the cold off like Frostborn blood
 		if (WinterCold.coldProof(player) || player.hasEffect(com.jaymoskitchen.delight.Delight.COMFORT)) {
 			air = Math.max(air, -PROOF);

@@ -48,6 +48,10 @@
     {
       "id": "jaymoskingdoms:aetherion_dragon",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:aether_dragon",
+      "required": false
     }
   ]
 }

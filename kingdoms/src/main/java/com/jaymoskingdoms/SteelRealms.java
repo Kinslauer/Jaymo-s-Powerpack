@@ -103,6 +103,10 @@ public final class SteelRealms {
 		if (realm == null || realm.fallen() || realm.type() != FactionType.KINGDOM) {
 			return false;
 		}
+		if (HonorCity.is(server, realm)) {
+			// (its whole guard goes in steel, whatever its purse)
+			return true;
+		}
 		long now = Factions.level(server).getGameTime();
 		Seen seen = SEEN.get(realm.id());
 		if (seen != null && now - seen.at() < FRESH && now >= seen.at()) {

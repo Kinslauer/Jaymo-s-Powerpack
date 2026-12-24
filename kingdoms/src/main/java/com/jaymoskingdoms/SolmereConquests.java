@@ -502,7 +502,7 @@ public final class SolmereConquests {
 
 	/** Whether they'd have {@code f}: a kingdom standing with a ruler, not theirs already, let be, or some tyrant's. */
 	private static boolean eligible(MinecraftServer server, ServerLevel level, State s, Faction f) {
-		return f.type() == FactionType.KINGDOM && !f.fallen() && f.leader().isPresent() && !s.holds.containsKey(f.id()) && !s.spared.containsKey(f.id())
+		return f.type() == FactionType.KINGDOM && !f.fallen() && f.leader().isPresent() && !FarRealms.sacred(server, f) && !HonorCity.is(server, f) && !s.holds.containsKey(f.id()) && !s.spared.containsKey(f.id())
 			&& !(call("tyrants", false, level, f.seat()) instanceof Boolean b && b);
 	}
 

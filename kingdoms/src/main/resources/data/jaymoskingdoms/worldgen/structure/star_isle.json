@@ -1,0 +1,109 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/star_isle",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "over_sea": 1,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_1_0",
+      "ground": 19,
+      "dx": -33,
+      "dz": -72
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_2_0",
+      "ground": 19,
+      "dx": 15,
+      "dz": -72
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_0_1",
+      "ground": 19,
+      "dx": -81,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_1_1",
+      "ground": 19,
+      "dx": -33,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_2_1",
+      "ground": 19,
+      "dx": 15,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_3_1",
+      "ground": 19,
+      "dx": 63,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_4_1",
+      "ground": 19,
+      "dx": 96,
+      "dz": -24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_0_2",
+      "ground": 19,
+      "dx": -81,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_1_2",
+      "ground": 19,
+      "dx": -33,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_2_2",
+      "ground": 19,
+      "dx": 15,
+      "dz": 24,
+      "seat": [
+        -10,
+        11,
+        -18,
+        20,
+        32,
+        24
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_3_2",
+      "ground": 19,
+      "dx": 63,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_4_2",
+      "ground": 19,
+      "dx": 96,
+      "dz": 24
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_1_3",
+      "ground": 19,
+      "dx": -33,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_2_3",
+      "ground": 19,
+      "dx": 15,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/star_isle/star_isle_3_3",
+      "ground": 19,
+      "dx": 63,
+      "dz": 72
+    }
+  ]
+}

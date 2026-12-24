@@ -1,0 +1,28 @@
+{
+ "area": "area/wc_spires",
+ "origin": [
+  -1005,
+  -64,
+  -360
+ ],
+ "box": [
+  -975,
+  -825,
+  -325,
+  -190
+ ],
+ "bottom": 52,
+ "top": 196,
+ "ground": 68,
+ "id": "jaymoskingdoms:download/dark_spires/",
+ "name": "dark_spires",
+ "out": "out/dark_spires",
+ "chunk_entities": [
+  "/tmp/svz/wc_spires/up_e"
+ ],
+ "close": 14,
+ "margin": 3,
+ "blend": 16,
+ "rise": 10,
+ "lift": 4
+}

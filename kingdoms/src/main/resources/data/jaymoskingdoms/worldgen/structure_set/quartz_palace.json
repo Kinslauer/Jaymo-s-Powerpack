@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:quartz_palace",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:fixed",
+    "x": 1248,
+    "z": 1249
+  }
+}

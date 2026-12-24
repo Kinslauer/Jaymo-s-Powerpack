@@ -1,0 +1,35 @@
+{
+ "area": "area/va_ern",
+ "origin": [
+  -190,
+  -64,
+  -45
+ ],
+ "box": [
+  -148,
+  2,
+  -2,
+  148
+ ],
+ "bottom": 34,
+ "top": 288,
+ "ground": 45,
+ "id": "jaymoskingdoms:download/ernmore/",
+ "name": "ernmore",
+ "out": "out/ernmore",
+ "chunk_entities": [
+  "/tmp/svz/va_ern/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "blend": 18,
+ "rise": 30,
+ "sea": 44,
+ "land": true,
+ "not_built": "cyan_stained_glass|bedrock",
+ "swap": {
+  "cyan_stained_glass": "air",
+  "bedrock": "stone"
+ },
+ "lift": 2
+}

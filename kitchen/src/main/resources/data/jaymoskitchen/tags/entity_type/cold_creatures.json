@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:stray",
+    "minecraft:snow_golem",
+    {
+      "id": "jaymoskingdoms:frost_giant",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:snow_widow",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:gaunt",
+      "required": false
+    }
+  ]
+}

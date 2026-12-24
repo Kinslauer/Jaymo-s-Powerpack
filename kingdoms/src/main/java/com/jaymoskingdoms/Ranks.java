@@ -570,7 +570,7 @@ public final class Ranks {
 	}
 
 	/** {@code stack} with {@code arms}' trim (unchanged without arms, or if either part isn't registered). */
-	private static ItemStack trim(ServerLevel level, ItemStack stack, Outfits.@Nullable Heraldry arms) {
+	static ItemStack trim(ServerLevel level, ItemStack stack, Outfits.@Nullable Heraldry arms) {
 		if (arms == null) {
 			return stack;
 		}

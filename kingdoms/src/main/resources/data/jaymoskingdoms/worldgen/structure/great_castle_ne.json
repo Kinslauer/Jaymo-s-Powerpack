@@ -1,0 +1,389 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/great_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "sure": true,
+  "quarter": [
+    1,
+    0
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_0",
+      "ground": 29,
+      "dx": -186,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_0",
+      "ground": 29,
+      "dx": -138,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_0",
+      "ground": 29,
+      "dx": -90,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_0",
+      "ground": 29,
+      "dx": -42,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_0",
+      "ground": 29,
+      "dx": 6,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_0",
+      "ground": 29,
+      "dx": 54,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_0",
+      "ground": 29,
+      "dx": 102,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_0",
+      "ground": 29,
+      "dx": 150,
+      "dz": -145
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_1",
+      "ground": 29,
+      "dx": -186,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_1",
+      "ground": 29,
+      "dx": -138,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_1",
+      "ground": 29,
+      "dx": -90,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_1",
+      "ground": 29,
+      "dx": -42,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_1",
+      "ground": 29,
+      "dx": 6,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_1",
+      "ground": 29,
+      "dx": 54,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_1",
+      "ground": 29,
+      "dx": 102,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_1",
+      "ground": 29,
+      "dx": 150,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_1",
+      "ground": 29,
+      "dx": 192,
+      "dz": -97
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_2",
+      "ground": 29,
+      "dx": -186,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_2",
+      "ground": 29,
+      "dx": -138,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_2",
+      "ground": 29,
+      "dx": -90,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_2",
+      "ground": 29,
+      "dx": -42,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_2",
+      "ground": 29,
+      "dx": 6,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_2",
+      "ground": 29,
+      "dx": 54,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_2",
+      "ground": 29,
+      "dx": 102,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_2",
+      "ground": 29,
+      "dx": 150,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_2",
+      "ground": 29,
+      "dx": 192,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_3",
+      "ground": 29,
+      "dx": -186,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_3",
+      "ground": 29,
+      "dx": -138,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_3",
+      "ground": 29,
+      "dx": -90,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_3",
+      "ground": 29,
+      "dx": -42,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_3",
+      "ground": 29,
+      "dx": 6,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_3",
+      "ground": 29,
+      "dx": 54,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_3",
+      "ground": 29,
+      "dx": 102,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_3",
+      "ground": 29,
+      "dx": 150,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_3",
+      "ground": 29,
+      "dx": 192,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_4",
+      "ground": 29,
+      "dx": -186,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_4",
+      "ground": 29,
+      "dx": -138,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_4",
+      "ground": 29,
+      "dx": -90,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_4",
+      "ground": 29,
+      "dx": -42,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_4",
+      "ground": 29,
+      "dx": 6,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_4",
+      "ground": 29,
+      "dx": 54,
+      "dz": 47,
+      "seat": [
+        39,
+        48,
+        27,
+        71,
+        59,
+        59
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_4",
+      "ground": 29,
+      "dx": 102,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_4",
+      "ground": 29,
+      "dx": 150,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_4",
+      "ground": 29,
+      "dx": 192,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_0_5",
+      "ground": 29,
+      "dx": -186,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_5",
+      "ground": 29,
+      "dx": -138,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_5",
+      "ground": 29,
+      "dx": -90,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_5",
+      "ground": 29,
+      "dx": -42,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_5",
+      "ground": 29,
+      "dx": 6,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_5",
+      "ground": 29,
+      "dx": 54,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_5",
+      "ground": 29,
+      "dx": 102,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_5",
+      "ground": 29,
+      "dx": 150,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_5",
+      "ground": 29,
+      "dx": 192,
+      "dz": 95
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_1_6",
+      "ground": 29,
+      "dx": -138,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_2_6",
+      "ground": 29,
+      "dx": -90,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_3_6",
+      "ground": 29,
+      "dx": -42,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_4_6",
+      "ground": 29,
+      "dx": 6,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_5_6",
+      "ground": 29,
+      "dx": 54,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_6_6",
+      "ground": 29,
+      "dx": 102,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_7_6",
+      "ground": 29,
+      "dx": 150,
+      "dz": 143
+    },
+    {
+      "template": "jaymoskingdoms:download/great_castle/great_castle_8_6",
+      "ground": 29,
+      "dx": 192,
+      "dz": 143
+    }
+  ]
+}

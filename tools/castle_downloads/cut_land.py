@@ -8,7 +8,8 @@ and has nothing hollow under it is left out, and the lowest block of each column
 block, from which MapBuilds fills down to the world's). Hollows under the ground are cut as air; over it MapBuilds clears.
 Round the mask, `blend` blocks of the land itself are cut too, their ground eased from the map's height to the site's floor
 (`ground`), so the edge meets the world instead of standing as a cliff. `sea` (the map's top water block) leaves the sea to
-the world: a site in water keeps only what stands in it. Prints the parts for the structure's json, their middles measured
+the world: a site in water keeps only what stands in it. `taper` slopes the land into it, this many blocks deep, where the map
+itself ends. Prints the parts for the structure's json, their middles measured
 from the box's middle, as ReadySteadings' `together` sites want them."""
 import sys, json, re, os, numpy as np, nbtlib
 from collections import Counter
@@ -51,6 +52,25 @@ if 'crag' in cfg:                                   # (a hillside behind a house
     solid = ~soft[sub]
 top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
 ys = np.arange(H)[:, None, None]
+if cfg.get('taper'):                                # (land that ends where the map was never made slopes into the sea there instead)
+    reach = cfg['taper']; line = SEA - BOTTOM
+    unmade = AIR[sub[:line + 1]].all(0)
+    near = ndimage.distance_transform_edt(~unmade) if unmade.any() else np.full((D, W), 1e9)
+    rng = np.random.default_rng(11); rough = ndimage.gaussian_filter(rng.normal(size=(D, W)), 4); rough /= np.abs(rough).max()
+    most = np.rint(line - 5 + near * .7 + 4 * rough).astype(int)
+    slope = (near < reach) & (top > most) & ~ndimage.binary_dilation(bsub.any(0), iterations=2) & (most > 0)
+    lab, k = ndimage.label(PLANT[sub] & ~flag(r'.*(grass|fern|flower|snow|carpet|roots|lichen)$')[sub], np.ones((3, 3, 3)))
+    fell = np.zeros(k + 1, bool); fell[np.unique(lab[:, slope])] = True; fell[0] = False
+    sub[fell[lab]] = 0
+    for nm_ in (cfg.get('skin', 'minecraft:grass_block[snowy=false]'), 'minecraft:sand'):
+        if nm_ not in states:
+            states.append(nm_); names.append(nm_.split('[')[0].split(':')[1]); AIR, WATER, PLANT, soft = (np.append(f, False) for f in (AIR, WATER, PLANT, soft))
+    sub[slope[None] & (ys > most)] = 0
+    turf = states.index(cfg.get('skin', 'minecraft:grass_block[snowy=false]')); sand = states.index('minecraft:sand')
+    sz, sx = np.nonzero(slope); sy = most[sz, sx]
+    sub[sy, sz, sx] = np.where(sy <= line + 1, sand, turf); sub[np.maximum(sy - 1, 0), sz, sx] = np.where(sy <= line + 1, sand, sub[np.maximum(sy - 1, 0), sz, sx])
+    solid = ~soft[sub]; top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
+    print('tapered', int(slope.sum()), 'columns')
 
 # ---- which columns
 if cfg.get('whole_box'):
@@ -85,6 +105,15 @@ if k:
     cut = bad[lab] & tree
     sub[cut] = 0; gone = int(cut.sum())
 
+if 'lift' in cfg:                                   # (a dip in the land round a build isn't cut as a hole: filled to this far under the floor)
+    level = GROUND - BOTTOM - cfg['lift']; low_ = mask & (np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1) < level) & ~bsub[:level].any(0)
+    for nm_ in (cfg.get('skin', 'minecraft:grass_block[snowy=false]'), cfg.get('under', 'minecraft:dirt')):
+        if nm_ not in states:
+            states.append(nm_); names.append(nm_.split('[')[0].split(':')[1]); AIR, WATER, PLANT, soft = (np.append(f, False) for f in (AIR, WATER, PLANT, soft))
+    fill = low_[None] & (ys <= level) & ~solid
+    sub[fill] = states.index(cfg.get('under', 'minecraft:dirt')); sub[level][low_] = states.index(cfg.get('skin', 'minecraft:grass_block[snowy=false]'))
+    solid = ~soft[sub]; top = np.where(solid.any(0), H - 1 - np.argmax(solid[::-1], 0), -1)
+
 # ---- what is kept
 keep = np.broadcast_to(mask, sub.shape) & ~AIR[sub]
 if cfg.get('floating'):                             # (bits of trees whose trunks were left out: gone, if smaller than this)
@@ -96,6 +125,25 @@ if cfg.get('sky'):                                  # (this high over the ground
     lab, k = ndimage.label(keep, np.ones((3, 3, 3)))
     size = np.bincount(lab.ravel()); size[0] = 0
     keep[GROUND - BOTTOM + cfg['sky']:] &= (lab == size.argmax())[GROUND - BOTTOM + cfg['sky']:]
+if cfg.get('hang'):                                 # (it floats in the high sky: its ground becomes an island, this deep under its middle)
+    d = ndimage.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+    rng = np.random.default_rng(7); rough = ndimage.gaussian_filter(rng.normal(size=(D, W)), 3); rough /= np.abs(rough).max()
+    deep_to = cfg['hang'] * (1 - np.exp(-d / (.35 * cfg['hang']))) * (1 + .45 * rough) + 1
+    floor = GROUND - BOTTOM
+    for nm_ in ('minecraft:stone', cfg.get('skin', 'minecraft:grass_block[snowy=false]'), cfg.get('under', 'minecraft:dirt')):
+        if nm_ not in states:
+            states.append(nm_); names.append(nm_.split('[')[0].split(':')[1]); AIR, WATER, PLANT, soft = (np.append(f, False) for f in (AIR, WATER, PLANT, soft))
+    keep[:floor + 1] &= bsub[:floor + 1] | solid[:floor + 1] | WATER[sub[:floor + 1]]
+    body = mask[None] & (ys <= floor) & (ys > floor - deep_to[None])
+    keep &= (ys > floor - deep_to[None]) | bsub
+    fill = body & ~bsub & ~(solid & keep)
+    if cfg.get('pools'): fill &= ~(WATER[sub] & (ys > floor - 3))
+    fill &= ~(ndimage.binary_dilation(bsub, iterations=2) & AIR[sub] & (ys < floor))     # (rooms under the floor stay open)
+    sub[fill] = states.index('minecraft:stone')
+    sub[fill & (ys > floor - 4)] = states.index(cfg.get('under', 'minecraft:dirt'))
+    bare = fill & (ys == floor); bare[floor] &= ~solid[floor + 1]
+    sub[bare] = states.index(cfg.get('skin', 'minecraft:grass_block[snowy=false]'))
+    keep |= fill; solid = ~soft[sub] & keep | solid & keep
 ground = solid & ~bsub
 # (a natural cave nobody built in and that never meets the sky counts as rock)
 hollow_lab, k = ndimage.label(~solid)
@@ -106,7 +154,11 @@ sky[np.unique(hollow_lab[ndimage.binary_dilation(bsub) & ~solid])] = True
 cave = ~solid & ~sky[hollow_lab]
 rock = solid | cave
 deep = ndimage.binary_erosion(rock, np.ones((3, 3, 3)), iterations=SHELL, border_value=1)
-deep &= np.logical_and.accumulate(rock, 0)          # (nothing hollow under it: a ledge or a cellar's roof stays whole)
+if cfg.get('sides', True) and 'lift' in cfg:       # (the hill's cut side stands higher than the land eased round it: no looking in under its skin)
+    deep &= ndimage.binary_erosion(mask, iterations=3)
+if not cfg.get('hollow'):                          # (a whole mountain or island may be left empty inside: solid, it is too much to load)
+    deep &= np.logical_and.accumulate(rock, 0)          # (nothing hollow under it: a ledge or a cellar's roof stays whole)
+if cfg.get('hang'): deep[:] = False
 keep &= ~(ground & deep) & ~cave
 stood = np.concatenate([np.ones((1, D, W), bool), rock[:-1]]) & solid      # (blocks with ground right under them)
 if SEA is not None:
@@ -147,6 +199,7 @@ if BLEND:
     bsub = np.pad(bsub, ((0, 0), (BLEND, BLEND), (BLEND, BLEND)))
 
 # ---- the footing: under each column that stood on the map's ground
+if cfg.get('hang'): stood[:] = False                # (nothing under a floating island to fill down to)
 footing = cfg.get('footing', 'minecraft:blackstone' if cfg.get('nether') else 'minecraft:stone')
 if footing not in states: states.append(footing)
 low = np.argmax(keep, 0); has = keep.any(0)

@@ -206,7 +206,7 @@ public final class Crowns {
 	 */
 	static boolean usurped(ServerLevel level, Faction f, LivingEntity ruler, @Nullable ServerPlayer killer) {
 		MinecraftServer server = level.getServer();
-		if (killer == null || CastleCourts.barred(f, killer) || !Wars.isLord(f, killer.getUUID()) || !ruler.blockPosition().closerThan(throne(server, f), USURP_RANGE)) {
+		if (killer == null || CastleCourts.crownless(server, f, killer.getUUID()) || !Wars.isLord(f, killer.getUUID()) || !ruler.blockPosition().closerThan(throne(server, f), USURP_RANGE)) {
 			return false;
 		}
 		crown(server, f, killer.getUUID());
@@ -265,7 +265,7 @@ public final class Crowns {
 		}
 		ServerLevel level = Factions.level(server);
 		ServerPlayer killer = source.getEntity() instanceof ServerPlayer p && p != player ? p : null;
-		if (player.level() == level && killer != null && !CastleCourts.barred(f, killer) && Wars.isLord(f, killer.getUUID())
+		if (player.level() == level && killer != null && !CastleCourts.crownless(server, f, killer.getUUID()) && Wars.isLord(f, killer.getUUID())
 			&& player.blockPosition().closerThan(throne(server, f), USURP_RANGE)) {
 			crown(server, f, killer.getUUID());
 			KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.crown.usurped", killer.getDisplayName(), f.name())
@@ -284,7 +284,7 @@ public final class Crowns {
 
 	/** {@code by} took {@code target}'s seat or slew its ruler in a war: a lord of the other side may claim its crown for a day. */
 	static void offerConquest(MinecraftServer server, Faction target, @Nullable ServerPlayer by) {
-		if (by == null || !target.type().isRealm() || CastleCourts.barred(target, by)) {
+		if (by == null || !target.type().isRealm() || CastleCourts.crownless(server, target, by.getUUID())) {
 			return;
 		}
 		Faction theirs = Factions.of(server, by.getUUID());
@@ -305,6 +305,9 @@ public final class Crowns {
 		Claim c = CLAIMS.get(target.id());
 		if (c == null || !c.player().equals(player.getUUID()) || Factions.level(server).getGameTime() > c.until() || target.fallen()) {
 			return "message.jaymoskingdoms.crown.no_claim";
+		}
+		if (HonorCity.barred(server, target, player.getUUID())) {
+			return "message.jaymoskingdoms.honor.crown";
 		}
 		if (CastleCourts.barred(target, player)) {
 			return "message.jaymoskingdoms.elves.barred";

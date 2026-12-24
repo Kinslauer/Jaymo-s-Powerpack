@@ -205,7 +205,7 @@ final class Elections {
 			UUID killer = KILLERS.remove(f.id());
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				Faction.Member m = f.member(p.getUUID());
-				if (m == null || CastleCourts.barred(f, p) || m.standing() < PLAYER_LEAST || Crowns.crownOf(server, p.getUUID()) != null || p.getUUID().equals(killer)) {
+				if (m == null || CastleCourts.crownless(server, f, p.getUUID()) || m.standing() < PLAYER_LEAST || Crowns.crownOf(server, p.getUUID()) != null || p.getUUID().equals(killer)) {
 					continue;
 				}
 				int s = score(p, f, random);

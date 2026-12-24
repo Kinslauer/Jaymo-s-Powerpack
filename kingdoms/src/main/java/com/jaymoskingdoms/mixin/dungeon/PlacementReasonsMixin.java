@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mixin.dungeon;
 
+import com.jaymoskingdoms.Lone;
 import com.jaymoskingdoms.PlacementReasons;
 import java.util.Optional;
 import net.minecraft.core.Holder;
@@ -23,7 +24,7 @@ abstract class PlacementReasonsMixin {
 		Structure self = (Structure)(Object)this;
 		Holder<Structure> holder = context.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(self);
 		PlacementReasons.Rule rule = PlacementReasons.rule(holder);
-		if (holder.is(PlacementReasons.NEVER) || rule != null && !PlacementReasons.holds(rule, context) || !PlacementReasons.kept(holder, context)
+		if (holder.is(PlacementReasons.NEVER) || Lone.taken(self, context) || rule != null && !PlacementReasons.holds(rule, context) || !PlacementReasons.kept(holder, context)
 			|| !PlacementReasons.underLand(holder, context)) {
 			cir.setReturnValue(Optional.empty());
 		}

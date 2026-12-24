@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:nomport_se",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:quarter",
+    "of": {
+      "type": "minecraft:random_spread",
+      "spacing": 80,
+      "separation": 32,
+      "salt": 1224180116,
+      "exclusion_zone": {
+        "other_set": "minecraft:villages",
+        "chunk_count": 10
+      }
+    },
+    "dx": 6,
+    "dz": 6
+  }
+}

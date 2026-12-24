@@ -149,7 +149,7 @@ final class Newcomers {
 		Map<String, Long> next = level.getAttachedOrElse(NEXT, Map.of());
 		String key = Integer.toString(f.id());
 		long gap = (long)GAP_DAYS * CourtWizards.DAY_TICKS;
-		if (CastleCourts.vampires(level.getServer(), f) && room.free().size() < room.beds() * CastleCourts.EMPTY_SHARE) {
+		if (CastleCourts.halfEmpty(level.getServer(), f) && room.free().size() < room.beds() * CastleCourts.EMPTY_SHARE) {
 			// (a town under a vampire court stays half empty: few come while it is so)
 			return;
 		}

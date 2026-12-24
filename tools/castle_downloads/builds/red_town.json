@@ -1,0 +1,28 @@
+{
+ "area": "area/mc_westfort",
+ "origin": [
+  -535,
+  -64,
+  25
+ ],
+ "box": [
+  -445,
+  -280,
+  70,
+  206
+ ],
+ "bottom": 52,
+ "top": 184,
+ "ground": 68,
+ "id": "jaymoskingdoms:download/red_town/",
+ "name": "red_town",
+ "out": "out/red_town",
+ "chunk_entities": [
+  "/tmp/svz/mc_westfort/up_e"
+ ],
+ "close": 14,
+ "margin": 3,
+ "blend": 18,
+ "rise": 8,
+ "lift": 4
+}

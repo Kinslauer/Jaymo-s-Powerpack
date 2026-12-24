@@ -1,0 +1,131 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/stilt_village",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "over_sea": 1,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_0_0",
+      "ground": 19,
+      "dx": -68,
+      "dz": -78
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_1_0",
+      "ground": 19,
+      "dx": -20,
+      "dz": -78
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_2_0",
+      "ground": 19,
+      "dx": 28,
+      "dz": -78
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_3_0",
+      "ground": 19,
+      "dx": 72,
+      "dz": -78
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_0_1",
+      "ground": 19,
+      "dx": -68,
+      "dz": -30
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_1_1",
+      "ground": 19,
+      "dx": -20,
+      "dz": -30
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_2_1",
+      "ground": 19,
+      "dx": 28,
+      "dz": -30
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_3_1",
+      "ground": 19,
+      "dx": 72,
+      "dz": -30
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_0_2",
+      "ground": 19,
+      "dx": -68,
+      "dz": 18
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_1_2",
+      "ground": 19,
+      "dx": -20,
+      "dz": 18
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_2_2",
+      "ground": 19,
+      "dx": 28,
+      "dz": 18
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_3_2",
+      "ground": 19,
+      "dx": 72,
+      "dz": 18
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_0_3",
+      "ground": 19,
+      "dx": -68,
+      "dz": 66
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_1_3",
+      "ground": 19,
+      "dx": -20,
+      "dz": 66
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_2_3",
+      "ground": 19,
+      "dx": 28,
+      "dz": 66
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_3_3",
+      "ground": 19,
+      "dx": 72,
+      "dz": 66
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_0_4",
+      "ground": 19,
+      "dx": -68,
+      "dz": 96
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_1_4",
+      "ground": 19,
+      "dx": -20,
+      "dz": 96
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_2_4",
+      "ground": 19,
+      "dx": 28,
+      "dz": 96
+    },
+    {
+      "template": "jaymoskingdoms:download/stilt_village/stilt_village_3_4",
+      "ground": 19,
+      "dx": 72,
+      "dz": 96
+    }
+  ]
+}

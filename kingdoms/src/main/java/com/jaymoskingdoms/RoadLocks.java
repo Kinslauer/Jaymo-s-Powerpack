@@ -151,6 +151,8 @@ public final class RoadLocks {
 			|| is(p, Question.RAISED, "farmers") && is(p, Question.YOUTH, "sprig"), WILD_DEED);
 		// (sworn is open to all now, OPEN: its deed still earns its advancement)
 		lock(Start.SWORN, p -> is(p, Question.RAISED, "soldiers"), RAIDER_DEED);
+		// (Andy 2026-12-24: "Add a new start when you find it, Honor City Squire") only by standing in the city
+		lock(Start.HONOR_SQUIRE, p -> false, HonorCity.FOUND_DEED);
 		lock(Start.SENTENCED, p -> is(p, Question.RAISED, "outlaws"), "cells.held");
 		lock(Start.NOBODIES, p -> false, "orders.taken");
 		lock(Start.BURNED, p -> false, "fire.doused");

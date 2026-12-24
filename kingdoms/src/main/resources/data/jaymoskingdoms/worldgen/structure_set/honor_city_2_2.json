@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:honor_city_2_2",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:lone",
+    "near": 19000,
+    "far": 21000,
+    "biomes": "#minecraft:is_ocean",
+    "round": 330,
+    "salt": 1224180119,
+    "dx": 5,
+    "dz": 5
+  }
+}

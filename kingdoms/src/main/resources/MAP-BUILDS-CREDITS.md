@@ -35,6 +35,30 @@ and a link, never to be sold or uploaded again as a world). Each map's page is `
   and in the candy caves. Its cherry wood is birch here, and its rainbow and clouds were left out.
 - [Castle Ruins](https://www.curseforge.com/projects/1595386) (file 8357377): `castle_ruins`, on coasts and river banks, empty.
 
+**Fourteen builds** by **Silveran666** (All Rights Reserved; used with their permission, 2026-12-23, for credit and a link, never
+to be sold or uploaded again as a world). Their page is https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland.
+Each map's own page is `https://www.curseforge.com/projects/` and its number. In `structure/download/`:
+- [Japanese City](https://www.curseforge.com/projects/1353640) (file 7887657): `great_castle`, the greatest seat in Mohknee;
+  `sword_school`; `great_tree`, a hermit's home.
+- [Medieval Worldcraft Castle](https://www.curseforge.com/projects/1507827) (file 7892703): `grey_town`, a town held by bandits;
+  `dark_spires`, a town of mages; `stilt_village`, a fishing village.
+- [Their island kingdom](https://www.curseforge.com/projects/1472060) (file 7679320): `island_cathedral`, the seat of the Truth;
+  `hill_palace`, a vampire court that hides.
+- [Fantasy Magic Castle](https://www.curseforge.com/projects/1548133) (file 8115522): `quartz_palace`, the Judge's palace, and
+  `mage_city`, the Divine-born's city, both in the high sky.
+- Fantasy Medieval City (1380686, file 7375330, as above): `bathhouse`, in Mohknee; `hanging_town`, in the high sky, with four of
+  Jaymo's Kitchen's windmills added; `star_isle`, a pirate fort; `red_town`, a town of vampires.
+
+- Fantasy Medieval City (as above): `honor_city`, the city itself, its castle and its outlying farms. The parts signed as built by
+  Nevas Buildings (the southern harbour and the one at the north-east edge) are left out.
+
+**Four builds** from **VarunaLLC**'s maps (used with their permission, 2026-12-23, for credit by name and a link, never to be sold
+or uploaded again as a world):
+- [Ernmore Citadel](https://www.curseforge.com/projects/1085803) (file 5644328): `ernmore`, the school of magic.
+- [Nomport](https://www.curseforge.com/projects/1130706) (file 7507326): `nomport`, a cathedral of the Truth and its town.
+- [Agnoia Frieden](https://www.curseforge.com/projects/1078624) (file 7294523), built by **Chloriz**: `agnoia`, the druids' island.
+- [Steampunk Factory](https://www.curseforge.com/projects/1083813) (file 5628520): `rust_factory`, on the planet Rustfall.
+
 The Greco-Roman castle and its town are GPL-3.0, so they ship apart from Jaymo's Kingdoms in their own jar with that
 licence (`ports/superfort`).
 
