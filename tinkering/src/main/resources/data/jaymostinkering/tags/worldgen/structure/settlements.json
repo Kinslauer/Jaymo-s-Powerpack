@@ -1,0 +1,81 @@
+{
+  "values": [
+    "#minecraft:village",
+    {
+      "id": "jaymoskingdoms:seat_compound",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:trade_city_plains",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:trade_city_desert",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:trade_city_savanna",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:trade_city_taiga",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:trade_city_snowy",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:port_city",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:crown_castle",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:lost_castle",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:high_citadel",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:cliff_haven",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fen_manor",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:decaying_kingdom",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:truth_cathedral",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:cathedral_of_resurrection",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:ranch_steading",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:windmill_steading",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherwind",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:piglin_castle",
+      "required": false
+    }
+  ]
+}

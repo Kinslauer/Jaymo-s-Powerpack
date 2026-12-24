@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,16 +25,16 @@ public class SlimeTreeConfig {
     Codec.BOOL.fieldOf("planted").orElse(false).forGetter(instance -> instance.planted)
   ).apply(treeConfig, SlimeTreeConfig::new));
 
-  public final BlockStateProvider trunkProvider;
-  public final BlockStateProvider leavesProvider;
-  public final BlockStateProvider vinesProvider;
+  public final Holder<BlockStateProvider> trunkProvider;
+  public final Holder<BlockStateProvider> leavesProvider;
+  public final Holder<BlockStateProvider> vinesProvider;
   public final int baseHeight;
   public final int randomHeight;
   public final boolean canDoubleHeight;
   public final boolean hasVines;
   public final boolean planted;
 
-  public SlimeTreeConfig(BlockStateProvider trunkProvider, BlockStateProvider leavesProvider, BlockStateProvider vinesProvider, int baseHeight, int randomHeight, boolean canDoubleHeight, boolean hasVines, boolean planted) {
+  public SlimeTreeConfig(Holder<BlockStateProvider> trunkProvider, Holder<BlockStateProvider> leavesProvider, Holder<BlockStateProvider> vinesProvider, int baseHeight, int randomHeight, boolean canDoubleHeight, boolean hasVines, boolean planted) {
     this.trunkProvider = trunkProvider;
     this.leavesProvider = leavesProvider;
     this.vinesProvider = vinesProvider;
@@ -98,7 +99,7 @@ public class SlimeTreeConfig {
 
     /** Builds the config */
     public SlimeTreeConfig build() {
-      return new SlimeTreeConfig(this.trunkProvider, this.leavesProvider, this.vinesProvider, this.baseHeight, this.randomHeight, this.canDoubleHeight, this.hasVines, this.planted);
+      return new SlimeTreeConfig(Holder.direct(this.trunkProvider), Holder.direct(this.leavesProvider), Holder.direct(this.vinesProvider), this.baseHeight, this.randomHeight, this.canDoubleHeight, this.hasVines, this.planted);
     }
   }
 }

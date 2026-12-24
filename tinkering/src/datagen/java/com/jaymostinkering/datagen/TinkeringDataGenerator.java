@@ -65,7 +65,9 @@ import slimeknights.tconstruct.tools.data.material.MaterialStatsDataProvider;
 import slimeknights.tconstruct.tools.data.material.MaterialTraitsDataProvider;
 import slimeknights.tconstruct.tools.data.material.TrimMaterialProvider;
 import slimeknights.tconstruct.world.data.MobEquipmentProvider;
+import slimeknights.tconstruct.world.data.StructureRepalleter;
 import slimeknights.tconstruct.world.data.WorldRecipeProvider;
+import slimeknights.tconstruct.world.data.WorldgenProvider;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -83,6 +85,7 @@ public class TinkeringDataGenerator implements DataGeneratorEntrypoint {
   public void buildRegistry(RegistrySetBuilder builder) {
     DamageTypeProvider.register(builder);
     TrimMaterialProvider.register(builder);
+    WorldgenProvider.register(builder);
   }
 
   @Override
@@ -147,9 +150,12 @@ public class TinkeringDataGenerator implements DataGeneratorEntrypoint {
     pack.addProvider(MantleFluidTransferProvider::new);
     pack.addProvider(FluidEffectProvider::new);
     pack.addProvider(MobEquipmentProvider::new);
+
+    // slime islands
+    pack.addProvider((FabricDataGenerator.Pack.Factory<StructureRepalleter>) StructureRepalleter::new);
   }
 
-  /** Writes the damage types and trim materials added in {@link #buildRegistry(RegistrySetBuilder)} */
+  /** Writes the damage types, trim materials and world generation added in {@link #buildRegistry(RegistrySetBuilder)} */
   private static class TinkerRegistryEntries extends FabricDynamicRegistryProvider {
     TinkerRegistryEntries(FabricPackOutput output, CompletableFuture<Provider> registries) {
       super(output, registries);
@@ -159,6 +165,10 @@ public class TinkeringDataGenerator implements DataGeneratorEntrypoint {
     protected void configure(Provider registries, Entries entries) {
       addOurs(registries, entries, Registries.DAMAGE_TYPE);
       addOurs(registries, entries, Registries.TRIM_MATERIAL);
+      addOurs(registries, entries, Registries.FEATURE);
+      addOurs(registries, entries, Registries.PLACED_FEATURE);
+      addOurs(registries, entries, Registries.STRUCTURE);
+      addOurs(registries, entries, Registries.STRUCTURE_SET);
     }
 
     private static <T> void addOurs(Provider registries, Entries entries, ResourceKey<Registry<T>> registry) {
