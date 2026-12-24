@@ -18,3 +18,5 @@
 - **Throwing sticks stake vampires** (`Stakes`): they stay in, burn until pulled out and hold at 70% of a stake, and a staked player is
   told how to pull it.
 - Game tests cover the court, the elves, the fairies, the stakes, the chests, the hollow and every castle's files. Not played.
+- **The Solmeri's landing** (`SolmereConquests.clear`): one of them caught against their own ship's hull on the way down hung there for up to
+  ten minutes; after five seconds they now drop out from under her.

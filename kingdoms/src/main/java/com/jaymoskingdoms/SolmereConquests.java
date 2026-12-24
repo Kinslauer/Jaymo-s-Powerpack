@@ -82,6 +82,8 @@ public final class SolmereConquests {
 	static final int SETTLES = 4;
 	/** On coming down: the fewest and most ticks before the ruler kneels, and how long a player keeps it from ending by striking their warrior. */
 	static final int LEAST = 20 * 30, LONG = 20 * 150, KEPT_UP = 20 * 20, MOST = 20 * 600;
+	/** Getting nowhere against their ship's side for this long, they are caught on it. */
+	static final int CAUGHT = 20 * 5;
 	/** A player who rules is waited on this long for an answer. */
 	static final int ANSWERS = 20 * 60;
 	/** They remember being struck this long, look for guards and strikers this far off, and the warrior takes a ruler within this. */
@@ -215,6 +217,9 @@ public final class SolmereConquests {
 		int index;
 		@Nullable LivingEntity foe;
 		@Nullable Vec3 goal;
+		/** Where they last got on from beside their ship, and when ({@link #clear}). */
+		@Nullable Vec3 was;
+		long wasAt;
 
 		Soldier(PathfinderMob mob, int realm, int index) {
 			this.mob = mob;
@@ -907,6 +912,7 @@ public final class SolmereConquests {
 			if (x.mob.getVehicle() instanceof Ship ship) {
 				SolmereRaidShip.overboard(ship, x.mob);
 			}
+			clear(scene, x, now);
 			LivingEntity striker = striker(level, scene, x, now);
 			PathfinderMob near = null;
 			double nearD = x.index == 0 ? KNEELS_AT + 1.0 : GUARDS * 2;
@@ -966,6 +972,22 @@ public final class SolmereConquests {
 		}
 		if (at >= MOST || at >= LEAST && (there || ruler == null) && (guards.isEmpty() || at >= LONG || crowned != null)) {
 			falls(server, level, s, f, ruler, null);
+		}
+	}
+
+	/** Caught against their ship's hull on the way down (it is no wall, to be broken through), they drop out from under her. */
+	private static void clear(Scene scene, Soldier x, long now) {
+		if (scene.ship == null || !scene.ship.getBoundingBox().inflate(2.0).intersects(x.mob.getBoundingBox())) {
+			x.was = null;
+			return;
+		}
+		if (x.was == null || x.was.distanceTo(x.mob.position()) > 1.0) {
+			x.was = x.mob.position();
+			x.wasAt = now;
+		} else if (now - x.wasAt >= CAUGHT) {
+			x.was = null;
+			x.mob.setDeltaMovement(Vec3.ZERO);
+			x.mob.snapTo(x.mob.getX(), Math.min(x.mob.getY(), scene.ship.getBoundingBox().minY - x.mob.getBbHeight() - 0.5), x.mob.getZ(), x.mob.getYRot(), 0.0F);
 		}
 	}
 
