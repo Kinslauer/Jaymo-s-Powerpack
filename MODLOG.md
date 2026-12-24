@@ -18636,3 +18636,10 @@ Not tested in game: only built by the PR checks.
 - A duel won against a Solmeri warrior counts towards your arms.
 - `StrongRow` (new), `SolmereArms`, `Carry`, `Backpack`, `WallBreak`, `ZFighterImpact`.
 - Built; not played.
+
+## 0.37.92 (2026-12-24): Solmeri-born: at home on Solmere (#4055)
+
+- A player born Solmeri may stay on Solmere and enter the castle from the start; the throne still has to be won.
+- The Solmeri start wakes you in the great city, with a compass to where pods come down.
+- A kind word about a Solmeri's arms goes to their heart.
+- `ZFighterStarts`, `SolmereVisitors`, `SolmereArms`, `Solmeri`.
