@@ -23,6 +23,7 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
 import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
+import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 
 /**
@@ -106,6 +107,35 @@ public final class SmelteryTests implements ModInitializer {
     check(helper, castingFluidRecipes > 0, "there are material casting fluid recipes");
     check(helper, castingFluidsAtStart == castingFluidRecipes, "the casting cache holds all %s material fluids, not %s", castingFluidRecipes, castingFluidsAtStart);
     helper.succeed();
+  }
+
+  /** Tank that counts how often it is told that it loaded */
+  private static class CountingTank extends TankBlockEntity {
+    private int loads = 0;
+
+    private CountingTank(BlockPos pos, BlockState state) {
+      super(pos, state);
+    }
+
+    @Override
+    public void onLoad() {
+      loads++;
+      super.onLoad();
+    }
+  }
+
+  /** A block entity looks at its neighbours as it loads, which freezes the server if its chunk isn't done loading. */
+  @GameTest(maxTicks = 20)
+  public void blockEntitiesLoadOnceTheirChunkHas(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    helper.setBlock(pos, TinkerSmeltery.searedTank.get(TankType.FUEL_TANK));
+    CountingTank tank = new CountingTank(helper.absolutePos(pos), helper.getBlockState(pos));
+    helper.getLevel().setBlockEntity(tank);
+    check(helper, tank.loads == 0, "The tank was told it loaded while it was being added");
+    helper.runAfterDelay(3, () -> {
+      check(helper, tank.loads == 1, "The tank should be told once that it loaded, but was told %s times", tank.loads);
+      helper.succeed();
+    });
   }
 
   @GameTest(maxTicks = 100)
