@@ -8,14 +8,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** (0.6.12) Server → client: every storm and tornado in the Overworld, and the wind, sent a few times a second. */
+/** (0.6.12) Server → client: every storm and tornado in the Overworld, the wind, and whether the cells are all the weather, sent a few times a second. */
 public final class StormNet {
-	public record Sync(float windAngle, float windSpeed, List<Storm> storms, List<Tornado> tornadoes) implements CustomPacketPayload {
+	public record Sync(float windAngle, float windSpeed, boolean fronts, List<Storm> storms, List<Tornado> tornadoes) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosKingdoms.id("storms"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeFloat(p.windAngle);
 				buf.writeFloat(p.windSpeed);
+				buf.writeBoolean(p.fronts);
 				buf.writeVarInt(p.storms.size());
 				for (Storm s : p.storms) {
 					s.write(buf);
@@ -28,6 +29,7 @@ public final class StormNet {
 			buf -> {
 				float angle = buf.readFloat();
 				float speed = buf.readFloat();
+				boolean fronts = buf.readBoolean();
 				int n = buf.readVarInt();
 				List<Storm> storms = new ArrayList<>(n);
 				for (int i = 0; i < n; i++) {
@@ -38,7 +40,7 @@ public final class StormNet {
 				for (int i = 0; i < m; i++) {
 					tornadoes.add(Tornado.read(buf));
 				}
-				return new Sync(angle, speed, storms, tornadoes);
+				return new Sync(angle, speed, fronts, storms, tornadoes);
 			});
 
 		@Override
