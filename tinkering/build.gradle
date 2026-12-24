@@ -78,6 +78,9 @@ def mantleModels = [
 	'util/ItemModelBase.java',
 	'util/JsonMapCodec.java',
 	'util/MantleItemLayerModel.java',
+	'util/RetexturedQuads.java',
+	'FluidContainerModel.java',
+	'RetexturedModel.java',
 ].collect { 'slimeknights/mantle/client/model/' + it }
 
 sourceSets.client.java {

@@ -3,7 +3,6 @@ package slimeknights.tconstruct.shared;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.client.renderer.item.ItemModels;
-import slimeknights.mantle.client.model.util.MantleItemLayerModel;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.fluids.FluidClientEvents;
 import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader;
@@ -55,7 +54,6 @@ public class TinkerClient {
     });
 
     // item model types
-    ItemModels.ID_MAPPER.put(MantleItemLayerModel.ID, MantleItemLayerModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(MaterialModel.ID, MaterialModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolModel.ID, ToolModel.Unbaked.MAP_CODEC);
     ItemModels.ID_MAPPER.put(ToolOverridesModel.ID, ToolOverridesModel.Unbaked.MAP_CODEC);
