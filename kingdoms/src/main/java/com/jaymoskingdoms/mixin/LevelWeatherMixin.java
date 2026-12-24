@@ -27,7 +27,7 @@ abstract class LevelWeatherMixin {
 	@Inject(method = "getRainLevel", at = @At("RETURN"), cancellable = true)
 	private void jaymoskingdoms$clientRain(float a, CallbackInfoReturnable<Float> cir) {
 		Level level = (Level)(Object)this;
-		if (level.isClientSide() && level.dimension() == Level.OVERWORLD && (Storms.clientRain > cir.getReturnValueF() || Storms.frontsOnly(level))) {
+		if (level.isClientSide() && Storms.stormy(level) && (Storms.clientRain > cir.getReturnValueF() || Storms.frontsOnly(level))) {
 			cir.setReturnValue(Storms.clientRain);
 		}
 	}
@@ -35,7 +35,7 @@ abstract class LevelWeatherMixin {
 	@Inject(method = "getThunderLevel", at = @At("RETURN"), cancellable = true)
 	private void jaymoskingdoms$clientThunder(float a, CallbackInfoReturnable<Float> cir) {
 		Level level = (Level)(Object)this;
-		if (level.isClientSide() && level.dimension() == Level.OVERWORLD && (Storms.clientThunder > cir.getReturnValueF() || Storms.frontsOnly(level))) {
+		if (level.isClientSide() && Storms.stormy(level) && (Storms.clientThunder > cir.getReturnValueF() || Storms.frontsOnly(level))) {
 			cir.setReturnValue(Storms.clientThunder);
 		}
 	}
