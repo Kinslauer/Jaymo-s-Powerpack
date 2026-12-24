@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  */
 public final class NatureRites {
-	public static final Set<String> SPELLS = Set.of("plant_growth", "control_weather", "moonbeam", "heroes_feast", GreenReturn.SPELL);
+	public static final Set<String> SPELLS = Set.of("plant_growth", "control_weather", "moonbeam", "heroes_feast", GreenReturn.SPELL, BeastSwarm.SPELL);
 	/** Plant growth: how far from the spot it reaches (blocks) across and up and down, how many times a plant is coaxed. */
 	static final int GROW_RADIUS = 12, GROW_UP = 3, GROW_DOWN = 2, COAXINGS = 6;
 	/** The sky's rite: how long the new weather lasts (ticks), and how long the rite takes (ticks). */
@@ -42,6 +42,7 @@ public final class NatureRites {
 	}
 
 	static void register() {
+		BeastSwarm.register();
 	}
 
 	public static boolean ours(String spell) {
@@ -57,6 +58,7 @@ public final class NatureRites {
 			case "moonbeam" -> Moonbeam.cast(level, caster, power);
 			case "heroes_feast" -> HeroesFeast.cast(level, caster);
 			case GreenReturn.SPELL -> GreenReturn.cast(level, caster);
+			case BeastSwarm.SPELL -> BeastSwarm.cast(level, caster);
 			default -> weather(level, caster);
 		};
 	}
