@@ -1,0 +1,69 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/travelers/shield_blocking",
+          "parts": [
+            {
+              "name": "wood",
+              "index": 0
+            },
+            {
+              "name": "cuirass",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:travelers/shield"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/travelers/shield_broken",
+          "parts": [
+            {
+              "name": "wood",
+              "index": 0
+            },
+            {
+              "name": "cuirass",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:travelers/shield_broken",
+            "tconstruct:travelers/shield"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/travelers_shield",
+      "parts": [
+        {
+          "name": "wood",
+          "index": 0
+        },
+        {
+          "name": "cuirass",
+          "index": 1
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:travelers/shield"
+      ]
+    }
+  }
+}

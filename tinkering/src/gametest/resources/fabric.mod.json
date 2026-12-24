@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"com.jaymostinkering.MantleHookTests"
+			"com.jaymostinkering.MantleHookTests",
+			"com.jaymostinkering.TinkerDataTests"
 		]
 	},
 	"depends": {

@@ -1,0 +1,39 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/flint_and_brick/blocking",
+          "modifier_maps": [
+            "tconstruct:flint_and_brick"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/flint_and_brick/broken",
+          "modifier_maps": [
+            "tconstruct:flint_and_brick_broken",
+            "tconstruct:flint_and_brick"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/flint_and_brick",
+      "modifier_maps": [
+        "tconstruct:flint_and_brick"
+      ]
+    }
+  }
+}

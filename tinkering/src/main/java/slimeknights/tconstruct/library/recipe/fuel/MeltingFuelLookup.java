@@ -50,7 +50,7 @@ public class MeltingFuelLookup {
       return;
     }
     LISTENER.checkClear();
-    if (fuel.getInput() != FluidStackSet.EMPTY) {
+    if (!FluidStackSet.EMPTY.equals(fuel.getInput())) {
       RECIPES.add(fuel);
     } else if (SOLID == EMPTY) {
       SOLID = fuel;

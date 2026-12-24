@@ -166,13 +166,13 @@ public final class TinkerTables extends TinkerModule {
   @Internal
   public static void addTableVariants(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output output) {
     // put anvil variants first as they are not in another tab and have the least variants
-    Consumer<ItemStack> consumer = output::accept;
+    Consumer<ItemStack> consumer = unique(output);
     ((IMaterialItem) tinkersAnvil.asItem()).addVariants(consumer, "");
     ((IMaterialItem) scorchedAnvil.asItem()).addVariants(consumer, "");
 
     // table variants at the end as there may be a lot
     Predicate<ItemStack> variants = stack -> {
-      output.accept(stack);
+      consumer.accept(stack);
       return false;
     };
     // wooden tables

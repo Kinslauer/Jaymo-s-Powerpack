@@ -22,13 +22,15 @@ import static slimeknights.tconstruct.common.TinkerTags.Items.MODIFIABLE;
 /** Context for a modifier hook that runs on multiple equipment slots */
 @RequiredArgsConstructor
 public class EquipmentContext {
+  /** Number of equipment slots; slot ids run up to the saddle, which is the last */
+  public static final int SLOTS = EquipmentSlot.values().length;
   /** Entity who changed equipment */
   @Getter
   private final LivingEntity entity;
   /** Determines if the tool in the given slot was fetched */
-  protected final boolean[] fetchedTool = new boolean[6];
+  protected final boolean[] fetchedTool = new boolean[SLOTS];
   /** Array of tools currently on the entity */
-  protected final ToolStackView[] toolsInSlots = new ToolStackView[6];
+  protected final ToolStackView[] toolsInSlots = new ToolStackView[SLOTS];
 
   /** Creates a context with an existing tool instance */
   public static EquipmentContext withTool(LivingEntity living, ToolStackView tool, EquipmentSlot slot) {

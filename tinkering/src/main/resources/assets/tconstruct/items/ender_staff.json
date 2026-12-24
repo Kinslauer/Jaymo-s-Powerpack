@@ -1,0 +1,205 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/charging_1",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/1",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.4
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/charging_2",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/2",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.7
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/charging_3",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/3",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.9
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/charging_4",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/4",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/charging_5",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/5",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking_1",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/1",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.4
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking_2",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/2",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.7
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking_3",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/3",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.9
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking_4",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/4",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/blocking_5",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/5",
+            "tconstruct:staff/ender",
+            "tconstruct:staff"
+          ]
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/staff/ender/broken",
+          "large": true,
+          "modifier_maps": [
+            "tconstruct:staff/ender/broken",
+            "tconstruct:staff/ender",
+            "tconstruct:staff/broken",
+            "tconstruct:staff"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/ender_staff",
+      "large": true,
+      "modifier_maps": [
+        "tconstruct:staff/ender",
+        "tconstruct:staff"
+      ]
+    }
+  }
+}

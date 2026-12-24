@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.technical;
 
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -76,7 +77,7 @@ public record SlotInChargeModule(Identifier key, @Nullable TagKey<Item> heldTag)
 
   /** Tracker to determine which slot should be in charge */
   public static class SlotInCharge {
-    private final int[] levels = new int[6];
+    private final int[] levels = new int[EquipmentContext.SLOTS];
     @Getter
     private int totalLevel = 0;
     @Getter

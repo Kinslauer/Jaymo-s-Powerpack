@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mantle:item/honey_bucket"
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": {
+      "name": "mantle:honey",
+      "optional": true
+    },
+    "flip_gas": false
   }
 }

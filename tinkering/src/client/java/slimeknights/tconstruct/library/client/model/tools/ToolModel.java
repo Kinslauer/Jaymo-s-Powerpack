@@ -4,6 +4,10 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
+import slimeknights.tconstruct.library.TinkerItemDisplays;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.util.Mth;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
@@ -95,6 +99,9 @@ public class ToolModel implements ItemModel {
   /** Placement of the ammo on the small tool, on the large tool, and in the left hand. Null to use the previous in that order. */
   @Nullable
   private final Matrix4fc smallAmmoTransforms, largeAmmoTransforms, leftAmmoTransforms;
+  /** Placement of the tool while it flies as a projectile, null to use the item frame placement */
+  @Nullable
+  private final ItemTransform thrown;
 
   /** Modifier models for this tool, found the first time a tool is drawn as they load beside the models */
   @Nullable
@@ -104,7 +111,8 @@ public class ToolModel implements ItemModel {
   private Cache<ToolCacheKey, BakedTool> cache;
 
   private ToolModel(ItemModelBase base, List<ToolPart> toolParts, @Nullable Transformation largeTransforms, List<Identifier> modifierMaps,
-                    @Nullable DataComponentType<SimpleItemContent> ammoComponent, @Nullable Matrix4fc smallAmmoTransforms, @Nullable Matrix4fc largeAmmoTransforms, @Nullable Matrix4fc leftAmmoTransforms) {
+                    @Nullable DataComponentType<SimpleItemContent> ammoComponent, @Nullable Matrix4fc smallAmmoTransforms, @Nullable Matrix4fc largeAmmoTransforms, @Nullable Matrix4fc leftAmmoTransforms, @Nullable ItemTransform thrown) {
+    this.thrown = thrown;
     this.base = base;
     this.toolParts = toolParts;
     this.largeTransforms = largeTransforms;
@@ -191,7 +199,11 @@ public class ToolModel implements ItemModel {
     // large quads are for hands and the world, menus and small tool contexts take the small quads
     boolean small = displayContext == ItemDisplayContext.GUI || (!displayContext.leftHand() && SMALL_TOOL_TYPES.get(displayContext.ordinal()));
     output.appendModelIdentityElement(baked);
-    base.addLayer(output, stack, displayContext, small ? baked.small : baked.large);
+    ItemStackRenderState.LayerRenderState layer = base.addLayer(output, stack, displayContext, small ? baked.small : baked.large);
+    // NeoForge let Tinkers give thrown tools a display context of their own; here it is the item frame context on a projectile
+    if (thrown != null && displayContext == TinkerItemDisplays.THROWN && owner instanceof Projectile) {
+      layer.setItemTransform(thrown);
+    }
 
     // ammo is drawn as the ammo item itself, moved onto the tool
     if (ammoComponent != null) {
@@ -337,6 +349,28 @@ public class ToolModel implements ItemModel {
     }
   }
 
+  /** Reads a placement written like a display entry of a model: degrees, sixteenths of a block, scale */
+  private static ItemTransform readDisplay(JsonObject json) {
+    Vector3f rotation = readVector(json, "rotation", 0);
+    Vector3f translation = readVector(json, "translation", 0).mul(0.0625f);
+    translation.set(Mth.clamp(translation.x, -5, 5), Mth.clamp(translation.y, -5, 5), Mth.clamp(translation.z, -5, 5));
+    Vector3f scale = readVector(json, "scale", 1);
+    scale.set(Mth.clamp(scale.x, -4, 4), Mth.clamp(scale.y, -4, 4), Mth.clamp(scale.z, -4, 4));
+    return new ItemTransform(rotation, translation, scale);
+  }
+
+  /** Reads three numbers, or the same default for each when the key is absent */
+  private static Vector3f readVector(JsonObject json, String key, float defaultValue) {
+    if (!json.has(key)) {
+      return new Vector3f(defaultValue);
+    }
+    JsonArray array = GsonHelper.getAsJsonArray(json, key);
+    if (array.size() != 3) {
+      throw new JsonSyntaxException("Expected 3 " + key + " values, found " + array.size());
+    }
+    return new Vector3f(GsonHelper.convertToFloat(array.get(0), key), GsonHelper.convertToFloat(array.get(1), key), GsonHelper.convertToFloat(array.get(2), key));
+  }
+
   /** Gets an offset from JSON, or the default value if absent */
   private static Vec2 getOffset(JsonObject parent, String key) {
     if (parent.has(key)) {
@@ -358,9 +392,10 @@ public class ToolModel implements ItemModel {
    * @param leftAmmo         If true, left handed models should have the ammo shifted to the left
    * @param smallAmmoOffset  Offset to apply to ammo quads for the small model
    * @param largeAmmoOffset  Offset to apply to ammo quads for the large model
+   * @param thrown           Placement of the tool while it flies as a projectile, in the form of a model's display entry
    */
   public record Unbaked(Identifier model, Optional<Transformation> transformation, List<ToolPart> toolParts, boolean isLarge, Vec2 offset, List<Identifier> modifierMaps,
-                        @Nullable DataComponentType<SimpleItemContent> ammoComponent, boolean flipAmmo, boolean leftAmmo, Vec2 smallAmmoOffset, Vec2 largeAmmoOffset) implements ItemModel.Unbaked {
+                        @Nullable DataComponentType<SimpleItemContent> ammoComponent, boolean flipAmmo, boolean leftAmmo, Vec2 smallAmmoOffset, Vec2 largeAmmoOffset, Optional<ItemTransform> thrown) implements ItemModel.Unbaked {
     public static final MapCodec<Unbaked> MAP_CODEC = JsonMapCodec.of(Unbaked::fromJson);
 
     /** Reads the model from JSON */
@@ -390,8 +425,8 @@ public class ToolModel implements ItemModel {
       if (json.has("ammo")) {
         JsonObject ammo = GsonHelper.getAsJsonObject(json, "ammo");
         ammoComponent = COMPONENT_LOADABLE.getIfPresent(ammo, "component");
-        flipAmmo = GsonHelper.getAsBoolean(ammo, "flip");
-        leftAmmo = GsonHelper.getAsBoolean(ammo, "left");
+        flipAmmo = GsonHelper.getAsBoolean(ammo, "flip", false);
+        leftAmmo = GsonHelper.getAsBoolean(ammo, "left", false);
         // large has an offset for both models
         if (isLarge) {
           if (!ammo.has("small_offset") && !ammo.has("large_offset")) {
@@ -404,7 +439,11 @@ public class ToolModel implements ItemModel {
           smallAmmoOffset = MaterialModel.getVec2(ammo, "offset");
         }
       }
-      return new Unbaked(model, MaterialModel.readTransformation(json), parts, isLarge, offset, modifierMaps, ammoComponent, flipAmmo, leftAmmo, smallAmmoOffset, largeAmmoOffset);
+      Optional<ItemTransform> thrown = Optional.empty();
+      if (json.has("thrown")) {
+        thrown = Optional.of(readDisplay(GsonHelper.getAsJsonObject(json, "thrown")));
+      }
+      return new Unbaked(model, MaterialModel.readTransformation(json), parts, isLarge, offset, modifierMaps, ammoComponent, flipAmmo, leftAmmo, smallAmmoOffset, largeAmmoOffset, thrown);
     }
 
     @Override
@@ -460,7 +499,7 @@ public class ToolModel implements ItemModel {
           leftAmmoTransforms = ammoMatrix(base, translation, ammoRotation);
         }
       }
-      return new ToolModel(base, toolParts, largeTransforms, modifierMaps, ammoComponent, smallAmmoTransforms, largeAmmoTransforms, leftAmmoTransforms);
+      return new ToolModel(base, toolParts, largeTransforms, modifierMaps, ammoComponent, smallAmmoTransforms, largeAmmoTransforms, leftAmmoTransforms, thrown.orElse(null));
     }
 
     /** Makes the matrix placing ammo on the tool, after the transformation of the tool itself */

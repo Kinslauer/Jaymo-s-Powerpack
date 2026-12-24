@@ -85,7 +85,7 @@ public final class TinkerToolParts extends TinkerModule {
   @SuppressWarnings("unused")
   @Internal
   public static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output tab) {
-    Consumer<ItemStack> output = tab::accept;
+    Consumer<ItemStack> output = unique(tab);
     accept(output, repairKit);
     // fake ingot is in materials tab, helps the illusion
     // small heads

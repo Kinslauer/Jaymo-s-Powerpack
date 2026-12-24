@@ -380,7 +380,7 @@ public final class TinkerTools extends TinkerModule {
   @Internal
   public static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output tab) {
     // start with tools that lack materials
-    Consumer<ItemStack> output = tab::accept;
+    Consumer<ItemStack> output = unique(tab);
 
     acceptTool(output, flintAndBrick);
     acceptTool(output, skyStaff);

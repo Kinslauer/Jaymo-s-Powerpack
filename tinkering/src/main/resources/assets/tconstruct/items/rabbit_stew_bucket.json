@@ -1,0 +1,8 @@
+{
+  "model": {
+    "type": "mantle:fluid_container",
+    "model": "mantle:item/bucket_drip",
+    "fluid": "tconstruct:rabbit_stew",
+    "flip_gas": false
+  }
+}

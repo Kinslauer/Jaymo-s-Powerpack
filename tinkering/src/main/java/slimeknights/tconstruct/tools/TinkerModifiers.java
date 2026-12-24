@@ -703,13 +703,13 @@ public final class TinkerModifiers extends TinkerModule {
     // dragon scale is handled by world
     output.accept(emeraldReinforcement);
     output.accept(slimesteelReinforcement);
-    output.accept(TinkerTables.pattern, TabVisibility.PARENT_TAB_ONLY); // extra listing of pattern, also in table as you need it for part builder usage
+    // the pattern is listed once, with the tables: a tab refuses the same stack twice
     output.accept(ironReinforcement);
     output.accept(searedReinforcement);
     output.accept(goldReinforcement);
     output.accept(cobaltReinforcement);
     output.accept(obsidianReinforcement);
-    creativeSlotItem.get().addVariants(output::accept);
+    creativeSlotItem.get().addVariants(unique(output));
     // modifier crystal is handled by tool parts tab
   }
 }

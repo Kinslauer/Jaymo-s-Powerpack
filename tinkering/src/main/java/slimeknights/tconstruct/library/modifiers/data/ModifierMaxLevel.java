@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.data;
 
+import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,7 +18,7 @@ public class ModifierMaxLevel {
   private static final Function<Identifier, ModifierMaxLevel> CONSTRUCTOR = id -> new ModifierMaxLevel();
 
   /** Level for each slot */
-  private final float[] levels = new float[6];
+  private final float[] levels = new float[EquipmentContext.SLOTS];
   /** Max level across all slots */
   @Getter
   private float max = 0;

@@ -1,5 +1,11 @@
 package slimeknights.tconstruct.common;
 
+import net.minecraft.world.item.ItemStackLinkedSet;
+import net.minecraft.world.item.ItemStack;
+import java.util.function.Consumer;
+import net.minecraft.world.item.Items;
+import java.util.Set;
+import java.util.HashSet;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.Registry;
@@ -130,12 +136,32 @@ public abstract class TinkerModule {
 
   /** Adds a building block object to the given tab with default visbility */
   protected static void accept(CreativeModeTab.Output output, BuildingBlockObject object, TabVisibility visibility) {
-    object.forEach(item -> output.accept(item, visibility));
+    // standing and wall blocks (signs) share one item, and a tab refuses the same stack twice
+    Set<Item> seen = new HashSet<>();
+    object.forEach(block -> {
+      Item item = block.asItem();
+      if (item != Items.AIR && seen.add(item)) {
+        output.accept(item, visibility);
+      }
+    });
   }
 
   /** Adds a building block object to the given tab with default visbility */
   protected static void accept(CreativeModeTab.Output output, BuildingBlockObject object) {
     accept(output, object, TabVisibility.PARENT_AND_SEARCH_TABS);
+  }
+
+  /**
+   * Gets a consumer adding stacks to the tab that passes over a stack the tab was already handed through it. Tools and
+   * parts list one stack per material, and two materials can build the same stack; a tab refuses a repeat.
+   */
+  public static Consumer<ItemStack> unique(CreativeModeTab.Output output) {
+    Set<ItemStack> seen = ItemStackLinkedSet.createTypeAndComponentsSet();
+    return stack -> {
+      if (seen.add(stack)) {
+        output.accept(stack);
+      }
+    };
   }
 
   /** Accepts the given item if the passed tag has items */
