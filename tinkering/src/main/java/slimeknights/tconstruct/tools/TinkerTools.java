@@ -197,15 +197,8 @@ public final class TinkerTools extends TinkerModule {
   public static final DeferredItem<ModifiableCrossbowItem> warPick = ITEMS.register("war_pick", () -> new ModifiableCrossbowItem(UNSTACKABLE_PROPS, ToolDefinitions.WAR_PICK));
   public static final DeferredItem<ModifiableItem> battlesign = ITEMS.register("battlesign", () -> new ModifiableItem(UNSTACKABLE_PROPS, ToolDefinitions.BATTLESIGN));
   public static final DeferredItem<ModifiableItem> swasher = ITEMS.register("swasher", () -> new ModifiableItem(UNSTACKABLE_PROPS, ToolDefinitions.SWASHER));
-  public static final DeferredItem<ModifiableItem> minotaurAxe;
-  static {
-    // conditionally register minotaur axe as it's the easiest way to keep it out of JEI display
-    if (ModList.get().isLoaded(ModIds.TWILIGHT_FOREST)) {
-      minotaurAxe = ITEMS.register("minotaur_axe", () -> new ModifiableItem(UNSTACKABLE_PROPS, ToolDefinitions.MINOTAUR_AXE));
-    } else {
-      minotaurAxe = DeferredItem.createItem(getResource("minotaur_axe"));
-    }
-  }
+  /** Always here, not only with Twilight Forest: Jaymo's Powers gives it out itself */
+  public static final DeferredItem<ModifiableItem> minotaurAxe = ITEMS.register("minotaur_axe", () -> new ModifiableItem(UNSTACKABLE_PROPS, ToolDefinitions.MINOTAUR_AXE));
 
   // armor
   public static final EnumItem<ArmorType,ModifiableArmorItem> travelersGear = ITEMS.registerEnumItem("travelers", ModifiableArmorItem.STANDARD_ARMOR, type -> new MultilayerArmorItem(ArmorDefinitions.TRAVELERS, type, UNSTACKABLE_PROPS));
@@ -420,7 +413,7 @@ public final class TinkerTools extends TinkerModule {
     acceptTool(output, warPick);
     acceptTool(output, battlesign);
     acceptTool(output, swasher);
-    if (minotaurAxe.isBound()) {
+    {
       acceptTool(output, minotaurAxe);
     }
 

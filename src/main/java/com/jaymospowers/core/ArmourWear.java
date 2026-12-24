@@ -1,6 +1,6 @@
 package com.jaymospowers.core;
 
-import com.jaymospowers.tinkering.TinkerTool;
+import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.smithing.Smithing;
 import com.jaymospowers.tinkering.smithing.Wear;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
@@ -92,7 +92,7 @@ public final class ArmourWear {
 	 * its tools' own).
 	 */
 	public static boolean applies(ItemStack stack) {
-		return armour(stack) && !stack.has(Smithing.GRADE) && !(stack.getItem() instanceof TinkerTool);
+		return armour(stack) && !stack.has(Smithing.GRADE) && !ToolStats.tool(stack);
 	}
 
 	/** Worn out and doing nothing until repaired. */

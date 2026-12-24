@@ -16,6 +16,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
+import com.jaymospowers.tinkering.ToolStats;
+import com.jaymostinkering.api.TinkerShots;
+import slimeknights.tconstruct.tools.TinkerTools;
 
 /**
  * (0.20.89) Andy (seven-mods plan, patch 4): "no new arrow items: our arrows already have a choice of heads", so the
@@ -30,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ArrowHeads {
 	public static final String BLUNT = "jaymospowers.arrow_blunt", LARGE = "jaymospowers.arrow_large";
-	private static final String SLOWED = "jaymospowers.arrow_slowed";
+	private static final String MARKED = "jaymospowers.arrow_marked";
 	static final double LARGE_DAMAGE = 1.4, LARGE_SPEED = 0.75;
 	static final float BLUNT_SHARE = 0.5F;
 	static final double BLUNT_KNOCKBACK = 0.8;
@@ -48,33 +51,36 @@ public final class ArrowHeads {
 	}
 
 	public static boolean blunt(TinkerMaterial head) {
-		return head.name().startsWith("WOOD") || head.name().startsWith("ROCK_");
+		return head.same(TinkerMaterial.WOOD) || head.same(TinkerMaterial.ROCK_STONE);
 	}
 
 	public static boolean large(TinkerMaterial head, TinkerMaterial shaft) {
 		return HEAVY.contains(head) && STOUT_SHAFTS.contains(shaft);
 	}
 
-	/** Marks a fresh arrow by its head and shaft (head first, then shaft, as the parts go). */
-	static void mark(AbstractArrow arrow, List<TinkerMaterial> materials, double damage) {
+	/** Marks a tinkered arrow by its head and shaft (the head is its first part, the shaft its second) as it takes off. */
+	private static void mark(AbstractArrow arrow) {
+		List<TinkerMaterial> materials = ToolStats.materials(arrow.getPickupItemStackOrigin());
 		if (materials.isEmpty()) {
 			return;
 		}
-		TinkerMaterial head = materials.get(0);
+		TinkerMaterial head = materials.getFirst();
 		if (blunt(head)) {
 			arrow.addTag(BLUNT);
 		} else if (materials.size() > 1 && large(head, materials.get(1))) {
 			arrow.addTag(LARGE);
-			arrow.setBaseDamage(damage * LARGE_DAMAGE);
+			TinkerShots.scaleDamage(arrow, LARGE_DAMAGE);
+			arrow.setDeltaMovement(arrow.getDeltaMovement().scale(LARGE_SPEED));
 		}
 	}
 
 	public static void init() {
-		// a large arrow's launch is slowed once, when it first goes into the world (already flying by then)
+		// once, when it first goes into the world (already flying by then, its bow's damage on it)
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof AbstractArrow arrow && arrow.entityTags().contains(LARGE) && !arrow.entityTags().contains(SLOWED)) {
-				arrow.addTag(SLOWED);
-				arrow.setDeltaMovement(arrow.getDeltaMovement().scale(LARGE_SPEED));
+			if (entity instanceof AbstractArrow arrow && arrow.tickCount == 0 && !arrow.entityTags().contains(MARKED)
+				&& arrow.getPickupItemStackOrigin().is(TinkerTools.arrow.get())) {
+				arrow.addTag(MARKED);
+				mark(arrow);
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ArrowHeads::allowDamage);

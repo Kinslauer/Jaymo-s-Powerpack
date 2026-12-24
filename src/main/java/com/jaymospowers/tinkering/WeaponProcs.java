@@ -14,13 +14,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import slimeknights.tconstruct.tools.data.ModifierIds;
 
 /**
  * Small on-hit chances by the kind of weapon in the hand (the idea from Hackers 'n Slashers and Minecraft Dungeons; the
  * code and numbers are ours): an axe cleaves into the next foe, a mace or hammer dazes, a spear pierces the one behind, a
- * sickle swipes twice. Kept beside {@link TraitEffects} so the two don't stack into nonsense: one effect at most per
+ * sickle swipes twice. Kept beside Tinkers' own traits so the two don't stack into nonsense: one effect at most per
  * blow, a {@link #COOLDOWN} between, none from a blow that is itself an effect, and a forged tool that already cleaves
- * (Sweeping, Area) or pierces (Piercing) keeps its trait instead of the kind's effect.
+ * (Sweeping Edge) or pierces (Piercing) keeps its trait instead of the kind's effect.
  */
 public final class WeaponProcs {
 	// ===== the knobs ================================================================================================
@@ -67,13 +68,12 @@ public final class WeaponProcs {
 		if (kind == null || ToolStats.isBroken(stack)) {
 			return;
 		}
-		ToolStats.Stats stats = ToolStats.stats(stack);
 		float roll = level.getRandom().nextFloat();
 		boolean done = switch (kind) {
-			case AXE -> roll < CLEAVE_CHANCE && (stats == null || stats.level(Trait.SWEEPING) + stats.level(Trait.AREA) == 0)
+			case AXE -> roll < CLEAVE_CHANCE && ToolStats.level(stack, ModifierIds.sweeping) == 0
 				&& cleave(level, player, target, taken);
 			case MACE, HAMMER -> roll < DAZE_CHANCE && daze(level, target);
-			case SPEAR -> roll < PIERCE_CHANCE && (stats == null || stats.level(Trait.PIERCE) == 0) && pierce(level, player, target, taken);
+			case SPEAR -> roll < PIERCE_CHANCE && ToolStats.level(stack, ModifierIds.pierce) == 0 && pierce(level, player, target, taken);
 			case CLAW -> roll < SWIPE_CHANCE && swipe(level, player, target, taken);
 			default -> false;
 		};

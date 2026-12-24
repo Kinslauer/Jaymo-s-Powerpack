@@ -2,8 +2,7 @@ package com.jaymospowers.tinkering.smithing;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.tinkering.PartType;
-import com.jaymospowers.tinkering.TinkerTool;
-import com.jaymospowers.tinkering.ToolPartItem;
+import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.mojang.serialization.Codec;
 import java.util.Set;
@@ -82,6 +81,7 @@ public final class Finishing {
 		UseBlockCallback.EVENT.register(Finishing::grindstone);
 
 		CastRules.register();
+		StationRules.register();
 		Quenching.register();
 		Edges.register();
 		SmithTiers.register();
@@ -94,7 +94,8 @@ public final class Finishing {
 		if (head.getItem() instanceof WeaponPartItem weapon) {
 			return ROUGH_WEAPONS.contains(weapon.kind.part());
 		}
-		return head.getItem() instanceof ToolPartItem part && ROUGH_PARTS.contains(part.part);
+		PartType part = PartType.of(head);
+		return part != null && ROUGH_PARTS.contains(part);
 	}
 
 	/** Maximum durability left after the honings this stack has had (1 for none). */
@@ -106,7 +107,7 @@ public final class Finishing {
 	/** Whether this is a worn tool or weapon a grindstone can hone. */
 	static boolean honable(ItemStack stack) {
 		return stack.isDamageableItem() && stack.isDamaged() && !stack.has(ROUGH) && !stack.has(DataComponents.EQUIPPABLE)
-			&& (stack.getItem() instanceof TinkerTool || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL));
+			&& (ToolStats.tool(stack) || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL));
 	}
 
 	/** Sneak-use on a vanilla grindstone: polish a rough head, or hone a worn tool. Plain use still opens the grindstone. */
@@ -176,7 +177,7 @@ public final class Finishing {
 
 	/** Extra tooltip lines for heads and casts: too long to cast, rough, and a cast's remembered grade. */
 	public static void tooltip(ItemStack stack, Consumer<Component> builder) {
-		if (CastRules.hammerOnly(stack) || stack.getItem() instanceof com.jaymospowers.tinkering.smeltery.CastItem && CastRules.hammerOnlyShape(stack)) {
+		if (CastRules.hammerOnly(stack)) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.smithing.too_long_to_cast").withStyle(ChatFormatting.RED));
 		}
 		if (stack.has(ROUGH)) {

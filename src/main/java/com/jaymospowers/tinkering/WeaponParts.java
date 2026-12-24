@@ -1,6 +1,5 @@
 package com.jaymospowers.tinkering;
 
-import com.jaymospowers.tinkering.smeltery.CastItem;
 import com.jaymospowers.tinkering.smeltery.Molten;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -410,7 +409,7 @@ public final class WeaponParts {
 
 	/** A Weapon Cast for this kind. */
 	public static ItemStack cast(Kind kind) {
-		ItemStack stack = new ItemStack(Tinkering.CASTS.get(CastItem.Shape.WEAPON));
+		ItemStack stack = new ItemStack(Tinkering.WEAPON_CASTING);
 		stack.set(Tinkering.WEAPON_CAST, kind.part());
 		return stack;
 	}

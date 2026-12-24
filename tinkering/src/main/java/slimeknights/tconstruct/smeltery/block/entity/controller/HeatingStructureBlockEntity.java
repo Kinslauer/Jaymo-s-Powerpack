@@ -121,6 +121,8 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   protected int tick = 0;
   /** Updates every second. Once it reaches 10, checks above the smeltery for a layer to see if we can expand up */
   private int expandCounter = 0;
+  /** Game time until which the fire is being blown on */
+  private long blownUntil = 0;
   /** If true, structure will check for an update next tick */
   private boolean structureUpdateQueued = false;
   /** If true, fluids have changed since the last update and should be synced to the client, synced at most once every 4 ticks */
@@ -131,6 +133,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
 
   /* Client display */
   private final List<WeakReference<IDisplayFluidListener>> fluidDisplayListeners = new ArrayList<>();
+
+  /** How many times faster items melt while the fire is blown on */
+  private static final int BLOWN_SPEED = 2;
 
   /* Misc helpers */
   /** Function to drop an item */
@@ -149,6 +154,16 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
 
   /** Creates the melting inventory for this structure  */
   protected abstract MeltingModuleInventory createMeltingInventory();
+
+  /** Blows into the fire until the given game time, such as by bellows: what's inside melts twice as fast for the same fuel */
+  public void blow(long until) {
+    this.blownUntil = Math.max(this.blownUntil, until);
+  }
+
+  /** Gets how fast the fire heats items: the fuel's rate, more while blown on */
+  protected int getHeatRate() {
+    return fuelModule.getRate() * (level != null && level.getGameTime() < blownUntil ? BLOWN_SPEED : 1);
+  }
 
   /** Called while active to heat the contained items */
   protected abstract void heat();

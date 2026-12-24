@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 /**
  * The brick kiln, after Better With Mods (Copyright (c) 2016-2018 BeetoGuy, primetoxinz, BordListian, MIT). There's no
@@ -115,7 +116,7 @@ public final class Kiln {
 			new Recipe(s -> s.is(UNFIRED_POT.asItem()), 1, Items.DECORATED_POT, 0),
 			new Recipe(s -> s.is(ItemTags.LOGS_THAT_BURN), 1, Items.CHARCOAL, KILN_CHARCOAL_BONUS),
 			new Recipe(s -> s.is(Items.NETHERRACK), 2, Items.NETHER_BRICK, 0),
-			new Recipe(s -> s.is(Tinkering.GROUT.asItem()), 2, Tinkering.SEARED_BRICK, 0),
+			new Recipe(s -> s.is(TinkerSmeltery.grout.asItem()), 2, TinkerSmeltery.searedBrick.get(), 0),
 			new Recipe(s -> s.is(Tinkering.STEEL_BLEND), STEEL_HEAT, Tinkering.STEEL_INGOT, 0),
 			// (0.18.49) a copper block fired as hot as the kiln gets (a soul fire or hearth with the bellows on it) is a pod's thruster bell
 			new Recipe(s -> s.is(Items.COPPER_BLOCK.weathering().unaffected()) || s.is(Items.COPPER_BLOCK.waxed().unaffected()), BELL_HEAT,

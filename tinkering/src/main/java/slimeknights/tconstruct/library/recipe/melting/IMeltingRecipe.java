@@ -45,6 +45,14 @@ public interface IMeltingRecipe extends ICustomOutputRecipe<MeltingRecipeInput> 
    */
   default void handleByproducts(MeltingRecipeInput inv, IFluidHandler handler) {}
 
+  /**
+   * Whether the byproducts are part of what the item is made of (a helmet of iron and gold), so every smeltery and melter
+   * gets them and not only the foundry
+   */
+  default boolean byproductsEverywhere() {
+    return false;
+  }
+
   /* Recipe data */
 
   @Override

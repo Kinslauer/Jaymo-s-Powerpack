@@ -4,7 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.power.darktide.DarktideStatus;
-import com.jaymospowers.tinkering.Tinkering;
+import com.jaymospowers.tinkering.TinkerMaterial;
+import com.jaymospowers.tinkering.ToolStats;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -120,11 +121,9 @@ public final class SilverSear {
 		if (stack == null || stack.isEmpty() || !Dismember.blade(stack)) {
 			return false;
 		}
-		if (Tinkering.TOOL_MATERIALS != null) {
-			List<String> parts = stack.get(Tinkering.TOOL_MATERIALS);
-			if (parts != null && !parts.isEmpty()) {
-				return parts.getFirst().contains("iron") || parts.getFirst().contains("steel");
-			}
+		TinkerMaterial head = ToolStats.head(stack);
+		if (head != null) {
+			return head.id.contains("iron") || head.id.contains("steel");
 		}
 		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 		return path.contains("iron") || path.contains("steel");
@@ -145,11 +144,9 @@ public final class SilverSear {
 		if (stack == null || stack.isEmpty()) {
 			return false;
 		}
-		if (Tinkering.TOOL_MATERIALS != null) {
-			List<String> parts = stack.get(Tinkering.TOOL_MATERIALS);
-			if (parts != null && !parts.isEmpty()) {
-				return parts.getFirst().contains("silver") && Dismember.blade(stack);
-			}
+		TinkerMaterial head = ToolStats.head(stack);
+		if (head != null) {
+			return head.id.contains("silver") && Dismember.blade(stack);
 		}
 		// (a coin isn't a blade, so realm silver and hacksilver never count; nor do ingots and nuggets)
 		return Dismember.blade(stack) && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("silver");

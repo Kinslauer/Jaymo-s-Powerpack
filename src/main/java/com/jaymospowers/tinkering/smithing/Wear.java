@@ -1,7 +1,7 @@
 package com.jaymospowers.tinkering.smithing;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.TinkerTool;
+import com.jaymospowers.tinkering.ToolStats;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -64,7 +64,7 @@ public final class Wear {
 
 	/** Whether this stack is a graded item that wears out like this (not a Tinkering tool, which has its own breaking). */
 	public static boolean applies(ItemStack stack) {
-		return !stack.isEmpty() && stack.has(Smithing.GRADE) && !(stack.getItem() instanceof TinkerTool) && stack.isDamageableItem();
+		return !stack.isEmpty() && stack.has(Smithing.GRADE) && !ToolStats.tool(stack) && stack.isDamageableItem();
 	}
 
 	/** Broken now: marked, and still at the last point of durability (a repair frees it at once). */
@@ -112,7 +112,7 @@ public final class Wear {
 		Inventory inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack stack = inventory.getItem(i);
-			if (stack.isEmpty() || !stack.has(Smithing.GRADE) || stack.getItem() instanceof TinkerTool) {
+			if (stack.isEmpty() || !stack.has(Smithing.GRADE) || ToolStats.tool(stack)) {
 				continue;
 			}
 			if (stack.has(BROKEN) && !broken(stack)) {

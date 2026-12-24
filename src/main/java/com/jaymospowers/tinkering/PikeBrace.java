@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.library.tools.item.ModifiableItem;
 
 /**
  * Setting a pike against a charge (Mythos and Mercenaries' pike, Bronze and Sellswords p3, Andy 2026-12-09). Sneak with
@@ -49,6 +50,9 @@ public final class PikeBrace {
 	public static final float MAX_TIMES = 3.0F;
 	public static final int HOLD_TICKS = 30;
 
+	/** The pike: a Tinkers' tool, so its parts and stats are its data (tinkering/tool_definitions/pike.json). */
+	public static ModifiableItem PIKE;
+
 	private static final class State {
 		int still;
 		boolean set;
@@ -64,13 +68,14 @@ public final class PikeBrace {
 	}
 
 	public static void init() {
+		PIKE = Tinkering.tool("pike", ModifiableItem::new);
 		ServerTickEvents.END_SERVER_TICK.register(PikeBrace::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
 	}
 
 	/** A Tool Station pike. */
 	public static boolean isPike(ItemStack stack) {
-		return stack.getItem() instanceof TinkerTool tool && tool.type() == ToolType.PIKE;
+		return stack.is(PIKE);
 	}
 
 	/** Whether {@code player}'s pike is set now. */

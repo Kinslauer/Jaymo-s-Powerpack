@@ -143,7 +143,7 @@ public final class Rust {
 			return false;
 		}
 		// Tinkering plate is one item id a piece: what it rusts as is its main (plating) material
-		String path = stack.getItem() instanceof com.jaymospowers.tinkering.TinkerTool
+		String path = com.jaymospowers.tinkering.ToolStats.tool(stack)
 			? com.jaymospowers.tinkering.ToolStats.materials(stack).getFirst().id.toLowerCase(Locale.ROOT)
 			: BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
 		for (String word : RUSTPROOF_WORDS) {

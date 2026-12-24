@@ -63,9 +63,6 @@ public final class Tin {
 		BRONZE_INGOT = Tinkering.ALLOY_INGOTS.get(Molten.BRONZE);
 		BRONZE_NUGGET = Tinkering.item("bronze_nugget", Item::new, Function.identity());
 		Tinkering.ALLOY_INGOTS.put(Molten.TIN, TIN_INGOT);
-		TinkerMaterial.own(TinkerMaterial.BRONZE, 9, BRONZE_BLOCK.asItem());
-		Melting.tin(TIN_INGOT, TIN_NUGGET, TIN_BLOCK.asItem(), RAW_TIN, RAW_TIN_BLOCK.asItem(), TIN_ORE.asItem(), DEEPSLATE_TIN_ORE.asItem());
-		Melting.alloyForms(Molten.BRONZE, BRONZE_NUGGET, BRONZE_BLOCK.asItem());
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN), GenerationStep.Decoration.UNDERGROUND_ORES, placed("big_vein_tin"));
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN), GenerationStep.Decoration.UNDERGROUND_ORES, placed("big_vein_tin_deep"));
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_RIVER), GenerationStep.Decoration.UNDERGROUND_ORES, placed("tin_sand"));

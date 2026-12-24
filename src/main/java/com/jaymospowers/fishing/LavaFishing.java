@@ -2,8 +2,6 @@ package com.jaymospowers.fishing;
 
 import com.jaymospowers.tinkering.TinkerMaterial;
 import com.jaymospowers.tinkering.ToolStats;
-import com.jaymospowers.tinkering.ranged.TinkerRodItem;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
@@ -20,6 +18,7 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
+import slimeknights.tconstruct.tools.TinkerTools;
 
 /**
  * Fishing the fire (Andy picked it from the Tide list). A hook that lands in lava burns up unless the rod is heat-proof: a
@@ -30,22 +29,31 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class LavaFishing {
 	/** The materials that take a lava lake's heat: the seared and black stones, the hot-forged alloys, a blaze rod, a fire dragon's bone. */
-	static final Set<TinkerMaterial> HEAT_PROOF = EnumSet.of(TinkerMaterial.SEARED_STONE, TinkerMaterial.ROCK_BLACKSTONE,
+	static final Set<TinkerMaterial> HEAT_PROOF = Set.of(TinkerMaterial.SEARED_STONE, TinkerMaterial.ROCK_BLACKSTONE,
 		TinkerMaterial.CINDER_BRONZE, TinkerMaterial.BLAZE_ROD, TinkerMaterial.COBALT, TinkerMaterial.MANYULLYN,
 		TinkerMaterial.HEPATIZON, TinkerMaterial.STEEL, TinkerMaterial.QUEEN_SLIME, TinkerMaterial.EMBER_DRAGON_BONE);
-	/** Which of a Tinkering rod's parts are held to the heat: the limb and the hook (the line stays above it). */
+	/** Which of a tinkered rod's parts are held to the heat: the limb and the hook (the line stays above it). */
 	private static final int LIMB = 0, HOOK = 2;
 
 	private LavaFishing() {
 	}
 
-	/** {@code rod} is a Tinkering rod that can fish lava. */
+	/** {@code rod} is a tinkered rod that can fish lava. */
 	public static boolean heatProof(ItemStack rod) {
-		if (!(rod.getItem() instanceof TinkerRodItem) || ToolStats.isBroken(rod)) {
+		if (!rod.is(TinkerTools.fishingRod.get()) || ToolStats.isBroken(rod)) {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(rod);
 		return materials.size() > HOOK && HEAT_PROOF.contains(materials.get(LIMB)) && HEAT_PROOF.contains(materials.get(HOOK));
+	}
+
+	/** {@code rod} is a tinkered rod with a metal hook: the stronger line, and the big fish of the sea. */
+	public static boolean seaRod(ItemStack rod) {
+		if (!rod.is(TinkerTools.fishingRod.get()) || ToolStats.isBroken(rod)) {
+			return false;
+		}
+		List<TinkerMaterial> materials = ToolStats.materials(rod);
+		return materials.size() > HOOK && materials.get(HOOK).metal();
 	}
 
 	/** The top of the lava at {@code pos}, or NaN if {@code pos} isn't in lava. */

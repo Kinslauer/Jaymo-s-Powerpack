@@ -24,7 +24,7 @@ public final class ToolBuilds {
 	/** What a part must be made of. */
 	public enum Family {
 		ANY(m -> true), WOOD(m -> m == TinkerMaterial.WOOD || m == TinkerMaterial.WOOD_CRIMSON || m == TinkerMaterial.WOOD_WARPED),
-		METAL(m -> m.cast), BONE(m -> m == TinkerMaterial.BONE), COPPER(m -> m == TinkerMaterial.COPPER), ROSE_GOLD(m -> m == TinkerMaterial.ROSE_GOLD),
+		METAL(TinkerMaterial::metal), BONE(m -> m == TinkerMaterial.BONE), COPPER(m -> m == TinkerMaterial.COPPER), ROSE_GOLD(m -> m == TinkerMaterial.ROSE_GOLD),
 		STRING(m -> m == TinkerMaterial.STRING), LEATHER(m -> m == TinkerMaterial.LEATHER);
 
 		final Predicate<TinkerMaterial> takes;
@@ -243,8 +243,8 @@ public final class ToolBuilds {
 		for (Part p : left) {
 			ItemStack hit = null;
 			for (ItemStack s : pool) {
-				TinkerMaterial m = ToolPartItem.material(s);
-				if (s.getItem() instanceof ToolPartItem item && item.part == p.type() && m != null && p.family().takes.test(m)) {
+				TinkerMaterial m = PartType.material(s);
+				if (PartType.of(s) == p.type() && m != null && p.family().takes.test(m)) {
 					hit = s;
 					break;
 				}

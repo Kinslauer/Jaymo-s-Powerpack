@@ -92,10 +92,8 @@ public final class StarMetals {
 		NULL_IRON_INGOT = Tinkering.item("null_iron_ingot", Item::new, p -> p.rarity(Rarity.RARE).fireResistant());
 		Tinkering.ALLOY_INGOTS.put(Molten.GLIMMER, GLIMMER_INGOT);
 		Tinkering.ALLOY_INGOTS.put(Molten.NULL_IRON, NULL_IRON_INGOT);
-		TinkerMaterial.own(TinkerMaterial.GLIMMER, 1, GLIMMER_INGOT);
-		TinkerMaterial.own(TinkerMaterial.NULL_IRON, 1, NULL_IRON_INGOT);
-		Melting.craterOres(Molten.GLIMMER, 1, GLIMMER_ORE.asItem());
-		Melting.craterOres(Molten.NULL_IRON, HEART_INGOTS, NULL_IRON_HEART.asItem());
+		Melting.forms(Molten.GLIMMER, Molten.INGOT, GLIMMER_ORE.asItem());
+		Melting.forms(Molten.NULL_IRON, Molten.INGOT * HEART_INGOTS, NULL_IRON_HEART.asItem());
 		registerArmour();
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("great_crater"), GreatCraterFeature.CODEC);
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld()

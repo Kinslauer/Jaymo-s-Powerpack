@@ -2,7 +2,6 @@ package com.jaymospowers.tinkering.smithing;
 
 import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.WeaponPartItem;
 import com.jaymospowers.tinkering.WeaponParts;
 import com.jaymospowers.tinkering.smeltery.Molten;
@@ -22,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (Smithing) What the Smithing Anvil can hammer out, and the rules of the hammering game (after Overgeared's anvil
  * minigame, Copyright (c) phuccom000, MIT). Every metal weapon head ({@link WeaponParts}) and every metal tool head
- * ({@link PartType.Kind#HEAD}) has a forging, costing the ingots its cast would. Other parts of the patch add to it
+ * ({@link PartType#head}) has a forging, costing the ingots its cast would. Other parts of the patch add to it
  * through the lists at the bottom.
  */
 public final class Forging {
@@ -101,13 +100,13 @@ public final class Forging {
 				}
 			}
 			for (PartType part : PartType.values()) {
-				if (part.kind != PartType.Kind.HEAD && part.kind != PartType.Kind.PLATING) {
+				if (!part.head() && !part.plating()) {
 					continue;
 				}
 				for (TinkerMaterial material : TinkerMaterial.values()) {
 					Molten molten = Molten.of(material);
-					if (molten != null && material.makes(part.kind)) {
-						add(out, new Option("part/" + part.id + "/" + material.id, ToolPartItem.of(part, material, 1), molten, part.cost,
+					if (molten != null && material.makes(part)) {
+						add(out, new Option("part/" + part.id + "/" + material.id, part.of(material, 1), molten, part.cost,
 							hitsFor(part.cost)));
 					}
 				}

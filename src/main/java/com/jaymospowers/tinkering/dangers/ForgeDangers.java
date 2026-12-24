@@ -1,7 +1,6 @@
 package com.jaymospowers.tinkering.dangers;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.forge.ForgeHearthBlock;
 import com.jaymospowers.tinkering.kiln.Heat;
 import com.jaymospowers.tinkering.kiln.Kiln;
@@ -36,6 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 /**
  * Andy's GT New Horizons picks, patch 5: the forge's dangers (docs/GTNH-Plan.md).
@@ -216,7 +216,7 @@ public final class ForgeDangers {
 	 */
 	private static InteractionResult mend(Player player, Level level, InteractionHand hand, BlockPos pos) {
 		InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-		if (!player.getItemInHand(hand).is(HAMMERS) && player.getItemInHand(hand).is(Tinkering.GROUT.asItem())
+		if (!player.getItemInHand(hand).is(HAMMERS) && player.getItemInHand(hand).is(TinkerSmeltery.grout.asItem())
 			&& player.getItemInHand(other).is(HAMMERS)) {
 			// grout in this hand, the hammer in the other: hammer with the other, so the grout isn't placed
 			InteractionHand swap = hand;
@@ -244,7 +244,7 @@ public final class ForgeDangers {
 			hammer.hurtAndBreak(1, player, hand);
 			server.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.35F, 1.6F + server.getRandom().nextFloat() * 0.2F);
 			server.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
-			server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Tinkering.GROUT.defaultBlockState()),
+			server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, TinkerSmeltery.grout.get().defaultBlockState()),
 				pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.35, 0.35, 0.35, 0.05);
 		}
 		return InteractionResult.SUCCESS;
@@ -252,7 +252,7 @@ public final class ForgeDangers {
 
 	/** Grout from the hand without the hammer first, then the pack; empty if there's none. */
 	private static ItemStack grout(Player player, InteractionHand free) {
-		Item grout = Tinkering.GROUT.asItem();
+		Item grout = TinkerSmeltery.grout.asItem();
 		if (player.getItemInHand(free).is(grout)) {
 			return player.getItemInHand(free);
 		}
