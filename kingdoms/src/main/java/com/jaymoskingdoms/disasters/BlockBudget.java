@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * One budget of block changes a tick shared by every great disaster (volcanoes, tsunamis, hurricanes, slides, falling
- * stones, quakes, the lightning rods and the world's ending), so however many are going at once the server never changes
+ * stones, quakes, the lightning rods and the world's ending; and a Solmeri flying through walls), so however many are going at once the server never changes
  * more than {@link #PER_TICK} blocks for them in a tick, and no one kind of them more than {@link #ONE_MOST}; what
  * doesn't fit waits for the next tick. Only land that is made and loaded is ever touched ({@link Loaded#made}).
  */
@@ -20,7 +20,9 @@ public final class BlockBudget {
 
 	/** Who is spending: each has its own {@link #ONE_MOST} a tick out of the shared {@link #PER_TICK}. */
 	public enum Of {
-		VOLCANO, TSUNAMI, HURRICANE, SLIDE, STONE, QUAKE, RODS, TORNADO
+		VOLCANO, TSUNAMI, HURRICANE, SLIDE, STONE, QUAKE, RODS, TORNADO,
+		/** A Solmeri flying through what's in their way, or tearing up the ground at take-off ({@code SolmeriFlight}). */
+		FLIGHT
 	}
 
 	private static int left = PER_TICK;

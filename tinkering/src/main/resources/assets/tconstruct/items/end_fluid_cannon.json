@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/end_fluid_cannon"
+    "type": "tconstruct:tank",
+    "model": "tconstruct:item/end_fluid_cannon",
+    "gui": "tconstruct:block/end_fluid_cannon/base_gui",
+    "fluid": {
+      "from": [
+        1.08,
+        7.08,
+        1.08
+      ],
+      "to": [
+        14.92,
+        14.92,
+        14.92
+      ],
+      "increments": 128
+    }
   }
 }

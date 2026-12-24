@@ -29,6 +29,7 @@ public class FluidTagProvider extends FluidTagsProvider {
   @Override
   protected void addTags(Provider pProvider) {
     // first, register common tags
+    fluidTag(TinkerFluids.milk);
     // slime
     fluidTag(TinkerFluids.earthSlime);
     fluidTag(TinkerFluids.skySlime);

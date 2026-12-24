@@ -15,6 +15,7 @@ import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.common.Vector3fLoadable;
 import slimeknights.mantle.data.loadable.mapping.CollectionLoadable;
+import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 
@@ -24,7 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class RenderItem {
   /** Model item for rendering no item */
-  private static final RenderItem EMPTY = new RenderItem(new Vector3f(0, 0, 0), 0, 0, 0, ItemDisplayContext.NONE);
+  private static final RenderItem EMPTY = new RenderItem(new Vector3f(0, 0, 0), 0, 0, 0, ItemDisplayContext.NONE, false);
   /** Loader instance */
   public static final RecordLoadable<RenderItem> LOADABLE = RecordLoadable.create(
     Vector3fLoadable.INSTANCE.defaultField("center", EMPTY.center, RenderItem::getCenter),
@@ -32,6 +33,7 @@ public class RenderItem {
     Loadables.ROTATION.defaultField("x", 0, RenderItem::getX),
     Loadables.ROTATION.defaultField("y", 0, RenderItem::getY),
     Loadables.ITEM_DISPLAY_CONTEXT.defaultField("transform", ItemDisplayContext.NONE, RenderItem::getTransform),
+    BooleanLoadable.INSTANCE.defaultField("small_tools", false, false, RenderItem::isSmallTools),
     RenderItem::new).validate((value, error) -> {
       if (value.size == 0) {
         return EMPTY;
@@ -56,6 +58,31 @@ public class RenderItem {
   private final int y;
   @Getter
   private final ItemDisplayContext transform;
+  /**
+   * If true, an item with a small and a large form (a broad axe, say) shows its small form here. NeoForge let a mod add
+   * display contexts for this; 26.3's are a fixed list, so the block says it beside the context.
+   */
+  @Getter
+  private final boolean smallTools;
+
+  /** True while an item is being read for a spot that shows small forms. Only touched on the render thread. */
+  private static boolean readingSmall = false;
+
+  /** Checks if the item being read into a render state right now should take its small form */
+  public static boolean isReadingSmall() {
+    return readingSmall;
+  }
+
+  /** Runs the given item read with {@link #isReadingSmall()} set to the given value */
+  public static void readSmall(boolean small, Runnable read) {
+    boolean before = readingSmall;
+    readingSmall = small;
+    try {
+      read.run();
+    } finally {
+      readingSmall = before;
+    }
+  }
 
   /** Item center location in percentages, lazy loaded */
   private Vector3f centerScaled;
@@ -111,6 +138,8 @@ public class RenderItem {
     private int y = 0;
     @Setter
     private ItemDisplayContext transform = ItemDisplayContext.NONE;
+    @Setter
+    private boolean smallTools = false;
 
     /** Sets the center */
     public Builder center(float x, float y, float z) {
@@ -139,7 +168,7 @@ public class RenderItem {
     /** Builds the final instance */
     @CheckReturnValue
     public RenderItem build() {
-      return new RenderItem(center, size, x, y, transform);
+      return new RenderItem(center, size, x, y, transform, smallTools);
     }
   }
 }

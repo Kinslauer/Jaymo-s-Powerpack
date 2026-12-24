@@ -1,22 +1,45 @@
 package slimeknights.tconstruct.library.client.model.block;
 
 import com.google.gson.JsonObject;
+import com.jaymostinkering.neo.client.extensions.common.IClientFluidTypeExtensions;
+import com.jaymostinkering.neo.fluids.FluidStack;
+import com.mojang.math.Quadrant;
 import lombok.Getter;
-import net.minecraft.client.renderer.block.model.BlockElement;
-import net.minecraft.client.renderer.block.model.BlockElementFace;
-import net.minecraft.client.renderer.block.model.BlockFaceUV;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.cuboid.CuboidFace;
+import net.minecraft.client.resources.model.cuboid.FaceBakery;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import slimeknights.mantle.client.model.util.ItemModelBase;
 import slimeknights.mantle.client.render.FluidCuboid;
 
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
 /** Extension of {@link FluidCuboid} which supports being scaled by the fluid amount, used in tank models. */
 @Getter
 public class IncrementalFluidCuboid extends FluidCuboid {
+  /** Hands back what it is given: the shared instances of model baking are gone by the time a fluid is drawn */
+  private static final ModelBaker.Interner NO_INTERNER = new ModelBaker.Interner() {
+    @Override
+    public Vector3fc vector(Vector3fc vector) {
+      return vector;
+    }
+
+    @Override
+    public BakedQuad.MaterialInfo materialInfo(BakedQuad.MaterialInfo material) {
+      return material;
+    }
+  };
+
   private final int increments;
   @SuppressWarnings("WeakerAccess")
   public IncrementalFluidCuboid(Vector3f from, Vector3f to, Map<Direction,FluidFace> faces, int increments) {
@@ -25,20 +48,20 @@ public class IncrementalFluidCuboid extends FluidCuboid {
   }
 
   /**
-   * Gets the fluid part for this incremental cuboid
-   * @param amount  Fluid amount
-   * @param gas     If true, renders upside down
-   * @return  Fluid part
+   * Makes the quads for the fluid. They are not colored, the fluid's color goes on as they are drawn.
+   * @param fluid      Fluid to draw
+   * @param amount     Height of the fluid, out of {@link #getIncrements()}
+   * @param state      Rotation of the model
+   * @param tintIndex  Index of the tint for the quads, -1 for none
    */
-  @SuppressWarnings("WeakerAccess")
-  public BlockElement getPart(int amount, boolean gas) {
+  public QuadCollection bake(FluidStack fluid, int amount, ModelState state, int tintIndex) {
     // set cube height based on stack amount
     Vector3f from = getFrom();
     Vector3f to = getTo();
     // gas renders upside down
     float minY = from.y();
     float maxY = to.y();
-    if (gas) {
+    if (fluid.getFluidType().isLighterThanAir()) {
       from = new Vector3f(from);
       from.y = maxY + (amount * (minY - maxY) / increments);
     } else {
@@ -46,21 +69,30 @@ public class IncrementalFluidCuboid extends FluidCuboid {
       to.y = minY + (amount * (maxY - minY) / increments);
     }
 
-    // create faces based on face data
-    Map<Direction,BlockElementFace> faces = new EnumMap<>(Direction.class);
+    IClientFluidTypeExtensions attributes = IClientFluidTypeExtensions.of(fluid.getFluid());
+    int light = fluid.getFluidType().getLightLevel(fluid);
+    BakedQuad.MaterialInfo still = materialInfo(attributes.getStillTexture(fluid), tintIndex, light);
+    BakedQuad.MaterialInfo flowing = null;
+    QuadCollection.Builder builder = new QuadCollection.Builder();
     for (Entry<Direction, FluidFace> entry : this.getFaces().entrySet()) {
-      // only add the face if requested
-      Direction dir = entry.getKey();
+      Direction side = entry.getKey();
       FluidFace face = entry.getValue();
-      // calculate in flowing and rotations
-      boolean isFlowing = face.isFlowing();
-      faces.put(dir, new BlockElementFace(
-        null, 0, isFlowing ? "flowing_fluid" : "fluid",
-        getFaceUvs(from ,to, dir, face.rotation(), isFlowing ? 0.5f : 1f)));
+      BakedQuad.MaterialInfo material = still;
+      if (face.isFlowing()) {
+        if (flowing == null) {
+          flowing = materialInfo(attributes.getFlowingTexture(fluid), tintIndex, light);
+        }
+        material = flowing;
+      }
+      builder.addUnculledFace(FaceBakery.bakeQuad(NO_INTERNER, from, to, getFaceUvs(from, to, side, face.rotation(), face.isFlowing() ? 0.5f : 1f), Quadrant.parseJson(face.rotation()), material, side, state, null));
     }
+    return builder.build();
+  }
 
-    // create the part with the fluid
-    return new BlockElement(from, to, faces, null, false);
+  /** Gets the drawing settings for a fluid texture */
+  private static BakedQuad.MaterialInfo materialInfo(Identifier texture, int tintIndex, int light) {
+    TextureAtlasSprite sprite = ItemModelBase.getSprite(new Material(texture));
+    return BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false), sprite.contents().transparency(), tintIndex, null, light);
   }
 
   /**
@@ -70,9 +102,9 @@ public class IncrementalFluidCuboid extends FluidCuboid {
    * @param side      Block side
    * @param rotation  Side rotation
    * @param scale     UV scale, set to 0.5 for flowing fluids
-   * @return  BlockFaceUV instance
+   * @return  Texture coordinates
    */
-  private static BlockFaceUV getFaceUvs(Vector3f from, Vector3f to, Direction side, int rotation, float scale) {
+  private static CuboidFace.UVs getFaceUvs(Vector3f from, Vector3f to, Direction side, int rotation, float scale) {
     // first, translate from and to into texture coords
     float u1, u2, v1, v2;
     switch (side) {
@@ -107,7 +139,6 @@ public class IncrementalFluidCuboid extends FluidCuboid {
     // 180: u2, v2, u1, v1
     // 270: v2, u1, v1, u2
     // swapping 1 and 2 requies 16-x for swap
-    float[] uv;
     if (rotation >= 180) {
       float temp = v1;
       v1 = 16f - v2;
@@ -121,11 +152,9 @@ public class IncrementalFluidCuboid extends FluidCuboid {
     }
     // rotations need swapped UV
     if ((rotation % 180) == 90) {
-      uv = new float[] {v1 * scale, u1 * scale, v2 * scale, u2 * scale};
-    } else {
-      uv = new float[] {u1 * scale, v1 * scale, u2 * scale, v2 * scale};
+      return new CuboidFace.UVs(v1 * scale, u1 * scale, v2 * scale, u2 * scale);
     }
-    return new BlockFaceUV(uv, rotation);
+    return new CuboidFace.UVs(u1 * scale, v1 * scale, u2 * scale, v2 * scale);
   }
 
   /**

@@ -143,12 +143,17 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   @Override
   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
     super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+    // the game draws the background before the rest of the screen, so it needs the main screen's corner as well
+    this.atMainCorner(() -> this.renderBg(graphics, partialTicks, mouseX, mouseY));
   }
 
   @Override
   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-    // draw at the main screen's corner; the stored position covers the modules too, for clicks
+    this.atMainCorner(() -> super.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+  }
+
+  /** Runs the drawing at the main screen's corner and size; the stored position covers the modules too, for clicks */
+  private void atMainCorner(Runnable draw) {
     int oldX = this.leftPos;
     int oldY = this.topPos;
     int oldW = this.imageWidth;
@@ -158,11 +163,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.topPos = this.cornerY;
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
-    super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-    this.leftPos = oldX;
-    this.topPos = oldY;
-    this.imageWidth = oldW;
-    this.imageHeight = oldH;
+    try {
+      draw.run();
+    } finally {
+      this.leftPos = oldX;
+      this.topPos = oldY;
+      this.imageWidth = oldW;
+      this.imageHeight = oldH;
+    }
   }
 
   // needed to get the correct slot on clicking

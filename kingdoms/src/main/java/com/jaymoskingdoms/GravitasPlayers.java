@@ -119,6 +119,8 @@ public final class GravitasPlayers {
 	private static final class Live {
 		/** The last blow given or taken, the end of the cushion under a landing, All of It's end and when it may be again (game time). */
 		long blow = Long.MIN_VALUE / 2, cushion, all, ready;
+		/** Till when a take-off keeps the ground from landing them (game time; {@link SolmeriFlight}). */
+		long lift;
 		boolean flying, tired, down;
 		int flown, grounded;
 		@Nullable LivingEntity striker;
@@ -448,6 +450,27 @@ public final class GravitasPlayers {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.6F);
 	}
 
+	/**
+	 * A take-off from the ground ({@link SolmeriFlight}: Sneak and a double-tapped Jump): flying, as {@link #toggle} starts it from the
+	 * air, with {@code grace} ticks before the ground can land them. False if they can't fly now.
+	 */
+	static boolean takeoff(ServerPlayer player, int grace) {
+		if (Gravitas.of(player) == null || !player.isAlive() || player.isSpectator()) {
+			return false;
+		}
+		Live live = live(player);
+		if (live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
+			|| player.getAbilities().mayfly || Downed.isDowned(player)) {
+			return false;
+		}
+		live.flying = true;
+		live.flown = 0;
+		live.grounded = 0;
+		live.lift = player.level().getGameTime() + grace;
+		Gravitas.set(player, Gravitas.FLIES, true);
+		return true;
+	}
+
 	private static void fly(ServerPlayer player, Live live) {
 		player.resetFallDistance();
 		int step = Gravitas.steady(player);
@@ -455,7 +478,7 @@ public final class GravitasPlayers {
 			land(player, live, false);
 		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)] * (1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(player, HeritagePaths.Path.SM_SAIL))) {
 			land(player, live, true);
-		} else if (!player.onGround()) {
+		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
 			live.grounded = 0;
 		} else if (++live.grounded >= LANDED) {
 			land(player, live, false);

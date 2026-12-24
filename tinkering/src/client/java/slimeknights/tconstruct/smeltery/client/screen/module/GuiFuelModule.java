@@ -1,14 +1,15 @@
 package slimeknights.tconstruct.smeltery.client.screen.module;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import com.jaymostinkering.neo.fluids.FluidStack;
-import slimeknights.mantle.client.screen.ScalableElementScreen;
+import slimeknights.mantle.client.screen.element.TextureElement;
 import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.GuiUtil;
@@ -43,7 +44,7 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
   /** If true, UI has a fuel slot */
   private final boolean hasFuelSlot;
   /** Scalable fire instance */
-  private final ScalableElementScreen fire;
+  private final TextureElement fire;
 
   private FuelInfo fuelInfo = FuelInfo.EMPTY;
 
@@ -90,12 +91,12 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
    * Draws the fuel at the correct location
    * @param graphics  Matrix stack instance
    */
-  public void draw(GuiGraphics graphics) {
+  public void draw(GuiGraphicsExtractor graphics) {
     // draw fire
     int fuel = fuelModule.getFuel();
     int fuelQuality = fuelModule.getFuelQuality();
     if (fuel > 0 && fuelQuality > 0) {
-      fire.drawScaledYUp(graphics, fireX + screen.leftPos, fireY + screen.topPos, 14 * fuel / fuelQuality);
+      fire.drawScaledUp(graphics, fireX + screen.leftPos, fireY + screen.topPos, 0, 14 * fuel / fuelQuality);
     }
 
     // draw tank second, it changes the image
@@ -103,18 +104,18 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
     if (!hasFuelSlot) {
       fuelInfo = fuelModule.getFuelInfo();
       if (!fuelInfo.isEmpty()) {
-        GuiUtil.renderFluidTank(graphics.pose(), screen, fuelInfo.getFluid(), fuelInfo.getTotalAmount(), fuelInfo.getCapacity(), x, y, width, height, 100);
+        GuiUtil.renderFluidTank(graphics, screen, fuelInfo.getFluid(), fuelInfo.getTotalAmount(), fuelInfo.getCapacity(), x, y, width, height);
       }
     }
   }
 
   /**
    * Highlights the hovered fuel
-   * @param graphics  GuiGraphics instance
+   * @param graphics  GuiGraphicsExtractor instance
    * @param checkX    Top corner relative mouse X
    * @param checkY    Top corner relative mouse Y
    */
-  public void renderHighlight(GuiGraphics graphics, int checkX, int checkY) {
+  public void renderHighlight(GuiGraphicsExtractor graphics, int checkX, int checkY) {
     if (isHovered(checkX, checkY)) {
       // if there is a fuel slot, render highlight lower
       if (hasFuelSlot) {
@@ -130,11 +131,11 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
 
   /**
    * Adds the tooltip for the fuel
-   * @param graphics  GuiGraphics instance
+   * @param graphics  GuiGraphicsExtractor instance
    * @param mouseX    Mouse X position
    * @param mouseY    Mouse Y position
    */
-  public void addTooltip(GuiGraphics graphics, int mouseX, int mouseY, boolean hasTank) {
+  public void addTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hasTank) {
     int checkX = mouseX - screen.leftPos;
     int checkY = mouseY - screen.topPos;
 
@@ -171,7 +172,7 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
         tooltip = hasTank ? TOOLTIP_NO_FUEL : TOOLTIP_NO_TANK;
       }
 
-      graphics.renderComponentTooltip(screen.font, tooltip, mouseX, mouseY);
+      graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
     }
   }
 
@@ -185,7 +186,7 @@ public class GuiFuelModule implements IScreenWithFluidTank, ClickableTankModule 
   }
 
   /** Creates the fire element from the standard location */
-  public static ScalableElementScreen makeFire(Identifier background) {
-    return new ScalableElementScreen(background, 176, 136, 14, 14, 256, 256);
+  public static TextureElement makeFire(Identifier background) {
+    return new TextureElement(background, 176, 136, 14, 14, 256, 256);
   }
 }
