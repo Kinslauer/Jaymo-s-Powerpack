@@ -6,9 +6,9 @@
 - How far it climbs differs from person to person: the hands, half the forearm, the forearm, the whole arm, or over the shoulder. Most
   ordinary ones have it to the forearm, one in twenty has it all; warriors start at the forearm; the ruler has it all.
 - It is real strength, on top of what they had: the shares of Valor's ranks (up to 40% less harm taken and 40% more dealt by hand). Bands
-  take a little less harm, scales turn aside one blow in twelve, long plates hit a little harder.
-- One blow worth a tenth of their health cracks a step's plates off with a clang. That part of the arm stays bare, and they are that much
-  weaker, until ten seconds after the last blow.
+  take a tenth less harm still, scales turn aside one blow in six, long plates hit a tenth harder.
+- One blow worth a twentieth of their health cracks a step's plates off with a clang. That part of the arm stays bare, and they are that
+  much weaker, until the next day.
 - Only the ruler has the glowing lines. They go dark while a player holds the throne.
 - Solmeri already in a world get theirs the first time they are near you.
 - `Gravitas` (new), `ValorLook`, `ValorPlates`, `ZFighterFolk`; pictures by Codex, approved by Andy, checked by `tools/valor_check.py`.

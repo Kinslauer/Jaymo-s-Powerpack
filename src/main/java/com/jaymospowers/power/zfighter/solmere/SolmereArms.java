@@ -5,6 +5,7 @@ import com.jaymospowers.core.brawl.Brawl;
 import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  * when it shows), reached here by reflection; without Kingdoms there are no Solmeri either.
  * <ul>
  * <li>Two who meet hold out their arms, and the lesser of them looks away or picks a quarrel ({@link #meet});</li>
+ * <li>whoever has plates cracked off complains of it, all day ({@link #GRIPES});</li>
  * <li>children show theirs off to a visitor;</li>
  * <li>a kind word about them makes the plates catch the light ({@link SolmereTalk}), as winning does.</li>
  * </ul>
@@ -25,12 +27,14 @@ final class SolmereArms {
 	static final double PASS = 4.5, SEEN = 16.0, CHILD_SHOWS = 6.0;
 	/** Out of this many of their steps, one is a try at it; no two such meetings in the homeland within this many ticks. */
 	static final int EVERY = 100, APART = 500;
+	/** One with broken plates complains of it about once in this many of their steps, no two of them within so many ticks. */
+	static final int GRIPES = 60, GRIPES_APART = 200;
 	/** How long the arms stay out for it, and how long before the other one answers (ticks). */
 	static final int OUT = 90, ANSWER = 45;
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules;
+	private static @Nullable Method reach, show, glint, rules, cracked;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -39,6 +43,7 @@ final class SolmereArms {
 				rules = gravitas.getMethod("rules", LivingEntity.class, boolean.class);
 				show = gravitas.getMethod("show", LivingEntity.class, int.class);
 				glint = gravitas.getMethod("glint", LivingEntity.class);
+				cracked = gravitas.getMethod("cracked", Entity.class);
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
@@ -51,7 +56,7 @@ final class SolmereArms {
 	}
 
 	private static @Nullable Reply reply;
-	private static long next;
+	private static long next, nextGripe;
 
 	private SolmereArms() {
 	}
@@ -60,11 +65,17 @@ final class SolmereArms {
 	static void clear() {
 		reply = null;
 		next = 0L;
+		nextGripe = 0L;
 	}
 
 	/** How far up {@code e}'s arms the gold goes: 0 the hands to 4 over the shoulder, -1 none. */
 	static int reach(LivingEntity e) {
 		return call(reach, e) instanceof Integer i ? i : -1;
+	}
+
+	/** Whether {@code e} has plates cracked off today. */
+	static boolean broken(LivingEntity e) {
+		return call(cracked, e) instanceof Integer i && i > 0;
 	}
 
 	static void show(LivingEntity e, int ticks) {
@@ -113,6 +124,12 @@ final class SolmereArms {
 					mob.getLookControl().setLookAt(r.to(), 30.0F, 30.0F);
 				}
 			}
+			return;
+		}
+		if ((now >= nextGripe || nextGripe - now > GRIPES_APART) && mob.getRandom().nextInt(GRIPES) == 0 && broken(mob) && level.getNearestPlayer(mob, SEEN) != null) {
+			nextGripe = now + GRIPES_APART;
+			show(mob, OUT);
+			Solmeri.say(mob, Solmeri.line(mob, "arms.broken", 8));
 			return;
 		}
 		if (now < next && next - now <= APART || mob.getRandom().nextInt(EVERY) != 0 || Brawl.flying(mob) || mob.isSleeping()) {

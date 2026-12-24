@@ -20,7 +20,7 @@ Text in quotes is Andy's; the rest is the option Andy picked.
   hit harder.
 - Only whoever rules has the glowing lines: the ruler, or the player who holds the throne.
 - It grows through fights won alone; beating someone stronger counts most, helpers make it count for little.
-- Enough harm at once cracks a plate off with a clang, and that part of the arm is bare until the fight is over.
+- Enough harm at once cracks a plate off with a clang, and that part of the arm is bare until the next day.
 - It covers a held weapon, and at the very top reaches the chest. Both need more art.
 - On the heritage key, **All of It**: for ten seconds the plates cover everything and nothing throws you back, then they are gone for a
   minute.
@@ -44,6 +44,22 @@ day; long away from heavy ground weakens you until you train or visit; always hu
 **Kinds**: city-born, island-born (dark, rough bronze), the blood that stayed (thin, broken plates). A start of their own. Marriage and
 children, who have golden hands from birth. Three paths: guarding the ring, sailing, wanting the throne.
 
+**The numbers** (https://claude.ai/artifact/VuMZcEmymuEmf2BHRGjfQS, answered 2026-12-24)
+- On the Solmeri: most ordinary ones to the forearm, 1 in 5 the whole arm, 1 in 20 the shoulder; warriors from the forearm, 1 in 4 the
+  shoulder; the ruler all. One blow worth a twentieth of their health cracks a plate off, until the next day: "they complain often about
+  broken plates". Bands 10% less harm, scales turn 1 blow in 6, long plates 10% harder.
+- Growing from the hands to the shoulder takes about 150 fair fights won alone; a Solmeri warrior counts as five.
+- Before the elbow a flight lasts eight seconds, longer with each step.
+- Away from heavy ground you jump two blocks and fall harm starts twice as high up.
+- Carrying more: people, carcasses and heavy blocks cost you no speed, and your pack has one more row.
+- Someone you throw goes through one wall at the hands, up to four at the shoulder.
+- You mend a heart every two seconds from ten seconds after the last blow.
+- Blasts cost twice as much ki and do half the harm.
+- Twenty game days away from heavy ground, then a step lost every ten, never below the hands. Solmere or heavy training puts it right.
+- Only fighting makes you hungrier.
+- A Solmeri comes to test you about every twenty game days.
+- Lose the throne and you keep the plates; the glowing lines go out.
+
 ## Where it fits in the code
 - The look: `ValorLook` and `ValorPlates` (Kingdoms client) draw a coat and plates from a look, a rank and a shape. Gravitas needs its own
   data beside `Valor.VALOR`, because `Valor.unbound` refuses Valor to a player who is a Z Fighter.
@@ -63,9 +79,6 @@ children, who have golden hands from birth. Three paths: guarding the ring, sail
 5. The plates over weapons and the chest, once that art is drawn.
 
 ## Settle before building
-- "Carry more": no carry-weight system was found in the code map, so this needs a meaning (lifting bodies and blocks, most likely).
-- The size of each number a player feels is on https://claude.ai/artifact/VuMZcEmymuEmf2BHRGjfQS (not answered yet). Step 1 is built on
-  that page's suggestions.
 - More art for Codex: the island-born and stayed-blood plates, the weapon and chest covers.
 
 ## Lore (all three approved by Andy, 2026-12-24)

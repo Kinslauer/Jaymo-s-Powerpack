@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -38,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * as strong as Valor's rank of the same reach ({@link Valor#REINFORCE}, {@link Valor#ARMAMENT}).</li>
  * <li><b>Shape</b>, theirs for life: bands block better, scales turn some blows aside, long plates hit harder.</li>
  * <li><b>Cracking</b>: a blow hard enough ({@link #CRACK}) knocks the topmost plates off, and that much of the arm is bare,
- * and that much weaker, until the fight is over ({@link #OVER}).</li>
+ * and that much weaker, until the next day ({@link #mend}).</li>
  * <li><b>The glowing lines</b> are on whoever rules, and nobody else.</li>
  * </ul>
  */
@@ -58,10 +59,10 @@ public final class Gravitas {
 	/** Out of a hundred, how many reach each step: ordinary ones, warriors, children. The ruler has it all. */
 	static final int[][] SPREAD = {{15, 25, 40, 15, 5}, {0, 0, 40, 35, 25}, {60, 30, 10, 0, 0}};
 	/** A blow this much of their full health (as it lands) cracks a step's plates off. */
-	static final float CRACK = 0.10F;
+	static final float CRACK = 0.05F;
 	/** What the shapes are worth: less harm in bands, a blow turned aside by scales, more harm with long plates. */
-	static final float BANDS = 0.05F, SCALES = 1.0F / 12.0F, LONG = 0.05F;
-	/** Ticks after the last blow a fight is over: the plates go in, and the cracked ones are whole again. */
+	static final float BANDS = 0.10F, SCALES = 1.0F / 6.0F, LONG = 0.10F;
+	/** Ticks after the last blow a fight is over and the plates go in (what is cracked off stays so till the next day, {@link #mend}). */
 	static final int OVER = 200;
 	/** How long the plates catch the light after a win or a kind word, ticks; how often who is up is looked over. */
 	static final int GLINT = 40, STEP = 5;
@@ -80,6 +81,15 @@ public final class Gravitas {
 	/** On whoever has it: saved, kept through death, synced to all. */
 	public static final AttachmentType<Data> GRAVITAS = AttachmentRegistry.create(JaymosKingdoms.id("gravitas"),
 		builder -> builder.persistent(Data.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Data.CODEC), AttachmentSyncPredicate.all()));
+	/** Plates cracked off: how many steps of them, and the day it last happened on. */
+	record Broken(int steps, long day) {
+		static final Codec<Broken> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("steps").forGetter(Broken::steps),
+			Codec.LONG.fieldOf("day").forGetter(Broken::day)).apply(i, Broken::new));
+	}
+
+	/** On whoever has plates cracked off (saved); {@link #STATE} has the steps for the client. */
+	static final AttachmentType<Broken> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_broken"), builder -> builder.persistent(Broken.CODEC));
 	/** What shows right now, packed (synced to all, not saved): {@link #UP}, {@link #RULES}, {@link #GLINTS}; the steps cracked off in bits 4-7. */
 	public static final AttachmentType<Integer> STATE = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_state"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -97,6 +107,11 @@ public final class Gravitas {
 	}
 
 	static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof LivingEntity e && e.hasAttached(BROKEN)) {
+				mend(e);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Gravitas::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> OUT.clear());
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> struck(entity, taken));
@@ -125,8 +140,26 @@ public final class Gravitas {
 		return reach(e) - cracked(e);
 	}
 
-	static int cracked(Entity e) {
+	/** How many steps of {@code e}'s plates are cracked off. Called by Powers too (reflection). */
+	public static int cracked(Entity e) {
 		return e.getAttachedOrElse(STATE, 0) >> CRACKED_AT & CRACKED_MASK;
+	}
+
+	/** {@code e}'s cracked plates are whole again once the day they broke on is over; till then they are gone. */
+	static void mend(LivingEntity e) {
+		Broken broken = e.getAttached(BROKEN);
+		if (broken == null) {
+			return;
+		}
+		if (day(e) != broken.day()) {
+			e.removeAttached(BROKEN);
+			broken = null;
+		}
+		put(e, e.getAttachedOrElse(STATE, 0) & (1 << CRACKED_AT) - 1 | (broken == null ? 0 : broken.steps() << CRACKED_AT));
+	}
+
+	static long day(LivingEntity e) {
+		return e.level().getOverworldClockTime() / 24000L;
 	}
 
 	/** One of the Solmeri is of {@code standing} (0 ordinary, 1 warrior, 2 ruler, 3 child): theirs if they have none, never less than they had. */
@@ -204,9 +237,9 @@ public final class Gravitas {
 			if (e.isRemoved() || !e.isAlive()) {
 				OUT.remove(e);
 			} else if (now >= out.until) {
-				// the fight is over: the plates go in, whole again
+				// the fight is over: the plates go in
 				OUT.remove(e);
-				put(e, e.getAttachedOrElse(STATE, 0) & RULES);
+				put(e, e.getAttachedOrElse(STATE, 0) & ~(UP | GLINTS));
 			} else if (now >= out.glint) {
 				set(e, GLINTS, false);
 			}
@@ -273,7 +306,8 @@ public final class Gravitas {
 			play(level, e, false);
 			return;
 		}
-		put(e, state + (1 << CRACKED_AT));
+		e.setAttached(BROKEN, new Broken(cracked(e) + 1, day(e)));
+		mend(e);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RAW_GOLD_BLOCK.defaultBlockState()), e.getX(), e.getY(0.65), e.getZ(), 18, 0.35, 0.2, 0.35, 0.12);
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ANVIL_LAND, e.getSoundSource(), 0.45F, 1.5F);
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ITEM_BREAK.value(), e.getSoundSource(), 0.8F, 0.8F);

@@ -90,13 +90,15 @@ public final class SolmereTalk {
 	private static Option arms(ServerPlayer player, PathfinderMob npc, String asked, @Nullable String as) {
 		return Option.of("talk.jaymospowers.solmeri.ask." + asked, SolmereArms.reach(npc) >= 0, () -> {
 			SolmereArms.glint(npc);
-			ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer.arms." + (as != null ? as : Math.max(0, SolmereArms.reach(npc))), 3),
+			ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer.arms." + (as != null ? as : SolmereArms.broken(npc) ? "broken" : Math.max(0, SolmereArms.reach(npc))), 3),
 				List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc))));
 		});
 	}
 
 	private static void ask(ServerPlayer player, PathfinderMob npc, String key, int n, List<Option> options) {
-		Component words = Solmeri.line(npc, key, n);
+		// (one with a broken plate has it on their mind, whatever they are asked)
+		boolean gripes = !key.equals("talk.crossed") && SolmereArms.broken(npc) && npc.getRandom().nextBoolean();
+		Component words = gripes ? Solmeri.line(npc, "arms.broken", 8) : Solmeri.line(npc, key, n);
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
 }

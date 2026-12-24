@@ -132,7 +132,7 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
-	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the fight is over. */
+	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
 	@GameTest(maxTicks = 300)
 	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {
 		floor(helper);
@@ -155,8 +155,11 @@ public final class SolmeriTests {
 		gold.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 90.0F);
 		check(helper, Gravitas.left(gold) == 2 && Gravitas.reach(gold) == 3, "after a great blow %s of %s is left", Gravitas.left(gold), Gravitas.reach(gold));
 		helper.runAfterDelay(Gravitas.OVER + 20, () -> {
-			check(helper, Gravitas.left(gold) == 3 && gold.getAttachedOrElse(Gravitas.STATE, 0) == 0, "%s left once the fight is over, state %s", Gravitas.left(gold),
-				gold.getAttachedOrElse(Gravitas.STATE, 0));
+			check(helper, Gravitas.left(gold) == 2 && (gold.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.UP) == 0, "%s left once the fight is over, state %s",
+				Gravitas.left(gold), gold.getAttachedOrElse(Gravitas.STATE, 0));
+			gold.setAttached(Gravitas.BROKEN, new Gravitas.Broken(1, Gravitas.day(gold) - 1L));
+			Gravitas.mend(gold);
+			check(helper, Gravitas.left(gold) == 3, "%s left the next day", Gravitas.left(gold));
 			gold.discard();
 			other.discard();
 			helper.succeed();

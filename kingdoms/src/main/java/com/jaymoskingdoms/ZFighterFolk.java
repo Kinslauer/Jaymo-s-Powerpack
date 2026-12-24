@@ -360,6 +360,7 @@ public final class ZFighterFolk {
 			// (one who came to their home before the power did)
 			Gravitas.give(mob, solmeriStanding(mob));
 		}
+		Gravitas.mend(mob);
 		if (DEMON_MASTER_KIND.equals(kind) && VillagerHeritage.of(mob) != Heritage.Kind.EMBERBORN) {
 			// (Andy 2026-12-13) a demon master is one of the Nether's own: Emberborn the fire took, a Flame Avatar ({@link #flameAvatar})
 			VillagerHeritage.born(mob, Heritage.Kind.EMBERBORN, null);
