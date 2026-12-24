@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Followers;
 import com.jaymoskingdoms.Formations;
+import com.jaymoskingdoms.GolemOrders;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Ranks;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The orders screen ({@link Followers}): the Orders key (comma) with a villager of yours under the crosshair opens
  * theirs; with nobody there it speaks to everyone of yours near. Seven buttons, one an order; the server decides who
- * listens. (medieval picks) Beside them, the formation's ({@link Formations}): the four shapes, go where I look, hold,
+ * listens. An iron golem you built takes them too ({@link GolemOrders}). (medieval picks) Beside them, the formation's ({@link Formations}): the four shapes, go where I look, hold,
  * follow, charge, set on my mark, break ranks. A ranked recruit's rank shows by their name ({@link Ranks}).
  */
 public final class FollowersScreen extends Screen {
@@ -60,7 +61,7 @@ public final class FollowersScreen extends Screen {
 						// (Andy's skill-tree locks) the orders are learned: Command
 						continue;
 					}
-					Villager aimed = aimed(minecraft);
+					Entity aimed = aimed(minecraft);
 					minecraft.gui.setScreen(aimed == null ? new FollowersScreen(-1, Component.translatable("gui.jaymoskingdoms.followers.all"))
 						: new FollowersScreen(aimed.getId(), named(aimed)));
 				}
@@ -97,8 +98,8 @@ public final class FollowersScreen extends Screen {
 			Component.translatable("gui.jaymoskingdoms.rank." + (Ranks.bow(rank) ? "bow." : "") + step));
 	}
 
-	/** The villager under the crosshair within {@link Followers#ONE_RANGE} blocks, or null. */
-	private static @Nullable Villager aimed(Minecraft minecraft) {
+	/** The villager (or iron golem someone built) under the crosshair within {@link Followers#ONE_RANGE} blocks, or null. */
+	private static @Nullable Entity aimed(Minecraft minecraft) {
 		Entity camera = minecraft.getCameraEntity();
 		if (camera == null) {
 			return null;
@@ -106,14 +107,20 @@ public final class FollowersScreen extends Screen {
 		double reach = minecraft.player == null ? Followers.ONE_RANGE : com.jaymoskingdoms.Presence.reach(minecraft.player, Followers.ONE_RANGE);
 		Vec3 eye = camera.getEyePosition(), end = eye.add(camera.getViewVector(1.0F).scale(reach));
 		EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(camera, eye, end,
-			camera.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0), e -> e instanceof Villager && e.isAlive(),
+			camera.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0), e -> (e instanceof Villager || GolemOrders.built(e)) && e.isAlive(),
 			reach * reach);
-		return hit != null && hit.getEntity() instanceof Villager v ? v : null;
+		return hit == null ? null : hit.getEntity();
 	}
 
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	/** Whether there are formation orders to give: not to a golem. */
+	private boolean formations() {
+		Entity them = this.target < 0 || this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.target);
+		return ClientPlayNetworking.canSend(Formations.Give.TYPE) && (them == null || !GolemOrders.built(them));
 	}
 
 	private int height0() {
@@ -159,7 +166,7 @@ public final class FollowersScreen extends Screen {
 				.bounds(RosterLayout.listX(left0()), RosterLayout.bodyY(top0()) + RosterLayout.ROW + 6, RosterLayout.LIST_W, 18)
 				.tooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.company.next_group.desc"))).build());
 		}
-		if (!ClientPlayNetworking.canSend(Formations.Give.TYPE)) {
+		if (!formations()) {
 			return;
 		}
 		int fx = x + COL_W + GAP;
@@ -192,7 +199,7 @@ public final class FollowersScreen extends Screen {
 		// the orders and the formation, under their headings
 		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.followers.for", this.who), col0(), RosterLayout.bodyY(y) + 4, COL_W * 2 + GAP, Ui.GOLD);
 		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.followers.orders"), col0(), bodyTop() - 10, COL_W, Ui.DIM);
-		if (ClientPlayNetworking.canSend(Formations.Give.TYPE)) {
+		if (formations()) {
 			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.formation.title"), col0() + COL_W + GAP, bodyTop() - 10, COL_W, Ui.DIM);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);

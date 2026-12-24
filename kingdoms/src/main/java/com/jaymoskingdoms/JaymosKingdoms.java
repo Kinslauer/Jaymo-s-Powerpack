@@ -1813,6 +1813,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TownsTowersShips.register();
 		Anglers.register();
 		GolemLivery.register();
+		GolemGear.register();
+		GolemOrders.register();
 		PillagerShips.register();
 		SeaPassers.register();
 		SeaTrade.register();
