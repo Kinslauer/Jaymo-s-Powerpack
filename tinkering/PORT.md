@@ -368,10 +368,7 @@ checked: capes under wings (the test account has none), fancy frames in glowing 
   magma block for a magma bottle) need 26.3 brewing recipe JSON.
 - Wandering trader: `AncientToolItemListing.getOffer(random)` is a plain helper now; add it to the trader's rare
   offers in code, weighted by `wandererAncientToolWeight`.
-- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick;
-  register the item client extensions on the
-  client (hand transform for tools and launchers, crossbow, multilayer and slimeskull armour models, the helmet
-  charging bar); draw slimeskull and multilayer armour from the `equippable` asset.
+- Client: call `EquipmentChangeWatcher.clientPlayerTick(player)` for each player at the end of a client tick.
 - Data: tinker heads must be added to the firework star creeper shape, which is data in 26.3. Check in play that material ingredients show their items (the
   recipe book warning above may mean the list is empty when first asked).
 - `ToolHarvestLogic.handleBlockBreak` should tell `EventHooks.onBlockBroken`; `BlockSideHitListener` needs the

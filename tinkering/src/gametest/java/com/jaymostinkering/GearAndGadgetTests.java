@@ -34,6 +34,7 @@ import slimeknights.tconstruct.gadgets.entity.FancyItemFrameEntity;
 import slimeknights.tconstruct.gadgets.entity.FrameType;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.tools.component.ToolMaterials;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
@@ -91,7 +92,7 @@ public final class GearAndGadgetTests {
   @GameTest
   public void shieldsBlockWhatIsInFront(GameTestHelper helper) {
     floor(helper);
-    ItemStack stack = ToolBuildHandler.buildItemRandomMaterials(TinkerTools.plateShield.get(), helper.getLevel().getRandom());
+    ItemStack stack = ToolBuildHandler.buildItemFromMaterials(TinkerTools.plateShield.get(), ToolMaterials.of(MaterialIds.wood, MaterialIds.iron));
     ToolStack tool = ToolStack.from(stack);
     check(helper, stack.has(DataComponents.BLOCKS_ATTACKS), "a shield has the component the game blocks with");
     check(helper, tool.getStats().get(ToolStats.BLOCK_AMOUNT) >= 100, "a plate shield blocks 100 damage, not " + tool.getStats().get(ToolStats.BLOCK_AMOUNT));
@@ -112,7 +113,7 @@ public final class GearAndGadgetTests {
     check(helper, taken == 0, "a blow from the front is blocked, but " + taken + " got through");
     ItemStack held = player.getItemInHand(InteractionHand.OFF_HAND);
     int worn = ToolStack.from(held).getDamage() - damage;
-    check(helper, worn > 0 && worn <= 7, "blocking 6 damage wears the shield by up to 7, not " + worn);
+    check(helper, worn == 7, "blocking 6 damage wears the shield by 7, not " + worn);
     check(helper, hit(helper, player, behind, 6) > 5, "a blow from behind is not blocked");
     player.setHealth(player.getMaxHealth());
     player.damageCooldownTime = 0;
