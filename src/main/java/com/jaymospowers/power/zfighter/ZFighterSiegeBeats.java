@@ -727,6 +727,16 @@ public final class ZFighterSiegeBeats {
 		}
 	}
 
+	/** Whether a tyrant holds the kingdom at {@code seat}, or means to come for it. */
+	public static boolean heldAt(ServerLevel level, BlockPos seat) {
+		for (CompoundTag tag : new CompoundTag[] {level.getServer().overworld().getAttached(HOLD), level.getServer().overworld().getAttached(PLAN)}) {
+			if (tag != null && tag.getLongOr("seat", 0L) == seat.asLong()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static boolean held(MinecraftServer server, UUID id) {
 		CompoundTag hold = server.overworld().getAttached(HOLD);
 		if (hold == null) {

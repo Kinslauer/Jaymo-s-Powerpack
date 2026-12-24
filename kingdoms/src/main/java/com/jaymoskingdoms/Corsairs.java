@@ -238,6 +238,10 @@ final class Corsairs implements Ship.Captaincy {
 			// (the Solmeri's own ships, between their cities: no guns, no stores, nobody's foe)
 			return SolmereShips.helm(level, ship, crew);
 		}
+		if (SolmereRaidShip.is(crew)) {
+			// (nor the one they come to conquer in)
+			return SolmereRaidShip.helm(level, ship, crew);
+		}
 		// (0.7.437) a far ground's sea rover long out with nobody near is gone again (and a merchantman met at sea, SeaPassers)
 		if ((crew.side == Crew.Side.PIRATE || crew.side == Crew.Side.MERCHANT) && FarGrounds.stowIdle(level, ship)) {
 			return null;
@@ -1111,6 +1115,10 @@ final class Corsairs implements Ship.Captaincy {
 		if (SolmereShips.is(crew)) {
 			// (nobody's news: her crew fly clear of her)
 			SolmereShips.lost(level, ship);
+			return;
+		}
+		if (SolmereRaidShip.is(crew)) {
+			SolmereConquests.shipLost(level, ship);
 			return;
 		}
 		if (LavaRovers.is(crew)) {

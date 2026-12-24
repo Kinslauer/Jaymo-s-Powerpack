@@ -568,6 +568,11 @@ public final class Rulers {
 		if (keep == null) {
 			return false;
 		}
+		if (SolmereConquests.held(s, f.id())) {
+			// (one of the Solmeri has the throne: they stand by it)
+			SolmereConquests.standsBy(level, mob, f.id(), keep.throne());
+			return true;
+		}
 		mob.getNavigation().stop();
 		if (!GroundSeats.sitting(mob) && mob.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(keep.throne())) <= SIT_REACH * SIT_REACH) {
 			Rooms.Sit sit = Rooms.sitBefore(level, keep.throne());

@@ -67,6 +67,9 @@ public final class Crew {
 	 */
 	public static final java.util.Set<String> LIFTED = new java.util.HashSet<>();
 
+	/** Flags whose ships nobody else may steer, their captain dead or gone down (the Solmeri's, come to conquer). */
+	public static final java.util.Set<String> KEPT = new java.util.HashSet<>();
+
 	/** Whether her ship is borne up whatever her cloth ({@link #LIFTED}). */
 	public boolean lifted() {
 		return LIFTED.contains(this.flag);
@@ -149,6 +152,9 @@ public final class Crew {
 
 	/** Whether her captain is aboard and alive (he has her wheel, and nobody else may take it). */
 	public boolean captained(Ship ship) {
+		if (KEPT.contains(this.flag)) {
+			return true;
+		}
 		if (this.captain == null) {
 			return false;
 		}

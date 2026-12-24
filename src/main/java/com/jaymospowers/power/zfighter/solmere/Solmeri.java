@@ -66,7 +66,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Golden arms.</b> Every one of them has Gravitas, some more of it than others ({@link SolmereArms}, Kingdoms' {@code Gravitas}).</li>
  * <li><b>Children</b> fly, and nothing hurts them.</li>
  * <li><b>Whom they fight</b> ({@link #foe}): a visitor who crossed them ({@link SolmereVisitors}), whoever struck them, the one
- * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}). Never one of their own.</li>
+ * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}); those out conquering, whom {@link SolmereCampaign} says. Never one of
+ * their own, but for one who has turned on them.</li>
  * </ul>
  */
 public final class Solmeri {
@@ -167,7 +168,7 @@ public final class Solmeri {
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (is(entity) && entity instanceof PathfinderMob mob) {
-				if (SolmereThrone.astray(mob)) {
+				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob)) {
 					// (one who was called or came to challenge, left over from before the server stopped)
 					mob.discard();
 				} else {
@@ -437,11 +438,11 @@ public final class Solmeri {
 			return true;
 		}
 		Entity by = source.getEntity();
-		if (by instanceof ServerPlayer player && by != victim) {
+		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim)) {
 			// (struck, or struck at: a child is out of anyone's reach, but they all saw it)
 			SolmereVisitors.struck(player, victim);
 		}
-		return !child(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by));
+		return !child(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim));
 	}
 
 	// ---- their day ------------------------------------------------------------------------------------------------------
@@ -501,7 +502,8 @@ public final class Solmeri {
 			}
 			return;
 		}
-		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob) && !SolmereVisitors.errand(level, mob, now)) {
+		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob)
+			&& !SolmereCampaign.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}
@@ -523,6 +525,9 @@ public final class Solmeri {
 		}
 		if (SolmereThrone.busy(mob)) {
 			return SolmereThrone.foe(level, mob);
+		}
+		if (SolmereCampaign.is(mob) || SolmereCampaign.defector(mob)) {
+			return SolmereCampaign.foe(level, mob);
 		}
 		LivingEntity last = mob.getLastHurtByMob();
 		if (last != null && last.isAlive() && last.level() == level && !is(last) && mob.distanceTo(last) < ANSWERS

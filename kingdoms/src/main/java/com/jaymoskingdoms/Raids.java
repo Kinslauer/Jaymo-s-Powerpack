@@ -280,7 +280,7 @@ final class Raids {
 		Faction best = null;
 		double bestDist = REACH * REACH;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.type() == FactionType.BARBARIAN || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
+			if (f.fallen() || SolmereConquests.busy(server, f.id()) || f.type() == FactionType.BARBARIAN || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
 				continue;
 			}
 			double d = horizontal(f.seat(), camp.seat());
@@ -339,7 +339,7 @@ final class Raids {
 		Faction best = null;
 		double bestDist = REACH * REACH;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.type() == FactionType.BARBARIAN && !Brutality.rival(server, camp, f) || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
+			if (f.fallen() || SolmereConquests.busy(server, f.id()) || f.type() == FactionType.BARBARIAN && !Brutality.rival(server, camp, f) || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
 				continue;
 			}
 			double d = horizontal(f.seat(), camp.seat());
@@ -376,7 +376,7 @@ final class Raids {
 	 */
 	private static @Nullable Faction warpathTarget(MinecraftServer server, ServerLevel level, Faction camp) {
 		Faction f = HordeCity.warpath(server, camp);
-		if (f == null || !level.isPositionEntityTicking(f.seat()) || !playerNear(level, f.seat(), PLAYER_RANGE)) {
+		if (f == null || SolmereConquests.busy(server, f.id()) || !level.isPositionEntityTicking(f.seat()) || !playerNear(level, f.seat(), PLAYER_RANGE)) {
 			return null;
 		}
 		return f;
@@ -398,6 +398,9 @@ final class Raids {
 
 	/** Musters {@code camp}'s war party on {@code target}'s land and sends it in. False if there was nowhere loaded to muster. */
 	static boolean start(ServerLevel level, Faction camp, Faction target) {
+		if (SolmereConquests.busy(level.getServer(), target.id())) {
+			return false;
+		}
 		if (FieldMusters.feud(level, camp, target) || FieldMusters.beforeWalls(level, camp, target)) {
 			// (Andy's field-battle picks o2, o4) a camp's feud with another met in the open instead, as a field battle; an
 			// illager hold's army met before the walls

@@ -321,7 +321,7 @@ public final class SolmereShips {
 		}
 		Crew crew = new Crew(Crew.Side.MERCHANT, -1, "", BlockPos.containing(at));
 		crew.flag = FLAG;
-		Ship ship = put(level, k, BlockPos.containing(at), bow, crew);
+		Ship ship = put(level, k.blocks(), k.bow(), BlockPos.containing(at), bow, crew);
 		if (ship == null) {
 			return null;
 		}
@@ -336,16 +336,20 @@ public final class SolmereShips {
 		return ship;
 	}
 
-	private static @Nullable Ship put(ServerLevel level, Kind kind, BlockPos keel, Direction bow, Crew crew) {
-		Optional<StructureTemplate> found = level.getServer().getStructureTemplateManager().get(kind.blocks());
+	/**
+	 * The ship {@code blocks}, whose bow lies {@code ahead} in them, laid in the open sky with the bottom of them at {@code keel}
+	 * and her bow {@code bow}, and cast off; null (nothing left behind) if there's no room or she wouldn't go.
+	 */
+	static @Nullable Ship put(ServerLevel level, Identifier blocks, Direction ahead, BlockPos keel, Direction bow, Crew crew) {
+		Optional<StructureTemplate> found = level.getServer().getStructureTemplateManager().get(blocks);
 		if (found.isEmpty() || found.get().getSize().getX() == 0) {
-			JaymosKingdoms.LOGGER.warn("Solmere's ships: no ship {}", kind.blocks());
+			JaymosKingdoms.LOGGER.warn("Solmere's ships: no ship {}", blocks);
 			return null;
 		}
 		StructureTemplate template = found.get();
 		Rotation turn = Rotation.NONE;
 		for (Rotation r : Rotation.values()) {
-			if (r.rotate(kind.bow()) == bow) {
+			if (r.rotate(ahead) == bow) {
 				turn = r;
 			}
 		}
@@ -387,7 +391,7 @@ public final class SolmereShips {
 			}
 		}
 		if (ship == null || left > 0) {
-			JaymosKingdoms.LOGGER.warn("Solmere's ships: {} {}, {} blocks not hers", kind.blocks(), ship == null ? "wouldn't go" : "sailed", left);
+			JaymosKingdoms.LOGGER.warn("Solmere's ships: {} {}, {} blocks not hers", blocks, ship == null ? "wouldn't go" : "sailed", left);
 		}
 		return ship;
 	}
@@ -587,7 +591,7 @@ public final class SolmereShips {
 	}
 
 	/** Sails struck, her head brought to {@code yaw}, her keel to {@code height} (NaN: kept where it is). */
-	private static Input hold(Ship ship, float yaw, double height) {
+	static Input hold(Ship ship, float yaw, double height) {
 		Input rudder = Fleet.steer(ship, yaw, 0.0, false, false);
 		boolean up = !Double.isNaN(height) && (!ship.flying() && height > ship.getY() || ship.aloft() < height - 0.15);
 		boolean down = !Double.isNaN(height) && ship.aloft() > height + 0.15;

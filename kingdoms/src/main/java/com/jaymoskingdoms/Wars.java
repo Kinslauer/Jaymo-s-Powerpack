@@ -399,6 +399,10 @@ public final class Wars {
 			return "message.jaymoskingdoms.war.not_realm";
 		}
 		Faction a = top(server, from), d = top(server, on);
+		if (SolmereConquests.busy(server, a.id()) || SolmereConquests.busy(server, d.id())) {
+			// (nobody dares, and it may not)
+			return "message.jaymoskingdoms.war.solmeri";
+		}
 		if (a.id() == d.id() || joinedLately(a.id(), d.id(), Factions.level(server).getGameTime())) {
 			return "message.jaymoskingdoms.war.same_side";
 		}
@@ -669,7 +673,7 @@ public final class Wars {
 	 */
 	static List<Faction> heads(MinecraftServer server) {
 		return Factions.all(server).stream().filter(f -> f.type() == FactionType.KINGDOM && !f.fallen() && f.overlord() < 0 && f.leader().isPresent()
-			&& !FreeCities.free(server, f.id())).toList();
+			&& !FreeCities.free(server, f.id()) && !SolmereConquests.busy(server, f.id())).toList();
 	}
 
 	/** Now and then a king at peace looks at his rivals: a weaker one near enough, and he declares. */

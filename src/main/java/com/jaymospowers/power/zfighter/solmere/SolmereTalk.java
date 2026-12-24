@@ -25,7 +25,7 @@ public final class SolmereTalk {
 		if (!(npc instanceof PathfinderMob mob)) {
 			return false;
 		}
-		if (SolmereTesters.talk(player, mob)) {
+		if (SolmereTesters.talk(player, mob) || SolmereCampaign.talk(player, mob)) {
 			return true;
 		}
 		if (SolmereVisitors.crossed(player)) {
@@ -40,6 +40,10 @@ public final class SolmereTalk {
 		if (SolmereThrone.holds(player)) {
 			List<Option> options = new ArrayList<>();
 			if (standing == Solmeri.RULER) {
+				if (SolmereCampaign.asksOf(player, mob)) {
+					return true;
+				}
+				SolmereCampaign.keptOptions(player, mob, options);
 				options.add(answer(player, mob, "horn"));
 				options.add(answer(player, mob, "rivals"));
 			}
