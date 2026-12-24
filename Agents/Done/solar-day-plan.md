@@ -48,3 +48,4 @@ Andy: "merge". #2901 merged. Next in the build order: step 3 (one solar model, C
 
 ## Finish (2026-12-24)
 Andy: "finish this", then "Leftovers, then orbits". Steps 1-8 were already merged (#3011, #3033, #3037). PR 1: the deep-space turn kept in step with far worlds' own clocks (`Solar.ownClock`) and the plan doc caught up. PR 2: step 9, the worlds on their orbits.
+- 2026-12-24 Step 9 built on branch claude/solar-orbits: sun at the middle, x10 Kepler, fuel by distance, still things still against the sun.

@@ -1533,3 +1533,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-23 (Andy, 3D golem gear pick page https://claude.ai/artifact/FNgeqq3aTjK3LS68midmRB, PR #4039): town iron golems wear 3D armour and arms over their painted overlays, from ready-made licensed models; all nine sets as shown; one set per town with weapons varying; a full suit takes about a third off blows and hits about a quarter harder; earned in steps by the town's wealth, fitted by smiths with storehouse metal; players cannot gear them; shoulder gun only for warlord and tyrant realms; blocking, breaking off, lanterns, paired weapons, and orders for your own golem. Lore paragraph "What the town golems wear" approved.
 
 - 2026-12-24 Andy (solar day, "finish this"): "Leftovers, then orbits": fix the far worlds' deep-space turn drifting from their own clocks and close out the plan doc, then build step 9 (the worlds on their orbits, A3).
+
+- 2026-12-24 Andy (solar step 9, through the app): sun at the middle of deep space (home moves); orbits ten times real speed; real distance and fuel; the Maw, Hollow, Black Reef and Solmere still against the sun.
