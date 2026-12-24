@@ -5341,3 +5341,8 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
 
 - Kitchen's big snowballs can be held over the head, thrown whole and driven along on ice by someone with Cryokinesis (Jaymo's Powers). A soft giant swallows whoever it meets and rolls on; a packed one knocks them flat.
 - Everyone's own balls still stop at 2 blocks across, and no longer count as big enough to start an avalanche.
+
+## 0.10.7 (2026-12-24): Snowmen woken by the cold (#4067)
+
+- With Jaymo's Powers, a Cryokinesis user can wake a snowman, raise one out of the snow, ride it and make it taller. Snowmen woken with a pumpkin are as they were.
+- Riding a snowman, tap Sneak to get down.

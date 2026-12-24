@@ -30270,3 +30270,7 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 
 - A Cryokinesis user's giant ball coming down on a snowy slope sets the slope sliding, downhill from where it struck. The world's disaster setting still rules whether slides happen.
 - Companions close by a Cryokinesis user lend their arms to the giant ball.
+
+## 0.25.18 (2026-12-24): Snowmen stay where they were made (#4067)
+
+- A snowman or snow golem made on a roof or a wall is no longer put down in the street.

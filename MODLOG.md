@@ -18719,3 +18719,12 @@ Not tested in game: only built by the PR checks.
 - Friends who sneak and right-click you empty-handed, and companions close by, make the ball bigger and the throw harder.
 - Snow lying within a few blocks is pulled up into the shards, the ice ball and the giant ball, which come out bigger and sooner for it. Standing in snow, every Cryokinesis wait runs a quarter faster. With no snow about, the giant ball costs more hunger in a hot land and much more in the Nether.
 - Rime has the giant ball on Sneak + V, and draws on snow too.
+
+## 0.38.1 (2026-12-24): Cryokinesis wakes snowmen (#4067)
+
+- Sneak + Z wakes the snowman you're looking at, no pumpkin needed. With none there, one stands up out of the snow lying round you.
+- It follows you and fights what you fight, throwing ice shards, or snowballs in Snow mode. It never turns on you, your friends or your pets. One at a fresh awakening, three at Paragon.
+- It lasts where snow lies. Anywhere else it slowly melts: three minutes, one in a hot land, twenty seconds in the Nether.
+- Riding one, you gather its big snowball twice as fast, and Sneak + R puts another ball under it.
+- Your Blizzard raises two to four of its own. They go when it does.
+- Rime has the snowmen too: Sneak + tap Z, and Sneak + V when riding.
