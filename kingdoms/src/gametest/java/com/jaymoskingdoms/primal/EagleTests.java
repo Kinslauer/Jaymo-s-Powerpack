@@ -54,8 +54,8 @@ public final class EagleTests {
 		});
 	}
 
-	/** Flown up, it comes back down onto its own nest. */
-	@GameTest(maxTicks = 3000, skyAccess = true)
+	/** Flown up, it comes back down onto its own nest. (In a batch of its own: the other tests' players and monsters near its nest keep it on the wing.) */
+	@GameTest(maxTicks = 3000, skyAccess = true, environment = "jaymoskingdoms-test:eagle")
 	public void comesHomeToItsNest(GameTestHelper helper) {
 		BlockPos nest = nest(helper, 0);
 		WildEagle eagle = helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1));

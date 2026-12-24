@@ -41,15 +41,20 @@ public final class CassowaryTests {
 		return mob;
 	}
 
+	/** Somebody who stands there. (Not a villager: MCA puts one of its own in a villager's place, on the ground.) */
+	static LivingEntity trader(GameTestHelper helper, BlockPos at) {
+		return put(helper, helper.spawnWithNoFreeWill(EntityTypes.WANDERING_TRADER, at), at);
+	}
+
 	/** Somebody who comes near is run down and kicked. */
 	@GameTest(maxTicks = 600)
 	public void lungesAtPeople(GameTestHelper helper) {
 		floor(helper, Blocks.STONE);
-		LivingEntity villager = put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6)), new BlockPos(6, 2, 6));
+		LivingEntity trader = trader(helper, new BlockPos(6, 2, 6));
 		Cassowary bird = bird(helper, 1, 1);
 		helper.succeedWhen(() -> {
-			if (villager.getHealth() >= villager.getMaxHealth()) {
-				throw helper.assertionException("it should have kicked the villager; it's after %s, %s, at %s", bird.getTarget(), bird.act(), bird.position());
+			if (trader.getHealth() >= trader.getMaxHealth()) {
+				throw helper.assertionException("it should have kicked the trader at %s; it's after %s, %s, at %s", trader.position(), bird.getTarget(), bird.act(), bird.position());
 			}
 		});
 	}
@@ -97,7 +102,7 @@ public final class CassowaryTests {
 	public void cracksAPetrifiedFruit(GameTestHelper helper) {
 		floor(helper, Blocks.STONE);
 		Cassowary bird = bird(helper, 1, 1);
-		bird.setTarget(put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 2, 6)), new BlockPos(6, 2, 6)));
+		bird.setTarget(trader(helper, new BlockPos(6, 2, 6)));
 		helper.spawnItem(OddFruits.PETRIFIED.asItem(), 3.5F, 2.0F, 2.5F);
 		helper.succeedWhen(() -> {
 			List<ItemEntity> lying = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(MIDDLE)).inflate(8.0));

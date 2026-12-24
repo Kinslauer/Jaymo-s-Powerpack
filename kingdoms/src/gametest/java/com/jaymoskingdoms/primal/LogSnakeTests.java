@@ -96,13 +96,13 @@ public final class LogSnakeTests {
 	@GameTest(maxTicks = 400)
 	public void bitesWhoStays(GameTestHelper helper) {
 		CassowaryTests.floor(helper, Blocks.STONE);
-		LivingEntity villager = CassowaryTests.put(helper, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MIDDLE), MIDDLE);
+		LivingEntity trader = CassowaryTests.trader(helper, MIDDLE);
 		LogSnake snake = CassowaryTests.put(helper, helper.spawn(PrimalSnake.SNAKE, new BlockPos(4, 2, 1)), new BlockPos(4, 2, 1));
 		boolean[] reared = {false};
 		helper.onEachTick(() -> reared[0] |= snake.reared());
 		helper.succeedWhen(() -> {
-			if (!reared[0] || villager.getActiveEffects().isEmpty()) {
-				throw helper.assertionException("it should have reared (%s) and bitten; it's after %s, at %s", reared[0], snake.getTarget(), snake.position());
+			if (!reared[0] || trader.getActiveEffects().isEmpty()) {
+				throw helper.assertionException("it should have reared (%s) and bitten the trader at %s; it's after %s, at %s", reared[0], trader.position(), snake.getTarget(), snake.position());
 			}
 		});
 	}
