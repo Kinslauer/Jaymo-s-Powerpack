@@ -11,7 +11,8 @@
 			"com.jaymostinkering.TinkerDataTests",
 			"com.jaymostinkering.SmelteryTests",
 			"com.jaymostinkering.SmelteryDangerTests",
-			"com.jaymostinkering.SlimeIslandTests"
+			"com.jaymostinkering.SlimeIslandTests",
+			"com.jaymostinkering.GearAndGadgetTests"
 		]
 	},
 	"depends": {
