@@ -1,5 +1,9 @@
 package com.jaymostinkering.neo;
 
+import com.jaymostinkering.neo.common.util.TagBridge;
+import com.jaymostinkering.neo.event.BlockEntityTypeAddBlocksEvent;
+import com.jaymostinkering.neo.event.entity.EntityAttributeCreationEvent;
+import com.jaymostinkering.neo.event.entity.RegisterSpawnPlacementsEvent;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import com.jaymostinkering.neo.bus.IEventBus;
 import com.jaymostinkering.neo.capabilities.RegisterCapabilitiesEvent;
@@ -13,6 +17,7 @@ import com.jaymostinkering.neo.fluids.crafting.FluidIngredientTypes;
 import com.jaymostinkering.neo.fml.event.lifecycle.FMLCommonSetupEvent;
 import com.jaymostinkering.neo.network.event.RegisterPayloadHandlersEvent;
 import com.jaymostinkering.neo.registries.DeferredRegister;
+import com.jaymostinkering.neo.registries.RegisterEvent;
 import com.jaymostinkering.neo.registries.NeoForgeRegistries;
 import com.jaymostinkering.neo.transfer.FluidTransfer;
 import com.jaymostinkering.neo.transfer.ItemTransfer;
@@ -33,6 +38,7 @@ public final class NeoShim {
     ItemTransfer.init();
     LootModifierManager.init();
     NeoEventHooks.init();
+    TagBridge.init();
   }
 
   /** The start-up bus handed to mod constructors */
@@ -44,7 +50,11 @@ public final class NeoShim {
   public static void finishInit() {
     IEventBus bus = IEventBus.MOD;
     DeferredRegister.registerAll();
+    RegisterEvent.postAll(bus);
     bus.runAfterRegistration();
+    bus.post(new BlockEntityTypeAddBlocksEvent());
+    bus.post(new EntityAttributeCreationEvent());
+    bus.post(new RegisterSpawnPlacementsEvent());
     bus.post(new RegisterCapabilitiesEvent());
     bus.post(new RegisterPayloadHandlersEvent());
     // attribute additions go out when the game freezes its registries, once every mod has registered its entities

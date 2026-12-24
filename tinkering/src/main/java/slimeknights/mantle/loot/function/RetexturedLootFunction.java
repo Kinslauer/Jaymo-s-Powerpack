@@ -13,10 +13,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
-import slimeknights.mantle.loot.MantleLoot;
 import slimeknights.mantle.util.RetexturedHelper;
 
-import java.util.List;
 import java.util.Set;
 
 /**

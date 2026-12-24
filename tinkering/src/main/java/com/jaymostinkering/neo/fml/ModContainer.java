@@ -19,6 +19,11 @@ public final class ModContainer {
     return fabric.getMetadata().getId();
   }
 
+  /** The namespace this mod registers under, its id */
+  public String getNamespace() {
+    return getModId();
+  }
+
   /** Display name and version */
   public ModInfo getModInfo() {
     return new ModInfo(fabric.getMetadata().getName(), fabric.getMetadata().getVersion().getFriendlyString());

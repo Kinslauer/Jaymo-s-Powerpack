@@ -6,16 +6,32 @@
 	"mixins": [
 		"BlockDropsMixin",
 		"BlockEnchantedLootMixin",
+		"BlockEntityCapabilityInvalidationMixin",
 		"BlockEntityRemovalMixin",
 		"BlockPropertiesMixin",
+		"ClearAllEffectsCureMixin",
 		"EntityEnchantedLootMixin",
 		"ItemPropertiesMixin",
+		"ItemStackCapabilitiesMixin",
 		"ItemStackComponentsMixin",
+		"ItemStackTooltipHidingMixin",
 		"ItemTooltipMixin",
+		"LevelCapabilitiesMixin",
+		"LivingEntityCombatEventsMixin",
 		"LivingEntityEventsMixin",
+		"MobEffectCuresMixin",
+		"MobEffectInstanceCuresMixin",
 		"MobEquipmentDropMixin",
+		"MobFinalizeSpawnMixin",
+		"PlayerEventsMixin",
+		"ProjectileImpactMixin",
 		"ServerLevelDropCaptureMixin",
+		"ServerLevelEntityTickMixin",
+		"SpawnPlacementsAccessor",
+		"SpawnPlacementsMixin",
 		"TagLoaderMixin"
 	],
-	"injectors": { "defaultRequire": 1 }
+	"injectors": {
+		"defaultRequire": 1
+	}
 }

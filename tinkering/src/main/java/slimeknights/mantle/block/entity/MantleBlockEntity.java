@@ -45,6 +45,18 @@ public class MantleBlockEntity extends BlockEntity {
   }
   
   
+  /**
+   * Redraws the block on the client, so its model reads the block entity's render data again, as NeoForge's
+   * requestModelDataUpdate. Does nothing on the server.
+   */
+  public void requestModelDataUpdate() {
+    if (level != null && level.isClientSide()) {
+      BlockState state = getBlockState();
+      level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_IMMEDIATE);
+    }
+  }
+
+
   /* Syncing */
 
   /**

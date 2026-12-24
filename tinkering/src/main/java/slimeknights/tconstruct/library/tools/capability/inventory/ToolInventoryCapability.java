@@ -1,0 +1,589 @@
+package slimeknights.tconstruct.library.tools.capability.inventory;
+
+import com.google.errorprone.annotations.CanIgnoreReturnValue;
+import lombok.RequiredArgsConstructor;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import com.jaymostinkering.neo.capabilities.Capabilities;
+import com.jaymostinkering.neo.capabilities.ICapabilityProvider;
+import com.jaymostinkering.neo.items.IItemHandler;
+import com.jaymostinkering.neo.items.IItemHandlerModifiable;
+import com.jaymostinkering.neo.items.wrapper.EmptyItemHandler;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.common.config.Config;
+import slimeknights.tconstruct.common.config.Config.ToolSyncType;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.module.ModuleHook;
+import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
+import slimeknights.tconstruct.library.tools.component.VolatileFlags;
+import slimeknights.tconstruct.library.tools.component.VolatileIntegers;
+import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
+import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
+import slimeknights.tconstruct.library.tools.stack.BuilderKeys;
+import slimeknights.tconstruct.library.tools.stack.ToolStack;
+import slimeknights.tconstruct.library.tools.stack.ToolStackView;
+import slimeknights.tconstruct.library.tools.stack.VolatileBuilder;
+import slimeknights.tconstruct.tools.menu.ToolContainerMenu;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+
+/** Capability for a tool with an inventory */
+@RequiredArgsConstructor
+public class ToolInventoryCapability extends InventoryModifierHookIterator<ModifierEntry> implements IItemHandlerModifiable {
+  /** Modifier hook instance to make an inventory modifier */
+  public static final ModuleHook<InventoryModifierHook> HOOK = ModifierHooks.register(TConstruct.getResource("inventory"), InventoryModifierHook.class, InventoryModifierHookMerger::new, new InventoryModifierHook() {
+    @Override
+    public int getSlots(ToolStackView tool, ModifierEntry modifier) {
+      return 0;
+    }
+
+    @Override
+    public ItemStack getStack(ToolStackView tool, ModifierEntry modifier, int slot) {
+      return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setStack(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {}
+
+    @Override
+    public int getSlotLimit(ToolStackView tool, ModifierEntry modifier, int slot) {
+      return 0;
+    }
+
+    @Override
+    public boolean isItemValid(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {
+      return false;
+    }
+
+    @Override
+    public StackMatch findStack(ToolStackView tool, ModifierEntry modifier, Predicate<ItemStack> predicate) {
+      return StackMatch.EMPTY;
+    }
+
+    @Override
+    public List<ItemStack> getAllStacks(ToolStackView tool, ModifierEntry modifier, List<ItemStack> stackList) {
+      return List.of();
+    }
+  });
+
+  /** Capability provider instance to assign to item stacks. */
+  public static final ICapabilityProvider<ItemStack, Void, IItemHandler> PROVIDER = (stack, context) -> {
+    if (VolatileIntegers.get(stack, VolatileIntegers.TOTAL_SLOTS) > 0) {
+      return new ToolInventoryCapability(ToolStack.from(stack));
+    }
+    return null;
+  };
+
+
+  /** Supplier to the tool instance */
+  private final ToolStackView tool;
+  /** Cache of all stacks that have been parsed thus far */
+  private ItemStack[] cachedStacks;
+
+  /** Cached slot count */
+  private int slots = -1;
+
+  @Override
+  public int getSlots() {
+    if (slots == -1) {
+      slots = VolatileIntegers.get(tool, VolatileIntegers.TOTAL_SLOTS);
+    }
+    return slots;
+  }
+
+
+  /* Basic inventory */
+
+  @Override
+  protected Iterator<ModifierEntry> getIterator(ToolStackView tool) {
+    // iterate in reverse order, as that allows us to put shield strap/tool belt later in the UI without breaking the keybind
+    return new ReversedListIterator<>(tool.getModifierList());
+  }
+
+  @Override
+  protected InventoryModifierHook getHook(ModifierEntry entry) {
+    indexEntry = entry;
+    return entry.getHook(HOOK);
+  }
+
+  /** If true, the given stack is blacklisted from being stored in a tool */
+  public static boolean isBlacklisted(ItemStack stack) {
+    return !stack.canFitInsideContainerItems() || stack.is(TinkerTags.Items.TOOL_INVENTORY_BLACKLIST) || stack.getCapability(Capabilities.ItemHandler.ITEM) != null;
+  }
+
+  @Override
+  public boolean isItemValid(int slot, ItemStack stack) {
+    // no nesting item handlers
+    if (!stack.isEmpty() && isBlacklisted(stack)) {
+      return false;
+    }
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory != null) {
+      return inventory.isItemValid(tool, indexEntry, slot - startIndex, stack);
+    }
+    return false;
+  }
+
+  @Override
+  public int getSlotLimit(int slot) {
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory != null) {
+      return inventory.getSlotLimit(tool, indexEntry, slot - startIndex);
+    }
+    return 0;
+  }
+
+
+  /* Item stack cache */
+
+  /** Caches the stack in the given slot */
+  private void cacheStack(int slot, ItemStack stack) {
+    if (slot >= 0) {
+      int slots = getSlots();
+      if (slot < slots) {
+        if (cachedStacks == null) {
+          cachedStacks = new ItemStack[getSlots()];
+        }
+        cachedStacks[slot] = stack; // TODO: copy?
+      }
+    }
+  }
+
+  /** Gets the stack cached in the given slot */
+  @Nullable
+  private ItemStack getCachedStack(int slot) {
+    if (cachedStacks != null && slot >= 0 && slot < getSlots()) {
+      return cachedStacks[slot];
+    }
+    return null;
+  }
+
+  /** Gets a stack from the given inventory, caching it */
+  private void setAndCache(InventoryModifierHook inventory, int localSlot, int globalSlot, ItemStack stack) {
+    inventory.setStack(tool, indexEntry, localSlot, stack);
+    // cache the stack to save lookup times later
+    // TODO: is this still necessary?
+    cacheStack(globalSlot, stack);
+  }
+
+
+  /* Get and set */
+
+  @Override
+  public void setStackInSlot(int slot, ItemStack stack) {
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory != null) {
+      setAndCache(inventory, slot - startIndex, slot, stack);
+    }
+  }
+
+  /** Gets a stack from the given inventory, caching it */
+  private ItemStack getAndCache(InventoryModifierHook inventory, int localSlot, int globalSlot) {
+    ItemStack stack = inventory.getStack(tool, indexEntry, localSlot);
+    cacheStack(globalSlot, stack);
+    return stack;
+  }
+
+  /** Gets the stack from cache, if failing parses it */
+  private ItemStack getCached(InventoryModifierHook inventory, int localSlot, int globalSlot) {
+    ItemStack stack = getCachedStack(globalSlot);
+    if (stack == null) {
+      stack = getAndCache(inventory, localSlot, globalSlot);
+    }
+    return stack;
+  }
+
+  @Nonnull
+  @Override
+  public ItemStack getStackInSlot(int slot) {
+    ItemStack cached = getCachedStack(slot);
+    if (cached != null) {
+      return cached;
+    }
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory != null) {
+      return getAndCache(inventory, slot - startIndex, slot);
+    }
+    return ItemStack.EMPTY;
+  }
+
+  @Nonnull
+  @Override
+  public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+    if (stack.isEmpty()) {
+      return ItemStack.EMPTY;
+    }
+    // no nesting item handlers
+    if (isBlacklisted(stack)) {
+      return stack;
+    }
+    // first, do we have an inventory?
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory == null) {
+      return stack;
+    }
+    // next, is the item valid for the slot?
+    int localSlot = slot - startIndex;
+    if (!inventory.isItemValid(tool, indexEntry, localSlot, stack)) {
+      return stack;
+    }
+
+    // do we have a stack?
+    ItemStack current = getCached(inventory, localSlot, slot);
+
+    // nothing currently? place the item in
+    int leftover;
+    int slotLimit = inventory.getSlotLimit(tool, indexEntry, localSlot);
+    if (current.isEmpty()) {
+      int canInsert = Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), slotLimit));
+      leftover = stack.getCount() - canInsert;
+      if (!simulate) {
+        setAndCache(inventory, localSlot, slot, stack.copyWithCount(canInsert));
+      }
+    } else {
+      // space leftover? does it match?
+      int limit = Math.min(current.getMaxStackSize(), slotLimit);
+      if (current.getCount() >= limit || !ItemStack.isSameItem(current, stack)) {
+        return stack;
+      }
+      int maxSize = current.getCount() + stack.getCount();
+      int newSize = Math.min(maxSize, limit);
+      leftover = maxSize - newSize;
+      // store new stack
+      if (!simulate) {
+        current.setCount(newSize);
+        inventory.setStack(tool, indexEntry, localSlot, current); // update stack in NBT
+      }
+    }
+
+    // return leftover
+    if (leftover == 0) {
+      return ItemStack.EMPTY;
+    }
+    return stack.copyWithCount(leftover);
+  }
+
+  @Nonnull
+  @Override
+  public ItemStack extractItem(int slot, int amount, boolean simulate) {
+    // first, are you wasting our time?
+    if (amount <= 0) {
+      return ItemStack.EMPTY;
+    }
+    // next, do we have an inventory?
+    InventoryModifierHook inventory = findHook(tool, slot);
+    if (inventory == null) {
+      return ItemStack.EMPTY;
+    }
+    int localSlot = slot - startIndex;
+
+    // do we have anything in the slot?
+    ItemStack current = getCached(inventory, localSlot, slot);
+    if (current.isEmpty()) {
+      return ItemStack.EMPTY;
+    }
+    // they want more than we can give? just say no
+    if (amount > current.getCount()) {
+      amount = current.getCount();
+    }
+    // get the result before modifying current
+    ItemStack result = current.copyWithCount(amount);
+    if (!simulate) {
+      if (amount == current.getCount()) {
+        setAndCache(inventory, localSlot, slot, ItemStack.EMPTY);
+      } else {
+        current.shrink(amount);
+        inventory.setStack(tool, indexEntry, localSlot, current); // update in NBT
+      }
+    }
+    return result;
+  }
+
+  /** Interface for an inventory modifier to use */
+  @SuppressWarnings("unused")
+  public interface InventoryModifierHook {
+    /** Gets the number of item slots used by the given tool. The number returned here must also be added into volatile data under {@link VolatileIntegers#TOTAL_SLOTS} */
+    int getSlots(ToolStackView tool, ModifierEntry modifier);
+
+    /** Sets the stack in the given slot */
+    ItemStack getStack(ToolStackView tool, ModifierEntry modifier, int slot);
+
+    /** Sets the stack in the given slot */
+    void setStack(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack);
+
+    /** Gets the max stack size for the given slot */
+    default int getSlotLimit(ToolStackView tool, ModifierEntry modifier, int slot) {
+      return 64;
+    }
+
+    /** Checks if the item is valid for the given slot */
+    default boolean isItemValid(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {
+      return true;
+    }
+
+    /** Gets the pattern to render when the given slot is empty */
+    @Nullable
+    default Pattern getPattern(ToolStackView tool, ModifierEntry modifier, int slot, boolean hasStack) {
+      return null;
+    }
+
+    /**
+     * Finds a matching stack in the inventory
+     * @param predicate  Predicate to test
+     * @return Match containing slot and stack, or {@link StackMatch#EMPTY} if not found.
+     */
+    default StackMatch findStack(ToolStackView tool, ModifierEntry modifier, Predicate<ItemStack> predicate) {
+      for (int i = 0; i < getSlots(tool, modifier); i++) {
+        ItemStack stack = getStack(tool, modifier, i);
+        if (!stack.isEmpty() && predicate.test(stack)) {
+          return new StackMatch(stack, i);
+        }
+      }
+      return StackMatch.EMPTY;
+    }
+
+    /** Parses all stacks in NBT into the passed list */
+    @CanIgnoreReturnValue
+    default List<ItemStack> getAllStacks(ToolStackView tool, ModifierEntry modifier, List<ItemStack> stackList) {
+      for (int i = 0; i < getSlots(tool, modifier); i++) {
+        ItemStack stack = getStack(tool, modifier, i);
+        if (!stack.isEmpty()) {
+          stackList.add(stack);
+        }
+      }
+      return stackList;
+    }
+  }
+
+  /** Result of searching the inventory */
+  public record StackMatch(ItemStack stack, int slot) {
+    public static final StackMatch EMPTY = new StackMatch(ItemStack.EMPTY, -1);
+
+    /** Checks if this match is empty */
+    public boolean isEmpty() {
+      return slot == -1;
+    }
+  }
+
+  /** Merger for inventory modifier hooks */
+  @RequiredArgsConstructor
+  private static class InventoryModifierHookMerger extends InventoryModifierHookIterator<InventoryModifierHook> implements InventoryModifierHook {
+    private final Collection<InventoryModifierHook> modules;
+
+    @Override
+    protected Iterator<InventoryModifierHook> getIterator(ToolStackView tool) {
+      return modules.iterator();
+    }
+
+    @Override
+    protected InventoryModifierHook getHook(InventoryModifierHook hook) {
+      return hook;
+    }
+
+    /** Gets the inventory instance for the given slot index */
+    @Nullable
+    private InventoryModifierHook findHook(ToolStackView tool, ModifierEntry modifier, int slot) {
+      indexEntry = modifier;
+      return this.findHook(tool, slot);
+    }
+
+    @Override
+    public int getSlots(ToolStackView tool, ModifierEntry modifier) {
+      int sum = 0;
+      for (InventoryModifierHook module : modules) {
+        sum += module.getSlots(tool, modifier);
+      }
+      return sum;
+    }
+
+    @Override
+    public ItemStack getStack(ToolStackView tool, ModifierEntry modifier, int slot) {
+      InventoryModifierHook module = findHook(tool, modifier, slot);
+      if (module != null) {
+        return module.getStack(tool, modifier, slot - startIndex);
+      }
+      return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setStack(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {
+      InventoryModifierHook module = findHook(tool, modifier, slot);
+      if (module != null) {
+        module.setStack(tool, modifier, slot - startIndex, stack);
+      }
+    }
+
+    @Override
+    public int getSlotLimit(ToolStackView tool, ModifierEntry modifier, int slot) {
+      InventoryModifierHook module = findHook(tool, modifier, slot);
+      if (module != null) {
+        return module.getSlotLimit(tool, modifier, slot - startIndex);
+      }
+      return 0;
+    }
+
+    @Override
+    public boolean isItemValid(ToolStackView tool, ModifierEntry modifier, int slot, ItemStack stack) {
+      InventoryModifierHook module = findHook(tool, modifier, slot);
+      if (module != null) {
+        return module.isItemValid(tool, modifier, slot - startIndex, stack);
+      }
+      return false;
+    }
+
+    @Nullable
+    @Override
+    public Pattern getPattern(ToolStackView tool, ModifierEntry modifier, int slot, boolean hasStack) {
+      InventoryModifierHook module = findHook(tool, modifier, slot);
+      if (module != null) {
+        return module.getPattern(tool, modifier, slot - startIndex, hasStack);
+      }
+      return null;
+    }
+
+    @Override
+    public StackMatch findStack(ToolStackView tool, ModifierEntry modifier, Predicate<ItemStack> predicate) {
+      int start = 0;
+      for (InventoryModifierHook module : modules) {
+        StackMatch match = module.findStack(tool, modifier, predicate);
+        if (!match.isEmpty()) {
+          return start == 0 ? match : new StackMatch(match.stack, match.slot + start);
+        }
+        start += module.getSlots(tool, modifier);
+      }
+      return StackMatch.EMPTY;
+    }
+
+    @Override
+    public List<ItemStack> getAllStacks(ToolStackView tool, ModifierEntry modifier, List<ItemStack> stackList) {
+      for (InventoryModifierHook module : modules) {
+        module.getAllStacks(tool, modifier, stackList);
+      }
+      return stackList;
+    }
+  }
+
+
+  /* Helpers */
+
+  /** Adds the given number of slots to the data */
+  public static void addSlots(VolatileBuilder builder, int count) {
+    builder.get(BuilderKeys.INTEGERS).add(VolatileIntegers.TOTAL_SLOTS, count);
+  }
+
+
+  /** Opens the tool inventory container if an inventory is present on the given tool */
+  public static InteractionResult tryOpenContainer(ItemStack stack, ToolStackView tool, Player player, EquipmentSlot slotType) {
+    return tryOpenContainer(stack, tool, tool.getDefinition(), player, slotType);
+  }
+
+  /** Opens the tool inventory container if an inventory is present on the given tool */
+  public static InteractionResult tryOpenContainer(ItemStack stack, @Nullable ToolStackView tool, ToolDefinition definition, Player player, EquipmentSlot slotType) {
+    return tryOpenContainer(stack, tool, definition, player, switch (slotType) {
+      // mainhand is the hotbar selected slot
+      case MAINHAND -> player.getInventory().selected;
+      // offhand is its own slot
+      case OFFHAND -> Inventory.SLOT_OFFHAND;
+      // armor starts from the end of inventory
+      default -> Inventory.INVENTORY_SIZE + slotType.getIndex();
+    });
+  }
+
+  /** Opens the tool inventory container if an inventory is present on the given tool */
+  public static InteractionResult tryOpenContainer(ItemStack stack, @Nullable ToolStackView tool, ToolDefinition definition, Player player, int slotIndex) {
+    IItemHandler handler = stack.getCapability(Capabilities.ItemHandler.ITEM);
+    // open if we have any slots or we have a crafting table
+    if ((handler != null && handler.getSlots() > 0 && handler instanceof IItemHandlerModifiable) || VolatileFlags.hasFlag(stack, VolatileFlags.CRAFTING_TABLE) || VolatileFlags.hasFlag(stack, VolatileFlags.INVENTORY_CRAFTING)) {
+      if (player instanceof ServerPlayer serverPlayer) {
+        serverPlayer.openMenu(new SimpleMenuProvider(
+          (id, inventory, p) -> new ToolContainerMenu(id, inventory, stack, Objects.requireNonNullElse(handler, EmptyItemHandler.INSTANCE), slotIndex),
+          ToolNameHook.getName(definition, stack, tool)
+        ), buf -> {
+          buf.writeVarInt(slotIndex);
+          ToolSyncType syncType = Config.COMMON.toolInventorySync.get();
+          buf.writeEnum(syncType);
+          if (syncType == ToolSyncType.FULL_STACK) {
+            ItemStack.STREAM_CODEC.encode(buf, stack);
+          } else if (syncType == ToolSyncType.MINIMAL) {
+            buf.writeVarInt(VolatileIntegers.get(stack, VolatileIntegers.TOTAL_SLOTS));
+            buf.writeEnum(CraftingType.fromStack(stack));
+            buf.writeBoolean(VolatileFlags.hasFlag(stack, VolatileFlags.INCLUDE_OFFHAND));
+          }
+        });
+      }
+      return InteractionResult.sidedSuccess(player.level().isClientSide());
+    }
+    return InteractionResult.PASS;
+  }
+
+  /** Called when a tool item entity is destroyed to drop its inventory items. */
+  public static void onDestroyed(ItemEntity entity) {
+    if (!entity.level().isClientSide()) {
+      IItemHandler handler = entity.getItem().getCapability(Capabilities.ItemHandler.ITEM);
+      if (handler != null) {
+        int slots = handler.getSlots();
+        if (slots > 0) {
+          ItemUtils.onContainerDestroyed(entity, IntStream.range(0, handler.getSlots()).mapToObj(handler::getStackInSlot).filter(stack -> !stack.isEmpty()).toList());
+        }
+      }
+    }
+  }
+
+  /** Iterator that goes through a list in reverse order */
+  private static class ReversedListIterator<T> implements Iterator<T> {
+    /** List to iterate */
+    private final List<T> list;
+    /** Index of the next element */
+    private int index;
+
+    public ReversedListIterator(List<T> list) {
+      this.list = list;
+      this.index = list.size() - 1;
+    }
+
+    @Override
+    public boolean hasNext() {
+      return index >= 0;
+    }
+
+    @Override
+    public T next() {
+      T element = list.get(index);
+      index--;
+      return element;
+    }
+  }
+
+
+  /** Crafting table type for the UI */
+  public enum CraftingType {
+    FULL, INVENTORY, NONE;
+
+    /** Gets the crafting type for the given stack */
+    public static CraftingType fromStack(ItemStack stack) {
+      if (VolatileFlags.hasFlag(stack, VolatileFlags.CRAFTING_TABLE)) {
+        return FULL;
+      }
+      if (VolatileFlags.hasFlag(stack, VolatileFlags.INVENTORY_CRAFTING)) {
+        return INVENTORY;
+      }
+      return NONE;
+    }
+  }
+}

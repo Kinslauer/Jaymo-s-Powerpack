@@ -1,5 +1,7 @@
 package com.jaymostinkering.neo.event.entity.player;
 
+import com.jaymostinkering.neo.common.util.TriState;
+import net.minecraft.world.entity.Entity;
 import com.jaymostinkering.neo.bus.ICancellableEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +60,9 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
   /** Right clicking a block; posted from Fabric's block use callback. Cancelling stops the use with the cancellation result. */
   public static class RightClickBlock extends PlayerInteractEvent implements ICancellableEvent {
     private final BlockHitResult hitVec;
+    /** Whether the block may be used; read only, as Fabric's use callback has no way to skip one part of the use */
+    private TriState useBlock = TriState.DEFAULT;
+    private TriState useItem = TriState.DEFAULT;
 
     public RightClickBlock(Player player, InteractionHand hand, BlockPos pos, BlockHitResult hitVec) {
       super(player, hand, pos, hitVec.getDirection());
@@ -68,12 +73,61 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
       return hitVec;
     }
 
+    public TriState getUseBlock() {
+      return useBlock;
+    }
+
+    public void setUseBlock(TriState useBlock) {
+      this.useBlock = useBlock;
+    }
+
+    public TriState getUseItem() {
+      return useItem;
+    }
+
+    public void setUseItem(TriState useItem) {
+      this.useItem = useItem;
+    }
+
     @Override
     public void setCanceled(boolean canceled) {
       ICancellableEvent.super.setCanceled(canceled);
       if (canceled && getCancellationResult() == InteractionResult.PASS) {
         setCancellationResult(InteractionResult.SUCCESS);
       }
+    }
+  }
+
+  /** Right clicking an entity, before the entity's own use; cancelling stops it with the cancellation result */
+  public static class EntityInteract extends PlayerInteractEvent implements ICancellableEvent {
+    private final Entity target;
+
+    public EntityInteract(Player player, InteractionHand hand, Entity target) {
+      super(player, hand, target.blockPosition(), null);
+      this.target = target;
+    }
+
+    public Entity getTarget() {
+      return target;
+    }
+  }
+
+  /** Starting to break a block (left click); cancelling stops it */
+  public static class LeftClickBlock extends PlayerInteractEvent implements ICancellableEvent {
+    private final Action action;
+
+    public LeftClickBlock(Player player, BlockPos pos, Direction face, Action action) {
+      super(player, InteractionHand.MAIN_HAND, pos, face);
+      this.action = action;
+    }
+
+    public Action getAction() {
+      return action;
+    }
+
+    /** Which part of breaking this is; Fabric's attack callback only tells of the start */
+    public enum Action {
+      START, STOP, ABORT, CLIENT_HOLD
     }
   }
 }

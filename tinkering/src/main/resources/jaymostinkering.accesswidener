@@ -77,3 +77,14 @@ mutable field net/minecraft/world/inventory/Slot y I
 accessible field net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate palettes Ljava/util/List;
 accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
 accessible field net/minecraft/client/renderer/fog/FogRenderer FOG_ENVIRONMENTS Ljava/util/List;
+
+# Modifier and chrysophilite bonus functions reuse vanilla's bonus count formulas
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$Formula
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$FormulaType
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$BinomialWithBonusCount
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$OreDrops
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$UniformBonusCount
+accessible method net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$BinomialWithBonusCount <init> (IF)V
+accessible method net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$OreDrops <init> ()V
+accessible method net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$UniformBonusCount <init> (I)V
+accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULA_CODEC Lcom/mojang/serialization/MapCodec;

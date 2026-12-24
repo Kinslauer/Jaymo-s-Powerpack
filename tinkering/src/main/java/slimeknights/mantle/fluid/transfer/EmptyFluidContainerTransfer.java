@@ -17,7 +17,6 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 

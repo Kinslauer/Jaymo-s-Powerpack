@@ -9,7 +9,6 @@ import com.jaymostinkering.neo.registries.DeferredRegister;
 import slimeknights.mantle.registration.object.EnumObject;
 
 import java.util.Locale;
-import java.util.Objects;
 
 /** Helper for registering potions. Simplifies creating groups of potions for brewing. */
 @SuppressWarnings("unused")  // API

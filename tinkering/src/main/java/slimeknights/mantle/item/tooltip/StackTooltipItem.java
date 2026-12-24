@@ -9,7 +9,6 @@ import slimeknights.mantle.util.TranslationHelper;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 
-import java.util.List;
 
 /**
  * Adds a tooltip to an item using the stack sensitive {@link TranslationHelper#getDescriptionId(ItemStack)} as the base for the tooltip key.
