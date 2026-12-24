@@ -19,3 +19,6 @@ Settings worth knowing: `sea` leaves the sea to the world; `land` keeps a whole 
 site's floor; `place` sets blocks by hand (the cathedral's altar and beds, the port's market stalls); `seat` marks the hall a
 ruler takes; `entrance` marks the front of a pattern book's castle (Manzanares); `nether` turns water to lava and the ground
 to the Nether's.
+
+`cut_ships.py` cuts Solmere's three flying ships whole, with a helm and boarding ladders set on them, into
+`download/solmere_ships/`.

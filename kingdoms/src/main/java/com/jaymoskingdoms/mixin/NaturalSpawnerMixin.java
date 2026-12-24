@@ -35,6 +35,11 @@ abstract class NaturalSpawnerMixin {
 			entity.discard();
 			return;
 		}
+		if (com.jaymoskingdoms.wild.SolmereBeasts.turnsAway(level, entity)) {
+			// the Solmeri's homeland: no monster comes out of the dark there
+			entity.discard();
+			return;
+		}
 		if (com.jaymoskingdoms.blossomland.NightThings.moonKeepsAway(level, entity)) {
 			// a bright moon: less comes out under the open sky
 			entity.discard();

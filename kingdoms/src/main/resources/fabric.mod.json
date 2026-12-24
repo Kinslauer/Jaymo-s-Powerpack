@@ -65,7 +65,7 @@
 		"jaymoskingdoms.awakened.mixins.json",
 		"jaymoskingdoms.fts.mixins.json",
 		"jaymoskingdoms.provenance.mixins.json",
-		"jaymoskingdoms.paintings.mixins.json",
+		"jaymoskingdoms.paintings.mixins.json", "jaymoskingdoms.aircraft.mixins.json", "jaymoskingdoms.machinery.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
 		"jaymoskingdoms.gnawers.mixins.json",
 		"jaymoskingdoms.moogspaths.mixins.json",
@@ -109,7 +109,8 @@
 		{ "config": "jaymoskingdoms.spookydoors.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.armorapi.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mutantmonsters.client.mixins.json", "environment": "client" },
-		{ "config": "jaymoskingdoms.deadlooks.client.mixins.json", "environment": "client" }
+		{ "config": "jaymoskingdoms.deadlooks.client.mixins.json", "environment": "client" },
+		{"config": "jaymoskingdoms.aircraft.client.mixins.json", "environment": "client"}
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",

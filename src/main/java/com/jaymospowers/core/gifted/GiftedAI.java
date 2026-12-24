@@ -213,10 +213,11 @@ public final class GiftedAI {
 	/**
 	 * The fighter brain for a gifted villager with a foe: flight if their power flies, dashes and sidesteps, the vanish dodge,
 	 * guard and parry, all in their power's own flavour ({@link GiftKit#color}, {@link GiftKit#trail}). A Galactic Patrolman's
-	 * brain is run by the Patrol itself.
+	 * brain is run by the Patrol itself, a Solmeri's by theirs.
 	 */
 	private static void brawl(ServerLevel level, PathfinderMob mob, Gifted.Gift gift, int phase) {
-		if ((mob.tickCount + phase) % BRAWL_EVERY != 0 || mob.entityTags().contains(com.jaymospowers.power.zfighter.ZFighterPatrol.TAG)) {
+		if ((mob.tickCount + phase) % BRAWL_EVERY != 0 || mob.entityTags().contains(com.jaymospowers.power.zfighter.ZFighterPatrol.TAG)
+			|| com.jaymospowers.power.zfighter.solmere.Solmeri.is(mob)) {
 			return;
 		}
 		LivingEntity foe = foe(mob);

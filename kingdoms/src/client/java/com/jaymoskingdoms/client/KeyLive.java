@@ -18,7 +18,8 @@ import net.minecraft.world.entity.player.Player;
  * or unbind right there." Jaymo's Powers opens that window, counting only keys that do something for you now; this tells
  * it which of Kingdoms' keys do (a class's key only with a class, a vampire's only for a vampire, a dragon's only riding
  * one), through the object share {@code jaymospowers:key_live}, and which shares are planned ({@code jaymospowers:key_planned}):
- * leaning is Sneak with Q or E, so it never clashes with dropping an item or the inventory. Keys only for one moment
+ * leaning is Sneak with Q or E, so it never clashes with dropping an item or the inventory. Immersive Aircraft's keys
+ * count only aboard one of its aircraft, and its flight controls share the walking keys on purpose. Keys only for one moment
  * (the plan's layers, the medallion's marks, a thrall's wake, a captive's strike) never count.
  */
 final class KeyLive {
@@ -59,5 +60,15 @@ final class KeyLive {
 		live.put(k + "strike_captive", never);
 		planned.add(k + "lean_left|key.drop");
 		planned.add(k + "lean_right|key.inventory");
+		// Immersive Aircraft's keys work only aboard one of its aircraft; its flight controls sit on the walking keys
+		// (and on each other) on purpose (AircraftCompat, mixin/aircraft/AircraftKeysMixin)
+		String air = "key.immersive_aircraft.";
+		live.put(air + "*", p -> com.jaymoskingdoms.AircraftCompat.aircraft(p.getRootVehicle()));
+		for (String kind : new String[] {"multi_", "fallback_"}) {
+			for (String walking : new String[] {"key.left", "key.right", "key.forward", "key.back", "key.jump", "key.sneak", "key.use"}) {
+				planned.add(air + kind + "*|" + walking);
+			}
+			planned.add(air + kind + "*|" + air + kind + "*");
+		}
 	}
 }

@@ -245,6 +245,8 @@ public final class GravityMeteor {
 		BlockCluster rock = BlockCluster.made(level, rock(), from);
 		rock.script(true, false);
 		com.jaymospowers.core.Oddities.mark(rock, com.jaymospowers.core.Oddities.METEOR);
+		// (Andy's destruction pick b2) whose it is, for the townsfolk who see them call it down
+		com.jaymospowers.core.Oddities.by(rock, player.getUUID());
 		// always scaled (even a tap's), so it's drawn from far off: it starts a long way up
 		rock.setAttached(BlockCluster.SCALE, size);
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.TRACK, fall + FILM_AFTER, to, rock, FILM_WITNESSES);

@@ -79,6 +79,8 @@ public final class Ship extends Entity {
 	 * blocks, 83 long) and Towns and Towers' pillager ship (7,099 with her sails).
 	 */
 	static final int MOST_BLOCKS = 10000, LONGEST = 96;
+	/** The most blocks of a ship borne up whatever her cloth ({@link Crew#lifted}): the Solmeri's great ship has 11,500. */
+	static final int MOST_BLOCKS_LIFTED = 12000;
 	/** Top speed (blocks/tick): per block of waterline, per (square root of) sail, its paddling speed with no sails, and the most. */
 	static final double PER_LENGTH = 0.04, PER_SAIL = 0.1, PADDLE = 0.05, FASTEST = 0.8;
 	/** How quickly it gathers or loses way (a share of the gap a tick), and its sails set or furled (a share a tick). */
@@ -485,17 +487,18 @@ public final class Ship extends Entity {
 				laidOn(level, helm, AS_SHE_LIES);
 			}
 		}
-		Object search = joined(level, helm, false, within);
+		int most = crew != null && crew.lifted() ? MOST_BLOCKS_LIFTED : MOST_BLOCKS;
+		Object search = joined(level, helm, false, within, most);
 		boolean salvage = false;
 		if (search instanceof String && !"ship.jaymoskingdoms.finish_frame".equals(search)) {
-			Object wreck = joined(level, helm, true, within);
+			Object wreck = joined(level, helm, true, within, most);
 			if (wreck instanceof List<?>) {
 				search = wreck;
 				salvage = true;
 			}
 		}
 		if (search instanceof String why) {
-			tell(player, why.equals("ship.jaymoskingdoms.too_big") ? Component.translatable(why, MOST_BLOCKS)
+			tell(player, why.equals("ship.jaymoskingdoms.too_big") ? Component.translatable(why, most)
 				: why.equals("ship.jaymoskingdoms.too_long") ? Component.translatable(why, LONGEST) : Component.translatable(why));
 			return null;
 		}
@@ -726,6 +729,11 @@ public final class Ship extends Entity {
 	 */
 	static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
 		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within) {
+		return joined(level, helm, wreck, within, MOST_BLOCKS);
+	}
+
+	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
+		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within, int most) {
 		List<BlockPos> found = new ArrayList<>();
 		LongOpenHashSet seen = new LongOpenHashSet();
 		ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -735,7 +743,7 @@ public final class Ship extends Entity {
 		while (!open.isEmpty()) {
 			BlockPos p = open.poll();
 			found.add(p);
-			if (found.size() > MOST_BLOCKS) {
+			if (found.size() > most) {
 				return "ship.jaymoskingdoms.too_big";
 			}
 			x0 = Math.min(x0, p.getX());
@@ -999,7 +1007,7 @@ public final class Ship extends Entity {
 			gather = HELD_GATHER;
 			this.towed = Vec3.ZERO;
 		}
-		if (flying && !drifting && this.riding <= 0 && this.heldFast <= 0) {
+		if (flying && !drifting && this.riding <= 0 && this.heldFast <= 0 && (this.crew == null || !this.crew.steady)) {
 			// under way in the air, she is still pushed by the wind of her height, gusts and all
 			this.towed = this.towed.add(Winds.aloft(level, from.x, from.y, from.z).scale(LAYER_PUSH * Winds.strength(level, from.x, from.z)));
 		}

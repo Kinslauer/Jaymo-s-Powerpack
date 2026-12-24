@@ -14,6 +14,7 @@ import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodTow;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -105,7 +106,7 @@ public final class ZFighterSpace {
 	/** (0.18.6) The fuel a pod holds at most, and what each trip burns, by destination index (Home burns what the world you are on costs). */
 	public static final int MAX_FUEL = 12;
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
-	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8};
+	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8};
 	/** The blue giant's ring from its own moon, the Verdant World, and back: a short hop. */
 	public static final int GIANT_HOP_COST = 1;
 	/** What Home burns from anywhere that isn't a far world (the overworld, the Nether...). */
@@ -161,7 +162,7 @@ public final class ZFighterSpace {
 	public record Dest(String key, ResourceKey<Level> level, Kind kind, Block floor, Block light) {
 	}
 
-	public static final int MOON = 0, RUSTFALL = 1, GLACIA = 2, CINDER = 3, MAW = 4, VERDANT = 5, FUTURE = 6, GIANT = 7, REEF = 8;
+	public static final int MOON = 0, RUSTFALL = 1, GLACIA = 2, CINDER = 3, MAW = 4, VERDANT = 5, FUTURE = 6, GIANT = 7, REEF = 8, SOLMERE = 9;
 
 	private static ResourceKey<Level> dimension(String name) {
 		return ResourceKey.create(Registries.DIMENSION, JaymosPowers.id(name));
@@ -177,6 +178,7 @@ public final class ZFighterSpace {
 		new Dest("future", Future.FUTURE, Kind.FUTURE, Blocks.STONE_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("giant", dimension("giant_ring"), Kind.SURFACE, Blocks.CALCITE, Blocks.SEA_LANTERN),
 		new Dest("reef", dimension("black_reef"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
+		new Dest("solmere", Solmere.LEVEL, Kind.SURFACE, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN),
 	};
 
 	/** Where a player came from before the far places, kept through death: the dimension and the pod he used. */
@@ -273,6 +275,7 @@ public final class ZFighterSpace {
 		ZFighterSpaceMissions.init();
 		ZFighterPlanetBeats.init();
 		ZFighterPodTrip.init();
+		Solmere.init();
 		MawCities.init();
 	}
 
@@ -370,7 +373,8 @@ public final class ZFighterSpace {
 
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
 	public static int readCharts(ServerPlayer player) {
-		return (player.isCreative() ? Charts.ALL : Charts.readMask(player)) | (player.isCreative() || com.jaymospowers.power.web.ReefWorld.charted(player) ? 1 << REEF : 0);
+		return (player.isCreative() ? Charts.ALL : Charts.readMask(player)) | (player.isCreative() || com.jaymospowers.power.web.ReefWorld.charted(player) ? 1 << REEF : 0)
+			| (Solmere.charted(player) ? 1 << SOLMERE : 0);
 	}
 
 	/** How much fuel one of {@code stack} puts in a pod (0: none). (0.18.48) The numbers and grades are {@link PodFuel}'s. */
@@ -381,7 +385,7 @@ public final class ZFighterSpace {
 	/** What a trip to {@code index} (or Home) burns from {@code from}. */
 	/** The worlds out past the Hollow (the black hole beyond the outer orbits): a trip between them and the rest skirts it. */
 	public static boolean pastHollow(int index) {
-		return index == GLACIA || index == VERDANT || index == GIANT || index == REEF;
+		return index == GLACIA || index == VERDANT || index == GIANT || index == REEF || index == SOLMERE;
 	}
 
 	/** A trip from world {@code from} to world {@code to} (indices; {@link #HOME_INDEX} for home) passes the Hollow and is dragged off course. */
@@ -438,19 +442,19 @@ public final class ZFighterSpace {
 		return null;
 	}
 
-	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring and the Black Reef. */
+	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring, the Black Reef and Solmere. */
 	static boolean far(ResourceKey<Level> level) {
 		for (int i = MOON; i <= MAW; i++) {
 			if (DESTS[i].level() == level) {
 				return true;
 			}
 		}
-		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level;
+		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level;
 	}
 
-	/** Whether {@code index} is on {@code read}'s star map: a read chart, or the giant, seen over the Verdant World whose chart is read, or the Black Reef, found in a beaten hive's heart. */
+	/** Whether {@code index} is on {@code read}'s star map: a read chart, or the giant, seen over the Verdant World whose chart is read, the Black Reef, found in a beaten hive's heart, or Solmere, found by whoever nears it. */
 	public static boolean charted(int read, int index) {
-		return index == GIANT ? (read & 1 << VERDANT) != 0 : index == REEF ? (read & 1 << REEF) != 0 : index >= 0 && index < Charts.WORLDS && (read & 1 << index) != 0;
+		return index == GIANT ? (read & 1 << VERDANT) != 0 : index == REEF || index == SOLMERE ? (read & 1 << index) != 0 : index >= 0 && index < Charts.WORLDS && (read & 1 << index) != 0;
 	}
 
 	/** The share of training Rustfall's weight gives a Z Fighter. */
@@ -511,6 +515,13 @@ public final class ZFighterSpace {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
 			return;
+		}
+		if (index == SOLMERE) {
+			Component closed = Solmere.closed(server);
+			if (closed != null) {
+				player.sendOverlayMessage(closed.copy().withStyle(ChatFormatting.GRAY));
+				return;
+			}
 		}
 		PodPart missing = pod.missingForLaunch();
 		if (missing != null) {
@@ -608,19 +619,20 @@ public final class ZFighterSpace {
 
 	// ---------------------------------------------------------------- gravity
 
-	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall heavy, deep space weightless, everywhere else nothing. */
+	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall and Solmere heavy, deep space weightless, everywhere else nothing. */
 	private static void weigh(ServerPlayer player) {
 		ResourceKey<Level> where = player.level().dimension();
 		boolean moon = where == DESTS[MOON].level();
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
+		boolean solmere = where == Solmere.LEVEL;
 		boolean deep = where == SpaceFlight.DEEP_SPACE;
 		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: deep ? SpaceFlight.GRAVITY - 1.0 : 0.0,
+			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : 0.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, rustfall ? RUSTFALL_SPEED : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, rustfall ? RUSTFALL_JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, rustfall ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
 	private static void set(ServerPlayer player, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
@@ -751,6 +763,10 @@ public final class ZFighterSpace {
 	 * pad isn't given a pod of its own as well: that was the second pod standing beside the one you flew in.
 	 */
 	static BlockPos pad(ServerLevel level, Dest dest, boolean withPod) {
+		if (dest == DESTS[SOLMERE]) {
+			// nothing of ours is built in the homeland
+			return Solmere.landing(level);
+		}
 		BlockPos saved = level.getAttached(PAD);
 		BlockPos fixed = dest.kind() == Kind.WRECKS ? new BlockPos(MAW_PAD_X, MAW_Y, 0) : null;
 		if (saved != null && (fixed == null || saved.equals(fixed))) {

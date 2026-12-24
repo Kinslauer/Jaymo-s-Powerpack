@@ -29785,3 +29785,140 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
   `ImmersivePaintingEntityMixin` (optional, only with his mod); recipe overrides for his painting and glowing painting.
 - Built; not played. Not checked in a running game: the mixins applying, his screen refusing a picture with our
   message, nobles hanging a canvas, guards scrubbing graffiti, his bundled pictures being gone.
+
+## 0.24.90 (2026-12-23): the tower of light, and Solmere's beasts (#4038)
+
+- **The tower of light** (Silveran666's, with their permission) stands on its own small island in Solmere's sea, with its floating platforms and the great seal over it.
+- **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
+- For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
+- Game tests pass; not played.
+
+## 0.24.91 (2026-12-24): town golems in 3D armour and arms (#4039)
+
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
+
+## 0.24.92 (2026-12-24): Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane (#4041)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods. Immersive Aircraft (GPL-3.0-only, by
+  Conczin / Luke100000) has no 26.3 build yet, so the pack ships its 1.7.0 source ported to 26.3 under its own name and
+  with Conczin credited (ports/immersive-aircraft, PORT.md lists every change). Everything the pack changes sits in
+  Jaymo's Kingdoms (AircraftCompat) and Jaymo's Powers, so his own jar can take over once he releases for 26.3.
+- **No biplane** ("Cut: too modern for the pack"): it has no recipe, isn't in the creative tab (whose icon is now the
+  gyrodyne), and nobody sells it. The bamboo hopper, which took two biplanes, takes two propellers instead.
+- **Gyrodyne at steam town tier**, with the rest: steam town aeronauts sell the gyrodyne (18 emeralds' worth), the
+  quadrocopter, a builder's hover (24), the bamboo hopper (28) and the airship (32), one of each a day. The cargo
+  airship and the warship are built.
+- **The bamboo hopper by the water**: fishermen in towns by the sea or a river, and on island and raft havens, sell it too
+  (32), since it lands on water.
+- **Iron parts from Tinkers or the steam towns**: the hull, propeller, bomb bay, hull plating, landing gear, industrial
+  gears, steel boiler and sturdy pipes are forged at the Tool Station (see Jaymo's Powers) or bought from a steam town's
+  tinkers (5 to 16). The wood, copper and cloth parts (boiler, engine, sail, gyroscopes, engines' upgrades) stay on the
+  grid.
+- **Coke is the best fuel**: coal coke runs an engine for 3,200 ticks (twice coal), a block of it 32,000. Steam town
+  engineers already sell both.
+- **Bombs break blocks**, as the ships' bomb hatches do.
+- **Where they fly**: the Overworld, the Nether, the Cloud Sea and the Aether. Every other dimension (deep space, the
+  Moon, the End...) refuses them: "there's no air to fly on".
+- **HUD**: the electronic gyroscope's HUD is drawn only while flying, not while standing on the ground or floating.
+- **Keys**: his defaults that clashed with the pack's are moved: leave the aircraft on U (was R, a power's first ability),
+  boost on N (was B, a power's fourth ability), mouse steering on P (was `, combat mode and the backpack) and look
+  around on J (was Left Alt, the dodge). His keys only count for the key clash window while you're aboard one of his
+  aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
+- Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
+  haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.94 (2026-12-24): towns answer a player's blasts: crime, disaster, rebuilt seats, fear (#4036)
+
+- **A crime** (Andy's destruction picks, 2026-12-23): a player's blast that wrecks a realm's buildings (a meteor, a power,
+  TNT they set off) is now Wrecking the Town, weighed by how much broke (light, middling, heavy), cried out by anyone who
+  saw it, and found out anyway when 200 blocks or more go. Not a crime against a realm at war with yours, or your own.
+  Siege engines stay the wall-breaking crime (`Strikes`, `Theft.Crime.WRECKING`).
+- **Who did it**: folk who had you in sight while the rock was coming down, or saw it come from you, tie it to you; the
+  talk of the meteor then names you ("That crater 40 blocks north of here? Aldric did that.") (`Oddities`).
+- **Guards come**: a blast now draws the guard to look, like a gunshot (`BlastFright` through `Uproar.loud`).
+- **A disaster**: a strike of 200 blocks, 3 dead, or 60 blocks out of the castle seat is a great strike: the news goes out,
+  the treasury pays, the ruler answers by temper, relief quests appear, and the town remembers it for years, naming you if
+  it knows (`DisasterRelief.strike`, `DisasterMemory`).
+- **The bill**: the town pays for its mending, then sets the cost on whoever it blames as a bounty (`Bounties.bill`).
+- **Castle seats rebuilt**: a seat is written down block by block once its chunks are loaded (`SeatPlans`, files in
+  `jaymoskingdoms_seats/`); what a strike broke of it goes to the realm's builders to lay back, like a siege breach
+  (`CityMending.seat`).
+- **Court moves**: if the seat has no room left to hold court, court moves to the best room left in another of the realm's
+  buildings, or to a vassal's keep, and comes home once the builders are done.
+- **Fear**: a new reason to leave, building for a few days after a great strike, stronger for those whose own home was
+  hit, fading as the town is mended ("Not staying where the sky falls on us") (`Emigrants`).
+- **Standing**: after a great strike your standing there drops hard, the timid run from you on sight for a few days, and a
+  ruler of a warlike temper may call it an act of war if you rule or serve a realm.
+- Game tests: `StrikeTests` (weights, disaster marks, a seat's plan and what a blast took). Built; not played.
+
+## 0.24.95 (2026-12-24): Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (#4044)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "NPCs flying them": steam town aeronauts, sky pirates and realm air
+  patrols fly gyrodynes on patrol and into fights, and kill the pilot and it goes down (biplanes are cut from the pack,
+  so gyrodynes and warships it is).
+  - A steam town with a player about keeps one of its folk up in a gyrodyne, circling the town. He goes for sky
+    pirates in reach, and for anyone who shoots at him.
+  - A realm's patrol airship, or a sky cove's airship, under way with a player about takes on a wing: a gyrodyne, or a
+    warship one time in three. It keeps station off her quarter and goes for whatever she is fighting, or for what is
+    in its own reach (for the pirates any player and the realm's flyers; for the realm the pirates). With her gone it
+    makes for home. A wing shot down is replaced only after five minutes.
+  - Gyrodynes make runs at a foe with a heavy crossbow on the nose, firing when the foe is off the nose, breaking off
+    and coming round again. Warships circle a foe while the gunner in the turret and the two mounted crossbows shoot.
+    They carry arrows for it, and coke in the boilers.
+  - With nobody of ours at the controls (pilot dead, downed or thrown out) the engine is cut and it sinks or falls. A
+    player who climbs into the empty pilot's seat has a craft of their own.
+- "Cargo Airship": with two steam towns or more, now and then a cargo airship comes in from another town, hangs over
+  the town's bell for half a minute, then sets off for the next town. Its hold carries a chest's worth of the steam
+  towns' goods (coke, iron, copper, coal, glass, bricks...), which fall where it comes down if it is shot down.
+- "Banners and dyes": a realm's or steam town's craft fly its banner and its colour on bags and hull; a sky pirate's
+  are black with a white skull banner. A player's own craft fly whatever banner they hang, as before.
+- They come and go out of every player's sight: none is put out with a player within 56 blocks of where it appears,
+  and one with no player within 176 blocks is put away.
+- Cost: each flight does a few sums a tick, one search of its surroundings a second and a ground check ahead every
+  half second, in loaded chunks only. Every ten seconds, a check over the steam towns and the patrol and pirate
+  airships. Nothing is held in memory past a craft's unloading.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.96 (2026-12-24): The Solmeri and their ships (#4043)
+
+- **Solmere's people** are villagers dressed in one uniform of three cuts (a long coat, a flying suit, old court dress): warriors with bronze plates, children without the bronze, the ruler in its colours turned round. Drawn by Codex.
+- **Three ships** fly between the round town, the great castle, the desert town, the white city and the harbour with crews of their own, and lie three minutes at each. Climb aboard by the ladders at her sides and ride along; her captain keeps the wheel. Kill him and she drifts, and it is three days before another crew takes her out.
+- For us: `SolmereShips`, `ZFighterFolk#solmeri`, `tools/castle_downloads/cut_ships.py`; a ship borne up whatever her cloth may have 12,000 blocks; `SolmeriTests`.

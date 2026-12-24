@@ -168,6 +168,21 @@ public final class ToolBuilds {
 		b.add(build("naturescompass:naturescompass", List.of(part(plate, Family.METAL)), "minecraft:compass", "#minecraft:saplings"));
 		b.add(build("travelertoolbelt:belt", List.of(part(binding, Family.LEATHER), part(binding, Family.LEATHER), part(binding, Family.METAL))));
 		b.add(build("weaponmod:firerod", List.of(part(handle, Family.WOOD)), "minecraft:torch"));
+		// ---- Immersive Aircraft: its iron parts (Andy's picks, 2026-12-23: forged or bought from a steam town's tinkers,
+		// never made on the grid); its wood, copper and cloth parts stay on the grid ----
+		String air = "immersive_aircraft:";
+		b.add(build(air + "hull", List.of(part(plate, Family.METAL), part(plate, Family.WOOD)), "#minecraft:logs", "#minecraft:logs"));
+		b.add(build(air + "propeller", List.of(part(plate, Family.METAL), part(plate, Family.METAL), part(binding, Family.METAL)), "#minecraft:planks"));
+		b.add(build(air + "bomb_bay", List.of(part(plate, Family.METAL), part(plate, Family.METAL)), "minecraft:tnt", "#minecraft:wooden_trapdoors"));
+		b.add(build(air + "hull_reinforcement", List.of(part(plate, Family.METAL), part(plate, Family.METAL), part(plate, Family.METAL)), air + "hull"));
+		b.add(build(air + "improved_landing_gear", List.of(part(tough, Family.METAL), part(binding, Family.METAL)), "#minecraft:coals", "#minecraft:coals"));
+		b.add(build(air + "industrial_gears", List.of(part(binding, Family.METAL), part(binding, Family.METAL), part(binding, Family.COPPER)), "minecraft:lever"));
+		b.add(build(air + "steel_boiler", List.of(part(plate, Family.METAL), part(plate, Family.METAL)), air + "boiler", "minecraft:blast_furnace"));
+		b.add(build(air + "sturdy_pipes", List.of(part(handle, Family.METAL), part(handle, Family.COPPER)), "minecraft:copper_ingot", "minecraft:copper_ingot"));
+		// ---- Immersive Machinery: the tunnel digger's iron drill head (forged, never made on the grid; its diamond and
+		// netherite heads are smithed from it as he made them) ----
+		b.add(build("immersive_machinery:iron_drill", List.of(part(PartType.PICK_HEAD, Family.METAL), part(PartType.PICK_HEAD, Family.METAL),
+			part(plate, Family.METAL)), "minecraft:iron_block"));
 		return List.copyOf(b);
 	}
 

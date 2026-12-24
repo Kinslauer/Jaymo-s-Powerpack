@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * {@code tools/castle_downloads}; credits in {@code MAP-BUILDS-CREDITS.md}). One structure type for the lot
  * ({@code jaymoskingdoms:map_build}): the json names the tiles a build was cut into, side by side as cut and all turned
  * together, and the kind of place it wants ({@link Where}): level enough land, a shore with its gate to the mainland, open
- * sea, the Nether's lava sea or its cavern floors.
+ * sea, the Nether's lava sea or its cavern floors. One that stands in a single known spot ({@link Fixed}) asks nothing.
  * <ul>
  * <li>Each tile clears the world's own ground out of its columns above the build's ground before it is placed, and under
  * every column that stood on the map's ground ({@code footing}, the block the cutter left there) it fills down to the
@@ -92,10 +92,12 @@ public final class MapBuilds {
 	static final int SHORE_HIGHEST = 14, GATE_HIGHEST = 9, SHORE_SHIFT = 24;
 	/** A cavern floor is looked for between these heights, with this much air over it. */
 	static final int NETHER_LOW = 34, NETHER_HIGH = 72, NETHER_AIR = 12;
+	/** A build set in its one spot stands on the lowest ground this near its middle, read this far apart. */
+	static final int SET_ROUND = 32, SET_STEP = 8;
 
 	/** The kind of place a build wants. */
 	enum Where implements StringRepresentable {
-		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND;
+		LAND, SHORE, SEA, LAVA_SEA, NETHER_LAND, SET;
 
 		static final Codec<Where> CODEC = StringRepresentable.fromEnum(Where::values);
 
@@ -119,6 +121,7 @@ public final class MapBuilds {
 		TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, JaymosKingdoms.id("map_build"), () -> Site.CODEC);
 		PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, JaymosKingdoms.id("map_build_piece"), (StructurePieceType.StructureTemplateType)Piece::new);
 		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("quarter"), Quarter.CODEC);
+		Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, JaymosKingdoms.id("fixed"), Fixed.CODEC);
 	}
 
 	/** The piece of {@code start} that holds the build's main hall, or null (none was marked, or another quarter has it). */
@@ -178,6 +181,7 @@ public final class MapBuilds {
 		final List<Integer> quarter;
 		/** Under a roof of rock: this much is cleared over the build's highest blocks. */
 		final int headroom;
+		/** The block the map's ground was cut with. Air: the build has parts that hang, and the land under those is left alone. */
 		final Block footing;
 
 		public Site(StructureSettings settings, List<Part> parts, Where where, int overSea, int slope, List<Integer> gate, List<Integer> quarter, int headroom,
@@ -226,6 +230,7 @@ public final class MapBuilds {
 				case SEA -> this.sea(ground, sizes, mx, mz, Rotation.getRandom(random));
 				case LAVA_SEA -> this.lavaSea(ground, sizes, mx, mz, Rotation.getRandom(random));
 				case NETHER_LAND -> this.cavern(ground, sizes, mx, mz, Rotation.getRandom(random));
+				case SET -> set(ground, mx, mz);
 			};
 			if (spot == null) {
 				return Optional.empty();
@@ -291,6 +296,19 @@ public final class MapBuilds {
 			int middle = sorted[sorted.length / 2];
 			long near = Arrays.stream(heights).filter(h -> Math.abs(h - middle) <= this.slope).count();
 			return middle > ground.sea() && near >= heights.length * LEVEL_SHARE ? new Spot(mx, mz, rotation, middle) : null;
+		}
+
+		/** As it was cut, on the lowest ground under its foot (over the sea at least), so that no side of it hangs. */
+		private static Spot set(Ground ground, int mx, int mz) {
+			int low = Integer.MAX_VALUE;
+			for (int x = -SET_ROUND; x <= SET_ROUND; x += SET_STEP) {
+				for (int z = -SET_ROUND; z <= SET_ROUND; z += SET_STEP) {
+					if (x * x + z * z <= SET_ROUND * SET_ROUND) {
+						low = Math.min(low, ground.top(mx + x, mz + z));
+					}
+				}
+			}
+			return new Spot(mx, mz, Rotation.NONE, Math.max(low, ground.sea() + 1));
 		}
 
 		/** Mostly in the water, its {@link #gate} on the mainland's low shore: every turn and a few shifts are tried. */
@@ -567,6 +585,10 @@ public final class MapBuilds {
 				// the world's own ground over the build's is cleared (under a roof of rock: only as far as its headroom)
 				int top = this.nether ? this.templatePosition.getY() + columns.high()[i] + this.headroom
 					: level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, foot.getX(), foot.getZ());
+				if (this.footing == Blocks.AIR && foot.getY() > top) {
+					// (it hangs clear over the land)
+					continue;
+				}
 				for (int y = this.ground + 1; y <= top; y++) {
 					if (!level.getBlockState(at.set(foot.getX(), y, foot.getZ())).isAir()) {
 						level.setBlock(at, air, Block.UPDATE_CLIENTS);
@@ -620,6 +642,25 @@ public final class MapBuilds {
 		@Override
 		public boolean isStructureChunk(ChunkGeneratorStructureState state, int x, int z) {
 			return this.of.isStructureChunk(state, x - this.dx, z - this.dz);
+		}
+
+		@Override
+		public MapCodec<? extends StructurePlacement> codec() {
+			return CODEC;
+		}
+	}
+
+	// ---- one build in one spot ----------------------------------------------------------------------------------------
+
+	/** A structure set's placement in the one chunk {@code x}, {@code z}, the same in every world (its biomes keep it to its own). */
+	record Fixed(int x, int z) implements StructurePlacement {
+		static final MapCodec<Fixed> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			Codec.INT.fieldOf("x").forGetter(Fixed::x),
+			Codec.INT.fieldOf("z").forGetter(Fixed::z)).apply(i, Fixed::new));
+
+		@Override
+		public boolean isStructureChunk(ChunkGeneratorStructureState state, int x, int z) {
+			return x == this.x && z == this.z;
 		}
 
 		@Override

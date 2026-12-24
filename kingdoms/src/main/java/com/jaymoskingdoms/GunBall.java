@@ -136,6 +136,10 @@ public final class GunBall extends Projectile implements ItemSupplier {
 
 	/** A player's ball spares nobody but those in creative; a guard's spares his own side and those he guards. */
 	private static boolean harms(LivingEntity shooter, LivingEntity victim) {
+		if (shooter instanceof net.minecraft.world.entity.animal.golem.IronGolem golem) {
+			// (a town golem's shoulder gun, GolemGear: only monsters, and whoever it is fighting)
+			return golem.canAttack(victim) && (victim instanceof net.minecraft.world.entity.monster.Enemy || victim == golem.getTarget());
+		}
 		return shooter instanceof Player ? !(victim instanceof Player p && p.isCreative()) : Javelins.harms(shooter, victim);
 	}
 

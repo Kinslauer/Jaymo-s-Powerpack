@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * finisher: the foe it sent flying slams into the wall or the ground it meets (a burst of that block's debris, a
  * shockwave ring of dust, a thud everyone near feels, and a little more hurt), and the fighter rushes after it to keep
  * the string going ({@link #rush}). Shared by the players' hold combo ({@link ZFighterCombo}) and the rogue fighters
- * ({@link ZFighterRogue}). Blocks are only shown, never broken.
+ * ({@link ZFighterRogue}). Soft blocks in the way break ({@code SoftBreak}); a wall only breaks for one thrown by a Solmeri
+ * ({@link WallBreak}).
  */
 public final class ZFighterImpact {
 	/** How long after the finisher a slam still counts. */
@@ -35,6 +36,8 @@ public final class ZFighterImpact {
 	/** Blocks a tick it must have been flying at to slam: sideways into a wall, down into the ground. */
 	static final double WALL_SPEED = 0.4;
 	static final double GROUND_SPEED = 0.5;
+	/** Going through a wall hurts this share of the slam that ends the flight. */
+	static final float WALL_SHARE = 0.5F;
 	/** The shockwave ring: this many puffs, thrown out this fast. */
 	static final int RING_PUFFS = 16;
 	static final double RING_SPEED = 0.35;
@@ -51,15 +54,19 @@ public final class ZFighterImpact {
 	private static final class Flight {
 		final @Nullable Entity by;
 		final float damage;
-		final long from;
+		/** When it was thrown, or last came out of a wall. */
+		long from;
 		Vec3 last;
 		Vec3 before = Vec3.ZERO;
+		/** How many walls they go through yet ({@link WallBreak}). */
+		int walls;
 
 		Flight(@Nullable Entity by, float damage, long from, Vec3 at) {
 			this.by = by;
 			this.damage = damage;
 			this.from = from;
 			this.last = at;
+			this.walls = WallBreak.walls(by);
 		}
 	}
 
@@ -101,6 +108,12 @@ public final class ZFighterImpact {
 			}
 			boolean wall = entity.horizontalCollision && sideways > WALL_SPEED;
 			boolean ground = entity.onGround() && was.y < -GROUND_SPEED && level.getGameTime() - flight.from > LIFT_OFF_TICKS;
+			if (wall && flight.walls > 0 && WallBreak.through(level, entity, new Vec3(was.x, 0.0, was.z).normalize(), flight.walls, flight.by)) {
+				flight.walls--;
+				flight.from = level.getGameTime();
+				hurt(level, entity, flight, flight.damage * WALL_SHARE);
+				continue;
+			}
 			if (wall || ground) {
 				it.remove();
 				slam(level, entity, flight, wall ? new Vec3(was.x, 0.0, was.z).normalize() : new Vec3(0.0, -1.0, 0.0));
@@ -135,12 +148,16 @@ public final class ZFighterImpact {
 		// cracks and a ring of dust on the ground, and the soft blocks under and about the slam break
 		com.jaymospowers.core.brawl.Spectacle.impact(level, at, SLAM_POWER);
 		com.jaymospowers.core.brawl.SoftBreak.plow(level, entity.getBoundingBox().inflate(1.0, 0.2, 1.0).move(0.0, -0.6, 0.0), flight.by);
-		if (flight.damage > 0.0F) {
+		hurt(level, entity, flight, flight.damage);
+	}
+
+	private static void hurt(ServerLevel level, LivingEntity entity, Flight flight, float damage) {
+		if (damage > 0.0F) {
 			Entity by = flight.by;
 			DamageSource source = by instanceof Player player ? level.damageSources().playerAttack(player)
 				: by instanceof LivingEntity living ? level.damageSources().mobAttack(living) : level.damageSources().flyIntoWall();
 			entity.setInvulnerableTime(0);
-			entity.hurtServer(level, source, flight.damage);
+			entity.hurtServer(level, source, damage);
 		}
 	}
 

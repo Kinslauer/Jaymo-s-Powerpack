@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CGC",
+    "IED",
+    "RRR"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "D": "immersive_machinery:iron_drill",
+    "C": "minecraft:copper_ingot",
+    "E": "immersive_aircraft:engine",
+    "G": "immersive_aircraft:industrial_gears",
+    "R": "minecraft:rail"
+  },
+  "result": {
+    "id": "immersive_machinery:tunnel_digger"
+  }
+}

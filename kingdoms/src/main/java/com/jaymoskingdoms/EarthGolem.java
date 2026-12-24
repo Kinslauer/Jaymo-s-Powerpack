@@ -31,8 +31,8 @@ import org.jspecify.annotations.Nullable;
  * when it falls, or when its caller lets the spell go ({@link Concentration}), it crumbles to dust: it drops nothing and is never
  * saved with the world.
  * <p>
- * Drawn by the client's {@code EarthGolemRenderer}: the iron golem tinted the colour of earth, a placeholder until the models pass
- * draws it.
+ * Drawn by the client's {@code EarthGolemRenderer}: the iron golem tinted the colour of earth, with stones grown over it
+ * ({@code GolemGearLayer}).
  */
 public final class EarthGolem extends IronGolem {
 	/** Its health, blow, armour and pace (a little less than an iron golem's). */

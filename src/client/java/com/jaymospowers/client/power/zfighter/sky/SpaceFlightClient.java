@@ -5,6 +5,7 @@ import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.sky.Charts;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -34,6 +35,8 @@ public final class SpaceFlightClient {
 	static final int HOME_RGB = 0x8FC8FF;
 	/** The Blue Giant's mark (the Black Reef is not marked: it is found, not seen on a chart). */
 	static final int GIANT_RGB = 0x5C9CFF;
+	/** Solmere's mark, for those who have it charted. */
+	static final int SOLMERE_RGB = 0xFFE9B0;
 	/** The bracket round a world: the least half-size (gui pixels) and its arms. */
 	static final int MARK = 6, ARM = 3;
 	/** How long (ticks) a seamless crossing's word from the server stays good, waiting for the world change. */
@@ -131,18 +134,13 @@ public final class SpaceFlightClient {
 			if (spot == null) {
 				continue;
 			}
-			bracket(graphics, spot[0], spot[1], spot[2], colour(RGB[world], 0.85F));
-			graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(RGB[world], 1.0F));
-			if (podded) {
-				// a pod's way is paid in fuel, not in what its pilot has learned
-				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
-					colour(RGB[world], 0.85F));
-				continue;
+			mark(minecraft, graphics, world, RGB[world], spot, podded);
+		}
+		if (Solmere.charted(player)) {
+			int[] spot = view.place(Solmere.centre(), Solmere.RADIUS);
+			if (spot != null) {
+				mark(minecraft, graphics, ZFighterSpace.SOLMERE, SOLMERE_RGB, spot, podded);
 			}
-			int need = SpaceFlight.LEVELS[world];
-			boolean ready = player.isCreative() || player.experienceLevel >= need;
-			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
-				need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
 		}
 		// the Blue Giant: only a pod comes down there (its winds throw a flyer back out)
 		Vec3 giant = SpaceFlight.centre(ZFighterSpace.GIANT);
@@ -160,6 +158,23 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
 				colour(HOME_RGB, 0.85F));
 		}
+	}
+
+	/** World {@code world}'s bracket at {@code spot} ({@link Projection#place}), its name, how far off it is and what it asks of a flyer. */
+	private static void mark(Minecraft minecraft, GuiGraphicsExtractor graphics, int world, int rgb, int[] spot, boolean podded) {
+		LocalPlayer player = minecraft.player;
+		bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
+		graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
+		if (podded) {
+			// a pod's way is paid in fuel, not in what its pilot has learned
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
+				colour(rgb, 0.85F));
+			return;
+		}
+		int need = SpaceFlight.level(world);
+		boolean ready = player.isCreative() || player.experienceLevel >= need;
+		graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
+			need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
 	}
 
 	/** The view from the camera, for finding where a world is on the screen. */

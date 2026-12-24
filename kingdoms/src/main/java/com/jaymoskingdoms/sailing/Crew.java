@@ -127,6 +127,8 @@ public final class Crew {
 	public float wantYaw;
 	public double wantSail;
 	public boolean row, astern;
+	/** Not saved: her crew hold her in the air over one spot (coming down to a berth, lying at it): the wind there doesn't push her. */
+	public boolean steady;
 	/** (0.7.179) Not saved: her deck, for her crew to walk ({@link Deck}), and each crewman's walk about it. */
 	public @Nullable Deck deck;
 	public final Map<UUID, Walk> walks = new HashMap<>();

@@ -1,6 +1,6 @@
 package com.jaymoskingdoms.client;
 
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import traben.entity_model_features.models.animation.state.EMFEntityRenderState;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
@@ -17,7 +17,7 @@ final class EmfWornPose {
 	 * Whether EMF has just animated this body (it has animations, and nothing paused them: Powers' poses, Better Combat's
 	 * swings and emotes pause them, and then the armour keeps the vanilla pose those are laid over, as before).
 	 */
-	static boolean animatedNow(EntityRenderState state, HumanoidModel<?> body) {
+	static boolean animatedNow(EntityRenderState state, Model<?> body) {
 		if (broken || !(body.root() instanceof EMFModelPartRoot root) || !root.hasAnimation()) {
 			return false;
 		}
