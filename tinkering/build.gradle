@@ -31,6 +31,16 @@ loom {
 	}
 }
 
+// Mantle's custom block and item model loaders are ported in stage 2 with the tables and blocks that use them, on the
+// 26.3 model system; until then they stay in the tree but out of the build. The two helpers other client code needs stay in.
+sourceSets.client.java {
+	exclude { element ->
+		def path = element.relativePath.pathString
+		!element.directory && path.startsWith('slimeknights/mantle/client/model/') &&
+			!(path in ['slimeknights/mantle/client/model/TextureColorHelper.java', 'slimeknights/mantle/client/model/util/ModelHelper.java'])
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

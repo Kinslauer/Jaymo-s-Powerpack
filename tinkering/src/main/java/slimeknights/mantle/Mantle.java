@@ -1,5 +1,6 @@
 package slimeknights.mantle;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.util.Util;
 import net.minecraft.core.Registry;
@@ -83,6 +84,7 @@ public class Mantle {
     ModConfig.register(modId, Type.SERVER, Config.SERVER_SPEC);
 
     FluidContainerTransferManager.INSTANCE.init();
+    RecipeLookup.synchronizeVanillaBookRecipes();
 
     instance = this;
     modEventBus.addListener(FMLCommonSetupEvent.class, this::commonSetup);

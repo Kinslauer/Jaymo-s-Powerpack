@@ -1,5 +1,9 @@
 package slimeknights.mantle.client.book.data.content;
 
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
+import net.minecraft.util.context.ContextMap;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
@@ -106,11 +110,15 @@ public class ContentSmelting extends PageContent {
       if (id != null) {
         Level level = Minecraft.getInstance().level;
         assert level != null;
-        RecipeHolder<?> recipe = level.getRecipeManager().byKey(id).orElse(null);
+        // recipes reach the client as synchronized recipes; their furnace display gives the input, time and result
+        RecipeHolder<?> recipe = RecipeLookup.byKey(level.recipeAccess(), id);
         if (recipe != null && recipe.value() instanceof AbstractCookingRecipe cookingRecipe) {
-          this.input = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, cookingRecipe.getIngredients().getFirst().getItems()));
-          this.cookTime = cookingRecipe.getCookingTime();
-          this.result = IngredientData.getItemStackData(cookingRecipe.getResultItem(level.registryAccess()));
+          ContextMap context = SlotDisplayContext.fromLevel(level);
+          cookingRecipe.display().stream().filter(FurnaceRecipeDisplay.class::isInstance).map(FurnaceRecipeDisplay.class::cast).findFirst().ifPresent(display -> {
+            this.input = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, display.ingredient().resolveForStacks(context).toArray(new ItemStack[0])));
+            this.cookTime = display.duration();
+            this.result = IngredientData.getItemStackData(display.result().resolveForFirstStack(context));
+          });
         }
       }
     }

@@ -1,6 +1,6 @@
 package slimeknights.mantle.client.screen.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 // TODO: adapt to Mojang's widget system?
 public abstract class Widget {
@@ -10,7 +10,7 @@ public abstract class Widget {
   public int height;
   public int width;
 
-  public abstract void draw(GuiGraphics graphics);
+  public abstract void draw(GuiGraphicsExtractor graphics);
 
   /**
    * Where the part will be drawn. Upper left corner.

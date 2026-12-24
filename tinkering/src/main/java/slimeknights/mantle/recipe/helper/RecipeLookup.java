@@ -1,6 +1,11 @@
 package slimeknights.mantle.recipe.helper;
 
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.BlastingRecipe;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -8,6 +13,11 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.SmokingRecipe;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 
@@ -24,6 +34,29 @@ public final class RecipeLookup {
       return manager.getAllOfType(type);
     }
     return recipes.getSynchronizedRecipes().getAllOfType(type);
+  }
+
+  /** Gets a recipe by ID: from all recipes on the server, from the synchronized ones on the client; null if not found */
+  @Nullable
+  public static RecipeHolder<?> byKey(RecipeAccess recipes, Identifier id) {
+    ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
+    if (recipes instanceof RecipeManager manager) {
+      return manager.byKey(key).orElse(null);
+    }
+    return recipes.getSynchronizedRecipes().get(key);
+  }
+
+  /**
+   * Sends the vanilla crafting and cooking recipes to clients, which Mantle book pages show by recipe ID.
+   * The client otherwise only sees recipe book entries for recipes it has unlocked.
+   */
+  public static void synchronizeVanillaBookRecipes() {
+    synchronize(ShapedRecipe.SERIALIZER);
+    synchronize(ShapelessRecipe.SERIALIZER);
+    synchronize(SmeltingRecipe.SERIALIZER);
+    synchronize(BlastingRecipe.SERIALIZER);
+    synchronize(SmokingRecipe.SERIALIZER);
+    synchronize(CampfireCookingRecipe.SERIALIZER);
   }
 
   /** Sends recipes using this serializer to clients, so JEI and books can show them */

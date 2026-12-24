@@ -1,15 +1,20 @@
 package slimeknights.mantle.client.book.data.content;
 
+import java.util.List;
+import slimeknights.mantle.recipe.helper.RecipeLookup;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.util.context.ContextMap;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.StringUtils;
 import slimeknights.mantle.Mantle;
@@ -120,12 +125,17 @@ public class ContentCrafting extends PageContent {
 
       Level level = Minecraft.getInstance().level;
       assert level != null;
-      RecipeHolder<CraftingRecipe> recipeHolder = level.getRecipeManager().byKeyTyped(RecipeType.CRAFTING, Identifier.parse(this.recipe));
-      if (recipeHolder != null) {
-        CraftingRecipe recipe = recipeHolder.value();
-        result = IngredientData.getItemStackData(recipe.getResultItem(level.registryAccess()));
-
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+      // recipes reach the client as synchronized recipes; their displays give the grid in any recipe class
+      RecipeHolder<?> recipeHolder = RecipeLookup.byKey(level.recipeAccess(), id);
+      if (recipeHolder != null && recipeHolder.value() instanceof CraftingRecipe recipe) {
+        ContextMap context = SlotDisplayContext.fromLevel(level);
+        RecipeDisplay display = recipe.display().stream()
+          .filter(d -> d instanceof ShapedCraftingRecipeDisplay || d instanceof ShapelessCraftingRecipeDisplay)
+          .findFirst().orElse(null);
+        if (display == null) {
+          throw new BookLoadException("Recipe " + this.recipe + " has no crafting grid to show");
+        }
+        result = IngredientData.getItemStackData(display.result().resolveForFirstStack(context));
 
         // find grid size
         int size;
@@ -133,7 +143,7 @@ public class ContentCrafting extends PageContent {
           case "large" -> size = 3;
           case "small" -> size = 2;
           case "auto" -> {
-            if (recipe.canCraftInDimensions(2, 2)) {
+            if (fits(display, 2)) {
               grid_size = "small";
               size = 2;
             } else {
@@ -144,28 +154,43 @@ public class ContentCrafting extends PageContent {
           default -> throw new BookLoadException("Invalid grid size: " + grid_size);
         }
         // validate grid size
-        if (!recipe.canCraftInDimensions(size, size)) {
+        if (!fits(display, size)) {
           throw new BookLoadException("Recipe " + this.recipe + " cannot fit in a " + size + "x" + size + " crafting grid");
         }
 
         // for shaped, each ingredient matches a specific location
-        if (recipe instanceof ShapedRecipe shaped) {
-          grid = new IngredientData[shaped.getHeight()][shaped.getWidth()];
+        if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+          List<SlotDisplay> ingredients = shaped.ingredients();
+          grid = new IngredientData[shaped.height()][shaped.width()];
 
           for (int y = 0; y < grid.length; y++) {
             for (int x = 0; x < grid[y].length; x++) {
-              grid[y][x] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, ingredients.get(x + y * grid[y].length).getItems()));
+              grid[y][x] = slotData(ingredients.get(x + y * grid[y].length), context);
             }
           }
         } else {
           // for shapeless, stop when we run out of ingredients
+          List<SlotDisplay> ingredients = ((ShapelessCraftingRecipeDisplay) display).ingredients();
           grid = new IngredientData[size][size];
           for (int i = 0; i < ingredients.size(); i++) {
-            grid[i / size][i % size] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, ingredients.get(i).getItems()));
+            grid[i / size][i % size] = slotData(ingredients.get(i), context);
           }
         }
       }
     }
+  }
+
+  /** Checks if the recipe fits in a square grid of the given size */
+  private static boolean fits(RecipeDisplay display, int size) {
+    if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+      return shaped.width() <= size && shaped.height() <= size;
+    }
+    return ((ShapelessCraftingRecipeDisplay) display).ingredients().size() <= size * size;
+  }
+
+  /** Item data for every stack a recipe slot shows */
+  private static IngredientData slotData(SlotDisplay slot, ContextMap context) {
+    return IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, slot.resolveForStacks(context).toArray(new ItemStack[0])));
   }
 
   @Override

@@ -1,28 +1,18 @@
 package slimeknights.mantle.client.screen.book.element;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
+import slimeknights.mantle.client.book.structure.StructureRenderState;
+import org.joml.Vector2f;
+import org.joml.Matrix3x2f;
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import com.jaymostinkering.neo.client.model.data.ModelData;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.structure.StructureInfo;
 import slimeknights.mantle.client.book.structure.level.TemplateLevel;
-import slimeknights.mantle.client.render.MantleRenderTypes;
 import slimeknights.mantle.client.screen.book.BookScreen;
 
 import java.util.List;
@@ -65,96 +55,29 @@ public class StructureElement extends SizedBookElement {
   }
 
   @Override
-  public void draw(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
-    // 1536 is the number mojang randomly picks elsewhere, it might be significant?
-    MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    PoseStack transform = graphics.pose();
-    PoseStack.Pose lastEntryBeforeTry = transform.last();
+  public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
+    long currentTime = System.currentTimeMillis();
 
-    try {
-      long currentTime = System.currentTimeMillis();
-
-      if (this.lastStep < 0)
-        this.lastStep = currentTime;
-      else if (this.canTick && currentTime - this.lastStep > 200) {
-        this.renderInfo.step();
-        this.lastStep = currentTime;
-      }
-
-      if (!this.canTick) {
-        this.renderInfo.reset();
-      }
-
-      int structureLength = this.renderInfo.structureLength;
-      int structureWidth = this.renderInfo.structureWidth;
-      int structureHeight = this.renderInfo.structureHeight;
-
-      transform.pushPose();
-
-      final BlockRenderDispatcher blockRender = Minecraft.getInstance().getBlockRenderer();
-
-      transform.translate(this.transX, this.transY, Math.max(structureHeight, Math.max(structureWidth, structureLength)));
-      transform.scale(this.scale, -this.scale, 1);
-      transform.pushTransformation(this.additionalTransform);
-      transform.mulPose(new Quaternionf().rotateYXZ(0, 0, 0));
-
-      transform.translate(structureLength / -2f, structureHeight / -2f, structureWidth / -2f);
-
-      for (int h = 0; h < structureHeight; h++) {
-        for (int l = 0; l < structureLength; l++) {
-          for (int w = 0; w < structureWidth; w++) {
-            BlockPos pos = new BlockPos(l, h, w);
-            BlockState state = this.structureWorld.getBlockState(pos);
-
-            if (!state.isAir()) {
-              transform.pushPose();
-              transform.translate(l, h, w);
-
-              int overlay;
-
-              if (pos.equals(new BlockPos(1, 1, 1)))
-                overlay = OverlayTexture.pack(0, true);
-              else
-                overlay = OverlayTexture.NO_OVERLAY;
-
-              ModelData modelData = ModelData.EMPTY;
-              BlockEntity te = structureWorld.getBlockEntity(pos);
-
-              if (te != null) {
-                modelData = te.getModelData();
-              }
-
-              // TODO: verify that we should be using all types here
-              BakedModel model = blockRender.getBlockModel(state);
-              for (RenderType renderType : model.getRenderTypes(state, structureWorld.random, modelData)) {
-                blockRender.getModelRenderer().tesselateBlock(
-                  structureWorld, blockRender.getBlockModel(state), state, pos, transform,
-                  buffer.getBuffer(MantleRenderTypes.TRANSLUCENT_FULLBRIGHT), false, structureWorld.random, state.getSeed(pos),
-                  overlay, modelData, renderType);
-              }
-
-              transform.popPose();
-            }
-          }
-        }
-      }
-
-      transform.popPose();
-      transform.popPose();
-
-    } catch (Exception e) {
-      final long now = System.currentTimeMillis();
-
-      if (now > this.lastPrintedErrorTimeMs + 1000) {
-        Mantle.logger.error("Failed to render structure", e);
-        this.lastPrintedErrorTimeMs = now;
-      }
-
-      while (lastEntryBeforeTry != transform.last())
-        transform.popPose();
+    if (this.lastStep < 0)
+      this.lastStep = currentTime;
+    else if (this.canTick && currentTime - this.lastStep > 200) {
+      this.renderInfo.step();
+      this.lastStep = currentTime;
     }
 
-    buffer.endBatch();
+    if (!this.canTick) {
+      this.renderInfo.reset();
+    }
+
+    // the structure is drawn to its own texture and placed in this element's rectangle, given in screen space
+    Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+    Vector2f topLeft = pose.transformPosition(new Vector2f(this.x, this.y));
+    Vector2f bottomRight = pose.transformPosition(new Vector2f(this.x + this.width, this.y + this.height));
+    float pageScale = (bottomRight.x - topLeft.x) / Math.max(1, this.width);
+    graphics.guiRenderState.addPicturesInPictureState(new StructureRenderState(
+      this.structureWorld, this.renderInfo, this.additionalTransform.getMatrixCopy(),
+      (int) topLeft.x, (int) topLeft.y, (int) bottomRight.x, (int) bottomRight.y, this.scale * pageScale,
+      graphics.scissorStack.peek()));
   }
 
   @Override
@@ -178,7 +101,7 @@ public class StructureElement extends SizedBookElement {
     Vector3f axis = new Vector3f((float) rY, (float) rX, 0);
     float dot = axis.dot(axis);
     if (dot < Float.MIN_NORMAL) {
-      return Transformation.identity();
+      return Transformation.IDENTITY;
     }
 
     float angle = (float) (Math.sqrt(axis.dot(axis)) * Math.PI / 180f);

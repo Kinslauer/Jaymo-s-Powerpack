@@ -1,8 +1,11 @@
 package slimeknights.mantle.client.screen.element;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Represents a repositionable GUI element. */
+/**
+ * Represents a repositionable GUI element.
+ * The blit offset arguments are kept for callers but unused: the 2D GUI has no depth, later draws go on top.
+ */
 @SuppressWarnings("unused")  // API
 public interface ScreenElement {
   /** Gets the width of the element */
@@ -16,7 +19,7 @@ public interface ScreenElement {
    * @param xPos X-Coordinate on the screen
    * @param yPos Y-Coordinate on the screen
    */
-  void draw(GuiGraphics graphics, int xPos, int yPos, int blitOffset);
+  void draw(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset);
 
   /**
    * Draws the element at the given x/y coordinates
@@ -24,7 +27,7 @@ public interface ScreenElement {
    * @param xPos X-Coordinate on the screen
    * @param yPos Y-Coordinate on the screen
    */
-  default void draw(GuiGraphics graphics, int xPos, int yPos) {
+  default void draw(GuiGraphicsExtractor graphics, int xPos, int yPos) {
     this.draw(graphics, xPos, yPos, 0);
   }
 
@@ -35,7 +38,7 @@ public interface ScreenElement {
    * Draws the element at the given location, overriding the default locations.
    * Used for scaled elements.
    */
-  void drawInternal(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int uOffset, int vOffset, int width, int height);
+  void drawInternal(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int uOffset, int vOffset, int width, int height);
 
   /**
    * Draws the sprite scaled from left to right with tiling.
@@ -45,7 +48,7 @@ public interface ScreenElement {
    * @param blitOffset   Drawing blit offset
    * @param width        Desired width. If it exceeds {@link #width()}, will tile.
    */
-  default void drawScaledRight(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int width) {
+  default void drawScaledRight(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int width) {
     int elementWidth = this.width();
     for (int i = 0; i < width / elementWidth; i++) {
       draw(graphics, xPos + i * elementWidth, yPos);
@@ -65,7 +68,7 @@ public interface ScreenElement {
    * @param blitOffset   Drawing blit offset
    * @param height       Desired height. If it exceeds {@link #height()}, will tile.
    */
-  default void drawScaledDown(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int height) {
+  default void drawScaledDown(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int height) {
     int elementHeight = this.height();
     for (int i = 0; i < height / elementHeight; i++) {
       this.draw(graphics, xPos, yPos + i * elementHeight);
@@ -84,7 +87,7 @@ public interface ScreenElement {
    * @param yPos         Y position of top of image
    * @param width        Width to draw. Cannot exceed {@link #width()}
    */
-  default void drawScaledLeft(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int width) {
+  default void drawScaledLeft(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int width) {
     // remainder that doesn't fit total height
     if (width > 0) {
       int offset = this.width() - width;
@@ -99,7 +102,7 @@ public interface ScreenElement {
    * @param yPos         Y position of top of image
    * @param height       Height to draw. Cannot exceed {@link #height()}
    */
-  default void drawScaledUp(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int height) {
+  default void drawScaledUp(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int height) {
     // remainder that doesn't fit total height
     if (height > 0) {
       int offset = this.height() - height;
@@ -116,7 +119,7 @@ public interface ScreenElement {
    * @param width        Desired width. If it exceeds {@link #width()}, will tile.
    * @param height       Desired height. If it exceeds {@link #height()}, will tile.
    */
-  default void drawTiled(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int width, int height) {
+  default void drawTiled(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int width, int height) {
     // we draw full height row-wise
     int elementHeight = this.height();
     int elementWidth = this.width();

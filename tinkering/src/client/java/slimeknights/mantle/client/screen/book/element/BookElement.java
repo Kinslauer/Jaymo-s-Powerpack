@@ -1,19 +1,19 @@
 package slimeknights.mantle.client.screen.book.element;
 
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import com.jaymostinkering.neo.client.extensions.common.IClientItemExtensions;
-import com.jaymostinkering.neo.client.extensions.common.IClientItemExtensions.FontContext;
 import org.joml.Vector2i;
 import slimeknights.mantle.client.screen.book.BookScreen;
 
@@ -27,15 +27,20 @@ public abstract class BookElement {
   protected Minecraft mc = Minecraft.getInstance();
 
   public int x, y;
+  /**
+   * Colour (ARGB) multiplying what this element draws, for elements drawing textures such as images; set by parents
+   * like section icons to fade or tint their child. Items can't be tinted and ignore it.
+   */
+  public int tint = 0xFFFFFFFF;
 
   public BookElement(int x, int y) {
     this.x = x;
     this.y = y;
   }
 
-  public abstract void draw(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer);
+  public abstract void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer);
 
-  public void drawOverlay(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
+  public void drawOverlay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
   }
 
   public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
@@ -50,46 +55,46 @@ public abstract class BookElement {
 
   }
 
-  public void renderToolTip(GuiGraphics graphics, Font fontRenderer, ItemStack stack, int x, int y) {
+  public void renderToolTip(GuiGraphicsExtractor graphics, Font fontRenderer, ItemStack stack, int x, int y) {
     List<Component> list = stack.getTooltipLines(TooltipContext.of(this.mc.level), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
 
-    Font font = IClientItemExtensions.of(stack).getFont(stack, FontContext.TOOLTIP);
-    if (font == null) {
-      font = fontRenderer;
-    }
-
-    this.drawTooltip(graphics, list, x, y, font);
+    this.drawTooltip(graphics, list, x, y, fontRenderer);
   }
 
 
-  private static Stream<ClientTooltipComponent> splitLine(FormattedText text, Font font, int maxWidth) {
+  private static Stream<FormattedCharSequence> splitLine(FormattedText text, Font font, int maxWidth) {
     if (text instanceof Component component) {
       if (component.getString().isEmpty()) {
-        return Stream.of(component.getVisualOrderText()).map(ClientTooltipComponent::create);
+        return Stream.of(component.getVisualOrderText());
       }
     }
-    return font.split(text, maxWidth).stream().map(ClientTooltipComponent::create);
+    return font.split(text, maxWidth).stream();
   }
 
-  /** Tooltip positioner to keep the tooltip within the page for the relative mouse positions */
-  private static final ClientTooltipPositioner POSITIONER = (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) -> {
-    Vector2i pos = (new Vector2i(mouseX, mouseY)).add(12, -12);
-    if (pos.x + tooltipWidth > BookScreen.PAGE_WIDTH) {
-      pos.x = Math.max(pos.x - 24 - tooltipWidth, 4);
-    }
-    tooltipHeight += 3;
-    if (pos.y + tooltipHeight > BookScreen.PAGE_HEIGHT) {
-      pos.y = BookScreen.PAGE_HEIGHT - tooltipHeight;
-    }
-    return pos;
-  };
+  /**
+   * Tooltip positioner keeping the tooltip within the page. Tooltips are drawn after the screen, without the page's
+   * transform, so the page corners are given in screen space.
+   */
+  private static ClientTooltipPositioner positioner(int left, int top, int right, int bottom) {
+    return (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) -> {
+      Vector2i pos = (new Vector2i(mouseX, mouseY)).add(12, -12);
+      if (pos.x + tooltipWidth > right) {
+        pos.x = Math.max(pos.x - 24 - tooltipWidth, left + 4);
+      }
+      tooltipHeight += 3;
+      if (pos.y + tooltipHeight > bottom) {
+        pos.y = bottom - tooltipHeight;
+      }
+      return pos;
+    };
+  }
 
   /**
    * Renders a tooltip in a book.
-   * Based on {@link com.jaymostinkering.neo.client.ClientHooks#gatherTooltipComponents(ItemStack, List, int, int, int, Font)}, but with three notable changes:
+   * Based on NeoForge's ClientHooks#gatherTooltipComponents, but with three notable changes:
    * Uses the book page size (since mouseX and mouseY tend to be page relative), actually uses the updated tooltipX position, and drops the unused non-text component code.
    */
-  public void drawTooltip(GuiGraphics graphics, List<Component> textLines, int mouseX, int mouseY, Font font) {
+  public void drawTooltip(GuiGraphicsExtractor graphics, List<Component> textLines, int mouseX, int mouseY, Font font) {
     // find max width of the tooltip
     int tooltipTextWidth = textLines.stream().mapToInt(font::width).max().orElse(0);
     boolean needsWrap = false;
@@ -109,14 +114,18 @@ public abstract class BookElement {
       }
     }
 
-    // map to client tooltips, wrapping if needed
+    // map to lines, wrapping if needed
     int tooltipTextWidthF = tooltipTextWidth;
-    List<ClientTooltipComponent> components = needsWrap
+    List<FormattedCharSequence> lines = needsWrap
       ? textLines.stream().flatMap(text -> splitLine(text, font, tooltipTextWidthF)).toList()
-      : textLines.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList();
+      : textLines.stream().map(Component::getVisualOrderText).toList();
 
-    // render the tooltip
-    graphics.renderTooltipInternal(font, components, mouseX, mouseY, POSITIONER);
+    // tooltips are drawn on top of everything once the screen is done, so move the page positions to screen space
+    Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+    Vector2f mouse = pose.transformPosition(new Vector2f(mouseX, mouseY));
+    Vector2f topLeft = pose.transformPosition(new Vector2f(0, 0));
+    Vector2f bottomRight = pose.transformPosition(new Vector2f(BookScreen.PAGE_WIDTH, BookScreen.PAGE_HEIGHT));
+    graphics.setTooltipForNextFrame(font, lines, positioner((int) topLeft.x, (int) topLeft.y, (int) bottomRight.x, (int) bottomRight.y), (int) mouse.x, (int) mouse.y, true);
   }
 
   /**

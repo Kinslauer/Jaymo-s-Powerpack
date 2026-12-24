@@ -1,26 +1,29 @@
 package slimeknights.mantle.client.screen.book;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.font.FontManager;
+import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3x2fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.PageData;
 import slimeknights.mantle.client.book.data.SectionData;
@@ -105,9 +108,6 @@ public class BookScreen extends Screen {
     this.pageUpdater = pageUpdater;
     this.bookPickup = bookPickup;
 
-    this.minecraft = Minecraft.getInstance();
-    this.font = this.minecraft.font;
-
     this.advancementCache = new AdvancementCache();
     if (this.minecraft.player != null) {
       this.minecraft.player.connection.getAdvancements().setListener(this.advancementCache);
@@ -118,8 +118,7 @@ public class BookScreen extends Screen {
   /** Gets the alt Minecraft font */
   public static Font getAltFont() {
     if (altFont == null) {
-      FontManager resourceManager = Minecraft.getInstance().fontManager;
-      altFont = new Font(rl -> resourceManager.fontSets.get(Minecraft.ALT_FONT), false);
+      altFont = defaultFontAs(Identifier.withDefaultNamespace("alt"));
     }
     return altFont;
   }
@@ -127,10 +126,26 @@ public class BookScreen extends Screen {
   /** Gets the uniform version of the Minecraft font */
   public static Font getUniformFont() {
     if (uniformFont == null) {
-      FontManager resourceManager = Minecraft.getInstance().fontManager;
-      uniformFont = new Font(rl -> resourceManager.fontSets.get(Minecraft.UNIFORM_FONT), false);
+      uniformFont = defaultFontAs(Identifier.withDefaultNamespace("uniform"));
     }
     return uniformFont;
+  }
+
+  /** A font drawing text in the default font with the given font instead; text naming its own font keeps it */
+  private static Font defaultFontAs(Identifier fontId) {
+    Font.Provider base = Minecraft.getInstance().font.provider;
+    FontDescription replacement = new FontDescription.Resource(fontId);
+    return new Font(new Font.Provider() {
+      @Override
+      public GlyphSource glyphs(FontDescription font) {
+        return base.glyphs(FontDescription.DEFAULT.equals(font) ? replacement : font);
+      }
+
+      @Override
+      public EffectGlyph effect() {
+        return base.effect();
+      }
+    });
   }
 
   public Font getFontRenderer() {
@@ -143,30 +158,30 @@ public class BookScreen extends Screen {
   }
 
   private Vector3f splitRGB(int color) {
-    float r = FastColor.ARGB32.red(color) / 255.F;
-    float g = FastColor.ARGB32.green(color)  / 255.F;
-    float b = FastColor.ARGB32.blue(color)  / 255.F;
+    float r = ARGB.red(color) / 255.F;
+    float g = ARGB.green(color)  / 255.F;
+    float b = ARGB.blue(color)  / 255.F;
 
     return new Vector3f(r, g, b);
   }
 
   private Vector4f splitRGBA(int color) {
-    float r = FastColor.ARGB32.red(color) / 255.F;
-    float g = FastColor.ARGB32.green(color)  / 255.F;
-    float b = FastColor.ARGB32.blue(color)  / 255.F;
-    float a = FastColor.ARGB32.alpha(color)  / 255.F;
+    float r = ARGB.red(color) / 255.F;
+    float g = ARGB.green(color)  / 255.F;
+    float b = ARGB.blue(color)  / 255.F;
+    float a = ARGB.alpha(color)  / 255.F;
 
     return new Vector4f(r, g, b, a);
   }
 
   @Override
-  public void renderBackground(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
-    super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX ,int mouseY, float partialTicks) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
     renderPages(graphics, mouseX, mouseY, partialTicks);
   }
 
-  /** Renders all the contents of the book pages. Separate from {@link #renderBackground(GuiGraphics, int, int, float)} to allow the book command to call it directly. */
-  public void renderPages(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
+  /** Renders all the contents of the book pages. Separate from {@link #extractBackground(GuiGraphicsExtractor, int, int, float)} to allow the book command to call it directly. */
+  public void renderPages(GuiGraphicsExtractor graphics, int mouseX ,int mouseY, float partialTicks) {
     if (this.minecraft == null) {
       return;
     }
@@ -175,19 +190,15 @@ public class BookScreen extends Screen {
 
     if (debug) {
       graphics.fill(0, 0, fontRenderer.width("DEBUG") + 4, fontRenderer.lineHeight + 4, 0x55000000);
-      graphics.drawString(this.font, "DEBUG", 2, 2, 0xFFFFFFFF, false);
+      graphics.text(this.font, "DEBUG", 2, 2, 0xFFFFFFFF, false);
     }
-
-    RenderSystem.setShader(GameRenderer::getPositionTexShader);
-    // RenderSystem.enableAlphaTest(); TODO: still needed?
-    RenderSystem.enableBlend();
 
     Vector3f coverColor = splitRGB(this.book.appearance.coverColor);
 
     if(this.page == -1) {
       this.renderCover(graphics, coverColor);
     } else {
-      PoseStack matrixStack = graphics.pose();
+      Matrix3x2fStack matrixStack = graphics.pose();
       // TODO: can we create copies of the guiGraphics?
       // Jank way to copy last matrix in matrix stack, as no proper way is provided
 //      PoseStack leftMatrix = new PoseStack();
@@ -221,17 +232,17 @@ public class BookScreen extends Screen {
       if (this.book.appearance.drawPageNumbers) {
         if (renderLeft) {
           String pNum = this.page * 2 + "";
-          matrixStack.pushPose();
+          matrixStack.pushMatrix();
           drawerTransform(matrixStack, false);
-          graphics.drawString(fontRenderer, pNum, (PAGE_WIDTH - fontRenderer.width(pNum)) / 2f, PAGE_HEIGHT - 10, 0xFFAAAAAA, false);
-          matrixStack.popPose();
+          graphics.text(fontRenderer, pNum, (PAGE_WIDTH - fontRenderer.width(pNum)) / 2, PAGE_HEIGHT - 10, 0xFFAAAAAA, false);
+          matrixStack.popMatrix();
         }
         if (renderRight) {
           String pNum = this.page * 2 + 1 + "";
-          matrixStack.pushPose();
+          matrixStack.pushMatrix();
           drawerTransform(matrixStack, true);
-          graphics.drawString(fontRenderer, pNum, (PAGE_WIDTH - fontRenderer.width(pNum)) / 2f, PAGE_HEIGHT - 10, 0xFFAAAAAA, false);
-          matrixStack.popPose();
+          graphics.text(fontRenderer, pNum, (PAGE_WIDTH - fontRenderer.width(pNum)) / 2, PAGE_HEIGHT - 10, 0xFFAAAAAA, false);
+          matrixStack.popMatrix();
         }
       }
 
@@ -243,19 +254,19 @@ public class BookScreen extends Screen {
       // we did that in 1.16.5 - causes tooltips of left to draw under elements on right
       for (ILayerRenderFunction layer : LAYERS) {
         if(renderLeft) {
-          matrixStack.pushPose();
+          matrixStack.pushMatrix();
           drawerTransform(matrixStack, false);
-          matrixStack.scale(PAGE_SCALE, PAGE_SCALE, 1F);
+          matrixStack.scale(PAGE_SCALE, PAGE_SCALE);
           renderPageLayer(graphics, leftMX, mY, partialTicks, leftElements, layer);
-          matrixStack.popPose();
+          matrixStack.popMatrix();
         }
 
         if(renderRight) {
-          matrixStack.pushPose();
+          matrixStack.pushMatrix();
           drawerTransform(matrixStack, true);
-          matrixStack.scale(PAGE_SCALE, PAGE_SCALE, 1F);
+          matrixStack.scale(PAGE_SCALE, PAGE_SCALE);
           renderPageLayer(graphics, rightMX, mY, partialTicks, rightElements, layer);
-          matrixStack.popPose();
+          matrixStack.popMatrix();
         }
       }
     }
@@ -270,7 +281,7 @@ public class BookScreen extends Screen {
     return this.page < fullPageCount - 1 || this.book.getPageCount(this.advancementCache) % 2 != 0;
   }
 
-  private void renderCover(GuiGraphics graphics, Vector3f coverColor) {
+  private void renderCover(GuiGraphicsExtractor graphics, Vector3f coverColor) {
     Font fontRenderer = getFontRenderer();
 
     Identifier cover = book.appearance.getCoverTexture();
@@ -278,62 +289,54 @@ public class BookScreen extends Screen {
     int centerX = this.width / 2 - PAGE_WIDTH_UNSCALED / 2;
     int centerY = this.height / 2 - PAGE_HEIGHT_UNSCALED / 2;
 
-    RenderSystem.setShaderColor(coverColor.x(), coverColor.y(), coverColor.z(), 1.0f);
-    graphics.blit(cover, centerX, centerY, 0, 0, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
-    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    graphics.blit(RenderPipelines.GUI_TEXTURED, cover, centerX, centerY, 0, 0, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE, ARGB.colorFromFloat(1f, coverColor.x(), coverColor.y(), coverColor.z()));
 
-    PoseStack matrixStack = graphics.pose();
+    Matrix3x2fStack matrixStack = graphics.pose();
     if (!this.book.appearance.title.isEmpty()) {
-      graphics.blit(cover, centerX, centerY, 0, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, cover, centerX, centerY, 0, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
 
-      matrixStack.pushPose();
+      matrixStack.pushMatrix();
 
       int width = this.font.width(this.book.appearance.title);
       float scale = Mth.clamp((float)PAGE_WIDTH / width, 0F, 2.5F);
 
-      matrixStack.scale(scale, scale, 1F);
+      matrixStack.scale(scale, scale);
 
-      graphics.drawString(this.font, this.book.appearance.title, (int)((this.width / 2F) / scale + 3 - width / 2F), (int)((this.height / 2F - fontRenderer.lineHeight / 2F) / scale - 4), this.book.appearance.getCoverTextColor(), true);
-      matrixStack.popPose();
+      graphics.text(this.font, this.book.appearance.title, (int)((this.width / 2F) / scale + 3 - width / 2F), (int)((this.height / 2F - fontRenderer.lineHeight / 2F) / scale - 4), TextDataRenderer.textColor(this.book.appearance.getCoverTextColor()), true);
+      matrixStack.popMatrix();
     }
 
     if (!this.book.appearance.subtitle.isEmpty()) {
-      matrixStack.pushPose();
+      matrixStack.pushMatrix();
 
       int width = this.font.width(this.book.appearance.subtitle);
       float scale = Mth.clamp((float)PAGE_WIDTH / width, 0F, 1.5F);
 
-      matrixStack.scale(scale, scale, 1F);
-      graphics.drawString(this.font, this.book.appearance.subtitle, (int)((this.width / 2F) / scale + 7 - width / 2F), (int)((this.height / 2F + 100 - fontRenderer.lineHeight * 2) / scale), this.book.appearance.getCoverTextColor(), true);
-      matrixStack.popPose();
+      matrixStack.scale(scale, scale);
+      graphics.text(this.font, this.book.appearance.subtitle, (int)((this.width / 2F) / scale + 7 - width / 2F), (int)((this.height / 2F + 100 - fontRenderer.lineHeight * 2) / scale), TextDataRenderer.textColor(this.book.appearance.getCoverTextColor()), true);
+      matrixStack.popMatrix();
     }
   }
 
-  private void renderUnderLayer(GuiGraphics graphics, Vector3f coverColor) {
-    graphics.setColor(coverColor.x(), coverColor.y(), coverColor.z(), 1f);
-    graphics.blit(this.book.appearance.getBookTexture(), this.width / 2 - PAGE_WIDTH_UNSCALED, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, 0, 0, PAGE_WIDTH_UNSCALED * 2, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
-    graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+  private void renderUnderLayer(GuiGraphicsExtractor graphics, Vector3f coverColor) {
+    graphics.blit(RenderPipelines.GUI_TEXTURED, this.book.appearance.getBookTexture(), this.width / 2 - PAGE_WIDTH_UNSCALED, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, 0, 0, PAGE_WIDTH_UNSCALED * 2, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE, ARGB.colorFromFloat(1f, coverColor.x(), coverColor.y(), coverColor.z()));
   }
 
-  private void renderPageBackground(GuiGraphics graphics, boolean rightSide) {
+  private void renderPageBackground(GuiGraphicsExtractor graphics, boolean rightSide) {
     Vector3f pageTint = splitRGB(this.book.appearance.getPageTint());
-    graphics.setColor(pageTint.x(), pageTint.y(), pageTint.z(), 1f);
+    int tint = ARGB.colorFromFloat(1f, pageTint.x(), pageTint.y(), pageTint.z());
     if(!rightSide) {
-      graphics.blit(book.appearance.getBookTexture(), this.width / 2 - PAGE_WIDTH_UNSCALED, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, 0, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, book.appearance.getBookTexture(), this.width / 2 - PAGE_WIDTH_UNSCALED, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, 0, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE, tint);
     } else {
-      graphics.blit(book.appearance.getBookTexture(), this.width / 2, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, book.appearance.getBookTexture(), this.width / 2, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE, tint);
     }
-    graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
   }
 
-  private void renderPageLayer(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, List<BookElement> elements, ILayerRenderFunction layerFunc) {
-    RenderSystem.setShaderTexture(0, book.appearance.getCoverTexture());
-
+  private void renderPageLayer(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, List<BookElement> elements, ILayerRenderFunction layerFunc) {
     Font font = getFontRenderer();
 
     for (BookElement element : elements) {
       if (!drawText && element.isText()) continue;
-      RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
       layerFunc.draw(element, graphics, mouseX, mouseY, partialTicks, font);
     }
   }
@@ -452,25 +455,23 @@ public class BookScreen extends Screen {
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    super.keyPressed(keyCode, scanCode, modifiers);
-
-    switch (keyCode) {
-      case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> {
+  public boolean keyPressed(KeyEvent event) {
+    switch (event.key()) {
+      case InputConstants.KEY_LEFT, InputConstants.KEY_A -> {
         previousPage();
         return true;
       }
-      case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> {
+      case InputConstants.KEY_RIGHT, InputConstants.KEY_D -> {
         nextPage();
         return true;
       }
-      case GLFW.GLFW_KEY_F3 -> {
+      case InputConstants.KEY_F3 -> {
         debug = !debug;
         return true;
       }
     }
 
-    return super.keyPressed(keyCode, scanCode, modifiers);
+    return super.keyPressed(event);
   }
 
   @Override
@@ -492,7 +493,8 @@ public class BookScreen extends Screen {
   }
 
   @Override
-  public boolean mouseClicked(double originalMouseX, double originalMouseY, int mouseButton) {
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    int mouseButton = event.button();
     boolean right = false;
 
     double mouseX = this.getMouseX(false);
@@ -516,11 +518,12 @@ public class BookScreen extends Screen {
       }
     }
 
-    return super.mouseClicked(originalMouseX, originalMouseY, mouseButton);
+    return super.mouseClicked(event, doubleClick);
   }
 
   @Override
-  public boolean mouseReleased(double originalMouseX, double originalMouseY, int mouseButton) {
+  public boolean mouseReleased(MouseButtonEvent event) {
+    int mouseButton = event.button();
     boolean right = false;
     double mouseX = this.getMouseX(false);
     double mouseY = this.getMouseY();
@@ -539,14 +542,15 @@ public class BookScreen extends Screen {
     lastClick = null;
     lastDrag = null;
 
-    return super.mouseReleased(originalMouseX, originalMouseY, mouseButton);
+    return super.mouseReleased(event);
   }
 
   @Override
-  public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    int button = event.button();
     boolean right = false;
-    mouseX = this.getMouseX(false);
-    mouseY = this.getMouseY();
+    double mouseX = this.getMouseX(false);
+    double mouseY = this.getMouseY();
 
     if (mouseX > PAGE_WIDTH + (PAGE_MARGIN + PAGE_PADDING_LEFT) / PAGE_SCALE) {
       mouseX = this.getMouseX(true);
@@ -596,11 +600,11 @@ public class BookScreen extends Screen {
     return false;
   }
 
-  public void drawerTransform(PoseStack matrixStack, boolean rightSide) {
+  public void drawerTransform(Matrix3x2fStack matrixStack, boolean rightSide) {
     if (rightSide) {
-      matrixStack.translate(this.width / 2 + PAGE_PADDING_RIGHT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN, 0);
+      matrixStack.translate(this.width / 2 + PAGE_PADDING_RIGHT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN);
     } else {
-      matrixStack.translate(this.width / 2 - PAGE_WIDTH_UNSCALED + PAGE_PADDING_LEFT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN, 0);
+      matrixStack.translate(this.width / 2 - PAGE_WIDTH_UNSCALED + PAGE_PADDING_LEFT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN);
     }
   }
 
@@ -850,38 +854,25 @@ public class BookScreen extends Screen {
       return this.nameCache.get(Identifier.parse(id));
     }
 
+    /** Reloads progress and names from the client's advancements; they no longer report each change */
     @Override
-    public void onUpdateAdvancementProgress(AdvancementNode advancement, AdvancementProgress advancementProgress) {
-      this.progress.put(advancement.holder().id(), advancementProgress);
+    public void onAdvancementsUpdated() {
+      this.progress.clear();
+      this.nameCache.clear();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) {
+        return;
+      }
+      ClientAdvancements advancements = minecraft.player.connection.getAdvancements();
+      for (AdvancementNode node : advancements.tree().nodes()) {
+        this.nameCache.put(node.holder().id(), node.advancement());
+      }
+      advancements.progress().forEach((holder, progress) -> this.progress.put(holder.id(), progress));
     }
 
     @Override
     public void onSelectedTabChanged(@Nullable AdvancementHolder advancementHolder) {
       // noop
-    }
-
-    @Override
-    public void onAddAdvancementRoot(AdvancementNode advancement) {
-      this.nameCache.put(advancement.holder().id(), advancement.advancement());
-    }
-
-    @Override
-    public void onRemoveAdvancementRoot(AdvancementNode advancement) {
-      Identifier id = advancement.holder().id();
-      this.progress.remove(id);
-      this.nameCache.remove(id);
-    }
-
-    @Override
-    public void onAddAdvancementTask(AdvancementNode advancement) {
-      this.nameCache.put(advancement.holder().id(), advancement.advancement());
-    }
-
-    @Override
-    public void onRemoveAdvancementTask(AdvancementNode advancement) {
-      Identifier id = advancement.holder().id();
-      this.progress.remove(id);
-      this.nameCache.remove(id);
     }
 
     @Override

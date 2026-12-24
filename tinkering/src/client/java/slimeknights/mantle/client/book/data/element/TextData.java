@@ -1,5 +1,7 @@
 package slimeknights.mantle.client.book.data.element;
 
+import java.util.Locale;
+import net.minecraft.network.chat.TextColor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.ChatFormatting;
@@ -86,12 +88,12 @@ public class TextData implements IHTML {
       if (underlined) element.classes("underline");
       if (dropshadow) element.classes("shadow");
       if (hasColor) {
-        ChatFormatting formatting = ChatFormatting.getByName(color);
+        ChatFormatting formatting = formattingByName(color);
         int color = rgbColor;
         if (formatting != null) {
-          Integer nullableColor = formatting.getColor();
-          if (nullableColor != null) {
-            color = nullableColor;
+          TextColor textColor = TextColor.fromLegacyFormat(formatting);
+          if (textColor != null) {
+            color = textColor.getValue();
           }
         }
         element.color(color);
@@ -170,5 +172,20 @@ public class TextData implements IHTML {
       }
     }
     return group;
+  }
+
+  /** Finds a formatting code by name, ignoring case, spaces and underscores ("dark red" is {@link ChatFormatting#DARK_RED}) */
+  @Nullable
+  public static ChatFormatting formattingByName(@Nullable String name) {
+    if (name == null) {
+      return null;
+    }
+    String cleaned = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+    for (ChatFormatting formatting : ChatFormatting.values()) {
+      if (formatting.name().toLowerCase(Locale.ROOT).replace("_", "").equals(cleaned)) {
+        return formatting;
+      }
+    }
+    return null;
   }
 }

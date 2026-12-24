@@ -1,20 +1,19 @@
 package slimeknights.mantle.client;
 
-import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import com.jaymostinkering.neo.bus.EventPriority;
-import com.jaymostinkering.neo.bus.SubscribeEvent;
-import com.jaymostinkering.neo.client.event.RenderGuiLayerEvent;
-import com.jaymostinkering.neo.client.gui.VanillaGuiLayers;
-import com.jaymostinkering.neo.common.NeoForge;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.profiling.Profiler;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.config.Config;
 import slimeknights.mantle.config.Config.HeartRenderer;
@@ -74,30 +73,82 @@ public class ExtraHeartRenderHandler {
 
   /* HUD */
 
-  /**
-   * Event listener. Based off {@link net.minecraft.client.gui.Gui#renderHealthLevel(GuiGraphics)}
-   * @param event  Event instance
-   */
-  @SubscribeEvent(priority = EventPriority.LOW)
-  public void renderHealthbar(RenderGuiLayerEvent.Pre event) {
-    HeartRenderer renderer = Config.HEART_RENDERER.get();
-    if (mc.options.hideGui || this.mc.gameMode == null || renderer == HeartRenderer.DISABLE || event.getName() != VanillaGuiLayers.PLAYER_HEALTH || !this.mc.gameMode.canHurtPlayer()) {
-      return;
-    }
-    // ensure its visible
-    if (!(this.mc.getCameraEntity() instanceof Player player)) {
-      return;
-    }
-    
-    this.mc.getProfiler().push("health");
+  private static final Identifier ARMOR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/armor_empty");
+  private static final Identifier ARMOR_HALF_SPRITE = Identifier.withDefaultNamespace("hud/armor_half");
+  private static final Identifier ARMOR_FULL_SPRITE = Identifier.withDefaultNamespace("hud/armor_full");
 
-    // based on the top of Gui#renderHealthLevel
-    int tickCount = this.mc.gui.getGuiTicks();
+  /**
+   * Puts this renderer in place of the game's health bar, and moves the armor bar to sit on top of it, since the game
+   * places armor by its own count of heart rows. When the renderer is off in the config, both are the game's own.
+   */
+  public void register() {
+    HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, vanilla -> (graphics, delta) -> {
+      if (!renderHealthbar(graphics)) {
+        vanilla.extractRenderState(graphics, delta);
+      }
+    });
+    HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, vanilla -> (graphics, delta) -> {
+      if (!renderArmor(graphics, vanilla, delta)) {
+        vanilla.extractRenderState(graphics, delta);
+      }
+    });
+  }
+
+  /** Gets the player whose hearts this draws, or null if the game's health bar should be used */
+  private Player activePlayer() {
+    HeartRenderer renderer = Config.HEART_RENDERER.get();
+    if (mc.gui.hud.isHidden() || this.mc.gameMode == null || renderer == HeartRenderer.DISABLE || !this.mc.gameMode.canHurtPlayer()) {
+      return null;
+    }
+    return this.mc.getCameraEntity() instanceof Player player ? player : null;
+  }
+
+  /** Draws the armor bar above these hearts, as the game's armor bar but placed for this renderer's rows */
+  private boolean renderArmor(GuiGraphicsExtractor graphics, HudElement vanilla, DeltaTracker delta) {
+    Player player = activePlayer();
+    if (player == null) {
+      return false;
+    }
+    int armor = player.getArmorValue();
+    if (armor <= 0) {
+      return true;
+    }
+    int health = Mth.ceil(player.getHealth());
+    int maxHealth = Math.max(Mth.ceil(player.getAttributeValue(Attributes.MAX_HEALTH)), health);
+    int absorb = Mth.ceil(player.getAbsorptionAmount());
+    int showHearts = (Math.min(maxHealth, 20) + 1) / 2;
+    boolean compactAbsorption = showHearts < 10 && absorb <= 2 * (10 - showHearts);
+    int absorptionOffset = ROW_HEIGHT + (Config.HEART_RENDERER.get() != HeartRenderer.NO_MAX && maxHealth > 20 ? 1 : 0);
+    int left = graphics.guiWidth() / 2 - 91;
+    int y = graphics.guiHeight() - 39 - ROW_HEIGHT - (!compactAbsorption && absorb > 0 ? absorptionOffset : 0);
+    for (int i = 0; i < 10; i++) {
+      int x = left + i * 8;
+      Identifier sprite = i * 2 + 1 < armor ? ARMOR_FULL_SPRITE : i * 2 + 1 == armor ? ARMOR_HALF_SPRITE : ARMOR_EMPTY_SPRITE;
+      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 9, 9);
+    }
+    return true;
+  }
+
+  /**
+   * Draws the health bar. Based off the game's Hud#extractPlayerHealth
+   * @return true if drawn, false to draw the game's own
+   */
+  public boolean renderHealthbar(GuiGraphicsExtractor graphics) {
+    HeartRenderer renderer = Config.HEART_RENDERER.get();
+    Player player = activePlayer();
+    if (player == null) {
+      return false;
+    }
+
+    Profiler.get().push("health");
+
+    // based on the top of Hud#extractPlayerHealth
+    int tickCount = this.mc.gui.hud.getGuiTicks();
     int health = Mth.ceil(player.getHealth());
     boolean highlight = this.healthBlinkTime > tickCount && (this.healthBlinkTime - tickCount) / 3L % 2L == 1L;
 
     long systemTime = Util.getMillis();
-    if (player.invulnerableTime > 0) {
+    if (player.damageCooldownTime > 0) {
       if (health < this.lastHealth) {
         this.lastHealthTime = systemTime;
         this.healthBlinkTime = tickCount + 20;
@@ -115,10 +166,9 @@ public class ExtraHeartRenderHandler {
     int displayHealth = this.displayHealth;
     this.rand.setSeed(tickCount * 312871L);
 
-    // setup window size
-    Window window = this.mc.getWindow();
-    int left = window.getGuiScaledWidth() / 2 - 91;
-    int top = window.getGuiScaledHeight() - mc.gui.leftHeight;
+    // same place as the game's health bar
+    int left = graphics.guiWidth() / 2 - 91;
+    int top = graphics.guiHeight() - 39;
 
     // grab max health as the max of it or the health we will display
     // cap it to 20, as this just determines heart count
@@ -171,8 +221,6 @@ public class ExtraHeartRenderHandler {
     boolean compactAbsorption = showHearts < 10 && absorb <= 2 * (10 - showHearts);
 
     // time to draw heart backgrounds
-    GuiGraphics graphics = event.getGuiGraphics();
-
     // render max health backgrounds
     int absorptionOffset = ROW_HEIGHT;
     setOffsets(0, showHearts, wiggle, regen);
@@ -217,17 +265,9 @@ public class ExtraHeartRenderHandler {
       renderHearts(graphics, left, top - absorptionOffset, absorpOffset, absorb, 10);
     }
 
-    // prepare the GUI for the event
-    mc.gui.leftHeight += ROW_HEIGHT;
-    if (!compactAbsorption && absorb > 0) {
-      mc.gui.leftHeight += absorptionOffset;
-    }
-
-    event.setCanceled(true);
-    RenderSystem.disableBlend();
-    this.mc.getProfiler().pop();
-    //noinspection UnstableApiUsage  I do what I want (more accurately, we override the renderer but want to let others still respond in post)
-    NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Post(graphics, event.getPartialTick(), event.getName(), event.getLayer()));
+    // the armor bar is placed above these rows by renderArmor
+    Profiler.get().pop();
+    return true;
   }
 
   /** Computes the color U offset for a given heart index */
@@ -245,7 +285,7 @@ public class ExtraHeartRenderHandler {
    * @param count        Number to render
    * @param indexOffset  Heart to raise for regen
    */
-  private void renderHearts(GuiGraphics graphics, int x, int y, int heartOffset, int count, int indexOffset) {
+  private void renderHearts(GuiGraphicsExtractor graphics, int x, int y, int heartOffset, int count, int indexOffset) {
     int heartsTopColor = (count % 20) / 2;
     int heartIndex = count / 20;
     // if we have 1 full non-vanilla row, render the right side hearts
@@ -266,7 +306,7 @@ public class ExtraHeartRenderHandler {
    * @param current     Current to render
    * @param last        Number previous tick
    */
-  private void renderHeartsWithDamage(GuiGraphics graphics, int x, int y, int heartOffset, int current, int last) {
+  private void renderHeartsWithDamage(GuiGraphicsExtractor graphics, int x, int y, int heartOffset, int current, int last) {
     int currentTopRow = current % 20;
     int currentRight = currentTopRow / 2;
     int lastTopRow = last % 20;
@@ -326,14 +366,14 @@ public class ExtraHeartRenderHandler {
    * @param end         Above the last heart to renderer
    * @param half        If true, renders an extra half heart
    */
-  private void renderHeartRow(GuiGraphics graphics, int x, int y, int indexOffset, int uOffset, int vOffset, int start, int end, boolean half) {
+  private void renderHeartRow(GuiGraphicsExtractor graphics, int x, int y, int indexOffset, int uOffset, int vOffset, int start, int end, boolean half) {
     // draw full hearts
     for (int i = start; i < end; i += 1) {
-      graphics.blit(ICON_HEARTS, x + HEART_OFFSET * i, y + offsets[i + indexOffset], uOffset, vOffset, HEART_SIZE, HEART_SIZE);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_HEARTS, x + HEART_OFFSET * i, y + offsets[i + indexOffset], uOffset, vOffset, HEART_SIZE, HEART_SIZE, 256, 256);
     }
     // draw half heart
     if (half) {
-      graphics.blit(ICON_HEARTS, x + HEART_OFFSET * end, y + offsets[end + indexOffset], uOffset + HEART_SIZE, vOffset, HEART_SIZE, HEART_SIZE);
+      graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_HEARTS, x + HEART_OFFSET * end, y + offsets[end + indexOffset], uOffset + HEART_SIZE, vOffset, HEART_SIZE, HEART_SIZE, 256, 256);
     }
   }
 

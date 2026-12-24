@@ -6,15 +6,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import com.jaymostinkering.neo.client.model.data.ModelData;
 import org.apache.commons.lang3.math.NumberUtils;
 import slimeknights.mantle.Mantle;
 
@@ -46,12 +49,12 @@ public class TextureColorHelper {
       SpriteContents contents = sprite.contents();
       for (int x = 0; x < contents.width(); x++) {
         for (int y = 0; y < contents.height(); y++) {
-          int argb = sprite.getPixelRGBA(0, x, y);
-          // integer is in format of 0xAABBGGRR
-          int cr = argb & 0xFF;
-          int cg = argb >> 8 & 0xFF;
-          int cb = argb >> 16 & 0xFF;
-          int ca = argb >> 24 & 0xFF;
+          // first frame of the sprite's own image, kept by the atlas while it is loaded
+          int argb = contents.originalImage.getPixel(x, y);
+          int cr = ARGB.red(argb);
+          int cg = ARGB.green(argb);
+          int cb = ARGB.blue(argb);
+          int ca = ARGB.alpha(argb);
           if (ca > 0x7F && NumberUtils.max(cr, cg, cb) > 0x1F) {
             Color.RGBtoHSB(ca, cr, cg, hsb);
             float weight = hsb[1];
@@ -79,7 +82,7 @@ public class TextureColorHelper {
   /** Getter mapping a block sprite texture to a single average color */
   private static final ToIntFunction<Identifier> COMPUTE_SPRITE_COLOR = key -> {
     Minecraft mc = Minecraft.getInstance();
-    TextureAtlasSprite sprite = mc.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(key);
+    TextureAtlasSprite sprite = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(key);
     //noinspection ConstantValue  eh, its better to be safe
     if (sprite == null || sprite.contents().name() == MissingTextureAtlasSprite.getLocation()) {
       return -1;
@@ -92,7 +95,7 @@ public class TextureColorHelper {
     return SPRITE_CACHE.computeIfAbsent(texture, COMPUTE_SPRITE_COLOR);
   }
 
-  /** Gets the color for the given sprite. Should be from {@link InventoryMenu#BLOCK_ATLAS} */
+  /** Gets the color for the given sprite, from the block or item atlas */
   public static int getAverageColor(TextureAtlasSprite sprite) {
     Identifier name = sprite.contents().name();
     if (SPRITE_CACHE.containsKey(name)) {
@@ -108,12 +111,13 @@ public class TextureColorHelper {
 
   /** Computes the color for an item based on the particle icon */
   private static final ToIntFunction<Item> COMPUTE_ITEM_COLOR = item -> {
-    Minecraft mc = Minecraft.getInstance();
-    BakedModel model = mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0);
-    if (model == mc.getModelManager().getMissingModel()) {
+    ItemStackRenderState state = new ItemStackRenderState();
+    Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, new ItemStack(item), ItemDisplayContext.GUI, null, null, 0);
+    Material.Baked particle = state.pickParticleMaterial(RandomSource.create(0));
+    if (particle == null || particle.sprite().contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
       return -1;
     }
-    return getAverageColor(model.getParticleIcon(ModelData.EMPTY));
+    return getAverageColor(particle.sprite());
   };
 
   /** Gets the average color of an item's default particle icon */
@@ -123,12 +127,11 @@ public class TextureColorHelper {
 
   /** Computes the color for an item based on the particle icon */
   private static final ToIntFunction<Block> COMPUTE_BLOCK_COLOR = block -> {
-    Minecraft mc = Minecraft.getInstance();
-    BakedModel model = mc.getBlockRenderer().getBlockModel(block.defaultBlockState());
-    if (model == mc.getModelManager().getMissingModel()) {
+    TextureAtlasSprite particle = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState()).sprite();
+    if (particle.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
       return -1;
     }
-    return getAverageColor(model.getParticleIcon(ModelData.EMPTY));
+    return getAverageColor(particle);
   };
 
   /** Gets the average color of an blocks default particle icon */

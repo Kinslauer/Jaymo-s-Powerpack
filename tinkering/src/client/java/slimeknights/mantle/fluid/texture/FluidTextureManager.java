@@ -1,15 +1,23 @@
 package slimeknights.mantle.fluid.texture;
 
+import com.jaymostinkering.neo.client.extensions.common.ClientFluidHooks;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.util.Unit;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.server.packs.resources.Resource;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import com.jaymostinkering.neo.client.event.RegisterClientReloadListenersEvent;
 import com.jaymostinkering.neo.fluids.FluidType;
 import com.jaymostinkering.neo.registries.NeoForgeRegistries;
 import slimeknights.mantle.Mantle;
-import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
@@ -18,7 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Manager for handling fluid textures */
-public class FluidTextureManager implements IEarlySafeManagerReloadListener {
+public class FluidTextureManager implements PreparableReloadListener {
   /** Folder containing the logic */
   public static final String FOLDER = "mantle/fluid_texture";
 
@@ -39,12 +47,34 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     event.registerReloadListener(INSTANCE);
   }
 
+  /**
+   * Reads the textures before any reload work starts, so the world's fluid models, baked during the reload, use them.
+   * The files are small, so reading them on the main thread costs little.
+   */
   @Override
-  public void onReloadSafe(ResourceManager resourceManager) {
+  public void prepareSharedState(SharedState state) {
+    load(state.resourceManager());
+    ClientFluidHooks.refreshWorldModels();
+  }
+
+  @Override
+  public CompletableFuture<Void> reload(SharedState state, Executor backgroundExecutor, PreparationBarrier barrier, Executor gameExecutor) {
+    return barrier.wait(Unit.INSTANCE).thenRun(() -> {});
+  }
+
+  private void load(ResourceManager resourceManager) {
     long time = System.nanoTime();
     // fetch JSONs
     Map<Identifier,JsonElement> jsons = new HashMap<>();
-    SimpleJsonResourceReloadListener.scanDirectory(resourceManager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    FileToIdConverter lister = FileToIdConverter.json(FOLDER);
+    for (Map.Entry<Identifier, Resource> file : lister.listMatchingResources(resourceManager).entrySet()) {
+      Identifier id = lister.fileToId(file.getKey());
+      try (Reader reader = file.getValue().openAsReader()) {
+        jsons.put(id, JsonParser.parseReader(reader));
+      } catch (IOException | RuntimeException e) {
+        Mantle.logger.error("Failed to read fluid texture {}", id, e);
+      }
+    }
 
     // start building fluid type map
     Map<FluidType, FluidTexture> map = new HashMap<>();
@@ -52,12 +82,13 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     for (Map.Entry<Identifier,JsonElement> entry : jsons.entrySet()) {
       Identifier id = entry.getKey();
       // first step is to find the matching fluid type, if there is none ignore the file
-      if (!NeoForgeRegistries.FLUID_TYPES.containsKey(id)) {
+      FluidType type = NeoForgeRegistries.FLUID_TYPES.getValue(id);
+      if (type == null) {
         Mantle.logger.debug("Ignoring fluid texture {} as no fluid type exists with that name", id);
       } else {
         try {
           // parse it if valid
-          map.put(NeoForgeRegistries.FLUID_TYPES.get(id), FluidTexture.deserialize(GsonHelper.convertToJsonObject(entry.getValue(), "fluid_texture")));
+          map.put(type, FluidTexture.deserialize(GsonHelper.convertToJsonObject(entry.getValue(), "fluid_texture")));
         } catch (RuntimeException e) {
           Mantle.logger.error("Failed to deserialize fluid texture {}", id, e);
         }

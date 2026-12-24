@@ -43,7 +43,7 @@ public record SizedIngredient(Ingredient ingredient, int count) {
 
   /** The matching stacks at this count */
   public ItemStack[] getItems() {
-    return ingredient.items().map(item -> new ItemStack(item, count)).toArray(ItemStack[]::new);
+    return IngredientStacks.of(ingredient).stream().map(stack -> stack.copyWithCount(count)).toArray(ItemStack[]::new);
   }
 
   @Override

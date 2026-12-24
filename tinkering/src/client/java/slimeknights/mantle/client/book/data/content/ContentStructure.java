@@ -58,7 +58,7 @@ public class ContentStructure extends PageContent {
 
     try {
       CompoundTag compoundnbt = NbtIo.readCompressed(resource.open(), NbtAccounter.unlimitedHeap());
-      this.template.load(BuiltInRegistries.BLOCK.asLookup(), compoundnbt);
+      this.template.load(BuiltInRegistries.BLOCK, compoundnbt);
     } catch (IOException e) {
       Mantle.logger.error("Failed to load structure from {}", location, e);
       return;

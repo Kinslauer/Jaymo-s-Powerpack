@@ -1,6 +1,7 @@
 package slimeknights.mantle.client.screen.element;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /** Repositionable element represented by a texture with position internally. */
@@ -20,12 +21,12 @@ public record TextureElement(Identifier texture, int u, int v, int width, int he
   }
 
   @Override
-  public void draw(GuiGraphics graphics, int xPos, int yPos, int blitOffset) {
-    graphics.blit(texture, xPos, yPos, blitOffset, this.u, this.v, this.width, this.height, this.texWidth, this.texHeight);
+  public void draw(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset) {
+    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, xPos, yPos, this.u, this.v, this.width, this.height, this.texWidth, this.texHeight);
   }
 
   @Override
-  public void drawInternal(GuiGraphics graphics, int xPos, int yPos, int blitOffset, int uOffset, int vOffset, int width, int height) {
-    graphics.blit(texture, xPos, yPos, blitOffset, this.u + uOffset, this.v + vOffset, width, height, this.texWidth, this.texHeight);
+  public void drawInternal(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset, int uOffset, int vOffset, int width, int height) {
+    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, xPos, yPos, this.u + uOffset, this.v + vOffset, width, height, this.texWidth, this.texHeight);
   }
 }

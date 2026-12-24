@@ -1,15 +1,14 @@
 package slimeknights.mantle.fluid.texture;
 
-import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.FogRenderer.FogMode;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import com.jaymostinkering.neo.client.extensions.common.IClientFluidTypeExtensions;
 import com.jaymostinkering.neo.fluids.FluidType;
 import org.joml.Vector3f;
@@ -51,11 +50,11 @@ public class ClientTextureFluidType implements IClientFluidTypeExtensions {
   }
 
   @Override
-  public void renderOverlay(Minecraft mc, PoseStack poseStack) {
+  public void renderOverlay(Minecraft mc, PoseStack poseStack, SubmitNodeCollector collector) {
     FluidTexture data = FluidTextureManager.getData(type);
     Identifier camera = data.camera();
     if (camera != null) {
-      FluidRenderer.renderCamera(mc, poseStack, camera, data.cameraOpacity(), data.color());
+      FluidRenderer.renderCamera(mc, poseStack, collector, camera, data.cameraOpacity(), data.color());
     }
   }
 
@@ -66,7 +65,7 @@ public class ClientTextureFluidType implements IClientFluidTypeExtensions {
     if (fluidColor != -1) {
       // cache the vector for fog color to reduce computation time
       if (fogColor == null) {
-        fogColor = new Vector3f(FastColor.ARGB32.red(fluidColor) / 255f, FastColor.ARGB32.green(fluidColor) / 255f, FastColor.ARGB32.blue(fluidColor) / 255f);
+        fogColor = new Vector3f(ARGB.red(fluidColor) / 255f, ARGB.green(fluidColor) / 255f, ARGB.blue(fluidColor) / 255f);
       }
       fluidFogColor.x *= fogColor.x;
       fluidFogColor.y *= fogColor.y;
@@ -76,21 +75,14 @@ public class ClientTextureFluidType implements IClientFluidTypeExtensions {
   }
 
   @Override
-  public void modifyFogRender(Camera camera, FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
+  public void modifyFogRender(Camera camera, FogData fog, float renderDistance, float partialTick) {
     FluidTexture data = FluidTextureManager.getData(type);
-    FogShape overrideShape = data.fogShape();
-    if (overrideShape != null) {
-      if (overrideShape != shape) {
-        RenderSystem.setShaderFogShape(overrideShape);
-      }
-      float start = data.fogStart();
-      if (start < nearDistance) {
-        RenderSystem.setShaderFogStart(start);
-      }
-      float end = data.fogEnd();
-      if (end < farDistance) {
-        RenderSystem.setShaderFogEnd(end);
-      }
+    if (data.fogShape() != null) {
+      // same as lava: the fluid's fog also hides the sky and clouds
+      fog.environmentalStart = Math.min(fog.environmentalStart, data.fogStart());
+      fog.environmentalEnd = Math.min(fog.environmentalEnd, data.fogEnd());
+      fog.skyEnd = Math.min(fog.skyEnd, fog.environmentalEnd);
+      fog.cloudEnd = Math.min(fog.cloudEnd, fog.environmentalEnd);
     }
   }
 }

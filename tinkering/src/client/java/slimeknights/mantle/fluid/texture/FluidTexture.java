@@ -2,7 +2,6 @@ package slimeknights.mantle.fluid.texture;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import com.mojang.blaze3d.shaders.FogShape;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,6 +23,12 @@ import java.util.Objects;
 @Data
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public final class FluidTexture {
+  /**
+   * Fog shape named in fluid texture files. Fog in 26.3 has a single shape, so this only marks that the fluid has fog of
+   * its own; the start and end distances are what change it.
+   */
+  public enum FogShape { SPHERE, CYLINDER }
+
   private static final EnumLoadable<FogShape> FOG_SHAPE_LOADABLE = new EnumLoadable<>(FogShape.class);
 
   private final Identifier still;

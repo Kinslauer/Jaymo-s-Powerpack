@@ -1,193 +1,121 @@
-// Credit to Immersive Engineering and blusunrize for this class
+// Credit to Immersive Engineering and blusunrize for the original fake world this replaces
 // See: https://github.com/BluSunrize/ImmersiveEngineering/blob/1.18/src/main/java/blusunrize/immersiveengineering/common/util/fakeworld/TemplateWorld.java
 package slimeknights.mantle.client.book.structure.level;
 
-import lombok.Getter;
-import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.profiling.InactiveProfiler;
-import net.minecraft.world.TickRateManager;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
-import net.minecraft.world.level.entity.LevelEntityGetter;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gameevent.GameEvent.Context;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.saveddata.maps.MapId;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.ticks.BlackholeTickAccess;
-import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.material.FluidState;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
- * World implementation for the book structures
+ * The blocks of a book structure, read by the block renderer while drawing the structure. Blocks hidden by the
+ * predicate (the layer and step-through views) read as air, so their neighbours draw their faces. Everything is fully
+ * lit, in plains colours.
+ * <p>
+ * This used to be a whole fake level; drawing blocks only needs a block and tint getter now.
  */
-@SuppressWarnings("UnstableApiUsage")
-public class TemplateLevel extends Level {
-  private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
-  @Getter
-  private final Scoreboard scoreboard = new Scoreboard();
-  @Getter
-  private final RecipeManager recipeManager;
-  @Getter @Accessors(fluent = true)
-  private final TickRateManager tickRateManager = new TickRateManager();
-  @Getter
-  private final TemplateChunkSource chunkSource;
-  @Getter @Accessors(fluent = true)
-  private final PotionBrewing potionBrewing;
+public class TemplateLevel implements BlockAndTintGetter {
+  private final Map<BlockPos, StructureBlockInfo> blocks = new HashMap<>();
+  private final Map<BlockPos, BlockEntity> blockEntities = new HashMap<>();
+  private final Predicate<BlockPos> shouldShow;
+  @Nullable
+  private final Holder<Biome> biome;
+  private final int height;
 
   public TemplateLevel(List<StructureBlockInfo> blocks, Predicate<BlockPos> shouldShow) {
-    super(
-      FakeLevelData.INSTANCE, Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
-      Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      () -> InactiveProfiler.INSTANCE, true, false, 0, 0
-    );
-    this.recipeManager = new RecipeManager(this.registryAccess());
-    this.potionBrewing = new PotionBrewing.Builder(FeatureFlagSet.of()).build();
-    this.chunkSource = new TemplateChunkSource(blocks, this, shouldShow);
+    this.shouldShow = shouldShow;
+    Minecraft minecraft = Minecraft.getInstance();
+    this.biome = minecraft.level == null ? null : minecraft.level.registryAccess().lookupOrThrow(Registries.BIOME).get(Biomes.PLAINS).orElse(null);
+    int height = 1;
+    for (StructureBlockInfo info : blocks) {
+      this.blocks.put(info.pos(), info);
+      height = Math.max(height, info.pos().getY() + 1);
+      // block entities carry the data some block models draw from, such as the texture of a retextured block
+      if (info.nbt() != null && minecraft.level != null) {
+        BlockEntity blockEntity = BlockEntity.loadStatic(info.pos(), info.state(), info.nbt(), minecraft.level.registryAccess());
+        if (blockEntity != null) {
+          this.blockEntities.put(info.pos(), blockEntity);
+        }
+      }
+    }
+    this.height = height;
   }
 
   @Override
-  public FeatureFlagSet enabledFeatures() {
-    return FeatureFlagSet.of();
-  }
-
-
-  /* Blocks */
-
-  @Override
-  public String gatherChunkSourceStats() {
-    return chunkSource.gatherStats();
-  }
-
-  @Override
-  public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
-    return registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+  public BlockState getBlockState(BlockPos pos) {
+    if (this.shouldShow.test(pos)) {
+      StructureBlockInfo info = this.blocks.get(pos);
+      if (info != null) {
+        return info.state();
+      }
+    }
+    return Blocks.VOID_AIR.defaultBlockState();
   }
 
   @Override
-  public void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, int flags) {}
-
-  @Override
-  public void destroyBlockProgress(int breakerId, BlockPos pos, int progress) {}
-
-  @Override
-  public float getShade(Direction direction, boolean shade) {
-    return 1;
+  public FluidState getFluidState(BlockPos pos) {
+    return getBlockState(pos).getFluidState();
   }
-
-
-  /* Time */
-
-  @Override
-  public float getDayTimeFraction() {
-    return 0;
-  }
-
-  @Override
-  public void setDayTimeFraction(float v) {}
-
-  @Override
-  public float getDayTimePerTick() {
-    return 0;
-  }
-
-  @Override
-  public void setDayTimePerTick(float v) {}
-
-
-  /* Ticks */
-
-  @Nonnull
-  @Override
-  public LevelTickAccess<Block> getBlockTicks() {
-    return BlackholeTickAccess.emptyLevelList();
-  }
-
-  @Nonnull
-  @Override
-  public LevelTickAccess<Fluid> getFluidTicks() {
-    return BlackholeTickAccess.emptyLevelList();
-  }
-
-
-  /* Entities */
 
   @Nullable
   @Override
-  public Entity getEntity(int id) {
-    return null;
+  public BlockEntity getBlockEntity(BlockPos pos) {
+    return this.shouldShow.test(pos) ? this.blockEntities.get(pos) : null;
   }
 
   @Override
-  public List<? extends Player> players() {
-    return List.of();
+  public int getHeight() {
+    return this.height;
   }
 
   @Override
-  protected LevelEntityGetter<Entity> getEntities() {
-    return FakeEntityGetter.INSTANCE;
+  public int getMinY() {
+    return 0;
   }
 
 
-  /* Maps. TODO: do we need this? */
+  /* Light and colour */
 
-  @Nullable
   @Override
-  public MapItemSavedData getMapData(MapId mapId) {
-    return this.maps.get(mapId);
+  public LevelLightEngine getLightEngine() {
+    return LevelLightEngine.EMPTY;
   }
 
   @Override
-  public void setMapData(MapId mapId, MapItemSavedData mapDataIn) {
-    this.maps.put(mapId, mapDataIn);
+  public int getBrightness(LightLayer layer, BlockPos pos) {
+    return 15;
   }
 
   @Override
-  public MapId getFreeMapId() {
-    return new MapId(this.maps.size());
+  public int getRawBrightness(BlockPos pos, int darkening) {
+    return 15;
   }
 
-
-  /* Sounds */
+  @Override
+  public CardinalLighting cardinalLighting() {
+    return CardinalLighting.DEFAULT;
+  }
 
   @Override
-  public void playSeededSound(@Nullable Player pPlayer, double pX, double pY, double pZ, Holder<SoundEvent> pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
-
-  @Override
-  public void playSeededSound(@Nullable Player pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
-
-
-  /* Events */
-
-  @Override
-  public void levelEvent(@Nullable Player player, int type, BlockPos pos, int data) {}
-
-  @Override
-  public void gameEvent(Holder<GameEvent> event, Vec3 position, Context context) {}
+  public int getBlockTint(BlockPos pos, ColorResolver color) {
+    return this.biome == null ? -1 : color.getColor(this.biome.value(), pos.getX(), pos.getZ());
+  }
 }

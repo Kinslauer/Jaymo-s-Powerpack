@@ -1,9 +1,9 @@
 package slimeknights.mantle.client.screen.book;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.StringUtils;
@@ -31,7 +31,7 @@ public class TextDataRenderer {
    * @param tooltip     List of tooltips to fill. Tooltips will be rendered in a separate hook.
    * @return the action if there's any
    */
-  public static String drawText(GuiGraphics graphics, int x, int y, int boxWidth, int boxHeight, TextData[] data, int mouseX, int mouseY, Font fr, List<Component> tooltip) {
+  public static String drawText(GuiGraphicsExtractor graphics, int x, int y, int boxWidth, int boxHeight, TextData[] data, int mouseX, int mouseY, Font fr, List<Component> tooltip) {
     String action = "";
 
     int atX = x;
@@ -67,7 +67,7 @@ public class TextDataRenderer {
       String modifiers = "";
 
       if (item.useOldColor) {
-        ChatFormatting colFormat = ChatFormatting.getByName(item.color);
+        ChatFormatting colFormat = TextData.formattingByName(item.color);
         if(colFormat != null) {
           modifiers += colFormat;
         } else {
@@ -164,7 +164,7 @@ public class TextDataRenderer {
       }
 
       if (atY >= y + boxHeight) {
-        graphics.drawString(fr, "...", atX, atY, 0, item.dropshadow);
+        graphics.text(fr, "...", atX, atY, 0xFF000000, item.dropshadow);
         break;
       }
       y = atY;
@@ -237,17 +237,25 @@ public class TextDataRenderer {
     return cropStringBySize(s, modifiers, width, Short.MAX_VALUE, width - fr.width(prefix), fr, 1.0f).length;
   }
 
+  /**
+   * Gives a text colour an alpha. Colours from book data are written without one (0x000000 for black), which the old
+   * font drew opaque; text with no alpha is not drawn at all now.
+   */
+  public static int textColor(int color) {
+    return (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
+  }
+
   //BEGIN METHODS FROM GUI
   //TODO: does this exist elsewhere now?
-  public static void drawScaledString(GuiGraphics graphics, Font font, String text, float x, float y, int color, boolean dropShadow, float scale) {
-    PoseStack poseStack = graphics.pose();
-    poseStack.pushPose();
-    poseStack.translate(x, y, 0);
-    poseStack.scale(scale, scale, 1F);
+  public static void drawScaledString(GuiGraphicsExtractor graphics, Font font, String text, float x, float y, int color, boolean dropShadow, float scale) {
+    Matrix3x2fStack poseStack = graphics.pose();
+    poseStack.pushMatrix();
+    poseStack.translate(x, y);
+    poseStack.scale(scale, scale);
 
-    graphics.drawString(font, text, 0, 0, color, dropShadow);
+    graphics.text(font, text, 0, 0, textColor(color), dropShadow);
 
-    poseStack.popPose();
+    poseStack.popMatrix();
   }
   //END METHODS FROM GUI
 }

@@ -29,9 +29,8 @@ public class ModelHelper {
    * @param block  Block to fetch
    * @return Texture name for the block
    */
-  @SuppressWarnings("deprecation")
   private static Identifier getParticleTextureInternal(Block block) {
-    TextureAtlasSprite particle = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(block.defaultBlockState()).getParticleIcon();
+    TextureAtlasSprite particle = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState()).sprite();
     //noinspection ConstantConditions  dumb mods returning null particle icons
     if (particle != null) {
       return particle.contents().name();

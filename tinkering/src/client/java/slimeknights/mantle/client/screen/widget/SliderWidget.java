@@ -2,7 +2,7 @@ package slimeknights.mantle.client.screen.widget;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import slimeknights.mantle.client.screen.element.ScreenElement;
 
@@ -106,7 +106,7 @@ public class SliderWidget extends Widget {
   }
 
   @Override
-  public void draw(GuiGraphics graphics) {
+  public void draw(GuiGraphicsExtractor graphics) {
     if (this.hidden) {
       return;
     }
