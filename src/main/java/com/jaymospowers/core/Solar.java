@@ -241,6 +241,25 @@ public final class Solar {
 	}
 
 	/**
+	 * The clock far world {@code world} turns by, read from {@code level} (any level: the clocks are kept for the whole server
+	 * and sent to every player): Rustfall, Glacia and Solmere have clocks of their own, which sleeping there moves on, so their
+	 * turn in deep space keeps step with the day on their ground. Every other world goes by {@code homeClock}.
+	 */
+	public static long ownClock(Level level, int world, long homeClock) {
+		ResourceKey<Level> dimension = switch (world) {
+			case ZFighterSpace.RUSTFALL -> RUSTFALL;
+			case ZFighterSpace.GLACIA -> GLACIA;
+			case ZFighterSpace.SOLMERE -> SOLMERE;
+			default -> null;
+		};
+		if (dimension == null) {
+			return homeClock;
+		}
+		return level.registryAccess().get(ResourceKey.create(Registries.WORLD_CLOCK, dimension.identifier()))
+			.map(clock -> level.clockManager().getInstance(clock).totalTicks()).orElse(homeClock);
+	}
+
+	/**
 	 * How far far world {@code world} has turned round its north-south line (radians, the way {@code atan2(x, z)} goes) at home
 	 * clock time {@code clock}, as {@link #turned} has it; NaN for a world that has no turn.
 	 */

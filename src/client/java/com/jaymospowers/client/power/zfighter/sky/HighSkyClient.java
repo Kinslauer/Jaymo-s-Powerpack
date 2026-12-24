@@ -296,7 +296,7 @@ public final class HighSkyClient {
 						continue;
 					}
 					Vec3 centre = SpaceFlight.planet(world);
-					far(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false, true, slide(world, centre, camera, clock, partial));
+					far(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false, true, slide(world, centre, camera, Solar.ownClock(level, world, clock), partial));
 				}
 				for (int i = 0; i < POD_WORLDS.length; i++) {
 					Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
@@ -305,7 +305,7 @@ public final class HighSkyClient {
 					if (centre != null && shown > 0) {
 						// the blue giant is a star: it shines, not lit
 						far(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, shown, false, POD_WORLDS[i] != ZFighterSpace.GIANT,
-							slide(POD_WORLDS[i], centre, camera, clock, partial));
+							slide(POD_WORLDS[i], centre, camera, Solar.ownClock(level, POD_WORLDS[i], clock), partial));
 					}
 				}
 				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
@@ -335,7 +335,7 @@ public final class HighSkyClient {
 			for (int world : FarMap.WORLDS) {
 				if (FarMapClient.ready(world)) {
 					Vec3 centre = SpaceFlight.planet(world);
-					double radius = SpaceFlight.radius(world), turned = spin(world, centre, clock, partial);
+					double radius = SpaceFlight.radius(world), turned = spin(world, centre, Solar.ownClock(level, world, clock), partial);
 					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(FarMapClient.id(world)),
 						(pose, buffer) -> farLand(buffer, pose, camera, centre, radius, turned, alpha));
 				}
