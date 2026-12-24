@@ -27,6 +27,7 @@
 			"com.jaymoskingdoms.SeatSiteTests",
 			"com.jaymoskingdoms.sailing.DeckTests",
 			"com.jaymoskingdoms.ShipLifeTests",
+			"com.jaymoskingdoms.StrikeTests",
 			"com.jaymoskingdoms.SolmereTests"
 		]
 	},

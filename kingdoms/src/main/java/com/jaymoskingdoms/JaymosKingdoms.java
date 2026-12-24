@@ -1485,6 +1485,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		ChasmTideborn.register();
 		IllagerHolds.register();
 		BlastMend.register();
+		// (Andy's destruction picks) a player's blasts on a town answered, and a seat's own plan
+		Strikes.register();
+		SeatPlans.register();
 		GlassMend.register();
 		Craters.register();
 		WardMend.register();

@@ -466,6 +466,30 @@ public final class Bounties {
 		}
 	}
 
+	/**
+	 * ({@link Strikes}, Andy's destruction pick m3) {@code f} has paid {@code emeralds} to mend what {@code player} wrecked there,
+	 * and puts the bill on them: their bounty there grows by that much ({@code cry}: the crime it's for), and a copy of the
+	 * notice finds its way to them by the post.
+	 */
+	static void bill(ServerPlayer player, ServerLevel level, Faction f, String cry, int emeralds) {
+		MinecraftServer server = level.getServer();
+		Faction court = court(server, f);
+		if (court == null || emeralds <= 0) {
+			return;
+		}
+		String persona = Identities.persona(player, f.id());
+		String target = Identities.suspectId(player, f.id()).toString();
+		Component shown = Identities.nameTo(player, f.id());
+		Bounty old = all(server).get(key(court.id(), target));
+		int price = Math.min(MOST, (old == null || old.dead() ? 0 : old.price()) + emeralds);
+		long now = level.getGameTime();
+		Optional<String> hunter = old == null || old.dead() ? Optional.empty() : old.hunter();
+		long taken = old == null || old.dead() ? 0L : old.taken();
+		put(server, new Bounty(target, true, persona != null, shown.getString(), court.id(), price, player.blockPosition(), cry, now, hunter, taken, false, false));
+		Post.report(player.getUUID(), Component.translatable("message.jaymoskingdoms.bounty.bill", f.name(), shown, coin(server, court.id(), emeralds),
+			coin(server, court.id(), price)));
+	}
+
 	// ---- whose bounty is whose -----------------------------------------------------------------------------------------
 
 	/** Every target id {@code player} answers for: their own, their bandit mask's, the mask they wear, and any mask known to be theirs. */

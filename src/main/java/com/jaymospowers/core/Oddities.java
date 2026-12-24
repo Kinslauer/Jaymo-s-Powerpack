@@ -59,6 +59,13 @@ public final class Oddities {
 		entity.addTag(PREFIX + kind);
 	}
 
+	/** Who brought {@code entity} about (a meteor's caster): Kingdoms' townsfolk can tie it to them, if they saw them call it. */
+	public static final String BY = "jaymospowers_by:";
+
+	public static void by(Entity entity, java.util.UUID who) {
+		entity.addTag(BY + who);
+	}
+
 	public static void unmark(Entity entity, String kind) {
 		entity.removeTag(PREFIX + kind);
 	}
