@@ -208,6 +208,14 @@ final class IllagerSites {
 		Map.entry("iceberg_shipwreck", new Plan("abandoned|pirates", WorldTiers.Tier.WILDLANDS, Mode.GARRISON, false, 4)),
 		Map.entry("iceberg_shipyard", new Plan("smugglers", WorldTiers.Tier.DREAD, Mode.GARRISON, false, 6)),
 		Map.entry("iceberg_site", new Plan("illagers", WorldTiers.Tier.DREAD, Mode.CAMP, false, 8)),
+		// Immersive Pillagers' places (Andy's pick 2026-12-23, "with our people put in and their loot";
+		// tools/immersive_pillagers_sites.py): his raider camp, its penned villager a captive's spot, and his three labs,
+		// the living evokers' (his undead's posts taken by living illagers). His buried remains have no plan: nobody
+		// lives in them, and their barrels and sand keep his remains loot (ours, with our key and notes).
+		Map.entry("raider_camp", new Plan("illagers", WorldTiers.Tier.BORDERLANDS, Mode.CAMP, true, 6)),
+		Map.entry("raider_lab", new Plan("illagers", WorldTiers.Tier.WILDLANDS, Mode.GARRISON, false, 6)),
+		Map.entry("desert_raider_lab", new Plan("illagers", WorldTiers.Tier.BORDERLANDS, Mode.GARRISON, false, 4)),
+		Map.entry("snow_raider_lab", new Plan("illagers", WorldTiers.Tier.BORDERLANDS, Mode.GARRISON, false, 4)),
 		Map.entry("tower_ruin", new Plan("abandoned", WorldTiers.Tier.BORDERLANDS, Mode.EMPTY, false, 0)),
 		Map.entry("ruined_church", new Plan("abandoned", WorldTiers.Tier.BORDERLANDS, Mode.EMPTY, false, 0)),
 		// Moog's Ocean Structures' boats (SeaSites): built by that mod, peopled here
@@ -226,6 +234,11 @@ final class IllagerSites {
 	static final String JUNK = "jaymoskingdoms:chests/illager_sites/unheld_";
 	/** A vault's junk (the arena's box), and what it holds once the place is held, whoever holds it. */
 	static final String VAULT_JUNK = JUNK + "vault", VAULT = "jaymoskingdoms:chests/illager_sites/arena_vault";
+	/**
+	 * An evoker's cache's junk (the Reinforced Chest in Immersive Pillagers' camp and labs): once the place is held it holds
+	 * a lab's cache ({@link IllagerBuildings#LAB_LOOT}) behind the labs' lock, a rusty key's ({@link RaiderGear#KEY_LEVEL}).
+	 */
+	static final String CACHE_JUNK = JUNK + "cache";
 
 	/**
 	 * A place whose people have moved in: its structure's path, its leader's post (its seat), its bounds, who lives
@@ -547,7 +560,8 @@ final class IllagerSites {
 		List<BlockPos> posts = new ArrayList<>();
 		StringBuilder kinds = new StringBuilder();
 		StructurePiece first = start.getPieces().isEmpty() ? null : start.getPieces().get(0);
-		SitePosts.Post[] template = SitePosts.POSTS.getOrDefault(path, ArenaPosts.POSTS.getOrDefault(path, new SitePosts.Post[0]));
+		SitePosts.Post[] template = SitePosts.POSTS.getOrDefault(path, ArenaPosts.POSTS.getOrDefault(path,
+			RaiderSitePosts.POSTS.getOrDefault(path, new SitePosts.Post[0])));
 		if (first instanceof PoolElementStructurePiece piece) {
 			Rotation rotation = piece.getRotation();
 			for (SitePosts.Post p : template) {
@@ -750,7 +764,15 @@ final class IllagerSites {
 				for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
 					if (be instanceof RandomizableContainerBlockEntity chest && box.isInside(be.getBlockPos()) && chest.getLootTable() != null
 						&& chest.getLootTable().identifier().toString().startsWith(JUNK)) {
-						boolean vault = chest.getLootTable().identifier().toString().equals(VAULT_JUNK);
+						String junk = chest.getLootTable().identifier().toString();
+						if (junk.equals(CACHE_JUNK)) {
+							long seed = random.nextLong();
+							chest.setLootTable(IllagerBuildings.LAB_LOOT, seed);
+							be.setAttached(Lockpicking.LOCK, new Lockpicking.Lock(true, Lockpicking.Kind.PIN.ordinal(), RaiderGear.KEY_LEVEL, seed));
+							be.setChanged();
+							continue;
+						}
+						boolean vault = junk.equals(VAULT_JUNK);
 						chest.setLootTable(vault ? ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(VAULT)) : key, random.nextLong());
 						be.setChanged();
 					}

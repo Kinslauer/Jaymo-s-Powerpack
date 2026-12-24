@@ -29922,3 +29922,78 @@ Andy: "anyone busy should not sit inactive like this, he is hiding in plain sigh
 - **Solmere's people** are villagers dressed in one uniform of three cuts (a long coat, a flying suit, old court dress): warriors with bronze plates, children without the bronze, the ruler in its colours turned round. Drawn by Codex.
 - **Three ships** fly between the round town, the great castle, the desert town, the white city and the harbour with crews of their own, and lie three minutes at each. Climb aboard by the ladders at her sides and ride along; her captain keeps the wheel. Kill him and she drifts, and it is three days before another crew takes her out.
 - For us: `SolmereShips`, `ZFighterFolk#solmeri`, `tools/castle_downloads/cut_ships.py`; a ship borne up whatever her cloth may have 12,000 blocks; `SolmeriTests`.
+
+## 0.24.97 (2026-12-24): Immersive Machinery joins the pack: steam towns dig, keep a storehouse bee and a field sheep; Tideborn sell the copperfin (#4046)
+
+- Andy's Immersive Machinery picks (2026-12-23). Conczin's Immersive Machinery 0.2.3 (GPL-3.0, his permission to port)
+  is ported to 26.3 as its own jar (`ports/immersive-machinery`, name kept, Conczin credited; it needs Immersive
+  Aircraft, which the pack already has). The tunnel digger's sound uses freesound.org sound 555048 by GregorQuendel
+  (CC BY 4.0), credited in the port's PORT.md and in the jar.
+- "Tunnel Digger" (m1): a steam town machine for mines. Steam town engineers sell the tunnel digger (and the iron drill
+  for it). What it digs goes into its hold, as it always did. Its tunnels can bring the roof down: now and then a block
+  it digs out of stone with stone overhead sets the roof shaking, the same cave-in as a player's pick, never two within
+  six blocks of each other.
+- "Bamboo Bee" (m2): kept for players. A steam town with two storehouse chests or more keeps a bamboo bee in its
+  storehouse, set to carry from the first chest to the others.
+- "Redstone Sheep" (m3): kept for players. Each steam town lays a small field on free deck (seven by seven, watered,
+  sown) and keeps a redstone sheep on it. The town keeps its boiler fed and empties its harvest into the storehouse.
+  Steam town tinkers sell the redstone mechanism for building your own.
+- A steam town's bee or sheep that goes missing (taken or killed) is replaced only after a day.
+- "Copperfin" (m4): Tideborn havens' fishermen sell the copperfin, for the drowned courts, sunken ships and wrecks.
+- Not played yet: none of the machines has been seen working in the pack.
+
+## 0.24.98 (2026-12-24): Steam town flyers keep to the Cloud Sea's own height (#4045)
+
+- The steam towns' gyrodyne patrols and cargo airships (they fly over the Cloud Sea, where the steam towns stand)
+  judged the ground under them by the whole world's height there, which over the Cloud Sea can be an Aether island
+  overhead. They would have climbed toward it instead of circling the town. They now read the ground of the band they
+  fly in, as the steam towns' own airships do, both where they appear and as they fly.
+- Not played: built only.
+
+## 0.24.99 (2026-12-24): Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (#4049)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 1. Conczin's Immersive Pillagers (GPL-3.0, his permission to port)
+  is carried into Kingdoms, credited in `licenses/immersive-pillagers/NOTICE`.
+- "Undead illager looks and voices" (p1): the Reaper's host (reaped pillagers, vindicators and evokers) now look like his
+  undead illagers: his model and skins, a quicker, jerkier stride, the vindicator drawing its axe only to fight and the
+  evoker holding what it has only while it casts. They speak with his idle, hurt and death sounds instead of a lowered
+  living illager's. (`client/reaped/ReapedModel`, `ReapedClient`, `reaped/ReapedVoices`; tools/gen_reaped.py no longer
+  writes the skins.)
+- "Item art" (p2): the blank/wanted poster, raider's horn, rusty key, evoker's notes and crude totem wear his item art.
+- "Reinforced Chest" (p3): the chest in an illager camp's lab is a Reinforced Chest, an iron-bound chest that shrugs off
+  blasts and never joins a neighbour. Its lock is the same as before: a rusty key turns it (with its own unlock sound),
+  or a lockpick picks it at the same level. Broken once open, it drops itself. (`ReinforcedChest`,
+  `client/ReinforcedChestRenderer`)
+- "His five documents" (p7): evoker's notes open as a book of his five papers (Military Doctrine, On Death, Experiment
+  Seven, Undeath, Totem Prototype), one a page. Every sheaf holds all five, so they still stack for the totem working,
+  and reading still teaches a little of the illager tongue once a day.
+- Built; not played.
+
+## 0.25.0 (2026-12-24): Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (#4050)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 2. Conczin's Immersive Pillagers (GPL-3.0, his permission to port),
+  credited in `licenses/immersive-pillagers/NOTICE`.
+- "His places" (p4): his raider camp (plains, meadows, light forests), raider lab (dark forest, old taigas), desert lab
+  and snow lab now stand in the world as illager sites. His blocks are kept; his mobs are swapped for posts of our own
+  illagers (a camp keeps a captive), held like the other illager sites by world tier, and his loot for ours. The labs'
+  iron-bound caches are Reinforced Chests with the lab's loot, locked: a rusty key or a lockpick at the same level.
+  His buried remains (five, and a desert one) lie under plains, meadows and deserts: a dig site with bones, a little
+  of the old illagers' things, now and then a rusty key or evoker's notes. (`IllagerSites`, `RaiderSitePosts`,
+  `tools/immersive_pillagers_sites.py`)
+- "Gyrodyne raiders" (p5): with Immersive Aircraft in the pack, about one illager hit squad in four comes with a gyrodyne
+  or two overhead, two pillagers to each: one flies, one shoots. One in three carries a rotary cannon on its turret,
+  the rest a heavy crossbow on the nose. They make runs at the player the squad came for and at whoever shoots at
+  them; a town's flyers go for them. Kill the pilot and it falls; climb in and it's yours. (`AircraftFlights`,
+  `SquadMounts`)
+- "Horns and drums" (p6, our own version and sounds): about half the hit squads come loud. One pillager slings a drum
+  and beats it with two bones as they march, quicker once they're on you; struck or crowded he takes his crossbow up.
+  Their leader blows a horn as the squad first comes into your sight and the charge as it closes. The horn calls are
+  new and our own (`tools/gen_squad_horn.py`); the drum is the camps' drum. (`SquadCalls`, client `WaistDrum`)
+- Built; not played.
+
+## 0.25.1 (2026-12-24): Sorcerer's air jump waits for its own press when the steampunk leggings' jet took this one (#4051)
+
+- With Immersive Armors' steampunk leggings on, a sorcerer's second jump no longer fires on the same press as the steam
+  jet: the jet's press is its own and the sorcerer's jump waits for the next (`client/SorcererJumpClient`, asking Jaymo's
+  Powers' `SteamThrustClient`).
+- Built; not played.

@@ -1,0 +1,103 @@
+package slimeknights.mantle.command;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
+import slimeknights.mantle.Mantle;
+
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Command to dump global loot modifiers */
+public class DumpLootModifiers {
+  /** Resource location of the global loot manager "tag" */
+  protected static final Identifier GLOBAL_LOOT_MODIFIERS = Identifier.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers.json");
+  /** Path for saving the loot modifiers */
+  private static final String LOOT_MODIFIER_PATH = GLOBAL_LOOT_MODIFIERS.getNamespace() + "/" + GLOBAL_LOOT_MODIFIERS.getPath();
+
+  // loot modifiers
+  private static final Component LOOT_MODIFIER_SUCCESS_LOG = Component.translatable("command.mantle.dump_loot_modifiers.success_log");
+
+  /**
+   * Registers this sub command with the root command
+   * @param subCommand  Command builder
+   */
+  public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
+    subCommand.requires(sender -> MantleCommand.PERMISSION_EDIT_SPAWN.check(sender.permissions()))
+              .then(Commands.literal("save").executes(source -> run(source, true)))
+              .then(Commands.literal("log").executes(source -> run(source, false)));
+  }
+
+
+  /** Runs the command, dumping the tag */
+  private static int run(CommandContext<CommandSourceStack> context, boolean saveFile) throws CommandSyntaxException {
+    List<Identifier> finalLocations = new ArrayList<>();
+    ResourceManager manager = context.getSource().getServer().getResourceManager();
+    // logic based on forge logic for reading loot managers
+    for (Resource resource : manager.getResourceStack(GLOBAL_LOOT_MODIFIERS)) {
+      try (Reader reader = resource.openAsReader()) {
+        JsonObject json = GsonHelper.fromJson(GeneratePackHelper.GSON, reader, JsonObject.class);
+        // replace: remove all lower
+        if (GsonHelper.getAsBoolean(json, "replace", false)) {
+          finalLocations.clear();
+        }
+        JsonArray entryList = GsonHelper.getAsJsonArray(json, "entries");
+        for (JsonElement entry : entryList) {
+          Identifier res = Identifier.tryParse(GsonHelper.convertToString(entry, "entry"));
+          if (res != null) {
+            finalLocations.remove(res);
+            finalLocations.add(res);
+          }
+        }
+      }
+      catch (RuntimeException | IOException ex) {
+        Mantle.logger.error("Couldn't read global loot modifier list {} in data pack {}", GLOBAL_LOOT_MODIFIERS, resource.sourcePackId(), ex);
+      }
+    }
+
+    // save the list as JSON
+    JsonArray entries = new JsonArray();
+    for (Identifier location : finalLocations) {
+      entries.add(location.toString());
+    }
+    JsonObject json = new JsonObject();
+    json.addProperty("replace", false);
+    json.add("entries", entries);
+
+    // if requested, save
+    if (saveFile) {
+      // save file
+      Path path = GeneratePackHelper.getDataDumpPath(context).resolve(LOOT_MODIFIER_PATH);
+      try {
+        Files.createDirectories(path.getParent());
+        try (BufferedWriter writer = Files.newBufferedWriter(path)) {
+          writer.write(GeneratePackHelper.GSON.toJson(json));
+        }
+      } catch (IOException ex) {
+        Mantle.logger.error("Couldn't save global loot manager to {}", path, ex);
+      }
+      context.getSource().sendSuccess(() -> Component.translatable("command.mantle.dump_loot_modifiers.success_save", GeneratePackHelper.getOutputComponent(path)), true);
+    } else {
+      // print to console
+      context.getSource().sendSuccess(() -> LOOT_MODIFIER_SUCCESS_LOG, true);
+      Mantle.logger.info("Dump of global loot modifiers:\n{}", GeneratePackHelper.GSON.toJson(json));
+    }
+    // return a number to finish
+    return finalLocations.size();
+  }
+}

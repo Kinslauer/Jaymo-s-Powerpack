@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "mantle:tag_filled",
+      "tag": "c:bottles/splash"
+    }
+  ],
+  "type": "mantle:fill_item",
+  "fluid": {
+    "amount": 500,
+    "tag": "c:water"
+  },
+  "input": {
+    "tag": "c:bottles/splash"
+  },
+  "result": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    },
+    "item": "minecraft:splash_potion"
+  }
+}

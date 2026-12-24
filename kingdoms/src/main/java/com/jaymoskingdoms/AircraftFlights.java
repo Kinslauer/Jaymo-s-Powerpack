@@ -35,6 +35,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,6 +60,11 @@ import org.jspecify.annotations.Nullable;
  * under way with a player about take on a wing: a gyrodyne, or a warship one time in three. It keeps station off her
  * quarter and goes for what she's fighting (or what's in its own reach: for the pirates any player, the realm's
  * flyers and its patrol; for the realm the pirates and theirs). With her gone it makes for home.</li>
+ * <li><b>Raiders</b> (Immersive Pillagers' pick p5): now and then an illager hit squad ({@link SquadMounts}) comes
+ * with a gyrodyne or two overhead, a pillager at the controls and one behind him; one in three carries a rotary cannon
+ * on its turret, the rest a heavy crossbow on the nose. They make runs at the player the squad came for (and at
+ * whoever shoots at them); a town's flyers go for them as they would pirates. Without that player they circle where
+ * the squad mustered.</li>
  * <li><b>Heraldry</b> (a13): a realm's or town's craft fly its banner and its colour on bag and hull; a pirate's are
  * black with a skull banner. A player's own craft fly whatever banner they hang, as Conczin made them.</li>
  * </ul>
@@ -117,13 +123,20 @@ public final class AircraftFlights {
 	static final int GRUDGE = 400;
 
 	/** What a flight is. */
-	static final String PATROL = "patrol", CARGO = "cargo", WING = "wing";
+	static final String PATROL = "patrol", CARGO = "cargo", WING = "wing", RAID = "raid";
+	/** A raid flight's side (it is no ship's crew). */
+	static final String RAIDERS = "RAIDER";
+	/** How high over the squad a raider's gyrodyne starts; how often it carries a rotary cannon; the cannon's shots apart. */
+	static final double RAID_UP = 24.0;
+	static final float CANNON_CHANCE = 1.0F / 3.0F;
+	static final long CANNON_GAP = 10L;
 	/** A cargo airship's legs: coming in, hanging over the bell, going on. */
 	static final int IN = 0, HANG = 1, ON = 2;
 
 	/**
 	 * A craft's flight: its key (one flight of each key at a time), what it is, its side, its faction, the place it
-	 * guards or is bound for, where it goes on to, its leg and since when, the ship it flies wing to.
+	 * guards or is bound for, where it goes on to, its leg and since when, the ship it flies wing to (for a raid, the
+	 * player it has come for).
 	 */
 	record Flight(String key, String kind, String side, int faction, Vec3 home, Vec3 dest, int leg, long since,
 			Optional<UUID> mother) {
@@ -311,7 +324,7 @@ public final class AircraftFlights {
 		if (!level.isPositionEntityTicking(column)) {
 			return null;
 		}
-		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+		int ground = Stacked.top(level, Heightmap.Types.MOTION_BLOCKING, x, z, Mth.floor(centre.y));
 		Vec3 at = new Vec3(x + 0.5, Math.max(ground + CLEAR, centre.y + up), z + 0.5);
 		return Raids.playerNear(level, BlockPos.containing(at), LAUNCH_HIDE) ? null : at;
 	}
@@ -398,6 +411,81 @@ public final class AircraftFlights {
 		engine(craft, 1.0F);
 		JaymosKingdoms.LOGGER.debug("{} put out a {} ({})", faction.name(), type, f.key());
 		return craft;
+	}
+
+	/**
+	 * (From {@link SquadMounts}) Puts {@code crew} (a pilot, and his gunner if there are two) in a gyrodyne of the hit
+	 * squad's, {@link #RAID_UP} blocks over the pilot, come for {@code wanted}. False (and nobody moved) if it couldn't be.
+	 */
+	static boolean raider(ServerLevel level, List<Mob> crew, ServerPlayer wanted, RandomSource random) {
+		if (!AircraftCompat.LOADED || crew.isEmpty()) {
+			return false;
+		}
+		EntityType<?> kind = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath(AircraftCompat.MOD, "gyrodyne")).orElse(null);
+		Entity craft = kind == null ? null : kind.create(level, EntitySpawnReason.EVENT);
+		if (craft == null) {
+			return false;
+		}
+		Mob first = crew.getFirst();
+		Vec3 at = first.position().add(0.0, RAID_UP, 0.0);
+		craft.snapTo(at.x, at.y, at.z, first.getYRot(), 0.0F);
+		if (!level.noCollision(craft)) {
+			craft.discard();
+			return false;
+		}
+		String key = RAID + ":" + craft.getUUID();
+		craft.setAttached(FLIGHT, new Flight(key, RAID, RAIDERS, -1, first.position(), wanted.position(), 0, level.getGameTime(),
+			Optional.of(wanted.getUUID())));
+		stockRaider(level, craft, random.nextFloat() < CANNON_CHANCE);
+		if (!level.addFreshEntity(craft)) {
+			return false;
+		}
+		for (Mob m : crew) {
+			m.setAttached(PILOT, key);
+			m.setPersistenceRequired();
+			m.startRiding(craft, true, false);
+		}
+		LIVE.put(key, craft.getUUID());
+		engine(craft, 1.0F);
+		return true;
+	}
+
+	/** A raider's stores: coke, a rotary cannon (and powder for it) or a heavy crossbow (and arrows), the illagers' banner, grey. */
+	private static void stockRaider(ServerLevel level, Entity craft, boolean cannon) {
+		if (!(craft instanceof Container hold)) {
+			return;
+		}
+		for (int i : slots(craft, "boiler")) {
+			hold.setItem(i, coke(32));
+		}
+		for (int i : slots(craft, "weapon")) {
+			hold.setItem(i, item(cannon ? "rotary_cannon" : "heavy_crossbow"));
+		}
+		List<Integer> stores = slots(craft, "inventory");
+		if (!stores.isEmpty()) {
+			hold.setItem(stores.getFirst(), cannon ? new ItemStack(Items.GUNPOWDER, 16) : new ItemStack(Items.ARROW, 32));
+		}
+		ItemStack banner = Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN));
+		for (int i : slots(craft, "banner")) {
+			hold.setItem(i, banner.copy());
+		}
+		for (int i : slots(craft, "dye")) {
+			hold.setItem(i, new ItemStack(Items.DYE.pick(DyeColor.GRAY)));
+		}
+		dye(craft, DyeColor.GRAY.getTextureDiffuseColor() & 0xFFFFFF);
+	}
+
+	/** Whether its weapon slot holds a rotary cannon. */
+	private static boolean cannon(Entity craft) {
+		if (!(craft instanceof Container hold)) {
+			return false;
+		}
+		for (int i : slots(craft, "weapon")) {
+			if (Identifier.fromNamespaceAndPath(AircraftCompat.MOD, "rotary_cannon").equals(BuiltInRegistries.ITEM.getKey(hold.getItem(i).getItem()))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** One of {@code faction}'s folk (with MCA, one of its villagers in the gear for it) aboard {@code craft}; null if one couldn't be. */
@@ -593,6 +681,21 @@ public final class AircraftFlights {
 					s.aimY = f.home().y + ROUND_UP;
 				}
 			}
+			case RAID -> {
+				Entity wanted = f.mother().map(level::getEntity).orElse(null);
+				Entity foe = wanted != null && foe(f, craft, wanted) && wanted.distanceToSqr(craft) < LEASH * LEASH ? wanted : null;
+				if (foe == null) {
+					foe = foe(level, craft, f, s, pilot, wanted != null ? wanted.position() : f.home());
+				}
+				if (foe != null) {
+					attack(craft, s, foe, true, now);
+				} else {
+					s.foe = null;
+					s.fighting = false;
+					s.aim = circling(craft, f.home(), ROUND);
+					s.aimY = f.home().y + ROUND_UP;
+				}
+			}
 			default -> {
 				Entity foe = foe(level, craft, f, s, pilot, f.home());
 				if (foe != null) {
@@ -699,6 +802,12 @@ public final class AircraftFlights {
 			return false;
 		}
 		Flight theirs = e.getAttached(FLIGHT);
+		if (RAID.equals(f.kind())) {
+			if (e instanceof ServerPlayer p) {
+				return !p.isCreative() && !p.isSpectator() && f.mother().filter(p.getUUID()::equals).isPresent();
+			}
+			return theirs != null && !theirs.pirate() && !RAID.equals(theirs.kind());
+		}
 		if (f.pirate()) {
 			if (e instanceof ServerPlayer p) {
 				return !p.isCreative() && !p.isSpectator();
@@ -709,7 +818,7 @@ public final class AircraftFlights {
 			return e instanceof Ship sh && sh.crew != null && SkyShips.PATROL.equals(sh.crew.flag);
 		}
 		if (theirs != null) {
-			return theirs.pirate();
+			return theirs.pirate() || RAID.equals(theirs.kind());
 		}
 		return e instanceof Ship sh && sh.crew != null && SkyShips.PIRATE.equals(sh.crew.flag);
 	}
@@ -746,6 +855,13 @@ public final class AircraftFlights {
 				return;
 			}
 			s.nextSide = now + SIDE_GAP;
+		} else if (cannon(craft)) {
+			// a rotary cannon on the turret behind: the gunner swings it round, and it fires quick
+			float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F;
+			gunner.setYRot(yaw);
+			gunner.setYHeadRot(yaw);
+			gunner.setXRot((float) -(Mth.atan2(way.y, Math.hypot(way.x, way.z)) * Mth.RAD_TO_DEG));
+			s.nextShot = now + CANNON_GAP;
 		} else {
 			Vec3 nose = Vec3.directionFromRotation(0.0F, craft.getYRot());
 			double flatDot = (nose.x * way.x + nose.z * way.z) / Math.max(1.0E-4, Math.hypot(way.x, way.z));
@@ -766,14 +882,14 @@ public final class AircraftFlights {
 		}
 	}
 
-	/** The highest ground under it and ahead (8, 16 and 24 blocks), in loaded chunks only. */
+	/** The highest ground under it and ahead (8, 16 and 24 blocks), in loaded chunks only; over the Cloud Sea, the clouds and decks under it, not an Aether island overhead ({@link Stacked#top}). */
 	private static double ground(ServerLevel level, Entity craft) {
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, craft.getYRot());
 		double top = Double.NEGATIVE_INFINITY;
 		for (int k = 0; k <= 24; k += 8) {
 			int x = Mth.floor(craft.getX() + ahead.x * k), z = Mth.floor(craft.getZ() + ahead.z * k);
 			if (level.hasChunk(x >> 4, z >> 4)) {
-				top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
+				top = Math.max(top, Stacked.top(level, Heightmap.Types.MOTION_BLOCKING, x, z, craft.getBlockY()));
 			}
 		}
 		return top;
@@ -837,7 +953,7 @@ public final class AircraftFlights {
 	}
 
 	/** The indices of its slots of {@code type} (boiler, weapon, inventory, banner, dye). */
-	private static List<Integer> slots(Entity craft, String type) {
+	static List<Integer> slots(Entity craft, String type) {
 		if (!looked) {
 			look();
 		}

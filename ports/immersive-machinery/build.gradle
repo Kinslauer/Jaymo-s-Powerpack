@@ -1,0 +1,60 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = "immersive-machinery" }
+
+// build output outside OneDrive on the home PC, like Kitchen, Kingdoms and the other ports
+if (file("E:/").exists()) {
+	layout.buildDirectory = file("E:/immersive-machinery-port-build")
+}
+
+// Upstream's common/ and fabric/ folders are kept as they are (so the port can go back to Conczin as a pull request);
+// this one Loom project compiles both together. Upstream's neoforge/ module is not ported.
+sourceSets {
+	main {
+		java.srcDirs = ["common/src/main/java", "fabric/src/main/java"]
+		resources.srcDirs = ["common/src/main/resources", "fabric/src/main/resources"]
+	}
+}
+
+def aircraftJar = file(project.immersive_aircraft_jar)
+if (file("E:/").exists() && !aircraftJar.exists()) {
+	aircraftJar = file("E:/immersive-aircraft-port-build/libs/" + aircraftJar.name)
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// our Immersive Aircraft port: compiled against, shipped beside it (not inside)
+	compileOnly files(aircraftJar)
+}
+
+processResources {
+	// its depends are written out in fabric.mod.json (the root checkPackMods reads the file as it stands)
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "3000"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	// the licence, the sounds' credits and the port's notes travel with the jar
+	from("LICENSE") { rename { "LICENSE_${project.name}" } }
+	from("licences.txt") { rename { "SOUNDS_${project.name}.txt" } }
+	from("PORT.md") { rename { "PORT_${project.name}.md" } }
+}

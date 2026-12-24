@@ -47,6 +47,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -69,7 +71,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Rusty keys</b> ({@link #KEY}): now and then on an illager's body; one opens any lock of level
  * {@link #KEY_LEVEL} or less ({@link Lockpicking}), as every illager cache is.</li>
  * <li><b>Evoker's notes</b> ({@link #NOTES}) and the <b>crude totem</b> ({@link #TOTEM}): notes lie in the labs the
- * camps raise ({@link IllagerBuildings#lab}) and on evokers. Reading one teaches a little of their tongue (once a day).
+ * camps raise ({@link IllagerBuildings#lab}, in its Reinforced Chest) and on evokers. They open as a book of five papers
+ * (Conczin's Immersive Pillagers documents, {@link #DOCUMENTS}). Reading one teaches a little of their tongue (once a day).
  * {@link #WORKING} of them worked over a brewing stand with an emerald block in the other hand make a crude Totem of
  * Undying, or (two times in five) only smoke.</li>
  * </ul>
@@ -113,7 +116,9 @@ public final class RaiderGear {
 		POSTER = item("wanted_poster", new Poster(props("wanted_poster").stacksTo(16)));
 		HORN = item("raiders_horn", new Horn(props("raiders_horn").durability(HORN_USES)));
 		KEY = item("rusty_key", new Hinted(props("rusty_key").stacksTo(16), "rusty_key"));
-		NOTES = item("evoker_notes", new Notes(props("evoker_notes").stacksTo(16)));
+		NOTES = item("evoker_notes", new Notes(props("evoker_notes").stacksTo(16)
+			.component(DataComponents.WRITTEN_BOOK_CONTENT, notesText())
+			.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.WRITTEN_BOOK_CONTENT, true))));
 		TOTEM = item("crude_totem", new Hinted(props("crude_totem").stacksTo(1).component(DataComponents.DEATH_PROTECTION, new DeathProtection(List.of(
 			new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(MobEffects.REGENERATION, 300, 0), new MobEffectInstance(MobEffects.WEAKNESS, 600, 0)))))),
 			"crude_totem"));
@@ -127,6 +132,25 @@ public final class RaiderGear {
 		ServerLivingEntityEvents.AFTER_DEATH.register(RaiderGear::died);
 		ServerTickEvents.END_SERVER_TICK.register(RaiderGear::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> READ.clear());
+	}
+
+	/** The evokers' papers, in the order they're bound: one a page (Conczin's five research documents). */
+	static final String[] DOCUMENTS = {"military", "death", "experimentation", "undeath", "totem"};
+
+	/**
+	 * What an evoker's notes say (Andy's Immersive Pillagers pick, 2026-12-24: "Use them as the text of our evoker's notes,
+	 * found in labs as books"): Conczin's five research documents from Immersive Pillagers (GPL-3.0, with his permission),
+	 * one a page, each under its heading. Every sheaf carries the five, so notes still stack for the working.
+	 */
+	private static WrittenBookContent notesText() {
+		List<Filterable<Component>> pages = new java.util.ArrayList<>();
+		for (String doc : DOCUMENTS) {
+			pages.add(Filterable.passThrough(Component.empty()
+				.append(Component.translatable("book.jaymoskingdoms.evoker_notes." + doc + ".title").withStyle(ChatFormatting.BOLD))
+				.append("\n\n")
+				.append(Component.translatable("book.jaymoskingdoms.evoker_notes." + doc + ".text"))));
+		}
+		return new WrittenBookContent(Filterable.passThrough("Evoker's Notes"), "", 0, pages, true);
 	}
 
 	private static Item.Properties props(String name) {
@@ -374,6 +398,8 @@ public final class RaiderGear {
 			if (!(player instanceof ServerPlayer sp)) {
 				return InteractionResult.SUCCESS;
 			}
+			// (Immersive Pillagers picks) the notes open as a book: the evokers' five papers
+			sp.openItemGui(sp.getItemInHand(hand), hand);
 			long day = level.getGameTime() / 24000L;
 			Long read = READ.get(sp.getUUID());
 			level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);

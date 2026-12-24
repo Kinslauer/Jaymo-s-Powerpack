@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.reaped;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.jaymoskingdoms.ReapedHost;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -86,7 +87,17 @@ public class ReapedEvoker extends Evoker implements Reaped {
 	}
 
 	@Override
-	public float getVoicePitch() {
-		return VOICE_PITCH;
+	protected SoundEvent getAmbientSound() {
+		return ReapedVoices.EVOKER_AMBIENT;
+	}
+
+	@Override
+	protected SoundEvent getHurtSound(DamageSource source) {
+		return ReapedVoices.EVOKER_HURT;
+	}
+
+	@Override
+	protected SoundEvent getDeathSound() {
+		return ReapedVoices.EVOKER_DEATH;
 	}
 }

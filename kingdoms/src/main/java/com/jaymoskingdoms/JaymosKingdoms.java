@@ -1026,6 +1026,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerSites.register();
 		ReapedHolds.register();
 		RaiderGear.register();
+		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
+		ReinforcedChest.register();
 		// 0.5.1: a night slept through made up at once (building, fields), farmers, rulers' days out
 		LOGGER.debug("warden attachment: {}", Wardens.WARDENS);
 		// (0.7.225) players on the throne: usurpers, heirs by marriage, conquerors, founders (and their attachment)
@@ -1602,6 +1604,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		GasLamps.register();
 		SteamTrades.register();
 		AircraftCompat.register();
+		MachineryCompat.register();
 		SteamHarnesses.register();
 		SteamAirships.register();
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
@@ -1686,6 +1689,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a camp struck sends a runner to its fire to blow the horn, then patrols and defends until it's safe
 		CampAlarm.register();
 		Drummers.register();
+		SquadCalls.register();
 		CampRacket.register();
 		// (the wild goose, its roast and its calls: Andy's migration picks)
 		com.jaymoskingdoms.geese.Geese.register();

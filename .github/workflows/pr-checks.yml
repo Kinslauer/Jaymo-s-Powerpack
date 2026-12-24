@@ -77,6 +77,8 @@ jobs:
             dir: kingdoms
           - mod: Kitchen
             dir: kitchen
+          - mod: Tinkering
+            dir: tinkering
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -183,3 +185,46 @@ jobs:
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymoskingdoms-test:" kingdoms/build/gametest/logs/latest.log || true
+
+  # Jaymo's Tinkering's game tests (tinkering/src/gametest): a bare server with only Tinkering and Fabric API, every
+  # test run, red if one fails. Only when Tinkering changed.
+  tinkering-gametests:
+    name: Tinkering game tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did Tinkering change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^tinkering/'; then
+            echo "tinkering=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changed.outputs.tinkering == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.changed.outputs.tinkering == 'true'
+        with:
+          cache-read-only: false
+      - name: Fetch Gradle
+        if: steps.changed.outputs.tinkering == 'true'
+        working-directory: tinkering
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Run the game tests
+        if: steps.changed.outputs.tinkering == 'true'
+        working-directory: tinkering
+        run: sh ./gradlew runGametest --no-daemon --stacktrace
+      - name: Show what failed
+        if: failure()
+        run: grep -E "required tests|jaymostinkering-test:" tinkering/build/gametest/logs/latest.log || true

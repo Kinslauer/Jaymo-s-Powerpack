@@ -28,7 +28,7 @@ final class SorcererJumpClient {
 	private static boolean spent, wasJump;
 	private static int air;
 	/** Jaymo's Powers' answers, looked up once: does the player have a power's jump, does the cloud bottle take this press. */
-	private static @Nullable MethodHandle powerJump, cloudJump, enemyStep, bulletJump;
+	private static @Nullable MethodHandle powerJump, cloudJump, enemyStep, bulletJump, steamJump;
 	private static boolean looked;
 
 	private SorcererJumpClient() {
@@ -66,6 +66,13 @@ final class SorcererJumpClient {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			bulletJump = null;
 		}
+		try {
+			// steampunk leggings' steam jet took this press (Immersive Armors)
+			steamJump = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.jump.SteamThrustClient"), "took",
+				MethodType.methodType(boolean.class, LocalPlayer.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			steamJump = null;
+		}
 	}
 
 	private static boolean asked(@Nullable MethodHandle handle, LocalPlayer player) {
@@ -102,7 +109,7 @@ final class SorcererJumpClient {
 			return;
 		}
 		look();
-		if (asked(enemyStep, player) || asked(powerJump, player) || asked(cloudJump, player) || asked(bulletJump, player)) {
+		if (asked(enemyStep, player) || asked(powerJump, player) || asked(cloudJump, player) || asked(bulletJump, player) || asked(steamJump, player)) {
 			return;
 		}
 		spent = true;

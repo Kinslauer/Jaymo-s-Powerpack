@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:evoker_notes"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "jaymoskingdoms:chests/buried_remains"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:chests/buried_remains_notes"
+}

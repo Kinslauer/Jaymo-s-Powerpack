@@ -1,0 +1,31 @@
+Jaymo's Kingdoms carries parts of Immersive Pillagers by Conczin (Luke100000) (https://github.com/Luke100000/ImmersivePillagers,
+branch 26.2 at 0e86630; https://modrinth.com/mod/immersive-pillagers). Licence: GNU General Public License v3 (its own notice in LICENSE,
+the full text in GPL-3.0.txt, beside this file). Andy (Kinslauer) has Conczin's permission to port his mods (2026-12-23). Jaymo's Kingdoms' own Java
+code is GNU GPL v3 too. Nothing of it goes into Jaymo's Powers or Jaymo's Kitchen.
+
+Taken unchanged, renamed:
+- textures/entity/undead_pillager.png, undead_vindicator.png, undead_evoker.png ->
+  assets/jaymoskingdoms/textures/entity/reaped/reaped_pillager.png, reaped_vindicator.png, reaped_evoker.png
+- sounds/pillager, sounds/vindicator, sounds/evoker (idle, hurt, death) -> assets/jaymoskingdoms/sounds/reaped/<kind>/
+- sounds/block/reinforced_chest_unlock.ogg -> assets/jaymoskingdoms/sounds/block/reinforced_chest_unlock.ogg
+- textures/entity/chest/reinforced_chest.png -> assets/jaymoskingdoms/textures/entity/chest/reinforced_chest.png
+- textures/item/wanted_poster.png, raiders_horn.png, rusty_key.png -> the same names in assets/jaymoskingdoms/textures/item/;
+  research_note.png -> evoker_notes.png; crude_totem_of_undying.png -> crude_totem.png
+- the five research documents' titles and texts (Military Doctrine, On Death, Experiment Seven, Undeath, Totem
+  Prototype) -> the pages of the evoker's notes (lang/parts/raider-gear.json, book.jaymoskingdoms.evoker_notes.*)
+
+Ported code, changed:
+- client/UndeadIllagerModel (its body layer and quickened stride) -> client/reaped/ReapedModel; the renderers' rule for
+  when the vindicator and evoker show what they hold -> client/reaped/ReapedClient.
+- block/ReinforcedChestBlock, block/entity/ReinforcedChestBlockEntity, client/ReinforcedChestRenderer -> ReinforcedChest
+  and client/ReinforcedChestRenderer: ported to 26.3 (the chest atlas sprite as vanilla's chests draw theirs); its own
+  LOCKED state left out, the lock being Jaymo's Kingdoms' Lockpicking; its unlocking calling a raid left out.
+
+Places (tools/immersive_pillagers_sites.py), changed:
+- structure/camp, lab, desert_lab, snow_lab -> data/jaymoskingdoms/structure/illager_sites/raider_camp, raider_lab,
+  desert_raider_lab, snow_raider_lab: his blocks kept; his reinforced chest renamed to ours with its locked state taken off;
+  his mobs taken out and made posts for Jaymo's Kingdoms' own illagers (IllagerSites, RaiderSitePosts); his loot tables
+  swapped for ours.
+- structure/remains_0..4, remains_desert_0 -> buried_remains_0..4, desert_buried_remains: his blocks kept; the loot of
+  their chests, barrels and suspicious sand after his remains tables (chests/buried_remains, chests/buried_remains_notes,
+  archaeology/buried_remains), with Jaymo's Kingdoms' rusty key and evoker's notes in place of his items.

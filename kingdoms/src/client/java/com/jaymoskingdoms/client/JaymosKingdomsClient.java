@@ -93,6 +93,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ShipClient.init();
 		BlockEntityRenderers.register(com.jaymoskingdoms.ChoppedLog.ENTITY, ChoppedLogRenderer::new);
 		BlockEntityRenderers.register(com.jaymoskingdoms.TreeStump.ENTITY, ChoppedLogRenderer::new);
+		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
+		BlockEntityRenderers.register(com.jaymoskingdoms.ReinforcedChest.ENTITY, ReinforcedChestRenderer::new);
 		// the armillary sphere's animated rings and its screen
 		BlockEntityRenderers.register(com.jaymoskingdoms.astronomy.ArmillarySphereBlock.ENTITY, com.jaymoskingdoms.client.astronomy.ArmillaryBlockEntityRenderer::new);
 		// the scrying orb's living miniature

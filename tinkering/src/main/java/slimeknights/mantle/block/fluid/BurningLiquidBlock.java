@@ -1,0 +1,53 @@
+package slimeknights.mantle.block.fluid;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.MapColor;
+import slimeknights.mantle.registration.deferred.FluidDeferredRegister;
+
+import java.util.function.Function;
+
+/** Liquid block setting the entity on fire */
+public class BurningLiquidBlock extends LiquidBlock {
+  /** Burn time in seconds. Lava uses 15 */
+  private final int burnTime;
+  /** Damage from being in the fluid, lava uses 4 */
+  private final float damage;
+  public BurningLiquidBlock(FlowingFluid fluid, Properties properties, int burnTime, float damage) {
+    super(fluid, properties);
+    this.burnTime = burnTime;
+    this.damage = damage;
+  }
+
+  @Override
+  protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
+    if (!entity.fireImmune() && FluidContact.touches(state, level, pos, entity)) {
+      effects.apply(InsideBlockEffectType.CLEAR_FREEZE);
+      effects.runAfter(InsideBlockEffectType.LAVA_IGNITE, this::burn);
+    }
+  }
+
+  /** Sets the entity alight and hurts it like lava does */
+  private void burn(Entity entity) {
+    if (entity.fireImmune()) {
+      return;
+    }
+    entity.igniteForSeconds(burnTime);
+    if (entity.level() instanceof ServerLevel level && entity.hurtServer(level, entity.damageSources().lava(), damage)) {
+      entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + entity.getRandom().nextFloat() * 0.4F);
+    }
+  }
+
+  /** Creates a new block supplier */
+  public static Function<FlowingFluid, LiquidBlock> createBurning(MapColor color, int lightLevel, int burnTime, float damage) {
+    return fluid -> new BurningLiquidBlock(fluid, FluidDeferredRegister.createProperties(color, lightLevel), burnTime, damage);
+  }
+}
