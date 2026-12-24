@@ -21,7 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -189,7 +189,7 @@ final class VerdantApes {
 				mob = null;
 			}
 		} else {
-			mob = EntityType.VILLAGER.create(level, EntitySpawnReason.EVENT);
+			mob = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
 			if (mob != null) {
 				mob.snapTo(spot.x, spot.y, spot.z, yaw, 0.0F);
 				mob.addTag(WILD);
