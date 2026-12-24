@@ -54,7 +54,9 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   limbs (half speed on one leg, a crawl on none, a bow only in two hands), ported from sh4de0's Limb by Limb (LGPL v3
   only). Each ported file names what was changed; the code that calls it is our own.
 - Jaymo's Kitchen (LICENSE_cold_sweat): the goat fur and hoglin hide armour shapes
-  (kitchen/src/client/java/com/jaymoskitchen/client/climate/coldsweat/) and the art listed in
+  (kitchen/src/client/java/com/jaymoskitchen/client/climate/coldsweat/), the soul stalk and its wild clumps
+  (kitchen/src/main/java/com/jaymoskitchen/climate/coldsweat/), the soulspring lamp
+  (kitchen/src/main/java/com/jaymoskitchen/climate/SoulspringLamp.java) and the art listed in
   kitchen/src/main/resources/assets/jaymoskitchen/textures/COLD_SWEAT.txt, ported from Mikul's Cold Sweat (GPL v3) in an
   unofficial port made with his blessing. Each ported file names what was changed; the code that calls it is our own.
 - Jaymo's Kitchen (kitchen/src/main/resources/LICENSE_*): the Rats model, animations, textures and sounds and the

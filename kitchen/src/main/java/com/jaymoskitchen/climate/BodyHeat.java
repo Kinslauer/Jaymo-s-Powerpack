@@ -777,6 +777,8 @@ public final class BodyHeat {
 		air += CreatureHeat.creatures(player);
 		// (Hardrock picks) a lit hearth's or icebox's room
 		air = Warmth.room(player, air);
+		// (Cold Sweat picks) a burning soulspring lamp near you pulls the Nether's heat down to just under warm
+		air = ColdSweatSoul.lamp(player, air);
 
 		BARE.put(player.getUUID(), Mth.clamp(air, MIN - 10.0F, MAX + 10.0F));
 		float bare = air;
