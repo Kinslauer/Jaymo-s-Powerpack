@@ -57,6 +57,7 @@ final class GravitasClient {
 					if (ClientPlayNetworking.canSend(SolmeriFlight.Takeoff.TYPE)) {
 						ClientPlayNetworking.send(new SolmeriFlight.Takeoff());
 						lift = SolmeriFlight.TAKEOFF_TICKS;
+						SolmeriView.kick(0.8F);
 					}
 				} else if ((flying || !player.onGround()) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
 					ClientPlayNetworking.send(new GravitasPlayers.Fly());
@@ -90,6 +91,7 @@ final class GravitasClient {
 			throttle = opening ? Math.min(1.0F, throttle + SolmeriFlight.THROTTLE_UP) : Math.max(0.0F, throttle - SolmeriFlight.THROTTLE_DOWN);
 			if (was < SolmeriFlight.BOOM_AT && throttle >= SolmeriFlight.BOOM_AT) {
 				player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SolmeriFlight.BOOM, SoundSource.PLAYERS, 1.0F, 1.0F, false);
+				SolmeriView.kick(1.0F);
 			}
 		}
 		// the ground, or a wall that didn't give: back to a hover

@@ -11,7 +11,8 @@ baranhan answered on 2026-12-24: "you have my full blessing to port the beast. J
 credits!", that they'd keep their hands off our code and art, and asked to be told if we port the whole library so they could
 take some of it back into their own version. (Andy kept a screenshot of the exchange.)
 
-So: the ported code in Jaymo's Kingdoms (`SolmeriFlight`, `GravitasClient`, `SolmeriSteering`) and the three sounds in
-`kingdoms/src/main/resources/assets/jaymoskingdoms/sounds/solmeri_flight/` come from Viltrumite Flight 1.7.0 (Fabric 1.20.1),
+So: the ported code in Jaymo's Kingdoms (`SolmeriFlight`, `GravitasClient`, `SolmeriSteering`, `SolmeriPose`, `SolmeriRig`,
+`SolmeriRings`, `SolmeriView`), the three sounds in `kingdoms/src/main/resources/assets/jaymoskingdoms/sounds/solmeri_flight/` and
+the flying poses in `kingdoms/src/main/resources/assets/jaymoskingdoms/solmeri_flight/poses.json` come from Viltrumite Flight 1.7.0 (Fabric 1.20.1),
 and baranhan is named in the credits screen (`src/main/resources/assets/jaymospowers/texts/credits.json`) and in
 `docs/PackPage-Credits.md`. Tell baranhan once the whole library is ported.
