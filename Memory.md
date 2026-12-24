@@ -1363,3 +1363,68 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-21 cleave-port: Dropped Cleave's GreatswordItem.use and shield-block path to replace two existing controls.
 - 2026-12-21 cleave-port: Cleave's guard visuals now drive our guard feedback if they fit the current stances.
 - 2026-12-21 cleave-port: Cleave's aerial motion handles our juggle blows with reduced gravity and eased knockback.
+- 2026-12-21 claude-guard-sets: Guards were built per weapon group for players to edit.
+- 2026-12-21 claude-guard-sets: First-person guards, third-person long and low poses, and the Guards page remain unplayed.
+- 2026-12-21 claude-guard-sets: PR #3954 was merged into the master branch.
+- 2026-12-21 claude-guard-sets: The task status shifted from in-review to done.
+- 2026-12-21 claude-guard-sets: The item was moved to the Agents/Done folder.
+- 2026-12-21 kenshi-npc-interactions: Pending build of all 14 ticked rows from the KenshiCraft pick-list.
+- 2026-12-21 kenshi-npc-interactions: The system aims for clean-room original 26.3 Kingdoms and MCA mechanics.
+- 2026-12-21 kenshi-npc-interactions: Zero code or assets from KenshiCraft are currently used.
+- 2026-12-21 kenshi-npc-interactions: Work stalled after 30 minutes with no visible progress.
+- 2026-12-21 kenshi-npc-interactions: The running status changed to stalled due to an unknown stop.
+- 2026-12-22 kenshi-npc-interactions: No sign of work for 30 minutes.
+- 2026-12-22 kenshi-npc-interactions: Task marked stalled because the runner stopped.
+- 2026-12-22 interact-reach: Kitchen built using live block and entity reach even between scan ticks.
+- 2026-12-22 interact-reach: Held X drops its target when leaving reach.
+- 2026-12-22 interact-reach: Passed 21 checks using extracted reach predicates without a client or server run.
+- 2026-12-22 kenshi-npc-interactions: Fourteen selected encounters and settlement systems were added to the team.
+- 2026-12-22 kenshi-npc-interactions: Road challenges now start with a hail, while town conquest uses existing crown rules.
+- 2026-12-22 kenshi-npc-interactions: Hired company work orders operate on an opt-in basis for the team.
+- 2026-12-22 kenshi-npc-interactions: MCA guards and hired blades fight then walk off after encounters.
+- 2026-12-22 kenshi-npc-interactions: Defying tax or faith marks envoys as wanted for a day plus a charge.
+- 2026-12-22 kenshi-npc-interactions: A bribe to hunters lasts four days and persists across game restarts.
+- 2026-12-22 kenshi-npc-interactions: PR #3964 was merged into the master branch.
+- 2026-12-22 kenshi-npc-interactions: The task moved to the Agents/Done folder.
+- 2026-12-23 long-defence-one-take-in-game: New timeline and continuous camera path added to LoreFilmClient.
+- 2026-12-23 long-defence-one-take-in-game: Soldiers now stamp out fires individually via new moves in humanoid_moves.py.
+- 2026-12-23 long-defence-one-take-in-game: The new tape is recorded in the cloud for later stilt checking.
+- 2026-12-23 long-defence-one-take-in-game: No sign of work for 30 minutes.
+- 2026-12-23 long-defence-one-take-in-game: Task marked stalled because the runner stopped.
+- 2026-12-23 long-defence-one-take-in-game: PR 4027 is open, waiting on Andy to merge and watch the full pack.
+- 2026-12-23 long-defence-one-take-in-game: The film script `LongDefenceTake` on `LongDefenceSet` uses `FilmCamera` and `LoreFilmClient` with version 2 tapes.
+- 2026-12-23 long-defence-one-take-in-game: Stamping clips reside in `kingdoms/tools/humanoid_moves.py` while six cloud plays confirmed 118-second durations.
+- 2026-12-23 long-defence-one-take-in-game: Andy's capture feedback noted very low framerate and wooden signs dropping everywhere.
+- 2026-12-23 long-defence-one-take-in-game: A second commit fixed shield breaking and added new tape for the host and line.
+- 2026-12-23 long-defence-one-take-in-game: The cloud game draw rate required a tick rate of two and tenfold speedup.
+- 2026-12-23 castles-from-maps: Town on the Mountain waits for its maker's licence answer.
+- 2026-12-23 castles-from-maps: McBuild files are Andy's own world only, never git.
+- 2026-12-23 castles-from-maps: Castles and towns were compiled and read by the game's codecs.
+- 2026-12-23 teaser-frozen-field-in-game: The teaser uses the world's own land with a clear dawn and about 300 figures.
+- 2026-12-23 teaser-frozen-field-in-game: Built on PR 4027's branch head, pending its merge to open the main PR.
+- 2026-12-23 teaser-frozen-field-in-game: Found that Crow.checkSpawn reads biomes outside the region and Beaver lacks a TEMPT_RANGE attribute.
+- 2026-12-23 teaser-frozen-field-in-game: Nine questions were asked on a saved pick page for the Kingdoms teaser.
+- 2026-12-23 teaser-frozen-field-in-game: Nothing is built until Andy answers those questions.
+- 2026-12-23 teaser-frozen-field-in-game: The next part involves eight shots for the nine questions.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task moved to the Agents/Done folder.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into the master branch.
+- 2026-12-23 long-defence-one-take-in-game: The task status changed from in-review to done.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
+- 2026-12-23 long-defence-one-take-in-game: The task was moved to Agents/Done.
+- 2026-12-23 castles-from-maps: PR #4033 was merged into master.
+- 2026-12-23 castles-from-maps: The task was moved to Agents/Done.
+- 2026-12-23 long-defence-one-take-in-game: PR #4027 was merged into master.
+- 2026-12-23 long-defence-one-take-in-game: The task moved to Agents/Done.
+- 2026-12-23 teaser-city-in-game: Five shots played in Bramreach, a walled farm town with an ATi sandstone castle nearby.
+- 2026-12-23 teaser-city-in-game: Notus's and Boreas's clips fixed from one frame to two seconds for low-end performance.
+- 2026-12-23 teaser-city-in-game: The main teaser command remains unbuilt, pending Andy's pick and the water half plan.
+- 2026-12-23 teaser-frozen-field-in-game: STATUS changed from working to done.
+- 2026-12-23 teaser-frozen-field-in-game: No other facts were added to the note.
+- 2026-12-24 primal-animals: Patch 1 through Patch 5 added deer, eagles, bears, and other primal animals with specific behaviors.
+- 2026-12-24 primal-animals: OffRoofs moves walkers spawned on trees or roofs while letting nestlings stay put.
+- 2026-12-24 primal-animals: Five patches merged with green game tests and three approved lore paragraphs pending play.
+- 2026-12-24 primal-animals: PR #4040 was merged into the master branch.
+- 2026-12-24 primal-animals: The task was moved to the Agents/Done folder.
