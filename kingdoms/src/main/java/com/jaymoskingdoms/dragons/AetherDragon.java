@@ -6,6 +6,8 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.SkyDragonRaids;
+import com.jaymoskingdoms.Stacked;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -18,6 +20,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,8 +52,15 @@ import org.jspecify.annotations.Nullable;
  * under its foes with rings, and lightning strikes each a moment later; whoever is still on the ring is hurt and thrown.
  * No real lightning, so nothing burns.</li>
  * </ul>
- * On the ground its bite is a claw swipe. Golden apples are its favourite; the Divine-born, whose villages are in the
- * Aether, win it over twice as fast; ridden, R is the gale.
+ * On the ground its bite is a claw swipe.
+ * <p>Andy (2026-12-24): "it should attack kingdoms up there and be dreaded by all npcs. they fight it with everything
+ * they have. and it leaves when below 35%. none of them have been able to kill it yet". So a wild one now and then comes
+ * down on a sky village, town or the sky castle near it ({@link #raid}) and goes for its people, one after another, while
+ * they shoot and cast at it and the rest hide ({@link SkyDragonRaids}). It leaves (climbs away and is gone,
+ * {@link #leave}) once below {@link #LEAVE_AT} of its health, or when the raid has gone on {@link #RAID_TICKS}. What the
+ * people do to it stops at that share ({@link #hurtServer}), so none of them has ever killed it. A player can: whoever
+ * brings it below a third before it gets away crashes it as any dragon is crashed, to be finished or tamed. Golden apples
+ * are its favourite; the Divine-born, whose villages are in the Aether, win it over twice as fast; ridden, R is the gale.
  */
 public class AetherDragon extends WindDragon implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -88,6 +99,24 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 	/** How far its thunder's warning reaches (blocks). */
 	static final double MESSAGE_RADIUS = 64.0;
 
+	// ---- raids and leaving ----
+	/** Below this share of its health a wild one breaks off and leaves; what anyone but a player does to it stops here. */
+	public static final float LEAVE_AT = 0.35F;
+	/** Within this much (health) of that share, a blow it shrugged off still sends it away. */
+	static final float LEAVE_SLACK = 2.0F;
+	/** Leaving: it is gone once no player is this near (blocks), or after this long (ticks) whoever is chasing it. */
+	static final double LEAVE_GONE = 96.0;
+	static final int LEAVE_MAX = 1200;
+	/** Raids: how often it looks for a settlement (ticks), the odds it comes down on one it finds, how far it looks (blocks),
+	 * how long it waits after it turns up before the first and between raids (ticks), and how long a raid lasts. */
+	static final int RAID_LOOK = 200, RAID_FIRST = 400, RAID_GAP = 6000, RAID_TICKS = 2400;
+	static final float RAID_ODDS = 0.5F;
+	static final double RAID_REACH = 160.0;
+	/** A raid with nobody left out of doors to go for ends this soon (ticks). */
+	static final int RAID_EMPTY = 600;
+	/** How often in a raid it picks its next victim and the people answer it (ticks). */
+	static final int RAID_EVERY = 10;
+
 	private static final EntityDataAccessor<Integer> DATA_ACTION = SynchedEntityData.defineId(AetherDragon.class, EntityDataSerializers.INT);
 
 	private int move = NONE, moveStart, feathersIn = FEATHERS_EVERY / 2, thunderIn = THUNDER_EVERY / 3;
@@ -95,6 +124,13 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 	private @Nullable LivingEntity moveTarget;
 	/** Where its thunder will strike, set when it marks them. */
 	private final List<Vec3> marks = new ArrayList<>();
+	/** The settlement it is raiding (null when none), until when, how long it has found nobody to go for, and whether the alarm was cried. */
+	private @Nullable Vec3 raidAt;
+	private int raidUntil, raidEmpty, nextRaid = RAID_FIRST;
+	private boolean alarmed;
+	/** Whether it is leaving, and since when. */
+	private boolean leaving;
+	private int leftAt;
 
 	public AetherDragon(EntityType<? extends AetherDragon> type, Level level) {
 		super(type, level);
@@ -295,6 +331,9 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (!this.isTamed()) {
+			wildTick(level);
+		}
 		if (this.move == NONE) {
 			return;
 		}
@@ -323,6 +362,133 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 		}
 	}
 
+	// ---- raids and leaving ----
+
+	/** A wild one's raids and its leaving, every tick. */
+	private void wildTick(ServerLevel level) {
+		if (this.leaving) {
+			if (grounded()) {
+				// (a player brought it down before it got away: it's theirs to finish or tame now)
+				this.leaving = false;
+				return;
+			}
+			this.wild = Wild.FLEE;
+			this.wildTicks = 0;
+			if (this.tickCount - this.leftAt > LEAVE_MAX || level.getNearestPlayer(this, LEAVE_GONE) == null) {
+				this.discard();
+			}
+			return;
+		}
+		if (grounded()) {
+			return;
+		}
+		if (this.getHealth() < this.getMaxHealth() * LEAVE_AT + LEAVE_SLACK) {
+			leave(level, true);
+			return;
+		}
+		if (this.raidAt != null) {
+			raidTick(level);
+		} else if (this.tickCount >= this.nextRaid && this.tickCount % RAID_LOOK == 0 && !fighting() && !this.isVehicle()
+			&& Stacked.in(this, Dragons.AETHER) && this.random.nextFloat() < RAID_ODDS) {
+			raid(level);
+		}
+	}
+
+	/** It comes down on the nearest settlement of the Aether's people, if there is one near. */
+	private void raid(ServerLevel level) {
+		Vec3 at = SkyDragonRaids.settlement(level, this, RAID_REACH);
+		if (at == null) {
+			return;
+		}
+		this.raidAt = at;
+		this.raidUntil = this.tickCount + RAID_TICKS;
+		this.raidEmpty = 0;
+		this.alarmed = false;
+		this.home = at;
+		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 1.1F);
+	}
+
+	private void raidTick(ServerLevel level) {
+		Vec3 at = this.raidAt;
+		if (at == null) {
+			return;
+		}
+		if (this.tickCount > this.raidUntil || this.raidEmpty > RAID_EMPTY) {
+			// it has had its fill (or everyone is in): it leaves
+			this.raidAt = null;
+			leave(level, false);
+			return;
+		}
+		if (this.tickCount % RAID_EVERY != 0) {
+			return;
+		}
+		this.home = at;
+		boolean over = this.position().subtract(at).horizontalDistance() < SkyDragonRaids.REACH + 16.0;
+		LivingEntity target = this.getTarget();
+		if (target == null || !target.isAlive() || com.jaymoskingdoms.Downed.isDowned(target)) {
+			LivingEntity prey = SkyDragonRaids.prey(level, this, at);
+			this.setTarget(prey);
+			this.raidEmpty = prey == null ? this.raidEmpty + RAID_EVERY : 0;
+		}
+		if (over) {
+			if (!this.alarmed) {
+				this.alarmed = true;
+				SkyDragonRaids.alarm(level, this, at);
+			}
+			SkyDragonRaids.answer(level, this, at);
+		}
+	}
+
+	/**
+	 * It breaks off and leaves: up and away from whoever is near, gone once it is well away ({@code beaten}: it was worn
+	 * down, else the raid was over).
+	 */
+	private void leave(ServerLevel level, boolean beaten) {
+		if (this.leaving || this.isTamed()) {
+			return;
+		}
+		this.leaving = true;
+		this.leftAt = this.tickCount;
+		this.raidAt = null;
+		this.marks.clear();
+		this.move = NONE;
+		this.entityData.set(DATA_ACTION, NONE);
+		this.setTarget(null);
+		takeOff();
+		this.wild = Wild.FLEE;
+		this.wildTicks = 0;
+		level.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, beaten ? 0.8F : 1.2F);
+		String key = beaten ? "message.jaymoskingdoms.aether_dragon.leaves" : "message.jaymoskingdoms.aether_dragon.sated";
+		for (ServerPlayer player : level.players()) {
+			if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
+				player.sendOverlayMessage(Component.translatable(key).withStyle(ChatFormatting.AQUA));
+			}
+		}
+	}
+
+	/**
+	 * What anyone but a player (or a player's dragon) does to a wild one stops at {@link #LEAVE_AT} of its health: no one
+	 * in the Aether has ever killed it. Below that share it leaves.
+	 */
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (!this.isTamed() && credited(level, source) == null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			float floor = this.getMaxHealth() * LEAVE_AT;
+			if (this.getHealth() - damage < floor) {
+				damage = this.getHealth() - floor;
+				if (damage <= 0.0F) {
+					leave(level, true);
+					return false;
+				}
+			}
+		}
+		boolean hurt = super.hurtServer(level, source, damage);
+		if (hurt && this.isAlive() && !this.isTamed() && !grounded() && this.getHealth() < this.getMaxHealth() * LEAVE_AT + LEAVE_SLACK) {
+			leave(level, true);
+		}
+		return hurt;
+	}
+
 	/** Its chest, where the feathers are loosed from. */
 	private Vec3 chest() {
 		return this.position().add(0.0, this.getBbHeight() * 0.6, 0.0);
@@ -336,7 +502,7 @@ public class AetherDragon extends WindDragon implements GeoEntity {
 			foes.add(this.moveTarget);
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(FEATHERS_RANGE),
-			e -> spareable(e) && !(e instanceof WindDragon) && (e instanceof Player || e == this.getTarget()))) {
+			e -> spareable(e) && !(e instanceof WindDragon) && (e instanceof Player || e == this.getTarget() || this.raidAt != null && SkyDragonRaids.folk(e)))) {
 			if (foes.size() >= FEATHERS) {
 				break;
 			}
