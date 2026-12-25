@@ -44,6 +44,7 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 
 
 ## Done
