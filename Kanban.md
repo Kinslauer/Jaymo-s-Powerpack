@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 09:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 09:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · codex-ck-1 · #4121 · in-review
 - [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · #4123 · in-review
-- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · ☁️ Cloud · #4124 · in-review
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · for any · #4120 · in-review
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · #4136 · in-review
 - [ ] [[Agents/interact-reach|interact-reach]] · 💻 Odysseus · #3963 · in-review
@@ -34,20 +33,21 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
 - [x] [[Inbox/Done/ihg-hair-models-1|ihg-hair-models-1]]
 - [x] [[Inbox/Done/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]]
 - [x] [[Inbox/Done/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]]
@@ -55,7 +55,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]]
 - [x] [[Inbox/Done/nanite-suit-2-skin|nanite-suit-2-skin]]
 - [x] [[Inbox/Done/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]]
-- [x] [[Inbox/Done/nanite-suit-1a-legs|nanite-suit-1a-legs]]
 
 
 %% kanban:settings
