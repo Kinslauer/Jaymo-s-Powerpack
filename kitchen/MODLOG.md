@@ -5452,3 +5452,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - A dead zombie that rotted or was eaten to the bone somewhere, and still gets up as a zombie, carries the tag `jaymoskitchen.bared`, so Jaymo's Kingdoms can raise it as a Starveling. Without Kingdoms (Vanilla+) nothing changes.
 - `CorpseEntity.reanimate`. Built; not played.
+
+## 0.10.18 (2026-12-25): show the yellow interact box only within reach (#3963)
+
+- The gold outline and Interact prompt now recheck your current block or entity reach as you move. Walking away also stops held X actions (InteractKey).
+- Build checked. In-game range and fade timing still need a playtest.
