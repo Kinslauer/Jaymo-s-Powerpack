@@ -67,6 +67,11 @@ FAMILIES = [
 	('story.jaymoskingdoms.own.price.{0}.{1}', [['ask', 'paid', 'refused'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.own.price.{0}', [['pay', 'refuse']]),
 	('story.jaymoskingdoms.marks.covered.{0}.{1}', [['wrists', 'ankle'], ['0', '1', '2']]),
+	# PlayerStory: every start's word (START_LINES = 2), aims with a line of their own, two of you (TWO_LINES = 3); RaisedHands (LINES = 2)
+	('story.jaymoskingdoms.told.start.{0}.{1}.{2}', [['city', 'banished', 'cave', 'shipwreck', 'sworn', 'village', 'monolith', 'wild', 'skyfall', 'timelost', 'burned', 'snowed', 'captive', 'whalers', 'unarmed', 'chained', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'greenskin', 'heirloom', 'trader', 'pup', 'nobodies', 'lab', 'android', 'moon_cursed', 'bitten', 'monsterborn', 'haven', 'honor_squire', 'other'], ['heard', 'far'], ['0', '1']]),
+	('story.jaymoskingdoms.told.aim.own.{0}', [['city', 'village', 'sworn', 'banished', 'wild', 'cave', 'shipwreck', 'monolith', 'skyfall', 'timelost', 'burned', 'snowed', 'whalers', 'unarmed', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'heirloom', 'trader', 'pup', 'nobodies', 'moon', 'verdant', 'rustfall', 'maw', 'demon', 'afterlife', 'lab', 'android', 'moon_cursed', 'bitten', 'greenskin', 'monsterborn', 'honor_squire']]),
+	('story.jaymoskingdoms.told.two.{0}.{1}', [['apart', 'both', 'ropes'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.raised.{0}.{1}', [['farmers', 'smiths', 'fisherfolk', 'hunters', 'merchants', 'soldiers', 'healers', 'wizard', 'outlaws', 'nobles', 'acrobats', 'wolves', 'chieftain', 'master'], ['0', '1']]),
 	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
 	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
 		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),

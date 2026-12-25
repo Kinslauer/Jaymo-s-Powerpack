@@ -147,6 +147,11 @@ final class StoryRemarks {
 				continue;
 			}
 			PlayerStory.Step step = PlayerStory.knows(level, player, who, c);
+			if (c.type() == PlayerStory.Kind.START && (OwnWord.answered(player, who) || PlayerStory.knows(player, who, PlayerStory.Kind.AIM) != null
+				|| PlayerStory.knows(player, who, PlayerStory.Kind.RESCUER) != null)) {
+				// (they've had the player's own word on it: OwnWord has what comes of that; or how it ended is the better story: Andy's picks, "Finishing your aim changes what they say")
+				continue;
+			}
 			if (step == null || PlayerStory.told(who, player, c) || PlayerStory.wordings(level, player, who, c, step).isEmpty()) {
 				continue;
 			}

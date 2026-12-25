@@ -108,4 +108,23 @@ public final class PlayerStoryTests {
 		b.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aStartIsHeardThenFades(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		final BlockPos here = v.blockPosition();
+		final String world = level.dimension().identifier().toString();
+		final long now = level.getGameTime();
+		final PlayerStory.Chapter tenDays = new PlayerStory.Chapter("start", "banished", "", here.offset(800, 0, 0), world, now - 10L * PlayerStory.DAY, -1L);
+		check(helper, PlayerStory.knows(level, player, v, tenDays) == PlayerStory.Step.HEARD, "ten days on, a town over has heard");
+		check(helper, PlayerStory.wordings(level, player, v, tenDays, PlayerStory.Step.HEARD).size() == 2, "two ways to say it");
+		check(helper, PlayerStory.wordings(level, player, v, tenDays.withOne("Marta"), PlayerStory.Step.HEARD).size() == 5, "three more if there were two of you");
+		final PlayerStory.Chapter month = new PlayerStory.Chapter("start", "banished", "", here.offset(800, 0, 0), world, now - 30L * PlayerStory.DAY, -1L);
+		check(helper, PlayerStory.knows(level, player, v, month) == null, "a month on, a stranger has forgotten");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
 }
