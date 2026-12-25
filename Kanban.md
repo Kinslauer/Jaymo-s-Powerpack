@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:19). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,6 +12,7 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
+- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · open
 
 
 ## Being built
@@ -29,7 +30,6 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
-- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 - [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
