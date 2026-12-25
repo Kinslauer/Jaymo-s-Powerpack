@@ -9,11 +9,10 @@ import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The guard key (F), while the fight is rebuilt (2026-12-25): only the powers' own guards and counters read it
- * ({@link #down}, {@link #pressed}): Time Flow's counter, the web shield, the Z Fighter's and the Darktide guard, the
+ * The guard key (F): it holds up your weapon's guard as right click does ({@link GuardClient}), and the powers' own guards
+ * and counters read it ({@link #down}, {@link #pressed}): Time Flow's counter, the web shield, the Z Fighter's and the Darktide guard, the
  * Arsenal's stance button, the nanite wall. It acts in combat mode only ({@link FightModeClient#active}), where it
- * keeps F from swapping your hands; out of combat mode F is vanilla's swap-hands and nothing else. The weapon guard,
- * block and parry come back on it with their own module.
+ * keeps F from swapping your hands; out of combat mode F is vanilla's swap-hands and nothing else.
  */
 public final class GuardKeyClient {
 	private static @Nullable KeyMapping key;

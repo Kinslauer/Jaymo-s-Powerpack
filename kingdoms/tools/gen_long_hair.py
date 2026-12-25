@@ -111,15 +111,16 @@ class Hair:
             self.box(name, lo, hi, turn(right, up, back), a, (seed * 5.3, run), skip)
             run += length
 
-    def write(self, name, tied=False):
-        """Saves it; a {tied} one has the hair tie's texture too, and each box on one line (there are a hundred of them)."""
+    def write(self, name, by=None):
+        """Saves it; one made {by} another tool than this one has each box on one line (there are a great many of them)."""
         model = {"format_version": "26.3", "credit": CREDIT, "texture_size": [64, 64],
                  "textures": {"particle": "immersivehairgrowth:entity/hair", "hair": "immersivehairgrowth:entity/hair"},
                  "elements": self.elements}
         os.makedirs(OUT, exist_ok=True)
-        if tied:
-            model["credit"] = "Jaymo's Kingdoms (tools/gen_tied_hair.py)"
-            model["textures"]["tie"] = "immersivehairgrowth:entity/hair"
+        if by:
+            model["credit"] = f"Jaymo's Kingdoms (tools/{by})"
+            if any(face["texture"] == "#tie" for e in self.elements for face in e["faces"].values()):
+                model["textures"]["tie"] = "immersivehairgrowth:entity/hair"
             rows = ",\n".join("\t\t" + json.dumps(e) for e in model.pop("elements"))
             with open(f"{OUT}/{name}.json", "w", newline="\n") as f:
                 f.write(json.dumps(model, indent="\t")[:-2] + ',\n\t"elements": [\n' + rows + "\n\t]\n}\n")
