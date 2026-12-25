@@ -511,6 +511,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
 		Mentions.register();
+		// (Andy, 2026-12-25) each player's story, and what folk say of it in passing
+		PlayerStory.register();
+		StoryRemarks.register();
 		LastWords.register();
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();

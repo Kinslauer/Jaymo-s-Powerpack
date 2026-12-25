@@ -41,6 +41,14 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
+	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'outlaw', 'broke_out', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),
+	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
+	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
+		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),
+	('talk.jaymoskingdoms.tree_lock.past.{0}.{1}', [['camp', 'cells', 'soldiers', 'hunters', 'fisherfolk', 'outlaws', 'wizard', 'nobles', 'smiths',
+		'farmers', 'healers', 'merchants'], ['0', '1']]),
 	# Strikes (Andy's destruction picks): a named meteor's gossip, nextInt(METEOR_BY_LINES = 4); a strike's memory, nextInt(LINES = 2),
 	# named or not; an emigrant's fear, nextInt(FAREWELL_LINES = 3) and nextInt(STORY_LINES = 2)
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),

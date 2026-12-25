@@ -2114,6 +2114,7 @@ final class McaBridge {
 		}
 		met(villager, player);
 		memory.remember(told);
+		PlayerStory.tellStart(villager, player);
 		if (StoryTalk.shipmate((ServerLevel) villager.level(), player, villager) || StoryTalk.swornFellow(player, villager)) {
 			Introductions.learn(player, villager);
 		}

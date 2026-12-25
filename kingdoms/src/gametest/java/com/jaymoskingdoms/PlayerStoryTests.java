@@ -1,0 +1,87 @@
+package com.jaymoskingdoms;
+
+import net.conczin.mca.registry.EntitiesMCA;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.villager.Villager;
+
+/**
+ * Game tests for the player's story ({@link PlayerStory}) and the one limit on remarks ({@link Mentions}): who knows what,
+ * when word gets there, one chapter for the same thing done twice, and nobody remarking again straight away.
+ */
+public final class PlayerStoryTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	private static PlayerStory.Chapter raid(final ServerLevel level, final String town, final BlockPos at, final long ago) {
+		return new PlayerStory.Chapter("raid", "", town, at, level.dimension().identifier().toString(), level.getGameTime() - ago, -1L);
+	}
+
+	@GameTest
+	public void wordTakesTimeAndLosesYourName(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		final BlockPos here = v.blockPosition();
+		check(helper, PlayerStory.travel(100.0, true) == PlayerStory.SOONEST, "word takes a day at the least");
+		check(helper, PlayerStory.travel(3000.0, true) == 5L * PlayerStory.DAY, "3000 blocks is five days off");
+		check(helper, PlayerStory.travel(3000.0, false) == 10L * PlayerStory.DAY, "and twice that off a realm's land");
+		check(helper, PlayerStory.knows(level, player, v, raid(level, "A", here, 0L)) == PlayerStory.Step.THERE, "who was there knows at once");
+		check(helper, PlayerStory.knows(level, player, v, raid(level, "A", here.offset(600, 0, 0), 0L)) == null, "a town off, nobody knows yet");
+		final long month = 30L * PlayerStory.DAY;
+		check(helper, PlayerStory.knows(level, player, v, raid(level, "A", here.offset(600, 0, 0), month)) == PlayerStory.Step.HEARD,
+			"in time they know, with a name");
+		check(helper, PlayerStory.knows(level, player, v, raid(level, "A", here.offset(3000, 0, 0), month)) == PlayerStory.Step.FAR,
+			"far off, without one");
+		final PlayerStory.Chapter old = new PlayerStory.Chapter("pit", "", "", here, level.dimension().identifier().toString(),
+			level.getGameTime() - month, -1L);
+		check(helper, PlayerStory.knows(level, player, v, old) == null, "a pit fight is forgotten in a month");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theSameThingTwiceIsOneChapter(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final BlockPos at = player.blockPosition();
+		PlayerStory.write(player, raid(level, "A", at, 100L));
+		PlayerStory.said(player, PlayerStory.of(player).get(0), level.getGameTime());
+		PlayerStory.write(player, raid(level, "A", at, 0L));
+		check(helper, PlayerStory.of(player).size() == 1, "two raids on one town are one chapter, not %s", PlayerStory.of(player).size());
+		check(helper, PlayerStory.of(player).get(0).said() >= 0L, "and it isn't news a second time the same week");
+		for (int n = 0; n < PlayerStory.MOST + 10; n++) {
+			PlayerStory.write(player, new PlayerStory.Chapter("rescue", "", "T" + n, at, "minecraft:overworld", level.getGameTime(), -1L));
+		}
+		check(helper, PlayerStory.of(player).size() == PlayerStory.MOST, "a story holds %s chapters at most", PlayerStory.MOST);
+		check(helper, PlayerStory.of(player).stream().anyMatch(c -> c.kind().equals("raid")), "a town saved outlasts the rest");
+		player.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void oneRemarkThenQuiet(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		final Component words = Component.translatable("speech.jaymoskingdoms.stench.0");
+		final long now = level.getGameTime();
+		check(helper, Mentions.due(player, now), "nobody has remarked yet");
+		check(helper, !Mentions.again(player, words), "nor said this");
+		Mentions.made(level, v, player, words);
+		check(helper, !Mentions.due(player, now) && !Mentions.may(level, v, player), "one remark, and it's quiet");
+		check(helper, Mentions.due(player, now + Mentions.CALM), "until five minutes are up");
+		check(helper, Mentions.again(player, words), "and the same words wait a day");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
+}
