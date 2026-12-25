@@ -120,13 +120,21 @@ final class StoryRemarks {
 	/** {@code who} speaks of the marks they see on {@code player} ({@link RopeMarks}), if there are any they haven't spoken of. */
 	private static boolean marks(ServerLevel level, ServerPlayer player, LivingEntity who) {
 		List<Component> ways = new ArrayList<>(RopeMarks.remark(player, who));
+		boolean gold = ways.isEmpty();
+		if (gold) {
+			ways.addAll(SolmeriKin.remark(player, who));
+		}
 		ways.removeIf(w -> Mentions.again(player, w));
 		if (ways.isEmpty()) {
 			return false;
 		}
 		Component words = ways.get(who.getRandom().nextInt(ways.size()));
 		Speech.sayTo(level, who, player, words, Speech.WHITE);
-		RopeMarks.spoke(player, who);
+		if (gold) {
+			SolmeriKin.spoke(player, who);
+		} else {
+			RopeMarks.spoke(player, who);
+		}
 		Mentions.made(level, who, player, words);
 		return true;
 	}

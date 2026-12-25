@@ -88,6 +88,7 @@ public final class Solmere {
 		ServerTickEvents.END_SERVER_TICK.register(Solmere::tick);
 		Solmeri.init();
 		SolmereVisitors.init();
+		SolmereReturn.init();
 		SolmereDuel.init();
 		SolmereThrone.init();
 		SolmereTesters.init();

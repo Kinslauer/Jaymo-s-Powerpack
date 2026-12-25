@@ -99,6 +99,9 @@ public final class SolmereConquests {
 	static final int MUTTERS = 25;
 	static final double HEARD = 12.0;
 	static final int REP_FREED = 60, REP_SAVED = 40;
+	/** How near one of their own blood is spoken to, ways to say it, what the town makes of the answer, and a share of the spoils (gold ingots). */
+	static final double KIN_NEAR = 14.0;
+	static final int KIN_LINES = 2, REP_WITH = 60, REP_AGAINST = 15, KIN_SHARE = 12;
 
 	/** What a raid is at: a mark chosen, not there yet; hanging over it; come down. */
 	static final int CHOSEN = 0, HANG = 1, FIGHT = 2;
@@ -238,6 +241,8 @@ public final class SolmereConquests {
 		/** Of the fight: when they came down; when a player last struck their warrior; when the player who rules was asked, and whether they said no. */
 		long downAt = -1L, struckAt = Long.MIN_VALUE / 2, askedAt = -1L;
 		boolean refused, said, told;
+		/** Players of their own blood who have been spoken to, and those who chose to go in with them. */
+		final Set<UUID> spoken = new HashSet<>(), with = new HashSet<>();
 		/** The ruler stays on their knees until then. */
 		long kneels;
 	}
@@ -587,6 +592,15 @@ public final class SolmereConquests {
 			scene.angry.clear();
 			scene.soldiers.values().forEach(x -> x.foe = null);
 			say(scene.soldiers.get(0), "taken", 3);
+			for (UUID id : scene.with) {
+				if (level.getPlayerByUUID(id) instanceof ServerPlayer p) {
+					// (their share, for whoever of the blood went in with them)
+					p.getInventory().placeItemBackInInventory(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, KIN_SHARE), Prediction.SERVER_ONLY);
+					if (scene.soldiers.get(0) instanceof Soldier lead) {
+						kinAnswer(level, lead.mob, p, "story.jaymoskingdoms.raid_kin.share");
+					}
+				}
+			}
 			if (ruler != null) {
 				GroundSeats.standUp(ruler);
 				ruler.getNavigation().stop();
@@ -951,6 +965,7 @@ public final class SolmereConquests {
 				Rulers.charge(g, nearest.mob);
 			}
 		}
+		kin(level, f, scene, sovereign);
 		if (!scene.said && lead.mob.position().distanceTo(heart) < 24.0) {
 			scene.said = true;
 			say(lead, "land", 3);
@@ -987,6 +1002,52 @@ public final class SolmereConquests {
 		}
 		if (at >= MOST || at >= LEAST && (there || ruler == null) && (guards.isEmpty() || at >= LONG || crowned != null)) {
 			falls(server, level, s, f, ruler, null);
+		}
+	}
+
+	/**
+	 * (Andy's story picks, 2026-12-25: "Conquering Solmeri know you on sight") One of them near a player of the blood who isn't
+	 * fighting them speaks first, once: stand aside, come with us, or stand with the town, which makes you one more to fight.
+	 */
+	private static void kin(ServerLevel level, Faction f, Scene scene, @Nullable ServerPlayer sovereign) {
+		for (ServerPlayer player : level.players()) {
+			if (player == sovereign || scene.spoken.contains(player.getUUID()) || scene.angry.containsKey(player.getUUID()) || Heritage.of(player) != Heritage.Kind.SOLMERI
+				|| !fair(player) || Identities.maskedAs(player) != null || Menus.asking(player)) {
+				continue;
+			}
+			Soldier near = scene.soldiers.values().stream().filter(x -> x.mob.isAlive() && x.mob.distanceTo(player) < KIN_NEAR && x.mob.hasLineOfSight(player))
+				.min(Comparator.comparingDouble(x -> x.mob.distanceToSqr(player))).orElse(null);
+			if (near == null) {
+				continue;
+			}
+			scene.spoken.add(player.getUUID());
+			String k = "story.jaymoskingdoms.raid_kin.";
+			int realm = f.id();
+			PathfinderMob mob = near.mob;
+			Menus.ask(player, mob, Component.translatable(k + "ask." + level.getRandom().nextInt(KIN_LINES)), List.of(
+				Menus.Choice.of(Component.translatable(k + "aside"), p -> kinAnswer(level, mob, p, k + "aside.reply")),
+				Menus.Choice.of(Component.translatable(k + "with"), p -> {
+					Faction town = Factions.get(level.getServer(), realm);
+					if (town != null && SCENES.get(realm) == scene) {
+						scene.with.add(p.getUUID());
+						Reputation.change(p, town, -REP_WITH);
+						kinAnswer(level, mob, p, k + "with.reply");
+					}
+				}),
+				Menus.Choice.of(Component.translatable(k + "against"), p -> {
+					Faction town = Factions.get(level.getServer(), realm);
+					if (town != null && SCENES.get(realm) == scene) {
+						scene.angry.put(p.getUUID(), level.getGameTime());
+						Reputation.change(p, town, REP_AGAINST);
+						kinAnswer(level, mob, p, k + "against.reply");
+					}
+				})));
+		}
+	}
+
+	private static void kinAnswer(ServerLevel level, PathfinderMob mob, ServerPlayer player, String key) {
+		if (mob.isAlive()) {
+			Speech.tell(level, mob, player, Component.translatable(key), Speech.WHITE);
 		}
 	}
 
