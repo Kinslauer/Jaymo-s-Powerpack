@@ -30763,3 +30763,62 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   for each worn piece and one model for each piece that has a shape.
 - Drawn by `tools/rpg_art` (`lodges.py`, `kit.py`, `preview.py`); `tools/gen_hunter_lodges.py` is gone.
 - Built; not played.
+
+## 0.25.59 (2026-12-25): the Solmeri scouts' talk - three scenes for three kinds of the blood (#4144)
+
+- When Powers' Solmeri scouts find a player born Solmeri left for dead, the one on a knee speaks in a story scene: who they are, how
+  they found you and what Solmere is, as you ask, then whether you go with them (click, Y / N, or said aloud). The city-born, the
+  island-born and the blood that stayed each have their own (`story_scenes/solmeri_scouts_city`, `_isles`, `_stayed`).
+- `SolmeriScouts` starts the scene for Powers and tells it the answer.
+- Built; not played.
+
+## 0.25.60 (2026-12-25): Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (#4139)
+
+- **Gravebound**: a zombie in its winding sheet with its coffin's lid roped to its back. The lid stops blows and shots from behind; the third one breaks it off. About 1 zombie in 8, 1 in 3 in deserts and badlands (husks there too), twice as many under a blood moon.
+- **Starveling**: what a zombie is once the flesh has rotted off: open ribs, a hung jaw, long bare arms. Every zombie at the last of its three stages of rot is one now, and a dead zombie that rots or is eaten to the bone lies (and gets up) as one. Reaches half a block further, a fifth less health.
+- **Fallen Soldier**: rusted helm, torn tabard, half a shield and the spear that killed it. About half the zombies that rise with a weapon, and half the armed dead (weapon in hand or breastplate on, guards too, MCA's among them) that a necromancer raises or the blight gets up, with the weapon they died with. The half shield turns 1 frontal blow in 4. Who gets up by themselves is as it was: only the infected.
+- All five looks by where they rose (plain, dried, bloated, pale, frostbitten). They have their own names and spawn eggs. Still the game's zombie underneath, so hordes, bodies, lost limbs, Fresh Animations and quests work as before. Real armour hides the piece it would cover.
+- `RisenBodies` (main), `RisenBodyLayer` and the generated `RisenBodyShapes` (client), `kingdoms/tools/gen_risen_bodies.py` (art and shapes), `KitchenParts` reads Kitchen's rot for them.
+- Built; not played.
+
+## 0.25.61 (2026-12-25): the Brute's raiding axes, Northman furs and skill icons have their own art (#4127)
+
+- The raiding axes are drawn anew in the style of the Armory's war axes: a bit on each side of the haft, the front one bigger, and
+  a bound grip. Flint and stone heads are lashed on with rope, and iron and steel ones are forged. The three named axes keep that
+  shape with their own heads (the Ravenmaw's beak with a red eye, the Hearthsplitter split by embers, the Icewake's jagged ice).
+  They are held as the pack's other axes are.
+- The Northman furs (a deep fur hat, a coat with a pale ruff, belted) and bones (a beast's skull with horns, ribs across the
+  breast, spiked shoulder bones) have their own icons, worn layers and raised pieces.
+- New icons for Blood Price, Haul In, Reckoning and Headsman's Leap.
+- Drawn by `tools/rpg_art/berserker.py`; `tools/gen_berserker_art.py` is gone.
+- Built; not played.
+
+## 0.25.62 (2026-12-25): the Solmeri conquest game test clears away what its realm built over the plot (#4127)
+
+- The realm in that test is a real one, so it dug its cells and raised its storehouse on and under the test's roof. They stayed there,
+  and the Blizzard's drift test and the eagle's snatch failed when they had that plot next. The conquest test now clears all of it,
+  and those two clear what is over their plot before they start and log what it was. Its ruler can no longer be
+  killed by a stray blow before they kneel. Tests only; nothing in the game changes.
+- Built; not played.
+
+## 0.25.63 (2026-12-25): the Monk's knuckles, fighter's garb and Force icons have their own art (#4128)
+
+- The five fighting knuckles are drawn anew and sit on the fist: a plate and four rings over the knuckles, wrapped to the hand,
+  with studs on the iron ones and spikes on the steel and netherite ones. The flat picture stays in the inventory, on the
+  ground and in frames.
+- The fighter's wraps (bound cloth, bare upper arms, a cord across the chest), the wanderer's robe (a deep cowl, wide sleeves, a
+  rope belt, a straw hat on the back) and the sashed jacket (white cloth, a red sash and headband with loose ends) have their own
+  icons, worn layers and raised pieces.
+- New icons for Stone Fists, Rushing Fists, Great Palm, Binding Light and Force Sphere.
+- Drawn by `tools/rpg_art/force.py`; `tools/gen_force_art.py` keeps only what two older generators still borrow.
+- Built; not played.
+
+## 0.25.64 (2026-12-25): the archer crossroads' three sets, arrows and icons have their own art (#4130)
+
+- The bounty hunter's leathers (a wide-brimmed hat, a red bandana, a bandolier over a long coat), the frost tracker's furs (a
+  hood rimmed deep in white fur, bone snow-goggles, a toggled parka) and the war bowman's brigandine (a keeled sallet with a
+  visor and a long tail, riveted cloth over mail, a bracer and an arrow bag) have their own icons, worn layers and raised pieces.
+- New pictures for the gas arrow, the crystal arrow and the venom flask.
+- New icons for the ten archer skills.
+- Drawn by `tools/rpg_art/archers.py`; `tools/gen_archer_art.py` is gone.
+- Built; not played.

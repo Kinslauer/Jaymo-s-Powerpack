@@ -783,20 +783,24 @@ public final class GraveSkills {
 			at = felled.at;
 		}
 		Climate climate = Climate.at(level, net.minecraft.core.BlockPos.containing(at));
-		if (Necromancy.risesAs(type, climate) == null) {
+		EntityType<? extends Mob> as = Sorcery.risenAs(type, climate);
+		if (body != null) {
+			as = RisenBodies.risesAs(level, as, body, climate);
+		}
+		if (as == null && Necromancy.risesAs(type, climate) == null) {
 			GraveKnight.tell(knight, "message.jaymoskingdoms.death.wont_rise");
 			return false;
 		}
 		if (ForbiddenArts.stayed(knight)) {
 			return false;
 		}
-		EntityType<? extends Mob> as = Sorcery.risenAs(type, climate);
 		long life = DAY - Math.floorMod(day, DAY);
 		Mob risen = Thralls.raise(level, as != null ? as : Sorcery.zombieOf(climate), at, -1, knight.getUUID(), true, (int) life, null);
 		if (risen == null) {
 			return false;
 		}
 		if (body != null) {
+			RisenBodies.raised(level, body, risen);
 			body.discard();
 		} else {
 			FELLED.remove(knight.getUUID());

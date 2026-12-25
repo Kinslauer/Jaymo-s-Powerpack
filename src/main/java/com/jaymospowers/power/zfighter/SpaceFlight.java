@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
+import com.jaymospowers.power.zfighter.solmere.SolmereScouts;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -437,7 +438,8 @@ public final class SpaceFlight {
 		int now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (!player.isAlive() || player.isSpectator() || storyHeld(player)) {
+			if (!player.isAlive() || player.isSpectator() || storyHeld(player) || SolmereScouts.passenger(player)) {
+				// (nor one the scouts have over a shoulder: they fly their own way through)
 				REENTRY.remove(id);
 				continue;
 			}
@@ -761,6 +763,13 @@ public final class SpaceFlight {
 		REENTRY.put(id, new Reentry(now + REENTRY_TICKS, now));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.5F);
 		ZFighterSpace.arrived(player, home ? null : ZFighterSpace.DESTS[world]);
+	}
+
+	/** Set down in {@code world} by someone who flew them there: its chart read and the arrival told, with no fall and no burn. */
+	public static void broughtDown(ServerPlayer player, int world) {
+		COOLDOWN.put(player.getUUID(), player.level().getServer().getTickCount() + COOLDOWN_TICKS);
+		Charts.mark(player, world);
+		ZFighterSpace.arrived(player, ZFighterSpace.DESTS[world]);
 	}
 
 	// ---------------------------------------------------------------- reentry
