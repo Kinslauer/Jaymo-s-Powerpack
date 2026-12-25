@@ -43,10 +43,11 @@
 			"com.jaymoskingdoms.primal.CassowaryTests",
 			"com.jaymoskingdoms.primal.LogSnakeTests",
 			"com.jaymoskingdoms.wild.BeastWaysTests",
+			"com.jaymoskingdoms.SkeletonArrowsTests",
 			"com.jaymoskingdoms.SnowPlayTests",
 			"com.jaymoskingdoms.SnowTownTests",
-			"com.jaymoskingdoms.TakenHomeTests",
-			"com.jaymoskingdoms.RisenBodiesTests"
+			"com.jaymoskingdoms.RisenBodiesTests",
+			"com.jaymoskingdoms.TakenHomeTests"
 		]
 	},
 	"mixins": [
