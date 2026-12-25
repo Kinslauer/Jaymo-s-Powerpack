@@ -752,6 +752,10 @@ public final class HailsClient {
 			return true;
 		}
 		pickHeld = true;
+		if (!list.equals(shownSpokes) || Util.getMillis() - openedAt < TalkList.SETTLE_MS) {
+			// (Andy 2026-12-25: "mistaken left click inputs") choices only just up take no click yet: it's taken, never swings
+			return true;
+		}
 		activeAt = Util.getMillis();
 		int spoke = list.get(lit(who, list));
 		if (spoke == TALK) {

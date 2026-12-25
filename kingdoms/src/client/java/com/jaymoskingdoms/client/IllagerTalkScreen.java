@@ -500,6 +500,10 @@ final class IllagerTalkScreen extends Screen {
 			return back();
 		}
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+			// (Andy 2026-12-25: mistaken clicks) a list only just up, or just turned, takes no click yet
+			if (TalkList.over(event.x(), event.y()) && !TalkList.settled(this.openedAt)) {
+				return true;
+			}
 			return choose(this.pointed);
 		}
 		return false;
@@ -507,6 +511,9 @@ final class IllagerTalkScreen extends Screen {
 
 	/** Takes row {@code row} of the list (or the last row's Leave or way back, {@link TreeWheel#HUB}), by click or number key. */
 	private boolean choose(int row) {
+		if (row == TalkList.MORE) {
+			return TalkList.more();
+		}
 		if (row == TreeWheel.HUB) {
 			this.keyed = row;
 			take(this.hubSpoke);
@@ -565,12 +572,20 @@ final class IllagerTalkScreen extends Screen {
 		// (none, as MCA's: the world and the one you're talking to stay in view)
 	}
 
+	/** Whether the list was up last frame. */
+	private boolean listUp;
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		// the column comes up once they've finished saying their line (DialogueCinematic), as on a villager's screen
 		boolean up = answersUp(this);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		this.pointed = TreeWheel.NONE;
+		if (up && !this.listUp) {
+			// (back after their line: a list just up again, Andy 2026-12-25, takes no click for a moment, TalkList#settled)
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		this.listUp = up;
 		if (up) {
 			list(graphics, mouseX, mouseY);
 		}

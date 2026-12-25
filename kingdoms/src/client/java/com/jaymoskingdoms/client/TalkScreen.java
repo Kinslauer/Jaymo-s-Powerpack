@@ -58,7 +58,7 @@ final class TalkScreen extends Screen {
 	/** The type box, shown once their line is out and read. */
 	private final List<AbstractWidget> column = new ArrayList<>();
 	/** Most rows in the list at once (Leave's number key is then 0); where the shown ones start; the row pointed at; when the list came up and a pick was made (ms). */
-	static final int PER_RING = 9, MORE = -3;
+	static final int PER_RING = TalkList.PER_PAGE + 1, MORE = -3;
 	private int from;
 	private int pointed = TreeWheel.NONE, keyed = TreeWheel.NONE;
 	private List<Integer> spokes = List.of();
@@ -202,11 +202,18 @@ final class TalkScreen extends Screen {
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
 		}
+		// (Andy 2026-12-25: mistaken clicks) a list only just up, or just turned, takes no click yet
+		if (TalkList.over(event.x(), event.y()) && !TalkList.settled(this.openedAt)) {
+			return true;
+		}
 		return choose(this.pointed);
 	}
 
 	/** Picks row {@code row} of the list (or Leave, {@link TreeWheel#HUB}), by click or number key. */
 	private boolean choose(int row) {
+		if (row == TalkList.MORE) {
+			return TalkList.more();
+		}
 		if (row == TreeWheel.HUB) {
 			// (Leave, in the middle: the talk ends, unanswered)
 			onClose();
@@ -319,6 +326,9 @@ final class TalkScreen extends Screen {
 		// (none, as MCA's: the world and the one you're talking to stay in view)
 	}
 
+	/** Whether the list was up last frame. */
+	private boolean listUp;
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		boolean up = answersUp();
@@ -326,11 +336,16 @@ final class TalkScreen extends Screen {
 			w.visible = up;
 		}
 		this.pointed = TreeWheel.NONE;
+		if (up && !this.listUp) {
+			// (back after their line: a list just up again, Andy 2026-12-25, takes no click for a moment, TalkList#settled)
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		this.listUp = up;
 		if (up) {
 			list(graphics, mouseX, mouseY);
 			if (this.box != null) {
-				// (the type box over the list, in the middle)
-				this.box.setPosition((this.width - this.box.getWidth()) / 2, TalkList.top() - TalkList.GAP - IllagerTalkScreen.BUTTON_H);
+				// (the type box over the list, its right edge on the list's: Andy's pick t1, the list on the right)
+				this.box.setPosition(Math.max(2, TalkList.right() - this.box.getWidth()), TalkList.top() - TalkList.GAP - IllagerTalkScreen.BUTTON_H);
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);

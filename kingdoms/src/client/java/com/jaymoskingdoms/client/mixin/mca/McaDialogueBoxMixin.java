@@ -41,7 +41,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>Andy (2026-11-21): the answers as a "fallout 4 styled wheel extending in each direction with a response based on
  * your origin choices". The answers sit round a wheel below the button column (Introduce, Gift, Trade and the rest stay
- * where they are): up to four on the four arms, more spaced evenly, {@link #PER_PAGE} at most, with the scroll wheel
+ * where they are): up to four on the four arms, more spaced evenly, nine at most, with the scroll wheel
  * turning to the next ones. Each arm shows the answer's short label; pointing at it (its label, or its direction from
  * the middle) shows under the wheel the line your character says ({@link TalkWheel#line}), and picking it says that line
  * on camera. Clicking works as before: MCA sends the answer under the mouse.
@@ -62,16 +62,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@link DialogueCinematic}), and the wheel becomes a numbered list low in the middle ({@link TalkList}): the same
  * trees, options, Leave and Back, each row whole and readable, picked by click or by its number key. "We can revert if i
  * dont like it": the paragraphs above say how the wheel worked.
+ *
+ * <p>Andy's picks t1, t2, t6 and t7 (2026-12-25, after "the talk and hails screen are too large and distracting"): the list
+ * is short and on the right ({@link TalkList}), five rows then More then Leave; over it one line of who they are, with Gift
+ * and Trade small at its end ({@link TalkChips}); MCA's own lines and icons on the left are hidden, and come back with the
+ * full card while that line is pointed at. A list that has only just come up takes no click for a moment, so the click
+ * that read the last line never picks an answer or Leave (Andy: "the screens also drop early due to mistaken left click
+ * inputs").
  */
 @Mixin(InteractScreen.class)
 abstract class McaDialogueBoxMixin extends Screen {
-	/**
-	 * Most rows in the list at once (the first ring's reply, Quests, topics and leave-taking all fit; {@link TalkFirst} keeps
-	 * every other ring to {@link TalkFirst#PER_RING} with More...); past it, the scroll wheel turns to the rest. Nine, so
-	 * Leave or Back always has a number key too.
-	 */
-	@Unique
-	private static final int PER_PAGE = 9;
 	/** The quest tip's wrap width and most rows, and its gap over the list (GUI pixels). */
 	@Unique
 	private static final int LINE_WIDTH = 190, LINE_ROWS = 3, GAP = 6;
@@ -88,12 +88,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 	@Shadow
 	private String dialogQuestionId;
 
-	/** Which page of answers the list is on, and how many there are. */
+	/** The list's More row is under the mouse (a click turns to the next rows). */
 	@Unique
-	private int jaymoskingdoms$page, jaymoskingdoms$pages;
-	/** The ring (MCA's page) the list last showed: a new one starts on its first rows. */
-	@Unique
-	private String jaymoskingdoms$ring = "";
+	private boolean jaymoskingdoms$morePointed;
 	/** The rows last shown, and when they came up (a new list rises in); when a row was last picked (ms). */
 	@Unique
 	private String jaymoskingdoms$shown = "";
@@ -143,7 +140,6 @@ abstract class McaDialogueBoxMixin extends Screen {
 	/** A new question starts the wheel on its first answers. */
 	@Inject(method = "setDialogue", at = @At("TAIL"))
 	private void jaymoskingdoms$newQuestion(String question, List<String> answers, CallbackInfo ci) {
-		this.jaymoskingdoms$page = 0;
 		// (Andy 2026-12-01) the first ring starts on its topics again
 		TalkFirst.newQuestion();
 		if (this.dialogQuestionText == null) {
@@ -170,6 +166,33 @@ abstract class McaDialogueBoxMixin extends Screen {
 	 */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$spoke(MouseButtonEvent event, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+		InteractScreen self = (InteractScreen)(Object)this;
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= 0.0 && DialogueCinematic.answersUp()) {
+			// (Andy's pick t7) Gift or Trade, small on the who-they-are line: pressed as the button it is
+			int chip = TalkList.chip(event.x(), event.y());
+			List<net.minecraft.client.gui.components.AbstractButton> chips = ((com.jaymoskingdoms.client.TalkChips)self).jaymoskingdoms$chips();
+			if (chip >= 0 && chip < chips.size()) {
+				net.minecraft.client.gui.components.AbstractButton b = chips.get(chip);
+				if (b.active) {
+					b.playDownSound(Minecraft.getInstance().getSoundManager());
+					b.onPress(event);
+				}
+				cir.setReturnValue(true);
+				return;
+			}
+			// (Andy 2026-12-25: mistaken clicks) a list only just up, or just turned, takes no click yet
+			if (TalkList.over(event.x(), event.y()) && !TalkList.settled(this.jaymoskingdoms$openedAt)) {
+				this.dialogAnswerHover = null;
+				cir.setReturnValue(true);
+				return;
+			}
+			// (Andy's pick t2) More: the next rows
+			if (this.jaymoskingdoms$morePointed) {
+				TalkList.more();
+				cir.setReturnValue(true);
+				return;
+			}
+		}
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.dialogAnswerHover != null) {
 			this.jaymoskingdoms$pickedAt = net.minecraft.util.Util.getMillis();
 			if (event.x() >= 0.0) {
@@ -203,6 +226,11 @@ abstract class McaDialogueBoxMixin extends Screen {
 			return;
 		}
 		int row = TalkList.key(event.key(), this.jaymoskingdoms$rows.size(), this.jaymoskingdoms$hub != null);
+		if (row == TalkList.MORE) {
+			TalkList.more();
+			cir.setReturnValue(true);
+			return;
+		}
 		String spoke = row == TreeWheel.HUB ? this.jaymoskingdoms$hub : row >= 0 ? this.jaymoskingdoms$rows.get(row) : null;
 		if (spoke == null) {
 			return;
@@ -249,12 +277,27 @@ abstract class McaDialogueBoxMixin extends Screen {
 	/** Scrolling over the list turns it to the next (or last) answers. */
 	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$turn(double mouseX, double mouseY, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
-		if (this.jaymoskingdoms$pages <= 1 || scrollY == 0.0) {
-			return;
-		}
-		if (TalkList.over(mouseX, mouseY)) {
-			this.jaymoskingdoms$page = Math.floorMod(this.jaymoskingdoms$page + (scrollY < 0.0 ? 1 : -1), this.jaymoskingdoms$pages);
+		if (DialogueCinematic.answersUp() && TalkList.scroll(mouseX, mouseY, scrollY)) {
 			cir.setReturnValue(true);
+		}
+	}
+
+	/**
+	 * (Andy's pick t6) MCA's own lines on the left (name, trade, mood, personality, traits and ours under them) are hidden,
+	 * and come back while the who-they-are line over the answers is pointed at; holding out a gift still shows MCA's.
+	 */
+	@Inject(method = "drawTextPopups", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$noLines(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		if (!((McaInteractScreenAccessor)(Object)this).jaymoskingdoms$giftMode() && !TalkList.headPointed()) {
+			ci.cancel();
+		}
+	}
+
+	/** (Andy's pick t6) MCA's icons on the left (hearts, marriage, parents, genes) go and come back with its lines. */
+	@Inject(method = "drawIcons", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$noIcons(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		if (!((McaInteractScreenAccessor)(Object)this).jaymoskingdoms$giftMode() && !TalkList.headPointed()) {
+			ci.cancel();
 		}
 	}
 
@@ -265,19 +308,18 @@ abstract class McaDialogueBoxMixin extends Screen {
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void jaymoskingdoms$answers(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		this.dialogAnswerHover = null;
-		this.jaymoskingdoms$pages = 0;
+		this.jaymoskingdoms$morePointed = false;
 		this.jaymoskingdoms$rows = List.of();
 		this.jaymoskingdoms$hub = null;
 		InteractScreen self = (InteractScreen)(Object)this;
 		boolean talking = this.dialogQuestionText != null;
 		// (Andy, 2026-11-25: every interaction through talk) MCA's answers, and the rows that stand for its buttons
 		List<String> spokes = new java.util.ArrayList<>(TalkFirst.spokes(self, talking ? this.dialogQuestionId : null, talking ? this.dialogAnswers : null));
-		if (!self.getActiveScreen().equals(this.jaymoskingdoms$ring)) {
-			this.jaymoskingdoms$ring = self.getActiveScreen();
-			this.jaymoskingdoms$page = 0;
-		}
-		if (spokes.isEmpty() || !DialogueCinematic.answersUp()) {
+		List<net.minecraft.client.gui.components.AbstractButton> buttons = ((com.jaymoskingdoms.client.TalkChips)self).jaymoskingdoms$chips();
+		// (with no answers but Gift or Trade to offer, the list is its who-they-are line alone: the buttons stay in reach)
+		if (spokes.isEmpty() && buttons.isEmpty() || !DialogueCinematic.answersUp()) {
 			this.jaymoskingdoms$shown = "";
+			TalkList.idle();
 			return;
 		}
 		long now = net.minecraft.util.Util.getMillis();
@@ -297,13 +339,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 		}
 		Component hubLabel = hub == null ? null : hub.equals(com.jaymoskingdoms.Conversations.GOODBYE)
 			? Component.translatable("gui.jaymoskingdoms.talk.leave") : jaymoskingdoms$text(hub);
-		// (Leave or Back can be all there is: still one page, with only that on it)
-		int pages = Math.max(1, (spokes.size() + PER_PAGE - 1) / PER_PAGE);
-		int page = Math.floorMod(this.jaymoskingdoms$page, pages);
-		List<String> shown = spokes.subList(page * PER_PAGE, Math.min(spokes.size(), (page + 1) * PER_PAGE));
 		boolean first = TalkFirst.sliced();
 		List<TalkList.Entry> entries = new java.util.ArrayList<>();
-		for (String spoke : shown) {
+		for (String spoke : spokes) {
 			boolean opens = TalkFirst.opens(spoke);
 			// (Andy's pick t8) the first list: the trees in their colours, each opening its own; (Andy 2026-12-11) a row standing
 			// for one option shows that option's whole label, worded as on a tree's list (an MCA answer's from its question)
@@ -311,24 +349,23 @@ abstract class McaDialogueBoxMixin extends Screen {
 			int accent = first ? TalkFirst.accent(spoke) : opens ? TalkFirst.ringAccent() : 0;
 			entries.add(new TalkList.Entry(label, accent, opens, false));
 		}
-		// (Andy 2026-12-01) who they are, their mood and your hearts over the first list
-		List<WheelCentre.Line> centre = first && this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who
-			? WheelCentre.lines(who, -1) : null;
-		String keyed = pressed ? this.jaymoskingdoms$keyed : null;
-		int litRow = keyed == null ? -1 : keyed.equals(hub) ? TreeWheel.HUB : shown.indexOf(keyed);
-		int at = TalkList.draw(g, this.font, this.width, this.height, entries, hubLabel, TreeWheel.PLAIN, centre, mouseX, mouseY, litRow,
-			this.jaymoskingdoms$openedAt, pressed && (keyed != null || TalkList.over(mouseX, mouseY)));
-		String lit = at == TreeWheel.HUB ? hub : at >= 0 ? shown.get(at) : null;
-		this.jaymoskingdoms$page = page;
-		this.jaymoskingdoms$pages = pages;
-		this.jaymoskingdoms$rows = List.copyOf(shown);
-		this.jaymoskingdoms$hub = hub;
-		if (pages > 1) {
-			// which page of how many, over the list's right end
-			String pageText = (page + 1) + "/" + pages;
-			TalkLook.text(g, this.font, pageText, (this.width + TalkList.lastWidth()) / 2 - this.font.width(pageText) - TalkList.PAD,
-				TalkList.top() - this.font.lineHeight - 2, TalkLook.FAINT);
+		// (Andy's picks t6, t7) who they are in one line over the list, Gift and Trade small at its end, the full card on pointing
+		TalkList.Head head = null;
+		if (this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who) {
+			List<TalkList.Chip> chips = new java.util.ArrayList<>();
+			for (net.minecraft.client.gui.components.AbstractButton b : buttons) {
+				chips.add(new TalkList.Chip(b.getMessage(), b.active));
+			}
+			head = new TalkList.Head(WheelCentre.brief(who, -1), WheelCentre.lines(who, -1), chips);
 		}
+		String keyed = pressed ? this.jaymoskingdoms$keyed : null;
+		int litRow = keyed == null ? -1 : keyed.equals(hub) ? TreeWheel.HUB : spokes.indexOf(keyed);
+		int at = TalkList.draw(g, this.font, this.width, this.height, entries, hubLabel, TreeWheel.PLAIN, head, mouseX, mouseY, litRow,
+			this.jaymoskingdoms$openedAt, pressed && (keyed != null || TalkList.over(mouseX, mouseY)));
+		String lit = at == TreeWheel.HUB ? hub : at >= 0 ? spokes.get(at) : null;
+		this.jaymoskingdoms$morePointed = at == TalkList.MORE;
+		this.jaymoskingdoms$rows = List.copyOf(spokes);
+		this.jaymoskingdoms$hub = hub;
 		this.dialogAnswerHover = lit;
 
 		// (Andy 2026-12-11: "you should not be shown your exact wording on the right before your character says it"; his pick:
@@ -344,8 +381,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 				wide = Math.max(wide, this.font.width(row));
 			}
 			int rowHigh = this.font.lineHeight + 1;
-			int x0 = (this.width - wide) / 2 - DialogueCinematic.BOX_PAD, x1 = x0 + wide + DialogueCinematic.BOX_PAD * 2;
-			int y1 = TalkList.top() - GAP - (pages > 1 ? this.font.lineHeight + 2 : 0);
+			// (over the list, its right edge on the list's)
+			int x1 = TalkList.right(), x0 = x1 - wide - DialogueCinematic.BOX_PAD * 2;
+			int y1 = TalkList.top() - GAP;
 			int y0 = y1 - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
 			TalkLook.box(g, x0, y0, x1, y1);
 			int y = y0 + DialogueCinematic.BOX_PAD;

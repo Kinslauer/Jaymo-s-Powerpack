@@ -151,8 +151,11 @@ public final class TalkFirst {
 	 * the first ring, "Matter", that takes it up again.
 	 */
 	static final String MATTER = LOCAL + "matter";
-	/** Most spokes on a ring past the first (the first is kept to the reply, Quests, the topics and Take your leave). */
-	public static final int PER_RING = 8;
+	/**
+	 * Most options on a ring past the first, before More... and Back (the first is kept to the reply, Quests, the topics and
+	 * Take your leave). Andy's pick t2 (2026-12-25): "5, then More, then Leave", as the list shows at once ({@link TalkList}).
+	 */
+	public static final int PER_RING = TalkList.PER_PAGE;
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
 	static final List<Hails.Act> HAILS = List.of(Hails.Act.COMPLIMENT, Hails.Act.ENCOURAGE, Hails.Act.TEASE, Hails.Act.ANTAGONIZE,
 		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE, Hails.Act.LAUGH);
@@ -486,14 +489,14 @@ public final class TalkFirst {
 		boolean back = !all.isEmpty() && all.getLast().equals(BACK);
 		List<String> items = back ? all.subList(0, all.size() - 1) : all;
 		boolean needBack = back || !froms.isEmpty();
-		int room = PER_RING - (needBack ? 1 : 0);
+		int room = PER_RING;
 		int start = Math.min(from, Math.max(0, items.size() - 1));
 		List<String> out = new ArrayList<>();
 		if (items.size() - start <= room) {
 			out.addAll(items.subList(start, items.size()));
 			chunk = out.size();
 		} else {
-			chunk = room - 1;
+			chunk = room;
 			out.addAll(items.subList(start, start + chunk));
 			out.add(MORE);
 		}

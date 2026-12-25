@@ -95,6 +95,15 @@ import org.jspecify.annotations.Nullable;
  * tone, and the one listening nods or looks away now and then (b1, b2). The camera runs at a table with a companion too,
  * and for a moment when you answer a hail ({@link #hailed}, b3). Their words go in a box at the top in the middle, the
  * answers in a numbered list low in the middle ({@link TalkList}, l2).
+ *
+ * <p>Andy's picks (2026-12-25, after "the talk and hails screen are too large and distracting ... how does crimson desert do
+ * it?"): their words are subtitles low in the middle (t1, t3: the speaker's name in colour, then their words, two rows at a
+ * time on a soft dark backing, no frame, {@link TypedLine#drawSubtitle}), long speeches still split into paragraphs with Cut
+ * in and Leave; the answers a short list on the right ({@link TalkList}); the letterbox bars half as tall (t4); the camera's
+ * cuts as they were (t5). And ("the screens also drop early due to mistaken left click inputs, please prevent that so
+ * players dont skip messages"): a stray click can't skip a line ({@link TypedLine#START_GUARD_MS}), pick Cut in or Leave
+ * unless the pointer has rested on it ({@link #CUT_AIM_MS}), or end a hail's moment on camera before their answer is up
+ * ({@link #HAIL_CLICK_AFTER}).
  */
 public final class DialogueCinematic {
 	/**
@@ -105,7 +114,19 @@ public final class DialogueCinematic {
 	/** The Cut in / Leave wheel: its radius, and how far in from the right edge it stands (GUI pixels). */
 	static final int CUT_RADIUS = 30, CUT_EDGE = 18;
 	/** Each bar's height, as a share of the screen; how much of the way they slide a tick. */
-	static final float BAR_SHARE = 0.11F, BAR_EASE = 0.25F;
+	static final float BAR_SHARE = 0.055F, BAR_EASE = 0.25F;
+	/**
+	 * (Andy's picks t1 and t3) The subtitle: its widest wrap (GUI pixels, before the Talk size), how far its foot is over the
+	 * bottom bar, and how many rows show at once.
+	 */
+	static final int SUB_WIDTH = 400, SUB_GAP = 6, SUB_ROWS = 2;
+	/**
+	 * (Andy 2026-12-25: mistaken clicks) Cut in or Leave is picked only once the pointer has rested on it this long, and not
+	 * this soon after the little wheel comes up (ms); a hail's moment on camera can be clicked away only once their answer
+	 * has been up this long (ticks).
+	 */
+	static final long CUT_AIM_MS = 300L, CUT_OPEN_GUARD_MS = 500L;
+	static final int HAIL_CLICK_AFTER = 10;
 	/** The side-on view of the two of them: how far out from the middle between them, and up (blocks, for a body of {@link #MAN} high). */
 	static final double PROFILE_OUT = 2.4, PROFILE_UP = 0.5;
 	/** A grown body's height (blocks): shots are spaced for it, and closer or further for smaller or bigger folk. */
@@ -163,6 +184,11 @@ public final class DialogueCinematic {
 	static int topWidth(int guiWidth) {
 		return Math.max(TOP_NARROWEST, Math.min(TOP_WIDTH, guiWidth - INFO_ROOM * 2));
 	}
+
+	/** The subtitle's wrap on a screen {@code guiWidth} wide at {@code scale} (the Talk size). */
+	static int subWrap(int guiWidth, float scale) {
+		return Math.max(TOP_NARROWEST, Math.min(SUB_WIDTH, Math.round((guiWidth - 40) / scale)));
+	}
 	/** How far up from the bottom the action bar's line is drawn (vanilla's), and the room kept between it and the box (GUI pixels). */
 	static final int OVERLAY_Y = 68, OVERLAY_GAP = 3;
 	/** The speaker's name colour on our dark look (the box itself comes from TalkLook). */
@@ -218,6 +244,11 @@ public final class DialogueCinematic {
 	private static @Nullable Component lastShown;
 	/** The Cut in / Leave wheel: when it came up (ms), and when one of it was picked (ms). */
 	private static long cutOpenedAt, cutPickedAt;
+	/** The Cut in / Leave slice the pointer is on, and since when (ms): a click picks it only once it has rested there. */
+	private static int cutAimed = TreeWheel.NONE;
+	private static long cutAimedAt;
+	/** The subtitle's top as last drawn (GUI pixels; the action bar's line goes over it). */
+	private static int subTop = Integer.MAX_VALUE;
 	/** The tick the talk began, and the tick the box's line was acknowledged. */
 	private static int startedAt, ackedAt = Integer.MIN_VALUE / 2;
 	/** Where the mouse has turned your head, off from facing them (degrees): what it's easing to, and where it is. */
@@ -637,13 +668,22 @@ public final class DialogueCinematic {
 	 */
 	public static boolean click() {
 		if (running && hailCut) {
-			// (a hail's moment on camera: a click is back to play at once)
-			stop(Minecraft.getInstance(), false);
+			// (a hail's moment on camera: a click is back to play, once their answer has been up a moment; a click before
+			// that, maybe the one that picked the hail's answer twice over, does nothing)
+			if (speaker == Speaker.VILLAGER && ticks - hailTheirsAt >= HAIL_CLICK_AFTER) {
+				stop(Minecraft.getInstance(), false);
+			}
 			return true;
 		}
 		if (running && cutUp()) {
-			// (Andy's pick l2) Cut in or Leave, picked on their little wheel; a click anywhere else goes on to the next paragraph
+			// (Andy's pick l2) Cut in or Leave, picked on their little wheel; a click anywhere else goes on to the next paragraph.
+			// (Andy 2026-12-25) Only a slice the pointer has rested on, the wheel up a moment: a click to read on, the head
+			// turned that way by chance, never leaves the talk.
 			int at = cutAt();
+			long now = net.minecraft.util.Util.getMillis();
+			if (at != cutAimed || now - cutAimedAt < CUT_AIM_MS || now - cutOpenedAt < CUT_OPEN_GUARD_MS) {
+				at = TreeWheel.NONE;
+			}
 			if (at == 0) {
 				cutIn();
 				return true;
@@ -752,7 +792,10 @@ public final class DialogueCinematic {
 		Entity them = own || minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		// (their murmur under their words, and their head with them: Andy's picks d1, d3)
 		LINE.voice(them);
-		LINE.set(text, minecraft.font, topWidth(minecraft.getWindow().getGuiScaledWidth()) - BOX_PAD * 2);
+		// (Andy's picks t1, t3) a subtitle: the speaker's name in colour, then the words, two rows at a time
+		Entity speaking = own ? minecraft.player : them;
+		Component lead = speaking == null ? null : Component.empty().withColor(NAME_COLOR & 0xFFFFFF).append(IntroNames.hide(speaking.getDisplayName())).append(": ");
+		LINE.set(text, minecraft.font, subWrap(minecraft.getWindow().getGuiScaledWidth(), TalkSettings.scale()), lead, SUB_ROWS);
 		if (them != null) {
 			headFor(them, text.getString());
 		}
@@ -915,9 +958,7 @@ public final class DialogueCinematic {
 	 */
 	private static void cutIn() {
 		cutPickedAt = net.minecraft.util.Util.getMillis();
-		while (LINE.waiting()) {
-			LINE.click();
-		}
+		LINE.skip();
 		ackedAt = ticks;
 		QUEUE.clear();
 		lineLeft = 0;
@@ -947,9 +988,13 @@ public final class DialogueCinematic {
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		int cx = cutX(w), cy = cutY(h);
 		int at = cutAt();
+		long now = net.minecraft.util.Util.getMillis();
+		if (at != cutAimed) {
+			cutAimed = at;
+			cutAimedAt = now;
+		}
 		java.util.List<Component> names = java.util.List.of(Component.translatable("gui.jaymoskingdoms.talk.cut_in"),
 			Component.translatable("gui.jaymoskingdoms.talk.leave"));
-		long now = net.minecraft.util.Util.getMillis();
 		boolean pressed = now - cutPickedAt < TreeWheel.PICK_MS;
 		TreeWheel.slices(graphics, minecraft.font, cx, cy, CUT_RADIUS, names, new int[] { TreeWheel.REPLY, TreeWheel.LEAVE }, null, at,
 			cutOpenedAt, pressed, pressed ? cutPickedAt : 0L);
@@ -1445,6 +1490,7 @@ public final class DialogueCinematic {
 		int bar = Math.round(height * BAR_SHARE * shown);
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);
+		subTop = Integer.MAX_VALUE;
 		if (running && LINE.text() != null) {
 			box(graphics, delta.getGameTimeDeltaPartialTick(false), bar);
 		}
@@ -1459,24 +1505,25 @@ public final class DialogueCinematic {
 	 * row and the prompt's.
 	 */
 	private static int overlayLift(int height, float partial) {
-		// (the box is at the top now, Andy's pick l2: the action bar's line clears the answers' list low in the middle)
-		if (!running || Minecraft.getInstance().gui.screen() == null || !answersUp()) {
+		// (the answers are on the right now, Andy's pick t1: the action bar's line clears the subtitle low in the middle)
+		if (!running || subTop == Integer.MAX_VALUE) {
 			return 0;
 		}
 		int lineBottom = height - OVERLAY_Y - 4 + Minecraft.getInstance().font.lineHeight;
-		return Math.max(0, lineBottom - (TalkList.top() - OVERLAY_GAP));
+		return Math.max(0, lineBottom - (subTop - OVERLAY_GAP));
 	}
 
 
 	/**
-	 * The speaker's name and words, typed out, in a box at the top in the middle, {@link #BOX_GAP} under the top bar
-	 * (Andy's pick l2, 2026-12-17, as in his clip; it was low on the left).
+	 * The speaker's name and words, typed out, as a subtitle low in the middle, {@link #SUB_GAP} over the bottom bar, the
+	 * prompt in the bar (Andy's picks t1 and t3, 2026-12-25; from 2026-12-17 it was a box at the top, before that low on the
+	 * left).
 	 */
-	private static void box(GuiGraphicsExtractor graphics, float partial, int ceiling) {
+	private static void box(GuiGraphicsExtractor graphics, float partial, int bar) {
 		Minecraft minecraft = Minecraft.getInstance();
-		Entity them = minecraft.level == null ? null : minecraft.level.getEntity(villager);
-		Entity speaking = lineMine ? minecraft.player : them;
-		Component name = speaking == null ? null : speaking.getDisplayName();
-		LINE.drawTop(graphics, minecraft.font, name, NAME_COLOR, partial, graphics.guiWidth() / 2, ceiling + BOX_GAP);
+		int height = graphics.guiHeight();
+		int foot = height - bar - SUB_GAP;
+		subTop = LINE.drawSubtitle(graphics, minecraft.font, partial, graphics.guiWidth() / 2, foot, TalkSettings.scale(),
+			bar >= minecraft.font.lineHeight ? height - bar / 2 : Integer.MIN_VALUE);
 	}
 }

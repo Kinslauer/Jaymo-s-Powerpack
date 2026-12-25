@@ -33,6 +33,15 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>A new line's box rises a few pixels into place as its words fade in (Andy, 2026-12-16: "any screen that progresses
  * should animate"), so the next line reads as new even where it looks like the last one ({@code ScreenMotion}).
+ *
+ * <p>Andy (2026-12-25: "the screens also drop early due to mistaken left click inputs, please prevent that so players dont
+ * skip messages"): a click in the first moment of a line ({@link #START_GUARD_MS}) does nothing, so a click meant for the
+ * line before can't race through this one, and a line all out only takes its acknowledging click once it has been up a
+ * moment ({@link #READ_GUARD_MS}), so a double click finishes it and stops there.
+ *
+ * <p>Andy's picks t1 and t3 (2026-12-25, after "the talk and hails screen are too large and distracting"): the talk
+ * camera's line is a subtitle ({@link #drawSubtitle}), the speaker's name in colour ahead of their words on the same
+ * row ({@link #set(Component, Font, int, Component, int)}), two rows at a time on a soft dark backing, no frame.
  */
 public final class TypedLine {
 	/** How fast the words come out (letters a tick). */
@@ -47,12 +56,25 @@ public final class TypedLine {
 	static final float MURMUR_VOLUME = 0.35F, MURMUR_WANDER = 0.12F;
 	/** The typing waits this long on a "..." (ticks); the box jolts this long on a "!" (ticks). */
 	static final int ELLIPSIS_PAUSE = 10, JOLT_TICKS = 5;
+	/**
+	 * A click this soon after a line comes up does nothing, and one this soon after it is all out doesn't acknowledge it yet
+	 * (ms): stray and double clicks never skip a line unread.
+	 */
+	static final long START_GUARD_MS = 250L, READ_GUARD_MS = 500L;
+	/** A subtitle's padding across and up, how far its backing fades out at each end, and its backing's darkness (GUI pixels, alpha). */
+	static final int SUB_PAD_X = 6, SUB_PAD_Y = 3, SUB_SOFT = 10, SUB_ALPHA = 0x90;
+	/** A subtitle's words and the prompt's colour. */
+	static final int SUB_TEXT = 0xFFF0F0F0;
 
 	private @Nullable Component text;
 	private List<FormattedCharSequence> rows = List.of();
 	private int letters;
 	private float shown;
 	private boolean acked = true;
+	/** When the line came up and when it was all out (ms; 0 not yet). */
+	private long setAt, outAt;
+	/** Letters at its start that are out from the first (the speaker's name ahead of a subtitle), and the most rows shown at once (0: all). */
+	private int lead, window;
 	/** The letters in order (for the murmur, the pauses and the jolts). */
 	private int[] chars = new int[0];
 	private @Nullable Holder<SoundEvent> murmur;
@@ -62,16 +84,28 @@ public final class TypedLine {
 
 	/** A new line, wrapped to {@code wrap}: it types out from its first letter and waits for its click. */
 	public void set(Component text, Font font, int wrap) {
+		set(text, font, wrap, null, 0);
+	}
+
+	/**
+	 * A new line as a subtitle: {@code lead} (the speaker's name, null none) out from the first ahead of its words on the same
+	 * row, wrapped to {@code wrap}, at most {@code window} rows of it shown at once (0: all).
+	 */
+	public void set(Component text, Font font, int wrap, @Nullable Component lead, int window) {
 		text = TalkMarks.parse(text);
 		this.text = text;
-		this.rows = font.split(text, wrap);
+		this.rows = font.split(lead == null ? text : Component.empty().append(lead).append(text), wrap);
 		int n = 0;
 		for (FormattedCharSequence row : this.rows) {
 			n += count(row);
 		}
 		this.letters = n;
-		this.shown = 0.0F;
+		this.lead = lead == null ? 0 : Math.min(n, lead.getString().codePointCount(0, lead.getString().length()));
+		this.window = window;
+		this.shown = this.lead;
 		this.acked = false;
+		this.setAt = net.minecraft.util.Util.getMillis();
+		this.outAt = 0L;
 		this.chars = new int[n];
 		int[] at = {0};
 		for (FormattedCharSequence row : this.rows) {
@@ -82,7 +116,7 @@ public final class TypedLine {
 				return true;
 			});
 		}
-		this.murmured = -MURMUR_EVERY;
+		this.murmured = this.lead - MURMUR_EVERY;
 		this.pause = 0;
 		this.jolt = 0;
 		this.rise.rise();
@@ -104,6 +138,7 @@ public final class TypedLine {
 		this.chars = new int[0];
 		this.rows = List.of();
 		this.letters = 0;
+		this.lead = 0;
 		this.shown = 0.0F;
 		this.acked = true;
 	}
@@ -123,6 +158,9 @@ public final class TypedLine {
 		int from = (int) this.shown;
 		this.shown = Math.min(this.letters, this.shown + CHARS_PER_TICK);
 		int to = (int) this.shown;
+		if (this.shown >= this.letters && this.outAt == 0L) {
+			this.outAt = net.minecraft.util.Util.getMillis();
+		}
 		for (int i = from; i < to && i < this.chars.length; i++) {
 			int c = this.chars[i];
 			if (Character.isLetterOrDigit(c) && i - this.murmured >= MURMUR_EVERY) {
@@ -152,19 +190,70 @@ public final class TypedLine {
 	}
 
 	/**
-	 * A click on the line: while it types, the rest of it comes out at once; once it's out, it is acknowledged. False when
-	 * there is no line waiting for a click (the click is for something else).
+	 * A click on the line: while it types, the rest of it comes out at once (as a subtitle, the rest of the rows in view);
+	 * once it's out, it is acknowledged. Too soon after the line came up or came out it does nothing ({@link #START_GUARD_MS},
+	 * {@link #READ_GUARD_MS}) but is still the line's. False when there is no line waiting for a click (the click is for
+	 * something else).
 	 */
 	public boolean click() {
 		if (this.text == null || this.acked) {
 			return false;
 		}
+		long now = net.minecraft.util.Util.getMillis();
+		if (now - this.setAt < START_GUARD_MS) {
+			return true;
+		}
 		if (this.shown < this.letters) {
-			this.shown = this.letters;
-		} else {
+			this.shown = this.window > 0 && this.rows.size() > this.window ? viewEnd() : this.letters;
+			this.pause = 0;
+			if (this.shown >= this.letters) {
+				this.outAt = now;
+			}
+		} else if (this.outAt == 0L || now - this.outAt >= READ_GUARD_MS) {
 			this.acked = true;
 		}
 		return true;
+	}
+
+	/** All of it out and acknowledged at once, with no wait (Cut in: the rest of the speech is dropped). */
+	public void skip() {
+		if (this.text != null) {
+			this.shown = this.letters;
+			this.acked = true;
+		}
+	}
+
+	/**
+	 * Where a click while it types puts the words out to: the end of the rows in view, or, at a row's end with the next row
+	 * still to come, the end of that next row.
+	 */
+	private int viewEnd() {
+		int next = rowOf((int) this.shown);
+		int last = rowOf(Math.max(0, (int) this.shown - 1));
+		int first = Math.max(0, last - this.window + 1);
+		int to = Math.max(next, first + this.window - 1);
+		return Math.min(this.letters, upTo(Math.min(this.rows.size() - 1, to) + 1));
+	}
+
+	/** The row the letter at {@code letter} is on (the last row past the end). */
+	private int rowOf(int letter) {
+		int at = 0;
+		for (int r = 0; r < this.rows.size(); r++) {
+			at += count(this.rows.get(r));
+			if (letter < at) {
+				return r;
+			}
+		}
+		return Math.max(0, this.rows.size() - 1);
+	}
+
+	/** How many letters the first {@code n} rows hold. */
+	private int upTo(int n) {
+		int at = 0;
+		for (int r = 0; r < Math.min(n, this.rows.size()); r++) {
+			at += count(this.rows.get(r));
+		}
+		return at;
 	}
 
 	/** The line, or null. */
@@ -330,5 +419,78 @@ public final class TypedLine {
 		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
 		// (a new line rises into place, its words fading in)
 		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0 + dx, y1 + dy + this.rise.dy(), this.rise.done());
+	}
+
+	/**
+	 * This line as a subtitle (Andy's picks t1 and t3, 2026-12-25): centred on {@code cx}, its foot at {@code y1}, at most
+	 * {@link #window} rows at once (the rows typing now; the earlier ones roll off), on a soft dark backing with no frame,
+	 * drawn {@code scale} times as big (the Talk size, {@link TalkSettings}). Once it's all out, "Click to continue" pulses
+	 * in the bar under it, its middle at {@code hintY} (no prompt if that's under the foot). Returns the backing's top.
+	 */
+	public int drawSubtitle(GuiGraphicsExtractor g, Font font, float partial, int cx, int y1, float scale, int hintY) {
+		if (this.text == null || this.rows.isEmpty()) {
+			return y1;
+		}
+		int shownNow = shown(partial);
+		int last = rowOf(Math.max(0, shownNow - 1));
+		int first = this.window > 0 ? Math.max(0, last - this.window + 1) : 0;
+		if (this.window > 0 && this.window < this.rows.size()) {
+			// (as many rows as the window always, so the backing doesn't grow and shrink as the rows roll)
+			last = Math.min(this.rows.size() - 1, first + this.window - 1);
+		} else {
+			last = this.rows.size() - 1;
+		}
+		int rowHeight = font.lineHeight + 1;
+		int wide = 0;
+		for (int r = first; r <= last; r++) {
+			wide = Math.max(wide, font.width(this.rows.get(r)));
+		}
+		int w = wide + SUB_PAD_X * 2, h = (last - first + 1) * rowHeight + SUB_PAD_Y * 2 - 1;
+		float fade = this.rise.done();
+		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
+		g.pose().pushMatrix();
+		g.pose().translate(cx, y1 + this.rise.dy());
+		g.pose().scale(scale, scale);
+		int x0 = -w / 2, y0 = -h;
+		// the backing: dark in the middle, fading out at each end
+		int back = Math.round(SUB_ALPHA * fade);
+		g.fill(x0, y0, x0 + w, 0, back << 24);
+		for (int i = 0; i < SUB_SOFT; i += 2) {
+			int a = Math.round(back * (1.0F - (i + 1) / (float) (SUB_SOFT + 1)));
+			g.fill(x0 - i - 2, y0, x0 - i, 0, a << 24);
+			g.fill(x0 + w + i, y0, x0 + w + i + 2, 0, a << 24);
+		}
+		int ink = com.jaymoskingdoms.client.ui.ScreenMotion.fade(SUB_TEXT, fade);
+		int done = upTo(first);
+		int y = y0 + SUB_PAD_Y;
+		for (int r = first; r <= last; r++) {
+			FormattedCharSequence row = this.rows.get(r);
+			int length = count(row);
+			int visible = Math.min(length, shownNow - done);
+			done += length;
+			if (visible > 0) {
+				FormattedCharSequence part = visible >= length ? row : sink -> {
+					int[] room = { visible };
+					return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
+				};
+				// (centred on the whole row's width, so the words don't slide while they type)
+				int rx = -font.width(row) / 2 + dx;
+				if (TalkMarks.moves(row)) {
+					drawMoving(g, font, part, rx, y + dy, ink);
+				} else {
+					g.text(font, part, rx, y + dy, ink, true);
+				}
+			}
+			y += rowHeight;
+		}
+		g.pose().popMatrix();
+		if (prompting() && hintY > y1) {
+			Component hint = Component.translatable(PROMPT);
+			float beat = 0.75F + 0.25F * Mth.sin((float) (net.minecraft.util.Util.getMillis() % 2000L) / 2000.0F * Mth.TWO_PI);
+			int grey = (int) (0xA8 * beat);
+			int right = cx + Math.round(w * scale / 2.0F);
+			g.text(font, hint, right - font.width(hint), hintY - font.lineHeight / 2, 0xFF000000 | grey << 16 | grey << 8 | grey, false);
+		}
+		return Math.round(y1 + this.rise.dy() - h * scale);
 	}
 }
