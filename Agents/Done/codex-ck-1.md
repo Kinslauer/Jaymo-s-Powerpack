@@ -19,4 +19,4 @@ Audit jar, integrate forging and metals, check pack and build.
 Passed checkPackMods, Powers and Kingdoms builds, PR checks, downloaded jar and packaged data audits. No game runs. Native weapon blocking needs an in-game check in the combat rebuild.
 
 ## Notes
-- 2026-12-25 15:18 PR #4121 is merged into master; moved to Agents/Done.
+- 2026-12-25 20:18 PR #4121 is merged into master; moved to Agents/Done.

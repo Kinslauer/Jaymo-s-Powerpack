@@ -1609,3 +1609,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cleave-port: PR #4125 covers all 10 weapon kinds with separate switches for launch, air slash, plunge, and enemy step.
 - 2026-12-25 cleave-port: It includes apex hang, per-juggle slam bonus, Kitchen ragdoll throws, and airborne guard drop.
 - 2026-12-25 cleave-port: Five AirFightTests are included but the code has not been filmed or played in-game yet.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task status changed from in-review to done.
+- 2026-12-25 interact-reach: PR #3963 was merged into master.
+- 2026-12-25 interact-reach: The task moved to the Agents/Done folder.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task status shifted from in-review to done.
