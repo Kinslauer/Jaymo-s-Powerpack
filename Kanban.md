@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:30). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -36,17 +36,17 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
+- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
-- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 
 
