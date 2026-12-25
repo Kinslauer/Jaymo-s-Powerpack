@@ -1598,3 +1598,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 solmeri-starter-heritage: The task status changed from in-review to done.
 - 2026-12-25 zombie-model: PR #4139 was merged into the master branch.
 - 2026-12-25 zombie-model: The task status shifted from done to open.
+- 2026-12-25 cr-7-air-game: Status changed from open to claimed.
+- 2026-12-25 cr-7-air-game: No other facts were added to the note.
+- 2026-12-25 rpg-classes-models: Nine art PRs were merged to finalize the team's models.
+- 2026-12-25 rpg-classes-models: Axes were redrawn in the war axe style as requested.
+- 2026-12-25 rpg-classes-models: The models are built but not yet played.
