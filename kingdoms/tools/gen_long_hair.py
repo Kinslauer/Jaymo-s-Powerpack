@@ -28,6 +28,8 @@ CREDIT = "Jaymo's Kingdoms (tools/gen_long_hair.py)"
 # where each hair type's pattern is on the picture, in texels: left, top (each is 24 by 24, bar the row and column on its edge)
 PATTERN = {"straight": (0, 0), "wavy": (25, 0), "afro": (24, 24)}
 PATTERN_SIZE = 23
+# a hair tie's red on the same picture
+BAND = [12, 0, 14, 2]
 
 
 def sub(a, b):
@@ -64,8 +66,8 @@ class Hair:
         self.kind = kind
         self.elements = []
 
-    def box(self, name, lo, hi, rotation=None, origin=None, at=(0, 0), skip=()):
-        """A box from {lo} to {hi}, its texels taken from {at} on the type's pattern."""
+    def box(self, name, lo, hi, rotation=None, origin=None, at=(0, 0), skip=(), band=False):
+        """A box from {lo} to {hi}, its texels taken from {at} on the type's pattern (or a hair tie's {band}, never dyed)."""
         left, top = PATTERN[self.kind]
         size = sub(hi, lo)
         spans = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
@@ -76,7 +78,8 @@ class Hair:
             w, h = min(size[across], PATTERN_SIZE), min(size[down], PATTERN_SIZE)
             u = left + at[0] % max(PATTERN_SIZE - w, 0.001)
             v = top + at[1] % max(PATTERN_SIZE - h, 0.001)
-            faces[face] = {"uv": [round(c / 4, 4) for c in (u, v, u + w, v + h)], "texture": "#hair"}
+            faces[face] = ({"uv": BAND, "texture": "#tie"} if band
+                           else {"uv": [round(c / 4, 4) for c in (u, v, u + w, v + h)], "texture": "#hair"})
         element = {"name": name, "from": [round(c, 3) for c in lo], "to": [round(c, 3) for c in hi]}
         if rotation:
             element["rotation"] = {"x": round(rotation[0], 3), "y": round(rotation[1], 3), "z": round(rotation[2], 3),
@@ -84,11 +87,11 @@ class Hair:
         element["faces"] = faces
         self.elements.append(element)
 
-    def lock(self, name, points, width, thick, out, seed=0, taper=1.0, lap=0.3, covered=False):
+    def lock(self, name, points, width, thick, out, seed=0, taper=1.0, lap=0.3, covered=False, inner=False):
         """A lock of hair along {points} (top first), {width} across and {thick} deep, its flat side facing {out}; its
         last piece is {taper} times as wide. The pieces lap by {lap} so a bend shows no gap. Faces no one can see are left
         out, since each costs time to lay round the body: the joints inside a lock, and the inner side of a lock lying
-        over others ({covered}) but for its loose end."""
+        over others ({covered}) but for its loose end, or all of it ({inner})."""
         run = seed * 2.7
         last = len(points) - 2
         for i in range(last + 1):
@@ -104,15 +107,23 @@ class Hair:
             off = 0.015 * (i % 2)
             lo = [a[0] - w / 2, a[1] - length, a[2] - thick / 2 + off]
             hi = [a[0] + w / 2, a[1] + top, a[2] + thick / 2 + off]
-            skip = tuple(f for f, hidden in (("up", i > 0), ("down", i < last), ("north", covered and i < last - 1)) if hidden)
+            skip = tuple(f for f, hidden in (("up", i > 0), ("down", i < last), ("north", inner or covered and i < last - 1)) if hidden)
             self.box(name, lo, hi, turn(right, up, back), a, (seed * 5.3, run), skip)
             run += length
 
-    def write(self, name):
+    def write(self, name, tied=False):
+        """Saves it; a {tied} one has the hair tie's texture too, and each box on one line (there are a hundred of them)."""
         model = {"format_version": "26.3", "credit": CREDIT, "texture_size": [64, 64],
                  "textures": {"particle": "immersivehairgrowth:entity/hair", "hair": "immersivehairgrowth:entity/hair"},
                  "elements": self.elements}
         os.makedirs(OUT, exist_ok=True)
+        if tied:
+            model["credit"] = "Jaymo's Kingdoms (tools/gen_tied_hair.py)"
+            model["textures"]["tie"] = "immersivehairgrowth:entity/hair"
+            rows = ",\n".join("\t\t" + json.dumps(e) for e in model.pop("elements"))
+            with open(f"{OUT}/{name}.json", "w", newline="\n") as f:
+                f.write(json.dumps(model, indent="\t")[:-2] + ',\n\t"elements": [\n' + rows + "\n\t]\n}\n")
+            return
         text = json.dumps(model, indent="\t")
         # numbers in a list on one line, as Blockbench writes them
         out, depth = [], 0
