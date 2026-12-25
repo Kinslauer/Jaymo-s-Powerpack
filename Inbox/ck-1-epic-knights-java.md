@@ -38,3 +38,4 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
+- 2026-12-25 08:02 Jar audit: 243 metal grid outputs moved to the anvil, 62 equipped item ids and five decorations verified. The jar registers only the steel nugget alongside the four ingots. The combat rebuild's weapon-kinds step should check Epic Knights' own canBlock/onBlocked and shield use on right click. No clash confirmed without a playtest. No combat patches or presets.
