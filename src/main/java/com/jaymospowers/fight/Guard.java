@@ -185,8 +185,22 @@ public final class Guard {
 		}
 	}
 
+	/** A dodge: {@code owner}'s guard comes down, and stays down while the body is carried along ({@link Dodge#moving}). */
+	static void drop(LivingEntity owner) {
+		Guard guard = up(owner);
+		if (guard != null) {
+			guard.lower();
+		}
+	}
+
 	private void tick() {
-		boolean want = this.held && this.owner.isAlive() && able(this.owner);
+		boolean carried = Dodge.moving(this.owner);
+		if (carried && this.held) {
+			// (held through a dodge it comes back up, but it's no fresh raise: that can't parry)
+			this.lowered = this.owner.tickCount;
+			this.parried = false;
+		}
+		boolean want = this.held && !carried && this.owner.isAlive() && able(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
 			if (swing.state == Swing.State.RECOVERY && !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY) {

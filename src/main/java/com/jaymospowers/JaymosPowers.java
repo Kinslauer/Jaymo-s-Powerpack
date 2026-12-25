@@ -124,12 +124,15 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.HeldAloft.init();
 		// (Andy's accessibility pick i5) whoever has drawn on you shows on your screen's edge
 		// (0.21.22, Rivals patch 8) the hit streak's quick kill, and vaulting a shield
-		// Kingdoms' fire and ice Sorcerers' tree passives that wait on a dodge (Flame Trap, Blazing Speed, Frost Trap, Arctic Reflex)
 		// (2026-12-25) the old fight came out to be rebuilt from the ground up; what stays: combat mode, the fist gear and the
 		// Crushing enchantment, the netherite shield
 		com.jaymospowers.fight.FightMode.init();
 		com.jaymospowers.gear.Greatsword.init();
 		com.jaymospowers.fight.Swing.init();
+		// (after the swings: a perfect dodge is settled once the tick's blades have swept)
+		com.jaymospowers.fight.Dodge.init();
+		com.jaymospowers.fight.Dodge.onDodge((player, way) -> com.jaymospowers.compat.KingdomsCompat.call("SorcererElements", "dodged",
+			new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, null, player));
 		com.jaymospowers.boxing.BoxingKit.init();
 		com.jaymospowers.gear.shield.NetheriteShield.init();
 		// what a blow sounds like by what it hit (bone, metal, slime, flesh), and a limb breaking
@@ -429,7 +432,7 @@ public class JaymosPowers implements ModInitializer {
 	 */
 	private static void registerAttachments() {
 		String[] holders = {
-			"boxing.Wrists", "fight.FightMode", "core.FreefallDive", "mortal.gravitas.GravitasKit", "core.wounds.LastHold", "core.wounds.BrittleArrows", "mutation.ConjoinedTwins", "mutation.TwoHeads", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
+			"boxing.Wrists", "fight.FightMode", "fight.Dodge", "core.FreefallDive", "mortal.gravitas.GravitasKit", "core.wounds.LastHold", "core.wounds.BrittleArrows", "mutation.ConjoinedTwins", "mutation.TwoHeads", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
 			"implant.ImplantMoves", "core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
 			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.TestUnlocks", "core.Meditate", "core.within.Within", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Straps", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "armory.Twinblade", "armory.TwinBatons",
 												"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",

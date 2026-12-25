@@ -83,6 +83,11 @@ public final class FeathersHud {
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosPowers.id("stamina"), FeathersHud::render);
 		ClientTickEvents.END_CLIENT_TICK.register(FeathersHud::tick);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.fight.Dodge.Perfect.TYPE, (payload, context) -> {
+			regained = payload.regained();
+			regainLeft = REGAIN_TICKS;
+			hold = Math.max(hold, REGAIN_TICKS + LINGER);
+		});
 	}
 
 	private static void tick(Minecraft minecraft) {

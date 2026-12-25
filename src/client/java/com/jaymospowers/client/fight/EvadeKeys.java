@@ -1,11 +1,20 @@
-package com.jaymospowers.client.stamina;
+package com.jaymospowers.client.fight;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import net.minecraft.util.Mth;
 
 /**
- * The dodge's motions, keyed by hand: the low dash, the same going backward, and the roll. Each row is a time (ticks) and the
- * body at it; between rows it flows on a Hermite curve, so nothing stops at a key. {@code tools/evade_preview.py} reads these
- * rows as they are, draws them and measures what touches the ground and what runs through what: run it after any change.
+ * The dodge's motions, written by {@code tools/gen_fight_clips.py} (change them there): each row is a time (ticks) and the
+ * body at it; between rows it flows on a Hermite curve, so nothing stops at a key. {@code tools/evade_preview.py} reads the
+ * same file, draws the rows and measures what touches the ground and what runs through what: run it after any change.
  * <p>
  * The body: {@code SPIN}, the whole body tipped forward about the hips (a full turn is the roll); {@code LEAN}, the upper
  * body bent forward at the hips past that; the thighs (- forward) and knees, right then left; the arms (- forward and up),
@@ -15,37 +24,28 @@ public final class EvadeKeys {
 	static final int T = 0, SPIN = 1, LEAN = 2, THIGH_R = 3, THIGH_L = 4, KNEE_R = 5, KNEE_L = 6, ARM_R = 7, ARM_L = 8, OUT = 9, ELBOW_R = 10,
 		ELBOW_L = 11, HEAD = 12, HOP = 13, SLOTS = 14;
 
-	/** A drop into a deep, low lunge the way you go, held as it slides, then up. */
-	static final float[][] DASH = {
-		// t, spin, lean, thighR, thighL, kneeR, kneeL, armR, armL, out, elbowR, elbowL, head, hop
-		{0.0F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.0F},
-		{2.0F, 0.10F, 0.45F, 0.62F, -1.15F, 0.12F, 1.10F, 0.45F, -0.75F, 0.30F, 0.50F, 0.70F, -0.35F, 0.00F},
-		{4.0F, 0.12F, 0.55F, 0.74F, -1.32F, 0.10F, 1.30F, 0.55F, -0.85F, 0.35F, 0.55F, 0.80F, -0.45F, 0.00F},
-		{8.0F, 0.08F, 0.42F, 0.62F, -1.08F, 0.12F, 1.05F, 0.25F, -0.65F, 0.28F, 0.60F, 0.75F, -0.32F, 0.00F},
-		{14.0F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.0F},
-	};
+	/** The clips, from {@code tools/gen_fight_clips.py}: the low step ahead, the same going back, the roll, and the dash in the air. */
+	static final float[][] STEP, BACK, ROLL, AIR;
+	/** The upright step's numbers, for a step to the side or back ({@link EvadePose#lunge}): lean, stance, arms up, arms out, its share in and out. */
+	static final float[] LUNGE;
 
-	/** The same backward: sat back over the rear leg, the front one out ahead, the guard up, eyes still on the foe. */
-	static final float[][] BACK = {
-		{0.0F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.0F},
-		{2.0F, -0.10F, 0.30F, 0.10F, -0.75F, 0.75F, 0.45F, -0.60F, -0.85F, 0.22F, 0.70F, 0.80F, -0.18F, 0.0F},
-		{4.0F, -0.12F, 0.40F, 0.05F, -0.90F, 1.05F, 0.50F, -0.70F, -0.95F, 0.25F, 0.80F, 0.90F, -0.25F, 0.0F},
-		{8.0F, -0.06F, 0.30F, 0.05F, -0.65F, 0.80F, 0.45F, -0.50F, -0.70F, 0.20F, 0.65F, 0.75F, -0.18F, 0.0F},
-		{14.0F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.0F},
-	};
+	static {
+		Map<String, float[][]> clips = load();
+		STEP = clips.get("step");
+		BACK = clips.get("back");
+		ROLL = clips.get("roll");
+		AIR = clips.get("air");
+		LUNGE = clips.get("lunge")[0];
+	}
 
-	/** Out of the dash's lunge: a dive onto the hands, over the shoulders with the legs following, onto the feet low, then up. */
-	static final float[][] ROLL = {
-		{0.0F, 0.12F, 0.50F, 0.68F, -1.22F, 0.12F, 1.18F, -0.30F, -0.90F, 0.28F, 0.40F, 0.55F, -0.30F, 0.00F},
-		{1.5F, 0.75F, 0.45F, 0.35F, -0.65F, 0.35F, 0.60F, -2.10F, -2.25F, 0.20F, 0.25F, 0.25F, -0.15F, 1.0F},
-		{3.0F, 1.65F, 0.45F, 0.10F, -0.40F, 0.45F, 0.60F, -2.45F, -2.45F, 0.18F, 0.35F, 0.35F, 0.75F, 0.00F},
-		{4.5F, 2.65F, 0.95F, -0.75F, -1.10F, 0.95F, 1.05F, -1.85F, -1.85F, 0.30F, 1.00F, 1.00F, 1.15F, 0.00F},
-		{6.0F, 3.85F, 0.95F, -1.25F, -1.45F, 1.35F, 1.45F, -1.15F, -1.15F, 0.38F, 0.95F, 0.95F, 1.00F, 0.00F},
-		{8.0F, 5.25F, 0.75F, -1.40F, -1.60F, 1.80F, 1.85F, -0.95F, -0.95F, 0.40F, 0.60F, 0.60F, 0.50F, 0.00F},
-		{10.0F, 6.33F, 0.65F, -1.05F, -1.55F, 1.85F, 1.75F, -0.75F, -0.90F, 0.35F, 0.40F, 0.45F, -0.10F, 0.0F},
-		{12.0F, 6.40F, 0.60F, -0.55F, -1.40F, 1.50F, 1.45F, -0.40F, -0.70F, 0.28F, 0.40F, 0.50F, -0.30F, 0.0F},
-		{19.0F, 6.2832F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.00F, 0.0F},
-	};
+	private static Map<String, float[][]> load() {
+		String file = "/assets/jaymospowers/fight/clips/evade.json";
+		try (InputStream in = EvadeKeys.class.getResourceAsStream(file); Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+			return new Gson().fromJson(reader, new TypeToken<Map<String, float[][]>>() { }.getType());
+		} catch (IOException e) {
+			throw new UncheckedIOException("Couldn't read " + file, e);
+		}
+	}
 
 	/** How far round each leg turns out from the hips with its thigh raised, so the thighs go either side of the chest. */
 	static final float SPLAY = 0.10F;
