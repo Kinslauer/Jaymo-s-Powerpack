@@ -30812,3 +30812,13 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - New icons for Stone Fists, Rushing Fists, Great Palm, Binding Light and Force Sphere.
 - Drawn by `tools/rpg_art/force.py`; `tools/gen_force_art.py` keeps only what two older generators still borrow.
 - Built; not played.
+
+## 0.25.64 (2026-12-25): the archer crossroads' three sets, arrows and icons have their own art (#4130)
+
+- The bounty hunter's leathers (a wide-brimmed hat, a red bandana, a bandolier over a long coat), the frost tracker's furs (a
+  hood rimmed deep in white fur, bone snow-goggles, a toggled parka) and the war bowman's brigandine (a keeled sallet with a
+  visor and a long tail, riveted cloth over mail, a bracer and an arrow bag) have their own icons, worn layers and raised pieces.
+- New pictures for the gas arrow, the crystal arrow and the venom flask.
+- New icons for the ten archer skills.
+- Drawn by `tools/rpg_art/archers.py`; `tools/gen_archer_art.py` is gone.
+- Built; not played.
