@@ -43,6 +43,13 @@ public final class TalkList {
 	static final int CARD_WIDE = 170, CARD_GAP = 4;
 	/** Rows at once (Andy's pick t2: "5, then More, then Leave"). */
 	public static final int PER_PAGE = 5;
+	/**
+	 * Rows at once on a talk's first list (Andy's pick p1, 2026-12-25): the two simple replies go first, so the trees, Matter
+	 * and Quests still fit before More.
+	 */
+	public static final int ROOT_PAGE = 7;
+	/** Rows a page held as last drawn (for the number keys). */
+	private static int perPage = PER_PAGE;
 	/** The list's top, as a share of the screen's height (it sits lower if the top bar is in the way). */
 	static final float TOP_SHARE = 0.30F;
 	/** A list this new (ms since it came up or turned) takes no click. */
@@ -98,6 +105,14 @@ public final class TalkList {
 	 */
 	public static int draw(GuiGraphicsExtractor g, Font font, int width, int height, List<Entry> entries, @Nullable Component hub, int hubAccent,
 		@Nullable Head head, int mouseX, int mouseY, int lit, long openedAt, boolean pressed) {
+		return draw(g, font, width, height, entries, hub, hubAccent, head, mouseX, mouseY, lit, openedAt, pressed, PER_PAGE);
+	}
+
+	/** {@link #draw}, {@code pageRows} rows to a page ({@link #PER_PAGE}, or {@link #ROOT_PAGE} on a talk's first list). */
+	public static int draw(GuiGraphicsExtractor g, Font font, int width, int height, List<Entry> entries, @Nullable Component hub, int hubAccent,
+		@Nullable Head head, int mouseX, int mouseY, int lit, long openedAt, boolean pressed, int pageRows) {
+		int per = Math.max(1, pageRows);
+		perPage = per;
 		float scale = TalkSettings.scale();
 		// the page: back to the first when the list changes
 		StringBuilder key = new StringBuilder();
@@ -109,10 +124,10 @@ public final class TalkList {
 			pageOf = key.toString();
 			page = 0;
 		}
-		pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
+		pages = Math.max(1, (entries.size() + per - 1) / per);
 		page = Math.floorMod(page, pages);
-		int from = page * PER_PAGE;
-		List<Entry> shown = entries.subList(Math.min(from, entries.size()), Math.min(entries.size(), from + PER_PAGE));
+		int from = page * per;
+		List<Entry> shown = entries.subList(Math.min(from, entries.size()), Math.min(entries.size(), from + per));
 		boolean more = pages > 1;
 		int n = shown.size() + (more ? 1 : 0) + (hub != null ? 1 : 0);
 		Component moreLabel = Component.translatable("gui.jaymoskingdoms.talk.more");
@@ -329,9 +344,10 @@ public final class TalkList {
 		} else {
 			return TreeWheel.NONE;
 		}
-		int count = Math.max(1, (entries + PER_PAGE - 1) / PER_PAGE);
-		int at = Math.floorMod(page, count) * PER_PAGE;
-		int onPage = Math.max(0, Math.min(PER_PAGE, entries - at));
+		int per = perPage;
+		int count = Math.max(1, (entries + per - 1) / per);
+		int at = Math.floorMod(page, count) * per;
+		int onPage = Math.max(0, Math.min(per, entries - at));
 		if (digit < onPage) {
 			return at + digit;
 		}

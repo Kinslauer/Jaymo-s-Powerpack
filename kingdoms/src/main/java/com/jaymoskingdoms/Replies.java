@@ -49,6 +49,27 @@ public final class Replies {
 	 * make sense") Their own answer to a reply: nothing new was said, so the wheel has no reply to it ({@link #topicOf}).
 	 */
 	public static final String NONE = "none";
+	/**
+	 * (Andy 2026-12-25, Paulfried's knitted shirt: "I wanted to thank him but i saw no option") A line that gives or offers you
+	 * something ("Here, take this", the shirt pressed into your hands): read before the remark about you it also is.
+	 */
+	public static final String GIFT = "gift";
+	/**
+	 * (Andy 2026-12-25: "A simply reply like that should always be the first option, a negative simple reply can be the second,
+	 * highlighted in red") The two simple replies: {@code yes.<wording>} and {@code no.<wording>}, worded on the client by
+	 * what they last said ({@link #wording}), answered here by their tone ({@link #simple}).
+	 */
+	public static final String YES = "yes", NO = "no";
+	/** (Andy 2026-12-25: "I wanted to ask the npc to repeat, but i didnt have the option") Say that again: they repeat their last line. */
+	public static final String AGAIN = "again";
+	/** How the simple replies are worded for each kind of line they answer (the client picks one, {@link #wording}). */
+	public static final String ACK = "ack";
+	/** Their answer to the simple replies, by what was answered: a thank-you or a nod; hurt or a shrug. */
+	static final int SIMPLE_WAYS = 2;
+	/** Asked to say it again this soon after the last time (ticks), a sharp or cold one sighs first. */
+	static final long AGAIN_ROW = 20L * 30;
+	/** Hearts off for the negative simple reply; off a proud or hot-headed one. */
+	static final int NO_HEARTS = 1, NO_HEARTS_PROUD = 2;
 	/** How many ways each topic answered from {@code talk_reply.jaymoskingdoms.<topic>.<tone>.<n>} has (the rest have one, no number). */
 	static final Map<String, Integer> WAYS = Map.of(GENERAL, 3, ABOUT_YOU, 3);
 	/** A line speaks of you, not of them: "you", "your", "yourself" as words. */
@@ -76,13 +97,20 @@ public final class Replies {
 	static void clear() {
 		HEARD.clear();
 		OFFERS.clear();
+		AGAINS.clear();
 	}
+
+	/** "villager/player" → when they were last asked to say it again. */
+	private static final Map<String, Long> AGAINS = new HashMap<>();
 
 	/** (Andy 2026-12-09, f2) An answer that is an offer: put to the player once the talk has closed ({@link #offer}). */
 	private static final Map<UUID, java.util.function.Consumer<ServerPlayer>> OFFERS = new HashMap<>();
 
 	static {
 		register(new Topic(FOREIGN, k -> k.equals(Languages.FOREIGN_LINE), w -> false, null));
+		register(new Topic(GIFT, k -> k.contains("notice.jaymoskingdoms.blanket") || k.contains("notice.jaymoskingdoms.gesture.blanket"),
+			words("here, take", "take this", "have this", "put it on", "put this on", "i knitted", "a gift for", "it's yours", "on the house",
+				"into your hands"), null));
 		register(new Topic(REBUFF, k -> k.contains("greet.negative"), words("hmph", "ugh", "meh", "go away", "leave me alone", "bother someone else",
 			"what now", "you again", "misfortune", "what do you want", "what is it", "stares you down", "*grunts"), null));
 		register(new Topic(DANGER, k -> false, words("creeper", "viper", "snake", "zombie", "skeleton", "spider", "monster", "undead", "pillager", "illager", "raid",
@@ -122,7 +150,7 @@ public final class Replies {
 
 	private static boolean builtIn(String name) {
 		return switch (name) {
-			case REBUFF, DANGER, WEATHER, WORK, REST, FOOD, GREET -> true;
+			case GIFT, REBUFF, DANGER, WEATHER, WORK, REST, FOOD, GREET -> true;
 			default -> false;
 		};
 	}
@@ -199,9 +227,46 @@ public final class Replies {
 	/** Whether {@code topic} is one the server can answer. */
 	static boolean known(String topic) {
 		return switch (topic) {
-			case QUESTION, GESTURE, ABOUT_YOU, GENERAL -> true;
-			default -> find(topic) != null;
+			case QUESTION, GESTURE, ABOUT_YOU, GENERAL, AGAIN -> true;
+			default -> simple(topic) != null || find(topic) != null;
 		};
+	}
+
+	/**
+	 * How the two simple replies are worded for a line of {@code topic} (Andy's pick p2): a gift or offer, a warning, a
+	 * question, a greeting, the weather, a rebuff, their answer to you ({@link #ACK}), or anything else.
+	 */
+	public static String wording(String topic) {
+		return switch (topic) {
+			case GIFT, DANGER, QUESTION, GREET, WEATHER, REBUFF -> topic;
+			case NONE -> ACK;
+			default -> GENERAL;
+		};
+	}
+
+	/** The simple reply for a line of {@code topic}: the positive one if {@code positive}, else the negative (red) one. */
+	public static String simpleAnswer(String topic, boolean positive) {
+		return answer((positive ? YES : NO) + "." + wording(topic));
+	}
+
+	/** Whether {@code answer} is the negative simple reply (shown in red). */
+	public static boolean negative(@Nullable String answer) {
+		return answer != null && answer.startsWith(ANSWER_PREFIX + NO + ".");
+	}
+
+	/** Whether {@code answer} is one of the two simple replies. */
+	public static boolean simpleReply(@Nullable String answer) {
+		return answer != null && (answer.startsWith(ANSWER_PREFIX + YES + ".") || negative(answer));
+	}
+
+	/** {@code topic} as a simple reply ({@code yes.<wording>} / {@code no.<wording>}): true for yes, false for no; null if it isn't one. */
+	private static @Nullable Boolean simple(String topic) {
+		int dot = topic.indexOf('.');
+		if (dot < 0) {
+			return null;
+		}
+		String head = topic.substring(0, dot);
+		return YES.equals(head) ? Boolean.TRUE : NO.equals(head) ? Boolean.FALSE : null;
 	}
 
 	private static synchronized @Nullable Topic find(String name) {
@@ -222,6 +287,13 @@ public final class Replies {
 		String topic = answer.substring(ANSWER_PREFIX.length());
 		if (!known(topic)) {
 			topic = GENERAL;
+		}
+		if (AGAIN.equals(topic)) {
+			return again(player, who);
+		}
+		Boolean positive = simple(topic);
+		if (positive != null) {
+			return simple(player, who, positive, topic.substring(topic.indexOf('.') + 1));
 		}
 		boolean cold = cold(player, who);
 		if (!cold) {
@@ -254,6 +326,75 @@ public final class Replies {
 			key += "." + way(player, who, topic, ways);
 		}
 		return Component.translatable(key, Recollections.nameTo(player, who));
+	}
+
+	/**
+	 * (Andy's picks p2, p3) A simple reply: the positive one is a heart for hearing them out (once a day, as any reply) and a
+	 * short warm answer; the negative one costs a heart (two off a proud or hot-headed one) and gets a hurt or flat one. Their
+	 * answer is in their own voice, by what was answered ({@code wording}): a thank-you or a nod for the positive, hurt or a
+	 * shrug for the negative.
+	 */
+	private static Component simple(ServerPlayer player, LivingEntity who, boolean positive, String wording) {
+		boolean cold = cold(player, who);
+		long day = who.level().getGameTime() / DAY;
+		String pair = who.getUUID() + "/" + player.getUUID();
+		if (positive) {
+			Long last = HEARD.get(pair);
+			if (!cold && (last == null || last != day)) {
+				HEARD.put(pair, day);
+				McaCompat.hearts(who, player, LISTEN_HEARTS);
+			}
+		} else {
+			Temperaments.Temperament t = Temperaments.of(who);
+			boolean proud = t == Temperaments.Temperament.PROUD || t == Temperaments.Temperament.HOTHEADED;
+			McaCompat.hearts(who, player, -(proud ? NO_HEARTS_PROUD : NO_HEARTS));
+		}
+		String group = positive ? (switch (wording) {
+			case GIFT, DANGER, GENERAL -> "thanks";
+			default -> "nod";
+		}) : (switch (wording) {
+			case QUESTION, WEATHER, REBUFF -> "shrug";
+			default -> "hurt";
+		});
+		String kind = (positive ? YES : NO) + "." + group;
+		return Component.translatable("talk_reply.jaymoskingdoms." + kind + "." + tone(player, who) + "." + way(player, who, kind, SIMPLE_WAYS),
+			Recollections.nameTo(player, who));
+	}
+
+	/**
+	 * (Andy's picks r2, r3) Say that again: the last thing they said to you, word for word (a long speech whole, split again
+	 * into its parts on your screen). Asked again within {@link #AGAIN_ROW}, a sharp or cold one sighs first ("I said...").
+	 * Nothing to repeat: they say so.
+	 */
+	private static Component again(ServerPlayer player, LivingEntity who) {
+		String tone = tone(player, who);
+		LastWords.Heard heard = LastWords.last(who, player);
+		if (heard == null) {
+			return Component.translatable("talk_reply.jaymoskingdoms.again.nothing." + tone, Recollections.nameTo(player, who));
+		}
+		Component words = unwrapAgain(heard.words());
+		long now = who.level().getGameTime();
+		String pair = who.getUUID() + "/" + player.getUUID();
+		Long last = AGAINS.put(pair, now);
+		if (AGAINS.size() > 512) {
+			AGAINS.clear();
+		}
+		if (last != null && now >= last && now - last <= AGAIN_ROW && ("sharp".equals(tone) || "cold".equals(tone))) {
+			return Component.translatable(AGAIN_SIGH + way(player, who, AGAIN, SIMPLE_WAYS), words);
+		}
+		return words;
+	}
+
+	/** The lang key a sighed repeat starts with, then its way: the line said again is its one argument. */
+	public static final String AGAIN_SIGH = "talk_again.jaymoskingdoms.sigh.";
+
+	/** {@code words} less a sigh put round them by an earlier "say that again" (so it's never "I said: I said: ..."). */
+	public static Component unwrapAgain(Component words) {
+		if (words.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc && tc.getKey().startsWith(AGAIN_SIGH)
+			&& tc.getArgs().length > 0 && tc.getArgs()[0] instanceof Component inner) {
+			return inner;
+		}
+		return words;
 	}
 
 	/** "villager/player/topic" → the way last used, so the next is another. */
