@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:brown_wool",
+    "P": "jaymoskingdoms:black_dragon_armour_pattern"
+  },
+  "pattern": [
+    "WPW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:surcoat_black_dragon_brown"
+  }
+}

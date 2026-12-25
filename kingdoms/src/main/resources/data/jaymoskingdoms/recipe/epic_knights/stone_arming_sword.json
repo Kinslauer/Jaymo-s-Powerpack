@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:stone_tool_materials",
+    "S": "minecraft:stick",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "M ",
+    "M ",
+    "SL"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_arming_sword"
+  }
+}

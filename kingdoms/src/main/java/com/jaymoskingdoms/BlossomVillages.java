@@ -665,7 +665,7 @@ public final class BlossomVillages {
 
 	/**
 	 * With MCA: every settlement among the cherry trees arms its MCA guards its own way. One in {@link #SWORN_ONE_IN}
-	 * is a sworn man in the ronin harness, in its colour; the rest are the levy, in straw hats with spears.
+	 * is a sworn man, half of them in the ronin harness in its colour and half in a samurai's armour in the lacquer nearest it; the rest are the levy, in straw hats with spears.
 	 */
 	private static void dressGuards(ServerLevel level) {
 		if (!McaCompat.LOADED) {
@@ -680,7 +680,12 @@ public final class BlossomVillages {
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(GUARD_RANGE),
 				v -> v.isAlive() && !v.isBaby() && McaCompat.isGuard(v))) {
 				if (sworn(v)) {
-					if (!Outfits.wearsRonin(v)) {
+					if (EasternWear.wearsSamurai(v) || Outfits.wearsRonin(v)) {
+						continue;
+					}
+					if (EasternWear.wears(v.getUUID().hashCode())) {
+						EasternWear.dress(v, colour);
+					} else {
 						Outfits.ronin(v, colour);
 					}
 				} else if (!v.getItemBySlot(EquipmentSlot.HEAD).is(com.jaymoskingdoms.blossomland.BlossomDress.STRAW_HAT)) {

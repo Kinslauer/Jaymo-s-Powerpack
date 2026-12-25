@@ -94,6 +94,13 @@
     {
       "id": "weaponmod:halberd.netherite",
       "required": false
-    }
+    },
+    "jaymoskingdoms:wooden_yari",
+    "jaymoskingdoms:stone_yari",
+    "jaymoskingdoms:iron_yari",
+    "jaymoskingdoms:golden_yari",
+    "jaymoskingdoms:steel_yari",
+    "jaymoskingdoms:diamond_yari",
+    "jaymoskingdoms:netherite_yari"
   ]
 }

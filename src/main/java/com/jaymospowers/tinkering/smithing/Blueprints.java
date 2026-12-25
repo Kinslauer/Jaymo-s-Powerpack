@@ -134,12 +134,20 @@ public final class Blueprints {
 		if (parts.length == 2 && parts[0].equals("epic_weapon")) {
 			return Component.translatable("blueprint.jaymospowers.epic_knights." + parts[1]);
 		}
+		if (parts.length == 2 && parts[0].equals("knights_arm")) {
+			// Kingdoms' arms (HeraldryForging), one drawing for every metal
+			return Component.translatable("blueprint.jaymospowers.knights_arm." + parts[1]);
+		}
 		if (parts.length == 2 && parts[0].equals("armour")) {
 			return Component.translatable("blueprint.jaymospowers.armour." + parts[1]);
 		}
 		if (parts.length == 2 && parts[0].equals("frontier")) {
 			// a whole armour set's schematic (FrontierForging)
 			return Component.translatable("blueprint.jaymospowers.frontier." + parts[1]);
+		}
+		if (shape.equals("blossom") || shape.equals("knights")) {
+			// theblackchimera's armour in Kingdoms: a drawing for the folded steel ones, and one for the rest
+			return Component.translatable("blueprint.jaymospowers.chimera." + shape);
 		}
 		return parts.length >= 2 ? Component.translatable("item.jaymospowers." + parts[1]) : Component.literal(shape);
 	}

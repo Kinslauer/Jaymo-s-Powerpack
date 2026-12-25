@@ -508,6 +508,266 @@
 		{
 			"id": "jaymoskingdoms:ronin_mino",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tengu_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ninja_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ninja_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:headband",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:roningasa",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sandogasa",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:toroigasa",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mongol_deel",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:travellers_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:travellers_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_green",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_orange",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_purple",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jinbaori_yellow",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hooded_cowl",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tunic",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_orange",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_magenta",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_light_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_yellow",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_lime",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_pink",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_gray",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_light_gray",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_cyan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_purple",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_brown",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_green",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_brown",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_cyan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_green",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_light_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_light_gray",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_lime",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_magenta",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_orange",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_pink",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_purple",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_dragon_yellow",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_brown",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_cyan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_green",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_light_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_light_gray",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_lime",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_magenta",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_orange",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_pink",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_purple",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_black_eagle_yellow",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_cross_crusader",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat_cross_hospitaller",
+			"required": false
 		}
 	]
 }

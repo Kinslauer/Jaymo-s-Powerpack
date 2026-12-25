@@ -352,6 +352,310 @@
 		{
 			"id": "jaymoskingdoms:wolf_menpo",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_armour_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_leggings_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:light_ashigaru_armour_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_armour_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_ashigaru_armour_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_leggings_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_horned",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_horned_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_horned_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_horned_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_black_horned_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_armour_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_leggings_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:light_ashigaru_armour_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_armour_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_ashigaru_armour_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_leggings_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_horned",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_horned_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_horned_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_horned_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_blue_horned_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_armour_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_leggings_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:light_ashigaru_armour_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_armour_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_ashigaru_armour_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_leggings_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_horned",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_horned_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_horned_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_horned_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_red_horned_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_armour_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_leggings_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:light_ashigaru_armour_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_armour_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_ashigaru_armour_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashigaru_leggings_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_horned",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_horned_halfmask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_horned_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_horned_menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kabuto_white_horned_menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:menpo_moustache",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:menpo_beard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:half_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mongolian_lamellar_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mongolian_lamellar_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mongolian_lamellar_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:saracen_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:saracen_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mamluk_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:xiii_century_knight_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:xiii_century_knight_leggings",
+			"required": false
 		}
 	]
 }

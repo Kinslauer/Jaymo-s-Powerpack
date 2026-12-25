@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:stone_tool_materials",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "MMM",
+    " M ",
+    " S "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_sai"
+  }
+}

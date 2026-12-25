@@ -35,8 +35,10 @@ public final class TailorWear {
 
 	/** A set a tailor sews: its id namespace and stem, its pieces' names, the cheapest price of a piece, and copper ingots a piece (or null). */
 	private record Set(String namespace, String stem, String[] parts, int base, int @Nullable [] copper) {
+		/** The piece by the set's stem and the part's name, or, in a set of odd pieces, by its own id. */
 		Item piece(String part) {
-			return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(this.namespace, this.stem + "_" + part)).orElse(null);
+			return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(this.namespace, this.stem + "_" + part))
+				.or(() -> BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(this.namespace, part))).orElse(null);
 		}
 
 		int copper(String part) {
@@ -53,11 +55,21 @@ public final class TailorWear {
 	}
 
 	private static final String[] PARTS = {"helmet", "chestplate", "leggings", "boots"};
+	/** The cloth among theblackchimera's eastern pieces that comes in one make, and his cowl and tunic. */
+	private static final String[] EASTERN = {"ninja_armour", "ninja_leggings", "headband", "tengu_mask", "roningasa", "sandogasa", "toroigasa",
+		"travellers_robe", "travellers_leggings", "mongol_deel", "hooded_cowl", "tunic"};
 	private static final List<Set> SETS = List.of(new Set("jaymospowers", "hunters_leathers", PARTS, LEATHERS_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "ronin", sewn("ronin_"), LEATHERS_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "sashimono", sewn("sashimono_"), LEATHERS_BASE, null),
+		new Set(JaymosKingdoms.MOD_ID, "eastern", EASTERN, LEATHERS_BASE, null),
+		blossom("jinbaori"), blossom("cloak"), blossom("surcoat_black_dragon"), blossom("surcoat_black_eagle"), blossom("surcoat_cross"),
 		new Set("jaymospowers", "alchemists_coat", PARTS, COAT_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "lightning_robe", new String[] {"head", "chest", "legs", "feet"}, ROBE_BASE, ROBE_COPPER));
+
+	/** One of theblackchimera's coats in every colour he made it. */
+	private static Set blossom(String stem) {
+		return new Set(JaymosKingdoms.MOD_ID, stem, sewn(stem + "_"), LEATHERS_BASE, null);
+	}
 
 	private static String[] sewn(String prefix) {
 		return BlossomArmour.LOOKS.keySet().stream().map(item -> BuiltInRegistries.ITEM.getKey(item).getPath())

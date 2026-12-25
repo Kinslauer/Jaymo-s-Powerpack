@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "#c:nuggets/steel",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "NLN",
+    "LNL",
+    "NLN"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:mountain_pattern_rows",
+    "count": 2
+  }
+}

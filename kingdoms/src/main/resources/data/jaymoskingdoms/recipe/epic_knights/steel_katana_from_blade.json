@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "jaymospowers:folded_steel_ingot",
+  "base": "jaymoskingdoms:steel_katana_blade",
+  "result": {
+    "id": "jaymoskingdoms:steel_katana"
+  },
+  "template": "minecraft:stick"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "#minecraft:netherite_tool_materials",
+  "base": "jaymoskingdoms:steel_scimitar",
+  "result": {
+    "id": "jaymoskingdoms:netherite_scimitar"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

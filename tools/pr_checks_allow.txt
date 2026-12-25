@@ -116,3 +116,4 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_big_bl
 kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_big_red.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
 kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_ruined_big_black.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
 kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_ruined_big_red.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/epic_knights/  # Epic Knights (Bedrock), theblackchimera's own icons, original palette retained with permission (Andy, e5 and "his permission covers everything", 2026-12-25)

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "D": "minecraft:black_dye",
+    "H": "minecraft:bone"
+  },
+  "pattern": [
+    "PDP",
+    "DHD",
+    "PDP"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:black_dragon_armour_pattern"
+  }
+}

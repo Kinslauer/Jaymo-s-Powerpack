@@ -119,6 +119,9 @@ public final class GuardKit {
 		PREVIEW_USED.merge(what, count, Integer::sum);
 	}
 
+	/** Cloth worn as armour: a guard's is paid for in wool. */
+	private static final net.minecraft.tags.TagKey<Item> CLOTH_WEAR = net.minecraft.tags.TagKey.create(Registries.ITEM,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "cloth_armor"));
 	/** Who: a rank of the troop ladder, an archer, a gunner. */
 	static final int MIL = 1, SOL = 2, KN = 4, VET = 8, LEAD = 16, ARCH = 32, GUN = 64;
 	/** The kinds of settlement. */
@@ -891,6 +894,18 @@ public final class GuardKit {
 	private static List<Option> armour(Ctx c, int i, ItemStack given) {
 		List<Option> out = new ArrayList<>();
 		ArmorType type = TYPES[i];
+		// the eastern lands' own (theblackchimera's), for the half of their men who wear it
+		if (!c.templar() && !c.is(GUN) && EasternWear.wears(c.mobHash())) {
+			boolean levy = c.is(MIL | ARCH), knight = c.is(KN | VET | LEAD);
+			ItemStack eastern = EasternWear.piece(c.land(), i, levy, knight, c.is(LEAD), c.field(), c.mobHash());
+			if (eastern.is(CLOTH_WEAR)) {
+				add(out, eastern, WOOL, MAIL_INGOTS[i], CLOTH_CHEST);
+			} else if (knight) {
+				add(out, eastern, IRON, INGOTS[i], ARMORY_PRICE[i]);
+			} else {
+				add(out, eastern, IRON, MAIL_INGOTS[i], MAIL_PRICE[i]);
+			}
+		}
 		// whole sets: the Templars', the gunners' harness, the land's champions', the villages' settler gear
 		// (Andy: "only melee guards should get this plate, its too heavy for gunners or archers")
 		if (c.is(SOL | KN | VET | LEAD) && c.templar()) {
