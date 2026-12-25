@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -94,7 +93,7 @@ final class BladeSweep {
 					continue;
 				}
 				if (!FightModules.BLADE_HITS) {
-					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak) {
+					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak()) {
 						boxHits(swing);
 					}
 					continue;
@@ -155,7 +154,7 @@ final class BladeSweep {
 
 	/** How hard a stroke lands in a clash: the weapon's damage, the stroke's share and the weapon's weight. */
 	static float power(Swing swing) {
-		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage * swing.bonus;
+		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage() * swing.bonus;
 		WeaponKind.Carry carry = WeaponKind.carry(swing.weapon);
 		float weight = carry == WeaponKind.Carry.TWO_HAND ? TWO_HAND : carry == WeaponKind.Carry.POLE ? POLE : ONE_HAND;
 		return damage * weight;
@@ -305,7 +304,7 @@ final class BladeSweep {
 		ItemStack weapon = swing.weapon;
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
 		float damage = (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage * swing.bonus;
+		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus;
 		if (!Float.isFinite(damage) || damage <= 0.0F) {
 			return;
 		}
@@ -313,7 +312,8 @@ final class BladeSweep {
 		final float dealt = damage;
 		Runnable blow = () -> target.hurtServer(level, source, dealt);
 		if (part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
-			Dismember.cut(owner, target, part, Dismember.BLADE_CHANCE, blow);
+			// (a blunt blow lands on the part too, but takes nothing off)
+			Dismember.cut(owner, target, part, Dismember.blade(weapon) ? Dismember.BLADE_CHANCE : 0.0F, blow);
 		} else {
 			blow.run();
 		}
@@ -321,24 +321,26 @@ final class BladeSweep {
 			return;
 		}
 		owner.setLastHurtMob(target);
+		weapon.hurtEnemy(target, owner);
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
-		float yaw = (owner.yBodyRot + swing.move.knockbackAngle) * Mth.DEG_TO_RAD;
+		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
 		if (target.isAlive()) {
-			target.knockback(0.4F * swing.move.knockback, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
+			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AABB box = target.getBoundingBox();
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 10, 0.3, 0.3, 0.3, 0.2);
 		if (!swing.landed) {
 			swing.landed = true;
-			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 0.85F);
-			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.45F, 0.65F);
+			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 1.1F - 0.25F * swing.style.drag);
+			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.2F + 0.25F * swing.style.drag, 0.95F - 0.3F * swing.style.drag);
 			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon) {
-				weapon.hurtAndBreak(1, owner, EquipmentSlot.MAINHAND);
+				weapon.postHurtEnemy(target, owner);
 			}
 		}
 		if (owner instanceof ServerPlayer player) {
-			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage * swing.bonus));
+			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus));
 		}
 	}
 

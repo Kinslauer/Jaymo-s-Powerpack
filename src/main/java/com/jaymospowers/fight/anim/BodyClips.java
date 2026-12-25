@@ -23,11 +23,11 @@ import org.slf4j.LoggerFactory;
 public final class BodyClips {
 	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
 
-	/** The moves a weapon's clips hold (the greatsword has every one). */
+	/** The moves a weapon's clips hold. The greatsword has all but the thirds; every style has the first seven and its strokes. */
 	public enum Motion {
 		EQUIP, IDLE, WALK, SPRINT, CROUCH_IDLE, CROUCH_WALK, AIRBORNE,
 		GUARD_ENTER, GUARD_IDLE, GUARD_EXIT, GUARD_BASH,
-		ATTACK_01, ATTACK_02, RECOVERY_01, RECOVERY_02,
+		ATTACK_01, ATTACK_02, ATTACK_03, RECOVERY_01, RECOVERY_02, RECOVERY_03,
 		AERIAL_ATTACK, AERIAL_ATTACK_COMBO, RISING_ATTACK, PLUNGE, PLUNGE_RECOVERY
 	}
 
@@ -36,13 +36,11 @@ public final class BodyClips {
 	public static final int BLADE_YAW = 6, BLADE_LIFT = 7, ROLL = 8, STRIDE = 9, BRACE = 10;
 	public static final int BANK = 11, HEAD_YAW = 12, HEAD_PITCH = 13, CHANNELS = 14;
 
-	/** The greatsword's clips. */
-	public static final Map<Motion, Clip> GREATSWORD = load("greatsword");
-
 	private BodyClips() {
 	}
 
-	private static Map<Motion, Clip> load(String weapon) {
+	/** {@code weapon}'s clips, or none (and a line in the log) if they're missing or broken. */
+	public static Map<Motion, Clip> load(String weapon) {
 		String file = "/assets/jaymospowers/fight/clips/" + weapon + ".json";
 		try (InputStream in = BodyClips.class.getResourceAsStream(file)) {
 			if (in == null) {
@@ -65,6 +63,9 @@ public final class BodyClips {
 		for (Motion motion : Motion.values()) {
 			String key = motion.name().toLowerCase(Locale.ROOT);
 			float[][] keys = gson.fromJson(data.get(key), float[][].class);
+			if (keys == null && motion.ordinal() > Motion.AIRBORNE.ordinal()) {
+				continue; // (a style without that move)
+			}
 			if (keys == null || keys.length < 2) {
 				throw new IllegalArgumentException("Missing clip " + key);
 			}

@@ -223,8 +223,9 @@ public final class HairLooks {
 	}
 
 	/**
-	 * {@code s} as Immersive Hair Growth draws it on {@code who}: nothing under a wig; tied hair as its ties (drawn no longer
-	 * than its medium-long, the longest its ties have models for), loose hair at its length with the comb's style. The
+	 * {@code s} as Immersive Hair Growth draws it on {@code who}: nothing under a wig; tied hair as its ties at the
+	 * length it is (the mod's own ties stop at its medium-long; the longer ones are ours, {@code tools/gen_tied_hair.py}:
+	 * Andy, 2026-12-25, "can you tie them all up too?"), loose hair at its length with the comb's style. The
 	 * colour is the dye we put on, else the colour picked in the creator, else its default; the colour drawn on an MCA
 	 * look is MCA's own all the same (genes, grey, dye), so this one only shows on a plain player skin.
 	 */
@@ -238,7 +239,7 @@ public final class HairLooks {
 			tie = t[0];
 			pose = s.shape().pose() >= 0 ? Math.clamp(s.shape().pose(), 0, 2) : t[1];
 			type = t[2];
-			length = Math.clamp(length, HairState.MIN_TIE_LENGTH, HairState.PLAYABLE_LENGTH);
+			length = Math.clamp(length, HairState.MIN_TIE_LENGTH, HairState.MAX_LENGTH);
 		}
 		int style = !tied && length >= HairState.MIN_STYLE_LENGTH && length <= HairGrowth.LONGEST_STYLED ? Math.clamp(s.shape().style(), 0, 4) : 0;
 		int bangs = tied ? Math.clamp(s.shape().bangs(), 0, 3) : 0;
