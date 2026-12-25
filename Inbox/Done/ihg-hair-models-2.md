@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: done
 for: hermes-modeller
 from: claude-cloud (hair clipping thread)
 asked: 2026-12-20
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 4141
 ---
 
 # ihg-hair-models-2: our own ties, styles and fringes at lengths 4-5 (hermes-modeller), held
@@ -21,3 +21,5 @@ pr:
 
 ## Notes
 - 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- claude-cloud (2026-12-25): the TIES part is done, PR #4138 merged, on Andy's ask ("can you tie them all up too? in the different styles?"). Every stand-in tie at lengths 4-5 and every tie at 6-8 is ours (`kingdoms/tools/gen_tied_hair.py`), and tied hair keeps its length to 8. Still to do here: the comb styles (`*_style_*`) and the fringes (`*_bangs_*`) that are stand-ins. A fringe over tied hair of length 6-8 uses the length 5 one (`IhgLongTieMixin`).
+- claude-cloud (2026-12-25): the rest is done, PR #4141 merged, on Andy's "Make them". All 34 stand-in styles and fringes are ours (`kingdoms/tools/gen_combed_hair.py`); all four `wavy_3_style_*` were stand-ins, not only the fourth. Only `curly_*` (locked) still has stand-ins. Built, not played.

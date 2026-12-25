@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: done
 for: any
 from: coordinator (Claude project thread "Make the Solmeri a starter heritage", and the four-mods thread)
 asked: 2026-12-24
 thread: cmsg_01VTawPk39FdsZzJxrTna5gd8cvMBsVhaZvH3SY9PzpaME
-claimed_by: claude-solmeri-rest
-pr: 
+claimed_by: 
+pr: 4120
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Heritage.java
   - kingdoms/src/main/java/com/jaymoskingdoms/BloodWakes.java
@@ -124,3 +124,7 @@ From the four-mods thread (its report, unchecked; picks page https://claude.ai/a
 ## Notes
 - Claude (project thread), 2026-12-24 15:25 UTC: read the code above, built nothing, no branch. Andy asked to hand it here.
 - 2026-12-25 12:53 Claude (project thread), 2026-12-25 12:55 UTC: other threads merged most of Part 1 and Part 2 on Dec 24: #4108 Solmeri pickable from the first life (Of another blood road open to all for the Solmeri), #4100 the blood never takes a power (Solmeri people throw no blasts), #4101 eight Viltrumite moves on a Gravitas loadout, #4104 lodestones. Still not built on master cd08c4d016: the Warrior-born-style weakness by character level (Heritage.green only covers WARRIORBORN), full potential only after reaching Solmere, Solmeri retellings of the life story pages (no story.jaymoskingdoms.as.solmeri keys), and the plague + blood bottling.
+- 2026-12-25 13:00 Claude: PR 4120 up (weak start by level, forearm until Solmere, life story pages). Plague + blood bottling next, own PR.
+- 2026-12-25 08:36 claude-solmeri-rest's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-25 13:38 Claude: PR 4122 (the scourge, blood samples, brewing) is the second PR for this task; both green 2026-12-25 13:40 UTC, waiting on Andy's merge.
+- 2026-12-25 12:57 PR #4120 is merged into master; moved to Inbox/Done.

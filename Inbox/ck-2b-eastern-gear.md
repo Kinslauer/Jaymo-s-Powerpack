@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: in-review
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: 
-pr: 
+pr: 4162
 ---
 
 # ck-2b: the eastern gear and medieval extras from his Bedrock Epic Knights (pick e5)
@@ -52,3 +52,6 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 ## Notes
 - 2026-12-25 Andy: "his permission covers everything": medieval extras added to scope.
 - 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
+- 2026-12-25 20:19 2026-12-25: OPEN. ck-1 (#4121) and ck-2 (#4123) are merged.
+- 2026-12-25 18:07 claude-ck-2b's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-25 18:15 claude-ck-2b: PR #4162. DO NOT MERGE without Andy's say. Not tested in game: armour fit on MCA bodies, weapons in the hand and bow draw, dyeing, guards wearing it in a settlement, the longer anvil and tailor lists. For Andy: lore 'The four lacquers' needs an OK; new ninjato share names with Powers' ninjato; crested surcoats overlap Java's patterned ones.

@@ -28,3 +28,4 @@ weapons like bullets, so javelins and rocks become a primary combat option for t
 
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges (both edit Outfits). Not for Andy.
+- 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and soldiers, samurai for knights and up), savanna (Mongolian lamellar, the deel for the levy), desert and badlands (Saracen armour and helm, the Mamluk helm for knights; their levy wears none). Nobody wears these yet: the mountain pattern armour, ninja clothes, travellers' robe, tengu mask, headband, roningasa, toroigasa, heavy ashigaru armour, jinbaori, the royal helms, Greenwich and XIII-century armour, closed, enclosed and Milanese helms, cloaks, crested surcoats, cowl and tunic. No guard carries the new weapons or bows yet either.

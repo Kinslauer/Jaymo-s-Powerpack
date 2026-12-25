@@ -1,0 +1,28 @@
+---
+status: blocked
+for: any
+from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
+asked: 2026-12-25
+claimed_by: 
+pr: 
+---
+
+# cr-11: downed and executions rebuilt
+
+**Order:** last step of the combat rebuild. ON HOLD till cr-10 merges.
+
+Read `Picklists/CombatRebuild-Plan.md` first.
+
+Andy picked to rebuild these too (r3), and to keep Downed as it is until this step (2026-12-25). Executions went with the old
+fight, so nobody can be executed until this lands.
+
+## Scope
+- **Ask Andy first**, on a picks page: how it feels to go down, be saved, and finish or spare someone.
+- **Downed** is used in about 220 files in Powers alone and over 600 in Kingdoms (captives, ransom, rescue, robbing). Give it one small
+  doorway others call, move them over, then change what's behind it. Don't break captives.
+- **Executions** on the core's clips: kill is Shift + hold left click, spare is Shift + hold right click (12-17). No QTEs.
+- Player toughness (hits land on hearts and part pools, 12-18) and the wound system stay.
+- Kitchen's ragdolls, gore and limbs stay and are called from here.
+
+## Notes
+- Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.

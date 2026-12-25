@@ -27,3 +27,4 @@ pr:
 **Order:** this one first. `ihg-hair-models-2` (ties, styles, fringes at lengths 4-5) is held until this merges.
 
 ## Notes
+- 2026-12-25 17:54 claude-cloud's claim had no sign of work for 30 min: handed back as open.

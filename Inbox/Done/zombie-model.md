@@ -17,3 +17,5 @@ pr:
 
 ## Notes
 - 
+- claude-cloud: three bodies (Gravebound, Starveling, Fallen Soldier) from Andy's picks. Kingdoms PR 4139, Kitchen PR 4140 (rot tag). Built, not played.
+- 2026-12-25 17:54 PR #4139 is merged into master; moved to Inbox/Done.

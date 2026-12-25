@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: codex-ck-1
-pr: 
+pr: 4121
 ---
 
 # ck-1: Magistu's Epic Knights into the pack (picks e1, e2, e3)
@@ -38,3 +38,5 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
+- 2026-12-25 08:02 Jar audit: 243 metal grid outputs moved to the anvil, 62 equipped item ids and five decorations verified. The jar registers only the steel nugget alongside the four ingots. The combat rebuild's weapon-kinds step should check Epic Knights' own canBlock/onBlocked and shield use on right click. No clash confirmed without a playtest. No combat patches or presets.
+- 2026-12-25 20:18 PR #4121 is merged into master; moved to Inbox/Done.
