@@ -4,12 +4,11 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:18). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
-- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
@@ -21,6 +20,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · ☁️ Cloud · claimed
 
 
 ## In review
@@ -38,6 +38,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 - [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
