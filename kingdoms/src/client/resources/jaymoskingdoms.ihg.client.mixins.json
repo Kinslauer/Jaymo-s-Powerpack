@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.client.mixin.ihg",
 	"plugin": "com.jaymoskingdoms.mixin.ihg.IhgMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["IhgLayerInvoker", "IhgLayerMixin", "IhgMcaHairMixin", "IhgKeyMixin", "IhgScreenMixin", "IhgMcaHairPageMixin", "IhgHairDrawMixin"],
+	"client": ["IhgLayerInvoker", "IhgLayerMixin", "IhgMcaHairMixin", "IhgKeyMixin", "IhgScreenMixin", "IhgMcaHairPageMixin", "IhgHairDrawMixin", "IhgLongAfroMixin", "IhgLongTieMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

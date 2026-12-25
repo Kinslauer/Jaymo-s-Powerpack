@@ -85,6 +85,7 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.nanite.look.SuitCallPose.applyModel(model, state);
 		com.jaymospowers.client.rig.RigPose.applyModel(model, state);
 		// only when none of the above has the body: a weapon's guard on its line, else the armed stance
+		com.jaymospowers.client.fight.SwingPose.applyModel(model, state);
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard
 		com.jaymospowers.client.armory.FangGauntletsClient.applyModel(model, state);
 		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);

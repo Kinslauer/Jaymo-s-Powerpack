@@ -183,6 +183,14 @@ public final class SolmereConquestsTests {
 			ruler.discard();
 			visitor.discard();
 			SolmeriTests.awake(level, front, 5, false);
+			// (its roof goes too: the next test has this plot, and one that asks what is over it, as the Blizzard's drifts do, finds stone there)
+			for (int x = -8; x <= 16; x++) {
+				for (int z = -8; z <= 16; z++) {
+					for (int y = up + 4; y >= up; y--) {
+						helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+					}
+				}
+			}
 		});
 		inTurn(helper, steps, new int[1]);
 	}
