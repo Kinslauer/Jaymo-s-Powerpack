@@ -144,11 +144,23 @@ public final class BellRunner {
 		NEXT.put(f.id(), now + COOLDOWN);
 	}
 
+	/**
+	 * The townsfolk who hear the bell ({@link Sightlines#hears}: not down in a cellar under stone, Andy 2026-12-25) go home if
+	 * it's near, else away from the monster at {@code threat}. (They were sent to the monster's own spot before.)
+	 */
 	private static void shelterTownsfolk(ServerLevel level, BlockPos bell, BlockPos threat, long now) {
+		Vec3 ring = Vec3.atCenterOf(bell);
 		List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(SHELTER_RANGE),
 			v -> v.isAlive() && !Downed.isGuard(v) && !Downed.isDowned(v));
 		for (Villager v : folk) {
-			Frights.shelter(level, v, threat, now + SHELTER_TICKS);
+			if (!Sightlines.hears(level, v, ring, SHELTER_RANGE)) {
+				continue;
+			}
+			java.util.Optional<net.minecraft.core.GlobalPos> home = McaCompat.home(v);
+			boolean homeNear = home.isPresent() && home.get().dimension() == level.dimension()
+				&& home.get().pos().closerThan(v.blockPosition(), Frights.SHELTER_HOME);
+			BlockPos to = homeNear ? home.get().pos() : Frights.away(level, v, Vec3.atCenterOf(threat));
+			Frights.shelter(level, v, to, now + SHELTER_TICKS);
 		}
 	}
 
@@ -171,7 +183,8 @@ public final class BellRunner {
 		double bestD = Double.MAX_VALUE;
 		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, new AABB(bell).inflate(WATCHED),
 			m -> m.isAlive() && Downed.isGuard(m) && !Downed.isDowned(m) && !m.isSleeping()
-				&& (m.hasLineOfSight(foe) || m.distanceToSqr(foe) <= SPOT_RANGE * SPOT_RANGE))) {
+				// (Andy, 2026-12-25: "a realistic sightline to react to") a foe he can see, not one merely near
+				&& m.hasLineOfSight(foe))) {
 			double d = m.distanceToSqr(Vec3.atCenterOf(bell));
 			if (d < bestD) {
 				bestD = d;

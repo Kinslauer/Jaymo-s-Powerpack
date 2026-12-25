@@ -410,7 +410,8 @@ public class Minotaur extends ActingMonster implements GeoEntity {
 				continue;
 			}
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROAR_SLOW_TICKS, ROAR_SLOW_LEVEL, false, true, true), this);
-			if (e instanceof Villager villager && !com.jaymoskingdoms.BlastFright.standsGround(villager)) {
+			if (e instanceof Villager villager && !com.jaymoskingdoms.BlastFright.standsGround(villager)
+				&& com.jaymoskingdoms.Sightlines.notices(level, villager, this, ROAR_RANGE)) {
 				com.jaymoskingdoms.Frights.scare(level, villager, this.position());
 			}
 		}

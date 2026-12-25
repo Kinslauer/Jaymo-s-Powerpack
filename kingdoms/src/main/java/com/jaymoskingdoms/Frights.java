@@ -698,8 +698,8 @@ public final class Frights {
 	/**
 	 * (0.7.576) A blast went off at {@code at} (Andy: "all villager mobs and non guards should react by running away if
 	 * they hear explosions (within 40 blocks)"): every villager within {@link BlastFright#HEAR} of it (the brave from
-	 * nearer, the timid from farther: {@link Temperaments#frightRange}) runs from the spot and hides a while, unless it
-	 * stands its ground ({@link BlastFright#standsGround}).
+	 * nearer, the timid from farther: {@link Temperaments#frightRange}) and hearing it through what's between
+	 * ({@link Sightlines#hears}) runs from the spot and hides a while, unless it stands its ground ({@link BlastFright#standsGround}).
 	 */
 	static void blast(ServerLevel level, Vec3 at) {
 		blast(level, at, BlastFright.HEAR);
@@ -711,7 +711,8 @@ public final class Frights {
 		double most = hear * 1.5;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(at, at).inflate(most), Villager::isAlive)) {
 			double range = Temperaments.frightRange(v, hear);
-			if (v.distanceToSqr(at) > range * range || BlastFright.standsGround(v)) {
+			if (v.distanceToSqr(at) > range * range || BlastFright.standsGround(v) || !Sightlines.hears(level, v, at, range)) {
+				// (Andy, 2026-12-25: through the ground and walls between, only as much as gets through: Sightlines)
 				continue;
 			}
 			Fright had = FRIGHTS.get(v.getUUID());
@@ -1133,13 +1134,20 @@ public final class Frights {
 		}
 	}
 
-	/** Everyone of the town within {@code range} of {@code at} who hasn't the word yet gets it (at most {@code most}). */
+	/**
+	 * Everyone of the town within {@code range} of {@code at} who hasn't the word yet and hears it gets it (at most {@code most}).
+	 * Andy (2026-12-25, a cellar full of townsfolk hiding from nothing he could see): a cry or the bell is heard only as far as
+	 * the walls and ground between let it through ({@link Sightlines#hears}), so it doesn't run down into every cellar.
+	 */
 	private static int hear(ServerLevel level, Vec3 at, double range, Attack attack, long now, int most) {
 		int raised = 0;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(range),
 			e -> e.isAlive() && !WORD.containsKey(e.getUUID()) && e.distanceToSqr(at) <= range * range && (e instanceof IronGolem || townsfolk(e)))) {
 			if (raised >= most) {
 				break;
+			}
+			if (!Sightlines.hears(level, e, at, range)) {
+				continue;
 			}
 			raise(level, e, attack, now, "pass");
 			raised++;

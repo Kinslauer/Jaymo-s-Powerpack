@@ -250,6 +250,10 @@ final class DoorPounding {
 				d.frightened = now;
 				Vec3 at = Vec3.atCenterOf(lower);
 				for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(lower).inflate(HEAR), Villager::isAlive)) {
+					if (!Sightlines.hears(level, v, at, HEAR)) {
+						// (Andy, 2026-12-25) only as far as the walls and ground between let the pounding through
+						continue;
+					}
 					Frights.scare(level, v, at);
 				}
 			}

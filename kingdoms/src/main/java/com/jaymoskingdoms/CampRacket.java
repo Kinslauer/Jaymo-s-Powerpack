@@ -126,6 +126,10 @@ final class CampRacket {
 		for (Villager v : level.getEntitiesOfClass(Villager.class, caller.getBoundingBox().inflate(SCARE), v -> v.isAlive() && !v.isSleeping()
 			&& !(v instanceof Worker w && w.factionId() == camp) && !Frights.scared(v.getUUID())
 			&& (Temperaments.is(v, Temperaments.Temperament.TIMID) || Company.soldier(v) && !Temperaments.fearless(v)))) {
+			if (!Sightlines.hears(level, v, at, SCARE)) {
+				// (Andy, 2026-12-25) only as far as the walls and ground between let the racket through
+				continue;
+			}
 			Frights.scare(level, v, at);
 		}
 	}
