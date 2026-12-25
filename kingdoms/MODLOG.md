@@ -30739,3 +30739,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Left as stand-ins: curly hair, which the mod keeps locked.
 - Built; not played. Drawn in every style, and every fringe over a tie, by running the mod's own model code and `HairFit`
   (standing for all, and walking, running and a fight stance for some).
+
+## 0.25.56 (2026-12-25): the conquest game test clears its roof away (#4137)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
