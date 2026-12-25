@@ -9,10 +9,9 @@ SorcererRobes):
   own container);
 * the twelve burst and bolt spells the fire, ice, lightning, death, blood and restoration staves held until now taken out (their
   spell files, icons and weapon_forms ids): those staves hold two of these arts instead (SevenArts.STAVES);
-* the element robes: nine sets of four (hood, robe, trousers, shoes), their 16x16 item art (the wanderer's robe's grids from
-  tools/gen_force_art.py in each element's colours), worn layers (64x32), equipment assets, item models and definitions,
+* the element robes' data: nine sets of four (hood, robe, trousers, shoes), their equipment assets, item models and definitions,
   crafting-grid recipes (wool and the element's token, as the wooden staves take), and their tags (light armour, the armour
-  slots, the Sorcerer's class).
+  slots, the Sorcerer's class). Their pictures, worn layers and raised pieces are tools/rpg_art/robes.py's.
 
 All placeholders until the models pass draws them. Run it from the root:
 
@@ -26,7 +25,6 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_element_arts as base  # noqa: E402
-import gen_force_art as garb  # noqa: E402
 
 ASSETS, DATA, NS = base.ASSETS, base.DATA, base.NS
 rgb = base.rgb
@@ -139,50 +137,7 @@ def weapon_forms():
 # ---- the robes ---------------------------------------------------------------------------------------------------------------
 
 PIECES = ["hood", "robe", "trousers", "shoes"]
-# each element's cloth: a rim, a fill, a light, a trim and its light (the grids' a b c f g)
-CLOTH = {
-    "water": ("1f3a7a", "3f76e4", "8fbcff", "c8d8e8", "ffffff"),
-    "earth": ("4a3220", "7a5a34", "a8875a", "3a5a28", "5e8a3a"),
-    "air": ("8a9aa8", "d4dee6", "ffffff", "6a8aa8", "a8c8e0"),
-    "fire": ("6a1a0e", "b8321a", "ff8a2a", "e0a020", "ffe27a"),
-    "ice": ("3a6a8a", "8fd6f2", "e8faff", "e8f4ff", "ffffff"),
-    "lightning": ("2e2a5a", "4a44a0", "8a80e0", "d8b020", "fff7b0"),
-    "restoration": ("8a6a20", "f0e6c8", "fffaf0", "c8a030", "f2c94a"),
-    "death": ("1a1a1e", "2e2a36", "4a4458", "5a3a7a", "8a5ab0"),
-    "blood": ("3a060a", "6a0a12", "a01820", "1a1a1a", "3a2a2a"),
-}
 TOKENS = base.TOKENS
-
-
-def palette(element):
-    a, b, c, f, g = CLOTH[element]
-    return "a#%s b#%s c#%s f#%s g#%s" % (a, b, c, f, g)
-
-
-def layers(element):
-    """The worn layers: a full cowl, a long robe with a trim band and long sleeves; the trousers and a sash at the waist."""
-    a, b, c, f, g = CLOTH[element]
-    colours = {"rim": "#" + a, "fill": "#" + b, "band": "#" + f, "stripes": False}
-    worn = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    for r in garb.HEAD_FACES:
-        garb.face(worn, r, colours, band_rows=(1,) if r[1] == 8 else ())
-    # the cowl's opening: the face shows through
-    for x in range(9, 15):
-        for y in range(11, 16):
-            worn.putpixel((x, y), (0, 0, 0, 0))
-    for r in garb.BODY_FACES + garb.ARM_FACES:
-        garb.face(worn, r, colours, band_rows=(7, 8) if r[3] == 12 and r in garb.BODY_FACES else (10,) if r[3] == 12 else ())
-    for r in garb.LEG_FACES:
-        garb.face(worn, r, colours, rows=range(9, 12) if r[3] == 12 else None, band_rows=(9,))
-    legs = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    for r in garb.LEG_FACES:
-        garb.face(legs, r, colours)
-    for r in garb.BODY_FACES:
-        garb.face(legs, r, colours, rows=range(8, 12) if r[3] == 12 else range(0), band_rows=(8,))
-    for sub, img in (("humanoid", worn), ("humanoid_leggings", legs)):
-        path = os.path.join(ASSETS, "textures", "entity", "equipment", sub, element + "_weave.png")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        img.save(path)
 
 
 def add_tag(path, ids):
@@ -195,7 +150,6 @@ def add_tag(path, ids):
 
 
 def robes():
-    grids = [garb.COWL, garb.ROBE, garb.LEGS, garb.FEET]
     # the shapes in the grid: hood and shoes keep apart by where the token sits
     patterns = {
         "hood": ["WTW", "W W"],
@@ -206,9 +160,8 @@ def robes():
     slots = {"hood": "head_armor", "robe": "chest_armor", "trousers": "leg_armor", "shoes": "foot_armor"}
     all_ids = []
     for element in base.ELEMENTS:
-        for piece, rows in zip(PIECES, grids):
+        for piece in PIECES:
             name = "%s_weave_%s" % (element, piece)
-            garb.grid(palette(element), rows, os.path.join(ASSETS, "textures", "item", name + ".png"))
             base.item_model(name)
             base.dump(os.path.join(DATA, "recipe", name + ".json"), {
                 "type": "minecraft:crafting_shaped",
@@ -219,7 +172,6 @@ def robes():
             })
             all_ids.append(NS + ":" + name)
             add_tag(os.path.join(RES_DATA_MC, "tags", "item", slots[piece] + ".json"), [NS + ":" + name])
-        layers(element)
         base.dump(os.path.join(ASSETS, "equipment", element + "_weave.json"), {"layers": {
             "humanoid": [{"texture": NS + ":" + element + "_weave"}],
             "humanoid_leggings": [{"texture": NS + ":" + element + "_weave"}]}})

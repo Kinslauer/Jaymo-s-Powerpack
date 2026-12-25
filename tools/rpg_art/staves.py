@@ -307,6 +307,13 @@ def rock(face, x, y, w, h):
 	return SETS[1][max(1, s - (1 if y == h - 1 or face == "bottom" else 0))]
 
 
+def rock_moss(face, x, y, w, h):
+	"""Nothing but moss, for the robes' shoulders: light above, tufts darkening below."""
+	if face == "bottom":
+		return SETS[2][1]
+	return SETS[2][(4, 5, 3, 4, 3)[(x * 2 + y * 3) % 5] - (0 if face == "top" else 1 if y < h - 1 else 2)]
+
+
 def flame(top, foot):
 	"""Fire in flat steps from its foot to its tip."""
 	def paint(face, x, y, w, h):
