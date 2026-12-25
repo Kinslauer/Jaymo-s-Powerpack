@@ -11,7 +11,6 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
 
 
@@ -23,6 +22,7 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
+- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · #4162 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
