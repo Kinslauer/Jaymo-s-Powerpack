@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
@@ -41,3 +41,4 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
+- 2026-12-25 15:19 PR #4123 is merged into master; moved to Inbox/Done.
