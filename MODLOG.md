@@ -19131,3 +19131,8 @@ Not tested in game.
 - **Win a duel anyway.** You can now ask a warrior for one. Beat them and you hear about that too, and it's true.
 - **The first day home.** The first time you stand among them the street stops, and someone comes over and turns your hands to the light.
 - **Someone lost a child.** One of them went down to light ground, and would be about your age. They ask, and come back another day for the answer. Say yes and their house is yours to use.
+
+## 0.38.39 (2026-12-25): A quiver skeleton's arrow always snaps when you pull it out of yourself (#4159)
+
+- The ] wheel's Pull out used to draw any arrow out whole 3 times in 4. One shot by a skeleton wearing a quiver (Jaymo's Kingdoms marks them) now always snaps on the way; every other arrow does as before. With some of each in you, those come out first.
+- Built; not played. Classes: BrittleArrows, BrittleArrowMixin, TakenCare; game tests: PulledArrowTests.
