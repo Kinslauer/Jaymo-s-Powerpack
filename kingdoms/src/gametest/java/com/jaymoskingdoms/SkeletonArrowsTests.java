@@ -7,8 +7,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
 /** A skeleton's arrows ({@link MobAmmo}): endless out of a quiver, and without one only what it carries and what it finds. */
 public final class SkeletonArrowsTests {
@@ -35,6 +35,7 @@ public final class SkeletonArrowsTests {
 		MobAmmo.damageQuiver(helper.getLevel(), archer, 1000.0F, archer.position());
 		check(helper, !MobAmmo.wearsQuiver(archer), "a hard enough blow breaks the quiver");
 		check(helper, !MobAmmo.spend(archer, MobAmmo.Kind.ARROWS), "and its arrows are gone with it");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -50,6 +51,9 @@ public final class SkeletonArrowsTests {
 		final ItemEntity stack = new ItemEntity(helper.getLevel(), archer.getX(), archer.getY(), archer.getZ(), new ItemStack(Items.ARROW, 30));
 		stack.setNoPickUpDelay();
 		helper.getLevel().addFreshEntity(stack);
-		helper.succeedWhen(() -> check(helper, MobAmmo.left(archer, MobAmmo.Kind.ARROWS) == 30 && stack.isRemoved(), "it takes up all it finds"));
+		helper.succeedWhen(() -> {
+			check(helper, MobAmmo.left(archer, MobAmmo.Kind.ARROWS) == 30 && stack.isRemoved(), "it takes up all it finds");
+			Leftovers.monsters(helper);
+		});
 	}
 }

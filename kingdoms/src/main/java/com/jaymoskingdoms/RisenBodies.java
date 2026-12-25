@@ -236,14 +236,23 @@ public final class RisenBodies {
 	}
 
 	/** Whether wood and iron would stop this blow, and it comes from ahead ({@code way} 1) or from behind (-1). */
-	private static boolean turned(LivingEntity entity, DamageSource source, int way) {
+	static boolean turned(LivingEntity entity, DamageSource source, int way) {
 		Vec3 from = source.getSourcePosition();
-		if (from == null || source.getDirectEntity() == null || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_FIRE)
-			|| source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+		if (from == null || !solid(source)) {
 			return false;
 		}
 		Vec3 to = from.subtract(entity.position()).multiply(1.0, 0.0, 1.0);
 		return to.lengthSqr() > 1.0E-4 && Vec3.directionFromRotation(0.0F, entity.yBodyRot).dot(to.normalize()) * way > SIDE;
+	}
+
+	/**
+	 * A blow or shot that wood, iron or stone could stop. Not a power that counts as thrown with nothing flying (its thrower
+	 * is what struck): an avalanche someone brought down.
+	 */
+	static boolean solid(DamageSource source) {
+		return source.getDirectEntity() != null && !(source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity)
+			&& !source.is(DamageTypeTags.BYPASSES_SHIELD) && !source.is(DamageTypeTags.IS_FIRE)
+			&& !source.is(DamageTypeTags.IS_EXPLOSION) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 	}
 
 	/** The lid takes a blow; the last one breaks it off. */
