@@ -11,7 +11,7 @@ Later that day: "finish up to step 3, and put the rest on the vault so another a
 | 0 | Old fight and Better Combat taken out | #4118 merged |
 | 1 | Core, blade hits, clashes, Cleave's greatsword | #4119 merged |
 | 2 | Every weapon kind | #4131 merged |
-| 3 | Guards, blocks, parries, guard bash | #4143 |
+| 3 | Guards, blocks, parries, guard bash | #4143 merged |
 | 4 | Dodge and dash | Inbox `cr-4-dodge-dash` |
 | 5 | Hit feel, stagger, posture | `cr-5-hit-feel-posture` |
 | 6 | Strings, combos, Within editor | `cr-6-strings-within` |
