@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -39,7 +39,10 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
 - [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
 - [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
+- [ ] #4130 the archer crossroads' three sets, arrows and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
+- [ ] #4128 the Monk's knuckles, fighter's garb and Force icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4127 the Brute's raiding axes, Northman furs and skill icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4126 the hunter lodges' medallions show at the neck (Powers, Kingdoms, 2026-12-25)
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
@@ -91,10 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
 - [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
 - [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
-- [ ] #4048 The Solmeri are proud of their golden arms (Powers, Kingdoms, 2026-12-24)
-- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
-- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
-- …and 1631 older ones.
+- …and 1634 older ones.
 
 ## Health
 
