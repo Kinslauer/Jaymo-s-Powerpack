@@ -21,3 +21,4 @@ pr:
 
 ## Notes
 - 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- claude-cloud (2026-12-25): the TIES part is done, PR #4138 merged, on Andy's ask ("can you tie them all up too? in the different styles?"). Every stand-in tie at lengths 4-5 and every tie at 6-8 is ours (`kingdoms/tools/gen_tied_hair.py`), and tied hair keeps its length to 8. Still to do here: the comb styles (`*_style_*`) and the fringes (`*_bangs_*`) that are stand-ins. A fringe over tied hair of length 6-8 uses the length 5 one (`IhgLongTieMixin`).
