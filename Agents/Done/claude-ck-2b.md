@@ -28,4 +28,4 @@ owns:
 
 ## Done
 - PR #4162 open. Game tests: Kingdoms 224, Powers 200, all pass. Nothing seen in game.
-- 2026-12-25 23:28 PR #4162 is merged into master; moved to Agents/Done.
+- 2026-12-25 18:35 PR #4162 is merged into master; moved to Agents/Done.
