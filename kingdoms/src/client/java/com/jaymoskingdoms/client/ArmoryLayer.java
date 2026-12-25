@@ -12,7 +12,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -34,9 +37,11 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import org.jspecify.annotations.Nullable;
@@ -48,6 +53,10 @@ import org.jspecify.annotations.Nullable;
  * slot and layer: "main" in its own colours, "cloth" (greyscale) tinted by the piece's dye, or the set's cloth colour.
  * The models follow the wearer's head, body and limbs by copying the parent model's pose each frame, and, being humanoid
  * models themselves ({@link WornModel}), take every custom pose and Fresh Animations' movement the vanilla armour takes.
+ * <p>
+ * The other armour with raised pieces (the RPG classes' gear, {@code tools/rpg_art}) is listed item by item in
+ * {@code assets/jaymoskingdoms/armory/worn_shapes.json}: which shape file and which texture each piece wears, so one shape can be
+ * worn in several colours. A shape is baked for a renderer the first time someone it draws wears it.
  */
 public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -56,23 +65,30 @@ public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLaye
 	private record SetShape(Map<EquipmentSlot, LayerDefinition> main, Map<EquipmentSlot, LayerDefinition> cloth, int clothColor) {
 	}
 
+	/** What an armour piece wears: a shape file's name and a texture's (in {@code textures/entity/armory}). */
+	private record Look(String shape, String texture) {
+	}
+
+	private static final String LOOKS_JSON = "/assets/" + JaymosKingdoms.MOD_ID + "/armory/worn_shapes.json";
+	/** The looks by item id, as {@link #LOOKS_JSON} lists them. */
+	private static final Map<String, Look> LOOKS = new HashMap<>();
+	/** Each item's look once it has been asked for (null for an item with none). */
+	private static final Map<Item, @Nullable Look> LOOK_OF = new IdentityHashMap<>();
 	private static final Map<String, SetShape> SHAPES = new HashMap<>();
 	private static final Map<String, Map<EquipmentSlot, ModelLayerLocation>> MAIN_LAYERS = new HashMap<>();
 	private static final Map<String, Map<EquipmentSlot, ModelLayerLocation>> CLOTH_LAYERS = new HashMap<>();
 
-	/** Baked per renderer: set → slot → model. */
+	private final EntityRendererProvider.Context context;
+	/** Baked per renderer, when first worn: shape → slot → model. */
 	private final Map<String, Map<EquipmentSlot, Piece>> main = new HashMap<>();
 	private final Map<String, Map<EquipmentSlot, Piece>> cloth = new HashMap<>();
 
 	private ArmoryLayer(RenderLayerParent<S, HumanoidModel<S>> renderer, EntityRendererProvider.Context context) {
 		super(renderer);
-		for (String set : SHAPES.keySet()) {
-			main.put(set, bake(context, MAIN_LAYERS.get(set)));
-			cloth.put(set, bake(context, CLOTH_LAYERS.get(set)));
-		}
+		this.context = context;
 	}
 
-	private Map<EquipmentSlot, Piece> bake(EntityRendererProvider.Context context, Map<EquipmentSlot, ModelLayerLocation> layers) {
+	private Map<EquipmentSlot, Piece> bake(Map<EquipmentSlot, ModelLayerLocation> layers) {
 		Map<EquipmentSlot, Piece> out = new EnumMap<>(EquipmentSlot.class);
 		layers.forEach((slot, layer) -> out.put(slot, new Piece(context.bakeLayer(layer), this::getParentModel)));
 		return out;
@@ -80,7 +96,10 @@ public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLaye
 
 	/** Reads the sets' shapes and registers their model layers, and puts this layer on every humanoid renderer. */
 	public static void register() {
-		for (String set : Armory.SETS.keySet()) {
+		readLooks();
+		Set<String> names = new LinkedHashSet<>(Armory.SETS.keySet());
+		LOOKS.values().forEach(look -> names.add(look.shape()));
+		for (String set : names) {
 			SetShape shape = read(set);
 			if (shape == null) {
 				continue;
@@ -109,6 +128,32 @@ public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLaye
 			out.put(slot, location);
 		});
 		return out;
+	}
+
+	private static void readLooks() {
+		try (InputStream in = ArmoryLayer.class.getResourceAsStream(LOOKS_JSON)) {
+			if (in == null) {
+				JaymosKingdoms.LOGGER.warn("Armory: no {}", LOOKS_JSON);
+				return;
+			}
+			JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+				JsonArray look = entry.getValue().getAsJsonArray();
+				LOOKS.put(entry.getKey(), new Look(look.get(0).getAsString(), look.get(1).getAsString()));
+			}
+		} catch (Exception e) {
+			JaymosKingdoms.LOGGER.error("Armory: couldn't read {}", LOOKS_JSON, e);
+		}
+	}
+
+	/** What {@code item} wears raised over the flat armour: an Armory set's pieces, one of {@link #LOOKS}, or null. */
+	private static @Nullable Look lookOf(Item item) {
+		if (!LOOK_OF.containsKey(item)) {
+			String set = Armory.setOf(item);
+			Look look = set != null ? new Look(set, set) : LOOKS.get(BuiltInRegistries.ITEM.getKey(item).toString());
+			LOOK_OF.put(item, look != null && SHAPES.containsKey(look.shape()) ? look : null);
+		}
+		return LOOK_OF.get(item);
 	}
 
 	private static @Nullable SetShape read(String set) {
@@ -186,29 +231,30 @@ public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLaye
 			if (stack.isEmpty()) {
 				continue;
 			}
-			String set = Armory.setOf(stack.getItem());
-			if (set == null || !SHAPES.containsKey(set)) {
+			Look look = lookOf(stack.getItem());
+			if (look == null) {
 				continue;
 			}
-			Piece piece = main.get(set).get(slot);
+			String set = look.shape();
+			Piece piece = main.computeIfAbsent(set, name -> bake(MAIN_LAYERS.get(name))).get(slot);
 			if (piece != null) {
-				collector.submitModel(piece, state, poseStack, RenderTypes.armorCutoutNoCull(texture(set, false)), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
+				collector.submitModel(piece, state, poseStack, RenderTypes.armorCutoutNoCull(texture(look.texture(), false)), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 					state.outlineColor);
 			}
-			Piece clothPiece = cloth.get(set).get(slot);
+			Piece clothPiece = cloth.computeIfAbsent(set, name -> bake(CLOTH_LAYERS.get(name))).get(slot);
 			if (clothPiece != null) {
 				DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
 				int color = dyed != null ? ARGB.opaque(dyed.rgb()) : SHAPES.get(set).clothColor();
-				collector.submitModel(clothPiece, state, poseStack, RenderTypes.armorCutoutNoCull(texture(set, true)), lightCoords, OverlayTexture.NO_OVERLAY, color, null,
+				collector.submitModel(clothPiece, state, poseStack, RenderTypes.armorCutoutNoCull(texture(look.texture(), true)), lightCoords, OverlayTexture.NO_OVERLAY, color, null,
 					state.outlineColor);
 			}
 		}
 	}
 
-	/** Whether {@code helm} is an Armory set's piece with raised pieces of its own on the head (a crest, horns): RankCrests leaves it be. */
+	/** Whether {@code helm} has raised pieces of its own on the head (a crest, horns): RankCrests leaves it be. */
 	static boolean raisedHead(ItemStack helm) {
-		String set = Armory.setOf(helm.getItem());
-		SetShape shape = set == null ? null : SHAPES.get(set);
+		Look look = lookOf(helm.getItem());
+		SetShape shape = look == null ? null : SHAPES.get(look.shape());
 		return shape != null && (shape.main().containsKey(EquipmentSlot.HEAD) || shape.cloth().containsKey(EquipmentSlot.HEAD));
 	}
 
