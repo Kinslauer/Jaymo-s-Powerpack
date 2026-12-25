@@ -72,8 +72,8 @@ public class SwingShots implements FabricClientGameTest {
 					context.takeScreenshot(tag + "-" + view + "-rest");
 					clear(context);
 					context.getInput().pressKey(options -> options.keyAttack);
-					for (int tick = 0; tick < 60; tick += STEP) {
-						if (tick == 24) {
+					for (int tick = 0; tick < Integer.getInteger("swing.frames", 40); tick += STEP) {
+						if (tick % 5 == 4 && tick < 20) {
 							context.getInput().pressKey(options -> options.keyAttack);
 						}
 						context.waitTicks(STEP);
