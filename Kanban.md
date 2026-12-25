@@ -4,20 +4,20 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:01). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:04). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · 💻 Odysseus · claimed
 
 
 ## In review
