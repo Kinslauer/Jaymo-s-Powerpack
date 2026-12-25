@@ -59,6 +59,8 @@ final class CampRaidEnds {
 	static final int REALM_PART = 2, LEADER_PART = 4;
 	/** The crime he's heard for, and how bad it is. */
 	static final String CRIME = "kidnap";
+	/** (a2) Standing won with the realm; standing at least, as a sworn member (at least the next rank's); days the town talks. */
+	static final int REP_WON = 100, RANK_STANDING = 50, TALK_DAYS = 3;
 	static final int NOTORIETY = 3;
 	static final int LINES = 3;
 
@@ -362,6 +364,38 @@ final class CampRaidEnds {
 		LivingEntity round = chief != null ? chief : leader != null ? leader : at;
 		if (round != null) {
 			Camps.clearCamp(level, round, camp.id(), leader);
+		}
+	}
+
+	/**
+	 * (a2) Won with {@code leader} at its head: a big rise in standing with the realm (on top of every town's thanks for a
+	 * camp cleared, {@link Camps#clearCamp}), a step up its ranks if they're sworn to it, and the town talks of it for days.
+	 * The families of those freed thank them as any rescue's do when they're brought home ({@link Captives}).
+	 */
+	static void thanks(ServerLevel level, CampRaids.Raid r, ServerPlayer leader) {
+		MinecraftServer server = level.getServer();
+		Faction realm = Factions.get(server, r.realm);
+		Faction camp = Factions.get(server, r.camp);
+		if (realm == null || realm.fallen()) {
+			return;
+		}
+		Reputation.change(leader, realm, REP_WON);
+		Faction.Member m = realm.member(leader.getUUID());
+		if (m != null) {
+			Rank now = Rank.forStanding(m.standing());
+			int next = now.ordinal() + 1 < Rank.values().length ? Rank.values()[now.ordinal() + 1].standing : m.standing();
+			KingdomEvents.standing(server, leader, realm, Math.max(m.standing() + RANK_STANDING, next));
+		}
+		talk(server, realm, leader, camp, "won");
+	}
+
+	/** (a2, a3) The town talks of it, a new pair of lines each of the next few days. */
+	static void talk(MinecraftServer server, Faction realm, @Nullable ServerPlayer leader, @Nullable Faction camp, String how) {
+		Component who = leader == null ? Component.translatable("message.jaymoskingdoms.someone") : CharacterNames.nameOf(leader);
+		String place = camp == null ? "" : camp.name();
+		for (int day = 0; day < TALK_DAYS; day++) {
+			String key = "talk.jaymoskingdoms.camp_raid." + how + "." + day;
+			Overheard.gossip(server, realm.id(), List.of(Component.translatable(key, who, place), Component.translatable(key + ".reply", who, place)), day);
 		}
 	}
 

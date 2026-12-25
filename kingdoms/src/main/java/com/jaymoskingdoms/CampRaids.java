@@ -999,6 +999,23 @@ public final class CampRaids {
 				}
 			}
 		}
+		MinecraftServer server = level.getServer();
+		Faction realm = Factions.get(server, r.realm);
+		if (r.won && !r.bought && leader != null) {
+			// (a2) standing, a step up the ranks, and the town's talk
+			CampRaidEnds.thanks(level, r, leader);
+		} else if (!r.won && !r.bought && realm != null && r.start > 0 && Factions.get(server, r.camp) != null && !Factions.get(server, r.camp).fallen()) {
+			// (a3) beaten: the camp holds it against the realm; another can be raised in three days, with fewer men
+			CampWatch.grudge(server, r.camp, r.realm);
+			if (leader != null) {
+				TakenHome.lost(leader, r.camp);
+			}
+			CampRaidEnds.talk(server, realm, leader, Factions.get(server, r.camp), "lost");
+			PathfinderMob captain = captain(level, r, standing(men(level, r)));
+			if (captain != null) {
+				say(level, captain, "again", Speech.GOLD);
+			}
+		}
 		JaymosKingdoms.LOGGER.info("Raid on camp {} led by {} is over: {}", r.camp, r.leader, r.won ? "won" : "not won");
 	}
 
@@ -1148,6 +1165,14 @@ public final class CampRaids {
 				FieldMusters.lose(server, camp, fallen);
 				// (a1) beaten, it's cleared as any won raid's camp is, a new one to rise elsewhere
 				Camps.clearCamp(level, null, camp.id(), null);
+			}
+			if (!r.won) {
+				// (a3) the camp holds it against them; another can be raised in three days
+				CampWatch.grudge(server, camp.id(), realm.id());
+				ServerPlayer leader = server.getPlayerList().getPlayer(r.leader);
+				if (leader != null) {
+					TakenHome.lost(leader, camp.id());
+				}
 			}
 			String talk = "talk.jaymoskingdoms.camp_march." + (r.won ? "won." : "lost.");
 			Overheard.gossip(server, realm.id(), List.of(Component.translatable(talk + random.nextInt(CallForHelp.LINES)),

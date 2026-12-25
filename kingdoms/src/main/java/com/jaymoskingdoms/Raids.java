@@ -60,6 +60,9 @@ final class Raids {
 	static final long TARGET_COOLDOWN_TICKS = 24000L;
 	/** A camp raids settlements this far from its fire, when a player is this near their seat. */
 	static final double REACH = 420.0, PLAYER_RANGE = 80.0;
+	/** (a3) A camp with a grudge raids that realm half as often again, from half as far again. */
+	static final float GRUDGE_RAIDS = 1.5F;
+	static final double GRUDGE_REACH = 1.5;
 	/** The party: a base, one more per this many raiders in the camp, at most this many. */
 	static final int PARTY_BASE = 3, PARTY_PER = 2, PARTY_MAX = 8;
 	/**
@@ -237,25 +240,29 @@ final class Raids {
 			boolean hungry = data != null && (data.orc() || data.goblin()) && HordeEconomy.hungry(server, camp.id());
 			// ((0.7.491) a greenskin realm on the warpath: it and its vassals all go for the one target, often)
 			Faction warpath = data == null ? null : warpathTarget(server, level, camp);
+			// ((Andy's camp raid pick a3) a camp that beat a realm's raid holds it against them: raids them sooner and likelier)
+			Faction grudge = Factions.get(server, CampWatch.grudge(server, camp.id()));
 			// (a sky cove's pirates don't go raiding on foot: their airship comes down on what they mark, SkyPirates)
 			// ((medieval picks) a mountain goblin village, fed, still swarms down on the north)
 			boolean horde = data != null && data.goblin() && !hungry && warpath == null && mountainGoblins(level, camp);
 			if (data == null || data.clearedAt() >= 0 || IllagerSites.noRaids(server, camp.id()) || SkyPirates.KIND.equals(data.kind())
-				|| now - data.lastRaid() < (warpath != null ? COOLDOWN_TICKS / 4 : hungry || band ? COOLDOWN_TICKS / 2 : COOLDOWN_TICKS)
+				|| now - data.lastRaid() < (warpath != null ? COOLDOWN_TICKS / 4 : hungry || band || grudge != null ? COOLDOWN_TICKS / 2 : COOLDOWN_TICKS)
 				|| (data.illager() && level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) || data.goblin() && !hungry && warpath == null && !horde) {
 				// (goblin villages don't raid: they're somewhere to go, unless they're starving or their king calls, or they're the mountains')
 				continue;
 			}
-			Faction target = warpath != null ? warpath : target(server, level, camp, horde);
+			Faction target = warpath != null ? warpath : grudged(server, level, camp, grudge) ? grudge : target(server, level, camp, horde);
 			// ((0.7.530) a wall and a watchtower put raiders off; a horde on the warpath isn't)
 			float chance = warpath != null ? HordeCity.RAID_CHANCE
 				: Moons.raidChance(server, RAID_CHANCE) * seasonFactor(level) * (hungry ? HUNGRY_RAIDS : horde ? HORDE_RAIDS : 1.0F)
-					* (band && shortOfFood(level, camp, data) ? BAND_HUNGRY_RAIDS : 1.0F) * TownProjects.raidFactor(server, target);
+					* (band && shortOfFood(level, camp, data) ? BAND_HUNGRY_RAIDS : 1.0F) * TownProjects.raidFactor(server, target)
+					* (grudge != null && target != null && target.id() == grudge.id() ? GRUDGE_RAIDS : 1.0F);
 			if (target != null && random.nextFloat() < chance) {
 				start(level, camp, target);
 			} else if (target == null && band) {
 				// (r3) nobody near any town in reach: it may go all the same, where no one sees
-				Faction unseen = unseenTarget(server, level, camp);
+				Faction unseen = grudge != null && !grudge.fallen() && !playerNear(level, grudge.seat(), PLAYER_RANGE) && horizontal(grudge.seat(), camp.seat()) < REACH * GRUDGE_REACH
+					&& now - RAIDED.getOrDefault(grudge.id(), -TARGET_COOLDOWN_TICKS) >= TARGET_COOLDOWN_TICKS ? grudge : unseenTarget(server, level, camp);
 				float odds = Moons.raidChance(server, RAID_CHANCE) * seasonFactor(level) * (shortOfFood(level, camp, data) ? BAND_HUNGRY_RAIDS : 1.0F);
 				if (unseen != null && random.nextFloat() < odds * TownProjects.raidFactor(server, unseen)) {
 					CampRaiders.raidUnseen(level, camp, unseen, partySize(camp.holdings().count(Folk.BARBARIAN)));
@@ -267,6 +274,18 @@ final class Raids {
 	/** (r2) A camp that raids with its own band is short of food: less in its larder than one meal for each of its raiders. */
 	private static boolean shortOfFood(ServerLevel level, Faction camp, Camps.CampData data) {
 		return level.isPositionEntityTicking(data.center()) && CampLarder.count(level, data.center(), CampLarder::food) < camp.holdings().count(Folk.BARBARIAN);
+	}
+
+	/**
+	 * (a3) Whether {@code camp} goes for {@code grudge}, the realm it holds a grudge against, before the nearest: it can be
+	 * raided now (loaded, a player near, not raided lately nor under raid) and it's within half again the usual reach.
+	 */
+	private static boolean grudged(MinecraftServer server, ServerLevel level, Faction camp, @Nullable Faction grudge) {
+		long now = level.getGameTime();
+		return grudge != null && !grudge.fallen() && !SolmereConquests.busy(server, grudge.id()) && horizontal(grudge.seat(), camp.seat()) < REACH * GRUDGE_REACH
+			&& level.isPositionEntityTicking(grudge.seat()) && playerNear(level, grudge.seat(), PLAYER_RANGE)
+			&& now - RAIDED.getOrDefault(grudge.id(), -TARGET_COOLDOWN_TICKS) >= TARGET_COOLDOWN_TICKS
+			&& ACTIVE.values().stream().noneMatch(r -> r.target == grudge.id());
 	}
 
 	/** A plain camp's party for a band of {@code band} raiders. */

@@ -173,6 +173,23 @@ public final class TakenHome {
 	public static final AttachmentType<Offer> OFFER = AttachmentRegistry.create(JaymosKingdoms.id("raid_offer"),
 		builder -> builder.persistent(Offer.CODEC).copyOnDeath());
 
+	/**
+	 * (Andy's camp raid pick a3) A raid on camp {@code camp} lost: a new one may be raised from game time {@code after}, with
+	 * fewer men for each one lost ({@code tries}).
+	 */
+	record Retry(int camp, long after, int tries) {
+		static final Codec<Retry> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.INT.fieldOf("camp").forGetter(Retry::camp),
+				Codec.LONG.fieldOf("after").forGetter(Retry::after),
+				Codec.INT.fieldOf("tries").forGetter(Retry::tries))
+			.apply(i, Retry::new));
+	}
+
+	static final AttachmentType<Retry> RETRY = AttachmentRegistry.create(JaymosKingdoms.id("raid_retry"),
+		builder -> builder.persistent(Retry.CODEC).copyOnDeath());
+	/** (a3) Three days before another raid can be raised on a camp that beat one. */
+	static final long RETRY_TICKS = 24000L * 3;
+
 	/** Who's hearing you out. */
 	enum Mode {
 		/** A guard: hears you, then takes you to whoever can send men. */
@@ -343,7 +360,39 @@ public final class TakenHome {
 		if (f == null) {
 			return false;
 		}
-		return !k.told().contains(f.id()) || k.reported() == f.id() && k.answered() < 0 && (Rulers.is(who) || f.type() == FactionType.VILLAGE);
+		return !k.told().contains(f.id()) || k.reported() == f.id() && k.answered() < 0 && ready(player, k) && (Rulers.is(who) || f.type() == FactionType.VILLAGE);
+	}
+
+	/** (a3) No raid lost on {@code k}'s camp lately: it's been three days since, if one was. */
+	private static boolean ready(ServerPlayer player, Taken k) {
+		Retry r = player.getAttached(RETRY);
+		return r == null || r.camp() != k.camp() || player.level().getGameTime() >= r.after();
+	}
+
+	/** (a3) How many raids on {@code k}'s camp {@code player} has lost. */
+	private static int tries(ServerPlayer player, Taken k) {
+		Retry r = player.getAttached(RETRY);
+		return r == null || r.camp() != k.camp() ? 0 : r.tries();
+	}
+
+	/** (a3) Fewer men for each raid lost: half, then a quarter, never none. */
+	static int fewer(int men, int tries) {
+		return tries <= 0 || men <= 0 ? men : Math.max(1, men >> Math.min(tries, 4));
+	}
+
+	/**
+	 * (a3, {@link CampRaids}) {@code player}'s raid on camp {@code camp} was lost: the realm may be asked again after
+	 * {@link #RETRY_TICKS}, for fewer men, and what's known of it is kept that long at least.
+	 */
+	static void lost(ServerPlayer player, int camp) {
+		Taken k = taken(player);
+		if (k == null || k.camp() != camp) {
+			return;
+		}
+		Retry was = player.getAttached(RETRY);
+		int tries = was != null && was.camp() == camp ? was.tries() + 1 : 1;
+		player.setAttached(RETRY, new Retry(camp, player.level().getGameTime() + RETRY_TICKS, tries));
+		player.setAttached(TAKEN, k.withAnswered(-1));
 	}
 
 	/** ({@link Hails.Act#TELL_TAKEN}) {@code player} tells {@code mob} they were taken: they hear it out now. */
@@ -396,7 +445,9 @@ public final class TakenHome {
 			}
 			ServerLevel level = player.level();
 			Faction camp = Factions.get(server, k.camp());
-			if (camp == null || camp.fallen() || level.getGameTime() - k.freed() > KEEP_TICKS) {
+			Retry retry = player.getAttached(RETRY);
+			long since = retry != null && retry.camp() == k.camp() ? Math.max(k.freed(), retry.after()) : k.freed();
+			if (camp == null || camp.fallen() || level.getGameTime() - since > KEEP_TICKS) {
 				// (the camp's gone, or it's long past telling)
 				player.removeAttached(TAKEN);
 				HUGS.remove(player.getUUID());
@@ -420,7 +471,7 @@ public final class TakenHome {
 				}
 			}
 			k = player.getAttached(TAKEN);
-			if (k != null && k.reported() >= 0 && k.answered() < 0) {
+			if (k != null && k.reported() >= 0 && k.answered() < 0 && ready(player, k)) {
 				Faction realm = Factions.get(server, k.reported());
 				PathfinderMob ruler = realm == null ? null : Rulers.of(level, realm);
 				if (ruler != null && ruler.distanceTo(player) <= RULER_RANGE && ruler.hasLineOfSight(player) && !ruler.isSleeping()
@@ -599,6 +650,10 @@ public final class TakenHome {
 			player.setAttached(TAKEN, k.withAnswered(f.id()));
 		}
 		t.end(line(t, player, why).copy().append(" ").append(line(t, player, "elsewhere")));
+		// (r4) and paper to write it up for a notice board
+		if (k != null) {
+			RaidNotices.hand(player, k.camp());
+		}
 	}
 
 	// ---- the talk ------------------------------------------------------------------------------------------------------
@@ -670,6 +725,11 @@ public final class TakenHome {
 		if (rep <= Reputation.HOSTILE) {
 			told(player, f);
 			t.end(line(t, player, "laugh." + t.<Integer>get("line")));
+			// (r4) not believed: you can still write it up for a notice board
+			Taken k = taken(player);
+			if (k != null) {
+				RaidNotices.hand(player, k.camp());
+			}
 		} else if (f.members().containsKey(player.getUUID()) || rep >= FRIENDLY) {
 			believed(t, player, f, null);
 		} else {
@@ -695,6 +755,9 @@ public final class TakenHome {
 		if (!home(player, f)) {
 			Component last = line(t, player, "stranger." + t.<Integer>get("line")).copy().append(" ").append(line(t, player, "elsewhere"));
 			t.end(lead == null ? last : lead.copy().append(" ").append(last));
+			if (k != null) {
+				RaidNotices.hand(player, k.camp());
+			}
 			return;
 		}
 		if (k != null) {
@@ -809,7 +872,11 @@ public final class TakenHome {
 				}
 			}, k.chief()));
 		}
-		answers.add(TalkThreads.Answer.of(KEY + "a.thats_all", x -> x.end(line(x, player, "unconvinced." + n))));
+		answers.add(TalkThreads.Answer.of(KEY + "a.thats_all", x -> {
+			x.end(line(x, player, "unconvinced." + n));
+			// (r4) not believed: you can still write it up for a notice board
+			RaidNotices.hand(player, k.camp());
+		}));
 		String doubt = t.is("looked") || t.is("asked") || t.is("named") ? "doubt.still" : "doubt." + n;
 		return new TalkThreads.Step(line(t, player, doubt), List.of(), List.copyOf(answers));
 	}
@@ -829,14 +896,14 @@ public final class TakenHome {
 			int guards = Rulers.guards(level, f, new AABB(f.seat()).inflate(GUARD_RANGE / 2));
 			if (guards > 0) {
 				// (a village with guards of its own sends them, as a realm would; it sends word to its overlord all the same)
-				int sent = Math.min(men(k.fighters(), old, null, false), guards);
+				int sent = fewer(Math.min(men(k.fighters(), old, null, false), guards), tries(player, k));
 				Faction lord = f.overlord() >= 0 ? Factions.get(server, f.overlord()) : null;
 				int help = lord != null && !lord.fallen() ? lord.id() : -1;
 				return TalkThreads.Step.of(line(t, player, "grant.plain." + n, sent, k.place()), more,
 					TalkThreads.Answer.of(KEY + "a.lead", x -> grant(x, player, f, sent, false, help)),
 					TalkThreads.Answer.of(KEY + "a.thanks", x -> grant(x, player, f, sent, false, help)));
 			}
-			int levy = old ? (levy(level, f) + 1) / 2 : levy(level, f);
+			int levy = fewer(old ? (levy(level, f) + 1) / 2 : levy(level, f), tries(player, k));
 			Faction over = f.overlord() >= 0 ? Factions.get(server, f.overlord()) : null;
 			int aid = over != null && !over.fallen() ? over.id() : -1;
 			if (levy <= 0 && aid < 0) {
@@ -855,7 +922,7 @@ public final class TakenHome {
 		}
 		Tempers.Temper temper = Tempers.of(f);
 		boolean war = !Wars.warsOf(server, f.id()).isEmpty();
-		int men = Math.min(men(k.fighters(), old, temper, war), Rulers.guards(level, f, new AABB(f.seat()).inflate(GUARD_RANGE)));
+		int men = fewer(Math.min(men(k.fighters(), old, temper, war), Rulers.guards(level, f, new AABB(f.seat()).inflate(GUARD_RANGE))), tries(player, k));
 		if (men <= 0) {
 			return TalkThreads.Step.of(line(t, player, "none." + n),
 				TalkThreads.Answer.of(KEY + "a.so_be_it", x -> refuse(x, player, f, "none.end")));
