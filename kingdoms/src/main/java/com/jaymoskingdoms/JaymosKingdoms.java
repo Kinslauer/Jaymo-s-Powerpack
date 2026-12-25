@@ -2001,6 +2001,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// where the old dead rose (dried, bloated, pale, frostbitten) and whose villagers they were (and its attachment)
 		LOGGER.debug("risen look attachment: {}", RisenLooks.ROSE);
 		RisenLooks.register();
+		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
+		RisenBodies.register();
 		// the Awakening picks: the Warding Hush (the Lantern Warden's, and a scroll) and Rot (the Ash Whisperer's)
 		HushWard.register();
 		// chat, toasts and advancement lines wait till a joining player can see the world
