@@ -1500,3 +1500,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 solmeri-starter-heritage: PR 4120 was merged with weak level progression and forearm mechanics until Solmere.
 - 2026-12-25 solmeri-starter-heritage: Life story pages were included in the same pull request.
 - 2026-12-25 solmeri-starter-heritage: Plague and blood bottling features are next, pending their own PR.
+- 2026-12-25 ck-2-armour-masks-banners: Sixty-four items were built, with 43 forged from folded steel and 21 requiring a tailor.
+- 2026-12-25 ck-2-armour-masks-banners: Masks and mino occupy the boots slot, while standards use the leggings slot or stand on the ground.
+- 2026-12-25 ck-2-armour-masks-banners: The lord's armour and shadow suit await Andy's approval under "A lord in the field" in Lore.md.
+- 2026-12-25 cleave-port: Stacked Cleave's air moves on PR #4119 while leaving Steps 2 and 3 untouched for Claude.
+- 2026-12-25 cleave-port: Gated air follow-ups on any existing flight or double jump capability.
+- 2026-12-25 cleave-port: Added the air_combat module switch to FightModules for the new clips.
+- 2026-12-25 ck-2-armour-masks-banners: The status changed from claimed to in-review.
+- 2026-12-25 ck-2-armour-masks-banners: No other facts were added to the note.
