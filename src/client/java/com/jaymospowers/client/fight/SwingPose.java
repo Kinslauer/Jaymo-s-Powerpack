@@ -57,6 +57,8 @@ public final class SwingPose {
 		final boolean offFree;
 		/** Whether it's the greatsword, drawn from its own sprite rather than as the hand holds it. */
 		final boolean sprite;
+		/** Your own arms left out of the view (both would be before your eyes). */
+		boolean armless;
 		boolean ready;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
@@ -84,19 +86,31 @@ public final class SwingPose {
 		if (anim == null) {
 			return;
 		}
+		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		anim.ownView = own;
 		float[] pose = anim.sample(player.tickCount + partialTicks, state.walkAnimationPos);
 		if (pose == null) {
 			return;
 		}
 		pose = pose.clone();
-		if (player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+		boolean armless = false;
+		if (own) {
 			// your own hands carried a little higher, so the blade's path crosses the view
-			raise(pose, anim.style.grip, Greatsword.is(player.getMainHandItem()));
+			float guard = anim.guarding(player.tickCount + partialTicks);
+			armless = guard > 0.4F && anim.guard != null && GuardView.armless(anim.guard, anim.style.grip);
+			float[] held = guard > 0.0F ? pose.clone() : pose;
+			if (guard < 1.0F) {
+				raise(pose, anim.style.grip, Greatsword.is(player.getMainHandItem()));
+			}
+			for (int i = 1; guard > 0.0F && i < pose.length; i++) {
+				pose[i] = Mth.lerp(guard, pose[i], held[i]);
+			}
 		}
 		ItemStack stack = player.getMainHandItem();
 		int hand = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.style.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
+		posed.armless = armless;
 		if (posed.sprite) {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
@@ -152,6 +166,9 @@ public final class SwingPose {
 		write(rig.body, h.body);
 		write(rig.rightArm, h.rightArm);
 		write(rig.leftArm, h.leftArm);
+		if (posed.armless) {
+			h.rightArm.y = h.leftArm.y = 1000.0F; // (far under the floor; the next frame puts them back)
+		}
 		write(rig.rightLeg, h.rightLeg);
 		write(rig.leftLeg, h.leftLeg);
 		// (the hat, jacket, sleeves and trousers hang off these parts and follow them)
