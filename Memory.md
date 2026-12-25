@@ -1570,3 +1570,18 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-9-shields: The shield scope defines a real face in space posed by the body's guard line.
 - 2026-12-25 cr-9-shields: Parry and bash are set as distinct switches for shield usage.
 - 2026-12-25 cr-9-shields: The step is blocked pending Andy's decision on whether vanilla shields keep their look or take the new face.
+- 2026-12-25 cleave-port: Cleave's core, clips, trails, and greatsword arrived with PR #4119 and guard bash with #4143.
+- 2026-12-25 cleave-port: The remaining air moves are PR #4125, which clashes with steps 2 and 3 in seven files.
+- 2026-12-25 cleave-port: The Vault coordinator treats the job as one unit with cr-7-air-game to finish PR #4125.
+- 2026-12-25 cr-4-dodge-dash: Hooked back into the old stamina/Dodge system while XenoDash compiles but currently does nothing.
+- 2026-12-25 cr-4-dodge-dash: Opened cr-4 and cr-7, both of which touch Swing and require merging one at a time.
+- 2026-12-25 cr-4-dodge-dash: Blocked until the second merge brings the master branch in first.
+- 2026-12-25 cr-6-strings-within: Old code was examined from a specific git commit for the rules only.
+- 2026-12-25 cr-6-strings-within: The focus remained strictly on the StringEngine class within the main source.
+- 2026-12-25 cr-6-strings-within: No new features were built, only the existing logic was reviewed.
+- 2026-12-25 cr-7-air-game: Bring PR #4125 onto master, fitting air moves to existing steps 2 and 3.
+- 2026-12-25 cr-7-air-game: Make the air moves work for all ten weapon kinds and drop the air guard.
+- 2026-12-25 cr-7-air-game: Keep cr-4 and cr-7 open, merging them one at a time to bring master in.
+- 2026-12-25 ihg-hair-models-2: All 34 stand-in styles and fringes are now owned by the team.
+- 2026-12-25 ihg-hair-models-2: Only the curly styles remain locked with stand-ins.
+- 2026-12-25 ihg-hair-models-2: The rest of the work is done and built.
