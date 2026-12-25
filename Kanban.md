@@ -12,12 +12,12 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
-- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · for any · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 
 
 ## Being built
 
+- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · claimed
 
 
 ## In review
