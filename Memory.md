@@ -1659,3 +1659,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-2b-eastern-gear: Andy approved the lore 'The four lacquers' and decided to merge once checks are green.
 - 2026-12-25 ck-2b-eastern-gear: Overlaps like the ninjato name and crested surcoats were kept as flagged without requested changes.
 - 2026-12-25 ck-2b-eastern-gear: The merge is pending green checks on the approved lore card.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was merged into the master branch.
+- 2026-12-25 ck-2b-eastern-gear: The task status changed from in-review to done.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was merged into master.
+- 2026-12-25 ck-2b-eastern-gear: The task moved to Inbox/Done status.
+- 2026-12-25 ck-3-clans-ranks: The ck-2b task was merged and claimed by the cloud Epic Knights thread.
+- 2026-12-25 ck-3-clans-ranks: The armour-loadouts-solmeri branch stays on hold until ck-2b fully merges.
