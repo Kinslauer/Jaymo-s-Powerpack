@@ -1,5 +1,6 @@
-# game tests that need open sky clear what earlier tests left over their plot
-- The Blizzard's drifts and the eagle's snatch are tested on a plot that other tests have used, and still failed now and then right
-  after the Solmeri conquest test, even with its roof taken down. Both now clear what is left high over the plot first, and the log
-  says what it was and how high. Tests only; nothing in the game changes.
+# the Solmeri conquest game test clears away what its realm built over the plot
+- The realm in that test is a real one, so it dug its cells and raised its storehouse on and under the test's roof. They stayed there,
+  and the Blizzard's drift test and the eagle's snatch failed when they had that plot next. The conquest test now clears all of it,
+  and those two clear what is over their plot before they start and log what it was. Its ruler can no longer be
+  killed by a stray blow before they kneel. Tests only; nothing in the game changes.
 - Built; not played.

@@ -69,7 +69,7 @@ public final class EagleTests {
 		helper.succeedWhen(() -> {
 			if (!out[0]) {
 				awake(helper, ground);
-				OpenSky.over(helper, 3);
+				OpenSky.over(helper);
 				helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1)).setTarget(rabbit);
 				out[0] = true;
 			}
