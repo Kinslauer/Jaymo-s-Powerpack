@@ -1603,3 +1603,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 rpg-classes-models: Nine art PRs were merged to finalize the team's models.
 - 2026-12-25 rpg-classes-models: Axes were redrawn in the war axe style as requested.
 - 2026-12-25 rpg-classes-models: The models are built but not yet played.
+- 2026-12-25 cr-7-air-game: The task was expanded to work for all ten weapon kinds instead of just the greatsword.
+- 2026-12-25 cr-7-air-game: A game test was added to verify a guard held while falling stays up and stops a blow.
+- 2026-12-25 cr-7-air-game: Only the specific air moves themselves should lower the guard, not every other air state.
