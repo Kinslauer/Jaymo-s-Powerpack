@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges (both edit Outfits). Not for Andy.
+- [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and sol…
 - [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
 - [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
@@ -23,7 +23,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-Nothing stuck.
+- [[Agents/claude-cr-4-dodge-dash|claude-cr-4-dodge-dash]]: stalled, last change 2026-12-25. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
@@ -97,7 +97,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-9 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
