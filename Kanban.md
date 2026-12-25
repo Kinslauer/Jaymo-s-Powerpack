@@ -21,6 +21,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · ☁️ Cloud · claimed
 
 
 ## In review
