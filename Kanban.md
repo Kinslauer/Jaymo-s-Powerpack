@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · codex-ck-1 · #4121 · in-review
 - [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · #4123 · in-review
-- [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · for any · #4120 · in-review
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · #4136 · in-review
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Agents/interact-reach|interact-reach]] · 💻 Odysseus · #3963 · in-review
@@ -53,6 +52,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
 - [x] [[Inbox/Done/ihg-hair-models-2|ihg-hair-models-2]]
 - [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
@@ -60,7 +60,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]]
 - [x] [[Inbox/Done/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]]
 - [x] [[Inbox/Done/nanite-suit-3-seal-air|nanite-suit-3-seal-air]]
-- [x] [[Inbox/Done/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]]
 
 
 %% kanban:settings
