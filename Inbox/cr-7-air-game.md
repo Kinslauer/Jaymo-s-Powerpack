@@ -19,7 +19,8 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 with 3 game tests, written on top of step 1. Finish that PR:
 - Bring it onto master. It clashes with steps 2 and 3 in `Swing`, `BladeSweep`, `Move`, `SwingAnim`, `SwingClient`,
   `ports/cleave/PORT.md` and the game tests' `fabric.mod.json`. Keep steps 2 and 3's side and fit the air moves to it.
-- Make it work for all ten weapon kinds (step 2), not the greatsword alone, and drop or refuse the guard in the air (step 3).
+- Make it work for all ten weapon kinds (step 2), not the greatsword alone, and let an air move drop the guard (step 3).
+  Being off the ground must not: see Notes.
 - Check it against the scope below and film it.
 
 **Andy's newest ruling (2026-12-25, Decisions.md):** launch, air slash and slam are open to everyone, "but you cannot followup
