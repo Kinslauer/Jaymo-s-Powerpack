@@ -1,0 +1,8 @@
+{
+  "setting.jaymoskingdoms.talk_size": "Talk size",
+  "setting.jaymoskingdoms.talk_size.tip": "How big the hail's choices beside the dot are drawn, and a talk's answers and words.",
+  "setting.jaymoskingdoms.talk_size.small": "Small",
+  "setting.jaymoskingdoms.talk_size.normal": "Normal",
+  "setting.jaymoskingdoms.talk_size.large": "Large",
+  "gui.jaymoskingdoms.story.hint.447": "Hold middle mouse on someone to hail them: the few things that fit them best wait beside the dot. Scroll and left click to pick, More for the rest. Leave it a moment and it folds away to their name."
+}

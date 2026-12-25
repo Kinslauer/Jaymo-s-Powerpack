@@ -80,6 +80,8 @@ final class KingdomsSettings {
 			StealthHudSettings::setRingSize, StealthHudSettings::ring);
 		add(setting, hud, "stealth_eye_size", choices("stealth_eye_size", "normal", "large", "largest"), StealthHudSettings::eyeSize,
 			StealthHudSettings::setEyeSize, () -> true);
+		// (Andy's pick s1, 2026-12-25) the hail's prompts and the talk's answers
+		add(setting, hud, "talk_size", choices("talk_size", "small", "normal", "large"), TalkSettings::size, TalkSettings::setSize, () -> true);
 	}
 
 	private static void toggle(Method setting, Component section, String key, BooleanSupplier on, Consumer<Boolean> set, BooleanSupplier shown) {
