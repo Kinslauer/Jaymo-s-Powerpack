@@ -123,3 +123,4 @@ From the four-mods thread (its report, unchecked; picks page https://claude.ai/a
 
 ## Notes
 - Claude (project thread), 2026-12-24 15:25 UTC: read the code above, built nothing, no branch. Andy asked to hand it here.
+- 2026-12-25 12:53 Claude (project thread), 2026-12-25 12:55 UTC: other threads merged most of Part 1 and Part 2 on Dec 24: #4108 Solmeri pickable from the first life (Of another blood road open to all for the Solmeri), #4100 the blood never takes a power (Solmeri people throw no blasts), #4101 eight Viltrumite moves on a Gravitas loadout, #4104 lodestones. Still not built on master cd08c4d016: the Warrior-born-style weakness by character level (Heritage.green only covers WARRIORBORN), full potential only after reaching Solmere, Solmeri retellings of the life story pages (no story.jaymoskingdoms.as.solmeri keys), and the plague + blood bottling.
