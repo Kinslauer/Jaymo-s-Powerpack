@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -19,17 +20,51 @@ import org.jspecify.annotations.Nullable;
  * <li>A new list rises into place row by row ({@link TreeWheel#STAGGER_MS}); a pick sinks its row for a moment.</li>
  * </ul>
  * Who they are and how they feel ({@link WheelCentre}) sits above the rows when the screen gives it.
+ *
+ * <p>Andy's picks t1, t2, t6 and t7 (2026-12-25, after "the talk and hails screen are too large and distracting ... how does
+ * crimson desert do it?"): the list is short and on the right, half way between the top bar and the subtitles; five rows at a
+ * time, then More (the next five; the scroll wheel turns them too), then Leave or Back, numbered 0. Over the rows, one line
+ * of who they are ({@link Head}: a dot in their mood's colour, their name, their mood, your hearts) with the screen's own
+ * buttons (Gift, Trade) small at its end; pointing at that line opens their full card beside the list. Drawn at the Talk
+ * size ({@link TalkSettings}). A list that has only just come up, or just turned, takes no click for a moment
+ * ({@link #settled}), so a click meant for the line before it never picks a row or Leave.
  */
 public final class TalkList {
-	/** A row's height, the list's padding, its widest and narrowest, and its gap over the bottom letterbox bar (GUI pixels). */
-	public static final int ROW = 13, PAD = 6, WIDE = 360, NARROW = 160, GAP = 8;
+	/**
+	 * A row's height, the list's padding, its widest and narrowest, its gap over what's under it (GUI pixels, before the Talk
+	 * size), and how far in from the screen's right edge it stands.
+	 */
+	public static final int ROW = 11, PAD = 4, WIDE = 200, NARROW = 140, GAP = 6, EDGE = 10;
 	/** How far a row's words start in, after its number. */
-	static final int NUMBER_ROOM = 16;
+	static final int NUMBER_ROOM = 12;
+	/** The who-they-are line's height; a button's padding across, its height and the gap between two. */
+	static final int HEAD_H = 12, CHIP_PAD = 3, CHIP_H = 10, CHIP_GAP = 2;
+	/** The full card's widest and its gap from the list. */
+	static final int CARD_WIDE = 170, CARD_GAP = 4;
+	/** Rows at once (Andy's pick t2: "5, then More, then Leave"). */
+	public static final int PER_PAGE = 5;
+	/** The list's top, as a share of the screen's height (it sits lower if the top bar is in the way). */
+	static final float TOP_SHARE = 0.30F;
+	/** A list this new (ms since it came up or turned) takes no click. */
+	static final long SETTLE_MS = 300L;
+	/** What {@link #draw} and {@link #key} give for the More row. */
+	public static final int MORE = -5;
 	/** The arrow a tree's row ends with. */
 	static final String OPENS = " \u203A";
+	private static final int HEART = 0xFFFF6A80, DOT_RIM = 0x80000000;
 
-	/** Where the list was last drawn: {x0, y0, x1, y1} (for scrolling over it). */
+	/** Where the list was last drawn on screen: {x0, y0, x1, y1}; its header's foot; its scale. */
 	private static int[] last = new int[4];
+	private static int headFoot;
+	private static float lastScale = 1.0F;
+	/** The buttons on the header as last drawn, on screen: {x0, y0, x1, y1} each. */
+	private static int[][] chips = new int[0][];
+	/** Whether the header (off its buttons) was pointed at when last drawn. */
+	private static boolean headPointed;
+	/** The page shown, how many there are, the list it's a page of, and when it last turned (ms). */
+	private static int page, pages = 1;
+	private static String pageOf = "";
+	private static long turnedAt;
 
 	private TalkList() {
 	}
@@ -41,88 +76,295 @@ public final class TalkList {
 		}
 	}
 
+	/** A small button at the end of the who-they-are line: its words, and whether it can be pressed now. */
+	public record Chip(Component label, boolean active) {
+	}
+
+	/** The line over the rows: who they are in one line, their full card (shown while it's pointed at), and its buttons. */
+	public record Head(WheelCentre.Brief brief, List<WheelCentre.Line> card, List<Chip> chips) {
+	}
+
 	/** The top of the bottom letterbox bar while a talk is on (GUI pixels). */
 	public static int floor(int height) {
 		return height - Math.round(height * DialogueCinematic.BAR_SHARE);
 	}
 
 	/**
-	 * Lays out and draws {@code entries} and the {@code hub} (Leave, Back; null for none) as the list's last row, its foot
-	 * {@link #GAP} over the bottom bar, centred; {@code centre} (who they are) above the rows if given. Returns the row under
-	 * the mouse: its index, {@link TreeWheel#HUB}, or {@link TreeWheel#NONE}. {@code lit} lights a row when nothing is under
-	 * the mouse (-1 none); {@code pressed}/{@code pickedAt}: the moment after a click; {@code openedAt}: when this list came up.
+	 * Lays out and draws {@code entries} (a page of {@link #PER_PAGE} of them, then More) and the {@code hub} (Leave, Back;
+	 * null for none) as the list's last row, on the right; {@code head} (who they are) over the rows if given. Returns the
+	 * row under the mouse: its index in {@code entries}, {@link #MORE}, {@link TreeWheel#HUB}, or {@link TreeWheel#NONE}.
+	 * {@code lit} lights a row (the same numbering) when nothing is under the mouse (-1 none); {@code pressed}: the moment after
+	 * a click; {@code openedAt}: when this list came up.
 	 */
 	public static int draw(GuiGraphicsExtractor g, Font font, int width, int height, List<Entry> entries, @Nullable Component hub, int hubAccent,
-		@Nullable List<WheelCentre.Line> centre, int mouseX, int mouseY, int lit, long openedAt, boolean pressed) {
-		int n = entries.size() + (hub != null ? 1 : 0);
-		int wide = NARROW;
+		@Nullable Head head, int mouseX, int mouseY, int lit, long openedAt, boolean pressed) {
+		float scale = TalkSettings.scale();
+		// the page: back to the first when the list changes
+		StringBuilder key = new StringBuilder();
 		for (Entry e : entries) {
+			key.append(e.label()).append('|');
+		}
+		key.append(hub == null ? "" : hub.getString());
+		if (!key.toString().equals(pageOf)) {
+			pageOf = key.toString();
+			page = 0;
+		}
+		pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
+		page = Math.floorMod(page, pages);
+		int from = page * PER_PAGE;
+		List<Entry> shown = entries.subList(Math.min(from, entries.size()), Math.min(entries.size(), from + PER_PAGE));
+		boolean more = pages > 1;
+		int n = shown.size() + (more ? 1 : 0) + (hub != null ? 1 : 0);
+		Component moreLabel = Component.translatable("gui.jaymoskingdoms.talk.more");
+		String pageText = (page + 1) + "/" + pages;
+
+		// how wide: the widest row, the header's line and its buttons
+		int wide = NARROW;
+		for (Entry e : shown) {
 			wide = Math.max(wide, font.width(e.label() + (e.opens() ? OPENS : "")) + NUMBER_ROOM + PAD * 2 + 4);
 		}
 		if (hub != null) {
 			wide = Math.max(wide, font.width(hub) + NUMBER_ROOM + PAD * 2 + 4);
 		}
-		wide = Math.min(Math.min(WIDE, width - 20), wide);
-		int head = centre == null || centre.isEmpty() ? 0 : centre.size() * (font.lineHeight + 1) + 6;
-		int high = PAD * 2 + head + n * ROW;
-		int x0 = (width - wide) / 2, x1 = x0 + wide;
-		int y1 = floor(height) - GAP, y0 = y1 - high;
-		last = new int[] {x0, y0, x1, y1};
-		TalkLook.box(g, x0, y0, x1, y1);
-		if (head > 0) {
-			WheelCentre.draw(g, font, centre, (x0 + x1) / 2, y0 + PAD + head / 2 - 3, wide - PAD * 2);
-		}
-		int at = TreeWheel.NONE;
-		int rows = y0 + PAD + head;
-		if (mouseX >= x0 && mouseX < x1 && mouseY >= rows && mouseY < rows + n * ROW) {
-			int i = (mouseY - rows) / ROW;
-			at = i < entries.size() ? i : TreeWheel.HUB;
-		}
-		int shown = at != TreeWheel.NONE ? at : lit;
-		for (int i = 0; i < n; i++) {
-			boolean isHub = i >= entries.size();
-			Entry e = isHub ? new Entry(hub.getString(), hubAccent, false, false) : entries.get(i);
-			int key = isHub ? TreeWheel.HUB : i;
-			boolean on = key == shown;
-			// (a new list rises in row by row)
-			float pop = Ui.spring(Ui.progress(openedAt, i * TreeWheel.STAGGER_MS, TreeWheel.OPEN_MS));
-			int y = rows + i * ROW + Math.round((1.0F - pop) * 4.0F) + (on && pressed ? 1 : 0);
-			if (on) {
-				int accent = e.accent() != 0 ? e.accent() : TreeWheel.REPLY;
-				g.fill(x0 + 2, y, x1 - 2, y + ROW - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
-				g.fill(x0 + 2, y, x0 + 3, y + ROW - 1, TalkLook.ink(accent));
+		String about = "";
+		int chipsWide = 0;
+		if (head != null) {
+			about = about(head.brief());
+			for (Chip c : head.chips()) {
+				chipsWide += font.width(c.label()) + CHIP_PAD * 2 + CHIP_GAP;
 			}
-			String number = (i < 9 ? String.valueOf(i + 1) : i == 9 ? "0" : " ") + ".";
-			int ink = e.dim() || pressed && !on ? TalkLook.FAINT : TalkLook.TEXT;
-			TalkLook.text(g, font, number, x0 + PAD, y + 2, TalkLook.FAINT);
-			String words = Ui.cut(font, e.label(), x1 - x0 - PAD * 2 - NUMBER_ROOM - (e.opens() ? font.width(OPENS) : 0));
-			int colour = e.accent() != 0 && !e.dim() ? TalkLook.ink(on ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent()) : ink;
-			TalkLook.text(g, font, words + (e.opens() ? OPENS : ""), x0 + PAD + NUMBER_ROOM, y + 2, colour);
+			wide = Math.max(wide, PAD + 7 + font.width(about) + 4 + chipsWide + PAD);
 		}
-		return at;
+		wide = Math.min(Math.min(WIDE, Math.round((width - 20) / scale)), wide);
+		int headH = head == null ? 0 : HEAD_H + 2;
+		int high = PAD * 2 + headH + n * ROW;
+
+		// where: on the right, its top a share of the way down, clear of the top bar and the subtitles
+		int bar = Math.round(height * DialogueCinematic.BAR_SHARE);
+		int subtitles = Math.round((DialogueCinematic.SUB_ROWS * (font.lineHeight + 1) + TypedLine.SUB_PAD_Y * 2) * scale) + DialogueCinematic.SUB_GAP;
+		int ox = Math.round(width - EDGE - wide * scale);
+		int oy = Math.max(bar + GAP, Math.round(height * TOP_SHARE));
+		int bottom = floor(height) - subtitles - GAP;
+		if (oy + high * scale > bottom) {
+			oy = Math.max(bar + 2, Math.round(bottom - high * scale));
+		}
+		last = new int[] {ox, oy, Math.round(ox + wide * scale), Math.round(oy + high * scale)};
+		lastScale = scale;
+		// the mouse in the list's own pixels
+		int mx = (int) Math.floor((mouseX - ox) / scale), my = (int) Math.floor((mouseY - oy) / scale);
+
+		g.pose().pushMatrix();
+		g.pose().translate(ox, oy);
+		g.pose().scale(scale, scale);
+		TalkLook.box(g, 0, 0, wide, high);
+		headPointed = false;
+		chips = new int[0][];
+		if (head != null) {
+			drawHead(g, font, head, about, wide, mx, my, ox, oy, scale);
+		}
+		headFoot = Math.round(oy + (PAD + headH) * scale);
+
+		int at = TreeWheel.NONE;
+		int rows = PAD + headH;
+		if (mx >= 0 && mx < wide && my >= rows && my < rows + n * ROW) {
+			at = (my - rows) / ROW;
+		}
+		int shownLit = lit >= 0 ? (lit >= from && lit < from + shown.size() ? lit - from : TreeWheel.NONE)
+			: lit == MORE && more ? shown.size() : lit == TreeWheel.HUB && hub != null ? n - 1 : TreeWheel.NONE;
+		int on = at != TreeWheel.NONE ? at : shownLit;
+		long since = Math.max(openedAt, turnedAt);
+		for (int i = 0; i < n; i++) {
+			boolean isMore = more && i == shown.size();
+			boolean isHub = hub != null && i == n - 1;
+			Entry e = isHub ? new Entry(hub.getString(), hubAccent, false, false)
+				: isMore ? new Entry(moreLabel.getString(), 0, false, false) : shown.get(i);
+			boolean lights = i == on;
+			// (a new list rises in row by row)
+			float pop = Ui.spring(Ui.progress(since, i * TreeWheel.STAGGER_MS, TreeWheel.OPEN_MS));
+			int y = rows + i * ROW + Math.round((1.0F - pop) * 3.0F) + (lights && pressed ? 1 : 0);
+			if (lights) {
+				int accent = e.accent() != 0 ? e.accent() : TreeWheel.REPLY;
+				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
+				g.fill(2, y, 3, y + ROW - 1, TalkLook.ink(accent));
+			}
+			String number = isHub ? "0" : (i + 1) + "";
+			int ink = e.dim() || pressed && !lights ? TalkLook.FAINT : isHub && !lights ? TalkLook.ink(0xFFB8BEC8) : TalkLook.TEXT;
+			TalkLook.text(g, font, number, PAD, y + 1, TalkLook.FAINT);
+			int room = wide - PAD * 2 - NUMBER_ROOM - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
+			String words = Ui.cut(font, e.label(), room);
+			int colour = e.accent() != 0 && !e.dim() ? TalkLook.ink(lights ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent()) : ink;
+			TalkLook.text(g, font, words + (e.opens() ? OPENS : ""), PAD + NUMBER_ROOM, y + 1, colour);
+			if (isMore) {
+				TalkLook.text(g, font, pageText, wide - PAD - font.width(pageText), y + 1, TalkLook.FAINT);
+			}
+		}
+		g.pose().popMatrix();
+		if (at == TreeWheel.NONE) {
+			return TreeWheel.NONE;
+		}
+		if (more && at == shown.size()) {
+			return MORE;
+		}
+		if (hub != null && at == n - 1) {
+			return TreeWheel.HUB;
+		}
+		return from + at;
+	}
+
+	/** {@code brief} in one line: their name, their mood and your hearts. */
+	private static String about(WheelCentre.Brief brief) {
+		// (a name you haven't been told shows as what they are, IntroNames)
+		StringBuilder s = new StringBuilder(IntroNames.hide(brief.name()).getString());
+		if (brief.feeling() != null) {
+			s.append(" \u00B7 ").append(brief.feeling().getString());
+		}
+		if (brief.hearts() != null) {
+			s.append(" \u00B7 ").append(Component.translatable("gui.jaymoskingdoms.wheel.hearts", brief.hearts()).getString());
+		}
+		return s.toString();
 	}
 
 	/**
-	 * The row a number key stands for in a list of {@code entries} rows and a hub (if {@code hub}): 1 to 9, then 0 for the
-	 * tenth; the hub is the last number. {@link TreeWheel#NONE} for any other key.
+	 * The header: a dot in their mood's colour, the one line of who they are, the buttons at its end; pointed at (off the
+	 * buttons), their full card beside the list. In the list's own pixels ({@code mx}, {@code my} the mouse); {@code ox},
+	 * {@code oy} and {@code scale} place it on screen, for the buttons' hit boxes.
+	 */
+	private static void drawHead(GuiGraphicsExtractor g, Font font, Head head, String about, int wide, int mx, int my, int ox, int oy, float scale) {
+		WheelCentre.Brief b = head.brief();
+		int y = PAD;
+		// the buttons, right to left from the line's end
+		int right = wide - PAD;
+		int[][] boxes = new int[head.chips().size()][];
+		int lit = -1;
+		for (int i = head.chips().size() - 1; i >= 0; i--) {
+			Chip c = head.chips().get(i);
+			int w = font.width(c.label()) + CHIP_PAD * 2;
+			int x0 = right - w, y0 = y + (HEAD_H - CHIP_H) / 2 - 1;
+			boolean over = mx >= x0 && mx < right && my >= y0 && my < y0 + CHIP_H;
+			if (over) {
+				lit = i;
+			}
+			g.fill(x0, y0, right, y0 + CHIP_H, over && c.active() ? Ui.fade(TreeWheel.REPLY, 0.45F) : TalkLook.LIGHT ? 0x30000000 : 0x40FFFFFF);
+			g.fill(x0, y0 + CHIP_H - 1, right, y0 + CHIP_H, TalkLook.LIGHT ? 0x40000000 : 0x60000000);
+			TalkLook.text(g, font, c.label().getString(), x0 + CHIP_PAD, y0 + 1, c.active() ? TalkLook.TEXT : TalkLook.FAINT);
+			boxes[i] = new int[] {Math.round(ox + x0 * scale), Math.round(oy + y0 * scale), Math.round(ox + right * scale), Math.round(oy + (y0 + CHIP_H) * scale)};
+			right = x0 - CHIP_GAP;
+		}
+		chips = boxes;
+		// who they are
+		g.fill(PAD - 1, y + 3, PAD + 5, y + 9, DOT_RIM);
+		g.fill(PAD, y + 4, PAD + 4, y + 8, 0xFF000000 | b.mood());
+		String line = Ui.cut(font, about, right - PAD - 7 - 2);
+		String name = IntroNames.hide(b.name()).getString();
+		int x = PAD + 7;
+		if (line.startsWith(name)) {
+			// (the name in its own colour, the rest plain, the hearts in theirs)
+			TalkLook.text(g, font, name, x, y + 2, TalkLook.NAME);
+			String rest = line.substring(name.length());
+			int hearts = b.hearts() == null ? -1 : rest.lastIndexOf(" \u00B7 ");
+			if (hearts >= 0 && hearts + 3 < rest.length()) {
+				TalkLook.text(g, font, rest.substring(0, hearts + 3), x + font.width(name), y + 2, TalkLook.FAINT);
+				TalkLook.text(g, font, rest.substring(hearts + 3), x + font.width(name) + font.width(rest.substring(0, hearts + 3)), y + 2,
+					TalkLook.ink(HEART));
+			} else {
+				TalkLook.text(g, font, rest, x + font.width(name), y + 2, TalkLook.FAINT);
+			}
+		} else {
+			TalkLook.text(g, font, line, x, y + 2, TalkLook.NAME);
+		}
+		g.fill(2, y + HEAD_H + 1, wide - 2, y + HEAD_H + 2, TalkLook.LIGHT ? 0x30000000 : 0x40FFFFFF);
+		headPointed = lit < 0 && mx >= 0 && mx < wide && my >= 0 && my < y + HEAD_H + 2;
+		if (headPointed && !head.card().isEmpty()) {
+			// their full card, beside the list
+			List<WheelCentre.Line> card = new java.util.ArrayList<>(head.card().size());
+			int cw = 0;
+			for (WheelCentre.Line l : head.card()) {
+				Component t = IntroNames.hide(l.text());
+				card.add(new WheelCentre.Line(t, l.colour()));
+				cw = Math.max(cw, font.width(t));
+			}
+			cw = Math.min(CARD_WIDE, cw + PAD * 2);
+			int ch = card.size() * (font.lineHeight + 1) + PAD * 2;
+			int cx0 = -CARD_GAP - cw;
+			TalkLook.box(g, cx0, 0, cx0 + cw, ch);
+			WheelCentre.draw(g, font, card, cx0 + cw / 2, ch / 2, cw - PAD * 2);
+		}
+	}
+
+	/** The header's button under ({@code x}, {@code y}) as last drawn (screen pixels), or -1. */
+	public static int chip(double x, double y) {
+		for (int i = 0; i < chips.length; i++) {
+			int[] c = chips[i];
+			if (c != null && x >= c[0] && x < c[2] && y >= c[1] && y < c[3]) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** No list up this frame: nothing of it is pointed at, and it has no buttons to click. */
+	public static void idle() {
+		headPointed = false;
+		chips = new int[0][];
+		last = new int[4];
+	}
+
+	/** Whether the who-they-are line (off its buttons) was pointed at when last drawn: their full card is open. */
+	public static boolean headPointed() {
+		return headPointed;
+	}
+
+	/**
+	 * The row a number key stands for in a list of {@code entries} rows (paged as last drawn) and a hub (if {@code hub}):
+	 * 1 to 5 for the page's rows, the next number for More, 0 for the hub. {@link TreeWheel#NONE} for any other key.
 	 */
 	public static int key(int keyCode, int entries, boolean hub) {
 		int digit;
 		if (keyCode >= InputConstants.KEY_1 && keyCode <= InputConstants.KEY_9) {
 			digit = keyCode - InputConstants.KEY_1;
-		} else if (keyCode == InputConstants.KEY_0) {
-			digit = 9;
 		} else if (keyCode >= InputConstants.KEY_NUMPAD1 && keyCode <= InputConstants.KEY_NUMPAD9) {
 			digit = keyCode - InputConstants.KEY_NUMPAD1;
-		} else if (keyCode == InputConstants.KEY_NUMPAD0) {
-			digit = 9;
+		} else if (keyCode == InputConstants.KEY_0 || keyCode == InputConstants.KEY_NUMPAD0) {
+			return hub ? TreeWheel.HUB : TreeWheel.NONE;
 		} else {
 			return TreeWheel.NONE;
 		}
-		if (digit < entries) {
-			return digit;
+		int count = Math.max(1, (entries + PER_PAGE - 1) / PER_PAGE);
+		int at = Math.floorMod(page, count) * PER_PAGE;
+		int onPage = Math.max(0, Math.min(PER_PAGE, entries - at));
+		if (digit < onPage) {
+			return at + digit;
 		}
-		return hub && digit == entries ? TreeWheel.HUB : TreeWheel.NONE;
+		return count > 1 && digit == onPage ? MORE : TreeWheel.NONE;
+	}
+
+	/** More picked: the next page (round to the first after the last), with a click. True when there was one to turn to. */
+	public static boolean more() {
+		return turn(1);
+	}
+
+	/** The scroll wheel over the list: the next page (down) or the last one (up). True when it turned. */
+	public static boolean scroll(double x, double y, double scrollY) {
+		return scrollY != 0.0 && over(x, y) && turn(scrollY < 0.0 ? 1 : -1);
+	}
+
+	private static boolean turn(int by) {
+		if (pages <= 1) {
+			return false;
+		}
+		page = Math.floorMod(page + by, pages);
+		turnedAt = net.minecraft.util.Util.getMillis();
+		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+			net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.35F, 0.3F));
+		return true;
+	}
+
+	/**
+	 * (Andy 2026-12-25: "the screens also drop early due to mistaken left click inputs") Whether the list that came up at
+	 * {@code openedAt} has been up long enough, and unturned long enough, to take a click ({@link #SETTLE_MS}).
+	 */
+	public static boolean settled(long openedAt) {
+		return net.minecraft.util.Util.getMillis() - Math.max(openedAt, turnedAt) >= SETTLE_MS;
 	}
 
 	/** Whether ({@code x}, {@code y}) is over the list as last drawn. */
@@ -133,6 +375,15 @@ public final class TalkList {
 	/** The list's width as last drawn (GUI pixels). */
 	public static int lastWidth() {
 		return last[2] - last[0];
+	}
+
+	/** The list's left and right as last drawn (GUI pixels): what sits over it lines up with these. */
+	public static int left() {
+		return last[0];
+	}
+
+	public static int right() {
+		return last[2];
 	}
 
 	/** The top of the list as last drawn (GUI pixels): what sits above it goes over this. */

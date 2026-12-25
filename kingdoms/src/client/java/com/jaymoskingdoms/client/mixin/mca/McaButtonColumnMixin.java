@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import com.jaymoskingdoms.client.DialogueCinematic;
+import com.jaymoskingdoms.client.TalkChips;
 import com.jaymoskingdoms.client.TalkLook;
 import net.conczin.mca.client.gui.AbstractDynamicScreen;
 import net.conczin.mca.client.gui.InteractScreen;
@@ -32,9 +33,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>Andy (2026-11-21): the list of responses "pops up after the villager finishes their sentence". On a villager's talk
  * screen the column (and its panel) is hidden while the villager's words are still coming out in the talk's box
  * ({@link DialogueCinematic#answersUp}), and comes back as they were once they're out.
+ * <p>Andy's pick t7 (2026-12-25, after "the talk and hails screen are too large and distracting"): on a villager's talk
+ * screen there's no column at all. Its buttons (Gift and Trade) are taken out of it ({@link TalkChips}) and the answers'
+ * list draws them small at the end of its who-they-are line ({@link TalkList.Head}); a click there presses them as before.
  */
 @Mixin(value = AbstractDynamicScreen.class, priority = 1100)
-abstract class McaButtonColumnMixin extends Screen {
+abstract class McaButtonColumnMixin extends Screen implements TalkChips {
 	/** MCA's column: buttons at x -90 from the right edge, 80 wide, so their right edge is 10 in from the screen's. */
 	@Unique
 	private static final int RIGHT_GAP = 10, MCA_WIDTH = 80;
@@ -53,6 +57,14 @@ abstract class McaButtonColumnMixin extends Screen {
 	/** The column's buttons hidden here while the villager is still speaking, to be shown again. */
 	@Unique
 	private final List<AbstractWidget> jaymoskingdoms$waiting = new ArrayList<>();
+	/** On a villager's talk screen, the column's buttons as the list's small buttons (top first). */
+	@Unique
+	private final List<AbstractButton> jaymoskingdoms$chips = new ArrayList<>();
+
+	@Override
+	public List<AbstractButton> jaymoskingdoms$chips() {
+		return this.jaymoskingdoms$chips;
+	}
 
 	protected McaButtonColumnMixin(Component title) {
 		super(title);
@@ -62,6 +74,7 @@ abstract class McaButtonColumnMixin extends Screen {
 	private void jaymoskingdoms$tidyColumn(String layout, CallbackInfo ci) {
 		this.jaymoskingdoms$column.clear();
 		this.jaymoskingdoms$waiting.clear();
+		this.jaymoskingdoms$chips.clear();
 		int right = this.width - RIGHT_GAP;
 		List<AbstractWidget> arrows = new ArrayList<>();
 		for (GuiEventListener l : this.children()) {
@@ -75,6 +88,20 @@ abstract class McaButtonColumnMixin extends Screen {
 			}
 		}
 		if (this.jaymoskingdoms$column.isEmpty()) {
+			return;
+		}
+		if ((Object) this instanceof InteractScreen) {
+			// (Andy's pick t7) the shown ones go to the list's who-they-are line, top first; none stays a widget
+			List<AbstractWidget> shown = new ArrayList<>(this.jaymoskingdoms$column.stream().filter(w -> w.visible).toList());
+			shown.sort(Comparator.comparingInt(AbstractWidget::getY));
+			for (AbstractWidget w : shown) {
+				if (w instanceof AbstractButton b) {
+					this.jaymoskingdoms$chips.add(b);
+				}
+			}
+			for (AbstractWidget w : this.jaymoskingdoms$column) {
+				w.visible = false;
+			}
 			return;
 		}
 		// as wide as the longest shown label needs, never narrower than MCA's, never past a third of the screen
@@ -115,20 +142,13 @@ abstract class McaButtonColumnMixin extends Screen {
 		// panel, which otherwise stood empty behind the talk wheel)
 		this.jaymoskingdoms$column.removeIf(w -> !this.children().contains(w));
 		this.jaymoskingdoms$waiting.removeIf(w -> !this.children().contains(w));
+		this.jaymoskingdoms$chips.removeIf(w -> !this.children().contains(w));
 		if ((Object) this instanceof InteractScreen) {
-			if (!DialogueCinematic.answersUp()) {
-				for (AbstractWidget w : this.jaymoskingdoms$column) {
-					if (w.visible) {
-						w.visible = false;
-						this.jaymoskingdoms$waiting.add(w);
-					}
-				}
-				return;
+			// (Andy's pick t7) no column here: its buttons are the list's, drawn small on its who-they-are line
+			for (AbstractWidget w : this.jaymoskingdoms$column) {
+				w.visible = false;
 			}
-			for (AbstractWidget w : this.jaymoskingdoms$waiting) {
-				w.visible = true;
-			}
-			this.jaymoskingdoms$waiting.clear();
+			return;
 		}
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
 		for (AbstractWidget w : this.jaymoskingdoms$column) {
