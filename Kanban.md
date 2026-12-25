@@ -12,12 +12,12 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
-- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
+- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · 💻 Odysseus · claimed
 
 
 ## In review
