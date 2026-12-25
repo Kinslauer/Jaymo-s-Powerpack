@@ -2,6 +2,7 @@ package com.jaymospowers.client;
 
 import com.jaymospowers.client.power.web.WebRagdoll;
 import com.jaymospowers.client.power.wind.WindPose;
+import com.jaymospowers.client.power.zfighter.solmere.ScoutPose;
 import com.jaymospowers.core.Carry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -173,7 +174,7 @@ public final class CarryPose {
 		state.setData(KICKING_KEY, hold.hold() == Carry.FIREMAN && (carrier instanceof net.minecraft.world.entity.player.Player
 			&& entity instanceof LivingEntity child && child.isBaby() && Carry.isVillager(child)
 			|| !(carrier instanceof net.minecraft.world.entity.player.Player) && Carry.person(entity)
-			&& !Carry.limp(entity)) ? Boolean.TRUE : null);
+			&& !Carry.limp(entity) && !ScoutPose.gentle(carrier)) ? Boolean.TRUE : null);
 		// turned to the carrier's facing (or (0.19.55) dragged, lying the way it's dragged), limp: no walking, crouching,
 		// swimming or anything else's pose
 		state.bodyRot = drag != null ? drag[0] : Mth.rotLerp(partialTicks, carrier.yBodyRotO, carrier.yBodyRot);
@@ -216,6 +217,7 @@ public final class CarryPose {
 			if (carrier != null) {
 				// cruising, the carrier lies along the flight: so does whatever they hold
 				WindPose.tiltLike(carrier, held.partialTicks(), poseStack);
+				ScoutPose.tiltLike(carrier, held.partialTicks(), poseStack);
 			}
 			Tail tail = state.getData(TAIL_KEY);
 			if (state.getData(FISH_KEY) != null) {
@@ -445,6 +447,7 @@ public final class CarryPose {
 		}
 		if (model instanceof HumanoidModel<?> h) {
 			carrier(h, living, living.getData(CARRIER_KEY));
+			ScoutPose.applyModel(h, living, living.getData(CARRIER_KEY) != null);
 		}
 		ThrownFlight.Flight thrown = living.getData(THROWN_KEY);
 		if (thrown != null) {
