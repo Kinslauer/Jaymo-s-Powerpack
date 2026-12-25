@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.RisenBodies.Body;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -49,7 +50,13 @@ public final class RisenBodiesTests {
 		}
 		check(helper, !RisenBodies.lidOn(zombie), "the last blow breaks it off");
 		zombie.setInvulnerableTime(0);
-		check(helper, zombie.hurtServer(level, shot, 1.0F), "and the next lands");
+		final float before = zombie.getHealth();
+		final boolean allowed = ServerLivingEntityEvents.ALLOW_DAMAGE.invoker().allowDamage(zombie, shot, 1.0F);
+		final boolean landed = zombie.hurtServer(level, shot, 1.0F);
+		final float after = zombie.getHealth();
+		final boolean again = zombie.hurtServer(level, shot, 6.0F);
+		check(helper, landed, "and the next lands (allowed " + allowed + ", health " + before + " then " + after + ", a harder one lands " + again
+			+ " to " + zombie.getHealth() + ")");
 		helper.succeed();
 	}
 
