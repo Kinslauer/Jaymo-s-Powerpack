@@ -62,6 +62,8 @@ public final class KeptLives {
 				JaymosKingdoms.LOGGER.warn("Couldn't keep {}'s MCA look for a restore", player.getScoreboardName(), e);
 			}
 		}
+		// (what they did is a tale from now on, with no name to it)
+		Echoes.lifeEnds(player);
 		out.putString("name", Identities.trueName(player).getString());
 		return out;
 	}
@@ -89,6 +91,7 @@ public final class KeptLives {
 				JaymosKingdoms.LOGGER.warn("Couldn't bring back {}'s MCA look", player.getScoreboardName(), e);
 			}
 		}
+		Echoes.broughtBack(player);
 		LifeStory.lifeRestored(player);
 		Skills.refresh(player);
 		Feats.attributes(player);

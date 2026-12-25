@@ -518,6 +518,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WoreTheRope.register();
 		OwnWord.register();
 		RaisedHands.register();
+		Echoes.register();
 		LastWords.register();
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();
