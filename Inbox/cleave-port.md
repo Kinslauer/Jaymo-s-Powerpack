@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: any
 from: claude-cloud (Cleave port thread, 2026-12-21)
 asked: 2026-12-21
