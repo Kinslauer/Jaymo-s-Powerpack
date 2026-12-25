@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: claude-cloud-ck3
-pr: 
+pr: 4165
 ---
 
 # ck-3: the two clans and their ranks (picks k1, k2, cr3)
