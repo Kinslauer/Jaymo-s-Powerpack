@@ -36,3 +36,4 @@ NeoForge → Fabric: `PlayerTickEvent` → server tick; `LivingKnockBackEvent` �
 - Lore first: add the greatsword to Lore.md.
 - Wind Burst gating (I/II/III) from Cleave is not wanted for launch and slam, because ours are for everyone. Ask Andy whether the greatsword itself should keep any Wind Burst extras.
 - Ask Andy which input the shove uses if attack-while-guarding is already taken.
+- 2026-12-25 15:36 2026-12-25: superseded by the combat rebuild. Cleave's core, clips, trails and greatsword came in with #4119, its guard bash with #4143; launch, air slash and slam are cr-7-air-game.
