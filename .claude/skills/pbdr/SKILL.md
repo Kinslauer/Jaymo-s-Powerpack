@@ -80,6 +80,18 @@ Deck the CurseForge-profile and `Serverfiles` steps skip themselves; those folde
 his own CurseForge profile isn't updated by a Deck pbdr. If the build fails, stop before touching the server and
 show Andy the error (a broken master is fixed in a PR, not on the Deck).
 
+## 2b. Tell Prism what the Deck will run
+
+The players' Prism only takes the version the Deck runs (`docs/Tester-Pack.md`), and it learns that from the `deck` branch.
+Push the code you built there just before you stop the server (the PC's "Build and Deploy to Deck.bat" does it itself):
+
+```bash
+git push -f origin "$(git -c user.name=pbdr -c user.email=pbdr@localhost commit-tree HEAD: -p HEAD -m "The Deck runs pack $PACK")":refs/heads/deck
+```
+
+Do this for any other way of putting new mods on the Deck too. If the push fails (no sign-in to GitHub, say), go on, and
+tell Andy his Prism stays on the old version until it's done.
+
 ## 3. Stop the server
 
 First put the Deck's watchdog on hold, so it doesn't start the server again while you swap mods or move the world:
@@ -191,6 +203,6 @@ playing is locked out, then switches the whitelist on. Report how many it added.
 
 ## Don'ts
 
-- Never commit or push from the Deck, and never commit `Serverfiles/` or `playit-secret.txt` (they hold secrets).
+- Never commit or push from the Deck (but for step 2b's `deck` branch), and never commit `Serverfiles/` or `playit-secret.txt` (they hold secrets).
 - Only one copy of the world runs: never start the PC's old server.
 - Don't change `server.properties` or other configs beyond what's above unless Andy asks. Never `online-mode=false`.
