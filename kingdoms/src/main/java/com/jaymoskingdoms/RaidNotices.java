@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link Bounties#pin}).</li>
  * <li>Pinned, and you about the board ({@link #NEAR}), it's answered after a while ({@link #ANSWER_AFTER}): up to
  * {@link #MOST} of the adventurers and drifters looking for work about it ({@link #LOOK}) come over and take it, for no
- * pay but their share of what's taken. With none about, a traveller comes in off the road for it ({@link Drifters#arrive}).
+ * pay. With none about, a traveller comes in off the road for it ({@link Drifters#arrive}).
  * They're your hired hands from then ({@link Drifters#takeOn}), and the notice comes down.</li>
  * <li>Anyone else who pulls it off has the paper, and can come along.</li>
  * </ul>
