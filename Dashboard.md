@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 17:54). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,13 +28,14 @@ Nothing stuck.
 
 ## On the board
 
-5 waiting for a bot, 0 being built, 5 in review: see [[Kanban]].
+6 waiting for a bot, 0 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #4144 the Solmeri scouts - found after a fall, and flown home to Solmere (Powers, Kingdoms, 2026-12-25)
+- [ ] #4142 First words for the five roads that had none (Kingdoms, 2026-12-25)
 - [ ] #4141 our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (Kingdoms, 2026-12-25)
 - [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
 - [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
 - [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
 - [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
-- [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
-- …and 1634 older ones.
+- …and 1635 older ones.
 
 ## Health
 
