@@ -742,6 +742,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		HayYard.register();
 		Gravitas.register();
 		GravitasPlayers.register();
+		// the plague that eats the Solmeri's strength, its blood samples and its brewing
+		Scourge.register();
 		SolmeriFlight.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE, Gravitas.LODESTONE);
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);

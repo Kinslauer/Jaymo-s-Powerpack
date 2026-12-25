@@ -421,6 +421,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (defence disciplines) a locked-on enemy's passive blocks
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
+		// the scourge's green, stuttering view
+		ScourgeClient.register();
 		FifthClient.register();
 		// occult exposure (unease, ethereal sight, the unveiled) and the living nightmare's phantoms
 		OccultClient.register();

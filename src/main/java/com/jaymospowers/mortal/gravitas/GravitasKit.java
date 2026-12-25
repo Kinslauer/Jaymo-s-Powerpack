@@ -264,6 +264,10 @@ public final class GravitasKit {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.reach", name(move)).withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (SolmereArms.failing(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.failing").withStyle(ChatFormatting.DARK_GREEN));
+			return;
+		}
 		long wait = GravitasActs.waiting(player, move);
 		if (wait > 0L) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
