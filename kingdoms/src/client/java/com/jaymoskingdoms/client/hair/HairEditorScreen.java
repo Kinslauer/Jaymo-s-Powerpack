@@ -198,8 +198,7 @@ public final class HairEditorScreen extends Screen {
 	/** The hair as picked, as it's drawn (the server draws the same: {@code HairLooks.appearance}). */
 	private HairAppearance picked() {
 		int t = shownTie();
-		int l = t > 0 ? Math.clamp(this.length, HairState.MIN_TIE_LENGTH, HairState.PLAYABLE_LENGTH) : this.length;
-		return new HairAppearance(this.structure, l, t, this.tiePose, this.tieType, canStyle() ? this.style : 0, t > 0 ? this.bangs : 0,
+		return new HairAppearance(this.structure, this.length, t, this.tiePose, this.tieType, canStyle() ? this.style : 0, t > 0 ? this.bangs : 0,
 			this.color, this.baseColor, true, false);
 	}
 
