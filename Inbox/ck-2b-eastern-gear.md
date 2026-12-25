@@ -52,3 +52,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 ## Notes
 - 2026-12-25 Andy: "his permission covers everything": medieval extras added to scope.
 - 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
+- 2026-12-25 20:19 2026-12-25: OPEN. ck-1 (#4121) and ck-2 (#4123) are merged.
