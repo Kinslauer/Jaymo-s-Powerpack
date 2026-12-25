@@ -16,5 +16,11 @@ The first weapon of the rebuilt fight (Andy, 2026-12-25). No NeoForge dependency
   kick goes through our ScreenShake.
 - `gear/Greatsword`: the item, its models, textures, recipe (heavy core, breeze rod), and its drop and pick-up.
 
-Not taken yet: the first-person arms (the First-person Model body plays the third-person clips instead), the guard and
-guard bash, the rising, aerial and plunge strokes, and the enchantments that open them. They come with their own steps.
+- `fight/AirFight` and `client/fight/AirFightClient` adapt `RisingMotion`, `AerialMotion` and `PlungeMotion` onto the
+  new core (`air_combat` in `fight.properties`), using the `rising_attack`, `aerial_attack`, `aerial_attack_combo`,
+  `plunge` and `plunge_recovery` clips already in `greatsword.json`. Rising is open to everyone (no Wind Burst gating),
+  while air follow-ups (rising with the launch, aerial slashes and plunge slam) require any kind of flight or double
+  jump (Andy, 2026-12-25).
+
+Not taken yet: the first-person arms (the First-person Model body plays the third-person clips instead), and the guard
+and guard bash (handled in step 3).

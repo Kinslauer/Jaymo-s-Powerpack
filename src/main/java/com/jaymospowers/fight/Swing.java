@@ -69,6 +69,7 @@ public final class Swing {
 	boolean queued;
 	boolean sounded;
 	boolean landed;
+	boolean lifted;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
 	boolean recoil;
 	/** The blow's share: 1, or more for one that won a clash. */
@@ -126,17 +127,31 @@ public final class Swing {
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
 		int elapsed = player.tickCount - swing.start;
 		switch (swing.state) {
-			case IDLE -> swing.begin(Move.GREATSWORD_FIRST);
+			case IDLE -> {
+				Move air = AirFight.pickPress(player);
+				swing.begin(air != null ? air : Move.GREATSWORD_FIRST);
+			}
 			case ATTACK -> {
-				if (swing.move == Move.GREATSWORD_FIRST && !swing.recoil && swing.move.duration - elapsed <= BUFFER) {
-					swing.queued = true;
+				if (!swing.recoil && swing.move != null && swing.move != Move.GREATSWORD_PLUNGE
+					&& swing.move.duration - elapsed <= BUFFER) {
+					if (swing.move == Move.GREATSWORD_FIRST
+						|| (AirFight.isAerial(swing.move) || swing.move == Move.GREATSWORD_RISING)
+							&& !player.onGround() && AirFight.canFollow(player)) {
+						swing.queued = true;
+					}
 				}
 			}
 			case RECOVERY -> {
 				if (swing.move == Move.GREATSWORD_FIRST && !swing.recoil && elapsed < CHAIN) {
 					swing.begin(Move.GREATSWORD_SECOND);
+				} else if (!swing.recoil && elapsed < CHAIN && !player.onGround() && AirFight.canFollow(player)
+					&& (AirFight.isAerial(swing.move) || swing.move == Move.GREATSWORD_RISING)) {
+					Move next = swing.move == Move.GREATSWORD_AERIAL ? Move.GREATSWORD_AERIAL_COMBO
+						: (player.isShiftKeyDown() || player.isCrouching()) ? Move.GREATSWORD_PLUNGE : Move.GREATSWORD_AERIAL;
+					swing.begin(next);
 				} else if (swing.move != null && swing.move.recovery - elapsed <= CANCEL_RECOVERY) {
-					swing.begin(Move.GREATSWORD_FIRST);
+					Move air = AirFight.pickPress(player);
+					swing.begin(air != null ? air : Move.GREATSWORD_FIRST);
 				}
 			}
 		}
@@ -150,10 +165,12 @@ public final class Swing {
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
+		this.lifted = false;
 		this.recoil = false;
 		this.bonus = 1.0F;
 		this.struck.clear();
 		this.last = null;
+		AirFight.onBegin(this, next);
 		send();
 	}
 
@@ -174,6 +191,7 @@ public final class Swing {
 		this.recoil = false;
 		this.last = null;
 		this.weapon = ItemStack.EMPTY;
+		AirFight.onStop(this);
 		pace(1.0);
 		send();
 	}
@@ -193,7 +211,8 @@ public final class Swing {
 			swing.tick();
 			if (swing.state == State.IDLE) {
 				LIVE.remove(swing.owner);
-			} else if (swing.state == State.ATTACK && swing.move != null && swing.move.live(swing.owner.tickCount - swing.start)) {
+			} else if (swing.state == State.ATTACK && swing.move != null && swing.move != Move.GREATSWORD_PLUNGE
+				&& swing.move.live(swing.owner.tickCount - swing.start)) {
 				striking.add(swing);
 			}
 		}
@@ -212,6 +231,10 @@ public final class Swing {
 		}
 		int elapsed = this.owner.tickCount - this.start;
 		if (this.state == State.ATTACK) {
+			if (this.move == Move.GREATSWORD_PLUNGE) {
+				AirFight.tickPlunge(this);
+				return;
+			}
 			if (!this.sounded && elapsed >= this.move.peak - 1) {
 				this.sounded = true;
 				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.85F, 0.7F);
@@ -220,6 +243,16 @@ public final class Swing {
 			if (elapsed >= this.move.duration) {
 				if (this.queued && this.move == Move.GREATSWORD_FIRST) {
 					begin(Move.GREATSWORD_SECOND);
+				} else if (this.queued && this.owner instanceof ServerPlayer p && !p.onGround() && AirFight.canFollow(p)) {
+					if (this.move == Move.GREATSWORD_AERIAL) {
+						begin(Move.GREATSWORD_AERIAL_COMBO);
+					} else if (this.move == Move.GREATSWORD_AERIAL_COMBO) {
+						begin(Move.GREATSWORD_AERIAL);
+					} else if (this.move == Move.GREATSWORD_RISING) {
+						begin((p.isShiftKeyDown() || p.isCrouching()) ? Move.GREATSWORD_PLUNGE : Move.GREATSWORD_AERIAL);
+					} else {
+						recover(false);
+					}
 				} else {
 					recover(false);
 				}

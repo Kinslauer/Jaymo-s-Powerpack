@@ -106,7 +106,12 @@ public final class SwingAnim {
 		}
 		anim.state = phase.state();
 		anim.move = next;
-		int blend = striking ? (next == Move.GREATSWORD_FIRST ? 5 : 4) : 2;
+		int blend = striking ? switch (next) {
+			case GREATSWORD_FIRST -> 5;
+			case GREATSWORD_SECOND -> 4;
+			case GREATSWORD_PLUNGE -> 2;
+			default -> 3;
+		} : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 ? 0 : blend);
 		if (phase.recoil()) {
 			anim.impactTick = tick;
@@ -179,7 +184,7 @@ public final class SwingAnim {
 		float motionTime = tick - this.started;
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		int tail = switch (this.motion) {
-			case EQUIP, RECOVERY_01, RECOVERY_02 -> 7;
+			case EQUIP, RECOVERY_01, RECOVERY_02, PLUNGE_RECOVERY -> 7;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {

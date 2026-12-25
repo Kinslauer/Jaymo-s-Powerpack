@@ -31,6 +31,7 @@ public final class SwingClient {
 		}
 		SwingAnim.init();
 		SwingTrails.init();
+		AirFightClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
 			float bodies = Math.min(3, Math.max(1, payload.count()));

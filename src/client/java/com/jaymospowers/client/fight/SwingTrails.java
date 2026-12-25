@@ -83,7 +83,8 @@ final class SwingTrails {
 		}
 		float time = player.tickCount + partial;
 		float into = anim.strokeTime(time);
-		if (into < anim.move.liveFrom() - LEAD || into > anim.move.liveTo() + TAIL) {
+		boolean plunging = anim.move == com.jaymospowers.fight.Move.GREATSWORD_PLUNGE;
+		if (into < anim.move.liveFrom() - LEAD || (!plunging && into > anim.move.liveTo() + TAIL)) {
 			return;
 		}
 		ArrayDeque<Sample> samples = TRAILS.computeIfAbsent(player.getId(), id -> new ArrayDeque<>());

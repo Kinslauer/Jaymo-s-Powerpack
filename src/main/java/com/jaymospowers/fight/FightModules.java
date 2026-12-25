@@ -27,6 +27,8 @@ public final class FightModules {
 	public static final boolean BLADE_HITS = on("blade_hits", "Blade hits: a stroke lands where its edge meets a body's head, torso, arms or legs, and glances off walls");
 	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
 	public static final boolean CLASHES = on("clashes", "Clashes: blades that meet clash, the stronger blow wins and hits harder");
+	/** Air combat: Cleave's rising launch, aerial slash and plunge slam ({@link AirFight}). */
+	public static final boolean AIR_COMBAT = on("air_combat", "Air combat: rising launch, aerial slash and plunge slam on the new core");
 
 	private FightModules() {
 	}
