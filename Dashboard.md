@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,7 +28,7 @@ Nothing stuck.
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -40,6 +40,10 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
 - [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
 - [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
+- [ ] #4136 each summoned spirit has a body of its own (Kingdoms, 2026-12-25)
+- [ ] #4135 the element arts' icons and scrolls, the earth golem and the stone ring have their own art (Kingdoms, 2026-12-25)
+- [ ] #4134 the nine element robes have their own art (Kingdoms, 2026-12-25)
+- [ ] #4133 the grave knight's plate, altar and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4130 the archer crossroads' three sets, arrows and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
 - [ ] #4128 the Monk's knuckles, fighter's garb and Force icons have their own art (Kingdoms, 2026-12-25)
@@ -90,11 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4061 The worlds go round the sun (Powers, 2026-12-24)
 - [ ] #4059 Snow play: struggle bar and townsfolk (Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4058 The Solmeri come to test you, and measure arms with you (Powers, Kingdoms, 2026-12-24)
-- [ ] #4057 Far worlds turn in step with their own day (Powers, 2026-12-24)
-- [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
-- [ ] #4054 Your own golden arms: throws, carrying, ki and a longer pack (Powers, Kingdoms, 2026-12-24)
-- [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
-- …and 1637 older ones.
+- …and 1641 older ones.
 
 ## Health
 
