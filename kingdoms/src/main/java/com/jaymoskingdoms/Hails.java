@@ -303,9 +303,14 @@ public final class Hails {
 		/**
 		 * (Andy's foes picks h1, c2, h3) to one who's backed down from you or whom you spared: offer a truce ({@link Truces#offer});
 		 * to one who knew someone lately dead: ask where and when they're buried ({@link Funerals#ask}); to one fond of you after a
-		 * truce or a fight side by side: ask them to come with you ({@link Truces#join}). Last again.
+		 * truce or a fight side by side: ask them to come with you ({@link Truces#join}).
 		 */
-		OFFER_TRUCE(Topic.CALM), ASK_BURIAL(Topic.KNOW), ASK_JOIN(Topic.FRIENDLY);
+		OFFER_TRUCE(Topic.CALM), ASK_BURIAL(Topic.KNOW), ASK_JOIN(Topic.FRIENDLY),
+		/**
+		 * (Andy 2026-12-25) got loose of a camp's chains: tell a guard, ruler or lord at home what happened ({@link TakenHome#tell}).
+		 * Last again.
+		 */
+		TELL_TAKEN(Topic.KNOW);
 		// (the 65th act to the 128th ride in Offer#more: hiBit; the 129th and on in Offer#last: lastBit)
 
 		public final Topic topic;
@@ -576,7 +581,8 @@ public final class Hails {
 			| (LogHauls.handOffered(player, who) || SnowHands.offered(player, who) ? Act.GIVE_HAND.lastBit() : 0L)
 			| (Truces.offered(player, who) ? Act.OFFER_TRUCE.lastBit() : 0L)
 			| (Funerals.offered(player, who) ? Act.ASK_BURIAL.lastBit() : 0L)
-			| (Truces.joinOffered(player, who) ? Act.ASK_JOIN.lastBit() : 0L);
+			| (Truces.joinOffered(player, who) ? Act.ASK_JOIN.lastBit() : 0L)
+			| (TakenHome.offered(player, who) ? Act.TELL_TAKEN.lastBit() : 0L);
 	}
 
 	/** The third word of {@link #sayable}'s answer: the acts past the 128th, where it has them (0 where it gives only two words). */
@@ -1358,6 +1364,7 @@ public final class Hails {
 			case OFFER_TRUCE -> Truces.offer(level, player, mob);
 			case ASK_BURIAL -> Funerals.ask(level, player, mob);
 			case ASK_JOIN -> Truces.join(level, player, mob);
+			case TELL_TAKEN -> TakenHome.tell(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
@@ -1409,7 +1416,7 @@ public final class Hails {
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
-		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND, Act.OFFER_TRUCE, Act.ASK_BURIAL, Act.ASK_JOIN);
+		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND, Act.OFFER_TRUCE, Act.ASK_BURIAL, Act.ASK_JOIN, Act.TELL_TAKEN);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

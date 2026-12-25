@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * was taken years back, know one who got away when they see them ({@link #kin}). They say so once, and there's a bed at theirs
  * for the night if they have one ({@link Lodging}); asked again, they always have room.</li>
  * <li><b>Guards who ask which camp.</b> A realm's guard who sees the marks, or has heard, asks where they were held. Tell him
- * and the realm marches on it within the day ({@link CallForHelp#march}), with you or without you.</li>
+ * and the realm marches on it within the day ({@link CallForHelp#march}), with you or without you. Not while the escape is fresh
+ * enough to tell at home ({@link TakenHome#covers}): then it's told, believed and answered there.</li>
  * </ul>
  */
 final class WoreTheRope {
@@ -111,6 +112,10 @@ final class WoreTheRope {
 			}
 			// (the last one they got away from: the one the marks are from)
 			int camp = camps.getLast();
+			if (TakenHome.covers(player, camp)) {
+				// (fresh from it: telling it at home, and the raid that can come of it, is TakenHome's)
+				continue;
+			}
 			for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(ASK_NEAR), m -> m instanceof Worker w && w.role() == Folk.GUARD
 				&& StoryRemarks.speaks(m, player))) {
 				Faction realm = Factions.get(server, ((Worker)m).factionId());
