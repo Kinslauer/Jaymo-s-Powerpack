@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: cleave-port
 branch: gemini/combat-rebuild-cleave-air
 with:
-pr:
+pr: 4125
 mods: Powers
 versions:
 started: 2026-12-25
@@ -34,4 +34,4 @@ owns:
 - 2026-12-25: Andy's ruling recorded in Decisions.md: open to everyone (no Wind Burst gating), but you cannot follow up in the air until you have any kind of flight or double jump.
 
 ## Done
-In progress.
+Ready for review as PR #4125 (stacked on #4119; retarget to `master` once #4119 merges). Players get Cleave's Rising launch (Shift+attack on ground, open to everyone), Aerial slash & juggle (mid-air click, requires any flight or double jump), and Plunge slam (Shift+attack in mid-air, requires any flight or double jump), behind `air_combat` in `fight.properties`. Powers `gradlew build`, `compileGametestJava`, `pr_checks.py` and `check_lang_keys.py` pass; 3 new `AirFightTests` added; not played in-game yet.
