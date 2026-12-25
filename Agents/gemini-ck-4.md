@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: ck-4-land-blocks-animals
 branch: gemini/ck-4-land-blocks-animals
 with: 
-pr: 
+pr: 4164
 mods: Kingdoms
 versions: 
 started: 2026-12-25
@@ -38,4 +38,4 @@ owns:
 - 2026-12-25: Started on `gemini/ck-4-land-blocks-animals` from `origin/master`.
 
 ## Done
-In progress.
+PR #4164 open. Players get five new Mohknee wilds (Banner Meadows, Plume Plains, High Fir Woods, Rimeleaf Woods, Spider-Lily Vale), 27 converted natural features, the Fir wood set, Dark Bamboo, Pampas Grass & Tall Pampas Grass, the Great Bear with cubs and bear meat, and the Blossom Charger warhorse breed. Compiles cleanly and passes `pr_checks.py`; not yet played in-game.
