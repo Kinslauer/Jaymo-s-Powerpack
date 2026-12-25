@@ -288,7 +288,7 @@ WORN = {
 34543434|44543434|34345343
 54343543|43454343|53434334
 eedeeded|eeddeedd|deeddedd
-dcddcddc|dedccddc|cddccdcc
+dcddcddc|d......c|cddccdcc
 33232232|........|23223222
 23323223|........|32232232
 22222222|........|22222222
