@@ -48,7 +48,7 @@ public final class KnightsCompat {
 	static final boolean LOADED = FabricLoader.getInstance().isModLoaded(MOD);
 	/**
 	 * Epic Knights: Slavic Armory's mod id and item namespace (all rights reserved; nothing of it copied, its items named
-	 * by id only). An add-on to Epic Knights; neither has a 26.3 build yet, so this waits on both.
+	 * by id only). Epic Knights ships in the pack. Slavic Armory still awaits a compatible build.
 	 */
 	public static final String SLAVIC = "slavicarmory";
 	static final boolean SLAVIC_LOADED = FabricLoader.getInstance().isModLoaded(SLAVIC);
@@ -96,7 +96,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, "platemail_leggings", "chainmail_leggings"),
 			piece(EquipmentSlot.FEET, "platemail_boots", "chainmail_boots"),
 			piece(EquipmentSlot.MAINHAND, "steel_bastardsword", "iron_bastardsword"),
-			shield("steel_heatershield", "iron_heatershield", "heatershield"));
+			shield("steel_heatershield", "iron_heatershield"));
 		loadout(FactionType.KINGDOM, Folk.ARCHER,
 			helm("kettlehat"),
 			dyed(EquipmentSlot.CHEST, "gambeson_chestplate"),
@@ -117,7 +117,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, "maximilian_leggings", "knight_leggings"),
 			piece(EquipmentSlot.FEET, "maximilian_boots", "knight_boots"),
 			piece(EquipmentSlot.MAINHAND, "diamond_bastardsword"),
-			shield("diamond_kiteshield", "kiteshield"));
+			shield("diamond_kiteshield"));
 		// a fiefdom: older harness, Norman mail and kite shields, in its overlord's colours
 		loadout(FactionType.FIEFDOM, Folk.GUARD,
 			helm("norman_helmet", "chainmail_helmet"),
@@ -125,7 +125,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, "chainmail_leggings"),
 			piece(EquipmentSlot.FEET, "chainmail_boots"),
 			piece(EquipmentSlot.MAINHAND, "iron_morgenstern", "iron_shortsword"),
-			shield("iron_kiteshield", "kiteshield"));
+			shield("iron_kiteshield"));
 		loadout(FactionType.FIEFDOM, Folk.ARCHER,
 			new Piece(EquipmentSlot.HEAD, List.of("coif"), false, true, false, List.of(), 1.0F),
 			dyed(EquipmentSlot.CHEST, "gambeson_chestplate"),
@@ -138,7 +138,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, "crusader_leggings"),
 			dyed(EquipmentSlot.FEET, "crusader_boots"),
 			piece(EquipmentSlot.MAINHAND, "steel_bastardsword"),
-			shield("steel_heatershield", "heatershield"));
+			shield("steel_heatershield"));
 		// barbarians: whatever they could scavenge, rusted and rough
 		loadout(FactionType.BARBARIAN, Folk.BARBARIAN,
 			new Piece(EquipmentSlot.HEAD, List.of("rustedkettlehat", "rustednorman_helmet", "rustedbarbute", "rustedchainmail_helmet"), true, false, false,
@@ -149,7 +149,7 @@ public final class KnightsCompat {
 			new Piece(EquipmentSlot.FEET, List.of("rustedchainmail_boots", "lamellar_boots"), true, false, false, List.of(), BARBARIAN_ARMOUR_CHANCE),
 			new Piece(EquipmentSlot.MAINHAND, List.of("club", "barbedclub", "rusted_heavymace", "rusted_bastardsword", "stone_morgenstern",
 				"iron_chainmorgenstern"), true, false, false, List.of(), 1.0F),
-			new Piece(EquipmentSlot.OFFHAND, List.of("wood_roundshield", "roundshield"), false, false, false, List.of(), BARBARIAN_SHIELD_CHANCE));
+			new Piece(EquipmentSlot.OFFHAND, List.of("wood_roundshield"), false, false, false, List.of(), BARBARIAN_SHIELD_CHANCE));
 		// the chief: a horned helm, lamellar, a great axe (his war-painted leggings stay)
 		loadout(FactionType.BARBARIAN, Folk.CHIEF,
 			helm("rustedgreathelm", List.of(new Decoration("viking_horns", HORN_COLOUR))),
@@ -164,7 +164,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, SLAVIC + ":rus_chainmail_leggings", "chainmail_leggings"),
 			piece(EquipmentSlot.FEET, SLAVIC + ":bahteretz_boots", SLAVIC + ":byzantine_lamellar_boots", "platemail_boots"),
 			piece(EquipmentSlot.MAINHAND, SLAVIC + ":steel_rus_sword", "steel_bastardsword"),
-			shield("steel_heatershield", "iron_heatershield", "heatershield"));
+			shield("steel_heatershield", "iron_heatershield"));
 		arid(FactionType.KINGDOM, Folk.ARCHER,
 			helm(SLAVIC + ":eastern_kettlehat", "kettlehat"),
 			dyed(EquipmentSlot.CHEST, SLAVIC + ":kaftan", "gambeson_chestplate"),
@@ -185,14 +185,14 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, SLAVIC + ":rus_chainmail_leggings", "maximilian_leggings"),
 			piece(EquipmentSlot.FEET, SLAVIC + ":gilded_byzantine_lamellar_boots", "maximilian_boots"),
 			piece(EquipmentSlot.MAINHAND, SLAVIC + ":steel_bardiche", "diamond_bastardsword"),
-			shield("diamond_kiteshield", "kiteshield"));
+			shield("diamond_kiteshield"));
 		arid(FactionType.FIEFDOM, Folk.GUARD,
 			helm(SLAVIC + ":bulgar_helmet", SLAVIC + ":eastern_kettlehat", "norman_helmet"),
 			chest(true, SLAVIC + ":byzantine_scale_chestplate", SLAVIC + ":lamellar_mail_chestplate", "chainmail_chestplate"),
 			piece(EquipmentSlot.LEGS, SLAVIC + ":rus_chainmail_leggings", "chainmail_leggings"),
 			piece(EquipmentSlot.FEET, SLAVIC + ":byzantine_scale_boots", SLAVIC + ":lamellar_mail_boots", "chainmail_boots"),
 			piece(EquipmentSlot.MAINHAND, SLAVIC + ":steel_rogatina", "iron_morgenstern"),
-			shield("iron_kiteshield", "kiteshield"));
+			shield("iron_kiteshield"));
 		arid(FactionType.FIEFDOM, Folk.ARCHER,
 			helm(SLAVIC + ":shapka", SLAVIC + ":eastern_kettlehat", "kettlehat"),
 			dyed(EquipmentSlot.CHEST, SLAVIC + ":kaftan", "gambeson_chestplate"),
@@ -205,7 +205,7 @@ public final class KnightsCompat {
 			piece(EquipmentSlot.LEGS, SLAVIC + ":rus_chainmail_leggings", "crusader_leggings"),
 			piece(EquipmentSlot.FEET, SLAVIC + ":gilded_rus_scale_boots", SLAVIC + ":rus_scale_boots", "crusader_boots"),
 			piece(EquipmentSlot.MAINHAND, SLAVIC + ":steel_winged_rogatina", "steel_bastardsword"),
-			shield("steel_heatershield", "heatershield"));
+			shield("steel_heatershield"));
 	}
 
 	private KnightsCompat() {

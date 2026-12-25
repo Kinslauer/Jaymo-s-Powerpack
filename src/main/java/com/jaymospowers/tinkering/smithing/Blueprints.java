@@ -128,6 +128,12 @@ public final class Blueprints {
 	/** "Claymore Blade" for "weapon/claymore_blade". */
 	public static Component shapeName(String shape) {
 		String[] parts = shape.split("/");
+		if (parts.length == 2 && parts[0].equals("epic_knights")) {
+			return Component.translatable("item.magistuarmory." + parts[1]);
+		}
+		if (parts.length == 2 && parts[0].equals("epic_weapon")) {
+			return Component.translatable("blueprint.jaymospowers.epic_knights." + parts[1]);
+		}
 		if (parts.length == 2 && parts[0].equals("armour")) {
 			return Component.translatable("blueprint.jaymospowers.armour." + parts[1]);
 		}
