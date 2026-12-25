@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:planks",
+    "S": "minecraft:stick",
+    "T": "minecraft:string"
+  },
+  "pattern": [
+    " M",
+    " M",
+    "TS"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:wooden_jian"
+  }
+}

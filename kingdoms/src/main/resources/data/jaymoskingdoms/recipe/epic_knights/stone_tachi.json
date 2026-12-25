@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:stone_tool_materials",
+    "K": "jaymoskingdoms:stone_katana"
+  },
+  "pattern": [
+    " M",
+    "K "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_tachi"
+  }
+}

@@ -68,6 +68,15 @@
     {
       "id": "jaymospowers:twinblade",
       "required": false
-    }
+    },
+    "jaymoskingdoms:wooden_naginata",
+    "jaymoskingdoms:stone_naginata",
+    "jaymoskingdoms:iron_naginata",
+    "jaymoskingdoms:golden_naginata",
+    "jaymoskingdoms:steel_naginata",
+    "jaymoskingdoms:diamond_naginata",
+    "jaymoskingdoms:netherite_naginata",
+    "jaymoskingdoms:bo_staff",
+    "jaymoskingdoms:iron_bo_staff"
   ]
 }

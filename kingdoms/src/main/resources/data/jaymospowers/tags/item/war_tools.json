@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:wooden_bardiche",
+    "jaymoskingdoms:stone_bardiche",
+    "jaymoskingdoms:iron_bardiche",
+    "jaymoskingdoms:golden_bardiche",
+    "jaymoskingdoms:steel_bardiche",
+    "jaymoskingdoms:diamond_bardiche",
+    "jaymoskingdoms:netherite_bardiche"
+  ]
+}

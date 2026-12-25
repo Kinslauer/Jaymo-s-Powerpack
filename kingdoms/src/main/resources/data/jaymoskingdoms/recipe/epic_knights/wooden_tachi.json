@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:planks",
+    "K": "jaymoskingdoms:wooden_katana"
+  },
+  "pattern": [
+    " M",
+    "K "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:wooden_tachi"
+  }
+}

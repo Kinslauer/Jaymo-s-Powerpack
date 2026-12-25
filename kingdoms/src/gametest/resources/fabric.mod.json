@@ -48,7 +48,8 @@
 			"com.jaymoskingdoms.SnowPlayTests",
 			"com.jaymoskingdoms.SnowTownTests",
 			"com.jaymoskingdoms.RisenBodiesTests",
-			"com.jaymoskingdoms.TakenHomeTests"
+			"com.jaymoskingdoms.TakenHomeTests",
+			"com.jaymoskingdoms.EasternGearTests"
 		]
 	},
 	"mixins": [

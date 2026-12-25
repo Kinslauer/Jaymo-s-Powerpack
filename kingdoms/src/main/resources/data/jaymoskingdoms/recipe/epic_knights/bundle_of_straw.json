@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:wheat",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "WW ",
+    " SW",
+    " SW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:bundle_of_straw",
+    "count": 4
+  }
+}

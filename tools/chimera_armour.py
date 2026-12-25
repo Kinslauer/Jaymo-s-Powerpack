@@ -11,8 +11,8 @@ import sys
 from zipfile import ZipFile
 
 from PIL import Image
-import bbmodel_bake
-import gen_guns_geckolib as bb
+import chimera_bake
+from chimera_bake import cube
 
 root = Path('kingdoms/src/main/resources')
 assets = root / 'assets/jaymoskingdoms'
@@ -45,33 +45,9 @@ def files(folder):
     return sorted(n for n in pack.namelist() if n.startswith(folder + '/') and n.endswith('.json'))
 
 
-def cube(c):
-    e = bb.frontier_cube(c, (0, 0, 0), (0, 0, 0), 1)
-    if c.get('mirror') and isinstance(c['uv'], list):
-        faces = e['faces']
-        faces['east'], faces['west'] = faces['west'], faces['east']
-        for face in faces.values():
-            u, v, x, y = face['uv']
-            face['uv'] = [x, v, u, y]
-    return e
-
-
 def bake(model, geo, skin):
     # Keep the six moving limbs separate. The renderer supplies their animated pivots.
-    desc = geo['description']
-    size = desc['texture_width'], desc['texture_height']
-    nodes = {}
-    roots = []
-    for b in geo['bones']:
-        x, y, z = b['pivot']
-        i, j, k = b.get('rotation', (0, 0, 0))
-        pieces = [cube(c) for c in b.get('cubes', [])]
-        nodes[b['name']] = bb.group(b['name'], (-x, y, z), pieces, (-i, -j, k))
-    for b in geo['bones']:
-        parent = nodes.get(b.get('parent'))
-        (parent['children'] if parent else roots).append(nodes[b['name']])
-    project = bb.project(model, roots, [bb.texture_entry(model, skin, size)], size)
-    mesh, atlas, _ = bbmodel_bake.bake(project)
+    mesh, atlas = chimera_bake.mesh(model, geo, skin)
     for b in mesh['bones']:
         if b['parent'] < 0:
             if b['name'] == 'root_item':
@@ -85,8 +61,7 @@ def bake(model, geo, skin):
                         for i in range(0, 20, 5):
                             quad[i:i+3] = [round(v * .56, 5) for v in quad[i:i+3]]
             else:
-                assert b['name'] in ('head', 'body', 'rightArm', 'leftArm', 'rightLeg', 'leftLeg')
-                b['pivot'][:2] = [0, 0]
+                chimera_bake.on_limb(b)
     assert any(b['quads'] for b in mesh['bones'])
     save(assets / f'bbmodels/blossom/{model}.json', mesh)
     return atlas

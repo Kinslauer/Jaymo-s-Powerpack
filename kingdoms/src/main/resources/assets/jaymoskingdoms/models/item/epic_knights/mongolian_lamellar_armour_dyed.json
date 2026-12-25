@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/mongolian_lamellar_armour",
+    "layer1": "jaymoskingdoms:item/epic_knights/mongolian_lamellar_armour_dyed"
+  }
+}

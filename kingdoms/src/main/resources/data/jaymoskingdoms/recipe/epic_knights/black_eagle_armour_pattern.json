@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "D": "minecraft:black_dye",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    "PDP",
+    "DFD",
+    "PDP"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:black_eagle_armour_pattern"
+  }
+}

@@ -716,6 +716,66 @@
 		{
 			"id": "jaymoskingdoms:ironbarrow_master_sabatons",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mountain_pattern_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mountain_pattern_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_barrel_greathelm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_bascinet_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_closed_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_grand_bascinet_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_great_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_jousting_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_maximilian_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:royal_sallet_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:barrel_greathelm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:closed_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:enclosed_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:milanese_barbute",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greenwich_armour",
+			"required": false
 		}
 	]
 }

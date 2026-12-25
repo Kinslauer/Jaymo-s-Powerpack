@@ -141,6 +141,8 @@ Armory has the glaive, claymore and flanged mace), heirlooms.*
 
 The lord's armour is the Daimyo lamellar and the shadow suit is the Ashen lamellar. Both are forged from hot folded steel on the Smithing Anvil. The tailor sews the ronin clothes, mino and sashimono.
 
+The sworn men's samurai armour and the levy's ashigaru armour come in black, blue, red and white, and a realm among the cherry trees wears the lacquer nearest its own colour (`EasternWear`). The samurai's takes folded steel and the ashigaru's iron. The blossom blades (katana, tachi, odachi, wakizashi, ninjato, naginata, yari) can be iron or gold, but in steel they are folded steel only.
+
 ## Patch 9: shadows, the warlord and ruins (fk_shadow, fk_warlord, bv_ruins)
 
 Hired shadows sent by rival lords. A rare outlaw castle held by a warlord (`BossPosture`, `BossTurns`). Blossom ruins

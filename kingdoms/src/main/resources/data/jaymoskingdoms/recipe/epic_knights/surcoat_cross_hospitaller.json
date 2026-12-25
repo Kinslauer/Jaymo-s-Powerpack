@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:black_wool",
+    "P": "jaymoskingdoms:black_cross_armour_pattern",
+    "D": "minecraft:white_dye"
+  },
+  "pattern": [
+    "WPW",
+    "WDW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:surcoat_cross_hospitaller"
+  }
+}

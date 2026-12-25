@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:purple_wool",
+    "P": "jaymoskingdoms:black_eagle_armour_pattern"
+  },
+  "pattern": [
+    "WPW",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:surcoat_black_eagle_purple"
+  }
+}

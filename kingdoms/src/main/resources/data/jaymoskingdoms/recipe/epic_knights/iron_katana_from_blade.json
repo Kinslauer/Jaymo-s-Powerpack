@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:iron_ingot",
+  "base": "jaymoskingdoms:iron_katana_blade",
+  "result": {
+    "id": "jaymoskingdoms:iron_katana"
+  },
+  "template": "minecraft:stick"
+}

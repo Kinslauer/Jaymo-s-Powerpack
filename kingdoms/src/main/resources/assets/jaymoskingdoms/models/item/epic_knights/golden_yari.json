@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/golden_yari"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        55
+      ],
+      "translation": [
+        0,
+        7.221,
+        -0.068
+      ],
+      "scale": [
+        2.2852,
+        2.2852,
+        0.9375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        0,
+        7.221,
+        -0.068
+      ],
+      "scale": [
+        2.2852,
+        2.2852,
+        0.9375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        5.658,
+        2.025
+      ],
+      "scale": [
+        1.8281,
+        1.8281,
+        0.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        5.658,
+        2.025
+      ],
+      "scale": [
+        1.8281,
+        1.8281,
+        0.75
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.975,
+        0.975,
+        0.5
+      ]
+    }
+  }
+}

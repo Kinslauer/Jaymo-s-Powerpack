@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:wooden_scythe",
+    "jaymoskingdoms:stone_scythe",
+    "jaymoskingdoms:iron_scythe",
+    "jaymoskingdoms:golden_scythe",
+    "jaymoskingdoms:steel_scythe",
+    "jaymoskingdoms:diamond_scythe",
+    "jaymoskingdoms:netherite_scythe"
+  ]
+}

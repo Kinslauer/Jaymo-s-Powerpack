@@ -84,6 +84,11 @@ def kingdoms():
         for piece, look in json.load(catalogue).items():
             if look["kind"] != "banner":
                 k["cloth" if look["kind"] in ("robes", "mino") else "mail"].append(piece)
+    with open("kingdoms/src/main/resources/eastern_armour.json", encoding="utf8") as catalogue:
+        for piece, look in json.load(catalogue).items():
+            k[look["make"]].append(piece)
+            if look["kind"] == "coat":
+                SHADES_ARMOUR.append(piece)
     return k
 
 

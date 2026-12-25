@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "jaymoskingdoms:stone_dao",
+    "S": "minecraft:stick",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "  D",
+    " S ",
+    "L  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_dadao"
+  }
+}
