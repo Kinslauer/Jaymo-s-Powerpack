@@ -19022,3 +19022,38 @@ Not tested in game.
   (step 10) steps hook them into the new core. Wheel slots for the grip switch, strings, saved stances, weapon inspect
   and execution camera are hidden; the Strings tab, crit punch, boxing blur, cue size and foe health settings are gone.
 - Built: Powers and Kingdoms build, all 187 required game tests pass; not played.
+
+## 0.38.30 (2026-12-25): combat rebuild, step 1 - one fight core, real blade hits and clashes, the greatsword (#4119)
+
+- Andy (2026-12-25): "the biggest emphasis i want in combat are those real hit box collisions and clashes" and "start with
+  the cleave additions for animations". The new core (`fight/Swing`) runs the **greatsword** only so far; every other weapon
+  is still vanilla's until step 2. Combat mode has to be on.
+- **The blade hits what it touches** (`fight/BladeSweep`): the server poses the body with the same clip that's drawn and
+  sweeps the edge between ticks through body-part boxes, so a cut lands on the arm, leg, head or body it passed, once a
+  stroke. Nothing behind you or beside the swing is hit.
+- **Clashes**: two blades that meet mid-stroke clash. The stronger blow (damage, move, weapon weight) goes on, 30% harder,
+  and the other is thrown back; within a tenth of each other both are.
+- **Walls**: a blade that meets a solid block glances off into a jolted recovery. Leaves and other soft blocks don't stop it.
+- **Cleave's animations** (DH1120, MIT) on the body in both views: two strokes that chain, their recoveries, the idle, walk
+  and run; a trail behind the edge and a camera kick when it lands.
+- **Greatsword**: a heavy core over a breeze rod. Thrown down it lands with a thud and stays till it's picked up by looking
+  at it and pressing use; walking over it doesn't take it.
+- Each part has its own switch in `config/jaymospowers/fight.properties`: `swings`, `blade_hits` (off = a box in front),
+  `clashes`.
+- Game tests: `fight/SwingTests`.
+
+## 0.38.31 (2026-12-25): combat rebuild, step 2 - every weapon kind on the new core (#4131)
+
+- Andy (2026-12-25, pick c2): "We make our own clips in Cleave's format, one weapon kind after another". Swords, daggers,
+  rapiers, axes, maces, hammers, staffs, spears and polearms now fight on the same core as the greatsword, in combat mode:
+  blade hits on body parts, clashes, walls, trails and the camera kick, with their own guard, walk, run and strokes.
+- **Strokes** (`fight/Style`): sword, dagger, axe, mace, staff and polearm cut, answer back and chop; the rapier thrusts, cuts
+  and lunges; the spear thrusts twice and sweeps; the hammer swings and slams. Light weapons are quick and barely slow your
+  walk, heavy ones are slow and do.
+- **Reach is the weapon's own length**: `tools/weapon_lengths.py` measures every weapon's model, so what cuts is what's drawn,
+  plus 0.4 blocks (`Style.REACH`); a spear's thrust carries 0.5 further and a rapier's half that (`Style.LUNGE`).
+- Clips are written by `tools/gen_fight_clips.py`. In first person your hands ride higher, so the strokes cross your view.
+- A quarterstaff blocks, so First-person Model hid it like a shield; it's drawn in your hands again.
+- Blunt weapons land on the part they strike but take nothing off.
+- Switch: `weapons` in `config/jaymospowers/fight.properties` (off = the greatsword only). Fists and claws' boxing come later.
+- Game tests: every style's clips match its strokes, and 11 weapons each land every stroke on what stands before them.

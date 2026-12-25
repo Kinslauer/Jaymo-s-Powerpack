@@ -21,6 +21,14 @@ public final class FightModules {
 
 	/** Combat mode: the switch that readies you to fight ({@link FightMode}). */
 	public static final boolean COMBAT_MODE = on("combat_mode", "Combat mode: Caps Lock or a hit readies you to fight, Tab ends it");
+	/** Swings on the new core, drawn with each weapon's clips ({@link Swing}). */
+	public static final boolean SWINGS = on("swings", "Swings: weapons fight on the new core in combat mode, with their own body clips");
+	/** The other weapons on the new core: swords, daggers, rapiers, axes, maces, hammers, staffs, spears, polearms ({@link Style}). */
+	public static final boolean WEAPONS = on("weapons", "Weapons: every kind of weapon fights on the new core, not the greatsword alone (needs swings)");
+	/** Real blade hits: the edge swept against each body's parts, walls glance it off ({@link BladeSweep}). */
+	public static final boolean BLADE_HITS = on("blade_hits", "Blade hits: a stroke lands where its edge meets a body's head, torso, arms or legs, and glances off walls");
+	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
+	public static final boolean CLASHES = on("clashes", "Clashes: blades that meet clash, the stronger blow wins and hits harder");
 
 	private FightModules() {
 	}
