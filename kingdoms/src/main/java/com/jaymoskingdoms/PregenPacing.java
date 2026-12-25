@@ -44,6 +44,11 @@ import org.popcraft.chunky.api.ChunkyAPI;
  * {@link #HEAP_SHARE} of its most, the world is saved as an autosave saves it (chunks still being made are left for
  * later) and the chunk map is given {@link #UNLOAD_MILLIS} to unload what it has put off. Nothing waits on a chunk.
  * The restarted run held 4 of 6 GB without any flush.</li>
+ * <li><b>Never out of memory.</b> The save and unload above helps, but nothing held Chunky back when it wasn't enough: on
+ * 2026-12-24 a new world's heap stood at 80 to 95% for half an hour of pre-generation and then ran out, and the server
+ * went down with nobody on. So once the heap stays past {@link #HEAP_FULL} for {@link #HEAP_WINDOW_NANOS}, garbage
+ * collections and all, every running task is paused, and carries on when the heap has come down to {@link #HEAP_EASY}.
+ * This holds whoever is on.</li>
  * </ul>
  * Chunky is optional: with it absent this does nothing, and its classes are only touched in {@link Api}.
  */
@@ -67,6 +72,14 @@ public final class PregenPacing {
 	static final double HEAP_SHARE = 0.75;
 	/** How long (ms) the chunk map is given, each level, to unload the chunks it has put off. */
 	static final long UNLOAD_MILLIS = 200;
+	/** The share of the heap still in use after collections at which pre-generation is paused, well short of running out. */
+	static final double HEAP_FULL = 0.80;
+	/** The share of the heap in use at which it carries on: room enough that it doesn't pause again at once. */
+	static final double HEAP_EASY = 0.60;
+	/** How long the heap must stay past {@link #HEAP_FULL}: at Chunky's pace a collection comes every few seconds. */
+	static final long HEAP_WINDOW_NANOS = 10_000_000_000L;
+	/** The fewest looks at the heap in that time that count, for when ticks are far behind. */
+	static final int HEAP_WINDOW_LOOKS = 3;
 
 	/** Half-width (blocks) of the square made ahead round a new world's spawn. */
 	static final int RADIUS = 3000;
@@ -85,6 +98,7 @@ public final class PregenPacing {
 	private static final Map<String, Integer> PAUSED = new HashMap<>();
 	private static int lastWait = Integer.MIN_VALUE / 2;
 	private static int lastFlush;
+	private static final HeapBrake BRAKE = new HeapBrake();
 
 	private PregenPacing() {
 	}
@@ -98,6 +112,7 @@ public final class PregenPacing {
 			startLooked = false;
 			lastWait = Integer.MIN_VALUE / 2;
 			lastFlush = server.getTickCount();
+			BRAKE.release();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(PregenPacing::tick);
 	}
@@ -118,21 +133,32 @@ public final class PregenPacing {
 		if (waiting) {
 			lastWait = now;
 		}
-		boolean running = false;
+		boolean wasFull = BRAKE.full();
+		boolean full = BRAKE.look(heapShare(), System.nanoTime());
+		boolean running = false, braked = false;
 		for (ServerLevel level : server.getAllLevels()) {
 			String world = level.dimension().identifier().toString();
 			if (!Api.running(world)) {
 				continue;
 			}
-			if (waiting && Api.pause(world)) {
+			if ((waiting || full) && Api.pause(world)) {
 				if (PAUSED.putIfAbsent(world, now) == null) {
-					JaymosKingdoms.LOGGER.info("Paused Chunky in {} while a player's land loads", world);
+					if (full) {
+						braked = true;
+						JaymosKingdoms.LOGGER.info("Paused Chunky in {}: the heap stays over {}% full", world, Math.round(HEAP_FULL * 100));
+					} else {
+						JaymosKingdoms.LOGGER.info("Paused Chunky in {} while a player's land loads", world);
+					}
 				}
 			} else {
 				running = true;
 			}
 		}
-		if (!waiting && now - lastWait >= RESUME_AFTER_TICKS && !PAUSED.isEmpty()) {
+		if (wasFull && !full) {
+			// (a task that won't carry on is given up on a minute after it could have, not after it was paused)
+			PAUSED.replaceAll((world, at) -> now);
+		}
+		if (!waiting && !full && now - lastWait >= RESUME_AFTER_TICKS && !PAUSED.isEmpty()) {
 			PAUSED.entrySet().removeIf(e -> {
 				// (false while the stopped task is still winding down: tried again next check)
 				if (Api.resume(e.getKey())) {
@@ -143,6 +169,9 @@ public final class PregenPacing {
 				return now - Math.max(e.getValue(), lastWait) - RESUME_AFTER_TICKS > GIVE_UP_AFTER_TICKS;
 			});
 		}
+		if (braked && server.getPlayerList().getPlayerCount() == 0) {
+			lighten(server);
+		}
 		if (!running) {
 			lastFlush = now;
 		} else if (now - lastFlush >= FLUSH_EVERY_TICKS) {
@@ -150,6 +179,44 @@ public final class PregenPacing {
 			if (server.getPlayerList().getPlayerCount() == 0 && heapShare() > HEAP_SHARE) {
 				lighten(server);
 			}
+		}
+	}
+
+	/**
+	 * Whether the heap is too full for more land to be made. How much is in use swings with every collection, so a look at
+	 * it alone says little: only when its lowest over a while is high is it really full. Letting go needs one low look,
+	 * since no less than what's in use can be really needed.
+	 */
+	static final class HeapBrake {
+		private boolean full;
+		private long since;
+		/** Looks in a row that found the heap past {@link #HEAP_FULL}. */
+		private int looks;
+
+		boolean full() {
+			return this.full;
+		}
+
+		void release() {
+			this.full = false;
+			this.looks = 0;
+		}
+
+		/** Takes a look at the heap ({@code share} of its most in use, at {@code nanos}); whether it's too full now. */
+		boolean look(double share, long nanos) {
+			if (this.full) {
+				if (share <= HEAP_EASY) {
+					release();
+				}
+			} else if (share < HEAP_FULL) {
+				this.looks = 0;
+			} else {
+				if (this.looks++ == 0) {
+					this.since = nanos;
+				}
+				this.full = this.looks >= HEAP_WINDOW_LOOKS && nanos - this.since >= HEAP_WINDOW_NANOS;
+			}
+			return this.full;
 		}
 	}
 
