@@ -297,7 +297,8 @@ abstract class McaDialogueBoxMixin extends Screen {
 		}
 		Component hubLabel = hub == null ? null : hub.equals(com.jaymoskingdoms.Conversations.GOODBYE)
 			? Component.translatable("gui.jaymoskingdoms.talk.leave") : jaymoskingdoms$text(hub);
-		int pages = (spokes.size() + PER_PAGE - 1) / PER_PAGE;
+		// (Leave or Back can be all there is: still one page, with only that on it)
+		int pages = Math.max(1, (spokes.size() + PER_PAGE - 1) / PER_PAGE);
 		int page = Math.floorMod(this.jaymoskingdoms$page, pages);
 		List<String> shown = spokes.subList(page * PER_PAGE, Math.min(spokes.size(), (page + 1) * PER_PAGE));
 		boolean first = TalkFirst.sliced();
