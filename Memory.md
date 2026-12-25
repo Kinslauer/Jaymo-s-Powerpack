@@ -1535,3 +1535,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 rpg-classes-models: Nine stacked Kingdoms PRs were built to merge in a specific order.
 - 2026-12-25 rpg-classes-models: The group waits on Andy's approval to finalize the merge.
 - 2026-12-25 rpg-classes-models: The models are built but not yet played.
+- 2026-12-25 crude-log-hook-art: PR #4124 was merged into the master branch.
+- 2026-12-25 crude-log-hook-art: The task was moved to the Inbox or Done state.
