@@ -4,13 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:36). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:37). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 
 
 ## Being built
@@ -29,32 +29,32 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
-- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
-- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
+- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 
 
 ## Done
 
 **Complete**
 - [x] [[Inbox/Done/ck-2b-eastern-gear|ck-2b-eastern-gear]]
+- [x] [[Inbox/Done/ck-1-epic-knights-java|ck-1-epic-knights-java]]
+- [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
+- [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
 - [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
-- [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
-- [x] [[Inbox/Done/ihg-hair-models-2|ihg-hair-models-2]]
 - [x] [[Inbox/Done/ihg-hair-models-1|ihg-hair-models-1]]
 - [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
-- [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
 
 
 %% kanban:settings
