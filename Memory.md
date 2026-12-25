@@ -1654,3 +1654,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-4-dodge-dash: Powers game tests 210 of 210.
 - 2026-12-25 cr-4-dodge-dash: One Kingdoms test failed locally with an unproven cause.
 - 2026-12-25 cr-4-dodge-dash: Merge waits on Andy to answer eight questions.
+- 2026-12-25 interact-reach: PR #3963 was merged into the master branch.
+- 2026-12-25 interact-reach: The item was moved to the Agents/Done folder.
+- 2026-12-25 ck-2b-eastern-gear: Andy approved the lore 'The four lacquers' and decided to merge once checks are green.
+- 2026-12-25 ck-2b-eastern-gear: Overlaps like the ninjato name and crested surcoats were kept as flagged without requested changes.
+- 2026-12-25 ck-2b-eastern-gear: The merge is pending green checks on the approved lore card.
