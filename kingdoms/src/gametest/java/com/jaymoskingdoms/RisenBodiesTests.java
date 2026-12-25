@@ -1,7 +1,6 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.RisenBodies.Body;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -43,20 +42,14 @@ public final class RisenBodiesTests {
 		check(helper, zombie.hurtServer(level, shot, 1.0F), "a shot from the front lands");
 		zombie.setYBodyRot(180.0F);
 		for (int i = 0; i < RisenBodies.LID_BLOWS; i++) {
-			zombie.setInvulnerableTime(0);
+			zombie.damageCooldownTime = 0;
 			final float before = zombie.getHealth();
 			check(helper, RisenBodies.lidOn(zombie), "the lid is still on");
 			check(helper, !zombie.hurtServer(level, shot, 1.0F) && zombie.getHealth() == before, "the lid stops a shot from behind");
 		}
 		check(helper, !RisenBodies.lidOn(zombie), "the last blow breaks it off");
-		zombie.setInvulnerableTime(0);
-		final float before = zombie.getHealth();
-		final boolean allowed = ServerLivingEntityEvents.ALLOW_DAMAGE.invoker().allowDamage(zombie, shot, 1.0F);
-		final boolean landed = zombie.hurtServer(level, shot, 1.0F);
-		final float after = zombie.getHealth();
-		final boolean again = zombie.hurtServer(level, shot, 6.0F);
-		check(helper, landed, "and the next lands (allowed " + allowed + ", health " + before + " then " + after + ", a harder one lands " + again
-			+ " to " + zombie.getHealth() + ")");
+		zombie.damageCooldownTime = 0;
+		check(helper, zombie.hurtServer(level, shot, 1.0F), "and the next lands");
 		helper.succeed();
 	}
 
