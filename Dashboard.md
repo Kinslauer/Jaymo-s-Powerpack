@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 18:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-24 23:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4111 Talking to someone with nothing to say but goodbye no longer crashes the game (Kingdoms, 2026-12-25)
 - [ ] #4108 the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (Powers, Kingdoms, 2026-12-24)
 - [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4105 Every symbiote host swings and fights on the tendrils (Powers, 2026-12-24)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
 - [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
 - [ ] #4029 A villager helping with a log takes the last step to it (Kingdoms, 2026-12-23)
-- [ ] #4028 salvage - Deconstruct takes apart more, enchantments onto a book (Powers, 2026-12-23)
-- …and 1676 older ones.
+- …and 1677 older ones.
 
 ## Health
 
