@@ -1536,3 +1536,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-24 Andy (solar step 9, through the app): sun at the middle of deep space (home moves); orbits ten times real speed; real distance and fuel; the Maw, Hollow, Black Reef and Solmere still against the sun.
 - 2026-12-24 Andy (solar day): "merge": #4057 (turn in step) and #4061 (the worlds on their orbits) merged.
+
+- 2026-12-25 Andy (Epic Knights / Chimera's Knights picks, page https://claude.ai/artifact/7ZvLbAfMbjo41XfJeAgP8Y): theblackchimera OK'd the port (free, never sold); credit in the pack credits + README with his links, no title-screen line (his second reply). Magistu's Java Epic Knights 10.19 linked as is, grid recipes off (Smithing Anvil), its metals = ours. Chimera's Knights into the Blossom lands with OUR OWN names for clans and bosses. Armour pass for every people + Solmeri loadout (polearms, javelins, thrown rocks). "put all of it on the vault, and I'll have bots pick it up": Picklists/ChimerasKnights-Plan.md, tasks ck-1..ck-7 + armour-loadouts-solmeri.
