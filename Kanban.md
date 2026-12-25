@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 09:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 10:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/zombie-model|zombie-model]] · ☁️ Cloud · claimed
 
 
 ## In review
@@ -25,6 +24,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · #4123 · in-review
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · for any · #4120 · in-review
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · #4136 · in-review
+- [ ] [[Inbox/zombie-model|zombie-model]] · ☁️ Cloud · #4139 · in-review
 - [ ] [[Agents/interact-reach|interact-reach]] · 💻 Odysseus · #3963 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
