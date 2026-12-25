@@ -45,6 +45,17 @@ public final class TakenHomeTests {
 	}
 
 	@GameTest
+	public void aCampThatLostACaptiveIsWary(final GameTestHelper helper) {
+		// (c1) two days wary, that camp only
+		final var server = helper.getLevel().getServer();
+		CampWatch.lost(server, 9001);
+		if (!CampWatch.wary(server, 9001) || CampWatch.wary(server, 9002) || CampWatch.wary(server, -1)) {
+			throw helper.assertionException("camp 9001 lost a captive: wary %s, camp 9002 wary %s", CampWatch.wary(server, 9001), CampWatch.wary(server, 9002));
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void whatYouSawIsKept(final GameTestHelper helper) {
 		final TakenHome.Taken k = new TakenHome.Taken(7, "Yrskrot", "Tharn the Howler", new BlockPos(10, 64, -20), 1234L, 9,
 			Map.of("a", "Ana"), Map.of("b", "Ana"), List.of(), List.of(), List.of(), -1, -1).withTold(3).withHailed(3).withReported(3);

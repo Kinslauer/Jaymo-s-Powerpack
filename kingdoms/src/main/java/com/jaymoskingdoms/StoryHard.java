@@ -413,11 +413,13 @@ public final class StoryHard {
 			return;
 		}
 		int held = SLIPPING.merge(player.getUUID(), SLIP_CHECK, Integer::sum);
-		if (held >= SLIP_TICKS) {
+		// (Andy's camp raid pick c1) a camp that lost a captive in the last two days keeps the rest tighter
+		int need = CampWatch.wary(level.getServer(), shackleCamp(player)) ? SLIP_TICKS * 2 : SLIP_TICKS;
+		if (held >= need) {
 			free(player, level.isDarkOutside() ? "slipped" : "slipped_day");
 			return;
 		}
-		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / SLIP_TICKS).withStyle(ChatFormatting.GRAY));
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / need).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** (u1) Whether {@code player} is in a shackle, on either side: the client knows its own (the ] wheel's Slip the shackle). */

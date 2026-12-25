@@ -154,6 +154,13 @@ public final class CampRaids {
 		/** (a parley) what the chief asked, and when (-1: not yet); bought them back. */
 		long price = -1L, pricedAt;
 		boolean bought;
+		/** (c3) the camp's people standing when the fight began; the chief's had his chance to kneel; the one kneeling. */
+		int campStart;
+		boolean kneelRolled;
+		@Nullable UUID kneeler;
+		/** (a1) the camp's stores split; the realm's half, carried back. */
+		boolean split;
+		final List<net.minecraft.world.item.ItemStack> haul = new ArrayList<>();
 
 		Raid(UUID leader, int realm, int camp, BlockPos center, BlockPos gate, int want, int aid, int aidWant, long due) {
 			this.leader = leader;
@@ -208,6 +215,15 @@ public final class CampRaids {
 	static boolean ledBy(Entity v, ServerPlayer player) {
 		Raid r = RAIDS.get(player.getUUID());
 		return r != null && r.phase != Phase.HOME && r.phase != Phase.AWAY && r.men.contains(v.getUUID());
+	}
+
+	/** (a1, {@link Camps#chiefSlain}) Camp {@code camp}'s chief fell: a raid at it takes up its share of the stores before it's cleared. */
+	static void chiefFell(ServerLevel level, int camp) {
+		for (Raid r : RAIDS.values()) {
+			if (r.camp == camp && (r.phase == Phase.FIGHT || r.phase == Phase.HOLD)) {
+				CampRaidEnds.split(level, r, level.getServer().getPlayerList().getPlayer(r.leader));
+			}
+		}
 	}
 
 	/** {@code mob} is one of a raid's (brought, or raised for it). */
@@ -349,7 +365,15 @@ public final class CampRaids {
 			}
 			Faction camp = Factions.get(server, r.camp);
 			if ((camp == null || camp.fallen()) && r.phase != Phase.HOME) {
-				// (the camp's gone already)
+				// (the camp's gone already: its chief fell in the fight, which is a win)
+				if (r.phase == Phase.FIGHT) {
+					freeAll(level, r, leader);
+					r.won = true;
+					PathfinderMob captain = captain(level, r, standing(men(level, r)));
+					if (captain != null) {
+						say(level, captain, "won", Speech.GOLD);
+					}
+				}
 				over(level, r, leader, now);
 				continue;
 			}
@@ -860,13 +884,16 @@ public final class CampRaids {
 		if (captain != null) {
 			say(level, captain, line, Speech.RED);
 		}
+		// (c2) those held there who trust you rise; (c3) how many of the camp stood at the start
+		r.campStart = (int)campers(level, r, CAMP_REACH).stream().filter(m -> !Downed.isDowned(m)).count();
+		CampRaidEnds.rise(level, r, leader, captives(level, r));
 	}
 
 	// ---- the fight -------------------------------------------------------------------------------------------------------
 
 	/** The camp's people on their feet about its middle. */
 	private static List<Mob> campers(ServerLevel level, Raid r, double reach) {
-		return level.getEntitiesOfClass(Mob.class, new AABB(r.center).inflate(reach), m -> CampNights.ofCamp(m, r.camp) && !member(m));
+		return level.getEntitiesOfClass(Mob.class, new AABB(r.center).inflate(reach), m -> CampNights.ofCamp(m, r.camp) && !member(m) && !CampRaidEnds.spared(m));
 	}
 
 	/** (l5) At them; captives first if that was the plan; the leader down, fight on or carry them out; broken, fall back; won, it's over. */
@@ -874,12 +901,15 @@ public final class CampRaids {
 		List<PathfinderMob> standing = standing(men(level, r));
 		List<Mob> campers = campers(level, r, CAMP_REACH);
 		PathfinderMob captain = captain(level, r, standing);
-		if (campers.isEmpty()) {
+		int up = (int)campers.stream().filter(m -> !Downed.isDowned(m)).count();
+		if (campers.isEmpty() || CampRaidEnds.mayKneel(level, r, leader, up, r.campStart)) {
+			// (beaten, or (c3) the chief on his knees: the rest of them break)
 			if (captain != null) {
 				say(level, captain, "won", Speech.GOLD);
 			}
 			freeAll(level, r, leader);
 			r.won = true;
+			CampRaidEnds.won(level, r, leader, captain);
 			over(level, r, leader, now);
 			return;
 		}
@@ -1001,6 +1031,11 @@ public final class CampRaids {
 				McaCompat.vanish(m);
 			}
 		}
+		if (!r.haul.isEmpty() && (brought.stream().anyMatch(m -> m.distanceToSqr(Vec3.atCenterOf(r.gate)) < GATHERED * GATHERED * 4)
+			|| r.men.isEmpty() || now - r.endedAt > HOME_TICKS)) {
+			// (a1) the realm's half of the camp's stores, carried back
+			CampRaidEnds.deliver(level, r);
+		}
 		if (r.men.isEmpty() || now - r.endedAt > HOME_TICKS) {
 			RAIDS.remove(r.leader);
 		}
@@ -1111,6 +1146,8 @@ public final class CampRaids {
 					Factions.update(server, camp.id(), f -> f.withHoldings(f.holdings().adjust(Folk.BARBARIAN, -Math.min(fallen, raiders - 1))));
 				}
 				FieldMusters.lose(server, camp, fallen);
+				// (a1) beaten, it's cleared as any won raid's camp is, a new one to rise elsewhere
+				Camps.clearCamp(level, null, camp.id(), null);
 			}
 			String talk = "talk.jaymoskingdoms.camp_march." + (r.won ? "won." : "lost.");
 			Overheard.gossip(server, realm.id(), List.of(Component.translatable(talk + random.nextInt(CallForHelp.LINES)),

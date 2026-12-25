@@ -795,6 +795,8 @@ public final class Camps {
 		Spoils.kingFell(level, chief, campId, source);
 		// a chief's Juggernaut plate, a warchief's tusked breastplate
 		FrontierWear.chiefFell(level, chief);
+		// (Andy's camp raid pick a1) a raid at it takes up its share of the stores first
+		CampRaids.chiefFell(level, campId);
 		if (SwornCaptains.seatTaken(level, chief, campId, source)) {
 			// (0.7.433) a tribe's king, killed by one with a sworn captain to crown: the seat is theirs, the camp stands
 			return;
@@ -802,8 +804,8 @@ public final class Camps {
 		clearCamp(level, chief, campId, source.getEntity() instanceof ServerPlayer p ? p : null);
 	}
 
-	/** A live handover also breaks the camp, without awarding a slain chief's trophies. */
-	static void clearCamp(ServerLevel level, LivingEntity chief, int campId, @Nullable ServerPlayer killer) {
+	/** A live handover also breaks the camp, without awarding a slain chief's trophies (with no {@code chief} about: a raid won unseen). */
+	static void clearCamp(ServerLevel level, @Nullable LivingEntity chief, int campId, @Nullable ServerPlayer killer) {
 		MinecraftServer server = level.getServer();
 		Faction camp = Factions.get(server, campId);
 		if (camp == null || camp.fallen() || camp.type() != FactionType.BARBARIAN) {
@@ -817,7 +819,7 @@ public final class Camps {
 			camp.name(),
 			killer == null ? Component.translatable("message.jaymoskingdoms.someone") : killer.getDisplayName()).withStyle(ChatFormatting.GOLD));
 		if (killer != null) {
-			List<ServerPlayer> heroes = new ArrayList<>(Raids.players(level, chief.blockPosition(), HELPER_RANGE));
+			List<ServerPlayer> heroes = new ArrayList<>(Raids.players(level, chief != null ? chief.blockPosition() : killer.blockPosition(), HELPER_RANGE));
 			heroes.remove(killer);
 			for (Faction f : Factions.all(server)) {
 				if (f.fallen() || f.type() == FactionType.BARBARIAN) {
