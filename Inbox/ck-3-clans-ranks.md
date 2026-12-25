@@ -9,7 +9,7 @@ pr:
 
 # ck-3: the two clans and their ranks (picks k1, k2, cr3)
 
-**Order:** step 3 of 7. ON HOLD till ck-2 merges.
+**Order:** step 3 of 7. ON HOLD till ck-2b merges.
 
 ## Scope
 - Two Blossom realms on Mohknee from his Yakedo (red, friendly to strangers) and Yugure (black, hostile): **our own
@@ -31,4 +31,4 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
-- 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms). Not for Andy.
+- 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.

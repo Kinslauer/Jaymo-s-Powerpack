@@ -23,7 +23,9 @@ forum whether his work could come to Java. Pick page: https://claude.ai/artifact
   Magistu's own Java mod instead, ck-1). Its eastern and steppe half (samurai and ashigaru armour, kabuto and menpo
   variants, katana, tachi, odachi, wakizashi, ninjato, naginata, yari, jian, dao, dadao, sai, bo staff, Mongol, Saracen,
   Mamluk, Chinese mountain-pattern armour, ninja armour, travellers' robes) is NOT in Magistu's Java mod, and we don't
-  know whether it is theblackchimera's or iPuchinin's. **Don't port those until Andy confirms with him.** The pieces
+  know whether it is theblackchimera's or iPuchinin's. **Confirmed 2026-12-25:** "They are all definitely mine ... iPuch
+  entrusted all those rights to me." They come in as ck-2b. The Bedrock-only medieval extras (royal helms, arming
+  sword, bardiche, coloured surcoats/cloaks/brigandines) weren't asked about and stay out. The pieces
   that ship inside Chimera's Knights (its RP has its own samurai armour, jinbaori, kabuto, masks) are covered.
 
 ## Where the files are
@@ -90,7 +92,8 @@ steel scrap/molten steel and damage numbers are skipped. The named monk model is
 
 1. `ck-1-epic-knights-java` (Powers/pack build): open now.
 2. `ck-2-armour-masks-banners` (Kingdoms) + his credit: open now (different mod from ck-1).
-3. `ck-3-clans-ranks` (Kingdoms): ON HOLD till ck-2 merges.
+2b. `ck-2b-eastern-gear` (Kingdoms): ON HOLD till ck-2 merges.
+3. `ck-3-clans-ranks` (Kingdoms): ON HOLD till ck-2b merges.
 4. `ck-4-land-blocks-animals` (Kingdoms): ON HOLD till ck-3 merges.
 5. `ck-5-places` (Kingdoms): ON HOLD till ck-4 merges.
 6. `ck-6-patrols-ronin-bandits-monks` (Kingdoms): ON HOLD till ck-5 merges.
