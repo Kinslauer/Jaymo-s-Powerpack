@@ -1639,3 +1639,18 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-2b-eastern-gear: No visible work had occurred for thirty minutes.
 - 2026-12-25 cr-4-dodge-dash: The claim was handed back to open status.
 - 2026-12-25 cr-4-dodge-dash: It had no sign of work for 30 minutes.
+- 2026-12-25 ck-2b-eastern-gear: WeaponKind results and wishes for cr-4 are in the PR.
+- 2026-12-25 ck-2b-eastern-gear: Game tests for Kingdoms and Powers all pass.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 waits for Andy's say before merging.
+- 2026-12-25 cr-4-dodge-dash: Conflicts exist with #4125 involving Swing, FightModules, Guard, BladeSweep, SwingAnim, JaymosPowers, gen_fight_clips.py, and fabric.mod.json.
+- 2026-12-25 cr-4-dodge-dash: Local game tests require the kitchen/ folder built first because the existing Kitchen jar in libs/ is too old.
+- 2026-12-25 cr-4-dodge-dash: One Kingdoms test failed locally with an unproven cause: SnowTownTests.theMidwinterFightPaysTheLastStanding.
+- 2026-12-25 armour-loadouts-solmeri: EasternWear already dresses guards in cherry, savanna, desert, and badlands patterns.
+- 2026-12-25 armour-loadouts-solmeri: Mountain pattern armour, ninja clothes, and various helms remain unworn by any guard.
+- 2026-12-25 armour-loadouts-solmeri: No guard currently carries the new weapons or bows either.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was opened for the eastern gear and medieval extras.
+- 2026-12-25 ck-2b-eastern-gear: It remains unmerged pending Andy's approval for lore and fit checks.
+- 2026-12-25 ck-2b-eastern-gear: Several potential conflicts exist with existing MCA bodies and Java patterns.
+- 2026-12-25 cr-4-dodge-dash: Powers game tests 210 of 210.
+- 2026-12-25 cr-4-dodge-dash: One Kingdoms test failed locally with an unproven cause.
+- 2026-12-25 cr-4-dodge-dash: Merge waits on Andy to answer eight questions.
