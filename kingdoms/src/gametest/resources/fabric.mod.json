@@ -46,7 +46,8 @@
 			"com.jaymoskingdoms.SnowPlayTests",
 			"com.jaymoskingdoms.SnowTownTests",
 			"com.jaymoskingdoms.RisenBodiesTests",
-			"com.jaymoskingdoms.SkeletonArrowsTests"
+			"com.jaymoskingdoms.SkeletonArrowsTests",
+			"com.jaymoskingdoms.BoneBodiesTests"
 		]
 	},
 	"mixins": [

@@ -38,6 +38,8 @@ public final class QuiverLayer {
 	static final float ACROSS = 0.0F, DOWN = 5.5F, OUT = 2.6F, SIZE = 0.75F, SLANT = 0.0F;
 	/** An NPC archer's: over the left shoulder (model pixels across, to the body's left), tipped out a little (degrees). */
 	static final float NPC_ACROSS = 2.0F, NPC_SLANT = 15.0F;
+	/** How much further out it sits over a hide on the back ({@link BoneBodyLayer#cloaked}). */
+	static final float CLOAK = 2.0F;
 
 	/** On an NPC archer's render state: the quiver it wears ({@link #extract}). */
 	static final RenderStateDataKey<ItemStack> WORN = RenderStateDataKey.create(() -> "jaymoskingdoms:npc_quiver");
@@ -116,7 +118,8 @@ public final class QuiverLayer {
 			poseStack.pushPose();
 			model.root().translateAndRotate(poseStack);
 			model.body.translateAndRotate(poseStack);
-			poseStack.translate((npc ? NPC_ACROSS : ACROSS) / 16.0F, DOWN / 16.0F, OUT / 16.0F);
+			poseStack.translate((npc ? NPC_ACROSS : ACROSS) / 16.0F, DOWN / 16.0F,
+				(this.skeleton && BoneBodyLayer.cloaked(state) ? OUT + CLOAK : OUT) / 16.0F);
 			// a back broadened by Might keeps the quiver its own shape
 			StrongBodyLook.back(state, poseStack);
 			// upright item space, flat against the back; the sprite already runs corner to corner

@@ -545,6 +545,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DeadEyes.register();
 		// and the pieces of those that rose in a body of their own (the Gravebound, the Starveling, the Fallen Soldier)
 		RisenBodyLayer.register();
+		BoneBodyLayer.register();
 		TissouPack.register();
 		// (0.7.490) the Beastfolk's ears, tails, wings and legs, the fae's wings and sprigs (players and villagers)
 		BeastParts.register();

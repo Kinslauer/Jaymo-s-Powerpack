@@ -2014,6 +2014,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		RisenLooks.register();
 		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
 		RisenBodies.register();
+		BoneBodies.register();
 		// the Awakening picks: the Warding Hush (the Lantern Warden's, and a scroll) and Rot (the Ash Whisperer's)
 		HushWard.register();
 		// chat, toasts and advancement lines wait till a joining player can see the world
