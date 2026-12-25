@@ -7,7 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and sol…
-- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
 - [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
@@ -27,7 +26,7 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
