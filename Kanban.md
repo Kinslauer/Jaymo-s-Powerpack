@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:58). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,6 +24,7 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · 💻 Odysseus · #4163 · in-review
 - [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · #4165 · in-review
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · in-review
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
