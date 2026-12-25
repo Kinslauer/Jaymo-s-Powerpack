@@ -42,8 +42,12 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
 	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
-	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'outlaw', 'broke_out', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),
+	# RopeMarks: what's said of the marks by tone, and what raiders have against you (LINES = 3)
+	('story.jaymoskingdoms.marks.{0}.{1}', [['kind', 'hard', 'plain', 'child'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.marks.{0}', [['wrists', 'ankle']]),
+	('story.jaymoskingdoms.foe.{0}.{1}', [['camp', 'raid', 'rescue'], ['0', '1', '2']]),
 	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
 	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
 		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),

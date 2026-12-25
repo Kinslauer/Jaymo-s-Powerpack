@@ -63,6 +63,12 @@ final class StoryRemarks {
 					break;
 				}
 			}
+			if (Mentions.due(player, level.getGameTime()) && RopeMarks.shows(player)) {
+				// (nobody grown had anything to say: a child asks what grown folk don't)
+				level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(RANGE), v -> v.isBaby() && v.isAlive() && !v.isSleeping()
+					&& !Outlaws.is(v) && v.hasLineOfSight(player)).stream().filter(v -> Mentions.may(level, v, player)).findFirst()
+					.ifPresent(v -> marks(level, player, v));
+			}
 		}
 	}
 
@@ -90,7 +96,7 @@ final class StoryRemarks {
 		}
 		Next next = next(level, player, who, calm);
 		if (next == null) {
-			return false;
+			return calm && !Deeds.owes(level, player) && marks(level, player, who);
 		}
 		List<Component> ways = new ArrayList<>(PlayerStory.wordings(level, player, who, next.chapter(), next.step()));
 		ways.removeIf(w -> Mentions.again(player, w));
@@ -108,7 +114,24 @@ final class StoryRemarks {
 		return true;
 	}
 
-	/** The latest chapter {@code who} knows of and could bring up now; one nobody has brought up yet comes first. Null if none. */
+	/** {@code who} speaks of the marks they see on {@code player} ({@link RopeMarks}), if there are any they haven't spoken of. */
+	private static boolean marks(ServerLevel level, ServerPlayer player, LivingEntity who) {
+		List<Component> ways = new ArrayList<>(RopeMarks.remark(player, who));
+		ways.removeIf(w -> Mentions.again(player, w));
+		if (ways.isEmpty()) {
+			return false;
+		}
+		Component words = ways.get(who.getRandom().nextInt(ways.size()));
+		Speech.sayTo(level, who, player, words, Speech.WHITE);
+		RopeMarks.spoke(player, who);
+		Mentions.made(level, who, player, words);
+		return true;
+	}
+
+	/**
+	 * The latest chapter {@code who} knows of and could bring up now; one nobody has brought up yet comes first, then one who went
+	 * back for the others ({@link PlayerStory.Kind#RESCUER}). Null if none.
+	 */
 	private static @Nullable Next next(ServerLevel level, ServerPlayer player, LivingEntity who, boolean calm) {
 		long now = level.getGameTime();
 		Next best = null;
@@ -116,7 +139,8 @@ final class StoryRemarks {
 		for (int i = story.size() - 1; i >= 0; i--) {
 			PlayerStory.Chapter c = story.get(i);
 			boolean news = c.said() < 0L;
-			if (best != null && !news || !news && (!calm || now - c.said() < AGAIN)) {
+			boolean leads = c.type() == PlayerStory.Kind.RESCUER;
+			if (best != null && !news && !leads || !news && (!calm || now - c.said() < AGAIN)) {
 				continue;
 			}
 			PlayerStory.Step step = PlayerStory.knows(level, player, who, c);

@@ -705,7 +705,7 @@ public final class LifeAims {
 		}
 		// (0.7.419) a road deed: someone saw their aim through
 		RoadDeeds.done(player, "aim.done");
-		PlayerStory.add(player, PlayerStory.Kind.AIM, life.aim(), null);
+		PlayerStory.add(player, road == Start.CAPTIVE || road == Start.CHAINED ? PlayerStory.Kind.RESCUER : PlayerStory.Kind.AIM, life.aim(), null);
 		LifeStory.Terms terms = LifeStory.terms(road);
 		if (terms.mark() == LifeStory.Mark.VERY_HARD || terms.mark() == LifeStory.Mark.CRUEL) {
 			RoadDeeds.done(player, "rise." + life.aim());

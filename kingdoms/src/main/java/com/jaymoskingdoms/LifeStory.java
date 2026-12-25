@@ -1183,6 +1183,7 @@ public final class LifeStory {
 
 	static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::hunt);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> huntedStill(server, handler.player));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::nobleTitles);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HUNTS.clear();
@@ -2222,6 +2223,9 @@ public final class LifeStory {
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player)
 			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id()
 			: landed == Start.HONOR_SQUIRE && HonorCity.realm(player.level().getServer()) instanceof Faction city ? city.id() : -1);
+		if (landed == Start.CAPTIVE) {
+			RopeMarks.slipped(player, hunt != null ? hunt.camp() : -1, false);
+		}
 		// (Andy's pick, 2026-12-08) chained, an escaped captive or in the cells: old wounds, already bandaged and healing
 		CaptiveCare.oldWounds(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player) : -1, roadRealm);
@@ -2626,7 +2630,7 @@ public final class LifeStory {
 					place = camp.seat();
 					to = by.to();
 					if (to != null) {
-						HUNTS.put(player.getUUID(), new Hunt(camp.id(), server.getTickCount() + HUNT_TICKS));
+						hunted(server, player, camp.id());
 						// (Andy's survival picks, 2026-12-21: "The escape is always at night") the camp's sleepers don't join the
 						// hunt, and the dark hides one crouched (CampChase#hidden)
 						StoryBegin.wakeAtNight(player);
@@ -2977,7 +2981,7 @@ public final class LifeStory {
 			to = null;
 			place = null;
 			StoryHomes.clear(player);
-			HUNTS.remove(player.getUUID());
+			endHunt(player);
 		}
 		Start landed = start;
 		// (Deck crash 2026-11-13 10:12) the land the start looked at isn't made yet: it's made in the background while they
@@ -2993,7 +2997,7 @@ public final class LifeStory {
 			// player chooses it (the skip load button, StoryBegin); looked for again from a new point (Departure#elsewhere)
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) found no place: none in reach of {}, {}", player.getName().getString(), start, spawn.getX(), spawn.getZ());
 			StoryHomes.clear(player);
-			HUNTS.remove(player.getUUID());
+			endHunt(player);
 			return null;
 		}
 		if (to == null) {
@@ -4650,12 +4654,15 @@ public final class LifeStory {
 	private record Hunt(int camp, long until) {
 	}
 
-	/** Who's being hunted by the camp they escaped (kept only while the server runs: a day is short). */
+	/** On a hunted player: the camp, and the game time it gives up. Saved, so a restart doesn't call the camp off ({@link #huntedStill}). */
+	private static final AttachmentType<List<Long>> HUNTED = AttachmentRegistry.create(JaymosKingdoms.id("story_hunted"),
+		builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
+	/** Who's being hunted by the camp they escaped, while the server runs. */
 	private static final java.util.Map<java.util.UUID, Hunt> HUNTS = new java.util.HashMap<>();
 
 	/** (0.7.412) {@code player} slipped their shackles: camp {@code camp} hunts them from now for the day. */
 	static void startHunt(MinecraftServer server, ServerPlayer player, int camp) {
-		HUNTS.put(player.getUUID(), new Hunt(camp, server.getTickCount() + HUNT_TICKS));
+		hunted(server, player, camp);
 		// ((Andy, 2026-12-03) and a tracking party sets out on their trail, the watch beast leading: CampChase)
 		CampChase.start(player, camp);
 	}
@@ -4663,6 +4670,27 @@ public final class LifeStory {
 	/** {@code player}'s camp gives up hunting them (its trackers went home: {@link CampChase}). */
 	static void endHunt(ServerPlayer player) {
 		HUNTS.remove(player.getUUID());
+		player.removeAttached(HUNTED);
+	}
+
+	/** Camp {@code camp} is out to get {@code player} back, from now for the day. */
+	private static void hunted(MinecraftServer server, ServerPlayer player, int camp) {
+		HUNTS.put(player.getUUID(), new Hunt(camp, server.getTickCount() + HUNT_TICKS));
+		player.setAttached(HUNTED, List.of((long)camp, player.level().getGameTime() + HUNT_TICKS));
+	}
+
+	/** {@code player} is back (from a restart, or having left): their camp takes up the hunt it hadn't given up. */
+	private static void huntedStill(MinecraftServer server, ServerPlayer player) {
+		List<Long> hunt = player.getAttached(HUNTED);
+		if (hunt == null || hunt.size() != 2 || HUNTS.containsKey(player.getUUID())) {
+			return;
+		}
+		long left = hunt.get(1) - player.level().getGameTime();
+		if (left <= 0L || left > HUNT_TICKS) {
+			player.removeAttached(HUNTED);
+			return;
+		}
+		HUNTS.put(player.getUUID(), new Hunt(hunt.get(0).intValue(), server.getTickCount() + left));
 	}
 
 	/**
