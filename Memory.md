@@ -1508,3 +1508,14 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cleave-port: Added the air_combat module switch to FightModules for the new clips.
 - 2026-12-25 ck-2-armour-masks-banners: The status changed from claimed to in-review.
 - 2026-12-25 ck-2-armour-masks-banners: No other facts were added to the note.
+- 2026-12-25 cleave-port: Players gain Cleave's Rising launch, Aerial slash, and Plunge slam behind air_combat in fight.properties.
+- 2026-12-25 cleave-port: Shift+attack triggers Rising on ground and Plunge in mid-air, while mid-air click handles the Aerial slash.
+- 2026-12-25 cleave-port: Three new AirFightTests pass, though the moves remain unplayed in-game pending flight or double jump.
+- 2026-12-25 crude-log-hook-art: STATUS changed from open to claimed.
+- 2026-12-25 crude-log-hook-art: No other facts were added to the note.
+- 2026-12-25 ihg-hair-models-1: STATUS changed from open to claimed.
+- 2026-12-25 ihg-hair-models-1: No other facts were added to the note.
+- 2026-12-25 rpg-classes-models: Duet thread claimed the task for building in waves.
+- 2026-12-25 rpg-classes-models: One Kingdoms PR is being built per set.
+- 2026-12-25 zombie-model: The status changed from open to claimed.
+- 2026-12-25 zombie-model: No other facts were added to the note.
