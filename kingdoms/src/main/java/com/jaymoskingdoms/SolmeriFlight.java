@@ -60,6 +60,14 @@ public final class SolmeriFlight {
 	public static final float THROTTLE_UP = 0.017F, THROTTLE_DOWN = 0.034F;
 	/** Sonic speed from this throttle on; the boom as it passes this; blocks break ahead from this. */
 	public static final float SONIC_AT = 0.8F, BOOM_AT = 0.6F, DRILL_AT = 0.6F;
+	/**
+	 * (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", "Keep short flights, slower") one born to
+	 * the blood flies weak until their gold reaches the forearm: the throttle stops at this, short of the boom, sonic speed and
+	 * smashing through walls ({@link #most}), and the top speed is cut as their blows are by the early weakness, to 60% at level 1
+	 * and whole by level 20 ({@link #top}). Their flights stay short till then, as before ({@link GravitasPlayers#FREE}).
+	 */
+	public static final float WEAK_MOST = 0.55F, WEAK_SLOW = 0.4F;
+	public static final int WEAK_UNTIL = 2;
 	/** Sneak locks the throttle only above this (below it, Sneak sinks). */
 	public static final float LOCK_FROM = 0.2F;
 	/** Top speed, blocks a tick, by how far the plates reach (hands to shoulder). Viltrumite Flight's 9 is the shoulder's. */
@@ -151,9 +159,15 @@ public final class SolmeriFlight {
 		return throttle >= SONIC_AT ? 3 : throttle > 0.0F ? 2 : 1;
 	}
 
-	/** The top speed (blocks a tick) for {@code e}'s plates. */
+	/** The top speed (blocks a tick) for {@code e}'s plates; one of the blood slower while their early weakness lasts. */
 	public static float top(Player e) {
-		return TOP[Mth.clamp(Gravitas.steady(e), 0, TOP.length - 1)] * HeritagePaths.sails(e);
+		float top = TOP[Mth.clamp(Gravitas.steady(e), 0, TOP.length - 1)] * HeritagePaths.sails(e);
+		return Heritage.of(e) == Heritage.Kind.SOLMERI ? top * (1.0F - WEAK_SLOW * (float)Heritage.greenLeft(e)) : top;
+	}
+
+	/** The most {@code e}'s throttle opens: short of the boom for one of the blood whose gold is below the forearm. */
+	public static float most(Player e) {
+		return Heritage.of(e) == Heritage.Kind.SOLMERI && Gravitas.steady(e) < WEAK_UNTIL ? WEAK_MOST : 1.0F;
 	}
 
 	/**
@@ -197,7 +211,7 @@ public final class SolmeriFlight {
 		if (!GravitasPlayers.flying(player)) {
 			packed = 0;
 		}
-		int clean = Mth.clamp(packed & 0xFF, 0, 255) | packed & LOCKED;
+		int clean = Mth.clamp(packed & 0xFF, 0, Math.round(255 * most(player))) | packed & LOCKED;
 		if (player.getAttachedOrElse(STATE, 0) != clean) {
 			player.setAttached(STATE, clean);
 		}
