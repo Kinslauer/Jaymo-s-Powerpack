@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,8 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and sol…
-- [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
-- [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
@@ -26,7 +24,7 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
+3 waiting for a bot, 4 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 

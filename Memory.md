@@ -1665,3 +1665,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-2b-eastern-gear: The task moved to Inbox/Done status.
 - 2026-12-25 ck-3-clans-ranks: The ck-2b task was merged and claimed by the cloud Epic Knights thread.
 - 2026-12-25 ck-3-clans-ranks: The armour-loadouts-solmeri branch stays on hold until ck-2b fully merges.
+- 2026-12-25 ck-4-land-blocks-animals: Converted 28 natural mcstructure templates to Java NBT.
+- 2026-12-25 ck-4-land-blocks-animals: Added five biomes, fir wood set, dark bamboo, pampas grass, and bear meat.
+- 2026-12-25 ck-4-land-blocks-animals: Introduced Great Bear with cubs and the Clan Charger war horse breed.
+- 2026-12-25 ck-4-land-blocks-animals: Status changed from blocked to claimed.
+- 2026-12-25 ck-4-land-blocks-animals: No other facts were added to the note.
+- 2026-12-25 ck-5-places: The status changed from blocked to claimed.
+- 2026-12-25 ck-5-places: No other facts were added to the report.
+- 2026-12-25 ck-5-places: The task remains otherwise unchanged.
