@@ -19136,3 +19136,9 @@ Not tested in game.
 
 - The ] wheel's Pull out used to draw any arrow out whole 3 times in 4. One shot by a skeleton wearing a quiver (Jaymo's Kingdoms marks them) now always snaps on the way; every other arrow does as before. With some of each in you, those come out first.
 - Built; not played. Classes: BrittleArrows, BrittleArrowMixin, TakenCare; game tests: PulledArrowTests.
+
+## 0.38.40 (2026-12-25): Epic Knights at the Smithing Anvil (#4121)
+
+- **Smithing** brings Magistu's Epic Knights to the pack. Hammer out metal weapons, shields and armour at the Smithing Anvil. A shortsword takes two hot ingots and a knight's breastplate takes eight steel.
+- **Metals** use the same tin, bronze, silver and steel as the rest of the forge. Reclaim steel nuggets from worn gear in the blast furnace. Folded steel still comes from iron sand.
+- EpicKnightsForging supplies the patterns and loads the recipe overrides. Built without a playtest.

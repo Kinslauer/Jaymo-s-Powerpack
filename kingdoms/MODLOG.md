@@ -31046,3 +31046,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Their arrows stick where they hit, as any arrow does. Go to pick one up off the ground and it snaps, with a crack and a few splinters, instead of lying there out of reach. Pulled out of a corpse, or out of yourself (with Jaymo's Powers), it always snaps too.
 - A skeleton without a quiver is as it was: its arrows can be picked up and pulled out.
 - Built; not played. Classes: MobAmmo, SnappingArrowMixin; game tests: SkeletonArrowsTests.
+
+## 0.25.87 (2026-12-25): Epic Knights for the realms (#4121)
+
+- **Folk** can wear their existing Epic Knights outfits now that the pack includes the mod. Checked the equipment names in KnightsCompat against the linked build. Slavic Armory remains optional.
+- No in-game outfit check.
