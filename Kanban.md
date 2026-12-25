@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · claimed
 
 
 ## In review
@@ -24,6 +23,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · codex-ck-1 · #4121 · in-review
 - [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · #4123 · in-review
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
+- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · in-review
 - [ ] [[Agents/interact-reach|interact-reach]] · 💻 Odysseus · #3963 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
