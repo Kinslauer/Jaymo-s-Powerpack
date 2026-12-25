@@ -160,6 +160,54 @@ def look_boxes(scene, look, tex, over=(1.22, 1.04, 1.5)):
 		walk(part, frame_of("body"))
 
 
+def held_model(scene, elements, img, frame):
+	"""A cube item model's elements (16 to a block, y up) drawn through `frame` from model space."""
+	a = np.asarray(img.convert("RGBA"))
+	k = a.shape[1] / 16
+	for e in elements:
+		(x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+		turn = lambda q: q
+		if "rotation" in e:
+			r = e["rotation"]
+			org, m = np.array(r["origin"], float), rot([r["angle"] if r["axis"] == ax else 0 for ax in "xyz"])
+			turn = lambda q, org=org, m=m: org + m @ (q - org)
+		corner = {"south": ((x0, y1, z1), (x1, y1, z1), (x0, y0, z1)), "north": ((x1, y1, z0), (x0, y1, z0), (x1, y0, z0)), "west": ((x0, y1, z0), (x0, y1, z1), (x0, y0, z0)),
+			"east": ((x1, y1, z1), (x1, y1, z0), (x1, y0, z1)), "up": ((x0, y1, z0), (x1, y1, z0), (x0, y1, z1)), "down": ((x0, y0, z1), (x1, y0, z1), (x0, y0, z0))}
+		for face, spec in e["faces"].items():
+			u0, v0, u1, v1 = (c * k for c in spec["uv"])
+			t = a[int(min(v0, v1)):max(int(np.ceil(max(v0, v1))), int(min(v0, v1)) + 1), int(min(u0, u1)):max(int(np.ceil(max(u0, u1))), int(min(u0, u1)) + 1)]
+			t = t[:, ::-1] if u1 < u0 else t
+			t = t[::-1] if v1 < v0 else t
+			p0, p1, p2 = (frame(turn(np.array(c, float))) for c in corner[face])
+			n = scene.m @ np.cross(p1 - p0, p2 - p0)
+			n = n / (np.linalg.norm(n) or 1)
+			light = 1.0 if e.get("light_emission") else 0.62 + 0.38 * max(0.0, float(np.dot(-n if n[2] > 0 else n, np.array([-0.35, -0.75, -0.55]) / 0.995)))
+			scene.quad(p0, p1 - p0, p2 - p0, t, light)
+
+
+HANDHELD = {"thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]}}
+
+
+def in_hand(display=None, left=False):
+	"""From an item model's space to the figure's, as ItemInHandLayer puts it in the right (or left) hand."""
+	d = (display or HANDHELD)
+	t = d.get("thirdperson_lefthand") if left else None
+	t = t or d["thirdperson_righthand"]
+	r, tr, sc = list(t["rotation"]), list(t["translation"]), np.array(t["scale"], float)
+	if left:
+		r, tr = [r[0], -r[1], -r[2]] if "thirdperson_lefthand" not in d else r, [-tr[0], tr[1], tr[2]] if "thirdperson_lefthand" not in d else tr
+	# the game turns x, then y, then z about fixed axes of the hand (a quaternion rotationXYZ)
+	a, b, c = (math.radians(v) for v in r)
+	mx = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+	my = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+	mz = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
+	m = mx @ my @ mz
+	arm = frame_of("left_arm" if left else "right_arm")
+	flip = rot((-90, 0, 0)) @ rot((0, 180, 0))
+	side = -1 if left else 1
+	return lambda q: arm(flip @ (np.array([side * 1.0, 2.0, -10.0]) + np.array(tr, float) + m @ (sc * (q - 8.0))))
+
+
 def views(worn, legs, raised=(), scale=8, yaws=(28, 205), pitch=12, size=None, extra=None):
 	size = size or (int(30 * scale), int(43 * scale))
 	out = Image.new("RGBA", (size[0] * len(yaws), size[1]), (0, 0, 0, 0))

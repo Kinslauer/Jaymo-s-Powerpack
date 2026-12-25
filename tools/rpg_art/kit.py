@@ -326,3 +326,174 @@ def raised_table(entries):
 	table.update({f"{NS}:{k}": list(v) for k, v in entries.items()})
 	with open(path, "w", encoding="utf-8", newline="\n") as f:
 		f.write("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(table[k])}" for k in sorted(table)) + "\n}\n")
+
+
+# ---- pictures drawn from shapes (skill icons) -------------------------------------------------------------------------------
+
+class Pic:
+	"""A 16x16 picture built from shapes, each in one letter; later shapes lie over earlier ones. A pixel belongs to a shape when
+	its middle does, so edges stay hard."""
+
+	def __init__(self, *ramps):
+		self.ramps, self.g = ramps, {}
+
+	def fill(self, letter, inside):
+		for y in range(16):
+			for x in range(16):
+				if inside(x + 0.5, y + 0.5):
+					self.g[(x, y)] = letter
+		return self
+
+	def disc(self, letter, cx, cy, r, ry=None):
+		ry = ry or r
+		return self.fill(letter, lambda x, y: ((x - cx) / r) ** 2 + ((y - cy) / ry) ** 2 <= 1)
+
+	def ring(self, letter, cx, cy, r, w=1.0, a0=0, a1=360, ry=None):
+		"""An arc `w` wide from angle a0 to a1 (degrees, clockwise from three o'clock)."""
+		k = r / (ry or r)
+
+		def inside(x, y):
+			dx, dy = x - cx, (y - cy) * k
+			a = math.degrees(math.atan2(dy, dx)) % 360
+			return abs(math.hypot(dx, dy) - r) <= w / 2 and ((a - a0) % 360) <= (a1 - a0)
+		return self.fill(letter, inside)
+
+	def line(self, letter, x0, y0, x1, y1, w=1.0, w1=None):
+		"""A stroke from `w` wide at its start to `w1` at its end."""
+		dx, dy = x1 - x0, y1 - y0
+		n = dx * dx + dy * dy or 1
+		w1 = w if w1 is None else w1
+
+		def inside(x, y):
+			t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / n))
+			return math.hypot(x - x0 - t * dx, y - y0 - t * dy) <= (w + (w1 - w) * t) / 2
+		return self.fill(letter, inside)
+
+	def path(self, letter, points, w=1.0, w1=None):
+		w1 = w if w1 is None else w1
+		n = len(points) - 1
+		for i in range(n):
+			self.line(letter, *points[i], *points[i + 1], w + (w1 - w) * i / n, w + (w1 - w) * (i + 1) / n)
+		return self
+
+	def poly(self, letter, points):
+		def inside(x, y):
+			hit, j = False, len(points) - 1
+			for i, (xi, yi) in enumerate(points):
+				xj, yj = points[j]
+				if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+					hit = not hit
+				j = i
+			return hit
+		return self.fill(letter, inside)
+
+	def dots(self, letter, *points):
+		for x, y in points:
+			if 0 <= x < 16 and 0 <= y < 16:
+				self.g[(x, y)] = letter
+		return self
+
+	def stamp(self, x0, y0, grid):
+		for j, line in enumerate(grid):
+			for i, ch in enumerate(line):
+				if ch != ".":
+					self.dots(ch, (x0 + i, y0 + j))
+		return self
+
+	def clear(self, *points):
+		for p in points:
+			self.g.pop(p, None)
+		return self
+
+	def outline(self, letter="0", only=None):
+		"""Rings the picture so far (or just the pixels in `only`'s letters) in one letter."""
+		edge = set()
+		for (x, y), ch in self.g.items():
+			if only and ch not in only:
+				continue
+			for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+				p = (x + dx, y + dy)
+				if p not in self.g and 0 <= p[0] < 16 and 0 <= p[1] < 16:
+					edge.add(p)
+		for p in edge:
+			self.g[p] = letter
+		return self
+
+	def shade(self, letters, lit=1, dark=1):
+		"""Lights a shape's upper-left rim and darkens its lower-right rim by whole steps (before its outline goes on)."""
+		mine = {p for p, ch in self.g.items() if ch in letters}
+		out = {}
+		for x, y in mine:
+			n, s = LETTERS[self.g[(x, y)]]
+			up = (x - 1, y) not in mine or (x, y - 1) not in mine
+			low = (x + 1, y) not in mine or (x, y + 1) not in mine
+			s += lit if up and not low else -dark if low and not up else 0
+			out[(x, y)] = ("0123456", "abcdefg", "hijklmn", "ABCDEFG", "HIJKLMN")[n][max(1, min(6, s))]
+		self.g.update(out)
+		return self
+
+	def image(self):
+		img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+		for p, ch in self.g.items():
+			img.putpixel(p, ink(ch, self.ramps))
+		return img
+
+
+# ---- held in 3D ----------------------------------------------------------------------------------------------------------------
+
+FLAT = ["gui", "ground", "fixed", "on_shelf"]
+
+
+def flat_model(name, parent="minecraft:item/handheld"):
+	dump(os.path.join(KINGDOMS, "models", "item", name + ".json"), {"parent": parent, "textures": {"layer0": f"{NS}:item/{name}"}})
+
+
+def flat_item(name):
+	"""One flat picture everywhere, in the hand too, as the game's own tools are."""
+	flat_model(name)
+	dump(os.path.join(KINGDOMS, "items", name + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
+
+
+def held(name):
+	"""The item's definition: its flat picture in the inventory, on the ground and in frames, <name>_held in the hand."""
+	dump(os.path.join(KINGDOMS, "items", name + ".json"), {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+		"cases": [{"when": FLAT, "model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}}],
+		"fallback": {"type": "minecraft:model", "model": f"{NS}:item/{name}_held"}}})
+
+
+def voxels(name, img, depth, parent="minecraft:item/handheld", display=None, glow=None):
+	"""<name>_held: the picture with body, every pixel as thick as depth(x, y) says (0 leaves it out), the picture's own texture on it,
+	as tools/gen_held_3d.py does the game's tools. glow(x, y) gives a pixel its own light (0-15)."""
+	elements = []
+	for y in range(16):
+		x = 0
+		while x < 16:
+			d = depth(x, y) if img.getpixel((x, y))[3] else 0
+			if not d:
+				x += 1
+				continue
+			g, x0 = glow(x, y) if glow else 0, x
+			while x < 16 and img.getpixel((x, y))[3] and depth(x, y) == d and (glow(x, y) if glow else 0) == g:
+				x += 1
+			uv = [x0, y, x, y + 1]
+			face = {"south": uv, "north": [x, y, x0, y + 1], "up": uv, "down": uv, "west": [x0, y, x0 + 1, y + 1], "east": [x - 1, y, x, y + 1]}
+			e = {"from": [x0, 15 - y, round(8 - d / 2, 3)], "to": [x, 16 - y, round(8 + d / 2, 3)],
+				"faces": {k: {"uv": v, "texture": "#l"} for k, v in face.items()}}
+			if g:
+				e["light_emission"] = g
+			elements.append(e)
+	model = {"parent": parent, "textures": {"l": f"{NS}:item/{name}", "particle": f"{NS}:item/{name}"}, "gui_light": "front"}
+	if display:
+		model["display"] = display
+	write_model(name + "_held", model, elements)
+	held(name)
+	return elements
+
+
+def write_model(name, model, elements):
+	"""A cube model, one element to a line."""
+	head = json.dumps(model, indent=1)[:-2]
+	path = os.path.join(KINGDOMS, "models", "item", name + ".json")
+	os.makedirs(os.path.dirname(path), exist_ok=True)
+	with open(path, "w", encoding="utf-8", newline="\n") as f:
+		f.write(head + ',\n "elements": [\n  ' + ",\n  ".join(json.dumps(e) for e in elements) + "\n ]\n}\n")
