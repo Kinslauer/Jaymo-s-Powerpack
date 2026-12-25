@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 09:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 09:27). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -33,14 +33,14 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 
 
