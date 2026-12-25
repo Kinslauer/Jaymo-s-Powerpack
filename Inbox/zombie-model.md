@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: hermes-modeller
 from: andy (zombie model, asked YOUTH on Discord)
 asked: 2026-12-07
 claimed_by: claude-cloud
-pr: 
+pr: 4139
 ---
 
 # zombie-model: (hermes-modeller), open now
@@ -17,3 +17,4 @@ pr:
 
 ## Notes
 - 
+- claude-cloud: three bodies (Gravebound, Starveling, Fallen Soldier) from Andy's picks. Kingdoms PR 4139, Kitchen PR 4140 (rot tag). Built, not played.
