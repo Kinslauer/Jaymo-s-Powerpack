@@ -30662,3 +30662,11 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - The list moves to the right on every talk screen (illager talks, asked-something talks, table talks). New loading hint 448.
 - Classes: TypedLine (guards, set with lead/window, drawSubtitle), DialogueCinematic (subtitle, bars, cut wheel aim, hail cut click), TalkList (right side, pages, Head/Chip, settled), TalkChips (new), McaButtonColumnMixin, McaDialogueBoxMixin, TalkFirst.PER_RING, TalkScreen, IllagerTalkScreen, TableTalkScreen, HailsClient (settle).
 - Built; not played. Draws only while a talk is up (a few quads and text rows a frame); not profiled.
+
+## 0.25.50 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Kingdoms version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.

@@ -5439,3 +5439,11 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - Chopping, carts and stuck arrows know the new Tinkers' blocks, mattocks and arrow shafts.
 - Built; not played.
+
+## 0.10.16 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Kitchen version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
