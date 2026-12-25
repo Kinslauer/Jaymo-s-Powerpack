@@ -1,8 +1,8 @@
 """Draws and writes the art and data for the sorcery picks of Jaymo's Kingdoms
 (kingdoms/src/main/java/com/jaymoskingdoms/SorceryPicks.java and monsters/MadeBrute.java):
 
-* the three scrolls' 16x16 item art (Bulwark, Tide Pearl, Harrying Gale), their item models and definitions;
-* the skill-bar icons and Spell Engine spell files of the three spells (data/jaymoskingdoms/spell/sorc_<spell>.json);
+* the three scrolls' item models and definitions (Bulwark, Tide Pearl, Harrying Gale), and the three spells' Spell Engine files
+  (data/jaymoskingdoms/spell/sorc_<spell>.json); their pictures are drawn by tools/rpg_art/spells.py;
 * the stitched page's item art, model and definition (the item that teaches the rite);
 * the made brute's three skins (the ogre's body, recoloured: a villager's, an illager's and a witch's) in
   textures/entity/legend/ogre_made_<n>.png.
@@ -29,17 +29,7 @@ def rgb(h):
 
 
 OUT = rgb("2e2218")
-EARTH = [rgb("d9b46a"), rgb("b08a4e"), rgb("7a5a30")]
-WATER = [rgb("bfe0ff"), rgb("3f76e4"), rgb("23418f")]
-AIR = [rgb("ffffff"), rgb("dde8f0"), rgb("9fb4c6")]
-SPARK = rgb("ffe27a")
-
-# name -> (palette, hue for the scroll art)
-SPELLS = {
-    "bulwark": (EARTH, 0.09),
-    "tide_pearl": (WATER, 0.60),
-    "harrying_gale": (AIR, 0.52),
-}
+SPELLS = ("bulwark", "tide_pearl", "harrying_gale")
 
 
 def outline(img):
@@ -50,64 +40,6 @@ def outline(img):
             nx, ny = x + dx, y + dy
             if 0 <= nx < 16 and 0 <= ny < 16 and (nx, ny) not in solid:
                 px[nx, ny] = OUT
-
-
-def icon(draw):
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    draw(img.load())
-    outline(img)
-    return img
-
-
-def bulwark(px):
-    # a half-dome of stacked earth with a gate of light in it
-    pal = EARTH
-    for y in range(4, 13):
-        half = int((9 - (12 - y) * 0.0) * 0) + [3, 4, 5, 6, 6, 7, 7, 7, 7][y - 4]
-        for x in range(8 - half, 8 + half):
-            px[x, y] = pal[0] if y < 7 else (pal[1] if y < 10 else pal[2])
-    for x in range(6, 10):
-        for y in range(9, 13):
-            px[x, y] = pal[2] if (x + y) % 2 else rgb("4a3519")
-    for (x, y) in ((7, 3), (8, 3), (4, 5), (11, 5)):
-        px[x, y] = SPARK
-
-
-def tide_pearl(px):
-    # a round pearl with a ring of water round its foot
-    pal = WATER
-    for (x, y) in ((6, 3), (7, 3), (8, 3), (9, 3), (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5),
-                   (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (10, 6), (6, 7), (7, 7), (8, 7), (9, 7)):
-        px[x, y] = pal[0] if (x + y) % 3 else pal[1]
-    px[6, 4] = rgb("ffffff")
-    px[7, 4] = rgb("ffffff")
-    for x in range(2, 14):
-        px[x, 11] = pal[1] if x % 2 else pal[2]
-    for x in range(3, 13):
-        px[x, 12] = pal[2] if x % 2 else pal[1]
-    for x in range(5, 11):
-        px[x, 10] = pal[0] if x % 2 else pal[1]
-
-
-def gale(px):
-    # three curling streaks of wind
-    pal = AIR
-    for i in range(9):
-        px[3 + i, 4] = pal[i % 2]
-    px[12, 5] = pal[1]
-    px[12, 6] = pal[2]
-    px[11, 7] = pal[1]
-    for i in range(10):
-        px[2 + i, 9] = pal[(i + 1) % 2]
-    px[12, 10] = pal[1]
-    px[12, 11] = pal[2]
-    px[11, 12] = pal[1]
-    for i in range(6):
-        px[5 + i, 13] = pal[i % 2]
-    px[4, 12] = pal[2]
-
-
-DRAW = {"bulwark": bulwark, "tide_pearl": tide_pearl, "harrying_gale": gale}
 
 
 def tint(img, hue, sat=1.0, val=1.0):
@@ -126,9 +58,7 @@ def tint(img, hue, sat=1.0, val=1.0):
 
 
 def scrolls():
-    base = Image.open(os.path.join(ASSETS, "textures", "item", "scroll_of_sanctuary.png")).convert("RGBA")
-    for name, (pal, hue) in SPELLS.items():
-        tint(base, hue, 0.9 if name != "harrying_gale" else 0.35, 1.0).save(os.path.join(ASSETS, "textures", "item", "scroll_of_%s.png" % name))
+    for name in SPELLS:
         write(os.path.join(ASSETS, "models", "item", "scroll_of_%s.json" % name),
               json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/scroll_of_%s" % name}}, indent=2) + "\n")
         write(os.path.join(ASSETS, "items", "scroll_of_%s.json" % name),
@@ -137,7 +67,6 @@ def scrolls():
 
 def spells():
     for name in SPELLS:
-        icon(DRAW[name]).save(os.path.join(ASSETS, "textures", "spell", "sorc_%s.png" % name))
         cooldown = {"bulwark": 40, "tide_pearl": 15, "harrying_gale": 20}[name]
         write(os.path.join(DATA, "spell", "sorc_%s.json" % name), json.dumps({
             "school": "spell_power:physical_melee",
