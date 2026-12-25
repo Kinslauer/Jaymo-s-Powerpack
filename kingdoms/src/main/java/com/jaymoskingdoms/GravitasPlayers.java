@@ -169,7 +169,8 @@ public final class GravitasPlayers {
 
 	/** {@code player} has the plates, up to {@code reach} (a Solmeri from birth); as they are if they have them already. */
 	static void born(ServerPlayer player, int reach) {
-		if (Gravitas.of(player) != null) {
+		// (the scourge took it for good: it never comes back in this life)
+		if (Gravitas.of(player) != null || Scourge.burnt(player)) {
 			return;
 		}
 		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(player.getRandom().nextInt(Gravitas.Shape.values().length), reach));
@@ -215,6 +216,7 @@ public final class GravitasPlayers {
 		}
 		LIVE.remove(player.getUUID());
 		player.removeAttached(Gravitas.STATE);
+		Scourge.newLife(player);
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
 		player.removeAttached(Gravitas.GRAVITAS);
@@ -225,6 +227,26 @@ public final class GravitasPlayers {
 		if (own != null) {
 			player.setAttached(Gravitas.GRAVITAS, own);
 			player.setAttached(GROWTH, new Growth(STEPS[Mth.clamp(own.reach(), 0, Gravitas.SHOULDER)], 0L, 0L));
+		}
+	}
+
+	/** {@code player} died with the scourge in them ({@link Scourge}): the gold, its growth and what it does to the body are gone. */
+	static void strip(ServerPlayer player) {
+		LIVE.remove(player.getUUID());
+		player.removeAttached(Gravitas.STATE);
+		player.removeAttached(Gravitas.BROKEN);
+		player.removeAttached(GROWTH);
+		player.removeAttached(Gravitas.GRAVITAS);
+		Skills.modifier(player, Attributes.JUMP_STRENGTH, "gravitas_jump", 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.SAFE_FALL_DISTANCE, "gravitas_fall", 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/** The scourge's pulse made {@code player}'s gold fail: a flight comes down. */
+	static void failed(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null && live.flying) {
+			land(player, live, true);
 		}
 	}
 
@@ -454,7 +476,7 @@ public final class GravitasPlayers {
 			land(player, live, false);
 			return;
 		}
-		if (live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
+		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return;
 		}
 		live.flying = true;
@@ -473,7 +495,7 @@ public final class GravitasPlayers {
 			return false;
 		}
 		Live live = live(player);
-		if (live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
+		if (Scourge.failing(player) || live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
 			|| player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return false;
 		}
