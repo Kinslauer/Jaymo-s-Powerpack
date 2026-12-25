@@ -26,7 +26,9 @@ public abstract class MobFinalizeSpawnMixin implements FinalizeSpawnEvent.Pendin
   @Inject(method = "finalizeSpawn", at = @At("HEAD"))
   private void jaymostinkering$rememberFinalize(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data, CallbackInfoReturnable<SpawnGroupData> cir) {
     if (jaymostinkering$pendingFinalize == null) {
-      jaymostinkering$pendingFinalize = new FinalizeSpawnEvent((Mob) (Object) this, level, difficulty, reason, data);
+      // The level itself, never the region it is made in: a mob made with the land may wait long to join (MCA queues new
+      // villagers until their chunk loads), and the region would keep every chunk round it in memory all that while.
+      jaymostinkering$pendingFinalize = new FinalizeSpawnEvent((Mob) (Object) this, level.getLevel(), difficulty, reason, data);
     }
   }
 
