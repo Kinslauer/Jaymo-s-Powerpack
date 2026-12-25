@@ -137,7 +137,9 @@ lord's armour.
 
 *Built (2026-11-13, `BlossomSteel`): iron sand from Mohknee's riverbeds, the bloom (blast furnace), folding on an anvil
 into Powers' steel ingot, taught in three steps by a Blossom smith ("Ask About Steel"). Not built: new weapon heads (the
-Armory has the glaive, claymore and flanged mace), heirlooms, the shadow suit, the lord's armour.*
+Armory has the glaive, claymore and flanged mace), heirlooms.*
+
+The lord's armour is the Daimyo lamellar and the shadow suit is the Ashen lamellar. Both are forged from hot folded steel on the Smithing Anvil. The tailor sews the ronin clothes, mino and sashimono.
 
 ## Patch 9: shadows, the warlord and ruins (fk_shadow, fk_warlord, bv_ruins)
 

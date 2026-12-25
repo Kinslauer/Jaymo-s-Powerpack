@@ -54,8 +54,15 @@ public final class TailorWear {
 
 	private static final String[] PARTS = {"helmet", "chestplate", "leggings", "boots"};
 	private static final List<Set> SETS = List.of(new Set("jaymospowers", "hunters_leathers", PARTS, LEATHERS_BASE, null),
+		new Set(JaymosKingdoms.MOD_ID, "ronin", sewn("ronin_"), LEATHERS_BASE, null),
+		new Set(JaymosKingdoms.MOD_ID, "sashimono", sewn("sashimono_"), LEATHERS_BASE, null),
 		new Set("jaymospowers", "alchemists_coat", PARTS, COAT_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "lightning_robe", new String[] {"head", "chest", "legs", "feet"}, ROBE_BASE, ROBE_COPPER));
+
+	private static String[] sewn(String prefix) {
+		return BlossomArmour.LOOKS.keySet().stream().map(item -> BuiltInRegistries.ITEM.getKey(item).getPath())
+			.filter(id -> id.startsWith(prefix)).map(id -> id.substring(prefix.length())).toArray(String[]::new);
+	}
 
 	private TailorWear() {
 	}

@@ -448,6 +448,66 @@
 		{
 			"id": "jaymoskingdoms:glassmere_master_shoes",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_branch",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_crimson",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_cyan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_dark_gray",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_gold",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_green",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_grey",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_pale",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_purple",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_attire_yellow",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_mino",
+			"required": false
 		}
 	]
 }
