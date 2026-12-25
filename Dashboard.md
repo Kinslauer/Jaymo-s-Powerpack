@@ -23,7 +23,7 @@ Nothing stuck.
 
 ## On the board
 
-5 waiting for a bot, 3 being built, 3 in review: see [[Kanban]].
+4 waiting for a bot, 3 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 

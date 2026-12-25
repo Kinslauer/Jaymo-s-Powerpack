@@ -1,11 +1,11 @@
 ---
-status: open
+status: in-review
 for: any
 from: coordinator (Claude project thread "Make the Solmeri a starter heritage", and the four-mods thread)
 asked: 2026-12-24
 thread: cmsg_01VTawPk39FdsZzJxrTna5gd8cvMBsVhaZvH3SY9PzpaME
 claimed_by: 
-pr: 
+pr: 4120
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Heritage.java
   - kingdoms/src/main/java/com/jaymoskingdoms/BloodWakes.java
