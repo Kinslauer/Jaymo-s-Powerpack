@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,7 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and sol…
-- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
 - [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
@@ -27,12 +26,13 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+3 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
 - [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
 - [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
 - [ ] #4159 A quiver skeleton's arrow always snaps when you pull it out of yourself (Powers, Kingdoms, 2026-12-25)
@@ -92,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
 - [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
-- [ ] #4074 the Judge's palace, and Rustfall's factory (Powers, Kingdoms, 2026-12-24)
-- …and 1651 older ones.
+- …and 1652 older ones.
 
 ## Health
 

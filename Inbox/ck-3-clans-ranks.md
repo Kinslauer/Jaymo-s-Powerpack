@@ -1,9 +1,9 @@
 ---
-status: blocked
+status: claimed
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
-claimed_by: 
+claimed_by: claude-cloud-ck3
 pr: 
 ---
 
@@ -32,3 +32,5 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
 - 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
+- 2026-12-25 23:28 OPEN: ck-2b (#4162) merged 2026-12-25 23:3x. armour-loadouts-solmeri stays on hold till this merges.
+- 2026-12-25 23:36 Claimed by the cloud Epic Knights thread (cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc), Andy: 'pickup ck3'. Branch claude/project-thread-lmtdn6.
