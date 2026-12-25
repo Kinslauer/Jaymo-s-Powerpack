@@ -31,6 +31,7 @@ public final class SwingClient {
 		}
 		SwingAnim.init();
 		SwingTrails.init();
+		GuardClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
 			float bodies = Math.min(3, Math.max(1, payload.count()));
@@ -59,7 +60,7 @@ public final class SwingClient {
 		return claims(client);
 	}
 
-	/** A right click: true if it picked up a dropped greatsword you were looking at. */
+	/** A right click: true if it picked up a dropped greatsword you were looking at, or raised your guard. */
 	public static boolean use(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
@@ -67,7 +68,7 @@ public final class SwingClient {
 		}
 		ItemEntity item = aimed(client, player);
 		if (item == null) {
-			return false;
+			return GuardClient.use(client);
 		}
 		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
 		return true;
