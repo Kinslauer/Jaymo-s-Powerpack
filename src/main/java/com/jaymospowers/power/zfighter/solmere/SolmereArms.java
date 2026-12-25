@@ -43,7 +43,7 @@ public final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward, flying, lodestone;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward, flying, lodestone, failing;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -68,6 +68,11 @@ public final class SolmereArms {
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
+			}
+			try {
+				failing = Class.forName("com.jaymoskingdoms.Scourge").getMethod("failing", LivingEntity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosPowers.LOGGER.debug("Kingdoms has no scourge (older Kingdoms?)", e);
 			}
 		}
 	}
@@ -108,6 +113,14 @@ public final class SolmereArms {
 	/** Whether {@code e} was born a lodestone, dark red bands through the gold (Powers' {@code mortal.gravitas.Lodestones}). Works on both sides. */
 	public static boolean lodestone(Entity e) {
 		return Boolean.TRUE.equals(call(lodestone, e));
+	}
+
+	/**
+	 * Whether {@code e}'s gold fails them now: Kingdoms' scourge (the plague that eats the Solmeri's strength) at one of its pulses,
+	 * or having taken the gold for good. Their Gravitas moves fail with it ({@code mortal.gravitas.GravitasActs#use}).
+	 */
+	public static boolean failing(LivingEntity e) {
+		return Boolean.TRUE.equals(call(failing, e));
 	}
 
 	/** Whether {@code e}, a player, is up in Gravitas flight now. Works on both sides. */

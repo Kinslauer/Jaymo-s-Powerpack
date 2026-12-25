@@ -296,7 +296,7 @@ public final class Necromancy {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.death.too_many_one"));
 			return;
 		}
-		EntityType<? extends Mob> type = risesAs(KitchenCompat.sourceType(corpse), Climate.at(level, corpse.blockPosition()));
+		EntityType<? extends Mob> type = risesAs(level, corpse);
 		if (type == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.death.wont_rise"));
 			return;
@@ -308,6 +308,7 @@ public final class Necromancy {
 		if (risen == null) {
 			return;
 		}
+		RisenBodies.raised(level, corpse, risen);
 		weaken(risen);
 		Commandments.act(player, "necromancy");
 		Sorcery.beam(level, player, corpse.position().add(0.0, 0.3, 0.0), VIOLET);
@@ -325,12 +326,13 @@ public final class Necromancy {
 	 * (the caller's own: a raising thorn, {@link LeechKit}). Null, and the body stays, if it won't rise.
 	 */
 	static @Nullable Mob riseFor(ServerPlayer player, ServerLevel level, Entity corpse) {
-		EntityType<? extends Mob> type = risesAs(KitchenCompat.sourceType(corpse), Climate.at(level, corpse.blockPosition()));
+		EntityType<? extends Mob> type = risesAs(level, corpse);
 		if (type == null || Thralls.count(player.getUUID()) >= SORCERER_THRALLS) {
 			return null;
 		}
 		Mob risen = Thralls.raise(level, type, corpse.position(), -1, player.getUUID(), true, RAISE_LIFE, null);
 		if (risen != null) {
+			RisenBodies.raised(level, corpse, risen);
 			weaken(risen);
 			corpse.discard();
 		}
@@ -348,6 +350,12 @@ public final class Necromancy {
 		if (blow != null) {
 			blow.addOrReplacePermanentModifier(new AttributeModifier(WEAK_RISEN_ID, RAISED_BLOW_CUT, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
+	}
+
+	/** What the body {@code corpse} rises as for a Death Sorcerer: as its kind does, but the armed dead ({@link RisenBodies}). */
+	private static @Nullable EntityType<? extends Mob> risesAs(ServerLevel level, Entity corpse) {
+		Climate climate = Climate.at(level, corpse.blockPosition());
+		return RisenBodies.risesAs(level, risesAs(KitchenCompat.sourceType(corpse), climate), corpse, climate);
 	}
 
 	/**

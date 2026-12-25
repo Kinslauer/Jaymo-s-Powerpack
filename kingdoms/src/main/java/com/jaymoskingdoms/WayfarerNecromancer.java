@@ -250,8 +250,10 @@ public final class WayfarerNecromancer {
 				if (raised >= room) {
 					break;
 				}
-				EntityType<? extends Mob> type = Sorcery.risenAs(KitchenCompat.sourceType(corpse), climate);
-				if (type != null && Thralls.raise(level, type, corpse.position(), -1, host, true, THRALL_LIFE, foe) != null) {
+				EntityType<? extends Mob> type = RisenBodies.risesAs(level, Sorcery.risenAs(KitchenCompat.sourceType(corpse), climate), corpse, climate);
+				Mob up = type == null ? null : Thralls.raise(level, type, corpse.position(), -1, host, true, THRALL_LIFE, foe);
+				if (up != null) {
+					RisenBodies.raised(level, corpse, up);
 					Sorcery.beam(level, margery, corpse.position().add(0.0, 0.3, 0.0), Necromancy.VIOLET);
 					corpse.discard();
 					raised++;

@@ -179,7 +179,8 @@ public final class Gravitas {
 	/** How far {@code e}'s plates reach with what is cracked off gone: -1 for bare arms. */
 	public static int left(LivingEntity e) {
 		int state = e.getAttachedOrElse(STATE, 0), steady = steady(e);
-		if (steady < 0 || (state & GONE) != 0) {
+		// (the scourge makes it fail now and then: bare arms till its next pulse)
+		if (steady < 0 || (state & GONE) != 0 || Scourge.failing(e)) {
 			return -1;
 		}
 		return (state & WHOLE) != 0 ? SHOULDER : Math.max(-1, steady - cracked(e));

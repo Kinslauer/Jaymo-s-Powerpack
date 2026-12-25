@@ -55,7 +55,7 @@ import org.jspecify.annotations.Nullable;
  * A stone counts while it is live in its socket (a forged piece's grade decides how many are), in the sword in the main hand
  * (whole) or in armour worn ({@link #ARMOUR_SHARE} of it), up to {@link #MOST} a sign. The stones only ever strengthen signs,
  * which want Mage or Warlock held ({@link HunterSigns#open}); anyone may carve and set them.
- * Their pictures are placeholders from {@code tools/gen_hunter_lodges.py}.
+ * Their pictures come from {@code tools/rpg_art/lodges.py}.
  */
 public final class GlyphStones {
 	/** A sign's share from one live stone: a glyph stone and a deep one. */

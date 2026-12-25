@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.primal;
 
+import com.jaymoskingdoms.OpenSky;
 import com.jaymoskingdoms.wild.FedPredators;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -68,6 +69,7 @@ public final class EagleTests {
 		helper.succeedWhen(() -> {
 			if (!out[0]) {
 				awake(helper, ground);
+				OpenSky.over(helper);
 				helper.spawn(PrimalEagles.type(EagleBreed.HARPY), new BlockPos(1, 2, 1)).setTarget(rabbit);
 				out[0] = true;
 			}

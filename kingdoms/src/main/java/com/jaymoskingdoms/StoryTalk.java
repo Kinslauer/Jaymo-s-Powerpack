@@ -4,7 +4,9 @@ import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Ship;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -171,6 +173,7 @@ public final class StoryTalk {
 		}
 		player.setAttached(LANDING, new Landing(start.name().toLowerCase(Locale.ROOT), at, realm, level.getGameTime(),
 			level.dimension().identifier().toString()));
+		PlayerStory.add(player, PlayerStory.Kind.START, start.name().toLowerCase(Locale.ROOT), null);
 	}
 
 	/**
@@ -192,12 +195,18 @@ public final class StoryTalk {
 			return Component.translatable("story.jaymoskingdoms.sworn." + who + "." + villager.getRandom().nextInt(SWORN_LINES),
 				player.getDisplayName(), Component.literal(sworn.name()));
 		}
-		if (told) {
+		if (told || PlayerStory.startTold(villager, player)) {
 			return null;
 		}
+		List<Component> met = met(level, player, villager);
+		return met.isEmpty() ? null : met.get(villager.getRandom().nextInt(met.size()));
+	}
+
+	/** What {@code villager} could say of how {@code player}'s story started: every wording, while it's fresh and they were about it; else none. */
+	static List<Component> met(ServerLevel level, ServerPlayer player, LivingEntity villager) {
 		Landing l = player.getAttached(LANDING);
 		if (l == null || level.getGameTime() - l.time() > FRESH || !about(level, l, villager)) {
-			return null;
+			return List.of();
 		}
 		Faction realm = l.realm() < 0 ? null : Factions.get(level.getServer(), l.realm());
 		Component realmName = realm == null ? Component.translatable("story.jaymoskingdoms.met.no_realm") : Component.literal(realm.name());
@@ -206,7 +215,17 @@ public final class StoryTalk {
 			// (Andy 2026-12-09) only the farm family says "you're family under this roof"; the neighbours know you as their hand
 			start = "village_near";
 		}
-		return Component.translatable("story.jaymoskingdoms.met." + start + "." + villager.getRandom().nextInt(MET_LINES), realmName);
+		List<Component> out = new ArrayList<>();
+		for (int n = 0; n < MET_LINES; n++) {
+			out.add(Component.translatable("story.jaymoskingdoms.met." + start + "." + n, realmName));
+		}
+		return out;
+	}
+
+	/** Whether {@code villager} was about where {@code player}'s story set them down. */
+	static boolean about(ServerPlayer player, LivingEntity villager) {
+		Landing l = player.getAttached(LANDING);
+		return l != null && villager.level() instanceof ServerLevel level && about(level, l, villager);
 	}
 
 	/** Whether {@code villager} would know {@code player} as a stranger who isn't one: a shipmate, or one about their story. */

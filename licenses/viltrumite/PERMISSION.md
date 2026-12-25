@@ -21,3 +21,9 @@ The Gravitas moves in Jaymo's Powers (`src/main/java/com/jaymospowers/mortal/gra
 follow Viltrumite's abilities (Viltrumite Core 1.12.5, Fabric 1.20.1, `dev.baranhan.viltrumitecore`): their shapes, timings and numbers
 (halved, Andy's pick), rewritten on our own systems. No Viltrumite model, animation, texture or sound is used. baranhan is credited for
 them in `credits.json` and `docs/PackPage-Credits.md`.
+
+The scourge in Jaymo's Kingdoms (`kingdoms/src/main/java/com/jaymoskingdoms/Scourge.java`, the client's `ScourgeClient`) is ported from
+Viltrumite Core 1.12.5's Scourge Virus (`ScourgeVirusEffect`, `ScourgeBrewing`, `ViltrumitePotions`, the scourge culture recipe): its
+pulses, slowness, powers failing at random, Viltrumites alone taking it, and its brewing. Three of its textures are used as they are:
+`viltrumite_blood_sample.png` (our `solmeri_blood_sample.png`), `scourge_culture.png` (our `scourge_concentrate.png`) and
+`mob_effect/scourge_virus.png` (our `mob_effect/scourge.png`). Its post shader view is not used: ours is drawn on the HUD.

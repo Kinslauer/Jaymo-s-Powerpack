@@ -30,6 +30,13 @@ public final class FightModules {
 	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
 	public static final boolean CLASHES = on("clashes", "Clashes: blades that meet clash, the stronger blow wins and hits harder");
 
+	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */
+	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
+	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */
+	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");
+	/** The guard bash: attack with the guard up shoves ({@link Guard}). */
+	public static final boolean GUARD_BASH = on("guard_bash", "Guard bash: attack with your guard up to shove what's in front of you");
+
 	private FightModules() {
 	}
 

@@ -421,6 +421,12 @@ public final class Heritage {
 	public static final AttachmentType<Integer> LOOK = AttachmentRegistry.create(JaymosKingdoms.id("heritage_look"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	public static final int LOOK_WET = 1, LOOK_UNSEEN = 2;
+	/**
+	 * How much of the early weakness of the Warrior-born and the Solmeri is left ({@link #green}), in hundredths, for their own
+	 * client: a Solmeri's flight goes slower with it ({@link SolmeriFlight#top}). Not saved.
+	 */
+	public static final AttachmentType<Integer> GREEN = AttachmentRegistry.create(JaymosKingdoms.id("heritage_green"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	/** (0.7.80) A Tideborn's ticks left wet. Saved. */
 	static final AttachmentType<Integer> WET = AttachmentRegistry.create(JaymosKingdoms.id("heritage_wet"), builder -> builder.persistent(Codec.INT));
 
@@ -817,6 +823,9 @@ public final class Heritage {
 			} else if (kind == Kind.DEEPBORN) {
 				Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_sun", inSun(player) ? -DEEP_SUN_WEAK : 0.0,
 					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			} else if (kind == Kind.SOLMERI) {
+				// weak at first, as the Warrior-born, and growing out of it with the level
+				green(player, kind);
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(player, server.getTickCount());
@@ -887,14 +896,27 @@ public final class Heritage {
 		return player.isInWaterOrRain() || player.getAttachedOrElse(WET, 0) > 0;
 	}
 
+	/** What is left of {@code player}'s early weakness, 1 (none grown) to 0, as their client has it too ({@link #GREEN}). */
+	public static double greenLeft(Player player) {
+		return player.getAttachedOrElse(GREEN, 0) / 100.0;
+	}
+
 	/** How much of a Warrior-born's early weakness is left, 1 (none grown) to 0 (character level {@link #WARRIOR_GROWN_LEVEL}). */
 	static double greenness(ServerPlayer player) {
 		return Math.clamp(1.0 - Stats.characterLevel(Skills.of(player)) / (double)WARRIOR_GROWN_LEVEL, 0.0, 1.0);
 	}
 
-	/** A Warrior-born's early weakness, as it stands now (taken off everyone else). */
+	/**
+	 * A Warrior-born's early weakness, as it stands now (taken off everyone else). (Andy, 2026-12-24: "all Solmeri start
+	 * relatively weaker. like Warriorborn") one born Solmeri has the same, and Powers' Gravitas moves read it off this
+	 * modifier ({@code GravitasKit#strength}) so they grow with the level too.
+	 */
 	private static void green(ServerPlayer player, @Nullable Kind kind) {
-		double left = kind == Kind.WARRIORBORN ? greenness(player) : 0.0;
+		double left = kind == Kind.WARRIORBORN || kind == Kind.SOLMERI ? greenness(player) : 0.0;
+		int hundredths = (int)Math.round(left * 100.0);
+		if (player.getAttachedOrElse(GREEN, 0) != hundredths) {
+			player.setAttached(GREEN, hundredths);
+		}
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_green", -WARRIOR_GREEN_DAMAGE * left, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		// whole hearts, so the bar doesn't flicker by halves as they grow
 		Skills.modifier(player, Attributes.MAX_HEALTH, "heritage_green_health", -2.0 * Math.ceil(WARRIOR_GREEN_HEALTH / 2.0 * left),

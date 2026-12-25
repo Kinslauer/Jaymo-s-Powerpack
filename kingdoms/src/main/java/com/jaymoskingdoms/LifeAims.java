@@ -705,6 +705,7 @@ public final class LifeAims {
 		}
 		// (0.7.419) a road deed: someone saw their aim through
 		RoadDeeds.done(player, "aim.done");
+		PlayerStory.add(player, road == Start.CAPTIVE || road == Start.CHAINED ? PlayerStory.Kind.RESCUER : PlayerStory.Kind.AIM, life.aim(), null);
 		LifeStory.Terms terms = LifeStory.terms(road);
 		if (terms.mark() == LifeStory.Mark.VERY_HARD || terms.mark() == LifeStory.Mark.CRUEL) {
 			RoadDeeds.done(player, "rise." + life.aim());
@@ -734,6 +735,7 @@ public final class LifeAims {
 		}
 		MinecraftServer server = player.level().getServer();
 		player.setAttached(LIFE_AIM, life.asBroken(SCORN_LINES));
+		PlayerStory.add(player, PlayerStory.Kind.AIM_BROKEN, life.aim(), null);
 		Faction realm = life.realm() >= 0 ? Factions.get(server, life.realm()) : null;
 		if (realm != null && !realm.fallen()) {
 			// (0.7.571) thought less of, not made an enemy: a broken-out prisoner was shot on sight the moment they surfaced
@@ -751,7 +753,7 @@ public final class LifeAims {
 		Villager who = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCORN_RANGE),
 				v -> v.isAlive() && !v.isBaby() && !life.spoken().contains(v.getUUID()) && player.hasLineOfSight(v) && knows(server, level, life, landing, v)).stream()
 			.min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-		if (who == null) {
+		if (who == null || !Mentions.may(level, who, player, Mentions.Rank.STORY)) {
 			return;
 		}
 		Temperaments.Temperament t = Temperaments.of(who);
@@ -765,7 +767,12 @@ public final class LifeAims {
 			group = "cold";
 			colour = Speech.RED;
 		}
-		Speech.sayTo(level, who, player, Component.translatable("aim.jaymoskingdoms.scorn." + group + "." + level.getRandom().nextInt(LINES)), colour);
+		Component words = Component.translatable("aim.jaymoskingdoms.scorn." + group + "." + level.getRandom().nextInt(LINES));
+		if (Mentions.again(player, words)) {
+			return;
+		}
+		Speech.sayTo(level, who, player, words, colour);
+		Mentions.made(level, who, player, words);
 		player.setAttached(LIFE_AIM, life.spokeTo(who.getUUID()));
 		if (group.equals("kind") && life.realm() >= 0) {
 			// (the kind forgive: some of it comes back)

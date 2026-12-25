@@ -41,6 +41,43 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
+	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),
+	# RopeMarks: what's said of the marks by tone, and what raiders have against you (LINES = 3)
+	('story.jaymoskingdoms.marks.{0}.{1}', [['kind', 'hard', 'plain', 'child'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.marks.{0}', [['wrists', 'ankle']]),
+	('story.jaymoskingdoms.foe.{0}.{1}', [['camp', 'raid', 'rescue'], ['0', '1', '2']]),
+	# WoreTheRope: others who were held, and guards who ask (LINES = 3); CallForHelp.march and Mourners' one a camp took
+	('story.jaymoskingdoms.fellow.{0}.{1}', [['bed', 'word'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.guard.{0}.{1}', [['ask', 'told', 'kept'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.guard.{0}', [['tell', 'keep']]),
+	('speech.jaymoskingdoms.rescue.{0}.{1}', [['march', 'march.won'], ['0', '1']]),
+	('talk.jaymoskingdoms.camp_march.{0}.{1}', [['won', 'won.reply', 'lost', 'lost.reply'], ['0', '1']]),
+	('mourners.jaymoskingdoms.taken.{0}.{1}', [['shock', 'yes', 'hold', 'no', 'stare'], ['0', '1', '2']]),
+	('mourners.jaymoskingdoms.{0}', [['ask', 'taken.ask']]),
+	# OwnWord: what a player tells of themselves (LINES = 3); RopeMarks' covered marks
+	('story.jaymoskingdoms.own.true.{0}', [['city', 'banished', 'cave', 'shipwreck', 'sworn', 'village', 'monolith', 'wild', 'skyfall', 'timelost', 'burned', 'snowed', 'captive', 'whalers', 'unarmed', 'chained', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'greenskin', 'heirloom', 'trader', 'pup', 'nobodies', 'lab', 'android', 'moon_cursed', 'bitten', 'moon', 'verdant', 'rustfall', 'maw', 'demon', 'afterlife', 'haven', 'honor_squire', 'other']]),
+	('story.jaymoskingdoms.own.{0}', [['none', 'fisherfolk', 'merchants', 'farmers', 'pilgrims']]),
+	('story.jaymoskingdoms.own.as.{0}', [['fisherfolk', 'merchants', 'farmers', 'pilgrims']]),
+	('story.jaymoskingdoms.own.reply.{0}.{1}', [['hurt', 'dark', 'dark_hard', 'story', 'none', 'made_up'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.heard.{0}.{1}', [['hurt', 'dark', 'story', 'made_up'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.caught.{0}.{1}', [['two', 'one', 'knew', 'why'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.{0}.{1}', [['go_on', 'table'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.price.{0}.{1}', [['ask', 'paid', 'refused'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.price.{0}', [['pay', 'refuse']]),
+	('story.jaymoskingdoms.marks.covered.{0}.{1}', [['wrists', 'ankle'], ['0', '1', '2']]),
+	# PlayerStory: every start's word (START_LINES = 2), aims with a line of their own, two of you (TWO_LINES = 3); RaisedHands (LINES = 2)
+	('story.jaymoskingdoms.told.start.{0}.{1}.{2}', [['city', 'banished', 'cave', 'shipwreck', 'sworn', 'village', 'monolith', 'wild', 'skyfall', 'timelost', 'burned', 'snowed', 'captive', 'whalers', 'unarmed', 'chained', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'greenskin', 'heirloom', 'trader', 'pup', 'nobodies', 'lab', 'android', 'moon_cursed', 'bitten', 'monsterborn', 'haven', 'honor_squire', 'other'], ['heard', 'far'], ['0', '1']]),
+	('story.jaymoskingdoms.told.aim.own.{0}', [['city', 'village', 'sworn', 'banished', 'wild', 'cave', 'shipwreck', 'monolith', 'skyfall', 'timelost', 'burned', 'snowed', 'whalers', 'unarmed', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'heirloom', 'trader', 'pup', 'nobodies', 'moon', 'verdant', 'rustfall', 'maw', 'demon', 'afterlife', 'lab', 'android', 'moon_cursed', 'bitten', 'greenskin', 'monsterborn', 'honor_squire']]),
+	('story.jaymoskingdoms.told.two.{0}.{1}', [['apart', 'both', 'ropes'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.raised.{0}.{1}', [['farmers', 'smiths', 'fisherfolk', 'hunters', 'merchants', 'soldiers', 'healers', 'wizard', 'outlaws', 'nobles', 'acrobats', 'wolves', 'chieftain', 'master'], ['0', '1']]),
+	('story.jaymoskingdoms.echo.{0}.{1}', [['rescuer', 'siege', 'raid', 'aim', 'rescue', 'escape', 'broke_out', 'pit', 'outlaw', 'start'], ['0', '1']]),
+	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
+	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
+		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),
+	('talk.jaymoskingdoms.tree_lock.past.{0}.{1}', [['camp', 'cells', 'soldiers', 'hunters', 'fisherfolk', 'outlaws', 'wizard', 'nobles', 'smiths',
+		'farmers', 'healers', 'merchants'], ['0', '1']]),
 	# Strikes (Andy's destruction picks): a named meteor's gossip, nextInt(METEOR_BY_LINES = 4); a strike's memory, nextInt(LINES = 2),
 	# named or not; an emigrant's fear, nextInt(FAREWELL_LINES = 3) and nextInt(STORY_LINES = 2)
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),

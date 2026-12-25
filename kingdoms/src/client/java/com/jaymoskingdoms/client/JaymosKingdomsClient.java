@@ -421,6 +421,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (defence disciplines) a locked-on enemy's passive blocks
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
+		// the scourge's green, stuttering view
+		ScourgeClient.register();
 		FifthClient.register();
 		// occult exposure (unease, ethereal sight, the unveiled) and the living nightmare's phantoms
 		OccultClient.register();
@@ -541,6 +543,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();
+		// and the pieces of those that rose in a body of their own (the Gravebound, the Starveling, the Fallen Soldier)
+		RisenBodyLayer.register();
 		TissouPack.register();
 		// (0.7.490) the Beastfolk's ears, tails, wings and legs, the fae's wings and sprigs (players and villagers)
 		BeastParts.register();

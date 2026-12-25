@@ -126,7 +126,7 @@ final class Vipers {
 			v -> v.isAlive() && !v.isSleeping() && !Downed.isDowned(v) && !Outlaws.is(v) && v.hasLineOfSight(viper) && v.hasLineOfSight(player));
 		for (Villager v : folk) {
 			// (one thing at a time: Mentions)
-			if (Conversations.busy(v) || !Mentions.may(level, v, player)) {
+			if (Conversations.busy(v) || !Mentions.turn(level, v, player)) {
 				continue;
 			}
 			v.getLookControl().setLookAt(viper, 30.0F, 30.0F);

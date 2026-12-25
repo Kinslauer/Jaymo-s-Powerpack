@@ -768,7 +768,6 @@ final class GearTalk {
 			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(REMARK_RANGE))) {
 				// (one thing at a time: a remark waits on the last one's answer, Mentions)
 				if (mayRemark(player, v) && Mentions.may(level, v, player) && remark(level, player, v, now)) {
-					Mentions.made(level, v, player);
 					break;
 				}
 			}
@@ -827,7 +826,12 @@ final class GearTalk {
 		Object[] args = new Object[of.length + 1];
 		args[0] = Recollections.nameTo(player, v);
 		System.arraycopy(of, 0, args, 1, of.length);
-		Speech.sayTo(level, v, player, Component.translatable(BUBBLE + said, args), Speech.WHITE);
+		Component words = Component.translatable(BUBBLE + said, args);
+		if (Mentions.again(player, words)) {
+			return false;
+		}
+		Speech.sayTo(level, v, player, words, Speech.WHITE);
+		Mentions.made(level, v, player, words);
 		REMARKED_AT.put(player.getUUID(), now);
 		long today = Deeds.today(level.getServer());
 		Recollections.bear(v, player, b -> {
