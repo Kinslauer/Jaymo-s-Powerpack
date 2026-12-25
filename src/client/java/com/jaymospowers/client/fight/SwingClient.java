@@ -1,0 +1,93 @@
+package com.jaymospowers.client.fight;
+
+import com.jaymospowers.client.ScreenShake;
+import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.Swing;
+import com.jaymospowers.gear.Greatsword;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Your side of the new fight's swings: a click with a weapon in combat mode is sent to the server as a swing
+ * instead of vanilla's (no mining with it either), the server's word on every swing drives {@link SwingAnim}, a blow
+ * that lands kicks the camera, and the use key picks up a dropped greatsword you look at.
+ */
+public final class SwingClient {
+	/** The camera's kick when your blade lands (degrees at its peak), more for each body after the first, and how long. */
+	static final float KICK = 0.9F, KICK_EACH = 0.35F;
+	static final int KICK_TICKS = 5;
+
+	private SwingClient() {
+	}
+
+	public static void init() {
+		if (!FightModules.SWINGS) {
+			return;
+		}
+		SwingAnim.init();
+		SwingTrails.init();
+		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
+		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
+			float bodies = Math.min(3, Math.max(1, payload.count()));
+			ScreenShake.add((KICK + KICK_EACH * (bodies - 1)) * payload.weight(), KICK_TICKS, null);
+		});
+	}
+
+	/** Whether a click now is a swing on the new core. */
+	static boolean claims(Minecraft client) {
+		LocalPlayer player = client.player;
+		return FightModules.SWINGS && player != null && client.gui.screen() == null && FightModeClient.active() && Swing.fights(player.getMainHandItem())
+			&& !player.isUsingItem() && !player.isSpectator();
+	}
+
+	/** A left click: true if it was the new core's (and vanilla's attack is skipped). */
+	public static boolean attack(Minecraft client) {
+		if (!claims(client)) {
+			return false;
+		}
+		ClientPlayNetworking.send(new Swing.Press());
+		return true;
+	}
+
+	/** While the button is held: no mining with a weapon in combat mode. */
+	public static boolean holdsAttack(Minecraft client) {
+		return claims(client);
+	}
+
+	/** A right click: true if it picked up a dropped greatsword you were looking at. */
+	public static boolean use(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
+			return false;
+		}
+		ItemEntity item = aimed(client, player);
+		if (item == null) {
+			return false;
+		}
+		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
+		return true;
+	}
+
+	/** The nearest dropped greatsword you look at within reach, not behind the block you look at. */
+	private static @Nullable ItemEntity aimed(Minecraft client, LocalPlayer player) {
+		double reach = Greatsword.PICK_REACH;
+		if (client.hitResult instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK) {
+			reach = Math.min(reach, block.getLocation().distanceTo(player.getEyePosition()) + 0.6);
+		}
+		ItemEntity best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (ItemEntity item : client.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(reach + 1.0), e -> Greatsword.is(e.getItem()))) {
+			double distance = item.distanceTo(player);
+			if (distance <= reach + 0.8 && distance < bestDistance && Greatsword.reaches(player, item)) {
+				best = item;
+				bestDistance = distance;
+			}
+		}
+		return best;
+	}
+}
