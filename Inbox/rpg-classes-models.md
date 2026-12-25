@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: hermes-modeller
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
 ---
 
