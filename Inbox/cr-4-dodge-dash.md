@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -9,7 +9,7 @@ pr:
 
 # cr-4: dodge and dash on the new fight core
 
-**Order:** step 4 of the combat rebuild. ON HOLD till step 3 (#4143) merges, then this is next.
+**Order:** step 4 of the combat rebuild. OPEN: step 3 (#4143) merged 2026-12-25.
 
 Read `Picklists/CombatRebuild-Plan.md` first. It has Andy's picks, how the core works and how to test and film.
 
@@ -30,3 +30,4 @@ Read `Picklists/CombatRebuild-Plan.md` first. It has Andy's picks, how the core 
 
 ## Notes
 - Feather (stamina) cost: use the old numbers, but step 5 owns posture and guard breaking.
+- 2026-12-25: cr-4 and cr-7 are both open and both touch `Swing`. Merge one at a time; the second brings master in first.

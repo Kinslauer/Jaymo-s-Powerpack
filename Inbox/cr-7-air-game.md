@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -9,7 +9,7 @@ pr:
 
 # cr-7: the air game: launch, juggle, slam
 
-**Order:** step 7 of the combat rebuild. ON HOLD till step 3 (#4143) merges. It needn't wait for
+**Order:** step 7 of the combat rebuild. OPEN: step 3 (#4143) merged 2026-12-25. It needn't wait for
 cr-4 to cr-6, as most of it is built already.
 
 Read `Picklists/CombatRebuild-Plan.md` first.
@@ -48,3 +48,4 @@ air slam is activated the same way as the launcher, so you can juggle with repea
 - Two old faults to test for (12-19): the uppercut carried you past the foe, and a thrown body's hit box lagged 3 blocks
   behind on the client.
 - Old rules: `git show 28071447^:src/main/java/com/jaymospowers/mortal/AirCombo.java`.
+- 2026-12-25: cr-4 and cr-7 are both open and both touch `Swing`. Merge one at a time; the second brings master in first.
