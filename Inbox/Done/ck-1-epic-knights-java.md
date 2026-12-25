@@ -39,4 +39,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
 - 2026-12-25 08:02 Jar audit: 243 metal grid outputs moved to the anvil, 62 equipped item ids and five decorations verified. The jar registers only the steel nugget alongside the four ingots. The combat rebuild's weapon-kinds step should check Epic Knights' own canBlock/onBlocked and shield use on right click. No clash confirmed without a playtest. No combat patches or presets.
-- 2026-12-25 15:17 PR #4121 is merged into master; moved to Inbox/Done.
+- 2026-12-25 15:18 PR #4121 is merged into master; moved to Inbox/Done.
