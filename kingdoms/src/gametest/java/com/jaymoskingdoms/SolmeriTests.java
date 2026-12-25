@@ -359,6 +359,72 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** The scouts: two warriors, one on a knee, whom nothing hurts; they speak once you are up, and a no is worth something to eat. */
+	@GameTest(maxTicks = 300)
+	public void scoutsComeForOneOfTheBlood(final GameTestHelper helper) {
+		floor(helper);
+		final String scouts = SOLMERE + "SolmereScouts";
+		final ServerPlayer player = visitor(helper, new Vec3(3.5, 1.0, 3.5));
+		check(helper, powers(scouts, "wake", player, null) == null, "they came for someone who isn't left for dead");
+		check(helper, (boolean)powers(scouts, "come", player), "nobody came");
+		check(helper, !(boolean)powers(scouts, "come", player), "they came twice");
+		final List<?> two = (List<?>)powers(scouts, "here", player);
+		check(helper, two.size() == 2, "%s came", two.size());
+		for (final Object o : two) {
+			final PathfinderMob mob = (PathfinderMob)o;
+			mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40.0F);
+			check(helper, mob.getHealth() == 400.0F, "a scout with %s health", mob.getHealth());
+		}
+		check(helper, ((PathfinderMob)two.get(0)).isShiftKeyDown() && !((PathfinderMob)two.get(1)).isShiftKeyDown(), "one kneels, and only one");
+		final boolean[] said = {false};
+		helper.succeedWhen(() -> {
+			if (!said[0]) {
+				check(helper, "ASKS".equals(powers(scouts, "phase", player)), "they haven't asked");
+				check(helper, ((List<?>)powers(scouts, "answered", player, false)).size() == 2, "nothing was left to eat");
+				check(helper, player.getInventory().contains(s -> s.is(Items.BREAD)), "no bread in the pack");
+				said[0] = true;
+			}
+			check(helper, "".equals(powers(scouts, "phase", player)), "they are still here");
+			check(helper, !(boolean)powers(scouts, "passenger", player), "carried off after a no");
+			two.forEach(o -> ((PathfinderMob)o).discard());
+			helper.getLevel().getServer().getPlayerList().remove(player);
+		});
+	}
+
+	/** Each kind of the blood has its own scene, and both answers in it are heard. */
+	@GameTest
+	public void theScoutsHaveSomethingToSayToEachKind(final GameTestHelper helper) {
+		for (final String kind : List.of(SolmeriScouts.CITY, SolmeriScouts.ISLES, SolmeriScouts.STAYED)) {
+			check(helper, StoryScenes.exists("solmeri_scouts_" + kind), "no scene for %s", kind);
+		}
+		helper.succeed();
+	}
+
+	/** The lift stands still first and then only climbs; the way down never touches a roof and ends where they stand. */
+	@GameTest
+	public void theScoutsFlyClearOfTheRoofs(final GameTestHelper helper) {
+		final String flight = SOLMERE + "ScoutFlight";
+		final Vec3 ground = new Vec3(10.5, 70.0, -4.5);
+		final List<?> up = (List<?>)powers(flight, "lift", ground, new Vec3(1.0, 0.0, 0.0), 230.0);
+		check(helper, ((Vec3)powers(flight, "at", up, 0.1)).distanceTo(ground) < 0.05 && ((Vec3)powers(flight, "at", up, 1.0)).y > 299.0, "the lift goes wrong");
+		final Vec3 to = new Vec3(0.5, 66.0, 0.5);
+		try {
+			final Class<?> roofs = Class.forName(flight + "$Roofs");
+			final Object city = java.lang.reflect.Proxy.newProxyInstance(roofs.getClassLoader(), new Class<?>[] {roofs},
+				(proxy, method, args) -> Math.hypot((double)args[0], (double)args[1]) < 12.0 ? 66.0 : (double)args[1] < -200.0 ? 63.0 : 100.0);
+			final List<?> down = (List<?>)powers(flight, "descent", new Vec3(40.5, 232.0, -499.5), to, city, 13.0);
+			for (int i = 0; i <= 200; i++) {
+				final Vec3 at = (Vec3)powers(flight, "at", down, i / 200.0);
+				final double off = Math.hypot(at.x, at.z);
+				check(helper, at.y > (off < 12.0 ? 65.9 : at.z < -200.0 ? 63.0 : 100.0), "at %s they are in a roof", at);
+			}
+			check(helper, ((Vec3)powers(flight, "at", down, 1.0)).distanceTo(to) < 0.01, "they don't come down where they should");
+		} catch (final ClassNotFoundException e) {
+			throw new IllegalStateException(e);
+		}
+		helper.succeed();
+	}
+
 	/** The island-born wake on dry ground past the ring of sea. */
 	@GameTest(maxTicks = 400)
 	public void theIslandBornWakeOnTheIslands(final GameTestHelper helper) {
