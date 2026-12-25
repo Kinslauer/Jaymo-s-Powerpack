@@ -55,3 +55,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 - 2026-12-25 20:19 2026-12-25: OPEN. ck-1 (#4121) and ck-2 (#4123) are merged.
 - 2026-12-25 18:07 claude-ck-2b's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-25 18:15 claude-ck-2b: PR #4162. DO NOT MERGE without Andy's say. Not tested in game: armour fit on MCA bodies, weapons in the hand and bow draw, dyeing, guards wearing it in a settlement, the longer anvil and tailor lists. For Andy: lore 'The four lacquers' needs an OK; new ninjato share names with Powers' ninjato; crested surcoats overlap Java's patterned ones.
+- 2026-12-25 23:22 Andy approved the lore 'The four lacquers' (card 23:21Z) and said merge once checks are green. Overlaps (ninjato name, crested surcoats) kept as flagged; not asked to change.
