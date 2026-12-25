@@ -175,7 +175,7 @@ public final class Approaches {
 	static final String[] TOPICS = {"quest_offer", "quest_check", "accuse", "halt", "question", "hungry", "bargain", "gift", "war", "gossip",
 		"greet", "child", "warn", "search", "toll", "bout", "loyalty", "unmask"};
 	/** How many ways each topic has of opening (lang keys {@code talk.jaymoskingdoms.<topic>.<n>}); 0 for the guards' own, one per temper. */
-	static final int[] OPENINGS = {3, 3, 3, 3, 0, 3, 3, 3, 2, 10, 3, 3, 3, 0, 0, 0, 0, 3};
+	static final int[] OPENINGS = {3, 3, 3, 3, 0, 3, 3, 3, 2, 0, 3, 3, 3, 0, 0, 0, 0, 3};
 	/**
 	 * (0.6.2) Temper keys, in {@link Tempers.Temper} order ((0.7.130) a purist's guards to one of his own blood after his),
 	 * then a place with no ruler of its own, then (Andy, 2026-12-03) a noble tyrant's.
@@ -788,7 +788,8 @@ public final class Approaches {
 				// (0.6.2) the guards have had a word with you lately
 				return null;
 			}
-			if (night(level)) {
+			// (Andy's passing lines) nobody who has seen you hold a town tells you to be indoors by dark
+			if (night(level) && !PassingLines.sawFight(player, mob)) {
 				w[WARN] = 3;
 			}
 			if (suspected) {
@@ -1042,7 +1043,8 @@ public final class Approaches {
 					a.enemy = heard.key();
 					a.variant = random.nextInt(GOSSIP_ABOUT_YOU);
 				} else {
-					a.variant = random.nextInt(OPENINGS[GOSSIP]);
+					// (which stock line is true is settled as they arrive: PassingLines)
+					a.variant = 0;
 				}
 			}
 			case SEARCH, TOLL, BOUT, LOYALTY -> {
@@ -1107,6 +1109,7 @@ public final class Approaches {
 			default -> new Object[0];
 		};
 		Component said = null;
+		PassingLines.Talk instead = null;
 		if (a.topic == GREET && !a.foreign) {
 			// (0.7.109) what they remember of you, and haven't yet said
 			said = Recollections.remark(a.mob, player, level.getRandom());
@@ -1199,12 +1202,18 @@ public final class Approaches {
 				}
 				if (said != null) {
 					more = key(a) + ".more";
+				} else {
+					// (Andy's passing lines) a stock line, but only one that's so
+					instead = PassingLines.gossip(level, a.mob, player, f, ruler);
 				}
 			}
 		}
+		if (a.topic == WARN || a.topic == CHILD) {
+			instead = PassingLines.opening(player, a.mob, a.topic, a.variant, f, name);
+		}
 		// (0.7.171) a queen's guards and townsfolk speak of their queen
-		a.line = said != null ? said : Component.translatable(Rulers.her(line, f), args);
-		a.more = Component.translatable(Rulers.her(more, f), args);
+		a.line = instead != null ? instead.line() : said != null ? said : Component.translatable(Rulers.her(line, f), args);
+		a.more = instead != null ? instead.more() : Component.translatable(Rulers.her(more, f), args);
 		a.color = a.topic == ACCUSE ? Speech.RED : a.topic == HALT || a.topic == UNMASK || a.topic == WARN || a.topic == SEARCH || a.topic == TOLL || a.topic == LOYALTY ? Speech.YELLOW
 			: a.topic == QUEST_OFFER || a.topic == QUEST_CHECK || a.topic == GIFT ? Speech.GOLD : Speech.WHITE;
 		tell(level, a, a.line, a.color);

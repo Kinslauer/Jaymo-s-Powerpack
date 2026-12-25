@@ -514,6 +514,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-25) each player's story, and what folk say of it in passing
 		PlayerStory.register();
 		StoryRemarks.register();
+		PassingLines.register();
 		RopeMarks.register();
 		TakenHome.register();
 		CampRaids.register();

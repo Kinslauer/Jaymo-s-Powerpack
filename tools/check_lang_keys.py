@@ -89,6 +89,12 @@ FAMILIES = [
 		'farmers', 'healers', 'merchants'], ['0', '1']]),
 	# Strikes (Andy's destruction picks): a named meteor's gossip, nextInt(METEOR_BY_LINES = 4); a strike's memory, nextInt(LINES = 2),
 	# named or not; an emigrant's fear, nextInt(FAREWELL_LINES = 3) and nextInt(STORY_LINES = 2)
+	# PassingLines: the stock gossip that's so just now, what a child or a guard at dusk says to someone they've heard of; Stench: the smell of work
+	('talk.jaymoskingdoms.gossip.{0}', [[k + m for k in ('king', 'queen', 'goblins', 'smith', 'raiders', 'raiders_you', 'bread', 'eggs', 'necromancer', 'caravan',
+		'dragon', 'dragon_dead', 'nothing.0', 'nothing.1', 'nothing.2') for m in ('', '.more')]]),
+	('talk.jaymoskingdoms.child.{0}', [['wall', 'wall.more', 'sworn', 'sworn.more']]),
+	('quips.jaymoskingdoms.{0}.0', [['hold_known', 'goblin_raised', 'fly_again', 'tower_child', 'mage_known', 'nobody_saw']]),
+	('speech.jaymoskingdoms.stench.work.{0}.{1}', [['fish', 'butcher', 'forge'], ['0', '1']]),
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
 	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
 	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),

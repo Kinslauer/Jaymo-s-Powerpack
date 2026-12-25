@@ -1670,6 +1670,10 @@ final class Caravans {
 		MinecraftServer server = level.getServer();
 		vanish(level, c);
 		remove(server, c, level.getGameTime() + gap(server, c));
+		if (!c.smuggle()) {
+			// (and at home they grumble of it: PassingLines)
+			PassingLines.caravanLost(server, c.home());
+		}
 		JaymosKingdoms.LOGGER.info("The caravan from {} was lost on the road", nameOf(server, c.home()));
 	}
 
