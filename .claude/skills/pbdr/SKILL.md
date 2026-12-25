@@ -51,7 +51,7 @@ Write them for the players, not the coders, in the style of game patch notes:
 - One short line per change, saying what a player sees or does: name the power, item, key ("press G, then B") or
   place. Leave out class names, file paths, mixins, refactors, build and tooling changes, and lang-only fixes.
 - Group the many small commits of one feature into one line. Note anything players must do: "everyone needs the new
-  zip" when client mods changed (every update, in practice), and "new world" when this pbdr starts one.
+  zip" when a mod's `shared_version` moved (gradle.properties; otherwise the old zip can still join), and "new world" when this pbdr starts one.
 - Keep it under about 25 lines; if a pull is huge, keep the biggest items and end with "plus N smaller fixes".
 
 Save the notes to `modpack/patch-notes-<pack>.md` (the folder is git-ignored, beside the friends' zip) and put the

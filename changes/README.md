@@ -27,5 +27,12 @@ version table in `docs/vault/Home.md`, regenerates `docs/codemap/` and commits t
 checks workflow) fails a PR that changes a mod's code without a note, or that changes `version=`, adds to a MODLOG or
 edits `docs/codemap/`.
 
+**Shared version.** Powers, Kingdoms and Kitchen also have a `shared_version` in their gradle.properties. The server turns
+away a player whose shared version differs from its own (`fabric:mod_protocol_v1` in fabric.mod.json), because the two may
+send each other different data. `tools/release.py` sets it to the new version whenever a release changed anything outside
+`src/client/`, the assets, the licences and the game tests (`CLIENT_ONLY` there), so nobody has to remember it and a PR never
+changes it. Code that only draws or handles keys belongs in `src/client/`: then its release doesn't lock players out of a
+server that hasn't been updated yet.
+
 An older branch that still bumps versions or appends to a MODLOG: `py -3 tools/change_note.py convert` moves its
 MODLOG additions into notes and puts master's version lines back.

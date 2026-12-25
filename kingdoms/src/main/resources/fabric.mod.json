@@ -133,7 +133,8 @@
 	},
 	"custom": {
 		"fabric:mod_protocol_v1": {
-			"require_client": "=${version}"
+			"version": "${shared_version}",
+			"require_client": "=${shared_version}"
 		},
 		"lithium:options": {
 			"mixin.world.chunk_access": false
