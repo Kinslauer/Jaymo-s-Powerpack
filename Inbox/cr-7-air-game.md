@@ -49,3 +49,4 @@ air slam is activated the same way as the launcher, so you can juggle with repea
   behind on the client.
 - Old rules: `git show 28071447^:src/main/java/com/jaymospowers/mortal/AirCombo.java`.
 - 2026-12-25: cr-4 and cr-7 are both open and both touch `Swing`. Merge one at a time; the second brings master in first.
+- 2026-12-25 15:46 Vault coordinator: same job as cleave-port (PR #4125); both close when #4125 or its successor merges. cr-8 opens once cr-6 and cr-7 are both in.
