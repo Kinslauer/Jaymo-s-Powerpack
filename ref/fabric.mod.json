@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "immersivehairgrowth",
+  "version": "0.6.0_Alpha",
+  "name": "Immersive Hair Growth",
+  "description": "Hair growth and styling for Minecraft: 4 hair types, growing lengths, ponytails and buns, bangs, hair spray. Also works client-only on servers without the mod.",
+  "authors": ["Immersive Hair Growth contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.immersivehairgrowth.ImmersiveHairGrowth"],
+    "client": ["de.immersivehairgrowth.client.ImmersiveHairGrowthClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
