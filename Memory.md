@@ -1635,3 +1635,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-4-dodge-dash: A new `fight/Dodge` hook was added to `Swing`, `Guard`, and `BladeSweep`.
 - 2026-12-25 cr-4-dodge-dash: Old stamina wiring was hooked back in while PR #4125 remained open for Andy.
 - 2026-12-25 cr-4-dodge-dash: Game tests ran beside existing `SwingTests` and `GuardTests` without immediate merge.
+- 2026-12-25 ck-2b-eastern-gear: The claim was handed back to open status.
+- 2026-12-25 ck-2b-eastern-gear: No visible work had occurred for thirty minutes.
+- 2026-12-25 cr-4-dodge-dash: The claim was handed back to open status.
+- 2026-12-25 cr-4-dodge-dash: It had no sign of work for 30 minutes.
