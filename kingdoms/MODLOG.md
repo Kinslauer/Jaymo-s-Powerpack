@@ -30763,3 +30763,11 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   for each worn piece and one model for each piece that has a shape.
 - Drawn by `tools/rpg_art` (`lodges.py`, `kit.py`, `preview.py`); `tools/gen_hunter_lodges.py` is gone.
 - Built; not played.
+
+## 0.25.59 (2026-12-25): the Solmeri scouts' talk - three scenes for three kinds of the blood (#4144)
+
+- When Powers' Solmeri scouts find a player born Solmeri left for dead, the one on a knee speaks in a story scene: who they are, how
+  they found you and what Solmere is, as you ask, then whether you go with them (click, Y / N, or said aloud). The city-born, the
+  island-born and the blood that stayed each have their own (`story_scenes/solmeri_scouts_city`, `_isles`, `_stayed`).
+- `SolmeriScouts` starts the scene for Powers and tells it the answer.
+- Built; not played.
