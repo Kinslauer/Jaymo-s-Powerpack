@@ -631,6 +631,8 @@ public final class Captives {
 		int home = c == null ? -1 : c.home();
 		int standing = c == null ? FOLK : c.standingIndex();
 		bind(captive, false);
+		// (one who wore the rope knows another: WoreTheRope)
+		captive.addTag(WoreTheRope.TAG);
 		// (out of a shallow grave, they climb up onto the ground)
 		Doubles.unearth(level, captive);
 		Sparks.act(player, Sparks.Act.FREED, false);

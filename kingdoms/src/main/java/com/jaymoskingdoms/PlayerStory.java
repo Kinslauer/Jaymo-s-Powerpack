@@ -326,5 +326,5 @@ public final class PlayerStory {
 	}
 
 	/** The key in a villager's {@link Recollections.Bearing#talks} for a chapter they've brought up. */
-	private static final String TOLD = "story/";
+	private static final String TOLD = "story/chapter/";
 }

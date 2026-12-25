@@ -88,9 +88,14 @@ final class RopeMarks {
 			return;
 		}
 		List<Integer> camps = new ArrayList<>(player.getAttachedOrElse(ESCAPED, List.of()));
+		boolean first = camps.isEmpty();
 		if (!camps.contains(camp)) {
 			camps.add(camp);
 			player.setAttached(ESCAPED, List.copyOf(camps));
+		}
+		if (first && (LifeStory.startedAs(player, LifeStory.Start.CAPTIVE) || LifeStory.startedAs(player, LifeStory.Start.CHAINED))) {
+			// (a life that began in the camp: someone in the town nearest it knew them before)
+			Mourners.givenUp(player, player.blockPosition());
 		}
 		PlayerStory.add(player, PlayerStory.Kind.ESCAPE, "", f);
 	}

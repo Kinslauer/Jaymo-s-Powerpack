@@ -48,6 +48,14 @@ FAMILIES = [
 	('story.jaymoskingdoms.marks.{0}.{1}', [['kind', 'hard', 'plain', 'child'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.marks.{0}', [['wrists', 'ankle']]),
 	('story.jaymoskingdoms.foe.{0}.{1}', [['camp', 'raid', 'rescue'], ['0', '1', '2']]),
+	# WoreTheRope: others who were held, and guards who ask (LINES = 3); CallForHelp.march and Mourners' one a camp took
+	('story.jaymoskingdoms.fellow.{0}.{1}', [['bed', 'word'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.guard.{0}.{1}', [['ask', 'told', 'kept'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.guard.{0}', [['tell', 'keep']]),
+	('speech.jaymoskingdoms.rescue.{0}.{1}', [['march', 'march.won'], ['0', '1']]),
+	('talk.jaymoskingdoms.camp_march.{0}.{1}', [['won', 'won.reply', 'lost', 'lost.reply'], ['0', '1']]),
+	('mourners.jaymoskingdoms.taken.{0}.{1}', [['shock', 'yes', 'hold', 'no', 'stare'], ['0', '1', '2']]),
+	('mourners.jaymoskingdoms.{0}', [['ask', 'taken.ask']]),
 	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
 	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
 		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),

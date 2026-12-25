@@ -81,7 +81,7 @@ final class StoryRemarks {
 
 	/** {@code who} has something to say to {@code player} that's about the two of them, or the player's story. */
 	static boolean has(ServerLevel level, Entity who, ServerPlayer player) {
-		return who instanceof LivingEntity e && (Recollections.hasPassing(e, player) || next(level, player, e, true) != null) && speaks(e, player);
+		return who instanceof LivingEntity e && (Recollections.hasPassing(e, player) || WoreTheRope.hasWord(e, player) || next(level, player, e, true) != null) && speaks(e, player);
 	}
 
 	/** {@code who} says it, if they have anything to say; {@code calm}: no remark was made to the player lately (else only news). */
@@ -93,6 +93,9 @@ final class StoryRemarks {
 				Mentions.made(level, who, player, between);
 				return true;
 			}
+		}
+		if (calm && WoreTheRope.speak(level, player, who)) {
+			return true;
 		}
 		Next next = next(level, player, who, calm);
 		if (next == null) {
