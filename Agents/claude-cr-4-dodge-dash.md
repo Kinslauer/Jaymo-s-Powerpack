@@ -3,7 +3,7 @@ status: stalled
 task: cr-4-dodge-dash
 branch: claude/cr-4-dodge-dash
 with: 
-pr: 
+pr: 4163
 mods: Powers, Kingdoms (only the links to the old Dodge)
 versions: 
 started: 2026-12-25
@@ -24,7 +24,12 @@ switch, that work because the blade misses the body that moved.
 - Game tests beside `SwingTests` and `GuardTests`. PR stays open for Andy; not merged.
 
 ## Notes
-- 
+- Likely conflicts with #4125 (cr-7): `Swing`, `FightModules`, `Guard`, `BladeSweep`, `SwingAnim`, `JaymosPowers`, `gen_fight_clips.py`, the game tests' `fabric.mod.json`. Second to merge brings master in.
+- `XenoDash` left alone: its one caller was `combat/DashAttack.lunge`, gone. For cr-10.
+- Local game tests need `kitchen/` built first (`gradlew jar` there); the Kitchen jar in `libs/` is too old and stops the server.
+- One Kingdoms test failed locally, cause not proven: `SnowTownTests.theMidwinterFightPaysTheLastStanding`. See the PR's own Kingdoms job.
 
 ## Done
-- 2026-12-25 18:14 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- PR #4163, open, not merged: Andy decides. Eight questions for Andy are at the end of its description.
+- Powers game tests 210 of 210, ten of them new (`DodgeTests`).
+- Not played, and first person not seen.
