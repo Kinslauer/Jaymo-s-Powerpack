@@ -55,7 +55,7 @@ public final class SmokeStep {
 		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		boolean free = com.jaymospowers.combat.Flourish.tier(player) >= com.jaymospowers.combat.Flourish.TIERS;
+		boolean free = 0 >= 5;
 		long left = free ? 0L : SmokePower.state(player).left(SmokeState.STEP, now);
 		Long chainUntil = CHAIN.get(player.getUUID());
 		boolean chain = left > 0 && chainUntil != null && now <= chainUntil && SmokeAmbush.inOwnSmoke(player, SmokeField.THICK);

@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.Map;
@@ -75,7 +74,7 @@ public final class WebGlideKick {
 		LivingEntity hit = null;
 		double best = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, reach, e -> e != player && e.isAlive() && !e.isSpectator() && !e.isPassengerOfSameVehicle(player)
-			&& (!(e instanceof Player other) || player.canHarmPlayer(other)) && !Downed.isDowned(e) && !Finishers.helpless(e))) {
+			&& (!(e instanceof Player other) || player.canHarmPlayer(other)) && !Downed.isDowned(e) && !false)) {
 			Vec3 to = e.getBoundingBox().getCenter().subtract(player.getBoundingBox().getCenter());
 			if (to.dot(dir) <= 0.0) {
 				continue;

@@ -30,7 +30,7 @@ public final class WebFirstPerson {
 			|| state.getData(WebHangPose.KEY) != null
 			|| state.getData(WebClimbPose.KEY) != null
 			|| state.getData(WebHeldGrabPose.KEY) != null
-			|| state.getData(WebExecutionPose.KEY) != null
+			|| false
 			|| state.getData(WebMorphLayer.KEY) != null
 			|| state.getData(WebMorphLayer.GATHER) != null
 			|| state.getData(WebBrutePose.KEY) != null

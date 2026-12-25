@@ -82,7 +82,7 @@ public final class WebFistCombo {
 			WebStrength.unbind(target);
 			if (inString) {
 				if (webbed) {
-					com.jaymospowers.combat.Fighting.knock(target, v -> new Vec3(v.x * STRING_WEBBED_THROW, v.y, v.z * STRING_WEBBED_THROW));
+					com.jaymospowers.fight.Knock.change(target, v -> new Vec3(v.x * STRING_WEBBED_THROW, v.y, v.z * STRING_WEBBED_THROW));
 				}
 			} else {
 				WebHaul.push(target, flat.scale(THROW * (webbed ? 1.15 : 1.0)).add(0.0, THROW_LIFT, 0.0));
@@ -95,7 +95,7 @@ public final class WebFistCombo {
 			Vec3 side = i == 3 ? new Vec3(-flat.z, 0.0, flat.x).scale(player.getRandom().nextBoolean() ? 1.0 : -1.0) : flat;
 			Vec3 shove = side.scale(SHOVE[i] * more).add(0.0, LIFT[i] * more, 0.0);
 			if (inString) {
-				com.jaymospowers.combat.Fighting.knock(target, v -> v.add(shove));
+				com.jaymospowers.fight.Knock.change(target, v -> v.add(shove));
 			} else {
 				WebHaul.push(target, target.getDeltaMovement().add(shove));
 			}

@@ -1,6 +1,6 @@
 package com.jaymospowers.power.nanite.form;
 
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.power.arsenal.ArsenalRelics;
 import com.jaymospowers.power.arsenal.Summoned;
 import net.minecraft.core.component.DataComponents;

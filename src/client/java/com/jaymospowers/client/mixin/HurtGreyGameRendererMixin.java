@@ -23,7 +23,7 @@ abstract class HurtGreyGameRendererMixin {
 		if (effect != null && com.jaymospowers.client.PostEffectGuard.ok(effect) && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
-		Identifier impact = com.jaymospowers.client.combat.FieryFeedback.effect();
+		Identifier impact = null;
 		if (impact != null && com.jaymospowers.client.PostEffectGuard.ok(impact) && !this.getRequestedPostEffects().contains(impact)) {
 			this.getRequestedPostEffects().add(impact);
 		}

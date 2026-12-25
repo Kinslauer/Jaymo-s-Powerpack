@@ -916,11 +916,11 @@ public final class Downed {
 	}
 
 	/**
-	 * A red blow (too heavy to parry: {@link com.jaymospowers.combat.Guard#UNPARRYABLE_TAG} on whoever swung or shot it),
+	 * A red blow (too heavy to parry: {@link com.jaymospowers.fight.Unparryable#TAG} on whoever swung or shot it),
 	 * which kills anyone downed at once.
 	 */
 	private static boolean red(DamageSource source) {
-		String tag = com.jaymospowers.combat.Guard.UNPARRYABLE_TAG;
+		String tag = com.jaymospowers.fight.Unparryable.TAG;
 		return source.getEntity() != null && source.getEntity().entityTags().contains(tag)
 			|| source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(tag);
 	}
@@ -1699,7 +1699,7 @@ public final class Downed {
 			// (Dege's pick: down to 30% of its blood, it lies still, no crawl and no fight, till its clock runs out)
 			mob.setAttached(OUT, true);
 		}
-		if (Carry.isCarried(mob) || com.jaymospowers.core.finisher.Finishers.targeted(mob)) {
+		if (Carry.isCarried(mob) || false) {
 			// ((0.15.98) and lying still under a finisher)
 			mob.removeTag(KNOCKED_TAG);
 			mob.getNavigation().stop();
@@ -1919,7 +1919,7 @@ public final class Downed {
 		Rise r = RISES.get(player.getUUID());
 		// (Andy, 2026-11-26: an execution should finish) pinned under an executioner's blow, they can't get up either
 		// ((Andy, 2026-12-01) sneak counts as held only past a tap, which rolls them over: DownedTurn)
-		if (!held || MobExecutions.pinned(player) || com.jaymospowers.core.finisher.ExecutionLock.locked(player)) {
+		if (!held) {
 			if (r != null && r.ticks > 0 && !r.knocked && !DownedLie.satAgainst(player)) {
 				// (0.21.39) the body drops back down (up a wall, it slides back down it instead); it lands (the thud and the dust) as the drawing does
 				SINKING.put(player.getUUID(), now + SINK_TICKS);

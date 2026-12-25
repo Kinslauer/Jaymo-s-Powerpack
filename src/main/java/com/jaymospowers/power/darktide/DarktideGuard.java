@@ -3,7 +3,6 @@ package com.jaymospowers.power.darktide;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import java.util.ArrayList;
@@ -102,7 +101,6 @@ public final class DarktideGuard {
 		live.guarding = true;
 		live.guardStart = now;
 		player.setAttached(DarktideState.GUARD, now);
-		Guard.showPower(player, now, PARRY_TICKS, live.parryReadyAt);
 		speed(player);
 	}
 
@@ -112,7 +110,6 @@ public final class DarktideGuard {
 			live.guarding = false;
 		}
 		player.removeAttached(DarktideState.GUARD);
-		Guard.hidePower(player);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.removeModifier(GUARD_SPEED_ID);
@@ -200,7 +197,7 @@ public final class DarktideGuard {
 		}
 		// a blade turns arrows back at their shooter (those that came through the damage path, like WeaponMod's bullets)
 		if (projectile && direct instanceof Projectile shot && blade(player) && reflectable(player, shot)) {
-			if (parryWindow(player, live, com.jaymospowers.combat.GuardStances.powerWindow(player, source))) {
+			if (parryWindow(player, live, 0)) {
 				parry(player, null);
 			} else if (!payOrBreak(player, live, REFLECT_FLOW, damage)) {
 				return 0.0F;
@@ -208,12 +205,12 @@ public final class DarktideGuard {
 			queueReflection(player, shot);
 			return damage;
 		}
-		if (parryWindow(player, live, com.jaymospowers.combat.GuardStances.powerWindow(player, source))) {
+		if (parryWindow(player, live, 0)) {
 			parry(player, melee ? (LivingEntity) direct : null);
 			return damage;
 		}
 		// (guard stances) all of it on the covered line, little on the open one
-		float share = com.jaymospowers.combat.GuardStances.powerShare(player, source, Mastery.starterOnly(player) ? STARTER_BLOCK_SHARE : BLOCK_SHARE);
+		float share = Mastery.starterOnly(player) ? STARTER_BLOCK_SHARE : BLOCK_SHARE;
 		float cost = FLOW_PER_DAMAGE * damage;
 		if (live.flow >= cost) {
 			live.flow -= cost;
@@ -221,8 +218,6 @@ public final class DarktideGuard {
 			level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
 			if (melee && player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
 				// a weapon took it: sparks or chips off it
-				com.jaymospowers.combat.ClashFx.met(level, player, player.getMainHandItem(), (LivingEntity) direct, source.getSourcePosition(),
-					com.jaymospowers.combat.ClashFx.BLOCK_SPARKS, com.jaymospowers.combat.ClashFx.BLOCK_SCALE, 2);
 			}
 			return damage * share;
 		}
@@ -263,13 +258,10 @@ public final class DarktideGuard {
 		long now = level.getGameTime();
 		live.parryReadyAt = now + PARRY_COOLDOWN;
 		if (live.guarding) {
-			Guard.showPower(player, live.guardStart, PARRY_TICKS, live.parryReadyAt);
 		}
-		Guard.cue(player, attacker, false);
 		DarktidePower.addFlow(player, PARRY_FLOW);
 		live.empoweredUntil = now + EMPOWER_TICKS;
 		// the next blow is a riposte, and a move started now keeps half its wind-up (the special cancel)
-		com.jaymospowers.combat.Tempo.riposteReady(player, Guard.PARRY_RIPOSTE_TICKS);
 		Mastery.used(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.9F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 1.4F);
@@ -280,10 +272,7 @@ public final class DarktideGuard {
 		boolean katana = DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA;
 		if (player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
 			// a blade turned the blow: sparks off it
-			com.jaymospowers.combat.ClashFx.met(level, player, player.getMainHandItem(), attacker, null, com.jaymospowers.combat.ClashFx.PARRY_SPARKS,
-				com.jaymospowers.combat.ClashFx.PARRY_SCALE, 3);
 		}
-		com.jaymospowers.combat.ParryImpact.felt(player, player.getMainHandItem(), attacker, attacker == null ? null : attacker.getEyePosition(), false);
 		// any parry is a step toward the Abyssal Tide: fists and knives too
 		DarktidePower.countParry(player);
 		if (attacker == null || !attacker.isAlive()) {
@@ -341,9 +330,7 @@ public final class DarktideGuard {
 
 	/** The guard swings at a shot as it arrives from {@code from}: the arm's swing for everyone to see, and sparks where they met (a blade's). */
 	private static void swat(ServerPlayer player, @Nullable Vec3 from) {
-		com.jaymospowers.combat.Swat.swing(player);
 		if (blade(player) && from != null) {
-			com.jaymospowers.combat.ClashFx.met(player.level(), player, player.getMainHandItem(), null, from, SWAT_SPARKS, 0.8F, 0);
 		}
 	}
 

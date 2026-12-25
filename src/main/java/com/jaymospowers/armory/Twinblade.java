@@ -1,7 +1,6 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Armed;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -122,7 +121,7 @@ public final class Twinblade {
 	/** Two swords of the same make, each a one-handed blade, neither already a Twinblade. */
 	private static boolean joinable(ItemStack main, ItemStack off) {
 		return !main.isEmpty() && !off.isEmpty() && main.getItem() == off.getItem() && main.is(ItemTags.SWORDS) && !is(main)
-			&& Armed.kind(main) == Armed.Kind.ONE_HAND;
+			&& com.jaymospowers.gear.WeaponKind.carry(main) == com.jaymospowers.gear.WeaponKind.Carry.ONE_HAND;
 	}
 
 	private static InteractionResult join(Player player, Level level, ItemStack main, ItemStack off) {

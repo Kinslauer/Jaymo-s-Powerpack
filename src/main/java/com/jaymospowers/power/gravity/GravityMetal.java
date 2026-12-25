@@ -209,7 +209,6 @@ final class GravityMetal {
 		level.addFreshEntity(item);
 		if (target instanceof Mob mob) {
 			// it scrambles to get it back
-			com.jaymospowers.combat.PassiveBlocks.scrambleFor(mob, item);
 		}
 		PickKit.spend(TABLE, player, TEAR, TEAR_COOLDOWN);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 1.3F);

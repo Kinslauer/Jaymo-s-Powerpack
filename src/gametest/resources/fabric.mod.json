@@ -25,7 +25,6 @@
 			"com.jaymospowers.test.FishTests",
 			"com.jaymospowers.test.TailHoldTests",
 			"com.jaymospowers.test.EarlyGunTests",
-			"com.jaymospowers.test.MoveDataTests",
 			"com.jaymospowers.test.SalvageTests",
 			"com.jaymospowers.test.TinkeringTests"
 		],
@@ -36,10 +35,7 @@
 			"com.jaymospowers.test.NaniteInsideShots",
 			"com.jaymospowers.test.nanite.CubeBodyScreenshots",
 			"com.jaymospowers.test.nanite.FormScreenshots",
-			"com.jaymospowers.test.nanite.ActionScreenshots",
-			"com.jaymospowers.test.BoxingShots",
-			"com.jaymospowers.test.FirstPersonPunchShots",
-			"com.jaymospowers.test.CombatIsolateShots"
+			"com.jaymospowers.test.nanite.ActionScreenshots"
 		]
 	},
 	"depends": {

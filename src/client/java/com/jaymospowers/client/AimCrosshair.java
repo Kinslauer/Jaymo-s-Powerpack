@@ -245,7 +245,7 @@ public final class AimCrosshair {
 	 * its aiming crosshair, but never the attack-strength bar ({@link #barShown}).
 	 */
 	public static boolean cleared(@Nullable LocalPlayer player) {
-		return player != null && com.jaymospowers.client.combat.FightingClient.active() && !shoots(player);
+		return player != null && com.jaymospowers.client.fight.FightModeClient.active() && !shoots(player);
 	}
 
 	/** Whether {@code player} holds something that shoots, in either hand. */
@@ -255,7 +255,7 @@ public final class AimCrosshair {
 
 	/** The attack-strength bar under ours: as the game's setting has it, and never in combat mode (Andy's pick c4). */
 	private static boolean barShown(Minecraft minecraft) {
-		return minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR && !com.jaymospowers.client.combat.FightingClient.active();
+		return minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR && !com.jaymospowers.client.fight.FightModeClient.active();
 	}
 
 	/** A weapon in hand: a blade, axe, spear, mace, one of the Armory's, a fighting tool, or anything that shoots. */

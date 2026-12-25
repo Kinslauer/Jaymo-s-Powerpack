@@ -103,8 +103,8 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (item.getItem() instanceof ThrowingWeaponItem weapon) {
 			return weapon.spins();
 		}
-		com.jaymospowers.combat.Armed.Kind kind = com.jaymospowers.combat.Armed.kind(item);
-		if (kind != null && kind != com.jaymospowers.combat.Armed.Kind.POLE && !item.is(net.minecraft.tags.ItemTags.SPEARS)) {
+		com.jaymospowers.gear.WeaponKind.Carry kind = com.jaymospowers.gear.WeaponKind.carry(item);
+		if (kind != null && kind != com.jaymospowers.gear.WeaponKind.Carry.POLE && !item.is(net.minecraft.tags.ItemTags.SPEARS)) {
 			return true;
 		}
 		return Ranged.spins(item) || item.is(net.minecraft.tags.ItemTags.SWORDS) || item.is(net.minecraft.tags.ItemTags.AXES)
@@ -350,9 +350,6 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		// a blunt weapon thrown bonks: whoever it strikes reels and is dazed (Stagger), and a stealth headshot can knock them out
 		if (hurt && entity instanceof LivingEntity living && living.isAlive() && this.level() instanceof ServerLevel serverLevel
 			&& com.jaymospowers.core.wounds.Knockout.isBlunt(this.getPickupItemStackOrigin())) {
-			com.jaymospowers.combat.Stagger.stagger(serverLevel, living, owner instanceof LivingEntity by ? by : null, this.position(), 1.0F,
-				com.jaymospowers.core.HitReactions.side(living, this.position()));
-			com.jaymospowers.combat.Tempo.daze(living, BONK_DAZE);
 			boolean head = this.getY() >= living.getEyeY() - 0.35;
 			if (head && owner instanceof LivingEntity by && by.isCrouching()
 				&& com.jaymospowers.ground.ThrownRocks.unsuspecting(living, by)

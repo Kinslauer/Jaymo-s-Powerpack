@@ -107,7 +107,7 @@ public final class CryoPowerClient implements PowerClient {
 	 * in the hand, and F, still held, raises its guard the next tick as it would any blade's.
 	 */
 	private static void drawBlade(Minecraft minecraft, @Nullable LocalPlayer player) {
-		boolean down = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null;
+		boolean down = com.jaymospowers.client.fight.GuardKeyClient.down() && minecraft.gui.screen() == null;
 		if (down && !guardWas && player != null && com.jaymospowers.power.cryo.CryoBlade.wouldDraw(player)
 			&& ClientPlayNetworking.canSend(CryoNet.DrawBlade.TYPE)) {
 			ClientPlayNetworking.send(new CryoNet.DrawBlade());

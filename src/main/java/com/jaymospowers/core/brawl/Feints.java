@@ -1,6 +1,5 @@
 package com.jaymospowers.core.brawl;
 
-import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.power.zfighter.ZFighterGuard;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -230,7 +229,6 @@ public final class Feints {
 		foe.setInvulnerableTime(0);
 		if (foe.hurtServer(level, level.damageSources().mobAttack(mob), blow * FOLLOW_SHARE)) {
 			Vec3 at = foe.getBoundingBox().getCenter();
-			ClashFx.sparks(level, at, at.subtract(mob.position()), ClashFx.BLOCK_SPARKS, ClashFx.BLOCK_SCALE);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 0.9F, 1.0F);
 		}
 	}

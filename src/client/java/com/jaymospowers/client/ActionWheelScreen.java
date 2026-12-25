@@ -3,7 +3,6 @@ package com.jaymospowers.client;
 import com.jaymospowers.alchemy.hunter.Draught;
 import com.jaymospowers.alchemy.hunter.QuickDraughts;
 import com.jaymospowers.api.Power;
-import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
 import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
@@ -445,9 +444,10 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
-			case COMBAT -> FightingClient.present();
-			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
-			case STANCES -> com.jaymospowers.client.combat.StringsStylesScreen.available(player);
+			case COMBAT -> true;
+			// (the grip switch, the strings, the saved stances, the weapon inspect and the execution camera went with the old
+			// fight, 2026-12-25: hidden till the new one brings them back)
+			case GRIP, WEAPON_STRING, STANCES, INSPECT, EXEC_VIEW -> false;
 			case TOOLBELT -> player instanceof net.minecraft.client.player.LocalPlayer;
 			case ARSENAL_STANCES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.stancesAvailable(local);
 			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
@@ -473,7 +473,6 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case SIT_POSE, TAKEDOWNS_GONE -> false;
 			case STAND_UP -> meditating(player);
 			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
-			case INSPECT -> com.jaymospowers.combat.WeaponShow.inspectable(player) && !com.jaymospowers.combat.CombatStance.fighting(player);
 			case RELOAD -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.GunKeys.gunInHand(local);
 			case HOOD -> hooded(player) != null;
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
@@ -787,9 +786,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what,
 				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
-		String desc = slot == COMBAT && FightingClient.active() ? "combat.on"
-			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
-			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
+		String desc = slot == COMBAT && com.jaymospowers.client.fight.FightModeClient.active() ? "combat.on"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc"
 			: slot == HOOD ? hoodWord(player) + ".desc"
@@ -1321,13 +1318,6 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			ZFighterScouterModesClient.toggleLast(player);
 			return;
 		}
-		if (last() == STANCES) {
-			// (mid fight) the next saved stance, without the wheel
-			if (com.jaymospowers.client.combat.StringsStylesScreen.available(player)) {
-				com.jaymospowers.client.combat.StanceWheelScreen.next(player);
-			}
-			return;
-		}
 		use(player, last());
 	}
 
@@ -1358,17 +1348,12 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		}
 		switch (slot) {
 			// (Andy, 2026-12-07) combat mode on and off, off Tab
-			case COMBAT -> FightingClient.toggle();
-			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
-			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
-			case INSPECT -> ClientPlayNetworking.send(new com.jaymospowers.combat.WeaponShow.Inspect());
+			case COMBAT -> com.jaymospowers.client.fight.FightModeClient.toggle();
 			case RELOAD -> com.jaymospowers.client.armory.GunKeys.reloadFromWheel();
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
 			// (Andy's survival picks, 2026-12-21) a dirty rag torn from your clothes
 			case TEAR_RAG -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.TearRag.Tear());
-			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab
-			case WEAPON_STRING -> Minecraft.getInstance().schedule(() -> com.jaymospowers.client.menu.MenuTabs.open("strings"));
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
 			case PULL_OUT -> PullOutClient.arm();
 			// (Andy's pick D7) the gentle or the ruthless stranger's move
@@ -1390,9 +1375,6 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 					press.run();
 				}
 			}
-			// the execution camera's cuts round your executions (finisher.ExecutionCamera): on till switched off
-			case EXEC_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymospowers.view.exec_camera."
-				+ (com.jaymospowers.client.finisher.ExecutionCamera.toggle() ? "on" : "off")));
 			// (Andy, 2026-12-07: "same with the vision") the grey screen on or off, as the Character page's button does
 			case DARKVISION -> {
 				if (darkvision(player) && FabricLoader.getInstance().getObjectShare().get(DARKVISION_FLIP) instanceof Runnable flip) {
@@ -1460,7 +1442,6 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case HOOD -> com.jaymospowers.client.costume.CostumeClient.toggleMask();
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
-			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);
 			case RIG_MENU -> menu(slot, com.jaymospowers.client.rig.RigMenuScreen::openFromWheel);
 			case TOOLBELT -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openBelt);
 			case ARSENAL_STANCES -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openStances);

@@ -262,7 +262,6 @@ public final class WebPower implements Power {
 	/** Called once from {@link JaymosPowers#onInitialize()}: register the power and everything it needs. */
 	public static void init() {
 		Powers.register(INSTANCE);
-		WebClash.init();
 		// (0.17.3) what a gifted villager does with Web
 		WebGift.init();
 
@@ -414,7 +413,6 @@ public final class WebPower implements Power {
 		WebFury.register();
 		WebCarapace.register();
 		WebAegis.register();
-		WebRupture.register();
 		WebOnslaught.register();
 		WebSlamReflex.register();
 		WebGoo.register();
@@ -440,7 +438,6 @@ public final class WebPower implements Power {
 		});
 		WebLead.register();
 		// (0.21.23, Rivals patch 9) takedowns, wall pins, strung up from a perch
-		WebTakedowns.register();
 		WebGlideKick.register();
 	}
 
@@ -725,7 +722,7 @@ public final class WebPower implements Power {
 		WebStunts.tick(player, swingingNow);
 		WebSkim.tick(player);
 		WebPose pose = player.getAttached(POSE);
-		if (pose != null && player.level().getGameTime() - pose.start() - com.jaymospowers.combat.HeavyHold.delay(player, pose.start(), 0.0F) >= pose.ticks()) {
+		if (pose != null && player.level().getGameTime() - pose.start() - 0L >= pose.ticks()) {
 			player.removeAttached(POSE);
 		}
 		if (state == null) {
@@ -857,7 +854,7 @@ public final class WebPower implements Power {
 	static void hostTick(ServerPlayer player) {
 		// the tendrils' suit moves pose them too (WebGrind, WebTempest, WebLunge): the pose ends when its time is up, as a slinger's
 		WebPose pose = player.getAttached(POSE);
-		if (pose != null && player.level().getGameTime() - pose.start() - com.jaymospowers.combat.HeavyHold.delay(player, pose.start(), 0.0F) >= pose.ticks()) {
+		if (pose != null && player.level().getGameTime() - pose.start() - 0L >= pose.ticks()) {
 			player.removeAttached(POSE);
 		}
 		State state = player.getAttached(STATE);
@@ -1673,7 +1670,7 @@ public final class WebPower implements Power {
 			return;
 		}
 		// straight out of a parry (the special cancel) the shot starts half charged (the client's bar asks Tempo.skipped too)
-		state(player).shotChargeStart = now - Math.round(SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		state(player).shotChargeStart = now - Math.round(SHOT_CHARGE_TICKS * (1.0F - 1.0F));
 		if (WebWheel.charged(move)) {
 			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 		}
@@ -1690,7 +1687,6 @@ public final class WebPower implements Power {
 		long held = now - state.shotChargeStart;
 		float charge = Math.min(1.0F, held / (float)SHOT_CHARGE_TICKS);
 		// (0.21.23, Rivals patch 9) a shot mid-fight keeps the streak going
-		com.jaymospowers.combat.HitStreak.kept(player);
 		state.shotChargeStart = -1;
 		WebCooldowns cooldowns = cooldowns(player);
 		if (now < cooldowns.shot()) {
@@ -1805,16 +1801,8 @@ public final class WebPower implements Power {
 			return;
 		}
 		// (0.21.23) a Yank mid-fight keeps the streak going
-		com.jaymospowers.combat.HitStreak.kept(player);
 		// a rider is plucked off their mount
 		target = WebHeft.pluck(player, target);
-		if (target instanceof net.minecraft.world.entity.LivingEntity shielded && com.jaymospowers.combat.Shields.tear(shielded, player)) {
-			// (0.21.22) a shield is torn from its arm instead (a mob's, or Kingdoms' armoured ogre's): that's the Yank
-			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
-			thwip(player);
-			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
-			return;
-		}
 		if (player.isShiftKeyDown() && target instanceof LivingEntity victim && WebLead.yankUp(player, victim)) {
 			// Sneak + B: yank the foe upward into the air; hits hold them up briefly, and manual midair B yanks them back up
 			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
@@ -1853,7 +1841,6 @@ public final class WebPower implements Power {
 			pullIn(target, player);
 			if (target instanceof LivingEntity living) {
 				// yanked from mid-air: up to you instead, into your air combo
-				com.jaymospowers.mortal.AirCombo.pullUp(player, living, true);
 			}
 			// the heavier it is, the harder it hauls back on you
 			WebHeft.recoil(player, target, load);

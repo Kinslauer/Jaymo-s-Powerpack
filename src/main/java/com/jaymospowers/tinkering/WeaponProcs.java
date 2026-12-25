@@ -1,6 +1,6 @@
 package com.jaymospowers.tinkering;
 
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.HashMap;

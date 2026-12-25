@@ -69,7 +69,7 @@ public final class WebSlamReflex {
 
 	private static void look(ServerPlayer player) {
 		if (!player.isAlive() || player.isSpectator() || player.isCreative() || !WebSymbiote.tendrilsUnlocked(player) || WebSymbioteBond.dormant(player)
-			|| WebSymbiote.driving(player) || WebSymbioteMind.hiding(player) || WebExecutions.busy(player) || WebHeldGrab.holding(player)
+			|| WebSymbiote.driving(player) || WebSymbioteMind.hiding(player) || WebHeldGrab.holding(player)
 			|| WebTendrilCombos.active(player) || !player.getAttachedOrElse(WebTendrils.GRIPS, WebTendrils.Grips.NONE).empty()) {
 			return;
 		}

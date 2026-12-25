@@ -7,7 +7,6 @@ import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.power.wind.aether.WindAether;
 import com.jaymospowers.power.zfighter.ZFighterLineage;
-import com.jaymospowers.stamina.Dodge;
 import com.jaymospowers.stamina.Feathers;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
@@ -222,7 +221,7 @@ public final class DivineSense {
 			return true;
 		}
 		// a web slinger's own sense goes first, a dodge already misses, and Alight leaves them open
-		if (Powers.has(player, WebPower.INSTANCE) || Dodge.evading(player) || ALIGHTING.containsKey(player.getUUID()) || player.isSleeping()) {
+		if (Powers.has(player, WebPower.INSTANCE) || false || ALIGHTING.containsKey(player.getUUID()) || player.isSleeping()) {
 			return true;
 		}
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.IS_EXPLOSION)) {

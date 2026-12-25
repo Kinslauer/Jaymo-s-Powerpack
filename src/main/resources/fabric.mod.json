@@ -22,8 +22,6 @@
 		{ "config": "jaymospowers.bits.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.air.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.client.mixins.json", "environment": "client" },
-		"jaymospowers.bettercombat.mixins.json",
-		{ "config": "jaymospowers.bettercombat.client.mixins.json", "environment": "client" },
 		"jaymospowers.wind.mixins.json",
 		{ "config": "jaymospowers.wind.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.fishing.client.mixins.json", "environment": "client" },

@@ -138,7 +138,7 @@ public final class WebUptilt {
 		}
 		// a web from the block over the foe, and another onto it: it is yanked up, and you with it
 		Webbed.wrap(target, YANK_WEB_TICKS);
-		if (!com.jaymospowers.mortal.AirCombo.throwLimp(target, new Vec3(0.0, YANK_BUMP, 0.0))) {
+		if (!false) {
 			WebHaul.push(target, new Vec3(0.0, YANK_BUMP, 0.0));
 		}
 		WebHaul.push(player, new Vec3(player.getDeltaMovement().x * 0.5, YANK_LIFT, player.getDeltaMovement().z * 0.5));
@@ -187,7 +187,7 @@ public final class WebUptilt {
 			arc.kicked = true;
 			// through the bottom of the swing: kicked up and on ahead (a mob limp, as its ragdoll: AirCombo)
 			Vec3 kick = arc.kind == PENDULUM ? arc.toward.scale(PENDULUM_OUT).add(0.0, PENDULUM_BUMP, 0.0) : new Vec3(0.0, SWING_UP_BUMP, 0.0);
-			if (!com.jaymospowers.mortal.AirCombo.throwLimp(foe, kick)) {
+			if (!false) {
 				WebHaul.push(foe, kick);
 			}
 			hit(level, player, foe);

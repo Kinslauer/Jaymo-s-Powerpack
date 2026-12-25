@@ -450,15 +450,14 @@ public final class ChronoFlow {
 	 * fight (out cold, bound).
 	 */
 	public static void escape(ServerPlayer player) {
-		if (!stunned(player) || !player.isAlive() || com.jaymospowers.combat.Fighting.cantFight(player)
-			|| !com.jaymospowers.combat.Fighting.evasive(player)) {
+		if (!stunned(player) || !player.isAlive() || false
+			|| !false) {
 			return;
 		}
 		ESCAPED.put(player.getUUID(), player.level().getGameTime() + ESCAPE_TICKS);
 		unstun(player);
 		player.removeAttached(REEL);
 		// (the evasive vents: everyone near thrown off you, combat.Vent)
-		com.jaymospowers.combat.Vent.soon(player);
 	}
 
 	/** Whose own blow {@code source} is: not an arrow's, an explosion's, or thorns', which need nothing of them now. Null if it isn't one. */
@@ -482,7 +481,6 @@ public final class ChronoFlow {
 				return;
 			}
 		}
-		com.jaymospowers.combat.Crowds.hold(player, KILL_SHOT_TICKS);
 		if (ServerPlayNetworking.canSend(player, KillShot.TYPE)) {
 			ServerPlayNetworking.send(player, new KillShot(victim.getX(), victim.getY(), victim.getZ()));
 		}
@@ -514,7 +512,6 @@ public final class ChronoFlow {
 		if (now == null) {
 			STUNNED.add(target);
 			// ((0.21.22) a stun shakes a shield loose: Kingdoms' armoured ogres)
-			com.jaymospowers.combat.Shields.stunned(target);
 		}
 		target.setAttached(STUN, until);
 		if (target instanceof net.minecraft.world.entity.Mob mob) {
@@ -733,19 +730,11 @@ public final class ChronoFlow {
 			return;
 		}
 		Fighter fighter = fighter(player);
-		if (style != COUNTER && ChronoTakedowns.grounded(player, target)) {
-			// (0.21.23, Rivals patch 9) one already down is finished in passing, and the flow goes on
-			return;
-		}
-		if (style != COUNTER && ChronoTakedowns.shieldStun(player, target)) {
-			// (0.21.23) a raised shield: time slows round it, and its bearer's left reeling
-			return;
-		}
 		float bonus = Math.min(COMBO_MAX_BONUS, fighter.combo * COMBO_BONUS);
 		float weapon = Math.max(0.0F, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0F) * WEAPON_SHARE;
 		float damage = (DAMAGE[style] + weapon) * (1.0F + bonus);
 		// every blow stuns and only a counter's answer throws (with no evasive meter to break out by, so does a player's fourth)
-		boolean finisher = target instanceof ServerPlayer && !com.jaymospowers.combat.Fighting.hasEvasive()
+		boolean finisher = target instanceof ServerPlayer && !false
 			&& (fighter.combo + 1) % SET_SIZE == 0;
 		boolean pushes = finisher || style == COUNTER;
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -807,7 +796,6 @@ public final class ChronoFlow {
 	/** A Time Flow blow landed on {@code target}: a player's evasive meter fills, as any blow of the string fills it. */
 	private static void fillEvasive(LivingEntity target) {
 		if (target instanceof ServerPlayer struck) {
-			com.jaymospowers.combat.Fighting.fillEvasive(struck);
 		}
 	}
 
@@ -842,9 +830,9 @@ public final class ChronoFlow {
 		}
 		// a red blow (one no guard turns) is held all the same, but only the Dodge key answers it
 		Coming coming = takeComing(player, attacker);
-		boolean red = attacker.entityTags().contains(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG) || coming != null && coming.red();
+		boolean red = attacker.entityTags().contains(com.jaymospowers.fight.Unparryable.TAG) || coming != null && coming.red();
 		// (guard stances) the counter's windows grow on the line the stance covers and shrink on the one it leaves open
-		int shift = com.jaymospowers.combat.GuardStances.powerWindow(player, source);
+		int shift = 0;
 		if (!red && now - fighter.parryAt <= PARRY_EARLY + shift) {
 			// they saw it coming (mid-move too: the counter cuts it short)
 			counter(player, List.of(attacker));
@@ -1452,10 +1440,7 @@ public final class ChronoFlow {
 		Entity attacker = player.level().getEntity(coming.attacker());
 		if (attacker instanceof net.minecraft.world.entity.Mob mob) {
 			// (ours or a Kingdoms fighter's swing; either way its star goes)
-			com.jaymospowers.combat.Tempo.spoil(mob);
-			com.jaymospowers.combat.AttackTells.cancel(mob);
 		} else if (attacker instanceof LivingEntity living) {
-			com.jaymospowers.combat.AttackTells.cancel(living);
 		}
 	}
 

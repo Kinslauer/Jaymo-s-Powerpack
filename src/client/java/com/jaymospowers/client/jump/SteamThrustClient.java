@@ -97,7 +97,7 @@ public final class SteamThrustClient {
 		}
 		// another move's press, or the cloud's turn first
 		return !FreerunClient.clinging() && !BulletJumpClient.launchedNow(player) && !BulletJumpClient.takes(player)
-			&& !EnemyStepClient.takes(player) && !CoyoteTimeClient.justTook(player) && !ArtifactBaublesClient.cloudJump(player);
+			&& !false && !CoyoteTimeClient.justTook(player) && !ArtifactBaublesClient.cloudJump(player);
 	}
 
 	private static boolean wears(LocalPlayer player) {

@@ -1,6 +1,5 @@
 package com.jaymospowers.client.mixin;
 
-import com.jaymospowers.client.combat.FightingClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -21,7 +20,7 @@ abstract class CombatHotbarScrollMixin {
 		target = "Lnet/minecraft/world/entity/player/Inventory;setSelectedSlot(I)V"), require = 0)
 	private void jaymospowers$scrollInCombat(Inventory inventory, int slot, Operation<Void> original,
 		@Local(argsOnly = true, ordinal = 0) double xOffset, @Local(argsOnly = true, ordinal = 1) double yOffset) {
-		if (!FightingClient.active()) {
+		if (!com.jaymospowers.client.fight.FightModeClient.active()) {
 			original.call(inventory, slot);
 			return;
 		}

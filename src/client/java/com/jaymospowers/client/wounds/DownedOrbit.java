@@ -97,7 +97,7 @@ public final class DownedOrbit {
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer player = minecraft.player;
 		if (!on || player == null || minecraft.getCameraEntity() != player || minecraft.options.getCameraType().isFirstPerson()
-			|| com.jaymospowers.client.finisher.ExecutionCamera.running() || com.jaymospowers.client.UltimateCinematic.filming()
+			|| false || com.jaymospowers.client.UltimateCinematic.filming()
 			|| com.jaymospowers.client.BeamCinematic.running()) {
 			return null;
 		}

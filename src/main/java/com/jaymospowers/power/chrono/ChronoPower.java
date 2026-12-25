@@ -172,7 +172,6 @@ public final class ChronoPower implements Power {
 		ServerTickEvents.END_SERVER_TICK.register(ChronoPunch::tick);
 		// held attack while overclocked: the flurry
 		ChronoFlurry.register();
-		ChronoClash.register();
 		// the wormhole (run into it: the future, a marked place, a dragged foe), time skip and blur steps
 		ChronoWormhole.register();
 		ChronoSkip.register();
@@ -180,7 +179,6 @@ public final class ChronoPower implements Power {
 		ChronoFlow.init();
 		ChronoWindDay.init();
 		// (0.21.23, Rivals patch 9) takedowns, the shadow-strike blink
-		ChronoTakedowns.init();
 		// Time Stop (sneak + C, Timeless): the whole server's tick freeze
 		ChronoTimeStop.init();
 		com.jaymospowers.power.chrono.future.Future.init();
@@ -680,12 +678,11 @@ public final class ChronoPower implements Power {
 
 	/** The Flourish meter's payout for Chronokinesis (either side: the meter is synced to its owner): 1 + a tenth a tier. */
 	public static float flourishScale(net.minecraft.world.entity.player.Player player) {
-		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+		return 1.0F + FLOURISH_PER_TIER * 0;
 	}
 
 	/** An ability's cooldown: shorter for the Timeless (ascended), and Rewind's and Stasis's shorter with the Flourish meter. */
 	private static int cooldown(ServerPlayer player, int ability) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		double base = Fate.isAscended(player) ? COOLDOWNS[ability] / TIMELESS_COOLDOWN_RATE : COOLDOWNS[ability];
 		if (ability == REWIND || ability == STASIS) {
 			base *= 2.0F - flourishScale(player);

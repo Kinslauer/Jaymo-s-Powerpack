@@ -226,7 +226,7 @@ public final class BodyWeapons {
 		// (the twin harness, as on a player) a silver blade rides on the back and the first other sword beside it
 		int silver = -1, partner = -1;
 		for (int i = 0; i < carried.size() && silver < 0; i++) {
-			if (sword(kind(carried.get(i))) && com.jaymospowers.combat.SilverSear.silver(carried.get(i))) {
+			if (sword(kind(carried.get(i))) && com.jaymospowers.core.damage.SilverSear.silver(carried.get(i))) {
 				silver = i;
 			}
 		}
@@ -384,9 +384,9 @@ public final class BodyWeapons {
 		Kind backKind = kind(back);
 		// (the twin harness) a silver blade, the back slot's first, and the sword that rides beside it (a longsword too);
 		// with no silver blade, the harness is for longswords, claymores and blades the hips have no room for
-		int silver = sword(backKind) && com.jaymospowers.combat.SilverSear.silver(back) ? BACK_ITEM : NONE;
+		int silver = sword(backKind) && com.jaymospowers.core.damage.SilverSear.silver(back) ? BACK_ITEM : NONE;
 		for (int slot = 0; slot < taken.length && silver == NONE; slot++) {
-			if (sword(kind(inventory.getItem(slot))) && com.jaymospowers.combat.SilverSear.silver(inventory.getItem(slot))) {
+			if (sword(kind(inventory.getItem(slot))) && com.jaymospowers.core.damage.SilverSear.silver(inventory.getItem(slot))) {
 				silver = slot;
 			}
 		}
@@ -513,7 +513,7 @@ public final class BodyWeapons {
 		if (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)) {
 			return Kind.TOOL;
 		}
-		if (com.jaymospowers.combat.WeaponKind.of(stack) == com.jaymospowers.combat.WeaponKind.GREATSWORD) {
+		if (com.jaymospowers.gear.WeaponKind.of(stack) == com.jaymospowers.gear.WeaponKind.GREATSWORD) {
 			return Kind.GREATSWORD;
 		}
 		if (stack.is(ItemTags.SWORDS) || stack.getItem() instanceof MaceItem || stack.has(DataComponents.WEAPON)) {

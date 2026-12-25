@@ -64,7 +64,6 @@ public final class CryoSlideKick {
 		CryoPower.cooldown(player, CryoState.SHARDS, COOLDOWN);
 		LIVE.put(player.getUUID(), new Live(foe.getId(), level.getGameTime() + MOST_TICKS));
 		CryoMoves.begin(player, CryoMoves.KICK);
-		com.jaymospowers.combat.Fighting.giveWay(player);
 		// the lane freezes out to the foe at once
 		Vec3 from = player.position();
 		Vec3 to = foe.position();
@@ -119,7 +118,6 @@ public final class CryoSlideKick {
 		foe.setInvulnerableTime(0);
 		foe.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE * CryoPower.strength(player));
 		if (foe.isAlive() && !Tripped.knockDown(foe, DOWN_TICKS)) {
-			com.jaymospowers.combat.Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 		}
 		Vec3 at = foe.position().add(0.0, 0.3, 0.0);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), at.x, at.y, at.z, 16, 0.4, 0.1, 0.4, 0.15);

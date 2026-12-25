@@ -3,7 +3,6 @@ package com.jaymospowers.power.arsenal;
 import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.OldGuns;
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.mortal.AirCombo;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -53,7 +52,6 @@ public final class ArsenalAirGuns {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (source.getDirectEntity() instanceof Projectile projectile && AIR_SHOTS.remove(projectile) != null
 				&& projectile.getOwner() instanceof ServerPlayer player && entity != player && entity.isAlive()) {
-				AirCombo.shotJuggle(player, entity);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -77,12 +75,11 @@ public final class ArsenalAirGuns {
 
 	private static void fired(ServerPlayer player, Projectile projectile) {
 		if (!Powers.has(player, ArsenalPower.INSTANCE) || player.onGround() || player.isInWater() || player.isPassenger()
-			|| !gun(player.getMainHandItem()) && !gun(player.getOffhandItem()) || !AirCombo.inCombo(player)) {
+			|| !gun(player.getMainHandItem()) && !gun(player.getOffhandItem()) || !false) {
 			return;
 		}
 		AIR_SHOTS.put(projectile, true);
 		if (SHOTS.merge(player.getUUID(), 1, Integer::sum) <= MOST_SHOTS) {
-			AirCombo.hover(player, LIFT);
 		}
 	}
 }

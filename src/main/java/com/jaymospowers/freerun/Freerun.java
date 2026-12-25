@@ -1018,4 +1018,14 @@ public final class Freerun {
 			instance.removeModifier(id);
 		}
 	}
+
+	/** Whether {@code body} is drawing a bow or a crossbow, or readying a spear or a trident. */
+	public static boolean drawing(net.minecraft.world.entity.LivingEntity body) {
+		if (!body.isUsingItem()) {
+			return false;
+		}
+		net.minecraft.world.item.ItemUseAnimation use = body.getUseItem().getUseAnimation();
+		return use == net.minecraft.world.item.ItemUseAnimation.BOW || use == net.minecraft.world.item.ItemUseAnimation.CROSSBOW
+			|| use == net.minecraft.world.item.ItemUseAnimation.SPEAR || use == net.minecraft.world.item.ItemUseAnimation.TRIDENT;
+	}
 }

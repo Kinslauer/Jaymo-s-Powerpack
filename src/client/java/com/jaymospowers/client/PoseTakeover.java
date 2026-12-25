@@ -65,7 +65,7 @@ public final class PoseTakeover {
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
+			|| false || false || false
 			|| s.getData(com.jaymospowers.client.armory.NpcHolsterClient.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY) != null
 			|| kitchenPosed(s) || kingdomsPosed(s);
@@ -77,8 +77,8 @@ public final class PoseTakeover {
 	 * pack animates most vanilla mobs) steps aside.
 	 */
 	public static boolean mobPosed(LivingEntityRenderState s) {
-		return mobPosedOtherwise(s) || s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null
-			|| com.jaymospowers.client.combat.ArmedPose.on(s) || com.jaymospowers.client.combat.AttentionPose.on(s);
+		return mobPosedOtherwise(s) || false
+			|| false || false;
 	}
 
 	public static void beginDraw(LivingEntityRenderState state, net.minecraft.client.model.Model<?> model) {
@@ -313,9 +313,9 @@ public final class PoseTakeover {
 			// worn fist gear (the Fang Gauntlets, boxing's wraps, cestus and bracers), whether in the guard or not: the gear
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
-			|| s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null || com.jaymospowers.client.combat.ArmedPose.on(s)
+			|| false || false
 			// a stance, guard or parry clip playing on the body (FieryCombatClient#SHOWN)
-			|| Boolean.TRUE.equals(s.getData(com.jaymospowers.client.combat.FieryCombatClient.SHOWN))
+			|| false
 			|| spearHeldOut(s);
 	}
 
@@ -341,9 +341,9 @@ public final class PoseTakeover {
 		// (Kingdoms' shared beds lay a sleeping player beside another: CuddlePose)
 		return aiming(s) || ragdolled(s) || kitchenPosed(s) || cuddled(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
-			|| com.jaymospowers.client.stamina.EvadePose.takesOver(s)
+			|| false
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null
+			|| false
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null
 			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s)
 			|| s.getData(CarryPose.CARRIER_KEY) != null || s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
@@ -355,7 +355,7 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.web.WebHangPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebClimbPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.power.web.WebExecutionPose.KEY) != null
+			|| false
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(WebSymbioteClient.SLAM) != null || s.getData(WebSymbioteClient.CHARGE) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebBrutePose.KEY) != null
 			|| s.getData(WebSymbioteClient.ROAR) != null || s.getData(WebSymbioteClient.EATING) != null
@@ -365,8 +365,8 @@ public final class PoseTakeover {
 			|| com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(s)
 			|| s.getData(com.jaymospowers.client.power.web.WebSuitGrowth.KEY) != null
 			|| s.getData(ChronoFlowPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
+			|| false || false
+			|| false
 			|| s.getData(XenoformFlightPose.KEY) != null || s.getData(XenoformSlap.KEY) != null
 			|| s.getData(ZFighterFlightPose.KEY) != null || s.getData(com.jaymospowers.client.power.smoke.SmokeFlightPose.KEY) != null || s.getData(ZFighterChargePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterSpiritPose.KEY) != null
@@ -385,6 +385,6 @@ public final class PoseTakeover {
 			|| s.getData(ArsenalArmPose.DRAW_KEY) != null
 			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null
 			// one of the fight's own motions (a dash or the evasive, FightingClient#motion) is on this player
-			|| com.jaymospowers.client.combat.FightingClient.moving(s, allowRun);
+			|| false;
 	}
 }

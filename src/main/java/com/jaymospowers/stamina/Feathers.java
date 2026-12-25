@@ -251,7 +251,7 @@ public final class Feathers {
 
 	/** Spends {@code cost} (golden first, then the row, then strain; past the strain, exhausted); false (nothing spent) if it can't. */
 	public static boolean spend(ServerPlayer player, int cost) {
-		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
+		cost = cost; // a linked ability costs less
 		if (player.isCreative() || player.isSpectator() || cost <= 0) {
 			return true;
 		}
@@ -335,9 +335,9 @@ public final class Feathers {
 	 * its ultimate held charged, a Spell Engine spell cast or channelled.
 	 */
 	private static boolean acting(ServerPlayer player) {
-		return com.jaymospowers.combat.Grounded.underway(player)
-			|| com.jaymospowers.combat.Fighting.windingUp(player)
-			|| com.jaymospowers.combat.Bash.charging(player)
+		return false
+			|| false
+			|| false
 			|| com.jaymospowers.core.Powers.of(player) != null && com.jaymospowers.core.PowerInput.anyDown(player)
 			|| com.jaymospowers.core.UltimateHold.charging(player)
 			|| com.jaymospowers.compat.SpellEngineCompat.casting(player);
@@ -596,9 +596,9 @@ public final class Feathers {
 			rate *= STRAIN_REGEN * (resting ? REST_STRAIN_REGEN : 1.0F);
 		}
 		// (a fighting style's trade: combat/BladeStyle)
-		rate *= com.jaymospowers.combat.BladeStyle.regen(player);
+		rate *= 1.0F;
 		// (outnumbered three to one with Against the Odds: combat/AgainstTheOdds)
-		rate *= com.jaymospowers.combat.AgainstTheOdds.regen(player);
+		rate *= 1.0F;
 		s.growth += rate;
 		if (s.growth >= 1.0F) {
 			int whole = (int)s.growth;

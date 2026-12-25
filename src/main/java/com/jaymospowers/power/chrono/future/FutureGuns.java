@@ -557,7 +557,6 @@ public final class FutureGuns {
 			Long fireAt = AIMING.get(mob);
 			if (fireAt == null) {
 				AIMING.put(mob, now + AIM_TICKS);
-				com.jaymospowers.combat.AttackTells.tell(level, mob, true);
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.HOSTILE, 0.6F, 1.6F);
 				return false;
 			}
@@ -613,14 +612,14 @@ public final class FutureGuns {
 			if (hit != null) {
 				end = hit.getLocation();
 				// (0.17.67) a bullet: nobody parries it (the guard reads the tag while it lands)
-				boolean tagged = mob.addTag(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
+				boolean tagged = mob.addTag(com.jaymospowers.fight.Unparryable.TAG);
 				hit.getEntity().hurtServer(level, level.damageSources().mobProjectile(mob, mob), kind.damage);
 				// (0.20.41) a bullet's blood, in and out the far side
 				if (hit.getEntity() instanceof LivingEntity shot) {
 					com.jaymospowers.core.BladeBlood.shot(shot, mob, kind.damage);
 				}
 				if (tagged) {
-					mob.removeTag(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
+					mob.removeTag(com.jaymospowers.fight.Unparryable.TAG);
 				}
 			} else if (wall.getType() != HitResult.Type.MISS && !wet) {
 				level.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 3, 0.05, 0.05, 0.05, 0.1);

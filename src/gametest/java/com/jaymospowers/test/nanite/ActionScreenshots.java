@@ -1006,7 +1006,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 14 minecraft:dispenser[facing=north]"
 			+ "{Items:[{Slot:0b,id:\"minecraft:arrow\",count:64}]}");
 		server.runCommand("fill " + WALL_X + " " + GROUND + " 14 " + WALL_X + " " + GROUND + " 15 minecraft:stone_bricks");
-		context.getInput().holdKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().holdKey(options -> com.jaymospowers.client.fight.GuardKeyClient.key());
 		context.waitTicks(6);
 		context.runOnClient(client -> System.out.printf("[nanotech-test] guard held: form=%s%n", NanoAttachments.get(client.player).form()));
 		server.runOnServer(s -> {
@@ -1041,7 +1041,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 15 minecraft:air");
 			}
 			if (frame == 70) {
-				context.getInput().releaseKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
+				context.getInput().releaseKey(options -> com.jaymospowers.client.fight.GuardKeyClient.key());
 			}
 			final int f = frame;
 			context.runOnClient(client -> {
@@ -3586,13 +3586,13 @@ public class ActionScreenshots implements FabricClientGameTest {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
-		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().holdKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		for (int frame = 5; frame < 14; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
 		logBody(server, "decoy out, arm shield up");
-		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().releaseKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		for (int frame = 14; frame < 22; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
@@ -5842,11 +5842,11 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("summon minecraft:husk " + x + " " + GROUND + " -0.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"gallery\"]}");
 		context.waitTicks(10);
 		suitForGuard(server);
-		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().holdKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		context.waitTicks(10);
 		aim(x + 3.8, GROUND + 1.9, -0.6, x, GROUND + 1.1, -2.6);
 		still(context, "06-shield-wall");
-		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().releaseKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		server.runCommand("kill @e[tag=gallery]");
 		FixedCamera.active = false;
 		context.waitTicks(10);
@@ -6026,13 +6026,13 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		setEnergy(server, 100.0F);
 		context.waitTicks(5);
-		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().holdKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		context.waitTicks(21);
 		line.accept(String.format("holding guard without impact: form %s, energy %.1f (expect 100)", formNow(server), energyNow(server)));
 		setEnergy(server, 0.03F);
 		context.waitTicks(10);
 		line.accept("guard with empty pool: " + server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().isBlocking()));
-		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().releaseKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		context.waitTicks(10);
 
 		// a mob copy: 2, then 1 every 20 seconds; out of energy you change back
@@ -6519,10 +6519,10 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		context.waitTicks(5);
 		useWheel(context, "Arm shield", null);
-		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().holdKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 		context.waitTicks(10);
 		logBody(server, "guard from the arm shield slot");
-		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.getInput().releaseKey(com.jaymospowers.client.fight.GuardKeyClient.key());
 
 		// 8. at a wall: the climber; on it, let go
 		server.runCommand("fill " + (bx - 3) + " " + GROUND + " 6 " + (bx + 3) + " " + (GROUND + 8) + " 7 minecraft:stone_bricks");

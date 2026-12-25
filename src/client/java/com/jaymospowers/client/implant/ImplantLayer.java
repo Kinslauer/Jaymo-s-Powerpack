@@ -82,7 +82,7 @@ public final class ImplantLayer {
 	 * arm's hand empty, and its owner in combat mode (or a mob fighting).
 	 */
 	static int bladesOut(LivingEntity entity) {
-		if (!Boolean.TRUE.equals(entity.getAttached(com.jaymospowers.combat.CombatStance.MODE))) {
+		if (!Boolean.TRUE.equals(entity.getAttached(com.jaymospowers.fight.FightMode.MODE))) {
 			return 0;
 		}
 		boolean rightMain = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;

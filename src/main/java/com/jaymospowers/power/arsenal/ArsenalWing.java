@@ -1,7 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.ground.FirstTools;
@@ -694,7 +693,7 @@ public final class ArsenalWing {
 	 */
 	private static boolean ward(ServerPlayer player, DamageSource source) {
 		Wing wing = player.getAttached(WING);
-		if (wing == null || source.getEntity() == null || source.getEntity() == player || !Guard.raised(player)) {
+		if (wing == null || source.getEntity() == null || source.getEntity() == player || !player.isBlocking()) {
 			return false;
 		}
 		ServerLevel level = player.level();

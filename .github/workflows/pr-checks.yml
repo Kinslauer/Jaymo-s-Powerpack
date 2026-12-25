@@ -22,7 +22,6 @@ jobs:
       - run: python3 tools/pr_checks.py origin/${{ github.base_ref }}
       - run: python3 tools/check_data_refs.py
       - run: python3 tools/check_lang_keys.py
-      - run: python3 tools/weapon_animation_types.py --check
 
   # Each pack mod's declared needs (loader, Minecraft, other mods) met, as Fabric Loader checks them at start; only when
   # the pack's mod list or loader may have changed. build.gradle's checkPackMods says what it can't catch.

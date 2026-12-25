@@ -14,6 +14,6 @@ abstract class ArmourWearMobMixin {
 	private void jaymospowers$restArmour(CallbackInfo ci) {
 		ArmourWear.rest((Mob) (Object) this);
 		com.jaymospowers.tinkering.smithing.LightFoes.tick((Mob) (Object) this);
-		com.jaymospowers.combat.HeavyLoad.tick((Mob) (Object) this);
+		com.jaymospowers.core.mobs.HeavyLoad.tick((Mob) (Object) this);
 	}
 }

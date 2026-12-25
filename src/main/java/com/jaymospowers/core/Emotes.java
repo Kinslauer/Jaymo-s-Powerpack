@@ -250,7 +250,7 @@ public final class Emotes {
 	private static void play(ServerPlayer player, int kind) {
 		long now = player.level().getGameTime();
 		if (kind == TAUNT) {
-			if (com.jaymospowers.combat.Taunt.taunt(player)) {
+			if (player.isAlive() && !player.isSpectator()) {
 				player.setAttached(TAUNTING, now);
 				end(player, TAUNT, now + TAUNT_TICKS);
 			}
@@ -327,7 +327,6 @@ public final class Emotes {
 				if (metered(player, now)) {
 					for (ServerPlayer other : player.level().getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(CHEER_RANGE),
 						p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(player) <= CHEER_RANGE * CHEER_RANGE && TeamTime.allied(player, p))) {
-						com.jaymospowers.combat.Flourish.add(other, CHEER_METER);
 					}
 				}
 			}
@@ -336,7 +335,6 @@ public final class Emotes {
 					player.getBoundingBox().inflate(LAUGH_RANGE), e -> e != player && e.isAlive() && com.jaymospowers.core.wounds.Downed.isDowned(e)
 						&& !(e instanceof ServerPlayer p && TeamTime.allied(player, p))).isEmpty();
 				if (downedFoe && metered(player, now)) {
-					com.jaymospowers.combat.Flourish.add(player, LAUGH_METER);
 				}
 			}
 			case STOMP -> Stomp.stomp(player);

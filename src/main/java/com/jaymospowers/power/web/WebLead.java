@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.mortal.AirCombo;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -116,7 +115,6 @@ public final class WebLead {
 						|| living.onGround() && now > j.since() + JUGGLE_GROUND_GRACE) {
 						JUGGLED.remove(living);
 						if (!living.isAlive() || living.onGround()) {
-							living.removeAttached(AirCombo.STEPPABLE);
 						}
 					}
 				}
@@ -151,7 +149,7 @@ public final class WebLead {
 			? new Vec3(toward.x, 0.0, toward.z).normalize().scale(Math.min(YANK_UP_INWARD, (horiz - YANK_UP_PULL_BEYOND) * 0.08))
 			: Vec3.ZERO;
 		Vec3 vel = new Vec3(pull.x, YANK_UP_LIFT, pull.z);
-		if (!AirCombo.throwLimp(target, vel)) {
+		if (!false) {
 			target.setDeltaMovement(vel);
 			target.needsSync = true;
 			target.syncVelocity = true;
@@ -161,7 +159,6 @@ public final class WebLead {
 		}
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now, now + JUGGLE_WINDOW, 0));
-		target.setAttached(AirCombo.STEPPABLE, true);
 		WebPower.pose(player, WebPose.WEB_YANK_UP, player.getRandom().nextBoolean() ? 1 : -1);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()), 12);
 		Vec3 at = target.getBoundingBox().getCenter();
@@ -190,10 +187,10 @@ public final class WebLead {
 		Vec3 to = player.position().add(flat.scale(AIR_HAUL_AHEAD)).add(0.0, AIR_HAUL_RISE, 0.0);
 		Vec3 d = to.subtract(target.position());
 		int ticks = Mth.clamp(Mth.ceil(d.length() / AIR_HAUL_SPEED), AIR_HAUL_MIN_TICKS, AIR_HAUL_MAX_TICKS);
-		double carry = (1.0 - Math.pow(AirCombo.AIR_DRAG, ticks)) / (1.0 - AirCombo.AIR_DRAG);
-		double vy = d.y / ticks + AirCombo.GRAVITY * ticks * 0.5;
+		double carry = (1.0 - Math.pow(0.91, ticks)) / (1.0 - 0.91);
+		double vy = d.y / ticks + 0.08 * ticks * 0.5;
 		Vec3 vel = new Vec3(d.x / carry, vy, d.z / carry);
-		if (!AirCombo.throwLimp(target, new Vec3(d.x / ticks, vy, d.z / ticks))) {
+		if (!false) {
 			target.setDeltaMovement(vel);
 			target.needsSync = true;
 			target.syncVelocity = true;
@@ -203,9 +200,6 @@ public final class WebLead {
 		}
 		target.resetFallDistance();
 		JUGGLED.put(target, new Juggle(player.getUUID(), now + ticks, now + ticks + JUGGLE_WINDOW, 0));
-		target.setAttached(AirCombo.STEPPABLE, true);
-		AirCombo.pullUp(player, target, false);
-		AirCombo.hover(player, PLAYER_HOLD_LIFT);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()), 12);
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 6, 0.3, 0.05, 0.3, 0.03);
 		return true;
@@ -225,7 +219,7 @@ public final class WebLead {
 		JUGGLED.put(target, new Juggle(j.by(), j.since(), now + JUGGLE_WINDOW, j.holds() + 1));
 		Vec3 v = target.getDeltaMovement();
 		Vec3 hold = new Vec3(v.x * 0.35, Math.max(v.y, HIT_HOLD_LIFT), v.z * 0.35);
-		if (!AirCombo.throwLimp(target, hold)) {
+		if (!false) {
 			target.setDeltaMovement(hold);
 			target.needsSync = true;
 			target.syncVelocity = true;
@@ -235,7 +229,6 @@ public final class WebLead {
 		}
 		target.resetFallDistance();
 		if (!player.onGround() && !player.isInWater()) {
-			AirCombo.hover(player, PLAYER_HOLD_LIFT);
 		}
 	}
 

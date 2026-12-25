@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,8 +59,8 @@ import org.jspecify.annotations.Nullable;
  * <li>V, Slam: the minotaur's ground slam; everyone round it thrown off their feet.</li>
  * <li>B, Gore: the horns into the creature in reach, a bleeding cut and a toss.</li>
  * </ul>
- * Its own blows are the minotaur's hammer (its fists). It takes up big weapons ({@link #wields}: Better Combat's two-handed
- * ones, {@code core/TwoHanded}) and swings them in place of the hammer.
+ * Its own blows are the minotaur's hammer (its fists). It takes up big weapons ({@link #wields}: two-handed ones and
+ * polearms) and swings them in place of the hammer.
  */
 public final class Asterion extends XenoForm {
 	// ---- tuning ----
@@ -117,7 +116,6 @@ public final class Asterion extends XenoForm {
 	public static final float GORE_DAMAGE = 9.0F;
 	public static final int GORE_POSE = 8, GORE_COOLDOWN = 50;
 
-	private static final boolean BETTER_COMBAT = FabricLoader.getInstance().isModLoaded("bettercombat");
 
 	/** One player's Asterion, kept on {@code XenoformPower.Live}. */
 	public static final class Scratch {
@@ -166,10 +164,11 @@ public final class Asterion extends XenoForm {
 		return false;
 	}
 
-	/** Big weapons: Better Combat's two-handed ones (claymores, war axes, glaives, spears, scythes and the rest). */
+	/** Big weapons: the ones carried in two hands or as a polearm (claymores, polehammers, glaives, spears, scythes and the rest). */
 	@Override
 	public boolean wields(ItemStack stack) {
-		return BETTER_COMBAT && !stack.isEmpty() && com.jaymospowers.core.TwoHanded.is(stack);
+		com.jaymospowers.gear.WeaponKind.Carry carry = com.jaymospowers.gear.WeaponKind.carry(stack);
+		return carry == com.jaymospowers.gear.WeaponKind.Carry.TWO_HAND || carry == com.jaymospowers.gear.WeaponKind.Carry.POLE;
 	}
 
 	/** What its body shows for everyone ({@code XenoformState.ACT}). */

@@ -5,7 +5,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BodyMenu;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.wounds.Downed;
-import com.jaymospowers.core.finisher.Finishers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -113,7 +112,7 @@ public final class ContextHints {
 		lastFade = fade;
 		LocalPlayer player = minecraft.player;
 		List<String[]> now;
-		if (player == null || !TipCard.enabled() || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator() || Finishers.busy(player)) {
+		if (player == null || !TipCard.enabled() || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator() || false) {
 			now = List.of();
 		} else {
 			// (Andy's picks, 2026-12-13) the interact key's prompt comes first, for whatever it's on, block or body
@@ -126,15 +125,15 @@ public final class ContextHints {
 				now.add(line(TAP, prompt, INTERACT_KEY));
 				now.addAll(lines.size() >= MAX_LINES ? lines.subList(0, MAX_LINES - 1) : lines);
 			}
-			if (com.jaymospowers.client.finisher.TakedownsClient.available(minecraft)) {
+			if (false) {
 				// (Andy, 2026-12-17) someone to take down in reach: Shift + left click kills (red), Shift + right click
 				// spares (blue), first, each only when it can go
 				List<String[]> with = new ArrayList<>();
-				if (com.jaymospowers.client.finisher.TakedownsClient.killOffered(minecraft)) {
+				if (false) {
 					with.add(KILL_LINE);
 				}
-				if (com.jaymospowers.client.finisher.TakedownsClient.spareOffered(minecraft)) {
-					with.add(com.jaymospowers.client.finisher.TakedownsClient.questionOffered(minecraft) ? QUESTION_LINE : SPARE_LINE);
+				if (false) {
+					with.add(false ? QUESTION_LINE : SPARE_LINE);
 				}
 				for (String[] line : now) {
 					if (with.size() < MAX_LINES && !java.util.Arrays.equals(line, KILL_LINE) && !java.util.Arrays.equals(line, SPARE_LINE)
@@ -145,7 +144,7 @@ public final class ContextHints {
 				now = with;
 			}
 		}
-		if (!now.isEmpty() && com.jaymospowers.client.combat.FightingClient.active() && !downedInSights(minecraft)) {
+		if (!now.isEmpty() && com.jaymospowers.client.fight.FightModeClient.active() && !downedInSights(minecraft)) {
 			// (Andy 2026-12-19, pick c6) in combat mode the list only comes up over a downed foe (kill, spare, search), never
 			// beside the crosshair on one still standing
 			now = List.of();
@@ -176,7 +175,7 @@ public final class ContextHints {
 		if (minecraft.hitResult instanceof EntityHitResult hit && BodyMenu.body(hit.getEntity())) {
 			return true;
 		}
-		LivingEntity candidate = com.jaymospowers.client.finisher.TakedownsClient.candidate(minecraft);
+		LivingEntity candidate = null;
 		return candidate != null && BodyMenu.body(candidate);
 	}
 
@@ -216,10 +215,10 @@ public final class ContextHints {
 			// stealth kill, and Silent Snap's bare-handed one, the kill. The server also asks that they never saw you; a mob
 			// that's after you shows it, the rest it keeps to itself.
 			// (Andy, 2026-12-17) the kill on Shift + left click, the choke hold on Shift + right click
-			if (Finishers.stealthKillable(player, body)) {
+			if (false) {
 				list.add(KILL_LINE);
 			}
-			if (Finishers.canChoke(player, body)) {
+			if (false) {
 				list.add(SPARE_LINE);
 			}
 		}
@@ -298,7 +297,7 @@ public final class ContextHints {
 			return;
 		}
 		// (Andy's card, 2026-12-17) while Shift + right click spares them, it's the spare's: reviving is the body menu's then
-		boolean spare = com.jaymospowers.client.finisher.TakedownsClient.spareOffered(Minecraft.getInstance());
+		boolean spare = false;
 		if (Downed.isDowned(body)) {
 			if (!spare) {
 				list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));

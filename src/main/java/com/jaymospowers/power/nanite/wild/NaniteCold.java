@@ -1,6 +1,5 @@
 package com.jaymospowers.power.nanite.wild;
 
-import com.jaymospowers.combat.ColdHits;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.mob.NaniteMobs;
 import com.jaymospowers.power.nanite.mob.NaniteSwarm;
@@ -53,7 +52,7 @@ public final class NaniteCold {
 	static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			// (not the frost's own bite: it would keep itself going)
-			if (entity instanceof Mob mob && nanites(mob) && ColdHits.cold(mob, source) && !(source.is(DamageTypes.FREEZE) && source.getEntity() == null)) {
+			if (entity instanceof Mob mob && nanites(mob) && com.jaymospowers.core.damage.ColdHits.cold(mob, source) && !(source.is(DamageTypes.FREEZE) && source.getEntity() == null)) {
 				chill((ServerLevel) mob.level(), mob);
 			}
 		});

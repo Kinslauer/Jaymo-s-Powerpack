@@ -2,7 +2,6 @@ package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.ThrowPower;
-import com.jaymospowers.combat.BladeThrow;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.TreeLocks;
 import com.mojang.serialization.Codec;
@@ -114,7 +113,7 @@ public final class ArsenalAxeThrow {
 		stack.hurtWithoutBreaking(1, server);
 		ItemStack axe = stack.consumeAndReturn(1, server);
 		boolean home = Powers.has(server, ArsenalPower.INSTANCE);
-		if (!BladeThrow.hurl(server, axe, (float)swing * THROWN_SHARE * ThrowPower.damage(server, charge),
+		if (!hurl(server, axe, (float)swing * THROWN_SHARE * ThrowPower.damage(server, charge),
 			THROW_SPEED * ThrowPower.speed(server, charge), home)) {
 			// (nothing flew: the axe goes back where it was)
 			server.getInventory().add(axe);
@@ -126,5 +125,20 @@ public final class ArsenalAxeThrow {
 
 	private static ItemAttributeModifiers modifiers(ItemStack stack) {
 		return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+	}
+
+	/** Hurls {@code blade} from {@code player}'s hand at {@code speed}, striking for {@code damage}; it {@code comesBack} to an Arsenal. */
+	static boolean hurl(ServerPlayer player, ItemStack blade, float damage, float speed, boolean comesBack) {
+		if (blade.isEmpty() || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return false;
+		}
+		com.jaymospowers.armory.ThrownWeapon thrown = net.minecraft.world.entity.projectile.Projectile.spawnProjectileFromRotation(
+			(l, owner, stack) -> new com.jaymospowers.armory.ThrownWeapon(l, owner, stack), level, blade, player, 0.0F, speed, 1.0F);
+		thrown.hurled(damage, comesBack);
+		if (player.hasInfiniteMaterials()) {
+			thrown.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY;
+		}
+		level.playSound(null, thrown, net.minecraft.sounds.SoundEvents.TRIDENT_THROW.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.9F);
+		return true;
 	}
 }

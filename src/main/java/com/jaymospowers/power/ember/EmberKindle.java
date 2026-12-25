@@ -336,7 +336,6 @@ public final class EmberKindle {
 			return false;
 		}
 		live.heat = 0.0F;
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		return true;
 	}
 

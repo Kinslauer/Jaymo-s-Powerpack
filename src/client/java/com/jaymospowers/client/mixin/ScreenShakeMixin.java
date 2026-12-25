@@ -17,16 +17,13 @@ abstract class ScreenShakeMixin {
 		ScreenShake.apply(cameraState, poseStack);
 		float partialTicks = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		// a finishing blow pushes the view in a touch (HitWeightClient)
-		com.jaymospowers.client.combat.HitWeightClient.applyCamera(poseStack, partialTicks);
 		com.jaymospowers.client.FlightRolls.applyCamera(poseStack, partialTicks);
 		// (0.15.74) the dodge's roll turns the first-person view over too
-		com.jaymospowers.client.stamina.EvadePose.applyCamera(poseStack, partialTicks);
 		// a wall run rolls the view a little away from the wall
 		com.jaymospowers.client.freerun.CameraFollow.applyCamera(poseStack, partialTicks);
 		// (Motion patch 1) a jumpy player looks back over the shoulder while fleeing
 		com.jaymospowers.client.PanicCam.applyCamera(poseStack, partialTicks);
 		// a spinning blow turns the view right round with the boxer (BoxingPoses)
-		com.jaymospowers.client.boxing.BoxingPoses.applyCamera(poseStack, partialTicks);
 		// spun too long: the view rolls as the world keeps turning
 		com.jaymospowers.client.wounds.SpinDizzyHud.applyCamera(poseStack, partialTicks);
 		// looking down a strong scope, the view drifts (GunHandling)

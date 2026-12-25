@@ -78,7 +78,7 @@ public final class AcrobaticsClient {
 	private static Acrobatics.Trick pick(LocalPlayer player, boolean roll) {
 		int rank = Acrobatics.trickRank(player);
 		if (rank < 1 || thrown >= Acrobatics.TRICKS_PER_AIR[rank] || !Acrobatics.canTrick(player) || FreerunClient.active()
-			|| com.jaymospowers.boxing.Boxing.boxing(player) || !Acrobatics.free(player, player.level().getGameTime())
+			|| false || !Acrobatics.free(player, player.level().getGameTime())
 			|| !ClientPlayNetworking.canSend(RunMoves.Ask.TYPE)) {
 			return null;
 		}

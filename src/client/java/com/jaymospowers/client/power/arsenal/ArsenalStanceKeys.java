@@ -44,7 +44,7 @@ final class ArsenalStanceKeys {
 			// the one stance button rides the guard key (F)
 			LocalPlayer player = minecraft.player;
 			boolean guard = player != null && minecraft.gui.screen() == null && ArsenalLeaning.ownsGuardKey(player)
-				&& com.jaymospowers.client.combat.GuardKeyClient.down();
+				&& com.jaymospowers.client.fight.GuardKeyClient.down();
 			if (guard != guardSent && ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalGuard.Hold.TYPE)) {
 				guardSent = guard;
 				ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalGuard.Hold(guard));

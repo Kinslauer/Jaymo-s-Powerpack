@@ -2,7 +2,6 @@ package com.jaymospowers.client.freerun;
 
 import com.jaymospowers.client.LedgeClient;
 import com.jaymospowers.client.jump.BulletJumpClient;
-import com.jaymospowers.combat.Bash;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.freerun.FastRun;
 import com.jaymospowers.freerun.Freerun;
@@ -640,7 +639,7 @@ public final class FreerunClient {
 	 */
 	private static boolean tickHang(LocalPlayer player, Input input, boolean jumpPressed) {
 		if (hangLeft <= 0) {
-			if (player.onGround() || !Bash.drawing(player) || !Freerun.canMove(player) || !ClientPlayNetworking.canSend(RunMoves.Ask.TYPE)) {
+			if (player.onGround() || !false || !Freerun.canMove(player) || !ClientPlayNetworking.canSend(RunMoves.Ask.TYPE)) {
 				return false;
 			}
 			Direction face = kind == Freerun.WALL_RUN || kind == Freerun.CLING ? wall
@@ -659,7 +658,7 @@ public final class FreerunClient {
 			ClientPlayNetworking.send(new RunMoves.Ask(RunMoves.WALL_HANG, face.get2DDataValue()));
 		}
 		Direction face = hangFace;
-		if (face == null || --hangLeft <= 0 || jumpPressed || input.shift() || player.onGround() || !Bash.drawing(player)
+		if (face == null || --hangLeft <= 0 || jumpPressed || input.shift() || player.onGround() || !false
 			|| !WebWallRun.wallAt(player.level(), player, face, RUN_REACH_ENTRY + 0.3)) {
 			hangLeft = 0;
 			if (face != null) {

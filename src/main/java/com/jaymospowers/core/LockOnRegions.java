@@ -174,20 +174,8 @@ public final class LockOnRegions {
 	 * torso), arms (an arm, a wrist, a hand) or legs. It comes before a lock's picked region and before the crosshair.
 	 */
 	public static @Nullable Region moveRegion(LivingEntity attacker) {
-		if (!(attacker instanceof ServerPlayer player)) {
-			return null;
-		}
-		String target = com.jaymospowers.combat.moves.MoveData.target(player);
-		if (target == null) {
-			return null;
-		}
-		return switch (target) {
-			case "head" -> Region.HEAD;
-			case "body", "torso" -> Region.TORSO;
-			case "arms", "arm", "wrist", "hand" -> Region.ARMS;
-			case "legs", "leg" -> Region.LEGS;
-			default -> null;
-		};
+		// (the moves came out with the old fight, 2026-12-25: none aims yet)
+		return null;
 	}
 
 	/** Whether {@code target} is the Great Ape (a player's or a villager's), the one body with a tail to aim at. */

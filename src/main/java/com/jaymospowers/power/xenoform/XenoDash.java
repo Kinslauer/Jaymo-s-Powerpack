@@ -1,9 +1,6 @@
 package com.jaymospowers.power.xenoform;
 
-import com.jaymospowers.combat.DashAttack;
-import com.jaymospowers.combat.Stagger;
 import com.jaymospowers.core.wounds.Tripped;
-import com.jaymospowers.mortal.AirCombo;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -203,7 +200,7 @@ public final class XenoDash {
 				continue;
 			}
 			AABB box = player.getBoundingBox().inflate(0.5, 0.2, 0.5).expandTowards(run.dir.scale(run.speed));
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> DashAttack.isFoe(player, e) && !run.struck.contains(e.getUUID()))) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> isFoe(player, e) && !run.struck.contains(e.getUUID()))) {
 				run.struck.add(e.getUUID());
 				pass(level, player, run, e);
 			}
@@ -351,7 +348,7 @@ public final class XenoDash {
 				level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.8, at.z, 3, 0.2, 0.3, 0.2, 0.01);
 				// allies it streaks past are healed a little, once each
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(1.2),
-					e -> e != player && e.isAlive() && !DashAttack.isFoe(player, e) && !run.struck.contains(e.getUUID()))) {
+					e -> e != player && e.isAlive() && !isFoe(player, e) && !run.struck.contains(e.getUUID()))) {
 					run.struck.add(e.getUUID());
 					e.heal(LUMEN_HEAL);
 					level.sendParticles(ParticleTypes.HEART, e.getX(), e.getY() + e.getBbHeight() + 0.2, e.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
@@ -480,7 +477,7 @@ public final class XenoDash {
 					level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 12, 0.3, 0.3, 0.3, 0.12);
 					sound(level, foe, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 1.2F);
 					for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, foe.getBoundingBox().inflate(SHARD_REACH),
-						e -> e != foe && DashAttack.isFoe(player, e) && e.distanceTo(foe) <= SHARD_REACH)) {
+						e -> e != foe && isFoe(player, e) && e.distanceTo(foe) <= SHARD_REACH)) {
 						hit(level, player, run, near, 0.4F);
 					}
 				}
@@ -498,7 +495,7 @@ public final class XenoDash {
 			case "wyrm" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.6F);
-					if (AirCombo.launcher(player, foe) == null) {
+					if (null == null) {
 						// the launcher is still resting: a smaller lift
 						foe.push(0.0, 0.6, 0.0);
 						foe.needsSync = true;
@@ -556,11 +553,10 @@ public final class XenoDash {
 				level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.2, c.z, 3, 1.5, 0.1, 1.5, 0.0);
 				sound(level, player, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 0.5F);
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(QUAKE, 1.0, QUAKE),
-					e -> DashAttack.isFoe(player, e) && e.distanceToSqr(player) <= QUAKE * QUAKE)) {
+					e -> isFoe(player, e) && e.distanceToSqr(player) <= QUAKE * QUAKE)) {
 					hit(level, player, run, e, 0.6F);
 					e.push(0.0, 0.35, 0.0);
 					e.needsSync = true;
-					Stagger.stagger(level, e, player, player.position(), 1.0F, 0);
 				}
 			}
 			case "asterion" -> {
@@ -598,7 +594,6 @@ public final class XenoDash {
 					// gored and tossed over its back
 					foe.push(-run.dir.x * 0.6, 0.9, -run.dir.z * 0.6);
 					foe.needsSync = true;
-					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 					sound(level, foe, SoundEvents.HOGLIN_ATTACK, 1.0F, 1.0F);
 				}
 			}
@@ -659,7 +654,6 @@ public final class XenoDash {
 			case "cortex" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.5F);
-					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 					foe.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 60, 0), player);
 					Vec3 c = foe.getEyePosition();
 					level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 20, 0.3, 0.3, 0.3, 0.6);
@@ -675,7 +669,6 @@ public final class XenoDash {
 			case "croaker" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.8F);
-					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 					sound(level, foe, SoundEvents.SLIME_SQUISH, 1.0F, 0.6F);
 				}
 			}
@@ -835,7 +828,7 @@ public final class XenoDash {
 			}
 			for (LivingEntity e : f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.at, f.at).inflate(0.6, 0.5, 0.6).move(0.0, 0.5, 0.0),
 				e -> !e.getUUID().equals(f.owner) && !e.fireImmune() && e.getRemainingFireTicks() < FIRE_CATCH)) {
-				if (f.level.getPlayerByUUID(f.owner) instanceof ServerPlayer owner && !DashAttack.isFoe(owner, e)) {
+				if (f.level.getPlayerByUUID(f.owner) instanceof ServerPlayer owner && !isFoe(owner, e)) {
 					continue;
 				}
 				e.setRemainingFireTicks(FIRE_CATCH);
@@ -889,7 +882,7 @@ public final class XenoDash {
 		}
 		LivingEntity best = null;
 		double bestSq = Double.MAX_VALUE;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> DashAttack.isFoe(player, e))) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> isFoe(player, e))) {
 			double d = e.distanceToSqr(player);
 			if (d < bestSq) {
 				best = e;
@@ -905,7 +898,7 @@ public final class XenoDash {
 		LivingEntity best = null;
 		double bestSq = Double.MAX_VALUE;
 		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(seek, 2.0, seek),
-			e -> DashAttack.isFoe(player, e))) {
+			e -> isFoe(player, e))) {
 			Vec3 to = e.position().subtract(player.position());
 			double flatSq = to.x * to.x + to.z * to.z;
 			if (flatSq > seek * seek || flatSq < 1.0E-4 || (to.x * dir.x + to.z * dir.z) / Math.sqrt(flatSq) < CONE) {
@@ -928,10 +921,16 @@ public final class XenoDash {
 	private static void throwFoe(ServerLevel level, ServerPlayer player, LivingEntity foe, Vec3 dir, double out, double up) {
 		foe.push(dir.x * out, up, dir.z * out);
 		foe.needsSync = true;
-		Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 	}
 
 	private static void sound(ServerLevel level, net.minecraft.world.entity.Entity at, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+	}
+
+	/** Whether {@code e} is someone {@code player}'s dash should strike. */
+	private static boolean isFoe(ServerPlayer player, LivingEntity e) {
+		return e != player && e.isAlive() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && !e.isSpectator() && !player.isAlliedTo(e)
+			&& !(e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == player)
+			&& !(e instanceof ServerPlayer other && !player.canHarmPlayer(other));
 	}
 }

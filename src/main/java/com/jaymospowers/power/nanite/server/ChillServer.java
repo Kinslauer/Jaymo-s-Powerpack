@@ -1,6 +1,5 @@
 package com.jaymospowers.power.nanite.server;
 
-import com.jaymospowers.combat.ColdHits;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.Txt;
 import com.jaymospowers.power.nanite.form.ArrowRules;
@@ -51,7 +50,7 @@ public final class ChillServer {
 			if (blocked || !(entity instanceof ServerPlayer player) || source.is(DamageTypes.FREEZE) && source.getEntity() == null) {
 				return;
 			}
-			if (ArrowRules.strays(source.getDirectEntity()) || ColdHits.cold(player, source)) {
+			if (ArrowRules.strays(source.getDirectEntity()) || com.jaymospowers.core.damage.ColdHits.cold(player, source)) {
 				chill(player, source.getMsgId());
 			}
 		});

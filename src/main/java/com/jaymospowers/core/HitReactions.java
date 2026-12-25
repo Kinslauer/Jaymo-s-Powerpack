@@ -106,7 +106,6 @@ public final class HitReactions {
 			shove(mob, from, strength);
 		}
 		// a blow hard enough for its size staggers it, and its nature decides what it does next
-		com.jaymospowers.combat.Stagger.onHit(victim, source, strength, side);
 	}
 
 	/** The part of {@code body} the flinch sent this tick was for ({@link #onHit}), or null if none was sent this tick. */
@@ -152,7 +151,7 @@ public final class HitReactions {
 
 	private static void send(ServerLevel level, LivingEntity body, Flinch flinch) {
 		LAST.put(body, new Sent(flinch, level.getGameTime()));
-		for (ServerPlayer player : PlayerLookup.around(level, body.position(), HitStop.RANGE)) {
+		for (ServerPlayer player : PlayerLookup.around(level, body.position(), 48.0)) {
 			ServerPlayNetworking.send(player, flinch);
 		}
 	}

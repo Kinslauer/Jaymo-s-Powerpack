@@ -1,6 +1,5 @@
 package com.jaymospowers.power.nanite.server;
 
-import com.jaymospowers.combat.GuardKey;
 import com.jaymospowers.power.nanite.form.*;
 import com.jaymospowers.power.nanite.gadget.ThrownTrackerDart;
 import com.jaymospowers.rig.Rig;
@@ -39,7 +38,7 @@ public final class SuitSkin {
 	}
 
 	public static boolean guard(Player player) {
-		return GuardKey.held(player) && canGuard(player);
+		return player.isBlocking() && canGuard(player);
 	}
 
 	public static boolean blocking(Player player) {
@@ -49,7 +48,7 @@ public final class SuitSkin {
 	}
 
 	static void fire(ServerPlayer player) {
-		if (!ready(player) || GuardKey.held(player)) return;
+		if (!ready(player) || player.isBlocking()) return;
 		SuitSkin skin = player.getAttachedOrCreate(REPAIRS);
 		if (player.tickCount < skin.nextShot || !NanoServer.spend(player, 5)) return;
 		skin.nextShot = player.tickCount + 8;

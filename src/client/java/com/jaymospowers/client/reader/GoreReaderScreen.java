@@ -1,7 +1,7 @@
 package com.jaymospowers.client.reader;
 
 import com.jaymospowers.client.UiStyle;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.BladeBlood;
 import com.jaymospowers.core.blood.BloodParticles;
 import com.jaymospowers.core.reader.GoreOverrides;

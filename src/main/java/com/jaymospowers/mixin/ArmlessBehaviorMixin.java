@@ -1,6 +1,5 @@
 package com.jaymospowers.mixin;
 
-import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.core.Dismember;
 import java.util.Map;
 import java.util.Optional;
@@ -59,9 +58,8 @@ abstract class ArmlessBehaviorMixin<E extends LivingEntity> {
 			return;
 		}
 		LivingEntity target = jaymospowers$targetOf(mob);
-		if (target != null && target.isAlive() && AttackTells.closeEnough(mob, target)) {
+		if (target != null && target.isAlive() && mob.distanceTo(target) <= 2.5F) {
 			BehaviorUtils.lookAtEntity(mob, target);
-			AttackTells.windUp(mob, level, target);
 			mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, ARMLESS_MELEE_COOLDOWN);
 		}
 	}

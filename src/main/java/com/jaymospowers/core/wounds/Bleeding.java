@@ -75,15 +75,15 @@ public final class Bleeding {
 	 * Sharpness, times {@link #DEPTH_CHANCE} by what its edge is made of ({@link CutDepth#material}), never above
 	 * {@link #CUT_CHANCE_MAX}. Shots aren't rolled: one past the least cuts every time.
 	 */
-	static final Map<com.jaymospowers.combat.WeaponKind, Float> KIND_CHANCE = Map.of(
-		com.jaymospowers.combat.WeaponKind.DAGGER, 0.30F,
-		com.jaymospowers.combat.WeaponKind.RAPIER, 0.30F,
-		com.jaymospowers.combat.WeaponKind.SWORD, 0.35F,
-		com.jaymospowers.combat.WeaponKind.POLEARM, 0.35F,
-		com.jaymospowers.combat.WeaponKind.SPEAR, 0.35F,
-		com.jaymospowers.combat.WeaponKind.CLAW, 0.40F,
-		com.jaymospowers.combat.WeaponKind.AXE, 0.45F,
-		com.jaymospowers.combat.WeaponKind.GREATSWORD, 0.50F);
+	static final Map<com.jaymospowers.gear.WeaponKind, Float> KIND_CHANCE = Map.of(
+		com.jaymospowers.gear.WeaponKind.DAGGER, 0.30F,
+		com.jaymospowers.gear.WeaponKind.RAPIER, 0.30F,
+		com.jaymospowers.gear.WeaponKind.SWORD, 0.35F,
+		com.jaymospowers.gear.WeaponKind.POLEARM, 0.35F,
+		com.jaymospowers.gear.WeaponKind.SPEAR, 0.35F,
+		com.jaymospowers.gear.WeaponKind.CLAW, 0.40F,
+		com.jaymospowers.gear.WeaponKind.AXE, 0.45F,
+		com.jaymospowers.gear.WeaponKind.GREATSWORD, 0.50F);
 	static final float BLADE_CHANCE = 0.35F, CLAWS_CHANCE = 0.30F, SPIKED_CHANCE = 0.35F;
 	static final float WEIGHT_CHANCE = 0.04F, SHARP_CHANCE = 0.06F, CUT_CHANCE_MAX = 0.9F;
 	/** By {@link CutDepth}: shallow (wood, stone, flint, bone), normal, deep (diamond, netherite, obsidian). */
@@ -169,7 +169,7 @@ public final class Bleeding {
 	/** Bits per part in {@link #HEAVY}, and the mask of one part's layers. */
 	static final int HEAVY_BITS = 3, HEAVY_MASK = 0b111;
 	/**
-	 * Heavy-weapon words in an item's id (a cutting weapon heavy enough to rend, beyond {@link com.jaymospowers.combat.WeaponKind}'s
+	 * Heavy-weapon words in an item's id (a cutting weapon heavy enough to rend, beyond {@link com.jaymospowers.gear.WeaponKind}'s
 	 * greatswords and polearms), and barbed and spiked ones; the item tag {@link #RENDING_TAG} adds any others.
 	 */
 	private static final String[] REND_WORDS = {"battleaxe", "battle_axe", "war_axe", "waraxe", "great_axe", "greataxe", "double_axe",
@@ -326,8 +326,8 @@ public final class Bleeding {
 		if (weapon.is(RENDING_TAG)) {
 			return true;
 		}
-		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(weapon);
-		if (kind == com.jaymospowers.combat.WeaponKind.GREATSWORD || kind == com.jaymospowers.combat.WeaponKind.POLEARM) {
+		com.jaymospowers.gear.WeaponKind kind = com.jaymospowers.gear.WeaponKind.of(weapon);
+		if (kind == com.jaymospowers.gear.WeaponKind.GREATSWORD || kind == com.jaymospowers.gear.WeaponKind.POLEARM) {
 			return true;
 		}
 		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath();
@@ -462,7 +462,7 @@ public final class Bleeding {
 			return;
 		}
 		int index = plan.index(landed);
-		if (com.jaymospowers.combat.FireSear.sears(victim, source)) {
+		if (com.jaymospowers.core.damage.FireSear.sears(victim, source)) {
 			// a hot blade cauterises as it cuts: no cut opens, and one already open where it lands is seared shut
 			if (index >= 0 && was[index] > now[index]) {
 				stop(victim, landed, false);
@@ -517,10 +517,6 @@ public final class Bleeding {
 			return;
 		}
 		boolean blade = weapon != null && (Dismember.blade(weapon) || sharpness > 0);
-		if (blade && com.jaymospowers.combat.Blows.nearHilt(victim, source)) {
-			// (a blade meeting the body near its hilt bruises, it doesn't cut: Andy's swing picks, combat.Blows#edge)
-			return;
-		}
 		boolean claws = by instanceof Zombie && direct == by;
 		// (a spiked club or morning star isn't a blade, but its spikes open the flesh)
 		if (!blade && !claws && !(direct instanceof Projectile) && !rends) {
@@ -558,7 +554,7 @@ public final class Bleeding {
 	 * bleeds. Shots past the least cut every time, as on their feet.
 	 */
 	static void onDownedHit(LivingEntity victim, DamageSource source, float damage) {
-		if (damage <= 0.0F || !bleeds(victim) || com.jaymospowers.combat.FireSear.sears(victim, source)) {
+		if (damage <= 0.0F || !bleeds(victim) || com.jaymospowers.core.damage.FireSear.sears(victim, source)) {
 			return;
 		}
 		BodyPlan plan = BodyPlan.of(victim);
@@ -576,7 +572,6 @@ public final class Bleeding {
 		boolean claws = by instanceof Zombie && direct == by;
 		boolean rends = direct instanceof Projectile ? direct.entityTags().contains(TEARS) || direct.entityTags().contains(BROADHEAD_TAG) : rends(weapon);
 		if (!blade && !claws && !(direct instanceof Projectile) && !rends
-			|| blade && com.jaymospowers.combat.Blows.nearHilt(victim, source)
 			|| !(direct instanceof Projectile) && armourTurns(victim, BodyPart.BODY, weapon, claws)) {
 			return;
 		}
@@ -632,7 +627,7 @@ public final class Bleeding {
 		} else if (!blade) {
 			chance = SPIKED_CHANCE;
 		} else {
-			com.jaymospowers.combat.WeaponKind kind = weapon == null ? null : com.jaymospowers.combat.WeaponKind.of(weapon);
+			com.jaymospowers.gear.WeaponKind kind = weapon == null ? null : com.jaymospowers.gear.WeaponKind.of(weapon);
 			chance = kind == null ? BLADE_CHANCE : KIND_CHANCE.getOrDefault(kind, BLADE_CHANCE);
 		}
 		chance += WEIGHT_CHANCE * Math.max(over, 0.0F) + SHARP_CHANCE * sharpness;
@@ -652,14 +647,14 @@ public final class Bleeding {
 			// (Andy's pick: any armour stops claws, padding too)
 			return covered(victim, part);
 		}
-		com.jaymospowers.combat.WeaponKind kind = weapon == null ? com.jaymospowers.combat.WeaponKind.CLAW
-			: com.jaymospowers.combat.WeaponKind.of(weapon);
+		com.jaymospowers.gear.WeaponKind kind = weapon == null ? com.jaymospowers.gear.WeaponKind.CLAW
+			: com.jaymospowers.gear.WeaponKind.of(weapon);
 		if (kind == null) {
 			// (a blade we know no kind of, or a sharpened tool: it cuts)
-			kind = com.jaymospowers.combat.WeaponKind.SWORD;
+			kind = com.jaymospowers.gear.WeaponKind.SWORD;
 		}
 		boolean bare = part == BodyPart.HEAD && com.jaymospowers.core.ArmourFace.skipped(victim);
-		return !com.jaymospowers.combat.Blows.cover(victim, part, bare, kind).through();
+		return !com.jaymospowers.gear.ArmourCover.cover(victim, part, bare, kind).through();
 	}
 
 	/**
@@ -668,7 +663,7 @@ public final class Bleeding {
 	 */
 	public static boolean covered(LivingEntity victim, BodyPart part) {
 		boolean bare = part == BodyPart.HEAD && com.jaymospowers.core.ArmourFace.skipped(victim);
-		return com.jaymospowers.combat.Blows.cover(victim, part, bare, com.jaymospowers.combat.WeaponKind.CLAW).outer()
+		return com.jaymospowers.gear.ArmourCover.cover(victim, part, bare, com.jaymospowers.gear.WeaponKind.CLAW).outer()
 			!= com.jaymospowers.core.ArmourKind.NONE;
 	}
 

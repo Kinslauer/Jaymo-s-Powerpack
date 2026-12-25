@@ -1,10 +1,8 @@
 package com.jaymospowers.client;
 
-import com.jaymospowers.client.combat.SwingElbows;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Kneel;
 import com.jaymospowers.core.Stance;
-import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tending;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -109,11 +107,19 @@ public final class CrouchPose {
 			if (stack.isEmpty()) {
 				return EMPTY;
 			}
-			return switch (Finishers.kind(stack)) {
-				case SWORD, GREATSWORD, AXE, BLUNT -> PLANT;
-				case SPEAR, POLEARM, STAFF -> UPRIGHT;
-				case BOW -> BOW;
-				case CROSSBOW, GUN -> RIFLE;
+			if (stack.getItem() instanceof net.minecraft.world.item.CrossbowItem || !com.jaymospowers.armory.TaczGuns.gunId(stack).isEmpty()) {
+				return RIFLE;
+			}
+			if (stack.getItem() instanceof net.minecraft.world.item.BowItem) {
+				return BOW;
+			}
+			com.jaymospowers.gear.WeaponKind kind = com.jaymospowers.gear.WeaponKind.of(stack);
+			if (kind == null) {
+				return EMPTY;
+			}
+			return switch (kind) {
+				case SWORD, RAPIER, GREATSWORD, AXE, MACE, HAMMER -> PLANT;
+				case SPEAR, POLEARM, POLEHAMMER, STAFF -> UPRIGHT;
 				default -> EMPTY;
 			};
 		}
@@ -247,7 +253,7 @@ public final class CrouchPose {
 
 	/** Another full-body pose has them: tending, a finisher, carrying or being carried, crawling, downed. */
 	private static boolean otherwise(Avatar entity) {
-		return entity.hasAttached(Tending.TEND) || Finishers.of(entity) != null || Carry.isCarrying(entity) || Carry.isCarried(entity)
+		return entity.hasAttached(Tending.TEND) || null != null || Carry.isCarrying(entity) || Carry.isCarried(entity)
 			|| Downed.isDowned(entity);
 	}
 
@@ -292,7 +298,7 @@ public final class CrouchPose {
 		}
 		AvatarRenderState state = (AvatarRenderState) renderState;
 		HumanoidModel<?> h = (HumanoidModel<?>) model;
-		boolean armsFree = !SwingElbows.attacking(state) && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
+		boolean armsFree = !false && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
 		float walk = (1.0F - c.kneel()) * c.ready();
 		if (walk > 0.0F) {
 			// the sway: the shoulders roll and twist against the stride
@@ -333,7 +339,7 @@ public final class CrouchPose {
 	 * ({@link MeditatePose}), which blends on from here.
 	 */
 	static void kneelLimbs(HumanoidModel<?> h, AvatarRenderState state, Style style, boolean offFree, float k) {
-		boolean armsFree = !SwingElbows.attacking(state) && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
+		boolean armsFree = !false && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
 		// up out of vanilla's crouch: the body upright, the parts back where they stand
 		float pitch = KNEEL_LEAN * Mth.DEG_TO_RAD;
 		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.0F);
@@ -371,7 +377,7 @@ public final class CrouchPose {
 			float lean = style == Style.EMPTY ? 0.0F : pitch;
 			blend(main, mainPose[0] - lean, mainPose[1] * side, mainPose[2] * side, k);
 			blend(off, offPose[0] - lean, offPose[1] * side, offPose[2] * side, k);
-		} else if (!SwingElbows.attacking(state)) {
+		} else if (!false) {
 			// (aiming or swinging from the knee: the arms are vanilla's, only no longer crouched)
 			float undo = V_ARMS * k * bendShown(state.id);
 			h.rightArm.xRot -= undo;
@@ -441,7 +447,7 @@ public final class CrouchPose {
 	 * Not while the arms are busy (aiming, drawing, swinging), when they're vanilla's.
 	 */
 	public static void grip(Object renderState, net.minecraft.world.entity.HumanoidArm arm, PoseStack poseStack) {
-		if (!(renderState instanceof AvatarRenderState state) || arm != state.mainArm || state.deathTime > 0.0F || SwingElbows.attacking(state)) {
+		if (!(renderState instanceof AvatarRenderState state) || arm != state.mainArm || state.deathTime > 0.0F || false) {
 			return;
 		}
 		MeditatePose.State sit = state.getData(MeditatePose.KEY);
@@ -486,7 +492,7 @@ public final class CrouchPose {
 	/** Whether another full-body pose is drawn on this body (tending, a finisher, carrying, crawling). */
 	private static boolean otherPose(AvatarRenderState state) {
 		return state.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null
-			|| state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || state.getData(CarryPose.CARRIER_KEY) != null
+			|| false || state.getData(CarryPose.CARRIER_KEY) != null
 			|| state.getData(CrawlPose.KEY) != null
 			// (0.20.38) sitting down while still holding Sneak: the sit's own legs, not the crouch's
 			|| state.getData(MeditatePose.KEY) != null;

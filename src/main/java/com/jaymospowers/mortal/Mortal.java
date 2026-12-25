@@ -36,8 +36,6 @@ public final class Mortal {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(CHAIN_AXE));
 		MortalKit.init();
 		com.jaymospowers.mortal.gravitas.GravitasKit.init();
-		FallingAttacks.init();
-		AirCombo.init();
 		BattleRhythm.init();
 	}
 }

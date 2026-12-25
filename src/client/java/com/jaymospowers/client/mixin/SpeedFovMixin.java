@@ -56,7 +56,7 @@ abstract class SpeedFovMixin {
 
 	/** {@code modifier} as the game would give it without the blow's slow-down ({@code Grounded#swingSlow}). */
 	private float jaymospowers$withoutSwingSlow(AbstractClientPlayer player, float modifier) {
-		double slow = com.jaymospowers.combat.Grounded.swingSlow(player);
+		double slow = 0.0;
 		float scale = this.minecraft.options.fovEffectScale().get().floatValue();
 		float walking = player.getAbilities().getWalkingSpeed();
 		if (slow >= 0.0 || slow <= -1.0 || scale <= 0.0F || walking == 0.0F || player.isScoping()) {

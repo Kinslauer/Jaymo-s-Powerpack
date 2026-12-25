@@ -172,7 +172,7 @@ public final class SmokeDouble {
 		if (!level.addFreshEntity(copy)) {
 			return;
 		}
-		boolean follows = com.jaymospowers.combat.Flourish.tier(player) >= FOLLOW_TIER;
+		boolean follows = 0 >= FOLLOW_TIER;
 		ACTIVE.put(player.getUUID(), new Copy(level, copy.getUUID(), level.getGameTime() + TICKS, follows));
 		SmokePower.cooldown(player, SmokeState.DOUBLE, COOLDOWN);
 		player.causeFoodExhaustion(EXHAUSTION);

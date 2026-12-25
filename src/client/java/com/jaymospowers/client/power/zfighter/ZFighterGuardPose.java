@@ -34,7 +34,7 @@ public final class ZFighterGuardPose {
 	static void extract(net.minecraft.world.entity.LivingEntity entity, AvatarRenderState state) {
 		// a player's guard, or a fighting NPC's (the brain sets the same attachment)
 		state.setData(KEY, entity instanceof Player player ? ZFighterGuard.guarding(player) : Boolean.TRUE.equals(entity.getAttached(ZFighterGuard.GUARD)));
-		state.setData(LINE, com.jaymospowers.combat.GuardStances.stance(entity));
+		state.setData(LINE, 0);
 	}
 
 	static void applyModel(Model<?> model, Object state) {

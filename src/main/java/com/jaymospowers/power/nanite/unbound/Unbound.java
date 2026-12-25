@@ -1,7 +1,6 @@
 package com.jaymospowers.power.nanite.unbound;
 
 import com.jaymospowers.core.UltimateFilm;
-import com.jaymospowers.combat.ColdHits;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.NanoDamage;
 import com.jaymospowers.power.nanite.NanoSounds;
@@ -770,7 +769,7 @@ public final class Unbound {
 			|| helps(player, source.getEntity()) || source.getEntity() == player) {
 			return true;
 		}
-		if (ColdHits.cold(player, source)) {
+		if (com.jaymospowers.core.damage.ColdHits.cold(player, source)) {
 			freeze(player);
 			return true;
 		}

@@ -262,7 +262,6 @@ public class BladeshroomHunter extends AetherMonster {
 					h.entityData.set(STRIKE, 0);
 					// (0.17.67) the cut glints as it winds up (AttackTells)
 					if (h.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-						com.jaymospowers.combat.AttackTells.tell(serverLevel, h, com.jaymospowers.combat.AttackTells.heavy(h));
 					}
 				} else {
 					h.getNavigation().moveTo(target, 1.2);

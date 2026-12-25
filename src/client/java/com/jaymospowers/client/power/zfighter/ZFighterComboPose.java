@@ -299,8 +299,8 @@ public final class ZFighterComboPose {
 				s[2]++;
 			}
 			AbstractClientPlayer dasher = player instanceof AbstractClientPlayer client ? client : null;
-			boolean dodging = dasher != null && (com.jaymospowers.client.combat.FightingClient.dashing(dasher)
-				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher));
+			boolean dodging = dasher != null && (false
+				|| false);
 			// s[8]: 0 nothing to do with a dash; 1 cut by one; 2 thrown out of the one going on now
 			if (dodging && !thrown && s[8] != 2.0F) {
 				// (Andy, 2026-12-03: "the cancel should actually cancel the previous animation and clearly play the dash ...
@@ -314,7 +314,7 @@ public final class ZFighterComboPose {
 				s[6] = Float.NaN;
 				s[8] = 1.0F;
 			} else if (packed != null) {
-				if (s[8] == 1.0F || thrown && dasher != null && com.jaymospowers.client.stamina.EvadePose.cutIn(dasher)) {
+				if (s[8] == 1.0F) {
 					s[6] = Float.NaN;
 					s[0] = 1.0F;
 					s[1] = 1.0F;
@@ -340,7 +340,7 @@ public final class ZFighterComboPose {
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean ownView = entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
 		float[] s = STATE.get(entity.getId());
-		Pose pose = s == null ? null : combo(s, partialTicks, ownView, com.jaymospowers.combat.HeavyHold.delay(entity, partialTicks));
+		Pose pose = s == null ? null : combo(s, partialTicks, ownView, 0.0F);
 		if (pose == null) {
 			pose = shadow(entity, partialTicks, ownView);
 		}

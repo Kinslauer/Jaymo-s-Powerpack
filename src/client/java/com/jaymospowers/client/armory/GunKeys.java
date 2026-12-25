@@ -199,11 +199,7 @@ public final class GunKeys {
 		}
 		LocalPlayer player = minecraft.player;
 		while (key.consumeClick()) {
-			// a gun's look-over is TaCZ's own, on the same key
-			if (player != null && minecraft.gui.screen() == null && !gunInHand(player)
-				&& com.jaymospowers.combat.WeaponShow.inspectable(player) && !com.jaymospowers.combat.CombatStance.fighting(player)) {
-				ClientPlayNetworking.send(new com.jaymospowers.combat.WeaponShow.Inspect());
-			}
+			// a gun's look-over is TaCZ's own, on the same key (a weapon's went with the old fight, 2026-12-25)
 		}
 	}
 

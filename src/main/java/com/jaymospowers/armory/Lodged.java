@@ -1,7 +1,6 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.BodyPart;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -550,34 +549,4 @@ public final class Lodged {
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, mob.getX(), mob.getY(0.6), mob.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
 	}
 
-	/**
-	 * A finisher's killing stroke landed: the blade may stay in the body, left standing in it where it falls, until
-	 * {@code player} takes it.
-	 */
-	public static void killingStroke(ServerLevel level, ServerPlayer player, LivingEntity body, Finishers.Kind kind) {
-		float chance = switch (kind) {
-			case SWORD -> RUN_THROUGH;
-			case IMPALE -> STAB_THROUGH;
-			case AXE -> EXECUTIONER;
-			default -> 0.0F;
-		};
-		ItemStack weapon = player.getMainHandItem();
-		if (chance <= 0.0F || weapon.isEmpty() || player.isCreative()) {
-			return;
-		}
-		int kills = player.getAttachedOrElse(KILLS, 0);
-		player.setAttached(KILLS, kills + 1);
-		if (level.getRandom().nextFloat() >= chance / (1.0F + kills / (float) EXPERIENCE)) {
-			return;
-		}
-		ThrownWeapon stuck = new ThrownWeapon(level, player, weapon.copy());
-		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		stuck.pickup = AbstractArrow.Pickup.ALLOWED;
-		stuck.spent();
-		stuck.setPos(body.getX(), body.getY() + body.getBbHeight() * 0.5 + 0.6, body.getZ());
-		stuck.setDeltaMovement(0.0, -1.0, 0.0);
-		level.addFreshEntity(stuck);
-		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.9F, 0.6F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.lodged.stuck", weapon.getHoverName()).withStyle(ChatFormatting.GRAY));
-	}
 }

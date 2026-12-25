@@ -4,8 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.Wrestle;
 import com.jaymospowers.core.wounds.Mortality;
-import com.jaymospowers.mortal.AirCombo;
-import com.jaymospowers.stamina.Dodge;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -93,11 +91,6 @@ public final class ArsenalFootwork {
 	}
 
 	static void init() {
-		Dodge.quickFeet = player -> ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK);
-		AirCombo.onStep = (player, foe) -> {
-			SPENT.remove(player.getUUID());
-			LINGERING.remove(player.getUUID());
-		};
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!SPENT.isEmpty()) {
 				SPENT.removeIf(id -> {

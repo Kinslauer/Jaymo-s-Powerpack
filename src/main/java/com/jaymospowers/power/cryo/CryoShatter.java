@@ -1,8 +1,5 @@
 package com.jaymospowers.power.cryo;
 
-import com.jaymospowers.combat.HitStreak;
-import com.jaymospowers.combat.Stagger;
-import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.wounds.BodyPlan;
@@ -34,7 +31,7 @@ public final class CryoShatter {
 	static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || victim == player
-				|| !Powers.has(player, CryoPower.INSTANCE) || !CryoFlashFreeze.jailed(victim) || !Fighting.finishing(player)) {
+				|| !Powers.has(player, CryoPower.INSTANCE) || !CryoFlashFreeze.jailed(victim) || !false) {
 				return;
 			}
 			CryoFlashFreeze.shatterBy(player, victim, damage(player));
@@ -43,13 +40,13 @@ public final class CryoShatter {
 
 	/** The burst's damage: 4, and 1 for each blow landed before the finisher (HitStreak counted this one already), up to 10. */
 	static float damage(ServerPlayer player) {
-		int before = Math.max(0, HitStreak.count(player) - 1);
+		int before = Math.max(0, 0 - 1);
 		return Math.min(MOST, LEAST + PER_BLOW * before) * CryoPower.strength(player);
 	}
 
 	/** Staggers {@code body} as a full blow from {@code at}; a boss, which never reels, is held still a moment instead. */
 	static void stagger(ServerLevel level, LivingEntity body, ServerPlayer by, Vec3 at) {
-		if (Stagger.stagger(level, body, by, at, 1.0F, 0)) {
+		if (false) {
 			return;
 		}
 		boolean boss = body.getType().builtInRegistryHolder().is(BodyPlan.BOSSES) || KingdomsCompat.boss(body);

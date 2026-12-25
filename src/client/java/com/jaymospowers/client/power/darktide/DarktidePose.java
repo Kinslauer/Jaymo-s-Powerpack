@@ -113,7 +113,7 @@ public final class DarktidePose {
 		state.setData(HOLLOW, entity.getAttached(DarktideState.HOLLOW) != null ? Boolean.TRUE : null);
 		DarktideState.Move move = entity.getAttached(DarktideState.MOVE);
 		boolean guarding = entity.getAttached(DarktideState.GUARD) != null;
-		int line = com.jaymospowers.combat.GuardStances.stance(entity);
+		int line = 0;
 		state.setData(LINE, guarding && line != 0 ? line : null);
 		if (move == null && !guarding) {
 			state.setData(KEY, null);
@@ -158,7 +158,7 @@ public final class DarktidePose {
 		if (pose != null && !fpPass) {
 			boolean clashSwinging = pose.kind == 0
 				&& living instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
-				&& com.jaymospowers.client.combat.FightingClient.moving(avatar);
+				&& false;
 			if (!clashSwinging) {
 				Integer line = living.getData(LINE);
 				applyPose(h, pose, line == null ? 0 : line);

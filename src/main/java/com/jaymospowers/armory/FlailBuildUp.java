@@ -1,6 +1,5 @@
 package com.jaymospowers.armory;
 
-import com.jaymospowers.combat.GuardKey;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -16,8 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The Morning Star's build-up (the Gritshell mod's, MIT: there, holding a shield up two seconds with the Morning Star in
- * hand), on every flail now. Andy: "i'd like the morning star's flail mechanics ported to ours too", and "we raise guard
- * with F". Holding the guard key with a flail in the main hand builds the next blow up a tick at a time, and it runs
+ * hand), on every flail now. Andy: "i'd like the morning star's flail mechanics ported to ours too". While the old fight is
+ * rebuilt (2026-12-25) it is the mod's own way again: holding a shield up with a flail in the main hand builds the next blow
+ * up a tick at a time, and it runs
  * back down a tick at a time once let go (the mod's). At {@link #FULL} the next blow that lands is {@link #STRONG_LEAST}
  * to {@link #STRONG_MOST} as hard, and spends it; putting the flail away loses it. A Morning Star's blow that isn't
  * built up is weak ({@link MorningStarItem#weak}).
@@ -50,7 +50,7 @@ public final class FlailBuildUp {
 				continue;
 			}
 			int was = built(player);
-			int now = GuardKey.held(player) ? Math.min(FULL, was + 1) : Math.max(0, was - 1);
+			int now = player.isBlocking() ? Math.min(FULL, was + 1) : Math.max(0, was - 1);
 			if (now == FULL && was < FULL) {
 				// full: a rattle of the chain, for the one holding it
 				player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), MorningStars.CHAIN, SoundSource.PLAYERS, 0.6F, 1.3F);

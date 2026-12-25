@@ -1,7 +1,6 @@
 package com.jaymospowers.power.gravity;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.arsenal.ArsenalStorm;
@@ -370,7 +369,7 @@ public final class GravityRockOrders {
 	/** Ward: a guard raised, rocks out, and what someone sent at the holder meets a rock instead. That rock is spent. */
 	private static boolean ward(ServerPlayer player, DamageSource source) {
 		GravityRocks.Rocks rocks = player.getAttached(GravityRocks.ROCKS);
-		if (rocks == null || source.getEntity() == null || source.getEntity() == player || !Guard.raised(player)) {
+		if (rocks == null || source.getEntity() == null || source.getEntity() == player || !player.isBlocking()) {
 			return false;
 		}
 		ServerLevel level = player.level();

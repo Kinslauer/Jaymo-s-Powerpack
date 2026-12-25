@@ -1,6 +1,5 @@
 package com.jaymospowers.freerun.moves;
 
-import com.jaymospowers.combat.Bash;
 import com.jaymospowers.freerun.Freerun;
 import com.jaymospowers.stamina.Feathers;
 import java.util.HashMap;
@@ -11,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * The aimed glide (Andy's movement picks, 2026-12-14): in the air, drawing a bow or crossbow, or readying a spear or
- * trident ({@link Bash#drawing}), slows the fall to {@link #FALL_SPEED} and keeps the speed you had, for up to
+ * trident ({@link Freerun#drawing}), slows the fall to {@link #FALL_SPEED} and keeps the speed you had, for up to
  * {@link #TICKS} each time you're off the ground. It's for those who can bullet jump ({@link BulletJump#source}), to
  * carry a launch into a shot from above.
  * <p>The client holds the body ({@code AimGlideClient}); every {@link #COST_TICKS} it asks here, and this pays
@@ -42,7 +41,7 @@ public final class AimGlide {
 
 	/** Whether {@code player} can glide now (either side): off the ground, aiming, one who can bullet jump. */
 	public static boolean allowed(Player player) {
-		return !player.onGround() && !player.isInWater() && !player.isFallFlying() && !player.getAbilities().flying && Bash.drawing(player)
+		return !player.onGround() && !player.isInWater() && !player.isFallFlying() && !player.getAbilities().flying && com.jaymospowers.freerun.Freerun.drawing(player)
 			&& BulletJump.source(player) >= 0 && Freerun.canMove(player);
 	}
 

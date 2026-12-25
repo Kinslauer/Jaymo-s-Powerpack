@@ -1,7 +1,6 @@
 package com.jaymospowers.power.darktide;
 
 import com.jaymospowers.core.fx.MagicFx;
-import com.jaymospowers.stamina.Dodge;
 import com.jaymospowers.stamina.Feathers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,22 +32,21 @@ final class DarktideDodges {
 
 	static void init() {
 		Feathers.addBonus(player -> DarktidePower.has(player) ? BONUS : 0);
-		Dodge.onDodge((player, direction) -> started(player));
 	}
 
 	/** Whether {@code player} has the feathers for a dash. */
 	static boolean hasRoll(ServerPlayer player) {
-		return Feathers.canSpend(player, Dodge.POWER_COST);
+		return Feathers.canSpend(player, 6);
 	}
 
 	/** A dash spends a dodge's feathers. */
 	static void spendRoll(ServerPlayer player) {
-		Feathers.spend(player, Dodge.POWER_COST);
+		Feathers.spend(player, 6);
 	}
 
 	/** A landed flurry gives them back. */
 	static void refundRoll(ServerPlayer player) {
-		Feathers.refund(player, Dodge.POWER_COST);
+		Feathers.refund(player, 6);
 	}
 
 	private static void started(ServerPlayer player) {

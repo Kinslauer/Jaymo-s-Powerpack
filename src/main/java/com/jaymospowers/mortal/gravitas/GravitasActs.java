@@ -1,7 +1,6 @@
 package com.jaymospowers.mortal.gravitas;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Bash;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.brawl.Brawl;
@@ -607,7 +606,6 @@ public final class GravitasActs {
 			if (!target.isAlive()) {
 				continue;
 			}
-			Bash.breakGuard(level, target, SKY_GUARD);
 			landed |= strike(level, user, target, harm, new Vec3(ahead.x * 0.3, up, ahead.z * 0.3), true, true);
 		}
 		AirFx.ring(level, above, new Vec3(0.0, 1.0, 0.0), 1.5F + 2.5F * build);

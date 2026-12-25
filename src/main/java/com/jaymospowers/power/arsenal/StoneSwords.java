@@ -366,7 +366,7 @@ public final class StoneSwords {
 		Task(ServerPlayer player, int windup) {
 			this.player = player;
 			this.level = player.level();
-			this.start = this.level.getGameTime() - (windup > 0 ? com.jaymospowers.combat.Tempo.skip(player, windup) : 0);
+			this.start = this.level.getGameTime() - (windup > 0 ? 0 : 0);
 		}
 
 		final boolean tick() {

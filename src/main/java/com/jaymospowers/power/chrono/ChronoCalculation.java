@@ -1,6 +1,5 @@
 package com.jaymospowers.power.chrono;
 
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Bleeding;
@@ -73,7 +72,6 @@ public final class ChronoCalculation {
 	}
 
 	static void init() {
-		Guard.PARRIED.register((player, attacker, perfect) -> feed(player, perfect ? FEED_PERFECT : FEED_PARRY));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ChronoCalculation::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(ChronoCalculation::afterDamage);
 		ServerTickEvents.END_SERVER_TICK.register(ChronoCalculation::tick);

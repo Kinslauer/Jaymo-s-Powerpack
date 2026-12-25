@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
-import com.jaymospowers.client.combat.FightingClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -258,7 +257,7 @@ public final class LockOnClient {
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymospowers:interact_fighting",
 			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e.getId() == heldId());
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymospowers:interact_combat_mode",
-			(java.util.function.BooleanSupplier) FightingClient::active);
+			(java.util.function.BooleanSupplier) com.jaymospowers.client.fight.FightModeClient::active);
 		ClientTickEvents.START_CLIENT_TICK.register(LockOnClient::input);
 		ClientTickEvents.END_CLIENT_TICK.register(LockOnClient::ease);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("lock_on_marker"), LockOnClient::marker);
@@ -303,7 +302,7 @@ public final class LockOnClient {
 	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
 	 */
 	public static void lockOnto(LivingEntity living) {
-		if (FightingClient.off() || !living.isAlive()) {
+		if (com.jaymospowers.client.fight.FightModeClient.off() || !living.isAlive()) {
 			return;
 		}
 		lock(living);
@@ -330,7 +329,7 @@ public final class LockOnClient {
 
 	/** Whether the lock held is the social one: out of combat mode. */
 	public static boolean soft() {
-		return locked >= 0 && FightingClient.off();
+		return locked >= 0 && com.jaymospowers.client.fight.FightModeClient.off();
 	}
 
 	/** The id of the one held by the social lock, or -1 (Kingdoms reads it). */
@@ -350,12 +349,8 @@ public final class LockOnClient {
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
 		Player self = Minecraft.getInstance().player;
-		if (target != null && self != null && target.getId() == com.jaymospowers.combat.CombatStance.sparPartner(self)) {
-			// (a training spar's partner: a fight's lock, CombatStance.SPAR)
-			return true;
-		}
 		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target)
-			|| target.getId() != guardDown && target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+			|| target.getId() != guardDown && target instanceof Mob mob && com.jaymospowers.fight.FightMode.fighting(mob));
 	}
 
 	/**
@@ -410,7 +405,7 @@ public final class LockOnClient {
 		while (key.consumeClick()) {
 			pressed = true;
 		}
-		if (holding && (!key.isDown() || !FightingClient.off() || minecraft.gui.screen() != null || player.isSpectator())) {
+		if (holding && (!key.isDown() || !com.jaymospowers.client.fight.FightModeClient.off() || minecraft.gui.screen() != null || player.isSpectator())) {
 			// let go (or combat mode came on, or a screen opened): whoever the dot is on stays held
 			holding = false;
 		}
@@ -420,7 +415,7 @@ public final class LockOnClient {
 		if (!pressed || minecraft.gui.screen() != null || player.isSpectator()) {
 			return;
 		}
-		if (FightingClient.off()) {
+		if (com.jaymospowers.client.fight.FightModeClient.off()) {
 			// (Andy 2026-12-18) out of combat mode: hold for the hail dot; a tap is a short hold
 			hold(minecraft, player);
 			return;
@@ -456,7 +451,7 @@ public final class LockOnClient {
 				holding = false;
 				region = Region.TORSO;
 				lock(foe);
-				FightingClient.engage();
+				com.jaymospowers.client.fight.FightModeClient.engage();
 				return;
 			}
 		}
@@ -597,7 +592,7 @@ public final class LockOnClient {
 		if (current == null || player == null || yOffset == 0.0 || minecraft.gui.screen() != null || minecraft.options.keyShift.isDown()) {
 			return false;
 		}
-		if (com.jaymospowers.client.combat.GuardLineScroll.able(minecraft, player)) {
+		if (false) {
 			// (Andy, 2026-12-18: "I would hold F and nothing happens") with the guard key held the wheel is the guard's
 			// (GuardLineScroll), whichever of the two hooks on the wheel runs first
 			return false;
@@ -706,11 +701,8 @@ public final class LockOnClient {
 
 	/** Whether {@code living} is one a fight's lock goes on: a monster, anyone set on a fight just now, a spar's partner. */
 	private static boolean foe(LocalPlayer player, LivingEntity living) {
-		if (living.getId() == com.jaymospowers.combat.CombatStance.sparPartner(player)) {
-			return true;
-		}
 		return !PARLEY.contains(living.getId()) && (!social.test(living)
-			|| living.getId() != guardDown && living instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+			|| living.getId() != guardDown && living instanceof Mob mob && com.jaymospowers.fight.FightMode.fighting(mob));
 	}
 
 	/** Every tick: lets go of a target that is gone, too far or unseen; otherwise turns the camera toward it. */
@@ -896,7 +888,7 @@ public final class LockOnClient {
 		drawnX = drawnY = -1.0F;
 		// one small red dot in combat mode (Andy, 2026-12-15); bigger with the Blow warning size setting (Andy's accessibility
 		// pick i3: 3 pixels across, 5 on Large, 7 on Largest)
-		int dot = DOT + com.jaymospowers.client.combat.CueSize.size();
+		int dot = DOT + 0;
 		graphics.fill(sx - dot - 1, sy - dot - 1, sx + dot + 2, sy + dot + 2, DOT_EDGE);
 		graphics.fill(sx - dot, sy - dot, sx + dot + 1, sy + dot + 1, FIGHT_DOT);
 		// a region picked on the wheel shows its name a moment; it fades a moment later (SHOWN_MS). A new target alone no

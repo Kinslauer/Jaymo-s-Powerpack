@@ -274,7 +274,6 @@ public final class WebMorph {
 		if (charge != null && charge.weapon() != weapon) {
 			player.setAttached(CHARGE, new Charge(weapon, charge.start(), charge.side(), charge.tendril(), charge.armor()));
 		}
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 		Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0.0, -0.45, 0.0);
 		level.sendParticles(WebSymbioteStrains.dust(player, 1.1F), hand.x, hand.y, hand.z, 10, 0.2, 0.2, 0.2, 0.03);
 		sound(level, player, SoundEvents.WARDEN_TENDRIL_CLICKS, 0.85F, 0.9F + 0.12F * next);

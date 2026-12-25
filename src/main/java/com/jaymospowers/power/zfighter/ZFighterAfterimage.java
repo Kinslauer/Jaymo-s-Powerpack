@@ -1,6 +1,5 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.Powers;
 import java.util.HashMap;
@@ -171,7 +170,7 @@ final class ZFighterAfterimage {
 			|| ZFighterLineage.ape(player) || ZFighterAirSlam.diving(player)) {
 			return false;
 		}
-		if (Flourish.tier(player) < Flourish.TIERS - 1) {
+		if (0 < 5 - 1) {
 			return false;
 		}
 		if (source.getEntity() == null || source.getEntity() == player || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {

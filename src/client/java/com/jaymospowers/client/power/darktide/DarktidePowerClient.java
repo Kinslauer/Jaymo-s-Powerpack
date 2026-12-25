@@ -112,7 +112,7 @@ public final class DarktidePowerClient implements PowerClient {
 	@Override
 	public void tick(Minecraft minecraft, LocalPlayer player) {
 		// the guard: the guard key (F) held, with hands that can guard (Andy, 2026-11-28: blocking on F)
-		boolean guard = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null && !player.isSpectator()
+		boolean guard = com.jaymospowers.client.fight.GuardKeyClient.down() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& DarktideWeapons.canGuard(player) && !(player.isShiftKeyDown() && DarktideWeapons.isKnife(player.getMainHandItem()));
 		if (guard != guardWasUp) {
 			guardWasUp = guard;

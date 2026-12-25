@@ -2,7 +2,7 @@ package com.jaymospowers.power.wind;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.ThrownWeapon;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.PickKit;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;

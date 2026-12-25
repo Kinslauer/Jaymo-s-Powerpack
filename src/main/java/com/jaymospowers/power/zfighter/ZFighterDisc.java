@@ -111,7 +111,7 @@ public final class ZFighterDisc {
 		}
 		ServerLevel level = player.level();
 		// straight out of a parry (the special cancel) the disc starts half formed
-		long start = level.getGameTime() - Math.round(WINDUP_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		long start = level.getGameTime() - Math.round(WINDUP_TICKS * (1.0F - 1.0F));
 		THROWS.put(player.getUUID(), new Throw(level, start, -(player.getId() * 4 + 4)));
 		player.setAttached(THROW, WINDING);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.5F);

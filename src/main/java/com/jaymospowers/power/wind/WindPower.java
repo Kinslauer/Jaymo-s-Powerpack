@@ -119,12 +119,12 @@ public final class WindPower implements Power {
 
 	/** A G, V or B cooldown shortened by the Flourish meter. */
 	static int flourished(Player player, int ticks) {
-		return Math.round(ticks * (1.0F - FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player)));
+		return Math.round(ticks * (1.0F - FLOURISH_PER_TIER * 0));
 	}
 
 	/** Top flying speed's Flourish payout (either side: the meter is synced to its owner): 1 + a twentieth a tier. */
 	public static double flourishSpeed(Player player) {
-		return 1.0 + FLOURISH_SPEED_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+		return 1.0 + FLOURISH_SPEED_PER_TIER * 0;
 	}
 
 	private final Map<UUID, State> states = new HashMap<>();
@@ -890,7 +890,6 @@ public final class WindPower implements Power {
 			return;
 		}
 		if (!gust) {
-			com.jaymospowers.combat.strings.AbilityLinks.went(player);
 			s.cooldowns[ability.ordinal()] = WindCold.cooldown(player, flourished(player, ability.cooldown));
 		}
 		ServerLevel level = player.level();
@@ -960,7 +959,6 @@ public final class WindPower implements Power {
 				if (stormbound && (WindModes.thunderPower(level) > 0.0F || WindWeather.stormOverhead(player))) {
 					// Stormbound in the rain has no breath to give: B calls the lightning down instead (under a clear sky
 					// it's the Tempest's breath again)
-					com.jaymospowers.combat.strings.AbilityLinks.went(player);
 					s.cooldowns[ability.ordinal()] = WindModes.callLightning(player, f, WindModes.abilityScale(player))
 						? WindCold.cooldown(player, CALL_LIGHTNING_COOLDOWN) : 20;
 					break;

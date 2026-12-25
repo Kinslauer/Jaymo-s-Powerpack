@@ -102,7 +102,7 @@ public final class KeyClashes {
 		}
 		inWorld++;
 		boolean fighting = player.hurtTime > 0 || com.jaymospowers.core.LockOn.target(player) != null
-			|| com.jaymospowers.client.finisher.FinisherClient.inCombat(minecraft);
+			|| false;
 		calm = fighting ? 0 : calm + 1;
 		if (inWorld < SETTLE) {
 			return;
