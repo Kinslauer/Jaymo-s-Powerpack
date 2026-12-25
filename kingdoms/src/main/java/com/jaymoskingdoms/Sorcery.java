@@ -665,8 +665,10 @@ public final class Sorcery {
 				if (raised >= room) {
 					break;
 				}
-				EntityType<? extends Mob> type = risenAs(KitchenCompat.sourceType(corpse), caster.climate());
-				if (type != null && Thralls.raise(level, type, corpse.position(), caster.factionId(), folk.getUUID(), false, RAISE_LIFE, target) != null) {
+				EntityType<? extends Mob> type = RisenBodies.risesAs(level, risenAs(KitchenCompat.sourceType(corpse), caster.climate()), corpse, caster.climate());
+				Mob up = type == null ? null : Thralls.raise(level, type, corpse.position(), caster.factionId(), folk.getUUID(), false, RAISE_LIFE, target);
+				if (up != null) {
+					RisenBodies.raised(level, corpse, up);
 					beam(level, folk, corpse.position().add(0.0, 0.3, 0.0), DRAIN_COLOUR);
 					corpse.discard();
 					raised++;
@@ -919,7 +921,8 @@ public final class Sorcery {
 		if (necromancer == null) {
 			return;
 		}
-		EntityType<? extends Mob> type = risenAs(entity.getType(), Casters.climateOf(level, necromancer));
+		Climate climate = Casters.climateOf(level, necromancer);
+		EntityType<? extends Mob> type = RisenBodies.risesAs(risenAs(entity.getType(), climate), entity.getType(), RisenBodies.armed(entity), climate, level.getRandom());
 		if (type == null) {
 			return;
 		}
@@ -939,11 +942,14 @@ public final class Sorcery {
 				|| !necromancer.mob().isAlive() || Thralls.count(r.necromancer()) >= MAX_THRALLS) {
 				continue;
 			}
-			if (KitchenCompat.loaded()) {
-				level.getEntities((Entity)null, new AABB(r.at(), r.at()).inflate(2.0), KitchenCompat::isRaisableCorpse).stream()
-					.min(Comparator.comparingDouble(e -> e.position().distanceToSqr(r.at()))).ifPresent(Entity::discard);
+			Entity body = !KitchenCompat.loaded() ? null
+				: level.getEntities((Entity)null, new AABB(r.at(), r.at()).inflate(2.0), KitchenCompat::isRaisableCorpse).stream()
+					.min(Comparator.comparingDouble(e -> e.position().distanceToSqr(r.at()))).orElse(null);
+			Mob up = Thralls.raise(level, r.type(), r.at(), necromancer.factionId(), r.necromancer(), false, TOLL_LIFE, Casters.foeOf(necromancer.mob()));
+			if (body != null) {
+				RisenBodies.raised(level, body, up);
+				body.discard();
 			}
-			Thralls.raise(level, r.type(), r.at(), necromancer.factionId(), r.necromancer(), false, TOLL_LIFE, Casters.foeOf(necromancer.mob()));
 		}
 	}
 }
