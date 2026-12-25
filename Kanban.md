@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 18:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,13 +16,13 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
-- [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · 💻 Odysseus · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · #4162 · in-review
+- [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · 💻 Odysseus · #4163 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
