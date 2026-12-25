@@ -128,6 +128,11 @@ final class Tempers {
 		if (f == null || !f.type().isRealm() || f.leader().isEmpty() || f.members().containsKey(f.leader().get())) {
 			return null;
 		}
+		// (ck-3) a Blossom clan's lords are of its temper: the Akane noble, the Sumi warlords
+		BlossomClans.Clan clan = BlossomClans.ownClan(f);
+		if (clan != null) {
+			return clan.temper;
+		}
 		UUID id = f.leader().get();
 		long mix = id.getMostSignificantBits() * 31 + id.getLeastSignificantBits();
 		// (Andy, 2026-12-03) the noble tyrant on a draw of his own, first: one ruler in seven (and so, of the rest, one in
