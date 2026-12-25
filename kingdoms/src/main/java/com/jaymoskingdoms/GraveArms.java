@@ -59,8 +59,8 @@ import org.jspecify.annotations.Nullable;
  * Smithing Anvil (its forging lists, by reflection as {@link LodgeArmour} reaches them), never in the grid; graded like the
  * other steel plate ({@code Armory.STEEL_PLATE}). At the carving stone {@link #PLATE_RUNES} of a path's runes finish a piece in
  * that path's look (sanguine, rimed or blighted), keeping its forging grade, gems, enchantments and wear. All four pieces in the
- * knight's own finish make the path's harm {@link #SET_POWER} times as great. The pictures and worn layers are placeholders
- * from {@code tools/gen_grave_knight_art.py}, until the rpg-classes-models pass draws them.</li>
+ * knight's own finish make the path's harm {@link #SET_POWER} times as great. The pictures, worn layers and
+ * raised pieces (drawn by the client's {@code ArmoryLayer}) come from {@code tools/rpg_art/grave.py}.</li>
  * </ul>
  */
 public final class GraveArms {

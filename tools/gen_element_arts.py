@@ -4,9 +4,9 @@
 * the eighteen arts' scrolls (16x16 item art tinted from the scroll of sanctuary), their item models and definitions;
 * the skill-bar icons and Spell Engine spell files of the eighteen arts and the twelve staff-only spells
   (data/jaymoskingdoms/spell/sorc_<spell>.json, delivered by jaymoskingdoms:sorcerer_spell);
-* the 72 staves and wands (nine elements, staff and wand, wooden/iron/steel/netherite): placeholder 16x16 item art, item
-  models and definitions, the wooden ones' crafting-grid recipes and the netherite ones' smithing upgrades from steel
-  (iron and steel are forged on Jaymo's Tinkering's Smithing Anvil, in code);
+* the 72 staves' and wands' data (nine elements, staff and wand, wooden/iron/steel/netherite): the wooden ones' crafting-grid
+  recipes and the netherite ones' smithing upgrades from steel (iron and steel are forged on Jaymo's Tinkering's Smithing Anvil,
+  in code). Their models and pictures are tools/rpg_art/staves.py's;
 * the stone ring's block state and block model (the packed mud's own face, a placeholder);
 * the spell ids added to the weapon_forms spell tag, so the skill bar shows them over a staff's own container.
 
@@ -71,14 +71,6 @@ ARTS = {
 STAFF_SPELLS = {}
 
 ELEMENTS = ["water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood"]
-TIERS = ["wooden", "iron", "steel", "netherite"]
-# a shaft's three shades for each make
-SHAFTS = {
-    "wooden": [rgb("b08a56"), rgb("8a6a3c"), rgb("5e4426")],
-    "iron": [rgb("e6e6e6"), rgb("b4b4b4"), rgb("6e6e6e")],
-    "steel": [rgb("c8d2dc"), rgb("8c98a6"), rgb("4e5864")],
-    "netherite": [rgb("6a5e60"), rgb("4a4042"), rgb("2a2426")],
-}
 # the element's token in a wooden staff's or wand's recipe
 TOKENS = {
     "water": "minecraft:prismarine_shard",
@@ -324,40 +316,10 @@ def spells():
         })
 
 
-def staff_art(tier, element, staff):
-    """A shaft of the make's colour, corner to corner, with the element's stone at its head (a wand: shorter, a smaller stone)."""
-    shaft, stone = SHAFTS[tier], PALETTES[element][0]
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px = img.load()
-    start = 1 if staff else 5
-    for i in range(start, 12):
-        x, y = i, 15 - i
-        put(px, x, y, shaft[1])
-        put(px, x - 1, y, shaft[2])
-        if i % 3 == 0:
-            put(px, x, y - 1, shaft[0])
-    if staff:
-        # a fork holding the stone
-        for x, y in ((10, 2), (13, 5), (11, 1), (14, 4)):
-            put(px, x, y, shaft[0])
-        disc(px, 12.5, 3.5, 2.0, stone[1], stone[2])
-        put(px, 12, 3, stone[0])
-    else:
-        disc(px, 12.5, 3.5, 1.6, stone[1], stone[2])
-        put(px, 12, 3, stone[0])
-        put(px, 6, 9, shaft[0])
-    outline(img)
-    return img
-
-
 def staves():
     for element in ELEMENTS:
         for staff in (True, False):
             kind = "staff" if staff else "wand"
-            for tier in TIERS:
-                name = "%s_%s_%s" % (tier, element, kind)
-                staff_art(tier, element, staff).save(os.path.join(ASSETS, "textures", "item", name + ".png"))
-                item_model(name, "minecraft:item/handheld")
             wooden = "wooden_%s_%s" % (element, kind)
             if staff:
                 recipe = {"fabric:load_conditions": SPELL_ENGINE, "type": "minecraft:crafting_shaped", "category": "equipment",
