@@ -19,5 +19,9 @@ The first weapon of the rebuilt fight (Andy, 2026-12-25). No NeoForge dependency
   kick goes through our ScreenShake.
 - `gear/Greatsword`: the item, its models, textures, recipe (heavy core, breeze rod), and its drop and pick-up.
 
-Not taken yet: the first-person arms (the First-person Model body plays the third-person clips instead), the guard and
-guard bash, the rising, aerial and plunge strokes, and the enchantments that open them. They come with their own steps.
+- `fight/Guard` and `fight/GuardStance`: the guard bash (its clip, played as the change it makes from Cleave's own guard so
+  that it works from all five of ours; 90 degree cone, 2.5 reach, 0.8 push with a 0.35 floor, lands at tick 9 of 15, 40
+  ticks between two) and, for the greatsword's middle guard, Cleave's guard pose. The five stances, and blocking only where
+  a blow meets the guarding weapon, are ours.
+
+Not taken yet: the first-person arms (the First-person Model body plays the third-person clips instead), the rising, aerial and plunge strokes, and the enchantments that open them. They come with their own steps.
