@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: in-review
 task: cr-4-dodge-dash
 branch: claude/cr-4-dodge-dash
 with: 
