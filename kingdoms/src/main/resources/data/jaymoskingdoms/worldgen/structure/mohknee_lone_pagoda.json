@@ -1,0 +1,35 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/mohknee_wild_ruin",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "parts": [
+    {
+      "template": "jaymoskingdoms:ck5/lone_pagoda",
+      "ground": 0,
+      "dx": 0,
+      "dz": 0
+    },
+    {
+      "template": "jaymoskingdoms:ck5/bamboo_patch",
+      "ground": 0,
+      "dx": -34,
+      "dz": -20
+    },
+    {
+      "template": "jaymoskingdoms:ck5/bamboo_patch",
+      "ground": 0,
+      "dx": 34,
+      "dz": 16
+    },
+    {
+      "template": "jaymoskingdoms:ck5/bamboo_patch",
+      "ground": 0,
+      "dx": -22,
+      "dz": 34
+    }
+  ],
+  "underfill": true,
+  "together": true
+}

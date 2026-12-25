@@ -1,0 +1,47 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/mohknee_clan_fort",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "parts": [
+    {
+      "template": "jaymoskingdoms:ck5/castle/keep",
+      "ground": 0,
+      "dx": 0,
+      "dz": 0
+    },
+    {
+      "template": "jaymoskingdoms:ck5/castle/gatehouse",
+      "ground": 0,
+      "dx": 0,
+      "dz": 40
+    },
+    {
+      "template": "jaymoskingdoms:ck5/castle/wall_corner",
+      "ground": 0,
+      "dx": -24,
+      "dz": 40
+    },
+    {
+      "template": "jaymoskingdoms:ck5/castle/wall_corner",
+      "ground": 0,
+      "dx": 24,
+      "dz": 40
+    },
+    {
+      "template": "jaymoskingdoms:ck5/castle/wall1",
+      "ground": 0,
+      "dx": -14,
+      "dz": 40
+    },
+    {
+      "template": "jaymoskingdoms:ck5/castle/wall2",
+      "ground": 0,
+      "dx": 14,
+      "dz": 40
+    }
+  ],
+  "underfill": true,
+  "together": true
+}

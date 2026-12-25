@@ -416,6 +416,7 @@ public final class BlossomVillages {
 			}
 		}
 		WalledTowns.front(server, id, gate);
+		com.jaymoskingdoms.blossomland.BlossomPlaces.dressVillage(level, Factions.get(server, id), bell, gate, random);
 		JaymosKingdoms.LOGGER.info("A Blossom town, {}, rose at {}; its keep's throne at {}", kingdom.name(), bell, keep.throne());
 		return Factions.get(server, id);
 	}
@@ -511,6 +512,7 @@ public final class BlossomVillages {
 		CLIMATES.put(id, Climate.CHERRY);
 		// (0.7.490) its torii is its front, for the walls it will raise
 		WalledTowns.front(server, id, gate);
+		com.jaymoskingdoms.blossomland.BlossomPlaces.dressVillage(level, stored != null ? stored : village, bell, gate, random);
 		JaymosKingdoms.LOGGER.info("A Blossom village, {}, rose at {}", village.name(), bell);
 		Faction out = Factions.get(server, id);
 		return out != null ? out : village;
