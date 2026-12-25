@@ -30881,3 +30881,37 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **Dying with it** takes the gold away for good (Andy's row): the plates, the flight and the moves, with a line saying so. A new life (a child lived on as) is born whole.
 - New: `Scourge`, `client/ScourgeClient`, lang part `scourge.json`, items `solmeri_blood_sample` and `scourge_concentrate`, three textures from Viltrumite, recipe `scourge_concentrate`. Changed: `Gravitas#left` (bare while failing), `GravitasPlayers` (`strip`, `failed`, no take-off while failing, no new gold once burnt).
 - Brewing is data: `recipe/brewing/` (potion, splash and lingering, with gunpowder and dragon's breath). Not played.
+
+## 0.25.72 (2026-12-25): the grave knight's plate, altar and icons have their own art (#4133)
+
+- Grave plate is a harness of dark iron: a skull-faced helm under a crown of spikes, spiked pauldrons, a skull at the breast, a
+  ragged tabard and half cape. Its three finishes change more than the colour: blood grows blades along the shoulders and
+  forearms, frost a crown of ice and icicles, plague swellings, a mask and flasks at the belt. The eyes show in the finish's
+  colour. Icons, worn layers and raised pieces.
+- The grave altar is a slab on a pier on a plinth, with a violet sigil on top and a lit rune on each side; the carving stone
+  is a slab on a foot with a blade's groove, a mallet and a chisel on it. Their outlines to stand on and point at are unchanged.
+- New icons for the ten grave knight skills.
+- Drawn by `tools/rpg_art/grave.py`; `tools/gen_grave_knight_art.py` is gone.
+- Built; not played.
+
+## 0.25.73 (2026-12-25): the 72 element staves and wands have their own art (#4133)
+
+- Each of the nine elements has a head of its own on its staff: water a wave curled round a pearl, fire a flame in a brazier,
+  earth a mossy boulder held by roots, air a hoop hung with feathers, lightning a spark between copper prongs, ice a cluster of
+  crystals, restoration a small sun, death a crowned skull with lit eyes, blood a red stone between bat's wings.
+- Wands have a lesser one: a drop, an ember, a sprouting clod, a feather, a crooked bolt, an icicle, a star, a bone claw, a small
+  winged stone.
+- They are 3D in the hand and a picture everywhere else, and the stones, flames and sparks glow in the dark. The shaft tells the
+  make: wood bound in rope, iron in leather, steel in violet leather, netherite in gold; the metal ones have a collar and a shoe.
+- Drawn by `tools/rpg_art/staves.py`; `tools/gen_element_arts.py` keeps their recipes.
+- Built; not played.
+
+## 0.25.74 (2026-12-25): the nine element robes have their own art (#4134)
+
+- The hood, robe, trousers and shoes of each element are cut alike (a deep hood, wide sleeves, a shoulder cape, long skirts) and
+  told apart by cloth, trim and what they carry: water a fin and a pearl, earth moss and leaves, air a long scarf and feathers,
+  fire tongues of flame, ice icicles and fur, lightning pointed shoulders and rods, restoration a sun behind the head and a stole,
+  death a beast's skull, ribs and a ragged cape, blood a tall collar, horns and a cape cut like a wing.
+- Icons, worn layers and raised pieces, drawn by `tools/rpg_art/robes.py`; `tools/gen_seven_arts.py` keeps their recipes and
+  tags, and `tools/gen_force_art.py` is gone.
+- Built; not played.
