@@ -70,8 +70,10 @@ import org.jspecify.annotations.Nullable;
  * skeletons and pillagers fight with what's in their hands, the folk draw their blades.</li>
  * <li><b>Quivers on skeletons</b> (Andy, 2026-12-25: "less skeletons should spawn with quivers, those that do have unlimited
  * arrows, all else keep up to 16 or whatever they pick up"): one bow skeleton in {@link #QUIVER_ONE_IN} wears one
- * ({@link #QUIVER}) and never runs out ({@link #endless}); so that it isn't a mine of arrows, what it shoots can't be
- * picked up. The rest carry {@link #SKELETON_ARROWS} loose, and all they can gather besides.</li>
+ * ({@link #QUIVER}) and never runs out ({@link #endless}); so that it isn't a mine of arrows, what it shoots
+ * sticks like any arrow but always breaks when it's pulled out, of the ground or of a body (Andy, 2026-12-25: "quiver skeleton
+ * arrows should always break, not just be impossible to pick up"; {@link #snap}). The rest carry
+ * {@link #SKELETON_ARROWS} loose, and all they can gather besides.</li>
  * <li><b>Getting them back</b>: what they shoot and throw can be picked up now, by anyone. A mob short of something
  * picks up what it walks over (its own arrows, a player's, a dropped stack), and one that's run dry goes looking for
  * them within {@link #FETCH_RANGE} once it has no foe ({@link #tick}). The folk and the villages' guards also restock
@@ -144,6 +146,11 @@ public final class MobAmmo {
 	public static final int SHOT_PER_POWDER = 4, BALLS_PER_POWDER = 2;
 	/** A realm's gunman draws powder from its powder magazine within this far of it (blocks). */
 	static final double GARRISON_RANGE = 48.0;
+	/**
+	 * On an arrow that always breaks when it's pulled out: the tag Kitchen and Powers read an arrow's chance to come out of a
+	 * body whole from, at none.
+	 */
+	static final String SNAP_TAG = RogueExtras.SALVAGE_TAG + "0";
 	/** A resting arrow or javelin (one this slow) can be picked up. */
 	static final double RESTING = 0.01;
 
@@ -512,9 +519,27 @@ public final class MobAmmo {
 		}
 		if (entity instanceof AbstractArrow arrow && arrow.getOwner() instanceof Mob owner && (owner instanceof AbstractSkeleton
 			|| owner instanceof Pillager || owner instanceof Piglin || owner instanceof Illusioner || owner instanceof Drowned)) {
-			arrow.pickup = endless(owner, Kind.ARROWS) ? AbstractArrow.Pickup.DISALLOWED : AbstractArrow.Pickup.ALLOWED;
+			if (endless(owner, Kind.ARROWS)) {
+				arrow.addTag(SNAP_TAG);
+			}
+			// (the tag is saved: one that comes back with its chunk breaks all the same, whatever has become of the quiver)
+			arrow.pickup = snaps(arrow) ? AbstractArrow.Pickup.DISALLOWED : AbstractArrow.Pickup.ALLOWED;
 		} else if (entity instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.DISALLOWED && McaCompat.isMca(arrow.getOwner())) {
 			arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+		}
+	}
+
+	/** Whether {@code arrow} always breaks when it's pulled out: one shot from a quiver that never runs out ({@link #endless}). */
+	public static boolean snaps(AbstractArrow arrow) {
+		return arrow.entityTags().contains(SNAP_TAG);
+	}
+
+	/** Someone tries to pull {@code arrow} up from where it stuck, and it breaks: a crack, splinters, nothing left of it. */
+	public static void snap(AbstractArrow arrow) {
+		if (arrow.level() instanceof ServerLevel level) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.STICK), arrow.getX(), arrow.getY(), arrow.getZ(), 6, 0.05, 0.05, 0.05, 0.06);
+			level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 0.5F, 1.6F);
+			arrow.discard();
 		}
 	}
 
@@ -668,7 +693,7 @@ public final class MobAmmo {
 		if (e instanceof ItemEntity item) {
 			return item.hasPickUpDelay() ? null : item.getItem();
 		}
-		if (e instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED
+		if (e instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED && !snaps(arrow)
 			&& arrow.getDeltaMovement().lengthSqr() < RESTING) {
 			return arrow.getPickupItemStackOrigin();
 		}

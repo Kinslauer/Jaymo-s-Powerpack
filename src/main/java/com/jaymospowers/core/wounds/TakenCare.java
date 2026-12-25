@@ -445,7 +445,7 @@ public final class TakenCare {
 	/**
 	 * The ] wheel's Pull out (Andy, 2026-12-08: "hold the gesture to pull it out, more often than not whole, or tap to break
 	 * the arrow, less bleed, still injured, no arrow"): {@code whole} (use held) draws the last thing stuck in {@code player}
-	 * out, an arrow ({@link #WHOLE_CHANCE} back in hand, else it snaps on the way) leaving a plain cut, a blade (always back)
+	 * out, an arrow ({@link #WHOLE_CHANCE} back in hand, else it snaps on the way; {@link BrittleArrows} always snap) leaving a plain cut, a blade (always back)
 	 * a heavy bleed ({@link #SMALL_BLADE_LAYERS}, {@link #BIG_BLADE_LAYERS} for an axe or a big blade); a tap snaps an arrow
 	 * off, a hurt but no bleed. Arrows come before blades.
 	 */
@@ -454,6 +454,7 @@ public final class TakenCare {
 			return;
 		}
 		if (player.getArrowCount() > 0) {
+			boolean brittle = BrittleArrows.takeOne(player);
 			player.setArrowCount(player.getArrowCount() - 1);
 			BodyPart part = arrowPart(player);
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
@@ -466,7 +467,7 @@ public final class TakenCare {
 			Wounds.hurtPart(player, part, PULL_HURT, null);
 			Bleeding.openPulled(player, part, 0);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.6F, 0.6F);
-			if (player.getRandom().nextFloat() < WHOLE_CHANCE) {
+			if (!brittle && player.getRandom().nextFloat() < WHOLE_CHANCE) {
 				give(player, new ItemStack(Items.ARROW));
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.pull.arrow").withStyle(ChatFormatting.GRAY));
 			} else {
