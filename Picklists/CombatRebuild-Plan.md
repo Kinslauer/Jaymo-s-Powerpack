@@ -15,13 +15,13 @@ Later that day: "finish up to step 3, and put the rest on the vault so another a
 | 4 | Dodge and dash | Inbox `cr-4-dodge-dash` |
 | 5 | Hit feel, stagger, posture | `cr-5-hit-feel-posture` |
 | 6 | Strings, combos, Within editor | `cr-6-strings-within` |
-| 7 | Air game | `cr-7-air-game` |
+| 7 | Air game | `cr-7-air-game`; mostly built in #4125, needs bringing onto steps 2 and 3 |
 | 8 | NPCs and monsters on the core | `cr-8-npcs` |
 | 9 | Shields | `cr-9-shields` |
 | 10 | Fists, boxing, powers' melee | `cr-10-fists-powers` |
 | 11 | Downed and executions | `cr-11-downed-executions` |
 
-One step at a time, in this order. Each is one PR (or a few if it's big). None of steps 1 to 3 has been played by Andy
+One step at a time, in this order (7 may go any time after 3). Each is one PR (or a few if it's big). None of steps 1 to 3 has been played by Andy
 yet: read the newest play notes before you build on them.
 
 ## Andy's picks (2026-12-25)

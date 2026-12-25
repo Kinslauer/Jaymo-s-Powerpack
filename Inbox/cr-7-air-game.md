@@ -9,9 +9,21 @@ pr:
 
 # cr-7: the air game: launch, juggle, slam
 
-**Order:** step 7 of the combat rebuild. ON HOLD till cr-6 merges. Replaces the old `cleave-port` task.
+**Order:** step 7 of the combat rebuild. ON HOLD till step 3 (#4143) merges. It needn't wait for
+cr-4 to cr-6, as most of it is built already.
 
 Read `Picklists/CombatRebuild-Plan.md` first.
+
+## Start from PR #4125, don't build it again
+`gemini/combat-rebuild-cleave-air` (note: `Agents/combat-rebuild-cleave-air.md`) already has the launch, air slash and slam,
+with 3 game tests, written on top of step 1. Finish that PR:
+- Bring it onto master. It clashes with steps 2 and 3 in `Swing`, `BladeSweep`, `Move`, `SwingAnim`, `SwingClient`,
+  `ports/cleave/PORT.md` and the game tests' `fabric.mod.json`. Keep steps 2 and 3's side and fit the air moves to it.
+- Make it work for all ten weapon kinds (step 2), not the greatsword alone, and drop or refuse the guard in the air (step 3).
+- Check it against the scope below and film it.
+
+**Andy's newest ruling (2026-12-25, Decisions.md):** launch, air slash and slam are open to everyone, "but you cannot followup
+until you have any kind of flight or double jump".
 
 **Andy's words (2026-12-21):** "I want all of it, but our block stays on right click with the different stances, and our mid
 air slam is activated the same way as the launcher, so you can juggle with repeat hits and enemy steps".
@@ -26,7 +38,7 @@ air slam is activated the same way as the launcher, so you can juggle with repea
   shockwave, no fall damage when it hits, 32 ticks to recover. Keep the per-juggle bonus and the ragdoll throws.
 - **Enemy step** as before (went with the old fight: `git show 28071447^:src/client/java/com/jaymospowers/client/jump/EnemyStepClient.java`).
 - Cleave's rising, aerial and plunge clips for the greatsword; ours for the other kinds.
-- No Wind Burst gating: launch and slam are for everyone.
+- No Wind Burst gating. Following up in the air needs any kind of flight or double jump (the ruling above).
 
 ## Done when
 - Launch, juggle with repeat hits, enemy step, slam works in one go, by the drawn blade.

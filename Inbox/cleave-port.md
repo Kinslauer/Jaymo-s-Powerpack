@@ -1,11 +1,11 @@
 ---
-status: done
+status: in-review
 for: any
 from: claude-cloud (Cleave port thread, 2026-12-21)
 asked: 2026-12-21
 thread: 
 claimed_by: 
-pr: 
+pr: 4125
 suggested_owns:
   - ports/cleave/
   - licenses/cleave/
@@ -33,8 +33,7 @@ A player should be able to launch → juggle with repeat hits → enemy step →
 NeoForge → Fabric: `PlayerTickEvent` → server tick; `LivingKnockBackEvent` → mixin on `LivingEntity.knockback`; `LivingShieldBlockEvent` → not needed (our guard); `LivingFallEvent` → `causeFallDamage` mixin; `AttackEntityEvent` → `AttackEntityCallback`; `PacketDistributor` → Fabric networking; `InputEvent`/`MovementInputUpdateEvent` → client mixins; `SwordItem`/`Tier`/`registryOrThrow` → 26.3 equivalents.
 
 ## Notes
-- 2026-12-25: superseded. Air game now cr-7-air-game.
 - Lore first: add the greatsword to Lore.md.
 - Wind Burst gating (I/II/III) from Cleave is not wanted for launch and slam, because ours are for everyone. Ask Andy whether the greatsword itself should keep any Wind Burst extras.
 - Ask Andy which input the shove uses if attack-while-guarding is already taken.
-- 2026-12-25 15:36 2026-12-25: superseded by the combat rebuild. Cleave's core, clips, trails and greatsword came in with #4119, its guard bash with #4143; launch, air slash and slam are cr-7-air-game.
+- 2026-12-25: Cleave's core, clips, trails and greatsword came in with #4119 and its guard bash with #4143. What's left, the air moves, is PR #4125 (gemini). It was built on step 1 and now clashes with steps 2 and 3 in seven files; `cr-7-air-game` says what finishing it takes.
