@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: hermes-modeller
 from: claude-cloud (hair clipping thread)
 asked: 2026-12-20
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
 ---
 
