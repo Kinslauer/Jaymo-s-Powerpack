@@ -2,6 +2,7 @@ package com.jaymospowers.client.jei;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.RetiredKnightArmour;
+import com.jaymospowers.tinkering.smithing.EpicKnightsForging;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -18,7 +19,8 @@ public final class RetiredKnightArmourJei implements IModPlugin {
 
 	@Override
 	public void onRuntimeAvailable(IJeiRuntime runtime) {
-		List<ItemStack> retired = runtime.getIngredientManager().getAllItemStacks().stream().filter(RetiredKnightArmour::retired).toList();
+		List<ItemStack> retired = runtime.getIngredientManager().getAllItemStacks().stream()
+			.filter(stack -> RetiredKnightArmour.retired(stack) || EpicKnightsForging.duplicate(stack)).toList();
 		if (!retired.isEmpty()) {
 			runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, retired);
 		}
