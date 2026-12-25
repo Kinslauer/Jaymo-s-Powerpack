@@ -1629,3 +1629,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-2b-eastern-gear: The task status changed to open.
 - 2026-12-25 cr-4-dodge-dash: STATUS changed from open to claimed.
 - 2026-12-25 cr-4-dodge-dash: No other facts were added to the note.
+- 2026-12-25 ck-2b-eastern-gear: Extended ck-2's catalogue with eastern and medieval pieces from the blackchimera's Bedrock Epic Knights.
+- 2026-12-25 ck-2b-eastern-gear: Weapons in seven materials were forged at the Smithing Anvil for Blossom, steppe, and arid guards.
+- 2026-12-25 ck-2b-eastern-gear: Ranks for these new pieces are assigned to ck-3.
+- 2026-12-25 cr-4-dodge-dash: A new `fight/Dodge` hook was added to `Swing`, `Guard`, and `BladeSweep`.
+- 2026-12-25 cr-4-dodge-dash: Old stamina wiring was hooked back in while PR #4125 remained open for Andy.
+- 2026-12-25 cr-4-dodge-dash: Game tests ran beside existing `SwingTests` and `GuardTests` without immediate merge.
