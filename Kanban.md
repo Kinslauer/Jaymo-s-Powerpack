@@ -11,6 +11,7 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · open
 
 
 ## Being built
@@ -34,7 +35,6 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
