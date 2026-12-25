@@ -54,6 +54,19 @@ public final class RisenBodiesTests {
 	}
 
 	@GameTest
+	public void theLidDoesNotStopAnAvalanche(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Zombie zombie = zombie(helper, Body.GRAVEBOUND);
+		final Skeleton above = helper.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 4));
+		above.setNoAi(true);
+		zombie.setYBodyRot(180.0F);
+		// (as one brought down by a power strikes: thrown, by whoever called it, with nothing flying)
+		check(helper, zombie.hurtServer(level, level.damageSources().thrown(above, above), 1.0F), "it strikes from behind, lid or no lid");
+		check(helper, RisenBodies.lidOn(zombie), "and leaves the lid on");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theStarvelingIsFrailAndReachesFurther(final GameTestHelper helper) {
 		final Zombie zombie = zombie(helper, Body.NONE);
 		final float whole = zombie.getMaxHealth();

@@ -7,4 +7,5 @@
 - **Stagbone**: shoots from 24 blocks (the game's: 15), sees 10 further, and butts anyone who gets close (3 damage and a shove, every 3 s).
 - **Strays, bogged and parched** get them too, frosted, mossy or sun-dried. Wither skeletons don't.
 - Drawn as the risen dead's are (`BoneBodyLayer`, pieces that follow the bones like armour and give way to real armour); three looks of each. Art and shapes from `kingdoms/tools/gen_bone_bodies.py`.
+- **Fixed**: a Gravebound's coffin lid stopped an avalanche brought down by a power (and anything else thrown with nothing flying), when it stood with its back to whoever called it. That is also why the game test "cryo brings the slope above down" failed now and then.
 - Built; not played. Classes: BoneBodies, BoneBodyLayer, BoneBodyShapes, BoneSkinMixin, StagboneShotMixin; `PowersCompat.lostParts`; game tests: BoneBodiesTests.

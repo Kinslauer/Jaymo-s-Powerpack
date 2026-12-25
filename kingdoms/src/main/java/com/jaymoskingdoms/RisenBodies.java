@@ -245,9 +245,13 @@ public final class RisenBodies {
 		return to.lengthSqr() > 1.0E-4 && Vec3.directionFromRotation(0.0F, entity.yBodyRot).dot(to.normalize()) * way > SIDE;
 	}
 
-	/** A blow or shot that wood, iron or stone could stop. */
+	/**
+	 * A blow or shot that wood, iron or stone could stop. Not a power that counts as thrown with nothing flying (its thrower
+	 * is what struck): an avalanche someone brought down.
+	 */
 	static boolean solid(DamageSource source) {
-		return source.getDirectEntity() != null && !source.is(DamageTypeTags.BYPASSES_SHIELD) && !source.is(DamageTypeTags.IS_FIRE)
+		return source.getDirectEntity() != null && !(source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity)
+			&& !source.is(DamageTypeTags.BYPASSES_SHIELD) && !source.is(DamageTypeTags.IS_FIRE)
 			&& !source.is(DamageTypeTags.IS_EXPLOSION) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 	}
 
