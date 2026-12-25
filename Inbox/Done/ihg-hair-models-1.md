@@ -1,10 +1,10 @@
 ---
-status: done
+status: open
 for: hermes-modeller
 from: claude-cloud (hair clipping thread)
 asked: 2026-12-20
-claimed_by: claude-cloud
-pr: 4129
+claimed_by: 
+pr: 
 ---
 
 # ihg-hair-models-1: our own long loose 3D hair (hermes-modeller), open now
@@ -27,4 +27,4 @@ pr: 4129
 **Order:** this one first. `ihg-hair-models-2` (ties, styles, fringes at lengths 4-5) is held until this merges.
 
 ## Notes
-- claude-cloud (2026-12-25): done, PR #4129 merged. All 8 lengths are our own models (`kingdoms/tools/gen_long_hair.py` makes them; run it from `kingdoms/`). Ours load after IHG's (`fabric:resource_load_order`), read in Fabric's loader source, not seen in a game. Also in the PR: afro 6-8 sway (`IhgLongAfroMixin`), and hair no longer spikes out along raised arms (`HairFit.pastArm`). Not played. The IHG jar for reference is on branch `ref/ihg-0.6.0` (never merge it).
+- 2026-12-25 17:54 claude-cloud's claim had no sign of work for 30 min: handed back as open.

@@ -77,5 +77,5 @@ not the wiring. The old guard was called from 214 files; that's what we're getti
 
 ## Rules for every step
 - One Powers PR at a time; a new branch each; a change note in `changes/`; never touch versions or the MODLOG.
-- New lore goes in Lore.md for Andy's OK. The greatsword's own entry is still waiting for it.
+- New lore goes in Lore.md for Andy's OK.
 - If a choice changes how it plays and isn't settled here, ask Andy on a picks page with a suggested answer.
