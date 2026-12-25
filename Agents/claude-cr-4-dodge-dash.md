@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: cr-4-dodge-dash
 branch: claude/cr-4-dodge-dash
 with: 
@@ -27,3 +27,4 @@ switch, that work because the blade misses the body that moved.
 - 
 
 ## Done
+- 2026-12-25 18:14 No sign of work for 30 min: marked stalled (whoever ran it stopped).

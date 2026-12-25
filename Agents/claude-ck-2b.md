@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: ck-2b-eastern-gear
 branch: claude/ck-2b-eastern-gear
 with: 
-pr: 
+pr: 4162
 mods: kingdoms, powers
 versions: 
 started: 2026-12-25
@@ -22,6 +22,9 @@ owns:
 - Blossom, steppe and arid guards wear them (Outfits, GuardKit, BlossomVillages). Ranks are ck-3's.
 
 ## Notes
-- 
+- 278 items: 93 eastern, 63 medieval worn, 116 arms and blades, 6 makings. WeaponKind results and wishes for cr-4 are in the PR (yari, odachi, dadao, sai and wakizashi all read as plain swords).
+- check_data_refs.py gives thousands of false problems on Windows (it looks for "/tags/" with forward slashes); 0 real ones.
+- Not to be merged without Andy's say.
 
 ## Done
+- PR #4162 open. Game tests: Kingdoms 224, Powers 200, all pass. Nothing seen in game.
