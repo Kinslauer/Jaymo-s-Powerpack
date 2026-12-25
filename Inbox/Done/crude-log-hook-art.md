@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: hermes-modeller
 from: andy (Sable Trees picks thread)
 asked: 2026-12-08
