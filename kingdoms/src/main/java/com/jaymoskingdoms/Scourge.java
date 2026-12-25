@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -39,7 +38,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 
 /**
@@ -105,11 +103,7 @@ public final class Scourge {
 		STRONG_POTION = potion("strong_scourge", new MobEffectInstance(SCOURGE, STRONG, 1));
 		SAMPLE = item("solmeri_blood_sample");
 		CONCENTRATE = item("scourge_concentrate");
-		FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
-			builder.addMix(Potions.AWKWARD, CONCENTRATE, POTION);
-			builder.addMix(POTION, Items.REDSTONE, LONG_POTION);
-			builder.addMix(POTION, Items.GLOWSTONE_DUST, STRONG_POTION);
-		});
+		// (the brewing is data in 26.3: data/jaymoskingdoms/recipe/brewing/, the potion, splash and lingering of each)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!blocked && taken > 0.0F && Gravitas.of(entity) != null && entity.level() instanceof ServerLevel level) {
 				bled(level, entity);
@@ -229,7 +223,7 @@ public final class Scourge {
 		for (Stain s : STAINS) {
 			if (now - s.when() > FRESH) {
 				stale.add(s);
-			} else if (s.world().equals(level.dimension()) && s.at().getCenter().distanceTo(pos.above().getCenter()) <= NEAR + 1.0) {
+			} else if (s.world().equals(level.dimension()) && net.minecraft.world.phys.Vec3.atCenterOf(s.at()).distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(pos.above())) <= NEAR + 1.0) {
 				found = s;
 			}
 		}
