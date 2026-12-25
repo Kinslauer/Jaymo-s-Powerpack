@@ -3,10 +3,12 @@ package com.jaymoskingdoms.wild;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Prey;
 import com.jaymoskingdoms.mixin.MobAccessor;
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -115,8 +117,9 @@ public final class SpiderMinds {
 	/** The spiders already given these goals (goals aren't saved; a reload gives them again to the new spider). Only the
 	 * spider's own goals hold its Mind, so nothing here keeps a spider alive. */
 	private static final Set<Spider> GIVEN = Collections.newSetFromMap(new WeakHashMap<>());
-	/** (Hearing) Every spider's mind, for what it hears and smells. */
-	private static final java.util.Map<Spider, Mind> MINDS = new WeakHashMap<>();
+	/** (Hearing) Every spider's mind, for what it hears and smells. Held weakly: a mind knows its spider, so holding it here
+	 * would keep every spider there ever was, and the land its pathfinder last looked at. */
+	private static final Map<Spider, WeakReference<Mind>> MINDS = new WeakHashMap<>();
 
 	private SpiderMinds() {
 	}
@@ -127,7 +130,7 @@ public final class SpiderMinds {
 				size(spider);
 				if (GIVEN.add(spider)) {
 					Mind mind = new Mind(spider);
-					MINDS.put(spider, mind);
+					MINDS.put(spider, new WeakReference<>(mind));
 					GoalSelector goals = ((MobAccessor) spider).jaymoskingdoms$goals();
 					// no flags: runs beside everything else
 					goals.addGoal(0, new PerceiveGoal(mind));
@@ -150,7 +153,8 @@ public final class SpiderMinds {
 	 * it lost (its own search). In daylight it keeps the game's temper and lets it be. True if it goes.
 	 */
 	public static boolean heard(Spider spider, Vec3 at) {
-		Mind mind = MINDS.get(spider);
+		WeakReference<Mind> held = MINDS.get(spider);
+		Mind mind = held == null ? null : held.get();
 		if (mind == null || !mind.idle() || !dark(spider)) {
 			return false;
 		}

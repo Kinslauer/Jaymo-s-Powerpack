@@ -1,5 +1,6 @@
 package com.jaymostinkering;
 
+import com.jaymostinkering.neo.event.entity.living.FinalizeSpawnEvent;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -11,9 +12,11 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,6 +49,7 @@ import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
 import slimeknights.tconstruct.world.block.FoliageType;
 
+import java.lang.reflect.Proxy;
 import java.util.UUID;
 
 import static com.jaymostinkering.SmelteryTests.check;
@@ -144,6 +149,21 @@ public final class GearAndGadgetTests {
     check(helper, !LivingEntity.canGlideUsing(stack, EquipmentSlot.HEAD), "but only on the chest");
     ToolStack.from(stack).setDamage(Integer.MAX_VALUE);
     check(helper, !LivingEntity.canGlideUsing(stack, EquipmentSlot.CHEST), "broken wings do not glide");
+    helper.succeed();
+  }
+
+  /** A mob readied inside a piece of land being made remembers the level, not that piece: it may wait long to join */
+  @GameTest
+  public void readiedMobsKeepNoLand(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerLevelAccessor region = (ServerLevelAccessor) Proxy.newProxyInstance(ServerLevelAccessor.class.getClassLoader(), new Class<?>[] {ServerLevelAccessor.class},
+      (proxy, method, args) -> method.invoke(level, args));
+    Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.STRUCTURE);
+    zombie.setPos(helper.absoluteVec(new Vec3(4.5, 1, 4.5)));
+    zombie.finalizeSpawn(region, level.getCurrentDifficultyAt(zombie.blockPosition()), EntitySpawnReason.STRUCTURE, null);
+    FinalizeSpawnEvent event = ((FinalizeSpawnEvent.Pending) zombie).jaymostinkering$takePendingFinalize();
+    check(helper, event != null, "a readied mob remembers it for when it joins");
+    check(helper, event.getLevel() == level, "it holds the level, not the land it was made with: " + event.getLevel().getClass());
     helper.succeed();
   }
 
