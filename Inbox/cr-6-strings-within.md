@@ -27,5 +27,5 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - Game tests for the fourth-hit finisher, steering, and a string cut short by a block or clash.
 
 ## Notes
-- Old code: `git show 28071447^:src/main/java/com/jaymospowers/combat/StringEngine.java`, for the rules only.
+- Old code: `git show 28071447^:src/main/java/com/jaymospowers/combat/strings/StringEngine.java`, for the rules only.
 - Old combo clash was taken out on purpose (12-16). Don't bring it back.

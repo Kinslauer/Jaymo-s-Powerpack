@@ -59,8 +59,8 @@ yet: read the newest play notes before you build on them.
 - Model space: pixels, y down, forward -z, right arm at -x.
 
 ## The old code, to read and not to paste back
-`git show 28071447^:<path>` has everything from before the rip-out: `combat/` (Guard, GuardStances, StringEngine, Fighting,
-Blows, Tempo, HitStop, Dodge, Sides), `mortal/AirCombo`, `boxing/`, `core/finisher/`. Take the rules and numbers Andy picked,
+`git show 28071447^:<path>` has everything from before the rip-out: `combat/` (Guard, GuardStances, strings/StringEngine, Fighting,
+Blows, Tempo, HitStop, Sides), `stamina/Dodge`, `mortal/AirCombo`, `boxing/`, `core/finisher/`. Take the rules and numbers Andy picked,
 not the wiring. The old guard was called from 214 files; that's what we're getting away from. Powers' own guards
 (Darktide, Z Fighter, Arsenal), `ZFighterCombo` and `XenoDash` still compile but do nothing.
 

@@ -22,7 +22,7 @@ Read `Picklists/CombatRebuild-Plan.md` first. It has Andy's picks, how the core 
   few ticks gives a small reward. Its own switch.
 - Keep what Andy settled: Alt with no direction is a backdodge and holding it rolls back; a backflip is only backdash plus Jump.
 - Clips made with `tools/gen_fight_clips.py`, checked in first person.
-- Hook back in what used the old `combat/Dodge` and only that; `XenoDash` compiles but does nothing now.
+- Hook back in what used the old `stamina/Dodge` and only that; `XenoDash` compiles but does nothing now.
 
 ## Done when
 - Game tests: a side step makes a chop miss, a back step makes a short weapon fall short, a late dodge is still hit.

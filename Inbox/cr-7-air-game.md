@@ -24,7 +24,7 @@ air slam is activated the same way as the launcher, so you can juggle with repea
 - **Slam:** Shift + attack in the air within the slam window. Cleave's `PlungeMotion`: an 11-tick hang, a dive at -0.9 then
   -1.2, foes in front and everyone in the combo dragged down with you, +20% damage a block fallen (up to +100%), a 5.5 block
   shockwave, no fall damage when it hits, 32 ticks to recover. Keep the per-juggle bonus and the ragdoll throws.
-- **Enemy step** as before (`client/jump/EnemyStepClient`).
+- **Enemy step** as before (went with the old fight: `git show 28071447^:src/client/java/com/jaymospowers/client/jump/EnemyStepClient.java`).
 - Cleave's rising, aerial and plunge clips for the greatsword; ours for the other kinds.
 - No Wind Burst gating: launch and slam are for everyone.
 

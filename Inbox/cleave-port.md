@@ -33,6 +33,7 @@ A player should be able to launch → juggle with repeat hits → enemy step →
 NeoForge → Fabric: `PlayerTickEvent` → server tick; `LivingKnockBackEvent` → mixin on `LivingEntity.knockback`; `LivingShieldBlockEvent` → not needed (our guard); `LivingFallEvent` → `causeFallDamage` mixin; `AttackEntityEvent` → `AttackEntityCallback`; `PacketDistributor` → Fabric networking; `InputEvent`/`MovementInputUpdateEvent` → client mixins; `SwordItem`/`Tier`/`registryOrThrow` → 26.3 equivalents.
 
 ## Notes
+- 2026-12-25: superseded. Air game now cr-7-air-game.
 - Lore first: add the greatsword to Lore.md.
 - Wind Burst gating (I/II/III) from Cleave is not wanted for launch and slam, because ours are for everyone. Ask Andy whether the greatsword itself should keep any Wind Burst extras.
 - Ask Andy which input the shove uses if attack-while-guarding is already taken.
