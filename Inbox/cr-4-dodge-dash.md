@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
-claimed_by: claude-cr-4
+claimed_by: 
 pr: 
 ---
 
@@ -31,3 +31,4 @@ Read `Picklists/CombatRebuild-Plan.md` first. It has Andy's picks, how the core 
 ## Notes
 - Feather (stamina) cost: use the old numbers, but step 5 owns posture and guard breaking.
 - 2026-12-25: cr-4 and cr-7 are both open and both touch `Swing`. Merge one at a time; the second brings master in first.
+- 2026-12-25 18:01 claude-cr-4's claim had no sign of work for 30 min: handed back as open.
