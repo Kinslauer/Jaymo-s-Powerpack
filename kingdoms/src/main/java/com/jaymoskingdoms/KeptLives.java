@@ -63,7 +63,7 @@ public final class KeptLives {
 			}
 		}
 		// (what they did will be a tale once the new life begins)
-		Echoes.lifeEnds(player);
+		PastLives.lifeEnds(player);
 		out.putString("name", Identities.trueName(player).getString());
 		return out;
 	}
@@ -91,7 +91,7 @@ public final class KeptLives {
 				JaymosKingdoms.LOGGER.warn("Couldn't bring back {}'s MCA look", player.getScoreboardName(), e);
 			}
 		}
-		Echoes.broughtBack(player);
+		PastLives.broughtBack(player);
 		LifeStory.lifeRestored(player);
 		Skills.refresh(player);
 		Feats.attributes(player);

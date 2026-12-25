@@ -1145,8 +1145,8 @@ public final class Approaches {
 					said = Recollections.gossip(a.mob, player, level.getRandom());
 				}
 				if (said == null) {
-					// someone who died, and what they did (Echoes)
-					said = Echoes.gossip(level, a.mob);
+					// someone who died, and what they did (PastLives)
+					said = PastLives.gossip(level, a.mob);
 				}
 				if (said == null) {
 					// the fairy people and the Rubber-folk, each on the other
