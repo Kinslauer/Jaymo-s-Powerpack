@@ -332,6 +332,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.water.CurrentsClient.init();
 		BeamClashClient.init();
 		BeamCinematic.init();
+		com.jaymospowers.client.power.zfighter.solmere.HomeFlightClient.init();
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();

@@ -111,6 +111,13 @@ public final class Quips {
 	 */
 	static final Set<String> GATED = Set.of("squire_or_fool", "worse_shot", "fare_well", "cleave", "all_medieval", "one_knight", "flee", "what_form");
 
+	/**
+	 * (Andy's story picks, 2026-12-25) The quips that are a remark on you and what you're doing, not a cry in a fight, a warning or
+	 * an answer: these take their turn with every other remark ({@link Mentions}), unless it's your own companion saying them.
+	 */
+	static final Set<String> REMARKS = Set.of("what_monster", "look_where", "goblin_smell", "hold_stranger", "unarmoured", "horse_wit",
+		"thing_on_wall", "stranger_day", "ceiling_torch", "robes", "mirror", "no_fool", "sorcery", "witch", "science", "still_hero");
+
 	private static void odds(String id, int oneIn) {
 		ODDS.put(id, oneIn);
 	}
@@ -279,11 +286,18 @@ public final class Quips {
 		if (!due(player, id, now) || !free(speaker, now) || !roll(speaker, id)) {
 			return false;
 		}
+		boolean remark = REMARKS.contains(id) && !(speaker instanceof Mob m && companion(m, player));
+		if (remark && !Mentions.may(level, speaker, player)) {
+			return false;
+		}
 		Component words = words(speaker, id);
 		if (plainly) {
 			Speech.sayPlainly(level, speaker, player, words, Speech.GOLD);
 		} else {
 			Speech.sayTo(level, speaker, player, words, Speech.GOLD);
+		}
+		if (remark) {
+			Mentions.made(level, speaker, player, words);
 		}
 		heard(player, id, now);
 		SPEAKER_LAST.put(speaker.getUUID(), now);

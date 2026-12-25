@@ -14,6 +14,7 @@ import com.jaymospowers.core.jump.PowerJump;
 import com.jaymospowers.power.darktide.DarktidePower;
 import com.jaymospowers.power.gravity.GravityPower;
 import com.jaymospowers.power.smoke.SmokePower;
+import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.power.web.WebSymbiote;
 import com.jaymospowers.power.web.WebSymbioteBond;
@@ -21,6 +22,7 @@ import com.jaymospowers.power.wind.WindPower;
 import com.jaymospowers.power.xenoform.XenoformPower;
 import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.jaymospowers.rig.Rig;
+import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -33,12 +35,15 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -49,6 +54,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -58,21 +64,26 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Cleave's aerial combat on the new fight core (adapted from DH1120's Cleave, MIT: RisingMotion, AerialMotion and
- * PlungeMotion; Andy, 2026-12-25):
+ * The air game on the new fight core (step 7, adapted from DH1120's Cleave, MIT: RisingMotion, AerialMotion and
+ * PlungeMotion; Andy, 2026-12-25): works across all ten weapon {@link Style}s, with each piece behind its own switch in
+ * {@code config/jaymospowers/fight.properties}:
  * <ul>
- * <li><b>Rising (launch):</b> Shift + attack on the ground. Open to everyone (no enchantment gating): launches struck
- * foes upward. If the fighter has any kind of flight or double jump ({@link #canFollow}), they rise with the launch on
- * contact and keep launched foes spaced in front ({@link #SPACING_MIN}–{@link #SPACING_MAX} blocks).</li>
- * <li><b>Aerial slash:</b> click in mid-air (requires {@link #canFollow}). Cuts gravity to {@link #AERIAL_GRAVITY} while
- * swinging (easing back over {@link #AERIAL_EASE_TICKS} ticks) and incoming knockback to {@link #AERIAL_KNOCKBACK}, and
- * chains between {@link Move#GREATSWORD_AERIAL} and {@link Move#GREATSWORD_AERIAL_COMBO} to juggle airborne foes.</li>
- * <li><b>Plunge (slam):</b> Shift + attack in mid-air (requires {@link #canFollow}). Hangs for {@link #PLUNGE_HANG}
- * ticks, dives at {@link #PLUNGE_SPEED_MIN} to {@link #PLUNGE_SPEED_MAX} dragging foes in front and launched foes down,
- * and on landing deals a {@link #PLUNGE_RADIUS}-block shockwave with +20% damage per block fallen (up to +100%) and
- * spares the fighter fall damage when it lands a hit.</li>
+ * <li><b>Launch ({@code launch}):</b> Shift + attack on the ground. Open to everyone (no enchantment gating): launches
+ * struck foes upward (as ragdolls when Kitchen is present). If the fighter has any kind of flight or double jump
+ * ({@link #canFollow}), they rise with the launch on contact without overshooting past the foe and keep launched foes
+ * spaced {@link #SPACING_MIN}–{@link #SPACING_MAX} blocks in front.</li>
+ * <li><b>Air slash ({@code air_slash}):</b> click in mid-air (requires {@link #canFollow}). Cuts gravity to
+ * {@link #AERIAL_GRAVITY} while swinging (eased back over {@link #AERIAL_EASE_TICKS} ticks) and incoming knockback to
+ * {@link #AERIAL_KNOCKBACK}, and chains between {@link Style#aerial} and {@link Style#aerialCombo} to juggle airborne
+ * foes with an apex hang ({@link #HANG_TICKS}).</li>
+ * <li><b>Plunge ({@code plunge}):</b> Shift + attack in mid-air (requires {@link #canFollow}). Hangs for
+ * {@link #PLUNGE_HANG} ticks, dives at {@link #PLUNGE_SPEED_MIN} to {@link #PLUNGE_SPEED_MAX} dragging foes in front
+ * and everyone in the combo down, and lands in a {@link #PLUNGE_RADIUS}-block shockwave with +20% damage per block
+ * fallen (up to +100%), a per-juggle bonus ({@link #SLAM_PER_JUGGLE}), ragdoll throws, and no fall damage when it lands
+ * a hit.</li>
+ * <li><b>Enemy step ({@code enemy_step}):</b> Jump in mid-air (requires {@link #canFollow}) within {@link #STEP_REACH}
+ * of a {@link #STEPPABLE} foe in a combo kicks off it ({@link #STEP_LIFT}) and resets its juggle count and timer.</li>
  * </ul>
- * Controlled by {@link FightModules#AIR_COMBAT} in {@code config/jaymospowers/fight.properties}.
  */
 public final class AirFight {
 	/** Upward speed for Rising launch (blocks/tick) and tallest launchable body (blocks). */
@@ -88,15 +99,22 @@ public final class AirFight {
 	public static final double AERIAL_KNOCKBACK = 0.2;
 	static final double JUGGLE_LIFT = 0.44, PLAYER_JUGGLE_BUOY = 0.22;
 	static final int MAX_JUGGLES = 6;
+	/** Apex hang duration for a launched/juggled foe (ticks), and attacker hold reach/fall cap. */
+	public static final int HANG_TICKS = 10;
+	public static final double HOLD_REACH = 4.5, HOLD_FALL = 0.08;
 
-	/** Plunge hang ticks, dive speed range (blocks/tick), capture cone, shockwave radius, max duration. */
+	/** Plunge hang ticks, dive speed range (blocks/tick), capture cone, shockwave radius, per-juggle bonus, max duration. */
 	public static final int PLUNGE_HANG = 11;
 	public static final double PLUNGE_SPEED_MIN = -0.9, PLUNGE_SPEED_MAX = -1.2;
 	static final double PLUNGE_CAPTURE_RANGE = 4.0, PLUNGE_CAPTURE_COS = 0.7071; // cos(45 deg)
 	public static final double PLUNGE_RADIUS = 5.5;
+	public static final float SLAM_PER_JUGGLE = 1.0F;
 	static final int PLUNGE_MAX_TICKS = 80;
 	/** How long a launched foe stays tracked for plunge drag and juggle tracking (ticks). */
 	static final int LAUNCH_MEMORY_TICKS = 80;
+
+	/** Enemy step reach, server slack, upward kick, and dip on the stepped foe. */
+	public static final double STEP_REACH = 2.6, STEP_SLACK = 0.8, STEP_LIFT = 0.62, STEP_DIP = -0.18;
 
 	private static final Identifier STEAMPUNK_LEGGINGS = Identifier.fromNamespaceAndPath("immersive_armors", "steampunk_leggings");
 
@@ -106,12 +124,30 @@ public final class AirFight {
 	/** Game time the player started a plunge (synced for client-side hang/dive movement). */
 	public static final AttachmentType<Long> PLUNGE_START = AttachmentRegistry.create(JaymosPowers.id("fight_plunge_start"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** Whether an airborne combo foe can be enemy-stepped right now (synced for EnemyStepClient). */
+	public static final AttachmentType<Boolean> STEPPABLE = AttachmentRegistry.create(JaymosPowers.id("fight_steppable"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** Entity id of the attacker whose combo is holding this foe at the top of its arc (synced for client hang hold). */
+	public static final AttachmentType<Integer> HANG_BY = AttachmentRegistry.create(JaymosPowers.id("fight_hang_by"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Client to server: player enemy-stepped off {@code targetId}. */
+	public record Step(int targetId) implements CustomPacketPayload {
+		public static final Type<Step> TYPE = new Type<>(JaymosPowers.id("fight_enemy_step"));
+		public static final StreamCodec<ByteBuf, Step> CODEC = ByteBufCodecs.VAR_INT.map(Step::new, Step::targetId);
+
+		@Override
+		public Type<Step> type() {
+			return TYPE;
+		}
+	}
 
 	private static final class LaunchTrack {
 		final UUID attacker;
-		final long startTick;
+		long startTick;
 		final boolean risingFollow;
 		int juggles;
+		long hangUntil;
 
 		LaunchTrack(UUID attacker, long startTick, boolean risingFollow) {
 			this.attacker = attacker;
@@ -124,9 +160,9 @@ public final class AirFight {
 		final ServerLevel level;
 		final long startTick;
 		final double startY;
-		final Set<LivingEntity> dragged;
+		final Map<LivingEntity, Integer> dragged;
 
-		Dive(ServerLevel level, long startTick, double startY, Set<LivingEntity> dragged) {
+		Dive(ServerLevel level, long startTick, double startY, Map<LivingEntity, Integer> dragged) {
 			this.level = level;
 			this.startTick = startTick;
 			this.startY = startY;
@@ -141,9 +177,11 @@ public final class AirFight {
 	}
 
 	public static void init() {
-		if (!FightModules.SWINGS || !FightModules.AIR_COMBAT) {
+		if (!FightModules.SWINGS) {
 			return;
 		}
+		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> enemyStep(context.player(), payload.targetId()));
 		ServerTickEvents.END_SERVER_TICK.register(AirFight::tickAll);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clear(handler.getPlayer()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -187,36 +225,42 @@ public final class AirFight {
 			|| power == GravityPower.INSTANCE;
 	}
 
-	/** Picks the air/rising move for a fresh press, or null to let {@link Swing} use its normal ground stroke. */
-	static @Nullable Move pickPress(ServerPlayer player) {
-		if (!FightModules.AIR_COMBAT || player.isInWater() || player.isPassenger()) {
+	/** Picks the air/rising move for a fresh press on {@code style}, or null to use {@code style}'s normal ground stroke. */
+	static @Nullable Move pickPress(ServerPlayer player, Style style) {
+		if (player.isInWater() || player.isPassenger()) {
 			return null;
 		}
 		boolean crouch = player.isShiftKeyDown() || player.isCrouching();
 		if (player.onGround()) {
-			return crouch ? Move.GREATSWORD_RISING : null;
+			return crouch && FightModules.launchOn() ? style.rising : null;
 		}
 		if (!canFollow(player)) {
 			return null;
 		}
-		return crouch ? Move.GREATSWORD_PLUNGE : Move.GREATSWORD_AERIAL;
+		if (crouch) {
+			return FightModules.plungeOn() ? style.plunge : null;
+		}
+		return FightModules.airSlashOn() ? style.aerial : null;
 	}
 
-	/** Whether {@code move} is one of the air-slash strokes. */
-	public static boolean isAerial(@Nullable Move move) {
-		return move == Move.GREATSWORD_AERIAL || move == Move.GREATSWORD_AERIAL_COMBO;
+	/** Whether {@code move} is a plunge of {@code style}. */
+	public static boolean isPlunge(Style style, @Nullable Move move) {
+		return move == style.plunge;
 	}
 
 	/** Gravity multiplier for {@code player} during aerial slashes or plunge hang (both sides). */
 	public static double gravityScale(Player player) {
-		if (!FightModules.AIR_COMBAT || player.onGround() || player.isInWater() || player.isPassenger()) {
+		if (player.onGround() || player.isInWater() || player.isPassenger()) {
 			return 1.0;
 		}
-		if (player.getAttached(PLUNGE_START) != null) {
+		if (FightModules.plungeOn() && player.getAttached(PLUNGE_START) != null) {
 			long age = player.level().getGameTime() - player.getAttached(PLUNGE_START);
 			if (age >= 0 && age < PLUNGE_HANG) {
 				return 0.0;
 			}
+			return 1.0;
+		}
+		if (!FightModules.airSlashOn()) {
 			return 1.0;
 		}
 		Long until = player.getAttached(AERIAL_UNTIL);
@@ -236,7 +280,7 @@ public final class AirFight {
 
 	/** Incoming knockback multiplier for {@code entity} while performing an aerial slash (both sides). */
 	public static double knockbackScale(LivingEntity entity) {
-		if (!FightModules.AIR_COMBAT || !(entity instanceof Player player) || player.onGround()) {
+		if (!FightModules.airSlashOn() || !(entity instanceof Player player) || player.onGround()) {
 			return 1.0;
 		}
 		Long until = player.getAttached(AERIAL_UNTIL);
@@ -245,18 +289,18 @@ public final class AirFight {
 
 	/** Called when {@link Swing#begin(Move)} starts a move. */
 	static void onBegin(Swing swing, Move move) {
-		if (!FightModules.AIR_COMBAT || !(swing.owner instanceof ServerPlayer player)) {
+		if (!(swing.owner instanceof ServerPlayer player)) {
 			return;
 		}
 		long now = player.level().getGameTime();
-		if (isAerial(move)) {
+		if (swing.style.isAerial(move)) {
 			player.removeAttached(PLUNGE_START);
 			DIVES.remove(player.getUUID());
-			player.setAttached(AERIAL_UNTIL, now + move.duration + AERIAL_EASE_TICKS);
-		} else if (move == Move.GREATSWORD_PLUNGE) {
+			player.setAttached(AERIAL_UNTIL, now + move.duration() + AERIAL_EASE_TICKS);
+		} else if (move == swing.style.plunge) {
 			player.removeAttached(AERIAL_UNTIL);
 			player.setAttached(PLUNGE_START, now);
-			Set<LivingEntity> dragged = captureForPlunge(player);
+			Map<LivingEntity, Integer> dragged = captureForPlunge(player);
 			DIVES.put(player.getUUID(), new Dive(player.level(), now, player.getY(), dragged));
 			setVelocity(player, Vec3.ZERO);
 			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.3F, 0.5F);
@@ -267,7 +311,7 @@ public final class AirFight {
 		}
 	}
 
-	/** Called when {@link Swing#stop()} or recovery clears a swing. */
+	/** Called when {@link Swing#stop()} clears a swing. */
 	static void onStop(Swing swing) {
 		if (!(swing.owner instanceof ServerPlayer player)) {
 			return;
@@ -279,12 +323,12 @@ public final class AirFight {
 
 	/** Called by {@link BladeSweep} right after a blade hit deals damage to {@code target}. */
 	static void onHit(Swing swing, LivingEntity target) {
-		if (!FightModules.AIR_COMBAT || swing.move == null) {
+		if (swing.move == null) {
 			return;
 		}
-		if (swing.move == Move.GREATSWORD_RISING) {
+		if (swing.move == swing.style.rising && FightModules.launchOn()) {
 			onRisingHit(swing, target);
-		} else if (isAerial(swing.move)) {
+		} else if (swing.style.isAerial(swing.move) && FightModules.airSlashOn()) {
 			onAerialHit(swing, target);
 		}
 	}
@@ -304,15 +348,22 @@ public final class AirFight {
 				up = up.add(gap.scale(speed / distance));
 			}
 		}
-		setVelocity(target, up);
+		throwBody(target, up, false);
 		if (owner.level() instanceof ServerLevel level) {
 			level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 10, 0.3, 0.05, 0.3, 0.05);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 1.2F);
 			LAUNCHED.put(target, new LaunchTrack(owner.getUUID(), level.getGameTime(), follow));
+			if (FightModules.enemyStepOn()) {
+				target.setAttached(STEPPABLE, true);
+			}
 		}
 		if (follow && !swing.lifted && owner instanceof ServerPlayer player) {
 			swing.lifted = true;
-			setVelocity(player, new Vec3(player.getDeltaMovement().x * 0.4, LAUNCH_SPEED, player.getDeltaMovement().z * 0.4));
+			// Clamp horizontal carry so the uppercut rises alongside the foe instead of carrying you past it.
+			Vec3 cur = player.getDeltaMovement();
+			double horiz = Math.hypot(cur.x, cur.z);
+			double scale = horiz > 0.18 ? 0.18 / horiz : 1.0;
+			setVelocity(player, new Vec3(cur.x * scale, LAUNCH_SPEED, cur.z * scale));
 			player.resetFallDistance();
 			Shakes.send(player, 0.8F);
 		}
@@ -335,9 +386,17 @@ public final class AirFight {
 		}
 		if (track != null) {
 			track.juggles++;
+			track.hangUntil = 0;
+			if (swing.owner.level() instanceof ServerLevel level) {
+				track.startTick = level.getGameTime();
+			}
 		}
+		if (FightModules.enemyStepOn()) {
+			target.setAttached(STEPPABLE, true);
+		}
+		target.removeAttached(HANG_BY);
 		Vec3 tv = target.getDeltaMovement();
-		setVelocity(target, new Vec3(tv.x * 0.5, Math.max(tv.y, JUGGLE_LIFT), tv.z * 0.5));
+		throwBody(target, new Vec3(tv.x * 0.5, Math.max(tv.y, JUGGLE_LIFT), tv.z * 0.5), false);
 		if (swing.owner instanceof ServerPlayer player && !player.onGround()) {
 			Vec3 pv = player.getDeltaMovement();
 			if (pv.y < PLAYER_JUGGLE_BUOY) {
@@ -345,6 +404,41 @@ public final class AirFight {
 			}
 			player.resetFallDistance();
 		}
+	}
+
+	/** Handles an enemy step packet (or direct test call) from {@code player} off {@code targetId}. */
+	static boolean enemyStep(ServerPlayer player, int targetId) {
+		if (!FightModules.enemyStepOn() || !canFollow(player) || player.onGround() || player.isInWater() || player.isPassenger()) {
+			return false;
+		}
+		if (!(player.level().getEntity(targetId) instanceof LivingEntity foe) || foe == player || !foe.isAlive()) {
+			return false;
+		}
+		if (!Boolean.TRUE.equals(foe.getAttached(STEPPABLE))) {
+			return false;
+		}
+		if (!player.getBoundingBox().inflate(STEP_REACH + STEP_SLACK).intersects(foe.getBoundingBox())) {
+			return false;
+		}
+		LaunchTrack track = LAUNCHED.get(foe);
+		long now = player.level().getGameTime();
+		if (track == null) {
+			track = new LaunchTrack(player.getUUID(), now, false);
+			LAUNCHED.put(foe, track);
+		} else {
+			track.juggles = 0;
+			track.startTick = now;
+			track.hangUntil = 0;
+		}
+		foe.removeAttached(STEPPABLE);
+		foe.removeAttached(HANG_BY);
+		Vec3 fv = foe.getDeltaMovement();
+		setVelocity(foe, new Vec3(fv.x * 0.5, Math.min(fv.y, STEP_DIP), fv.z * 0.5));
+		player.resetFallDistance();
+		ServerLevel level = player.level();
+		level.sendParticles(ParticleTypes.CLOUD, foe.getX(), foe.getY() + foe.getBbHeight() * 0.7, foe.getZ(), 8, 0.25, 0.1, 0.25, 0.04);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.45F);
+		return true;
 	}
 
 	/**
@@ -356,7 +450,9 @@ public final class AirFight {
 			return false;
 		}
 		Dive dive = DIVES.get(player.getUUID());
-		if (dive == null) {
+		if (dive == null || !FightModules.plungeOn()) {
+			DIVES.remove(player.getUUID());
+			player.removeAttached(PLUNGE_START);
 			swing.stop();
 			return true;
 		}
@@ -377,9 +473,8 @@ public final class AirFight {
 			double frac = Mth.clamp((age - PLUNGE_HANG) / 8.0, 0.0, 1.0);
 			double dy = Mth.lerp(frac, PLUNGE_SPEED_MIN, PLUNGE_SPEED_MAX);
 			setVelocity(player, new Vec3(0.0, dy, 0.0));
-			// Drag captured foes and any foes in front downward with the plunge.
 			captureMore(player, dive.dragged);
-			for (Iterator<LivingEntity> it = dive.dragged.iterator(); it.hasNext(); ) {
+			for (Iterator<LivingEntity> it = dive.dragged.keySet().iterator(); it.hasNext(); ) {
 				LivingEntity foe = it.next();
 				if (foe.isRemoved() || !foe.isAlive() || foe.level() != dive.level || foe.onGround()) {
 					it.remove();
@@ -398,7 +493,7 @@ public final class AirFight {
 	 * damage).
 	 */
 	public static boolean landed(ServerPlayer player) {
-		if (!FightModules.AIR_COMBAT) {
+		if (!FightModules.plungeOn()) {
 			return false;
 		}
 		Dive dive = DIVES.remove(player.getUUID());
@@ -410,13 +505,14 @@ public final class AirFight {
 		ServerLevel level = player.level();
 		long age = level.getGameTime() - dive.startTick;
 		if (level != dive.level || age < PLUNGE_HANG || !player.isAlive() || player.isInWater() || player.isPassenger() || player.isSpectator()) {
-			if (swing != null && swing.move == Move.GREATSWORD_PLUNGE) {
+			if (swing != null && swing.move == swing.style.plunge) {
 				swing.stop();
 			}
 			return false;
 		}
 		float fallBonus = 1.0F + Mth.clamp((float) (dive.startY - player.getY()) * 0.2F, 0.0F, 1.0F);
 		ItemStack weapon = swing != null && !swing.weapon.isEmpty() ? swing.weapon : player.getMainHandItem();
+		Move plungeMove = swing != null ? swing.style.plunge : Style.GREATSWORD.plunge;
 		DamageSource source = player.damageSources().playerAttack(player);
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		AABB area = player.getBoundingBox().inflate(PLUNGE_RADIUS, 2.5, PLUNGE_RADIUS);
@@ -427,7 +523,10 @@ public final class AirFight {
 			if (dx * dx + dz * dz > PLUNGE_RADIUS * PLUNGE_RADIUS) {
 				continue;
 			}
-			float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, base) * Move.GREATSWORD_PLUNGE.damage * fallBonus;
+			LaunchTrack track = LAUNCHED.get(target);
+			int juggles = Math.max(track != null ? track.juggles : 0, dive.dragged.getOrDefault(target, 0));
+			float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, base) * plungeMove.damage() * fallBonus
+				+ juggles * SLAM_PER_JUGGLE;
 			if (!Float.isFinite(damage) || damage <= 0.0F) {
 				continue;
 			}
@@ -439,9 +538,12 @@ public final class AirFight {
 				EnchantmentHelper.doPostAttackEffects(level, target, source);
 				if (target.isAlive()) {
 					double dist = Math.max(0.01, Math.hypot(dx, dz));
-					target.knockback(0.45 * Move.GREATSWORD_PLUNGE.knockback, -dx / dist, -dz / dist, source, damage);
+					Vec3 out = new Vec3(dx / dist * 0.45 * plungeMove.knockback(), 0.3, dz / dist * 0.45 * plungeMove.knockback());
+					if (!throwBody(target, out, true)) {
+						target.knockback(0.45 * plungeMove.knockback(), -dx / dist, -dz / dist, source, damage);
+					}
 				}
-				LAUNCHED.remove(target);
+				clearTarget(target);
 			}
 		}
 		if (hits > 0 && !weapon.isEmpty() && player.getMainHandItem() == weapon) {
@@ -456,9 +558,9 @@ public final class AirFight {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.65F);
 		Shakes.send(player, hits > 0 ? 1.6F : 1.0F);
 		if (hits > 0) {
-			ServerPlayNetworking.send(player, new Swing.Landed(hits, Move.GREATSWORD_PLUNGE.damage * fallBonus));
+			ServerPlayNetworking.send(player, new Swing.Landed(hits, plungeMove.damage() * fallBonus));
 		}
-		if (swing != null && swing.move == Move.GREATSWORD_PLUNGE) {
+		if (swing != null && swing.move == swing.style.plunge) {
 			swing.recover(false);
 		}
 		return hits > 0;
@@ -473,17 +575,38 @@ public final class AirFight {
 			LivingEntity target = entry.getKey();
 			LaunchTrack track = entry.getValue();
 			if (target.isRemoved() || !target.isAlive() || !(target.level() instanceof ServerLevel level)) {
+				target.removeAttached(STEPPABLE);
+				target.removeAttached(HANG_BY);
 				it.remove();
 				continue;
 			}
-			long age = level.getGameTime() - track.startTick;
+			long now = level.getGameTime();
+			long age = now - track.startTick;
 			if (age > LAUNCH_MEMORY_TICKS || age > 3 && target.onGround()) {
+				target.removeAttached(STEPPABLE);
+				target.removeAttached(HANG_BY);
 				it.remove();
 				continue;
+			}
+			ServerPlayer attacker = server.getPlayerList().getPlayer(track.attacker);
+			// Apex hang: hold the foe briefly near the top of a launch or juggle so follow-ups connect cleanly.
+			if (!KitchenCompat.limpMob(target) && age >= 3 && !target.onGround()) {
+				Vec3 v = target.getDeltaMovement();
+				if (track.hangUntil == 0 && v.y <= 0.05) {
+					track.hangUntil = now + HANG_TICKS;
+					if (attacker != null) {
+						target.setAttached(HANG_BY, attacker.getId());
+					}
+				}
+				if (track.hangUntil > now) {
+					setVelocity(target, new Vec3(v.x * 0.85, Math.max(v.y, -0.02), v.z * 0.85));
+					continue;
+				} else if (track.hangUntil > 0) {
+					target.removeAttached(HANG_BY);
+				}
 			}
 			// Rising spacing: keep launched foes 2.4–3.0 blocks in front of the rising attacker.
-			if (track.risingFollow && track.juggles == 0 && age < RISING_TRACK_TICKS) {
-				ServerPlayer attacker = server.getPlayerList().getPlayer(track.attacker);
+			if (track.risingFollow && track.juggles == 0 && age < RISING_TRACK_TICKS && !KitchenCompat.limpMob(target)) {
 				if (attacker != null && attacker.level() == level && !attacker.onGround() && !target.onGround()
 					&& target.distanceToSqr(attacker) < 25.0 && attacker.hasLineOfSight(target)) {
 					Vec3 gap = target.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
@@ -504,28 +627,29 @@ public final class AirFight {
 		}
 	}
 
-	private static Set<LivingEntity> captureForPlunge(ServerPlayer player) {
-		Set<LivingEntity> foes = new HashSet<>();
+	private static Map<LivingEntity, Integer> captureForPlunge(ServerPlayer player) {
+		Map<LivingEntity, Integer> foes = new IdentityHashMap<>();
 		for (Map.Entry<LivingEntity, LaunchTrack> entry : LAUNCHED.entrySet()) {
 			if (entry.getValue().attacker.equals(player.getUUID()) && entry.getKey().isAlive() && entry.getKey().level() == player.level()) {
-				foes.add(entry.getKey());
+				foes.put(entry.getKey(), entry.getValue().juggles);
 			}
 		}
 		captureMore(player, foes);
 		return foes;
 	}
 
-	private static void captureMore(ServerPlayer player, Set<LivingEntity> foes) {
+	private static void captureMore(ServerPlayer player, Map<LivingEntity, Integer> foes) {
 		Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
 		AABB area = player.getBoundingBox().inflate(PLUNGE_CAPTURE_RANGE);
 		for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, area, e -> BladeSweep.mayStrike(player, e) && takesLaunch(e))) {
-			if (foes.contains(target)) {
+			if (foes.containsKey(target)) {
 				continue;
 			}
 			Vec3 offset = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			double dist = offset.length();
 			if (dist <= PLUNGE_CAPTURE_RANGE && (dist < 0.5 || offset.scale(1.0 / dist).dot(forward) >= PLUNGE_CAPTURE_COS)) {
-				foes.add(target);
+				LaunchTrack track = LAUNCHED.get(target);
+				foes.put(target, track != null ? track.juggles : 0);
 			}
 		}
 	}
@@ -535,16 +659,42 @@ public final class AirFight {
 			&& target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0;
 	}
 
+	/** Launches or throws {@code target}, using Kitchen's ragdoll throw for mobs when available. */
+	private static boolean throwBody(LivingEntity target, Vec3 velocity, boolean slam) {
+		if (target instanceof Mob mob) {
+			boolean limp = slam ? KitchenCompat.knockBackLimp(mob, velocity.x, velocity.y, velocity.z)
+				: KitchenCompat.throwLimp(mob, velocity.x, velocity.y, velocity.z);
+			if (limp) {
+				return true;
+			}
+		}
+		setVelocity(target, velocity);
+		return false;
+	}
+
 	private static void setVelocity(LivingEntity entity, Vec3 velocity) {
 		entity.setDeltaMovement(velocity);
 		entity.needsSync = true;
 		entity.syncVelocity = true;
 	}
 
+	private static void clearTarget(LivingEntity target) {
+		LAUNCHED.remove(target);
+		target.removeAttached(STEPPABLE);
+		target.removeAttached(HANG_BY);
+	}
+
 	private static void clear(ServerPlayer player) {
 		DIVES.remove(player.getUUID());
 		player.removeAttached(PLUNGE_START);
 		player.removeAttached(AERIAL_UNTIL);
-		LAUNCHED.values().removeIf(t -> t.attacker.equals(player.getUUID()));
+		for (Iterator<Map.Entry<LivingEntity, LaunchTrack>> it = LAUNCHED.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<LivingEntity, LaunchTrack> entry = it.next();
+			if (entry.getValue().attacker.equals(player.getUUID())) {
+				entry.getKey().removeAttached(STEPPABLE);
+				entry.getKey().removeAttached(HANG_BY);
+				it.remove();
+			}
+		}
 	}
 }

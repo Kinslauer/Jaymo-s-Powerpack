@@ -83,7 +83,7 @@ final class SwingTrails {
 		}
 		float time = player.tickCount + partial;
 		float into = anim.strokeTime(time);
-		boolean plunging = anim.move == com.jaymospowers.fight.Move.GREATSWORD_PLUNGE;
+		boolean plunging = anim.move == anim.style.plunge;
 		if (into < anim.move.liveFrom() - LEAD || (!plunging && into > anim.move.liveTo() + TAIL)) {
 			return;
 		}
@@ -98,8 +98,9 @@ final class SwingTrails {
 		int hand = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float bodyYaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
 		float headYaw = Mth.rotLerp(partial, player.yHeadRotO, player.yHeadRot) - bodyYaw;
-		RIG.standing().apply(pose, hand, headYaw, player.getXRot(partial), 0.0F, player.onGround(), player.isCrouching(), player.isPassenger(), false);
-		RIG.blade(player.getPosition(partial), bodyYaw, player.getScale(), EDGE);
+		RIG.standing().apply(pose, hand, headYaw, player.getXRot(partial), 0.0F, player.onGround(), player.isCrouching(), player.isPassenger(), false,
+			anim.style.grip, !player.getOffhandItem().isEmpty());
+		RIG.blade(player.getPosition(partial), bodyYaw, player.getScale(), anim.style.edgeFrom, anim.edgeTo, EDGE);
 		samples.addLast(new Sample(time, EDGE[0], EDGE[1]));
 	}
 

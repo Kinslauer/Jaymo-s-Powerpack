@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The greatsword drawn where its clip puts the blade, not at the end of the arm ({@link SwingPose#submitItem}). */
+/** The weapon drawn where its clip puts the blade, not at the end of the arm ({@link SwingPose#submitItem}). */
 @Mixin(ItemInHandLayer.class)
 abstract class SwingItemInHandLayerMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$posedBlade(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack poseStack,
 		SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		if (SwingPose.submitItem(state, stack, arm, poseStack, collector, light)) {
+		if (SwingPose.submitItem(state, item, arm, poseStack, collector, light)) {
 			ci.cancel();
 		}
 	}

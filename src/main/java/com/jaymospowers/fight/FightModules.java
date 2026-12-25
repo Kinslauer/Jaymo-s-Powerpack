@@ -21,14 +21,50 @@ public final class FightModules {
 
 	/** Combat mode: the switch that readies you to fight ({@link FightMode}). */
 	public static final boolean COMBAT_MODE = on("combat_mode", "Combat mode: Caps Lock or a hit readies you to fight, Tab ends it");
-	/** Swings on the new core: the greatsword's strokes, drawn with Cleave's clips ({@link Swing}). */
-	public static final boolean SWINGS = on("swings", "Swings: the greatsword fights on the new core in combat mode, with Cleave's clips");
+	/** Swings on the new core, drawn with each weapon's clips ({@link Swing}). */
+	public static final boolean SWINGS = on("swings", "Swings: weapons fight on the new core in combat mode, with their own body clips");
+	/** The other weapons on the new core: swords, daggers, rapiers, axes, maces, hammers, staffs, spears, polearms ({@link Style}). */
+	public static final boolean WEAPONS = on("weapons", "Weapons: every kind of weapon fights on the new core, not the greatsword alone (needs swings)");
 	/** Real blade hits: the edge swept against each body's parts, walls glance it off ({@link BladeSweep}). */
 	public static final boolean BLADE_HITS = on("blade_hits", "Blade hits: a stroke lands where its edge meets a body's head, torso, arms or legs, and glances off walls");
 	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
 	public static final boolean CLASHES = on("clashes", "Clashes: blades that meet clash, the stronger blow wins and hits harder");
-	/** Air combat: Cleave's rising launch, aerial slash and plunge slam ({@link AirFight}). */
-	public static final boolean AIR_COMBAT = on("air_combat", "Air combat: rising launch, aerial slash and plunge slam on the new core");
+
+	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */
+	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
+	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */
+	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");
+	/** The guard bash: attack with the guard up shoves ({@link Guard}). */
+	public static final boolean GUARD_BASH = on("guard_bash", "Guard bash: attack with your guard up to shove what's in front of you");
+
+	/** Launch: Shift + attack on the ground launches foes upward ({@link AirFight}; needs swings). */
+	public static final boolean LAUNCH = on("launch", "Launch: Shift + attack on the ground launches foes upward (needs swings)") && SWINGS;
+	/** Air slash: mid-air slashes with light gravity, low knockback and repeat juggles ({@link AirFight}; needs swings). */
+	public static final boolean AIR_SLASH = on("air_slash", "Air slash: mid-air slashes with light gravity, low knockback and repeat juggles (needs swings)") && SWINGS;
+	/** Plunge: Shift + attack in mid-air hangs, dives and slams in a shockwave ({@link AirFight}; needs swings). */
+	public static final boolean PLUNGE = on("plunge", "Plunge: Shift + attack in mid-air hangs, dives and slams in a shockwave (needs swings)") && SWINGS;
+	/** Enemy step: mid-air Jump near a launched foe kicks off it and resets juggles ({@link AirFight}). */
+	public static final boolean ENEMY_STEP = on("enemy_step", "Enemy step: mid-air Jump near a launched foe kicks off it and resets juggles");
+	/** Whether any air-combat module is enabled. */
+	public static final boolean AIR_COMBAT = LAUNCH || AIR_SLASH || PLUNGE || ENEMY_STEP;
+
+	static @org.jspecify.annotations.Nullable Boolean testLaunch, testAirSlash, testPlunge, testEnemyStep;
+
+	public static boolean launchOn() {
+		return testLaunch != null ? testLaunch : LAUNCH;
+	}
+
+	public static boolean airSlashOn() {
+		return testAirSlash != null ? testAirSlash : AIR_SLASH;
+	}
+
+	public static boolean plungeOn() {
+		return testPlunge != null ? testPlunge : PLUNGE;
+	}
+
+	public static boolean enemyStepOn() {
+		return testEnemyStep != null ? testEnemyStep : ENEMY_STEP;
+	}
 
 	private FightModules() {
 	}

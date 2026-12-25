@@ -71,9 +71,13 @@ public class SwingShots implements FabricClientGameTest {
 						+ s.getPlayerList().getPlayers().getFirst().getMainHandItem()));
 					context.takeScreenshot(tag + "-" + view + "-rest");
 					clear(context);
+					if (System.getenv("SWING_SHOTS_GUARD") != null && !System.getenv("SWING_SHOTS_GUARD").isEmpty()) {
+						guards(context, tag + "-" + view);
+						continue;
+					}
 					context.getInput().pressKey(options -> options.keyAttack);
-					for (int tick = 0; tick < 60; tick += STEP) {
-						if (tick == 24) {
+					for (int tick = 0; tick < Integer.getInteger("swing.frames", 40); tick += STEP) {
+						if (tick % 5 == 4 && tick < 20) {
 							context.getInput().pressKey(options -> options.keyAttack);
 						}
 						context.waitTicks(STEP);
@@ -85,6 +89,28 @@ public class SwingShots implements FabricClientGameTest {
 			FixedCamera.active = false;
 			System.out.println("[swing-shots] done");
 		}
+	}
+
+	/** Each guard held a moment: middle, high, hanging, then low and long, then a bash from the middle. */
+	private static void guards(final ClientGameTestContext context, final String tag) {
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(12);
+		int shot = 0;
+		for (int notch : new int[] {0, 1, 1, -1, -1, -1, -1}) {
+			if (notch != 0) {
+				context.getInput().scroll(notch);
+				context.waitTicks(14);
+			}
+			clear(context);
+			context.takeScreenshot(tag + "-" + String.format(Locale.ROOT, "%02d", ++shot));
+		}
+		context.getInput().pressKey(options -> options.keyAttack);
+		for (int tick = 0; tick < 9; tick++) {
+			context.waitTicks(1);
+			context.takeScreenshot(tag + "-" + String.format(Locale.ROOT, "%02d", ++shot));
+		}
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(10);
 	}
 
 	/** No key-clash cards over the picture (they open as the keys come in). */

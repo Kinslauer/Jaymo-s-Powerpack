@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskingdoms:solmeri_blood_sample",
+    "jaymoskingdoms:solmeri_blood_sample",
+    "jaymoskingdoms:solmeri_blood_sample",
+    "jaymoskingdoms:solmeri_blood_sample",
+    "jaymoskingdoms:solmeri_blood_sample",
+    "jaymoskingdoms:solmeri_blood_sample",
+    "minecraft:fermented_spider_eye",
+    "minecraft:fermented_spider_eye",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:scourge_concentrate"
+  }
+}

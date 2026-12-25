@@ -135,13 +135,17 @@ public final class OutOfPlace {
 		if (subject instanceof ServerPlayer p && !Mentions.may(level, speaker, p)) {
 			return;
 		}
+		Component said = line(subject instanceof ServerPlayer ? "you" : "about", kind, random);
+		if (subject instanceof ServerPlayer p && Mentions.again(p, said)) {
+			return;
+		}
 		SAID.put(speaker.getUUID(), now);
 		REMARKED.put(subject.getUUID(), now);
 		if (subject instanceof ServerPlayer player) {
-			Speech.sayTo(level, speaker, player, line("you", kind, random), Speech.WHITE);
-			Mentions.made(level, speaker, player);
+			Speech.sayTo(level, speaker, player, said, Speech.WHITE);
+			Mentions.made(level, speaker, player, said);
 		} else {
-			Speech.say(level, speaker, line("about", kind, random), Speech.WHITE, HEAR);
+			Speech.say(level, speaker, said, Speech.WHITE, HEAR);
 		}
 	}
 

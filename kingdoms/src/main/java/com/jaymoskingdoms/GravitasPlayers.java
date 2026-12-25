@@ -100,6 +100,14 @@ public final class GravitasPlayers {
 	static final AttachmentType<Growth> GROWTH = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_growth"),
 		builder -> builder.persistent(Growth.CODEC).copyOnDeath());
 
+	/**
+	 * On one born to the blood: they have stood on Solmere. Until then the gold stops at the forearm and being away costs them
+	 * nothing, since they have never known heavy ground (Andy, 2026-12-24: "they obviously still dont reach full potential until
+	 * they reach their homeland").
+	 */
+	static final AttachmentType<Boolean> HOME_FOUND = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_home_found"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
 	/** On a player: the last day measuring arms was worth anything. */
 	static final AttachmentType<Long> MEASURED = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_measured"),
 		builder -> builder.persistent(Codec.LONG).copyOnDeath());
@@ -169,7 +177,8 @@ public final class GravitasPlayers {
 
 	/** {@code player} has the plates, up to {@code reach} (a Solmeri from birth); as they are if they have them already. */
 	static void born(ServerPlayer player, int reach) {
-		if (Gravitas.of(player) != null) {
+		// (the scourge took it for good: it never comes back in this life)
+		if (Gravitas.of(player) != null || Scourge.burnt(player)) {
 			return;
 		}
 		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(player.getRandom().nextInt(Gravitas.Shape.values().length), reach));
@@ -215,8 +224,11 @@ public final class GravitasPlayers {
 		}
 		LIVE.remove(player.getUUID());
 		player.removeAttached(Gravitas.STATE);
+		Scourge.newLife(player);
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
+		player.removeAttached(HOME_FOUND);
+		player.removeAttached(SolmeriFlight.WINGS);
 		player.removeAttached(Gravitas.GRAVITAS);
 		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
 			Skills.modifier(player, gone, gone == Attributes.JUMP_STRENGTH ? "gravitas_jump" : gone == Attributes.SAFE_FALL_DISTANCE ? "gravitas_fall" : "gravitas_firm", 0.0,
@@ -225,6 +237,26 @@ public final class GravitasPlayers {
 		if (own != null) {
 			player.setAttached(Gravitas.GRAVITAS, own);
 			player.setAttached(GROWTH, new Growth(STEPS[Mth.clamp(own.reach(), 0, Gravitas.SHOULDER)], 0L, 0L));
+		}
+	}
+
+	/** {@code player} died with the scourge in them ({@link Scourge}): the gold, its growth and what it does to the body are gone. */
+	static void strip(ServerPlayer player) {
+		LIVE.remove(player.getUUID());
+		player.removeAttached(Gravitas.STATE);
+		player.removeAttached(Gravitas.BROKEN);
+		player.removeAttached(GROWTH);
+		player.removeAttached(Gravitas.GRAVITAS);
+		Skills.modifier(player, Attributes.JUMP_STRENGTH, "gravitas_jump", 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.SAFE_FALL_DISTANCE, "gravitas_fall", 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/** The scourge's pulse made {@code player}'s gold fail: a flight comes down. */
+	static void failed(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null && live.flying) {
+			land(player, live, true);
 		}
 	}
 
@@ -284,9 +316,14 @@ public final class GravitasPlayers {
 			return;
 		}
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
-		int most = stayed(player) ? FOREARM : Gravitas.SHOULDER;
 		int points = Math.min(STEPS[STEPS.length - 1], g.points() + more);
 		player.setAttached(GROWTH, new Growth(points, g.away(), g.setback()));
+		settle(player, data, points);
+	}
+
+	/** The gold as far up as {@code points} take it, as far as {@code player} may go now. */
+	private static void settle(ServerPlayer player, Gravitas.Data data, int points) {
+		int most = stayed(player) || unhomed(player) ? FOREARM : Gravitas.SHOULDER;
 		int reach = 0;
 		while (reach < most && points >= STEPS[reach + 1]) {
 			reach++;
@@ -295,6 +332,23 @@ public final class GravitasPlayers {
 			player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(data.shape(), reach));
 			risen(player);
 		}
+	}
+
+	/** Whether {@code player} was born to the blood and has never stood on Solmere: held at the forearm till then. */
+	static boolean unhomed(Player player) {
+		return Heritage.of(player) == Heritage.Kind.SOLMERI && !player.getAttachedOrElse(HOME_FOUND, false);
+	}
+
+	/** {@code player}, of the blood, stands on Solmere for the first time: the rest of the arm is open to them from now on. */
+	private static void homecoming(ServerPlayer player) {
+		player.setAttached(HOME_FOUND, true);
+		Gravitas.Data data = Gravitas.of(player);
+		if (data != null) {
+			settle(player, data, player.getAttachedOrElse(GROWTH, Growth.NONE).points());
+		}
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.gravitas.homecoming")
+			.withStyle(net.minecraft.ChatFormatting.GOLD));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.4F);
 	}
 
 	/** The plates have climbed: seen and heard, not said. */
@@ -404,9 +458,12 @@ public final class GravitasPlayers {
 				setBack(player);
 			}
 		}
+		if (unhomed(player) && player.level().dimension().equals(GoldenHand.SOLMERE)) {
+			homecoming(player);
+		}
 		boolean heavy = onHeavyGround(player);
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
-		long away = heavy || stayed(player) ? 0L : g.away() + 20L;
+		long away = heavy || stayed(player) || unhomed(player) ? 0L : g.away() + 20L;
 		if (away != g.away()) {
 			g = new Growth(g.points(), away, g.setback());
 			player.setAttached(GROWTH, g);
@@ -454,7 +511,7 @@ public final class GravitasPlayers {
 			land(player, live, false);
 			return;
 		}
-		if (live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
+		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return;
 		}
 		live.flying = true;
@@ -473,7 +530,7 @@ public final class GravitasPlayers {
 			return false;
 		}
 		Live live = live(player);
-		if (live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
+		if (Scourge.failing(player) || live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
 			|| player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return false;
 		}
@@ -488,9 +545,13 @@ public final class GravitasPlayers {
 	private static void fly(ServerPlayer player, Live live) {
 		player.resetFallDistance();
 		int step = Gravitas.steady(player);
+		float limit = SolmeriFlight.limit(player, step);
+		if (player.level().getGameTime() % 20L == 0L) {
+			SolmeriFlight.learn(player);
+		}
 		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
 			land(player, live, false);
-		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)] * (1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(player, HeritagePaths.Path.SM_SAIL))) {
+		} else if (limit > 0.0F && ++live.flown >= limit) {
 			land(player, live, true);
 		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
 			live.grounded = 0;
@@ -502,7 +563,7 @@ public final class GravitasPlayers {
 	/** Out of the air: stopped, or {@code tired} (they must touch the ground before the next). */
 	private static void land(ServerPlayer player, Live live, boolean tired) {
 		live.flying = false;
-		live.tired = Gravitas.steady(player) < FREE && !player.onGround();
+		live.tired = SolmeriFlight.limit(player, Gravitas.steady(player)) > 0.0F && !player.onGround();
 		live.cushion = player.level().getGameTime() + CUSHION;
 		Gravitas.set(player, Gravitas.FLIES, false);
 		if (!player.onGround() && tired) {

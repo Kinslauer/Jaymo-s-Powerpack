@@ -20,8 +20,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Cleave's air combat on the new fight core (Andy 2026-12-25): Rising launch is open to everyone, but air follow-ups
- * (rising with the foe, aerial slashes, plunge slam) require any kind of flight or double jump.
+ * The air game on the new fight core (cr-7, Andy 2026-12-25): Rising launch is open to everyone across all ten weapon
+ * kinds, air follow-ups (rising lift, aerial slashes, enemy step, plunge slam) require flight or double jump, guards
+ * drop in the air, and each module does nothing when switched off.
  */
 public final class AirFightTests {
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
@@ -30,7 +31,7 @@ public final class AirFightTests {
 		}
 	}
 
-	private static ServerPlayer fighter(final GameTestHelper helper, final Vec3 at, final float yaw, final boolean canFly) {
+	private static ServerPlayer fighter(final GameTestHelper helper, final Vec3 at, final float yaw, final ItemStack weapon, final boolean canFly) {
 		final UUID id = UUID.randomUUID();
 		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "air" + id.toString().substring(0, 8)));
 		player.setGameMode(GameType.SURVIVAL);
@@ -40,7 +41,7 @@ public final class AirFightTests {
 		player.yBodyRot = yaw;
 		player.yBodyRotO = yaw;
 		player.setOnGround(true);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Greatsword.ITEM));
+		player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
 		if (canFly) {
 			player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
 		}
@@ -71,7 +72,7 @@ public final class AirFightTests {
 	@GameTest
 	public void risingLaunchesWithoutFlightButDoesNotFollow(final GameTestHelper helper) {
 		floor(helper);
-		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, false);
+		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, new ItemStack(Greatsword.ITEM), false);
 		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED);
 		target.setBaby(false);
 		target.setNoAi(true);
@@ -79,8 +80,8 @@ public final class AirFightTests {
 		player.setShiftKeyDown(true);
 		Swing.press(player);
 		final Swing swing = Swing.of(player);
-		check(helper, swing != null && swing.move == Move.GREATSWORD_RISING, "Shift + attack starts Rising: %s", swing == null ? null : swing.move);
-		run(helper, Move.GREATSWORD_RISING.liveTo() + 1, player);
+		check(helper, swing != null && swing.move == Style.GREATSWORD.rising, "Shift + attack starts Rising: %s", swing == null ? null : swing.move);
+		run(helper, Style.GREATSWORD.rising.liveTo() + 1, player);
 		check(helper, target.getDeltaMovement().y > 0.4, "Rising launches the foe upward: %s", target.getDeltaMovement());
 		check(helper, player.getDeltaMovement().y <= 0.1, "without flight or double jump the player stays grounded: %s", player.getDeltaMovement());
 		swing.stop();
@@ -88,35 +89,44 @@ public final class AirFightTests {
 		player.setOnGround(false);
 		player.setShiftKeyDown(false);
 		Swing.press(player);
-		check(helper, Swing.of(player).move == Move.GREATSWORD_FIRST, "mid-air click without flight stays a basic stroke: %s", Swing.of(player).move);
+		check(helper, Swing.of(player).move == Style.GREATSWORD.moves[0], "mid-air click without flight stays a basic stroke: %s", Swing.of(player).move);
 		Swing.of(player).stop();
 		Swing.tickAll(helper.getLevel().getServer());
 		helper.succeed();
 	}
 
 	@GameTest
-	public void risingFollowsAndChainsAerialWithFlight(final GameTestHelper helper) {
+	public void risingFollowsAndChainsAerialAcrossStyles(final GameTestHelper helper) {
 		floor(helper);
-		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, true);
-		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED);
+		// Test with a non-greatsword style (SWORD) to verify all weapon kinds work on the air core.
+		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.8), 0.0F, new ItemStack(Items.IRON_SWORD), true);
+		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 3.8), EntitySpawnReason.MOB_SUMMONED);
 		target.setBaby(false);
 		target.setNoAi(true);
 		check(helper, AirFight.canFollow(player), "fighter with elytra can follow up in the air");
 		player.setShiftKeyDown(true);
 		Swing.press(player);
-		run(helper, Move.GREATSWORD_RISING.liveTo() + 1, player);
-		check(helper, target.getDeltaMovement().y > 0.4, "Rising launches the foe: %s", target.getDeltaMovement());
+		final Swing rising = Swing.of(player);
+		check(helper, rising != null && rising.move == Style.SWORD.rising, "Sword Shift + attack starts Sword Rising: %s",
+			rising == null ? null : rising.move);
+		run(helper, Style.SWORD.rising.liveTo() + 1, player);
+		check(helper, target.getDeltaMovement().y > 0.4, "Sword Rising launches the foe: %s", target.getDeltaMovement());
 		check(helper, player.getDeltaMovement().y > 0.4, "with flight the player rises on contact: %s", player.getDeltaMovement());
-		Swing.of(player).stop();
+		check(helper, Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "launched foe is marked steppable");
+		rising.stop();
 		// Mid-air click starts Aerial slash with light gravity and low incoming knockback.
 		player.setOnGround(false);
 		player.setShiftKeyDown(false);
 		Swing.press(player);
 		final Swing aerial = Swing.of(player);
-		check(helper, aerial != null && aerial.move == Move.GREATSWORD_AERIAL, "mid-air click starts Aerial: %s", aerial == null ? null : aerial.move);
+		check(helper, aerial != null && aerial.move == Style.SWORD.aerial, "mid-air click starts Sword Aerial: %s", aerial == null ? null : aerial.move);
 		check(helper, AirFight.gravityScale(player) <= 0.15, "Aerial cuts gravity: %s", AirFight.gravityScale(player));
 		check(helper, AirFight.knockbackScale(player) <= 0.25, "Aerial cuts incoming knockback: %s", AirFight.knockbackScale(player));
 		aerial.stop();
+		// Enemy step off the launched foe succeeds once, dips the foe, and clears STEPPABLE until hit again.
+		check(helper, AirFight.enemyStep(player, target.getId()), "enemy step off a steppable foe succeeds");
+		check(helper, !Boolean.TRUE.equals(target.getAttached(AirFight.STEPPABLE)), "enemy step clears STEPPABLE");
+		check(helper, !AirFight.enemyStep(player, target.getId()), "cannot enemy step the same foe twice without hitting again");
 		Swing.tickAll(helper.getLevel().getServer());
 		helper.succeed();
 	}
@@ -124,7 +134,7 @@ public final class AirFightTests {
 	@GameTest
 	public void plungeDivesAndShockwavesOnLanding(final GameTestHelper helper) {
 		floor(helper);
-		final ServerPlayer player = fighter(helper, new Vec3(4.5, 6.0, 4.0), 0.0F, true);
+		final ServerPlayer player = fighter(helper, new Vec3(4.5, 6.0, 4.0), 0.0F, new ItemStack(Greatsword.ITEM), true);
 		player.setOnGround(false);
 		final Zombie near = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 5.5), EntitySpawnReason.MOB_SUMMONED);
 		near.setBaby(false);
@@ -133,10 +143,9 @@ public final class AirFightTests {
 		player.setShiftKeyDown(true);
 		Swing.press(player);
 		final Swing swing = Swing.of(player);
-		check(helper, swing != null && swing.move == Move.GREATSWORD_PLUNGE, "Shift + attack in mid-air starts Plunge: %s",
+		check(helper, swing != null && swing.move == Style.GREATSWORD.plunge, "Shift + attack in mid-air starts Plunge: %s",
 			swing == null ? null : swing.move);
 		check(helper, AirFight.gravityScale(player) == 0.0, "Plunge hangs during wind-up: %s", AirFight.gravityScale(player));
-		// Hold in mid-air past the 11-tick hang, then land on the floor and verify the shockwave.
 		final Vec3 floorPos = helper.absoluteVec(new Vec3(4.5, 1.0, 4.0));
 		helper.runAfterDelay(AirFight.PLUNGE_HANG + 1, () -> {
 			player.snapTo(floorPos.x, floorPos.y, floorPos.z, 0.0F, 0.0F);
@@ -149,5 +158,61 @@ public final class AirFightTests {
 			Swing.tickAll(helper.getLevel().getServer());
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void guardDropsInTheAir(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 3.0), 0.0F, new ItemStack(Items.IRON_SWORD), true);
+		Guard.hold(player, true, GuardStance.MIDDLE);
+		run(helper, 2, player);
+		check(helper, Guard.guards(player), "guard comes up on the ground");
+		player.setOnGround(false);
+		run(helper, 2, player);
+		check(helper, !Guard.guards(player), "guard drops in the air");
+		Guard.hold(player, false, GuardStance.MIDDLE);
+		run(helper, 2, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void modulesSwitchedOffDoNothing(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F, new ItemStack(Greatsword.ITEM), true);
+		final Zombie target = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED);
+		target.setBaby(false);
+		target.setNoAi(true);
+		target.setAttached(AirFight.STEPPABLE, true);
+		FightModules.testLaunch = false;
+		FightModules.testAirSlash = false;
+		FightModules.testPlunge = false;
+		FightModules.testEnemyStep = false;
+		try {
+			// Launch off: Shift + attack on ground is a plain first stroke.
+			player.setShiftKeyDown(true);
+			Swing.press(player);
+			check(helper, Swing.of(player).move == Style.GREATSWORD.moves[0], "launch off falls back to first stroke");
+			Swing.of(player).stop();
+			// Air slash off: mid-air click is a plain first stroke.
+			player.setOnGround(false);
+			player.setShiftKeyDown(false);
+			Swing.press(player);
+			check(helper, Swing.of(player).move == Style.GREATSWORD.moves[0], "air_slash off falls back to first stroke");
+			Swing.of(player).stop();
+			// Plunge off: mid-air Shift + attack is a plain first stroke.
+			player.setShiftKeyDown(true);
+			Swing.press(player);
+			check(helper, Swing.of(player).move == Style.GREATSWORD.moves[0], "plunge off falls back to first stroke");
+			Swing.of(player).stop();
+			// Enemy step off: step returns false.
+			check(helper, !AirFight.enemyStep(player, target.getId()), "enemy_step off refuses step");
+		} finally {
+			FightModules.testLaunch = null;
+			FightModules.testAirSlash = null;
+			FightModules.testPlunge = null;
+			FightModules.testEnemyStep = null;
+			Swing.tickAll(helper.getLevel().getServer());
+		}
+		helper.succeed();
 	}
 }

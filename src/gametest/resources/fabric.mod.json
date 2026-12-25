@@ -28,6 +28,7 @@
 			"com.jaymospowers.test.SalvageTests",
 			"com.jaymospowers.test.TinkeringTests",
 			"com.jaymospowers.fight.SwingTests",
+			"com.jaymospowers.fight.GuardTests",
 			"com.jaymospowers.fight.AirFightTests"
 		],
 		"fabric-client-gametest": [

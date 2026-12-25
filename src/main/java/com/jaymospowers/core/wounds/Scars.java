@@ -32,6 +32,8 @@ import net.minecraft.world.entity.player.Player;
  * <li><b>Frostbite</b> (frozen): stiff fingers, slower swings and digging.</li>
  * <li><b>Lightning scars</b>, <b>wasting</b> (starved): less most health.</li>
  * <li><b>Crushed ribs</b> (anything else the world did: walls, cactus, crowding): a slower step.</li>
+ * <li><b>Rope and shackle marks</b>: no hindrance and not for life: Kingdoms puts them on one who got out of a camp and takes
+ * them off when they've healed ({@link #fading}).</li>
  * <li><b>Carved-out eyes</b>: not from dying but chosen, by Blindness's devout; Blindness reads it.</li>
  * </ul>
  * Synced so the wounds screen (and a later skin layer for the burns) can show them.
@@ -48,7 +50,9 @@ public final class Scars {
 		/** The eyes carved out ({@code BlindnessDevotion}, {@code Blind}): nothing here, {@code Blind} reads it. */
 		CARVED_EYES,
 		/** One eye lost to a blow ({@code Blind#struck}): nothing here, {@code Blind} reads it. */
-		LEFT_EYE, RIGHT_EYE;
+		LEFT_EYE, RIGHT_EYE,
+		/** Rope burns round both wrists, a shackle's gall round the right ankle: only to be seen, and they heal ({@link #fading}). */
+		ROPED_WRISTS, SHACKLED_ANKLE;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -105,6 +109,24 @@ public final class Scars {
 			player.setAttached(SCARS, List.copyOf(list));
 		}
 		apply(player);
+	}
+
+	/** (Kingdoms' {@code RopeMarks}, by reflection) The mark {@code key} is on {@code player}'s skin, or has healed; no word to them, nothing hindered. */
+	public static void fading(ServerPlayer player, String key, boolean on) {
+		if (!key.equals(Kind.ROPED_WRISTS.key()) && !key.equals(Kind.SHACKLED_ANKLE.key()) || of(player).contains(key) == on) {
+			return;
+		}
+		List<String> list = new ArrayList<>(of(player));
+		if (on) {
+			list.add(key);
+		} else {
+			list.remove(key);
+		}
+		if (list.isEmpty()) {
+			player.removeAttached(SCARS);
+		} else {
+			player.setAttached(SCARS, List.copyOf(list));
+		}
 	}
 
 	/** Seconds on end under water, the Deep Breath working, that make drowned lungs whole. */

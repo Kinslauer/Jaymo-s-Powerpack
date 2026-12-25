@@ -115,6 +115,7 @@ public final class SettlementThanks {
 			player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, HERO_TICKS, level0, false, false, true));
 			Reputation.change(player, target, REP_SAVED);
 			CastleCourts.deed(level, player, target, "raid");
+			PlayerStory.add(player, PlayerStory.Kind.RAID, "", target);
 			for (Villager v : people) {
 				v.getGossips().add(player.getUUID(), GossipType.MAJOR_POSITIVE, GOSSIP_SAVED);
 				McaCompat.hearts(v, player, HEARTS_SAVED);

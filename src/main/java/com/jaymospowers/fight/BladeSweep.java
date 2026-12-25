@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -38,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  * weight) wins and carries on harder ({@link #WIN_BONUS}); the other is thrown back into its recovery. Within
  * {@link #EVEN} of each other, both are.</li>
  * <li><b>Walls</b>: an edge that meets something solid glances off: the stroke ends there, thrown back, in sparks.</li>
+ * <li><b>Guards</b> ({@code guard} module): an edge that meets a weapon held up against it stops there
+ * ({@link Guard}); one that comes round it goes on to the body.</li>
  * <li><b>Bodies</b>: the edge's sweep against each body's own parts ({@link LimbBoxes}: head, torso, arms, legs), so a
  * blade that passes over a ducked head or between the legs misses, and the part it lands on is the part it cuts. A body
  * is struck once a stroke.</li>
@@ -60,6 +61,9 @@ final class BladeSweep {
 	static final float ONE_HAND = 1.0F, TWO_HAND = 1.3F, POLE = 1.15F;
 	/** The box a stroke lands in with blade hits off (Cleave's): wide, high, long (blocks). */
 	static final double BOX_WIDTH = 3.5, BOX_HEIGHT = 2.5, BOX_LENGTH = 3.5;
+
+	/** One of the core's own blows is being dealt (a guard has had its say already). */
+	static boolean striking;
 
 	private BladeSweep() {
 	}
@@ -94,7 +98,7 @@ final class BladeSweep {
 					continue;
 				}
 				if (!FightModules.BLADE_HITS) {
-					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak) {
+					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak()) {
 						boxHits(swing);
 					}
 					continue;
@@ -103,10 +107,10 @@ final class BladeSweep {
 					// still coming round from behind the shoulder: it isn't cutting yet
 					continue;
 				}
-				if (wall(swing, edges[i][k])) {
+				if (wall(swing, edges[i][k]) || guarded(swing, edges[i][k - 1], edges[i][k])) {
 					continue;
 				}
-				bodies(swing, edges[i][k - 1], edges[i][k]);
+				bodies(swing, edges[i], k);
 			}
 		}
 		for (int i = 0; i < n; i++) {
@@ -155,7 +159,7 @@ final class BladeSweep {
 
 	/** How hard a stroke lands in a clash: the weapon's damage, the stroke's share and the weapon's weight. */
 	static float power(Swing swing) {
-		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage * swing.bonus;
+		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage() * swing.bonus;
 		WeaponKind.Carry carry = WeaponKind.carry(swing.weapon);
 		float weight = carry == WeaponKind.Carry.TWO_HAND ? TWO_HAND : carry == WeaponKind.Carry.POLE ? POLE : ONE_HAND;
 		return damage * weight;
@@ -172,6 +176,7 @@ final class BladeSweep {
 			away = away.normalize().scale(0.35);
 			swing.owner.push(away.x, 0.05, away.z);
 			swing.owner.needsSync = true;
+			swing.owner.syncVelocity = true;
 		}
 	}
 
@@ -240,13 +245,70 @@ final class BladeSweep {
 
 	// ---------------------------------------------------------------- bodies
 
-	private static void bodies(Swing swing, Vec3[] from, Vec3[] to) {
+	/** Whether the edge meets a guard held up against it; if so the stroke ends there ({@link Guard}). */
+	private static boolean guarded(Swing swing, Vec3[] from, Vec3[] to) {
+		if (!FightModules.GUARD) {
+			return false;
+		}
+		LivingEntity owner = swing.owner;
+		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(1.5);
+		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && mayStrike(owner, e) && !swing.struck.contains(e))) {
+			Guard guard = Guard.up(target);
+			Vec3 at = guard == null ? null : Guard.meets(guard.line(), from, to, Guard.BLADE_GAP);
+			if (at != null) {
+				guard.take(swing, at);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The edge has come to {@code target}'s body: whether it is about to meet the guard too, in what's left of this tick or
+	 * the next {@link Guard#LENIENCE}. A guard is held before the body, but a blade that comes at a slant can touch an elbow
+	 * first; the eye sees that as blocked.
+	 */
+	private static boolean aboutToMeet(Swing swing, LivingEntity target, Vec3[][] edges, int k) {
+		Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+		if (guard == null) {
+			return false;
+		}
+		Vec3[] line = guard.line();
+		Vec3[] before = edges[k];
+		int elapsed = swing.owner.tickCount - swing.start;
+		for (int j = k + 1; j <= STEPS * (1 + Guard.LENIENCE); j++) {
+			Vec3[] edge;
+			if (j <= STEPS) {
+				edge = edges[j];
+			} else {
+				float tick = elapsed - 1 + j / (float) STEPS;
+				if (tick > swing.move.duration()) {
+					return false;
+				}
+				edge = new Vec3[2];
+				swing.edge(tick, edge);
+			}
+			Vec3 at = Guard.meets(line, before, edge, Guard.BLADE_GAP);
+			if (at != null) {
+				guard.take(swing, at);
+				return true;
+			}
+			before = edge;
+		}
+		return false;
+	}
+
+	private static void bodies(Swing swing, Vec3[][] edges, int k) {
+		Vec3[] from = edges[k - 1], to = edges[k];
 		LivingEntity owner = swing.owner;
 		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(0.5);
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
 			Integer part = struckPart(target, from, to);
 			if (part == null) {
 				continue;
+			}
+			if (aboutToMeet(swing, target, edges, k)) {
+				return;
 			}
 			swing.struck.add(target);
 			strike(swing, target, part);
@@ -305,26 +367,29 @@ final class BladeSweep {
 		ItemStack weapon = swing.weapon;
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
 		float damage = (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage * swing.bonus;
+		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus;
 		if (!Float.isFinite(damage) || damage <= 0.0F) {
 			return;
 		}
 		float health = target.getHealth() + target.getAbsorptionAmount();
 		final float dealt = damage;
 		Runnable blow = () -> target.hurtServer(level, source, dealt);
-		if (part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
-			Dismember.cut(owner, target, part, Dismember.BLADE_CHANCE, blow);
-		} else {
-			blow.run();
+		striking = true;
+		try {
+			land(owner, target, part, weapon, blow);
+		} finally {
+			striking = false;
 		}
 		if (target.getHealth() + target.getAbsorptionAmount() >= health) {
 			return;
 		}
 		owner.setLastHurtMob(target);
+		weapon.hurtEnemy(target, owner);
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
-		float yaw = (owner.yBodyRot + swing.move.knockbackAngle) * Mth.DEG_TO_RAD;
-		if (target.isAlive() && swing.move.knockback > 0.0F) {
-			target.knockback(0.4F * swing.move.knockback, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
+		if (target.isAlive() && swing.move.knockback() > 0.0F) {
+			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
+			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);
 		AABB box = target.getBoundingBox();
@@ -332,14 +397,23 @@ final class BladeSweep {
 		level.sendParticles(ParticleTypes.CRIT, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 10, 0.3, 0.3, 0.3, 0.2);
 		if (!swing.landed) {
 			swing.landed = true;
-			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 0.85F);
-			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.45F, 0.65F);
+			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 1.1F - 0.25F * swing.style.drag);
+			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.2F + 0.25F * swing.style.drag, 0.95F - 0.3F * swing.style.drag);
 			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon) {
-				weapon.hurtAndBreak(1, owner, EquipmentSlot.MAINHAND);
+				weapon.postHurtEnemy(target, owner);
 			}
 		}
 		if (owner instanceof ServerPlayer player) {
-			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage * swing.bonus));
+			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus));
+		}
+	}
+
+	private static void land(LivingEntity owner, LivingEntity target, int part, ItemStack weapon, Runnable blow) {
+		if (part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
+			// (a blunt blow lands on the part too, but takes nothing off)
+			Dismember.cut(owner, target, part, Dismember.blade(weapon) ? Dismember.BLADE_CHANCE : 0.0F, blow);
+		} else {
+			blow.run();
 		}
 	}
 
@@ -358,6 +432,11 @@ final class BladeSweep {
 				: boxOverlaps(target.getBoundingBox(), center, axes, half);
 			if (offset.dot(forward) < 0.0 || !owner.hasLineOfSight(target) || !inside) {
 				continue;
+			}
+			Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0) {
+				guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3));
+				return;
 			}
 			swing.struck.add(target);
 			strike(swing, target, LimbBoxes.TORSO);

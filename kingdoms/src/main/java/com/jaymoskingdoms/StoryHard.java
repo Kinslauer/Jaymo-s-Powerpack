@@ -467,6 +467,7 @@ public final class StoryHard {
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.chains." + how).withStyle(ChatFormatting.GREEN));
+		RopeMarks.slipped(player, shackle.camp(), true);
 		LOOSE.put(player.getUUID(), new Loose(shackle.at(), shackle.camp(), level.getServer().getTickCount() + LifeStory.HUNT_TICKS));
 		// ((Andy, 2026-12-03) the captives who trust you beg to come; your chain off is a breakout's signal: PrisonTalk)
 		PrisonTalk.gotLoose(player, shackle.camp(), shackle.at());

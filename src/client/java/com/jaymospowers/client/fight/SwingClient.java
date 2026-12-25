@@ -13,7 +13,7 @@ import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Your side of the new fight's swings: a click with the greatsword in combat mode is sent to the server as a swing
+ * Your side of the new fight's swings: a click with a weapon in combat mode is sent to the server as a swing
  * instead of vanilla's (no mining with it either), the server's word on every swing drives {@link SwingAnim}, a blow
  * that lands kicks the camera, and the use key picks up a dropped greatsword you look at.
  */
@@ -31,7 +31,9 @@ public final class SwingClient {
 		}
 		SwingAnim.init();
 		SwingTrails.init();
+		GuardClient.init();
 		AirFightClient.init();
+		EnemyStepClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
 			float bodies = Math.min(3, Math.max(1, payload.count()));
@@ -42,7 +44,7 @@ public final class SwingClient {
 	/** Whether a click now is a swing on the new core. */
 	static boolean claims(Minecraft client) {
 		LocalPlayer player = client.player;
-		return FightModules.SWINGS && player != null && client.gui.screen() == null && FightModeClient.active() && Greatsword.is(player.getMainHandItem())
+		return FightModules.SWINGS && player != null && client.gui.screen() == null && FightModeClient.active() && Swing.fights(player.getMainHandItem())
 			&& !player.isUsingItem() && !player.isSpectator();
 	}
 
@@ -55,12 +57,12 @@ public final class SwingClient {
 		return true;
 	}
 
-	/** While the button is held: no mining with a greatsword in combat mode. */
+	/** While the button is held: no mining with a weapon in combat mode. */
 	public static boolean holdsAttack(Minecraft client) {
 		return claims(client);
 	}
 
-	/** A right click: true if it picked up a dropped greatsword you were looking at. */
+	/** A right click: true if it picked up a dropped greatsword you were looking at, or raised your guard. */
 	public static boolean use(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
@@ -68,7 +70,7 @@ public final class SwingClient {
 		}
 		ItemEntity item = aimed(client, player);
 		if (item == null) {
-			return false;
+			return GuardClient.use(client);
 		}
 		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
 		return true;
