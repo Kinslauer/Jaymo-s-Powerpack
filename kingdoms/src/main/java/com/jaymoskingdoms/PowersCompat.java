@@ -4898,7 +4898,7 @@ public final class PowersCompat {
 		}
 		var lookup = java.lang.invoke.MethodHandles.publicLookup();
 		try {
-			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.combat.ColdHits"), "cold",
+			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.core.damage.ColdHits"), "cold",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.damagesource.DamageSource.class));
 			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "blowNames",
 				java.lang.invoke.MethodType.methodType(String[].class, net.minecraft.world.item.ItemStack.class));

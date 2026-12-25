@@ -56,7 +56,7 @@ public final class HunterLink {
 		}
 		MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 		try {
-			Class<?> sear = Class.forName("com.jaymospowers.combat.SilverSear");
+			Class<?> sear = Class.forName("com.jaymospowers.core.damage.SilverSear");
 			silverBlade = lookup.findStatic(sear, "silver", MethodType.methodType(boolean.class, ItemStack.class));
 			steelBlade = lookup.findStatic(sear, "steel", MethodType.methodType(boolean.class, ItemStack.class));
 			yellowTell = lookup.findStatic(Class.forName("com.jaymospowers.combat.AttackTells"), "yellow",

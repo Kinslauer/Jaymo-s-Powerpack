@@ -769,7 +769,7 @@ public final class Unbound {
 			|| helps(player, source.getEntity()) || source.getEntity() == player) {
 			return true;
 		}
-		if (false) {
+		if (com.jaymospowers.core.damage.ColdHits.cold(player, source)) {
 			freeze(player);
 			return true;
 		}

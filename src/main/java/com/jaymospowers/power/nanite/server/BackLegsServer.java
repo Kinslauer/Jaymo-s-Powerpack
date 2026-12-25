@@ -439,7 +439,7 @@ public final class BackLegsServer {
 		if (player.isAlliedTo(target)) {
 			return false;
 		}
-		return false || target instanceof Enemy;
+		return com.jaymospowers.core.damage.Foes.fighting(player, target) || target instanceof Enemy;
 	}
 
 	/** Whether the all-out goes for {@code e} (x5: "only ever goes for hostiles"): a monster, or something after you. */
@@ -488,7 +488,7 @@ public final class BackLegsServer {
 				legs.tugPulls = 0;
 				legs.tugTarget = -1;
 			}
-		} else if (!(target instanceof Player) || false) {
+		} else if (!(target instanceof Player) || com.jaymospowers.core.damage.Foes.fighting(player, target)) {
 			// nothing in its hands: they drag it closer (a big beast barely moves)
 			final Vec3 toward = player.position().subtract(target.position());
 			final double dist = toward.length();

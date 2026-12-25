@@ -18,7 +18,12 @@
   blunt blow (`gear/ArmourCover`, `gear/ArmourDeflect`); weapon kinds and how each is carried (`gear/WeaponKind.carry`);
   the wound sounds (`core/wounds/WoundSounds`) and practice wasters (`core/wounds/Wasters`); the skill bar's power keys
   (`core/BarKeys`); and F for the powers' own guards and counters (`client/fight/GuardKeyClient`, combat mode only).
+- **Not the fight, so kept (moved out of the old package)**: silver burning what silver burns and the steel edge, hot
+  blades searing wounds, which hits are cold (`core/damage/SilverSear`, `FireSear`, `ColdHits`; Kingdoms' hunters and
+  damage kinds point at the new names), who you're fighting for the swarm, back legs and octo arms (`core/damage/Foes`),
+  husks buried in desert sand and mobs slowed by what they carry (`core/mobs/HuskBurrow`, `HeavyLoad`). The zombie lunge
+  waits for the NPC step.
 - The powers' guards (Darktide, Z Fighter, Arsenal) and string-driven moves are inert until the guard (step 3) and powers
   (step 10) steps hook them into the new core. Wheel slots for the grip switch, strings, saved stances, weapon inspect
   and execution camera are hidden; the Strings tab, crit punch, boxing blur, cue size and foe health settings are gone.
-- Built (Powers, Kingdoms, game tests compile); not played.
+- Built: Powers and Kingdoms build, all 187 required game tests pass; not played.

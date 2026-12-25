@@ -50,7 +50,7 @@ public final class ChillServer {
 			if (blocked || !(entity instanceof ServerPlayer player) || source.is(DamageTypes.FREEZE) && source.getEntity() == null) {
 				return;
 			}
-			if (ArrowRules.strays(source.getDirectEntity()) || false) {
+			if (ArrowRules.strays(source.getDirectEntity()) || com.jaymospowers.core.damage.ColdHits.cold(player, source)) {
 				chill(player, source.getMsgId());
 			}
 		});

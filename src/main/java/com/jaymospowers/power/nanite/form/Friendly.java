@@ -39,12 +39,12 @@ public final class Friendly {
 			|| entity instanceof AbstractGolem && !(entity instanceof Enemy) || entity instanceof OwnableEntity pet && pet.getOwnerReference() != null)) {
 			return false;
 		}
-		return !(entity instanceof LivingEntity living && false) && !(by instanceof ServerPlayer player && LockOn.target(player) == entity);
+		return !(entity instanceof LivingEntity living && com.jaymospowers.core.damage.Foes.fighting(by, living)) && !(by instanceof ServerPlayer player && LockOn.target(player) == entity);
 	}
 
 	/** Is this out to hurt you or the town: a monster, or someone you're fighting? */
 	public static boolean hostile(final Entity entity, final Player by) {
-		return entity instanceof LivingEntity living && false;
+		return entity instanceof LivingEntity living && com.jaymospowers.core.damage.Foes.fighting(by, living);
 	}
 
 	/**

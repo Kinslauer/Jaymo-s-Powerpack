@@ -462,7 +462,7 @@ public final class Bleeding {
 			return;
 		}
 		int index = plan.index(landed);
-		if (false) {
+		if (com.jaymospowers.core.damage.FireSear.sears(victim, source)) {
 			// a hot blade cauterises as it cuts: no cut opens, and one already open where it lands is seared shut
 			if (index >= 0 && was[index] > now[index]) {
 				stop(victim, landed, false);
@@ -554,7 +554,7 @@ public final class Bleeding {
 	 * bleeds. Shots past the least cut every time, as on their feet.
 	 */
 	static void onDownedHit(LivingEntity victim, DamageSource source, float damage) {
-		if (damage <= 0.0F || !bleeds(victim) || false) {
+		if (damage <= 0.0F || !bleeds(victim) || com.jaymospowers.core.damage.FireSear.sears(victim, source)) {
 			return;
 		}
 		BodyPlan plan = BodyPlan.of(victim);

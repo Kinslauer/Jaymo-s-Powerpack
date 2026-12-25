@@ -47,14 +47,12 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Only the mark's pixels are painted (the rest of the picture is clear), so the blood coat ({@code BloodCoatLayer}) and the
  * skin show through everywhere else; each mark pixel is the skin's own pixel with the mark mixed in.
- * <p>A cut seared by silver ({@link com.jaymospowers.combat.SilverSear}) or a hot blade ({@link com.jaymospowers.combat.FireSear}) is painted charred, with a burnt rim and nothing
+ * <p>A cut seared by silver ({@link com.jaymospowers.core.damage.SilverSear}) or a hot blade ({@link com.jaymospowers.core.damage.FireSear}) is painted charred, with a burnt rim and nothing
  * showing under it, and while it is fresh its line glows: a second picture of only that cut's line, drawn lit (the eyes
  * render type, so it adds light and shows in the dark), white-hot at first, cooling through orange to a dull red ember,
- * flickering as it goes, until only the char is left ({@link com.jaymospowers.combat.SilverSear#GLOW_TICKS}).
+ * flickering as it goes, until only the char is left ({@link com.jaymospowers.core.damage.SilverSear#GLOW_TICKS}).
  */
 public final class WoundMarksLayer {
-	/** How long a seared cut glows as it cools (ticks). */
-	static final float SEAR_GLOW_TICKS = 160.0F;
 
 	static final RenderStateDataKey<Marked> KEY = RenderStateDataKey.create(() -> "jaymospowers:wound_marks");
 	/** How many fade steps a mark goes through. */
@@ -171,7 +169,7 @@ public final class WoundMarksLayer {
 		for (int i = 0; i < heat.length; i++) {
 			WoundMarks.Mark mark = marks.get(i);
 			if (mark.isSeared()) {
-				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / SEAR_GLOW_TICKS, 0.0F, 1.0F);
+				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / com.jaymospowers.core.damage.SilverSear.GLOW_TICKS, 0.0F, 1.0F);
 			}
 		}
 		int blood = BladeBlood.color(entity);

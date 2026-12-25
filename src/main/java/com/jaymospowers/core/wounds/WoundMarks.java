@@ -110,7 +110,7 @@ public final class WoundMarks {
 	 * side (2), where on that side across and down (8 and 8, 0 to 255) and its angle (8, 0 to 255 for a half turn), and 16
 	 * bits of seed for its own small shape, then its depth ({@link CutDepth}, 2 bits), whether it is a bullet's exit hole
 	 * (1) and how hurt its part was when it was made (4 bits, 0 whole to 15 gone: what its healing is measured against),
-	 * and whether a silver or hot blade seared it ({@link com.jaymospowers.combat.SilverSear}, {@link com.jaymospowers.combat.FireSear}, 1 bit).
+	 * and whether a silver or hot blade seared it ({@link com.jaymospowers.core.damage.SilverSear}, {@link com.jaymospowers.core.damage.FireSear}, 1 bit).
 	 * {@code laid} is the game time it was made.
 	 */
 	public record Mark(long shape, long laid) {
@@ -444,7 +444,7 @@ public final class WoundMarks {
 		int depth = CutDepth.NORMAL, angle = -1;
 		// (a silver blade into what silver burns, or a hot blade into what fire burns: the cut is seared along the same line)
 		boolean seared = kind == Kind.CUT
-			&& (false || false);
+			&& (com.jaymospowers.core.damage.SilverSear.sears(victim, source) || com.jaymospowers.core.damage.FireSear.sears(victim, source));
 		if (kind == Kind.CUT) {
 			depth = CutDepth.of(level, source.getWeaponItem());
 			if (source.getEntity() instanceof LivingEntity attacker) {

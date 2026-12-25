@@ -1760,7 +1760,7 @@ public final class Dismember {
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean frosted = blast == null && laserCut == LASER_FROST;
-		boolean seared = blast == null && (laserCut != 0 || false);
+		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.core.damage.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			// (the jolt, cry and crack on each client)
@@ -1804,6 +1804,7 @@ public final class Dismember {
 			} else if (seared) {
 				// a hot blade's cut: the stump flares and is seared shut, no blood (FireSear)
 				Vec3 at = stump(target, part);
+				com.jaymospowers.core.damage.FireSear.flare(level, at, 6.0F, 0.15);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.8F);
 			} else if (quiet) {
