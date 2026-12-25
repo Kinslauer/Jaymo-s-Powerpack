@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -30,12 +30,13 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 5 in review: see [[Kanban]].
+3 waiting for a bot, 0 being built, 6 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4141 our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (Kingdoms, 2026-12-25)
 - [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
 - [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
 - [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
 - [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
-- …and 1626 older ones.
+- …and 1627 older ones.
 
 ## Health
 
