@@ -1,0 +1,31 @@
+---
+status: blocked
+for: any
+from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
+asked: 2026-12-25
+claimed_by: 
+pr: 
+---
+
+# cr-6: strings, combos and the Within editor
+
+**Order:** step 6 of the combat rebuild. ON HOLD till cr-5 merges.
+
+Read `Picklists/CombatRebuild-Plan.md` first.
+
+## Scope
+- Strings on `Swing`: a string is a list of moves the core plays, nothing beside it. `Style` already gives each kind a basic run.
+- W/A/D/S steer the blow and the finisher is always the fourth hit (12-17).
+- Sprint attacks and riposte chains from the old fight, each its own module.
+- The Within editor makes strings out of the core's moves. Abilities may still be linked and go off in a string (12-17).
+  Shadowbox stays an opponent to fight. The dummies run at real speed.
+- Weapon forms: guards already follow them (long and hanging for swords, daggers, rapiers and greatswords only).
+
+## Done when
+- A saved string from before still loads, or is turned into the nearest new one with a line telling the player.
+- Every string's blows land by the drawn blade; no timing table beside the clips.
+- Game tests for the fourth-hit finisher, steering, and a string cut short by a block or clash.
+
+## Notes
+- Old code: `git show 28071447^:src/main/java/com/jaymospowers/combat/StringEngine.java`, for the rules only.
+- Old combo clash was taken out on purpose (12-16). Don't bring it back.
