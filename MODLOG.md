@@ -18991,3 +18991,53 @@ Not tested in game.
 - `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
 - **Updates**: Prism now waits for the Deck. A new version reaches your game when the server gets it, not when it's merged,
   so your game is never ahead of the server.
+
+## 0.38.29 (2026-12-25): combat rebuild, step 0 - the old fight out, Better Combat dropped (#4118)
+
+- Andy (2026-12-25): "COMBAT IS ALL DISJOINTED ... can we rebuild it ground up? do every feature works standalone?" The
+  old fight comes out whole so the new one can be built from nothing on one core, each feature a module with its own
+  on/off. Until the new core lands (step 1: real blade hits and clashes, Cleave's animations, the greatsword), **fighting
+  is vanilla's**: a click is vanilla's swing and hit.
+- **Out**: the strings, steering and the Within editor; guards, guard lines, blocks, parries, ripostes and the guard key's
+  weapon guard; clashes, binds, feints, master strikes; dodges, rolls, dashes and the backdash; hit stop, hit weight,
+  stagger, posture and poise pips; flourish; boxing styles and their moves (the fist gear and Crushing stay); grapples;
+  executions, takedowns, finishers and the execution camera (downed stays till its own step); the air combo, falling
+  attacks and the enemy step; the swing arcs; the Within's dummies, rack, shadow and foes (the Within itself stays);
+  the powers' takedowns, executions and string move sets (Web, Chrono, Z Fighter, Ape, bayonet clashes).
+- **Better Combat** leaves the pack (Andy: "Drop it, keep the animation library"); the profile removes it on update.
+  Player Animation Library stays. Its 285 weapon files went with it; the warhammer's smash is WeaponMod's own again.
+- **Kept**: combat mode, now the first module of the new fight (`fight/FightMode`, client `fight/FightModeClient`: Caps
+  Lock, a hit, the wheel's slot, Tab to end it), switched off in `config/jaymospowers/fight.properties` (`combat_mode`);
+  the items the old code registered (netherite shield and its renderer, the bronze round shield's renderer, the fist
+  gear and the Crushing enchantment: `boxing/BoxingKit`, `gear/shield/NetheriteShield`); how armour meets a cut, thrust or
+  blunt blow (`gear/ArmourCover`, `gear/ArmourDeflect`); weapon kinds and how each is carried (`gear/WeaponKind.carry`);
+  the wound sounds (`core/wounds/WoundSounds`) and practice wasters (`core/wounds/Wasters`); the skill bar's power keys
+  (`core/BarKeys`); and F for the powers' own guards and counters (`client/fight/GuardKeyClient`, combat mode only).
+- **Not the fight, so kept (moved out of the old package)**: silver burning what silver burns and the steel edge, hot
+  blades searing wounds, which hits are cold (`core/damage/SilverSear`, `FireSear`, `ColdHits`; Kingdoms' hunters and
+  damage kinds point at the new names), who you're fighting for the swarm, back legs and octo arms (`core/damage/Foes`),
+  husks buried in desert sand and mobs slowed by what they carry (`core/mobs/HuskBurrow`, `HeavyLoad`). The zombie lunge
+  waits for the NPC step.
+- The powers' guards (Darktide, Z Fighter, Arsenal) and string-driven moves are inert until the guard (step 3) and powers
+  (step 10) steps hook them into the new core. Wheel slots for the grip switch, strings, saved stances, weapon inspect
+  and execution camera are hidden; the Strings tab, crit punch, boxing blur, cue size and foe health settings are gone.
+- Built: Powers and Kingdoms build, all 187 required game tests pass; not played.
+
+## 0.38.30 (2026-12-25): combat rebuild, step 1 - one fight core, real blade hits and clashes, the greatsword (#4119)
+
+- Andy (2026-12-25): "the biggest emphasis i want in combat are those real hit box collisions and clashes" and "start with
+  the cleave additions for animations". The new core (`fight/Swing`) runs the **greatsword** only so far; every other weapon
+  is still vanilla's until step 2. Combat mode has to be on.
+- **The blade hits what it touches** (`fight/BladeSweep`): the server poses the body with the same clip that's drawn and
+  sweeps the edge between ticks through body-part boxes, so a cut lands on the arm, leg, head or body it passed, once a
+  stroke. Nothing behind you or beside the swing is hit.
+- **Clashes**: two blades that meet mid-stroke clash. The stronger blow (damage, move, weapon weight) goes on, 30% harder,
+  and the other is thrown back; within a tenth of each other both are.
+- **Walls**: a blade that meets a solid block glances off into a jolted recovery. Leaves and other soft blocks don't stop it.
+- **Cleave's animations** (DH1120, MIT) on the body in both views: two strokes that chain, their recoveries, the idle, walk
+  and run; a trail behind the edge and a camera kick when it lands.
+- **Greatsword**: a heavy core over a breeze rod. Thrown down it lands with a thud and stays till it's picked up by looking
+  at it and pressing use; walking over it doesn't take it.
+- Each part has its own switch in `config/jaymospowers/fight.properties`: `swings`, `blade_hits` (off = a box in front),
+  `clashes`.
+- Game tests: `fight/SwingTests`.

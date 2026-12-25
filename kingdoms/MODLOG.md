@@ -30670,3 +30670,14 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   you can join without updating the server first, and friends can still join with the older one.
 - When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
 - `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+
+## 0.25.51 (2026-12-25): Better Combat out - NPCs fight vanilla until the new fight reaches them (#4118)
+
+- Better Combat left the pack with Powers' old fight (2026-12-25, Andy's ground-up combat rebuild). `BetterCombatBridge`
+  no longer reads it: a weapon gives NPCs no moves or hold pose, so they fight with vanilla's melee until the rebuild's
+  NPC step; a scythe still mows and a katana still has its grip and demand, by the item's name. Its attack-pick mixin,
+  the 103 weapon files and the Within moves are gone, and it is no longer compiled against or suggested.
+- PowersCompat follows Powers' moves: combat mode is `fight.FightMode`, the skill bar keys `core.BarKeys`, how a weapon is
+  carried `gear.WeaponKind.carry`. Everything it reached in the old fight (guards, strings, takedowns...) is looked up
+  and found missing, as with an older Powers.
+- Built; not played.
