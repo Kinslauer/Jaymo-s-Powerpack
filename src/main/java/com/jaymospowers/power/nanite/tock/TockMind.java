@@ -401,7 +401,7 @@ public final class TockMind {
 	 */
 	static boolean voice(final ServerPlayer player, final String key) {
 		// (Andy, 2026-12-16) in combat mode its voice goes layered and low, a few wobbling takes a line (tools/voices/tock_combat.py)
-		final boolean combat = com.jaymospowers.combat.CombatStance.on(player) && com.jaymospowers.rig.RigVoice.voiced("tock_combat", key);
+		final boolean combat = com.jaymospowers.fight.FightMode.on(player) && com.jaymospowers.rig.RigVoice.voiced("tock_combat", key);
 		return com.jaymospowers.rig.RigVoice.speakAs(player, combat ? "tock_combat" : "tock", key);
 	}
 

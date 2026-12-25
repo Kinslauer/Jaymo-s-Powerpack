@@ -264,7 +264,7 @@ final class DarktideMoves {
 		}
 		ServerLevel level = player.level();
 		// straight out of a parry (the special cancel) the charge starts part built: the blade or fist is already halfway back
-		int built = Math.round(DarktideMove.CHARGE_FULL_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		int built = Math.round(DarktideMove.CHARGE_FULL_TICKS * (1.0F - 1.0F));
 		live.strikeStart = level.getGameTime() - built;
 		boolean fist = DarktideWeapons.kit(player) == DarktideWeapons.Kit.UNARMED;
 		player.setAttached(DarktideState.MOVE, new DarktideState.Move(DarktideMove.CHARGE, live.strikeStart, DarktideMove.CHARGE_HOLD_MAX,
@@ -361,15 +361,12 @@ final class DarktideMoves {
 		targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
 		float damage = weapon(player) + CRESCENT_BONUS;
 		for (int i = 0; i < Math.min(spring ? targets.size() : CRESCENT_TARGETS, targets.size()); i++) {
-			// directional blockable: if a defending player's guard stance covers the aimed line, the cut is blocked cleanly
+			// blockable: a defending player's guard in front of it stops the cut cleanly (the guard lines come back with the new guard)
 			LivingEntity target = targets.get(i);
 			int part = Dismember.aimedPart(player, target);
 			boolean legs = part == Dismember.RIGHT_LEG || part == Dismember.LEFT_LEG;
-			int cutLine = part == Dismember.HEAD ? com.jaymospowers.combat.GuardStances.HIGH
-				: legs ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
 			boolean dirBlocked = target instanceof ServerPlayer def
-				&& (com.jaymospowers.combat.Guard.raised(def) || DarktideGuard.guarding(def))
-				&& com.jaymospowers.combat.GuardStances.stance(def) == cutLine
+				&& (def.isBlocking() || DarktideGuard.guarding(def))
 				&& DarktideGuard.inFront(def, player.position());
 			if (dirBlocked) {
 				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.9F, 1.15F);
@@ -463,7 +460,7 @@ final class DarktideMoves {
 			return;
 		}
 		// straight out of a parry (the special cancel) you go under in half the time
-		int delay = Math.round(UNDERTOW_DELAY * com.jaymospowers.combat.Tempo.specialCancel(player));
+		int delay = Math.round(UNDERTOW_DELAY * 1.0F);
 		live.undertow = new DarktideLive.Undertow(to, level.getGameTime() + delay);
 		if (swap != null) {
 			live.undertow.swap = swap.getId();
@@ -582,7 +579,6 @@ final class DarktideMoves {
 			yaw = (float)Math.toDegrees(Math.atan2(-look.x, look.z));
 			pitch = (float)Math.toDegrees(-Math.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)));
 			// up ready to strike: the next blow is a riposte
-			com.jaymospowers.combat.Tempo.riposteReady(player, STEP_RIPOSTE_TICKS);
 		}
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, pitch, false);
 		// out in a burst of spray

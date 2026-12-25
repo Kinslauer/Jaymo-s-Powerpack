@@ -3,7 +3,6 @@ package com.jaymospowers.client.stamina;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.hud.HudZones;
-import com.jaymospowers.combat.PassiveBlocks;
 import com.jaymospowers.stamina.Feathers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -16,7 +15,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
- * The one stamina bar ({@link Feathers}) and, right of it, the pips of your poise ({@link PassiveBlocks}), over the hotbar
+ * The one stamina bar ({@link Feathers}), over the hotbar (the poise pips right of it went with the old fight, 2026-12-25)
  * (the focus band). It shows while it isn't whole, while a pip is spent, and for {@link #NOTICE} ticks whenever what holds
  * it back changes; then it fades.
  * <p>
@@ -84,16 +83,6 @@ public final class FeathersHud {
 	public static void init() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosPowers.id("stamina"), FeathersHud::render);
 		ClientTickEvents.END_CLIENT_TICK.register(FeathersHud::tick);
-		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.stamina.Dodge.Perfect.TYPE, (payload, context) -> {
-			regained = payload.regained();
-			regainLeft = REGAIN_TICKS;
-			hold = Math.max(hold, REGAIN_TICKS + LINGER);
-		});
-	}
-
-	private static int blocks(LocalPlayer player) {
-		Integer blocks = player.getAttached(PassiveBlocks.STATE);
-		return blocks == null ? 0x3FF : blocks;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -145,13 +134,8 @@ public final class FeathersHud {
 			}
 			lastHeld = held;
 		}
-		int packed = blocks(player);
-		boolean pip = false;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
-		}
-		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip
-			|| com.jaymospowers.combat.Tempo.shaky(player) || (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
+		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted()
+			|| (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
 			hold = Math.max(hold, LINGER);
 		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
@@ -163,10 +147,7 @@ public final class FeathersHud {
 			return;
 		}
 		Feathers.View view = Feathers.view(player);
-		int packed = blocks(player), count = 0;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			count += PassiveBlocks.slot(packed, s) >= 0 ? 1 : 0;
-		}
+		int count = 0;
 		int barW = px(view.max());
 		boolean[] causes = causes(view);
 		int icons = 0;
@@ -191,7 +172,7 @@ public final class FeathersHud {
 			// out of breath: it trembles
 			x += ticks % 3 - 1;
 		}
-		boolean shaky = com.jaymospowers.combat.Tempo.shaky(player);
+		boolean shaky = false;
 		if (shaky) {
 			// a shaky block (combat.Tempo): the bar trembles, edged in red, while no guard can come up
 			x += ticks % 2 == 0 ? 1 : -1;
@@ -242,16 +223,6 @@ public final class FeathersHud {
 		if (!said.isEmpty() && alpha > 0.1F) {
 			HudStyle.centred(graphics, Minecraft.getInstance().font, net.minecraft.network.chat.Component.literal(said.toString()),
 				x + barW / 2, y + H + 2, ARGB.multiplyAlpha(HudStyle.DIM, alpha));
-		}
-		px += PIPS_GAP;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			int kind = PassiveBlocks.slot(packed, s);
-			if (kind < 0) {
-				continue;
-			}
-			fill(graphics, px - 1, y - 1, PIP + 2, PIP + 2, HudStyle.PLATE);
-			fill(graphics, px, y, PIP, PIP, PassiveBlocks.used(packed, s) ? PIP_SPENT : PIPS[Math.min(kind, PIPS.length - 1)]);
-			px += PIP + GAP;
 		}
 	}
 

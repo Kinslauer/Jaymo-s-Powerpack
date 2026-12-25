@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.Carry;
-import com.jaymospowers.mortal.AirCombo;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -53,7 +52,7 @@ public final class WebZipStrike {
 			|| foe instanceof TamableAnimal pet && pet.isOwnedBy(player) || foe instanceof Player other && !player.canHarmPlayer(other)) {
 			return false;
 		}
-		return anyTarget || Webbed.layers(foe) > 0 || AirCombo.launchedBy(foe, player);
+		return anyTarget || Webbed.layers(foe) > 0 || false;
 	}
 
 	/** How far {@code foe} can be zipped at from here (blocks). */
@@ -136,7 +135,7 @@ public final class WebZipStrike {
 			return;
 		}
 		LIVE.remove(player.getUUID());
-		if (!live.answer() && !(foe instanceof Player) && AirCombo.launchedBy(foe, player)) {
+		if (!live.answer() && !(foe instanceof Player) && false) {
 			WebSurf.begin(player, foe);
 			return;
 		}
@@ -153,10 +152,8 @@ public final class WebZipStrike {
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0) : away.normalize();
 		if (foe.isAlive()) {
 			WebHaul.push(foe, away.scale(KNOCK).add(0.0, LIFT, 0.0));
-			com.jaymospowers.combat.Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 		}
 		// off the foe's chest, back and up so you stay airborne for a jump cancel
-		com.jaymospowers.combat.Fighting.giveWay(player);
 		player.resetFallDistance();
 		ServerPlayNetworking.send(player, new WebNet.Nudge(away.scale(-REBOUND).add(0.0, 0.42, 0.0)));
 		Vec3 at = foe.getBoundingBox().getCenter();

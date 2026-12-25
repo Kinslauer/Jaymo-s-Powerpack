@@ -1,7 +1,5 @@
 package com.jaymospowers.stamina;
 
-import com.jaymospowers.combat.BladeSounds;
-import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.core.ArmourKind;
 import com.jaymospowers.core.wounds.Adrenaline;
 import com.jaymospowers.core.wounds.Downed;
@@ -154,8 +152,6 @@ public final class Exertion {
 			if (!lost.isEmpty()) {
 				Feathers.gripLost(player);
 				Vec3 hand = player.position().add(0.0, player.getBbHeight() * 0.6, 0.0);
-				BladeSounds.clash(level, hand, 0.9F, 0.8F);
-				ClashFx.sparks(level, hand, hand.subtract(striker.position()), 8, 0.7F);
 			}
 		}
 		Feathers.drain(player, cost(player, HIT_DRAIN));

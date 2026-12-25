@@ -640,7 +640,7 @@ public final class GravityPower implements Power {
 
 	/** The Flourish meter's payout (either side: the meter is synced to its owner): 1 + a tenth a tier. */
 	public static float flourishScale(Player player) {
-		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+		return 1.0F + FLOURISH_PER_TIER * 0;
 	}
 
 	/** Lift's cooldown, shorter by a tenth for each Flourish tier. */
@@ -659,7 +659,6 @@ public final class GravityPower implements Power {
 	}
 
 	private static void cool(ServerPlayer player, int ability, int ticks) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		player.setAttached(COOLDOWNS, cooldowns(player).with(ability, player.level().getGameTime() + ticks));
 	}
 
@@ -844,7 +843,7 @@ public final class GravityPower implements Power {
 						// otherwise, always inside your own Well, and whenever the ram can't start (waiting, hungry, in water, riding)
 					} else if (ready(player, CRUSH) || ownWell(player) != null) {
 						// straight out of a parry (the special cancel) it starts half charged (the client's bar asks Tempo.skipped too)
-						state.crushFrom = player.level().getGameTime() - com.jaymospowers.combat.Tempo.skip(player, CRUSH_FULL_CHARGE);
+						state.crushFrom = player.level().getGameTime() - 0;
 						player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.5F, 1.6F);
 					}
 				} else if (state.crushFrom >= 0) {
@@ -1856,7 +1855,6 @@ public final class GravityPower implements Power {
 	private static void toggleWeightless(ServerPlayer player, State state) {
 		if (player.getAttached(WEIGHTLESS_ON) != null) {
 			endWeightless(player, state, WEIGHTLESS_EARLY_COOLDOWN);
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		if (!ready(player, WEIGHTLESS)) {
@@ -1866,7 +1864,6 @@ public final class GravityPower implements Power {
 		setWeightless(player, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.6F);
 		player.level().sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 0.1, player.getZ(), 12, 0.4, 0.05, 0.4, 0.02);
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	private static void endWeightless(ServerPlayer player, State state, int cooldown) {

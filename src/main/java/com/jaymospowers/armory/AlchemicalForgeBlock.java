@@ -3,7 +3,7 @@ package com.jaymospowers.armory;
 import com.jaymospowers.alchemy.hunter.Pastes;
 import com.jaymospowers.alchemy.oil.OilSashItem;
 import com.jaymospowers.alchemy.toxic.Toxicity;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;

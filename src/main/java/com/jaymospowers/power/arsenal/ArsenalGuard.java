@@ -1,9 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Guard;
-import com.jaymospowers.combat.Stagger;
-import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Mortality;
@@ -176,14 +173,12 @@ public final class ArsenalGuard {
 		// F with Sneak or Sprint held, with something kept: the release opens
 		state.releaseUntil = (player.isShiftKeyDown() || player.isSprinting()) && state.stored > 0.0F ? now + RELEASE_TICKS : -1L;
 		player.setAttached(GUARD, true);
-		Guard.showPower(player, now, PARRY_TICKS, state.readyAt);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.15F, 1.9F);
 	}
 
 	private static void lower(ServerPlayer player, State state) {
 		state.up = false;
 		player.removeAttached(GUARD);
-		Guard.hidePower(player);
 	}
 
 	/** The rift on the forearms: void motes where the hands are. */
@@ -217,7 +212,6 @@ public final class ArsenalGuard {
 		boolean ready = now >= state.readyAt;
 		if (state.releaseUntil < 0L && ready && held <= PARRY_TICKS && (attacker != null || shot)) {
 			state.readyAt = now + PARRY_COOLDOWN;
-			Guard.showPower(player, state.start, PARRY_TICKS, state.readyAt);
 			if (held < SLIVER_TICKS) {
 				sliver(level, player, attacker, direct, shot);
 			} else {
@@ -269,8 +263,6 @@ public final class ArsenalGuard {
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle() : away.normalize();
 		attacker.push(away.x * 1.4, 0.35, away.z * 1.4);
 		attacker.needsSync = true;
-		Stagger.stagger(level, attacker, player, player.position(), 2.0F, 0);
-		Guard.cue(player, attacker, true);
 		MagicFx.blast(level, at, 1.0F + damage * 0.05F, MagicFx.VOID_COLOR);
 		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 16 + (int)damage, 0.3, 0.3, 0.3, 0.1);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9F, 0.5F);
@@ -286,13 +278,10 @@ public final class ArsenalGuard {
 			double shove = perfect ? SHOVE : SHOVE * 0.5;
 			attacker.push(away.x * shove, 0.2, away.z * shove);
 			attacker.needsSync = true;
-			Stagger.stagger(level, attacker, player, player.position(), perfect ? 1.5F : 1.0F, 0);
 		}
 		if (perfect) {
 			Feathers.refund(player, 4);
 		}
-		Tempo.riposteReady(player, RIPOSTE_TICKS);
-		Guard.cue(player, attacker, perfect);
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.7));
 		MagicFx.ring(level, at, perfect ? 1.2F : 0.8F, MagicFx.VOID_COLOR);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.5F, perfect ? 1.8F : 1.4F);
@@ -301,8 +290,6 @@ public final class ArsenalGuard {
 
 	/** The red sliver: the portal closes on the attacker (its arm off, or the whole of it gone into the void). */
 	private static void sliver(ServerLevel level, ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Entity direct, boolean shot) {
-		Tempo.riposteReady(player, RIPOSTE_TICKS);
-		Guard.cue(player, attacker, true);
 		Feathers.refund(player, 6);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.35F, 1.9F);
 		if (shot || attacker == null) {
@@ -317,7 +304,6 @@ public final class ArsenalGuard {
 		Vec3 at = attacker.position().add(0.0, attacker.getBbHeight() * 0.5, 0.0);
 		if (Mortality.boss(attacker)) {
 			// too much of it for the rift: it only reels
-			Stagger.stagger(level, attacker, player, player.position(), 2.5F, 0);
 			MagicFx.ring(level, at, attacker.getBbWidth() + 1.0F, MagicFx.VOID_COLOR);
 			return;
 		}
@@ -333,7 +319,6 @@ public final class ArsenalGuard {
 		}
 		if (attacker instanceof Player || !(attacker instanceof Mob)) {
 			// a player is never swallowed: it reels instead
-			Stagger.stagger(level, attacker, player, player.position(), 2.0F, 0);
 			return;
 		}
 		swallow(level, player, attacker);

@@ -1,6 +1,5 @@
 package com.jaymospowers.client.mixin;
 
-import com.jaymospowers.client.combat.FightingClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,7 @@ abstract class CombatHotbarKeysMixin {
 	@WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/entity/player/Inventory;setSelectedSlot(I)V"), require = 0)
 	private void jaymospowers$numbersInCombat(Inventory inventory, int slot, Operation<Void> original) {
-		if (!FightingClient.active()) {
+		if (!com.jaymospowers.client.fight.FightModeClient.active()) {
 			original.call(inventory, slot);
 		}
 	}

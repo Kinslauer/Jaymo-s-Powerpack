@@ -84,13 +84,6 @@ public final class ChronoDecoyClient {
 			SKIPS.clear();
 			NEAR_MISSES.clear();
 		});
-		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.combat.NearMiss.Ghost.TYPE, (payload, context) -> context.client().execute(() -> {
-			ClientLevel level = context.client().level;
-			if (level != null) {
-				NEAR_MISSES.put(payload.owner(), new Copies(List.of(new Vec3(payload.x(), payload.y(), payload.z())), List.of(payload.yaw()),
-					level.getGameTime() + payload.life()));
-			}
-		}));
 	}
 
 	private static void render(LevelRenderContext context, Int2ObjectMap<Copies> byOwner, int rgb) {

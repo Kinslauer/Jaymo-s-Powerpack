@@ -83,7 +83,7 @@ public final class PunchClient {
 	 */
 	public static boolean claims(final Minecraft minecraft, final Player player) {
 		final HitResult hit = minecraft.hitResult;
-		if (hit != null && hit.getType() == HitResult.Type.BLOCK || com.jaymospowers.client.finisher.FinisherClient.aimingAtHelpless(minecraft)) {
+		if (hit != null && hit.getType() == HitResult.Type.BLOCK || false) {
 			return false;
 		}
 		if (player.isShiftKeyDown() && NanoAttachments.get(player).feature(NanoFeatures.KINETIC)
@@ -104,7 +104,7 @@ public final class PunchClient {
 
 	/** A plain left hold is something else's for {@code player}: combat mode's heavy blow, or another power's left hold. */
 	static boolean secondary(final Player player) {
-		return com.jaymospowers.client.combat.FightingClient.active() || com.jaymospowers.core.Powers.of(player) != null;
+		return com.jaymospowers.client.fight.FightModeClient.active() || com.jaymospowers.core.Powers.of(player) != null;
 	}
 
 	/** Whether your long punch or barrage has the left hold right now (other left holds stand aside). */

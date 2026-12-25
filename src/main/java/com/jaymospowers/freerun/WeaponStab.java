@@ -1,7 +1,7 @@
 package com.jaymospowers.freerun;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.Ledge;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;

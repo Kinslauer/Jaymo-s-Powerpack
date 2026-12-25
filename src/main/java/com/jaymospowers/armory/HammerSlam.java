@@ -1,27 +1,21 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.UltimateFilm;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,28 +23,18 @@ import org.jspecify.annotations.Nullable;
  * rightclick should animate swinging down from overhead like the better combat swing".
  * <ul>
  * <li>While charging, the hammer is held up over your head (the trident's raised arm, not the bow's draw).</li>
- * <li>Let go with a full charge and Better Combat's own two-handed slam plays (the same swing as the warhammer's
- * left-click), for you in first and third person and for everyone who can see you. The smash itself (WeaponMod's
- * blast, knockback, cooldown) lands when the hammer comes down, {@link #IMPACT} ticks later, not on the release.</li>
+ * <li>Let go with a full charge and WeaponMod's own smash goes off (Better Combat's two-handed slam over it went with
+ * Better Combat, 2026-12-25; the new fight's own clip comes with the hammers).</li>
  * <li>Andy: "it should gain the parry while on cooldown." While the smash is cooling down, right click raises the
  * weapon guard instead ({@code combat/Guard}: block, parry windows, feathers), drawn as a guard, and letting go does
  * nothing. Which one a raise is gets decided by the server as it starts ({@link #GUARD}, synced to everyone), so
  * the cooldown running out mid-guard doesn't turn it into a smash.</li>
  * </ul>
- * Without Better Combat the smash is WeaponMod's own, at once. Players only: a mob's smash is left as it was.
- * Hooked in by mixin/WeaponModWarhammerMixin (the smash), WeaponModMeleeUseMixin (use, pose, release),
+ * Players only: a mob's smash is left as it was.
+ * Hooked in by mixin/WeaponModMeleeUseMixin (use, pose, release),
  * HammerChargeBlockMixin (no block while charging) and client HammerPoseMixin/HammerFirstPersonMixin (the poses).
  */
 public final class HammerSlam {
-	/** Better Combat's swing, the one its hammer preset (and so the warhammer's left-click) uses. */
-	public static final String ANIMATION = "bettercombat:two_handed_slam";
-	/** How long the slam lasts (ticks) and how far through it the head comes down. */
-	public static final float LENGTH = 14.0F, UPSWING = 0.5F;
-	/** Ticks from letting go to the smash: the downswing's hit. */
-	public static final int IMPACT = Math.round(LENGTH * UPSWING);
-	/** Played on release, before the blast's own boom. */
-	private static final Identifier WHOOSH = Identifier.fromNamespaceAndPath("bettercombat", "hammer_slam");
-
 	/** WeaponMod's smash cooldown (ticks from the last smash), as its MeleeCompWarhammer counts it. */
 	public static final int SMASH_COOLDOWN = 400;
 
@@ -59,12 +43,6 @@ public final class HammerSlam {
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	private static final @Nullable MethodHandle LAST_SMASH = lastSmash();
-
-	private static final boolean BETTER_COMBAT = FabricLoader.getInstance().isModLoaded("bettercombat")
-		&& FabricLoader.getInstance().isModLoaded("player_animation_library");
-
-	/** Plays the slam on the local player (set by the client; Better Combat never echoes your own swing back to you). */
-	public static @Nullable Consumer<Player> localSwing;
 
 	private HammerSlam() {
 	}
@@ -134,35 +112,5 @@ public final class HammerSlam {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return null;
 		}
-	}
-
-	/**
-	 * WeaponMod's smash is about to go off on {@code entity}. Returns true if it's taken over here: the slam swings, and
-	 * {@code smash} (WeaponMod's own) runs on the server when the hammer lands.
-	 */
-	public static boolean slam(ItemStack stack, Level level, LivingEntity entity, Runnable smash) {
-		if (!BETTER_COMBAT || !(entity instanceof Player player)) {
-			return false;
-		}
-		if (level.isClientSide()) {
-			Consumer<Player> swing = localSwing;
-			if (swing != null) {
-				swing.accept(player);
-			}
-			return true;
-		}
-		if (!(player instanceof ServerPlayer server)) {
-			return false;
-		}
-		HammerSlamBc.broadcast(server);
-		BuiltInRegistries.SOUND_EVENT.getOptional(WHOOSH).ifPresent(sound ->
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, player.getSoundSource(), 1.0F, 0.9F));
-		UltimateFilm.later(server, IMPACT, p -> {
-			// still there, still holding the hammer that was swung
-			if (p.isAlive() && p.level() == level && p.getMainHandItem() == stack && !stack.isEmpty()) {
-				smash.run();
-			}
-		});
-		return true;
 	}
 }

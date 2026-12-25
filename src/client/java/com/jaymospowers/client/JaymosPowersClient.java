@@ -84,7 +84,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (Z Fighter beat sheet V1) the demons' country: the dark at the edges, and the chant as you cross
 		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
-		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.menu.MinimapHud.init();
 		// Ember's Atlas's minimap in the top-left corner pushes the badge rail down under it
 		EmbersAtlasHud.init();
@@ -154,14 +153,12 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.WoundMarksLayer.register();
 		// a blunt blow's x-ray through the body (XRayHits)
 		com.jaymospowers.client.wounds.XRayLayer.register();
-		com.jaymospowers.client.combat.HitShareClient.register();
 		// (medieval picks) webbed up: the wrap everyone sees, the strands across your own view
 		com.jaymospowers.client.power.web.WebbedLook.register();
 		com.jaymospowers.client.power.web.WebbedView.register();
 		// jump, sneak, a walk key or a swing at nothing struggles against any hold
 		StruggleKeys.register();
 		// (a clash of blows: the attack key held mashes steadily)
-		com.jaymospowers.client.combat.BlowClashHold.register();
 		com.jaymospowers.client.blood.Flies.register();
 		com.jaymospowers.client.blood.BloodScreen.init();
 		com.jaymospowers.client.blood.WeaponDrips.register();
@@ -184,50 +181,25 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.implant.ImplantClient.register();
 		// (0.18.71) a bolas' cord on a tripped body's legs
 		com.jaymospowers.client.wounds.TrippedPose.register();
-		com.jaymospowers.client.finisher.FinisherPose.register();
 		// the execution camera's cuts round an execution (yours, or one done to you)
-		com.jaymospowers.client.finisher.ExecutionCamera.register();
-		com.jaymospowers.client.finisher.FinisherClient.register();
 		// (Andy, 2026-12-17) kill and spare: Shift + left click kills, Shift + right click spares
-		com.jaymospowers.client.finisher.TakedownsClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
-		// (Andy's KingdomCome picks) flicking the weapon's side while locked on; its star hangs off the lock's dot
-		com.jaymospowers.client.combat.FlickStanceClient.init();
-		com.jaymospowers.client.combat.GuardLineScroll.init();
 		// the speedster's Slow time and Mark keys (lost in a merge, put back)
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
-		com.jaymospowers.client.combat.GuardClient.init();
-		com.jaymospowers.client.combat.FieryCombatClient.init();
-		com.jaymospowers.client.combat.PostureBar.init();
-		com.jaymospowers.client.combat.GrappleClient.init();
-		com.jaymospowers.client.combat.HiltLockClient.init();
-		com.jaymospowers.client.combat.GuardKeyClient.init();
-		com.jaymospowers.client.combat.GroundStabClient.init();
-		com.jaymospowers.client.combat.WeaponThrowClient.init();
-		com.jaymospowers.client.combat.CritPunchClient.init();
-		com.jaymospowers.client.combat.IncomingBlowsClient.init();
-		com.jaymospowers.client.combat.SwingArcClient.init();
-		com.jaymospowers.client.combat.BladeBindClient.init();
-		// (Andy, 2026-12-12) a danger sense's edge cue: the white flash and lightning, for Web and Chrono
-		com.jaymospowers.client.combat.IncomingBlowsClient.sense = player -> Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)
-			|| Powers.has(player, com.jaymospowers.power.chrono.ChronoPower.INSTANCE);
-		com.jaymospowers.client.combat.CrowdTurnClient.init();
-		com.jaymospowers.client.combat.TellGlintParticle.register(); // (0.20.4)
+		// (2026-12-25) combat mode, the first module of the new fight, and F for the powers' own guards while the fight is rebuilt
+		com.jaymospowers.client.fight.FightModeClient.init();
+		com.jaymospowers.client.fight.GuardKeyClient.init();
 		com.jaymospowers.client.tundra.SnowMote.register();
 		com.jaymospowers.client.tundra.TundraGrass.register();
-		com.jaymospowers.client.combat.ShieldBangClient.init();
 		com.jaymospowers.client.body.BodyClient.init();
-		com.jaymospowers.client.combat.ShoveClient.init();
-		com.jaymospowers.client.combat.BashClient.init();
-		com.jaymospowers.client.combat.NetheriteShieldRenderer.init(); // (medieval picks) the netherite shield and its trims
-		com.jaymospowers.client.combat.BronzeRoundShieldRenderer.init(); // Pillared bronze dished round shield with realm sigil
+		com.jaymospowers.client.gear.shield.NetheriteShieldRenderer.init(); // (medieval picks) the netherite shield and its trims
+		com.jaymospowers.client.gear.shield.BronzeRoundShieldRenderer.init(); // Pillared bronze dished round shield with realm sigil
 		com.jaymospowers.client.collide.CollisionsClient.init();
-		com.jaymospowers.client.combat.ClashFxClient.init();
 		com.jaymospowers.client.fx.MagicFxClient.init();
 		com.jaymospowers.client.power.zfighter.RaceHoldClient.register();
 		com.jaymospowers.client.power.ember.EmberKindleClient.init();
@@ -261,13 +233,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.15.148) the flail's chain and ball, the whip's lash
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
-		com.jaymospowers.client.armory.HammerSlamClient.init();
 		// a Better Combat swing thrown as a blow of the string, on your own player
-		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (the Within) the string editor, opened at the realm's weapon rack
-		com.jaymospowers.client.combat.WithinEditorScreen.register();
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.within.WithinFoes.SHADOW,
-			com.jaymospowers.client.combat.WithinShadowRenderer::new);
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys
@@ -355,7 +322,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		PowerControls.register();
 
 		ScreenShake.init();
-		com.jaymospowers.client.combat.TurnLockClient.init();
 		BlindedHud.init();
 		com.jaymospowers.client.sound.Blasts.init();
 		com.jaymospowers.client.blast.BlastFx.init();
@@ -368,8 +334,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
-		com.jaymospowers.client.combat.FightingClient.init();
-		com.jaymospowers.client.combat.HeavyHoldClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
@@ -384,15 +348,12 @@ public class JaymosPowersClient implements ClientModInitializer {
 		SlingPose.init();
 		com.jaymospowers.client.limbs.LimbPose.init();
 		PerchClient.init();
-		com.jaymospowers.client.stamina.DodgeClient.init();
 		// (Andy, 2026-12-16) moves that read the sprint key work while running: sprint is off Left Ctrl
 		Running.init();
 		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
-		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
 		SneakZoom.init();
 		com.jaymospowers.client.stamina.FeathersHud.init();
-		com.jaymospowers.client.combat.BlowTooltips.init();
 		JeiCheats.init();
 		EmfCompat.init();
 		com.jaymospowers.client.compat.FreshAnimationsEnderman.init();
@@ -421,7 +382,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.jump.PowerJumpClient.init();
 		com.jaymospowers.client.jump.SteamThrustClient.init();
 		com.jaymospowers.client.jump.BulletJumpClient.init();
-		com.jaymospowers.client.jump.EnemyStepClient.init();
 		com.jaymospowers.client.moving.AutoWalk.init();
 		StanceScroll.init();
 		ProneTransition.init();
@@ -455,9 +415,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.19.49) a dead player's body still wears their costume (Kitchen's corpse)
 		com.jaymospowers.client.costume.CorpseCostumeClient.init();
 		com.jaymospowers.client.rig.RigClient.init();
-		HitStopClient.init();
 		// AAA polish: the white flash, the light hold, the finishing push, the music in a fight, the warm-up
-		com.jaymospowers.client.combat.HitWeightClient.init();
 		com.jaymospowers.client.sound.MusicFilter.init();
 		com.jaymospowers.client.Warmup.init();
 		// a screen effect that failed to build is tried again after each resource reload
@@ -504,7 +462,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.14.3) freerunning: after the powers' own tick (a web slinger's parkour goes first) and the ledge grab's
 		com.jaymospowers.client.freerun.FreerunClient.init();
 		com.jaymospowers.client.freerun.CoreMotionClient.init();
-		com.jaymospowers.client.combat.KatanaFormsClient.init();
 		com.jaymospowers.client.freerun.moves.RunMovesClient.init();
 		com.jaymospowers.client.freerun.moves.AimGlideClient.init();
 		com.jaymospowers.client.freerun.CameraFollow.init();
@@ -637,7 +594,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		boolean hushed = power != null && com.jaymospowers.client.power.resonance.ResonanceHushClient.silenced(player);
 		seized |= hushed;
 		// a prompted finisher's keys are its answers, not abilities
-		seized |= com.jaymospowers.client.finisher.PromptClient.seizes(player);
+		seized |= false;
 		// report ability key changes (a key held while a screen opens counts as released)
 		for (PowerKey key : PowerKey.values()) {
 			// a locked ability's key does nothing here; the server still says it's locked when it's pressed

@@ -102,7 +102,7 @@ public final class WebOrganic {
 					return;
 				}
 				// straight out of a parry the net starts half spun, as the Web Shot does
-				long from = now - Math.round(WebPower.SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+				long from = now - Math.round(WebPower.SHOT_CHARGE_TICKS * (1.0F - 1.0F));
 				PRESSES.put(player.getUUID(), new Press(SNARE, now, from, -1));
 				level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.4F, 1.7F);
 			}
@@ -153,7 +153,6 @@ public final class WebOrganic {
 		LivingEntity target = (LivingEntity)aimed;
 		WebPower.shotCooldown(player, now + SNATCH_COOLDOWN);
 		player.causeFoodExhaustion(SNATCH_HUNGER);
-		com.jaymospowers.combat.HitStreak.kept(player);
 		Vec3 grip = target.getEyePosition().add(0.0, -target.getBbHeight() * 0.3, 0.0);
 		WebPower.showLine(player, new WebLine(WebLine.YANK, grip, target.getId()), 6);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.9F, 1.7F);
@@ -198,7 +197,6 @@ public final class WebOrganic {
 		}
 		WebPower.shotCooldown(player, now + Mth.lerpInt(charge, SNARE_COOLDOWN_MIN, SNARE_COOLDOWN_MAX));
 		player.causeFoodExhaustion(SNARE_HUNGER + SNARE_HUNGER_CHARGED * charge);
-		com.jaymospowers.combat.HitStreak.kept(player);
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		// the net opening as it goes

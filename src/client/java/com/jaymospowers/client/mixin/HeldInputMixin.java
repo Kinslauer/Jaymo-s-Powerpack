@@ -1,7 +1,6 @@
 package com.jaymospowers.client.mixin;
 
 import com.jaymospowers.client.HeldInput;
-import com.jaymospowers.client.combat.FightingClient;
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -25,7 +24,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldClick(CallbackInfoReturnable<Boolean> cir) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft) || FightingClient.active()
+		if (HeldInput.locksAttack(minecraft) || com.jaymospowers.client.fight.FightModeClient.active()
 			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
 			cir.setReturnValue(false);
 		}
@@ -34,7 +33,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldAttack(boolean down, CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft) || FightingClient.active()) {
+		if (HeldInput.locksAttack(minecraft) || com.jaymospowers.client.fight.FightModeClient.active()) {
 			// Entering combat also aborts a dig started before the switch.
 			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
 				minecraft.gameMode.stopDestroyBlock();
@@ -51,9 +50,9 @@ abstract class HeldInputMixin {
 	 */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$kickUse(CallbackInfo ci) {
-		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)
-			|| com.jaymospowers.client.finisher.TakedownsClient.ownsUse()
-			|| FightingClient.attackHeld()
+		if (false
+			|| false
+			|| false
 			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)
 			|| com.jaymospowers.client.freerun.WeaponStabClient.owns((Minecraft)(Object)this)) {
 			ci.cancel();

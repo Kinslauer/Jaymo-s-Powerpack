@@ -53,6 +53,9 @@ import org.jspecify.annotations.Nullable;
  * flickering as it goes, until only the char is left ({@link com.jaymospowers.combat.SilverSear#GLOW_TICKS}).
  */
 public final class WoundMarksLayer {
+	/** How long a seared cut glows as it cools (ticks). */
+	static final float SEAR_GLOW_TICKS = 160.0F;
+
 	static final RenderStateDataKey<Marked> KEY = RenderStateDataKey.create(() -> "jaymospowers:wound_marks");
 	/** How many fade steps a mark goes through. */
 	static final int STAGES = 4;
@@ -168,7 +171,7 @@ public final class WoundMarksLayer {
 		for (int i = 0; i < heat.length; i++) {
 			WoundMarks.Mark mark = marks.get(i);
 			if (mark.isSeared()) {
-				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / com.jaymospowers.combat.SilverSear.GLOW_TICKS, 0.0F, 1.0F);
+				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / SEAR_GLOW_TICKS, 0.0F, 1.0F);
 			}
 		}
 		int blood = BladeBlood.color(entity);

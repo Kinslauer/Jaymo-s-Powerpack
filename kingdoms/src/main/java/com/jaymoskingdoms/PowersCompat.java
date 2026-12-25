@@ -364,9 +364,9 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no NpcHolster.sheathed", e);
 		}
 		try {
-			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.combat.CombatStance"), "fighting", sig);
+			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.fight.FightMode"), "fighting", sig);
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no CombatStance.fighting", e);
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no FightMode.fighting", e);
 		}
 	}
 
@@ -4900,7 +4900,7 @@ public final class PowersCompat {
 		try {
 			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.combat.ColdHits"), "cold",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.damagesource.DamageSource.class));
-			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "blowNames",
+			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "blowNames",
 				java.lang.invoke.MethodType.methodType(String[].class, net.minecraft.world.item.ItemStack.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' cold hits or weapon blows (older Powers?)", e);
@@ -6596,7 +6596,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code combat.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
+	/** Powers' {@code core.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
 	private static java.lang.invoke.@Nullable MethodHandle barKeys;
 	private static boolean lookedForBarKeys;
 
@@ -6610,7 +6610,7 @@ public final class PowersCompat {
 			lookedForBarKeys = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.BarKeys"), "keys",
+					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.BarKeys"), "keys",
 						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no keys for the skill bar (older Powers?)", e);
@@ -10093,15 +10093,20 @@ public final class PowersCompat {
 		}
 		var lookup = java.lang.invoke.MethodHandles.publicLookup();
 		try {
-			weaponKindOf = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "of",
-				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.WeaponKind"), net.minecraft.world.item.ItemStack.class));
-			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
-			armedKindOf = lookup.findStatic(armed, "kind",
-				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.Armed$Kind"), net.minecraft.world.item.ItemStack.class));
+			weaponKindOf = lookup.findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "of",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.gear.WeaponKind"), net.minecraft.world.item.ItemStack.class));
+			// (2026-12-25: how a weapon is carried moved to gear.WeaponKind with the old fight's rip-out)
+			Class<?> kinds = Class.forName("com.jaymospowers.gear.WeaponKind");
+			armedKindOf = lookup.findStatic(kinds, "carry",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.gear.WeaponKind$Carry"), net.minecraft.world.item.ItemStack.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' weapon kinds (older Powers?)", e);
+		}
+		try {
 			gripTwoHanded = lookup.findStatic(Class.forName("com.jaymospowers.combat.Grip"), "twoHanded",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' weapon kinds or grip (older Powers?)", e);
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no grip switch (out with the old fight, 2026-12-25)", e);
 		}
 	}
 

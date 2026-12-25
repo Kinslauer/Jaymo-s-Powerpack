@@ -276,7 +276,7 @@ public final class WebShooters {
 		}
 		int fluid = load.fluid(hand);
 		boolean nozzle = fluid > 0;
-		int tier = com.jaymospowers.combat.Flourish.tier(player);
+		int tier = 0;
 		boolean saved = nozzle && tier > 0 && player.getRandom().nextFloat() < tier * FLOURISH_SAVE_PER_TIER;
 		player.setAttached(WORN, load.withFluid(hand, nozzle && !saved ? fluid - 1 : fluid).withNozzle(hand, nozzle));
 		Player except = heard ? player : null;

@@ -1,12 +1,10 @@
 package com.jaymospowers.client.compat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.client.stamina.EvadePose;
 import com.jaymospowers.freerun.CoreMotion;
 import com.jaymospowers.freerun.Slide;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
-import com.jaymospowers.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -103,7 +101,7 @@ public final class CoreMotionPal {
 			if (Objects.equals(layer.shown, move)) {
 				if (move != null && move.group().equals("katana")) {
 					// (a heavy held waits at the end of its wind-up)
-					layer.speed.speed = com.jaymospowers.combat.HeavyHold.rate(player);
+					layer.speed.speed = 1.0F;
 				}
 				continue;
 			}
@@ -134,8 +132,8 @@ public final class CoreMotionPal {
 				player.getMainArm() == HumanoidArm.LEFT);
 		}
 		CoreMotion.Clip clip = player.getAttached(CoreMotion.CLIP);
-		if (clip != null && now - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) < clip.until() && clip.animation().getPath().startsWith("katana_form.")
-			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {
+		if (clip != null && now - 0.0F < clip.until() && clip.animation().getPath().startsWith("katana_form.")
+			&& com.jaymospowers.power.darktide.DarktideWeapons.isKatana(player.getMainHandItem())) {
 			return new Move(clip.animation(), "katana", clip.until(), 0, player.getMainArm() == HumanoidArm.LEFT);
 		}
 		WebPose pose = player.getAttached(WebPower.POSE);
@@ -148,34 +146,6 @@ public final class CoreMotionPal {
 			if (flip != null && (!player.onGround() || pose.kind() == WebPose.STAND_BACKFLIP)) {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
 			}
-		}
-		// (Andy's Spirit of Fight pick h1) a heavy blow's hit reaction, their clip for the blow, the part and the side (combat.HitClips)
-		com.jaymospowers.combat.HitClips.Shown hit = com.jaymospowers.combat.HitClips.showing(player);
-		if (hit != null) {
-			Identifier id = Identifier.tryParse(hit.clip());
-			if (id != null) {
-				return new Move(id, "hit", hit.start(), hit.ticks(), false);
-			}
-		}
-		// combat mode's dashes and the evasive (combat.Fighting: the air dash, the forward dodge, the hop out of a stun;
-		// tools/gen_fight_motions.py), picked as each starts
-		com.jaymospowers.combat.Fighting.Dashed dashed = player.getAttached(com.jaymospowers.combat.Fighting.DASHED);
-		if (dashed != null && now - dashed.start() <= com.jaymospowers.combat.Fighting.dashShown(dashed.way())) {
-			return new Move(Identifier.parse(com.jaymospowers.combat.Fighting.dashId(dashed.way())), "fight_dash", dashed.start(),
-				com.jaymospowers.combat.Fighting.dashShown(dashed.way()), false);
-		}
-		// the acrobatic's dash (Dodge#LOOK_LEGENDS): the Legends Core's evade the way it goes, over the dash as it's drawn
-		Dodge.Rolling dodge = EvadePose.legends(player);
-		if (dodge != null) {
-			if (layer.shown != null && layer.shown.group().equals("dodge") && layer.shown.start() == dodge.start()) {
-				// (picked as it started: turning mid-dash doesn't start it over)
-				return layer.shown;
-			}
-			Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
-			double along = forward.x * dodge.x() + forward.z * dodge.z();
-			double side = forward.z * dodge.x() - forward.x * dodge.z();
-			String evade = along > LEGENDS_AHEAD ? "evade_one" : along < -LEGENDS_AHEAD ? "evade_two" : "evade_three";
-			return core(evade, "dodge", dodge.start(), Dodge.drawn(Dodge.DASH), side > 0.0);
 		}
 		// One clip per slide; a long slide (downhill, water skips) hands back to RunPose's own slide pose after it.
 		if (layer.slideSince >= 0 && now - layer.slideSince < Slide.TICKS) {

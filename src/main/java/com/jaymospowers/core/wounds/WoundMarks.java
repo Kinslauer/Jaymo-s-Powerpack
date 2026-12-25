@@ -444,7 +444,7 @@ public final class WoundMarks {
 		int depth = CutDepth.NORMAL, angle = -1;
 		// (a silver blade into what silver burns, or a hot blade into what fire burns: the cut is seared along the same line)
 		boolean seared = kind == Kind.CUT
-			&& (com.jaymospowers.combat.SilverSear.sears(victim, source) || com.jaymospowers.combat.FireSear.sears(victim, source));
+			&& (false || false);
 		if (kind == Kind.CUT) {
 			depth = CutDepth.of(level, source.getWeaponItem());
 			if (source.getEntity() instanceof LivingEntity attacker) {

@@ -4,7 +4,6 @@ import com.jaymospowers.client.KneeBend;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
-import com.jaymospowers.combat.Armed;
 import com.jaymospowers.core.ArmourKind;
 import com.jaymospowers.core.wounds.Downed;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -224,8 +223,8 @@ public final class BodyWeight {
 	/** How heavy {@code player} moves: 1 bare-handed in no armour, more with plate and a great weapon. */
 	private static float weigh(Player player) {
 		float w = 1.0F + ArmourKind.load(player) * ARMOUR_WEIGHT + com.jaymospowers.core.PackWeight.over(player) * OVERLOAD_WEIGHT;
-		Armed.Kind kind = Armed.kind(player.getMainHandItem());
-		if (kind == Armed.Kind.TWO_HAND || kind == Armed.Kind.POLE) {
+		com.jaymospowers.gear.WeaponKind.Carry kind = com.jaymospowers.gear.WeaponKind.carry(player.getMainHandItem());
+		if (kind == com.jaymospowers.gear.WeaponKind.Carry.TWO_HAND || kind == com.jaymospowers.gear.WeaponKind.Carry.POLE) {
 			w += HEAVY_WEAPON;
 		}
 		return Math.min(MAX_WEIGHT, w);
@@ -263,21 +262,7 @@ public final class BodyWeight {
 		if (w == null || avatar.isPassenger || avatar.isFallFlying || avatar.isVisuallySwimming || avatar.swimAmount > 0.0F) {
 			return null;
 		}
-		// (Andy, 2026-11-25, ironing out the dodge) a dodge's dash or roll doesn't drop the weight in one frame: it fades out
-		// as the dodge's pose comes on and back in as it lets go (EvadePose#weightKept); every other pose of ours still
-		// has the whole body
-		com.jaymospowers.client.stamina.EvadePose.Evade roll = avatar.getData(com.jaymospowers.client.stamina.EvadePose.KEY);
-		if (roll == null) {
-			return PoseTakeover.posedOtherwise(avatar) ? null : w;
-		}
-		float kept = com.jaymospowers.client.stamina.EvadePose.weightKept(roll);
-		if (kept <= 0.01F) {
-			return null;
-		}
-		avatar.setData(com.jaymospowers.client.stamina.EvadePose.KEY, null);
-		boolean other = PoseTakeover.posedOtherwise(avatar);
-		avatar.setData(com.jaymospowers.client.stamina.EvadePose.KEY, roll);
-		return other ? null : new Weight(w.lean() * kept, w.squash() * kept, w.tuck() * kept, w.weight(), w.ground(), w.ownView(), kept);
+		return PoseTakeover.posedOtherwise(avatar) ? null : w;
 	}
 
 	/** How far into its stride the walk is, 0 standing to 1 at full speed (on the ground only). */

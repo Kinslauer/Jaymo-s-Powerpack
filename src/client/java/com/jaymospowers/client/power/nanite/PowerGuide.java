@@ -96,7 +96,7 @@ public final class PowerGuide {
 	/** Every power, the ones a crisis opens too (for Tock's card on a power that has just opened). */
 	public static List<Power> everyPower() {
 		final float second = 20.0F;
-		var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+		var guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 		final String wallKey = guard == null ? "F" : key(guard);
 		final String emoteKey = key(NanoInput.EMOTE_KEY);
 		final String suitKey = key(NanoInput.SUIT_KEY);

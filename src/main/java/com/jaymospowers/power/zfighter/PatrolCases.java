@@ -1,6 +1,5 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.combat.Stagger;
 import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Karma;
@@ -597,7 +596,6 @@ public final class PatrolCases {
 			}
 			if (c.surprise) {
 				c.surprise = false;
-				Stagger.stagger(level, entity, source.getEntity() instanceof LivingEntity by ? by : null, source.getSourcePosition(), 1.0F, 0);
 			} else if (!c.confronted && !c.framed && source.getEntity() instanceof LivingEntity by) {
 				// struck before anyone walked in: no running now, he fights back
 				c.confronted = true;

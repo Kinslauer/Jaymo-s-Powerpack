@@ -33,20 +33,20 @@ abstract class FirstPersonModelMountedHandsMixin {
 	private boolean jaymospowers$mounted(boolean original, ItemStack main, ItemStack off) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return original || player != null && player.isPassenger() && (!main.isEmpty() || !off.isEmpty())
-			|| com.jaymospowers.client.combat.SpearCouch.spear(main) || com.jaymospowers.client.combat.SpearCouch.spear(off)
+			|| false || false
 			|| vanillaHands(main, off);
 	}
 
 	@ModifyReturnValue(method = "hideArmsAndItems(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z",
 		at = @At("RETURN"), remap = false, require = 0)
 	private boolean jaymospowers$spearHidesBodyArms(boolean original, LivingEntity entity, ItemStack main, ItemStack off) {
-		return original || com.jaymospowers.client.combat.SpearCouch.spear(main) || com.jaymospowers.client.combat.SpearCouch.spear(off)
+		return original || false || false
 			|| vanillaHands(main, off);
 	}
 
 	private static boolean vanillaHands(ItemStack main, ItemStack off) {
 		// (and while your blow is drawn across the view by the hands pass: client.combat.SwingArcClient)
-		return com.jaymospowers.combat.ShieldCraft.vanillaHeld(main) || com.jaymospowers.combat.ShieldCraft.vanillaHeld(off)
-			|| com.jaymospowers.client.combat.SwingArcClient.active(Minecraft.getInstance().player);
+		return com.jaymospowers.gear.shield.NetheriteShield.isShield(main) || com.jaymospowers.gear.shield.NetheriteShield.isShield(off)
+			|| false;
 	}
 }

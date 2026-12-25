@@ -1,6 +1,6 @@
 package com.jaymospowers.test;
 
-import com.jaymospowers.combat.CombatStance;
+import com.jaymospowers.fight.FightMode;
 import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.Inside;
@@ -96,7 +96,7 @@ public final class NaniteSmashElytraRodTests {
 		ground(helper);
 		final ServerPlayer player = host(helper, new BlockPos(3, 2, 3));
 		takeIn(player, new ItemStack(Items.MACE));
-		player.setAttached(CombatStance.MODE, true); // (mid-fight: combat mode stops hands digging, not this)
+		player.setAttached(FightMode.MODE, true); // (mid-fight: combat mode stops hands digging, not this)
 		player.setShiftKeyDown(true);
 		final LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(3, 2, 5));
 		final LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 2, 3));

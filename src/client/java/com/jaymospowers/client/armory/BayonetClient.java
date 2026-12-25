@@ -1,6 +1,5 @@
 package com.jaymospowers.client.armory;
 
-import com.jaymospowers.armory.BayonetClash;
 import com.jaymospowers.armory.TaczFlintlocks;
 import com.jaymospowers.client.LockOnClient;
 import java.lang.reflect.Method;
@@ -15,9 +14,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The bayonet musket on this side (Andy, 2026-12-09: "melee key thrust and left click stabs when empty", "adapt it to the
  * combat mode strings when empty and locked"). TaCZ's melee key thrusts with the blade as its own melee does. With the
- * musket empty, the click no longer dry-fires ({@code TaczShootKeyMixin}): locked on in combat mode it throws Combo
- * Clash's string ({@link BayonetClash}, whose moves are played here as the gun's own first-person clips), and otherwise
- * it thrusts as the melee key does. Loaded, the click fires as ever. TaCZ is reached by reflection.
+ * musket empty, the click no longer dry-fires ({@code TaczShootKeyMixin}): it thrusts as the melee key does (the string
+ * it threw locked on went with the old fight, 2026-12-25). Loaded, the click fires as ever. TaCZ is reached by reflection.
  */
 public final class BayonetClient {
 	/** Ticks between two click thrusts (TaCZ keeps its own melee cooldown as well). */
@@ -31,14 +29,13 @@ public final class BayonetClient {
 	}
 
 	public static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(BayonetClash.Stab.TYPE, (payload, context) -> play(context.player(), payload.state()));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (gap > 0) {
 				gap--;
 			}
 		});
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
-			if (clicks <= 0 || !BayonetClash.empty(player.getMainHandItem()) || stringLocked()) {
+		ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, (minecraft, player, clicks) -> {
+			if (clicks <= 0 || !empty(player.getMainHandItem())) {
 				return false;
 			}
 			if (gap <= 0) {
@@ -49,26 +46,15 @@ public final class BayonetClient {
 		});
 	}
 
-	/** Whether the empty musket's click is the string: a fight's lock held in combat mode. */
-	public static boolean stringLocked() {
-		return LockOnClient.locked() != null && !com.jaymospowers.client.combat.FightingClient.off();
-	}
-
-	/** Whether the click with what's in hand is the musket's own, not the string's (for {@code FightingClient#yieldsAttack}). */
-	public static boolean ownsAttack(LocalPlayer player) {
-		ItemStack held = player.getMainHandItem();
-		return TaczFlintlocks.bayonetMetal(held) != null && (!BayonetClash.empty(held) || !stringLocked());
-	}
-
 	/** Whether TaCZ's shoot key should be left alone this tick: an empty bayonet musket in hand (its click stabs instead). */
 	public static boolean holdsFire() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && BayonetClash.empty(player.getMainHandItem());
+		return player != null && empty(player.getMainHandItem());
 	}
 
-	/** Whether Better Combat's swing on yourself should be left out: the musket's own first-person clip stands in for it. */
-	public static boolean firstPersonClip(LocalPlayer player) {
-		return TaczFlintlocks.bayonetMetal(player.getMainHandItem()) != null && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+	/** Whether {@code stack} is a bayonet musket with nothing loaded. */
+	static boolean empty(ItemStack stack) {
+		return TaczFlintlocks.bayonetMetal(stack) != null && com.jaymospowers.armory.TaczGuns.ammo(stack) <= 0;
 	}
 
 	private static void look() {
@@ -101,22 +87,4 @@ public final class BayonetClient {
 		}
 	}
 
-	/** Plays the held gun's first-person melee state {@code state} (the string's moves; the server deals the blows). */
-	private static void play(LocalPlayer player, String state) {
-		look();
-		if (player == null || getGunDisplay == null || stateMachine == null || trigger == null) {
-			return;
-		}
-		try {
-			Optional<?> display = (Optional<?>)getGunDisplay.invoke(null, player.getMainHandItem());
-			if (display.isPresent()) {
-				Object machine = stateMachine.invoke(display.get());
-				if (machine != null) {
-					trigger.invoke(machine, state);
-				}
-			}
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			// (no clip: the blow still lands)
-		}
-	}
 }

@@ -1,6 +1,5 @@
 package com.jaymospowers.power.gravity;
 
-import com.jaymospowers.combat.Stagger;
 import com.jaymospowers.core.fx.EarthFx;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
@@ -366,7 +365,6 @@ public final class GravityEarthOrders {
 			foe.syncVelocity = true;
 			if (foe.getAttributeValue(Attributes.ARMOR) >= CABLE_HEAVY_ARMOUR) {
 				// heavy armour: the yank takes it off its feet
-				Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 			}
 			EarthFx.cable(level, hand, foe.getBoundingBox().getCenter(), 6);
 			EarthFx.metalBlast(level, foe.getBoundingBox().getCenter(), 0.6F);

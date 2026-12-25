@@ -500,7 +500,7 @@ public final class WebTendrils {
 		}
 		if (player.level().getEntity(grips.get(hand)) instanceof com.jaymospowers.core.BlockCluster chunk && reached(player, hand)) {
 			// straight out of a parry (the special cancel) the chunk is already half hauled back
-			long start = player.level().getGameTime() - Math.round(CROSS_WINDUP * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+			long start = player.level().getGameTime() - Math.round(CROSS_WINDUP * (1.0F - 1.0F));
 			CROSSES.put(player.getUUID(), new Cross(hand, chunk.getId(), start));
 			// the weight of it, dragged back
 			ServerLevel level = player.level();
@@ -791,7 +791,6 @@ public final class WebTendrils {
 		}
 		if (target instanceof LivingEntity living) {
 			// grabbed from mid-air, it's hauled up into your air combo (hit it out of the grip)
-			com.jaymospowers.mortal.AirCombo.pullUp(player, living, false);
 		}
 	}
 

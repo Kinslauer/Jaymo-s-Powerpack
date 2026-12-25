@@ -3,7 +3,6 @@ package com.jaymospowers.client.fishing;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.FirstPersonArms;
 import com.jaymospowers.client.armory.TaczFirstPerson;
-import com.jaymospowers.client.combat.GuardHold;
 import com.jaymospowers.fishing.HookBait;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -117,7 +116,7 @@ public final class HoldMyItems {
 			|| player.fishing != null || player.isUsingItem() || FishingRealClient.fighting(player)) {
 			return false;
 		}
-		if (FirstPersonArms.carrySink() > 0.0F || GuardHold.holds(player, InteractionHand.MAIN_HAND, rod)) {
+		if (FirstPersonArms.carrySink() > 0.0F || false) {
 			return false;
 		}
 		for (BooleanSupplier busy : YIELDS) {

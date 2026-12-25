@@ -123,10 +123,6 @@ public final class LimbUse {
 			// (0.18.82) a wooden or iron limb stands in for it, weaker (0 when there's none)
 			return com.jaymospowers.core.Prosthetics.strength(entity, Breaks.limb(part));
 		}
-		if (com.jaymospowers.boxing.PressurePoints.numb(entity, part)) {
-			// a pressure point struck: dead for a while, not broken
-			return 0.0F;
-		}
 		if (!Breaks.isBroken(entity, part) || Adrenaline.active(entity)) {
 			// (0.20.110) on adrenaline a broken limb works as a sound one
 			return SOUND;

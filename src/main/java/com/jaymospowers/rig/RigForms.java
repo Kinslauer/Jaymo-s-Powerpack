@@ -1,6 +1,5 @@
 package com.jaymospowers.rig;
 
-import com.jaymospowers.core.HitStop;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.Shakes;
 import java.util.ArrayList;
@@ -239,7 +238,6 @@ public final class RigForms {
 				target.syncVelocity = true;
 			}
 			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.4F, RigActives.FLAME_HOT);
-			HitStop.hit(player, target, 2);
 		} else {
 			MagicFx.stroke(level, from, end, 0.25F, RigActives.FLAME_COLOR);
 		}
@@ -294,7 +292,6 @@ public final class RigForms {
 				target.syncVelocity = true;
 			}
 			MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigActives.FLAME_HOT);
-			HitStop.hit(player, target, 3);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.9F, 0.8F);
 		} else {
 			BlockHitResult block = level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -406,7 +403,6 @@ public final class RigForms {
 				target.setDeltaMovement(dir.scale(0.4).add(0.0, 0.2, 0.0));
 				target.syncVelocity = true;
 				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.5F, RigActives.FLAME_HOT);
-				HitStop.hit(player, target, 3);
 				break;
 			}
 		}

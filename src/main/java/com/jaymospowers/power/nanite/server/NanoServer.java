@@ -268,7 +268,7 @@ public final class NanoServer {
 		});
 
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Disguise.TYPE, (payload, context) -> disguise(context.player(), payload.pos()));
-		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Action.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> action(context.player(), payload.action())));
+		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Action.TYPE, (payload, context) -> action(context.player(), payload.action()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.PickupSet.TYPE, (payload, context) ->
 			context.player().setAttached(NanoAttachments.PICKUP, payload.filter()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Toggle.TYPE, (payload, context) -> toggle(context.player(), payload.feature(), payload.on()));
@@ -999,7 +999,7 @@ public final class NanoServer {
 	 * player is told what it takes) when there isn't enough.
 	 */
 	public static boolean spend(final ServerPlayer player, float cost) {
-		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
+		cost = cost; // a linked ability costs less
 		if (cost <= 0.0F || !EnergyRules.fair(player)) {
 			return true;
 		}

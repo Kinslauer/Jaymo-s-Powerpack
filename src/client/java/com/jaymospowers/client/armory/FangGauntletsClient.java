@@ -4,7 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.Armory;
 import com.jaymospowers.baubles.HandPlace;
 import com.jaymospowers.boxing.BoxingGear;
-import com.jaymospowers.boxing.OffhandPunch;
 import com.jaymospowers.boxing.Wrists;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
@@ -79,6 +78,9 @@ import org.jspecify.annotations.Nullable;
  * none with its hand open. Everyone's, NPCs' too (any humanoid body, the MCA look included).
  */
 public final class FangGauntletsClient {
+	/** How far down the arm the elbow is (model units), for gear that turns with a bent forearm. */
+	static final float ELBOW = 5.0F;
+
 	// ===== the knobs ================================================================================================
 	/**
 	 * The base gauntlet's sleeve (Gallant's 4x6x4, round the fist): from this far down the arm (pixels below the shoulder
@@ -189,7 +191,7 @@ public final class FangGauntletsClient {
 		if (boxing >= 0) {
 			return boxing + 2;
 		}
-		int knuckle = OffhandPunch.knuckles(stack);
+		int knuckle = com.jaymospowers.boxing.BoxingKit.knuckles(stack);
 		if (knuckle >= 0) {
 			return KNUCKLES + knuckle;
 		}
@@ -201,7 +203,7 @@ public final class FangGauntletsClient {
 
 	/** The kind a piece held in the main hand puts on an empty off hand too: a pair's (not the Rimeclaw's or the Glass Gauntlet's, one piece each). */
 	private static int pairKind(ItemStack main, int kind) {
-		return OffhandPunch.oneHand(main) ? 0 : kind;
+		return com.jaymospowers.boxing.BoxingKit.oneHand(main) ? 0 : kind;
 	}
 
 	/** The kinds worn on the main hand's arm and the off hand's: the off hand's own piece, else a pair in the main hand while it's empty. */
@@ -216,8 +218,8 @@ public final class FangGauntletsClient {
 	 */
 	private static int[] heldKinds(Player player) {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
-		int mainHeld = OffhandPunch.wornHeld(player, main) ? wornKind(main) : 0;
-		return new int[] {mainHeld, OffhandPunch.wornHeld(player, off) ? wornKind(off) : off.isEmpty() ? pairKind(main, mainHeld) : 0};
+		int mainHeld = com.jaymospowers.boxing.BoxingKit.wornHeld(player, main) ? wornKind(main) : 0;
+		return new int[] {mainHeld, com.jaymospowers.boxing.BoxingKit.wornHeld(player, off) ? wornKind(off) : off.isEmpty() ? pairKind(main, mainHeld) : 0};
 	}
 
 	/**
@@ -248,25 +250,20 @@ public final class FangGauntletsClient {
 
 	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
 	private static boolean up(Player player) {
-		if (!com.jaymospowers.combat.CombatStance.on(player) && !player.isUsingItem()) {
+		if (!com.jaymospowers.fight.FightMode.on(player) && !player.isUsingItem()) {
 			// (out of combat mode the arms hang: no stance)
 			return false;
 		}
-		if (OffhandPunch.wornHeld(player, player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player)
+		if (com.jaymospowers.boxing.BoxingKit.wornHeld(player, player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player)
 			&& !HandPlace.covered(player) && isGauntlets(HandPlace.guardFists(player))
-			&& (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem())) {
+			&& player.isUsingItem()) {
 			return true;
 		}
-		// (Andy, 2026-12-10: "punches were not animated") a bare-fisted boxer, with no gear since styles stopped needing it:
-		// without this their first-person arms were the plain fists guard, which never throws the style's punches. With no
-		// style too (2026-12-18): their plain punches are the boxer's, jab and cross off both hands (Boxing.plainThrow)
-		return player.getMainHandItem().isEmpty() && com.jaymospowers.boxing.Boxing.fists(player);
+		return false;
 	}
 
 	/** From the avatar renderer's extractRenderState: which arms wear a gauntlet, which one, and whether they're in the guard. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
-		// (a boxer's style, punch, evade and tiredness ride along: boxing/BoxingPoses)
-		com.jaymospowers.client.boxing.BoxingPoses.extract(entity, state, partialTicks);
 		com.jaymospowers.client.baubles.HandFit.extract(entity, state);
 		int[] kinds = entity instanceof Player player ? kinds(player) : kinds(entity.getMainHandItem(), entity.getOffhandItem());
 		boolean up = entity instanceof Player player ? up(player) : kinds[0] != 0;
@@ -295,10 +292,10 @@ public final class FangGauntletsClient {
 		int right = mainRight ? kinds[0] : kinds[1], left = mainRight ? kinds[1] : kinds[0];
 		int bits = (right != 0 ? RIGHT : 0) | (left != 0 ? LEFT : 0);
 		ItemStack main = entity.getMainHandItem(), off = entity.getOffhandItem();
-		boolean mainFree = main.isEmpty() || OffhandPunch.wornHeld(entity, main), offFree = off.isEmpty() || OffhandPunch.wornHeld(entity, off);
+		boolean mainFree = main.isEmpty() || com.jaymospowers.boxing.BoxingKit.wornHeld(entity, main), offFree = off.isEmpty() || com.jaymospowers.boxing.BoxingKit.wornHeld(entity, off);
 		bits |= ((mainRight ? mainFree : offFree) ? FREE_RIGHT : 0) | ((mainRight ? offFree : mainFree) ? FREE_LEFT : 0);
 		boolean swinging = state instanceof ArmedEntityRenderState armed && armed.currentSwing != null && armed.swingAnimation > 0.0F;
-		if (up || OffhandPunch.wornHeld(entity, main) || OffhandPunch.wornHeld(entity, off)) {
+		if (up || com.jaymospowers.boxing.BoxingKit.wornHeld(entity, main) || com.jaymospowers.boxing.BoxingKit.wornHeld(entity, off)) {
 			bits |= IN_HAND;
 		}
 		if (!(entity instanceof Player)) {
@@ -336,7 +333,7 @@ public final class FangGauntletsClient {
 	 */
 	public static boolean heldIsWorn(EntityRenderState state, HumanoidArm arm, ItemStack stack) {
 		Integer bits = state.getData(KEY);
-		return wornOn(state, arm) && (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS) || OffhandPunch.overFist(stack)
+		return wornOn(state, arm) && (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS) || com.jaymospowers.boxing.BoxingKit.overFist(stack)
 			|| bits != null && (bits & HOLDS_WORN) != 0 && isGauntlets(stack));
 	}
 
@@ -345,10 +342,6 @@ public final class FangGauntletsClient {
 	 * into the guard ahead of you, still but for the walk. Not mid-attack: then the swing's own animation has the arms.
 	 */
 	public static void applyModel(Model<?> m, Object s) {
-		if (m instanceof HumanoidModel<?> boxer && s instanceof AvatarRenderState boxing && com.jaymospowers.client.boxing.BoxingPoses.apply(boxer, boxing)) {
-			// fist gear with a style: the style's own stance, block, punch and evade in place of the plain guard
-			return;
-		}
 		if (!(m instanceof HumanoidModel<?> model) || !(s instanceof AvatarRenderState state) || !guarding(state)) {
 			return;
 		}
@@ -379,7 +372,7 @@ public final class FangGauntletsClient {
 	 * First person, before the game draws your bare arm for {@code hand}: with a gauntlet in the main hand, moves the arm
 	 * into the guard and returns true. Not while a swing runs ({@code attack} above 0, or a Better Combat animation): then
 	 * the arm is left to the swing, drawn bare where the game puts it. A boxer's arms stay in the guard through a punch,
-	 * and the one that throws it goes out from there ({@code BoxingPoses.firstPerson}). A gauntlet only in the off hand
+	 * A gauntlet only in the off hand
 	 * brings no guard: that arm is drawn where the game puts an empty hand.
 	 */
 	public static boolean firstPersonGuard(PoseStack poseStack, AvatarRenderState avatar, InteractionHand hand, float attack, float inverseArmHeight) {
@@ -390,14 +383,8 @@ public final class FangGauntletsClient {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		boolean right = (main ? avatar.mainArm : avatar.mainArm.getOpposite()) == HumanoidArm.RIGHT;
 		float side = right ? 1.0F : -1.0F;
-		// a boxer's punch is their own: the arm that throws it goes out from the guard (a jab from the lead hand, a
-		// cross from the rear), and the game's swing is left out
-		float[] punch = com.jaymospowers.client.boxing.BoxingPoses.firstPerson(avatar, right);
-		if (punch == null && (attack > 0.0F || CombatAnimCompat.attack(player) != null)) {
+		if (attack > 0.0F) {
 			return false;
-		}
-		if (punch != null) {
-			poseStack.translate(-side * punch[1], punch[2], -punch[0]);
 		}
 		// the empty off hand isn't drawn by the game: it rises in with the swap of the main hand's height
 		float drop = main ? 0.0F : Mth.clamp(inverseArmHeight, 0.0F, 1.0F) * FIRST_ENTRY_DROP;
@@ -408,7 +395,6 @@ public final class FangGauntletsClient {
 		poseStack.rotateDegrees(Axis.ZP, side * FIRST_TIP);
 		poseStack.translate(-side * FIRST_SHOULDER_X, -FIRST_SHOULDER_Y, 0.0F);
 		// (raised with the guard key: the line's boxing guard, the Arrow Slit's high, the Long Guard's middle, the Bastion's low)
-		com.jaymospowers.client.combat.FirstPersonCombatStance.lineGuard(player, right, side, poseStack);
 		return true;
 	}
 
@@ -428,8 +414,8 @@ public final class FangGauntletsClient {
 			// bare beside a one-handed piece, the Rimeclaw or the Glass Gauntlet)
 			return up(player);
 		}
-		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && OffhandPunch.wornHeld(player, shown)
-			: kinds[1] != 0 && (shown.isEmpty() || OffhandPunch.wornHeld(player, shown));
+		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && com.jaymospowers.boxing.BoxingKit.wornHeld(player, shown)
+			: kinds[1] != 0 && (shown.isEmpty() || com.jaymospowers.boxing.BoxingKit.wornHeld(player, shown));
 	}
 
 	/** The shapes and textures, made once. */
@@ -526,8 +512,8 @@ public final class FangGauntletsClient {
 		float middle = slim ? SLIM_ARM_MIDDLE : WIDE_ARM_MIDDLE;
 		poseStack.translate((right ? -middle : middle) / 16.0F, 0.0F, 0.0F);
 		if (fold != 0.0F) {
-			// a boxer's elbow is bent (boxing/BoxingPoses): the gear turns with the forearm, about the elbow
-			float elbow = com.jaymospowers.client.boxing.BoxingPoses.ELBOW / 16.0F;
+			// a bent elbow: the gear turns with the forearm, about the elbow
+			float elbow = ELBOW / 16.0F;
 			poseStack.translate(0.0F, elbow, 0.0F);
 			poseStack.rotateDegrees(across ? Axis.ZP : Axis.XP, fold * Mth.RAD_TO_DEG);
 			poseStack.translate(0.0F, -elbow, 0.0F);
@@ -603,9 +589,9 @@ public final class FangGauntletsClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
-				com.jaymospowers.client.boxing.BoxingPoses.Bends bends = state.getData(com.jaymospowers.client.boxing.BoxingPoses.BENDS);
-				float fold = bends == null ? 0.0F : right ? bends.right() : bends.left();
-				boolean across = bends != null && (right ? bends.rightAcross() : bends.leftAcross());
+				// (a boxer's bent elbows went with the old fight, 2026-12-25: the gear lies along the arm)
+				float fold = 0.0F;
+				boolean across = false;
 				int kind = bits >> (right ? RIGHT_SHIFT : LEFT_SHIFT) & KIND_MASK;
 				Integer under = state.getData(UNDER);
 				if (under != null) {

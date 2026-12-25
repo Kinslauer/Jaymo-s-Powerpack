@@ -1,7 +1,6 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.core.Carry;
-import com.jaymospowers.core.finisher.ExecutionLock;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -101,9 +100,9 @@ public final class HandsOff {
 		if (self == null) {
 			return false;
 		}
-		return UltimateCinematic.filming() || BeamCinematic.running() || com.jaymospowers.client.finisher.ExecutionCamera.running()
+		return UltimateCinematic.filming() || BeamCinematic.running() || false
 			|| com.jaymospowers.client.wounds.WakeEyes.active() || com.jaymospowers.client.wounds.CarriedEyes.active() || afk()
-			|| Carry.isCarried(self) || Carry.netted(self) || Carry.bound(self) || ExecutionLock.locked(self);
+			|| Carry.isCarried(self) || Carry.netted(self) || Carry.bound(self) || false;
 	}
 
 	/** Whether Ji AFK Cinematic's idle camera is on in its normal mode (not while fishing, not set to stay on in play). */

@@ -493,7 +493,7 @@ public final class ZFighterKi {
 		}
 		// straight out of a parry (the special cancel) the palms are already half gathered: the barrage comes in half the time,
 		// and a tap is still a Ki Blast
-		live.barrageFrom = now - Math.round(barrageWindup(player) * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		live.barrageFrom = now - Math.round(barrageWindup(player) * (1.0F - 1.0F));
 	}
 
 	/** V up: let go during the windup, it was a tap and one Ki Blast flies; let go mid-barrage, it ends. */
@@ -1306,7 +1306,7 @@ public final class ZFighterKi {
 		}
 		// straight out of a parry (the special cancel) the gather starts half done: every charged technique, the wave and the bomb
 		int full = ZFighterArts.charged(type) ? ZFighterArts.full(type, WAVE_FULL) : type == ZFighterTraining.KI_BOMB ? WAVE_FULL : signature(live).full();
-		live.waveFrom = player.level().getGameTime() - Math.round(full * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		live.waveFrom = player.level().getGameTime() - Math.round(full * (1.0F - 1.0F));
 		ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_GATHER);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.8F);
 	}

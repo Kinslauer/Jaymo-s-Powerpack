@@ -1,6 +1,5 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.core.Powers;
 import java.util.HashMap;
 import java.util.Map;
@@ -81,7 +80,7 @@ final class ZFighterStates {
 		if (damage <= 0.0F || victim.level().isClientSide() || !(source.getEntity() instanceof ServerPlayer player) || player == victim) {
 			return damage;
 		}
-		boolean boxer = Boxing.boxing(player) && source.getDirectEntity() == player;
+		boolean boxer = false;
 		if (!boxer && !Powers.has(player, ZFighterPower.INSTANCE)) {
 			return damage;
 		}
@@ -116,8 +115,7 @@ final class ZFighterStates {
 	/** What move this hit is: the boxer's punch, the hold combo's blow, or else the kind of harm (and what carried it). */
 	private static String move(ServerPlayer player, DamageSource source, boolean boxer) {
 		if (boxer) {
-			Boxing.Punch punch = Boxing.lastPunch(player);
-			return "box:" + (punch == null ? "punch" : punch.name());
+			return "box:punch";
 		}
 		if (ZFighterCombo.running(player)) {
 			Integer packed = player.getAttached(ZFighterCombo.MOVE);

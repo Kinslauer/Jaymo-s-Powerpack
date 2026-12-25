@@ -1,6 +1,5 @@
 package com.jaymospowers.client;
 
-import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.core.TailHold;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -21,7 +20,7 @@ public final class TailHoldClient {
 	}
 
 	public static void init() {
-		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, TailHoldClient::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, TailHoldClient::tick);
 	}
 
 	/** Whether attack is this hold's just now: something hangs from the local player's hand. */

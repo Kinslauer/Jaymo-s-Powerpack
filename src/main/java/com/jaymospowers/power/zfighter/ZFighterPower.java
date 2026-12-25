@@ -870,7 +870,7 @@ public final class ZFighterPower implements Power {
 			refresh(player, live);
 		}
 		if (live.limit > 0) {
-			boolean freeLimit = com.jaymospowers.combat.Flourish.tier(player) >= com.jaymospowers.combat.Flourish.TIERS;
+			boolean freeLimit = 0 >= 5;
 			float burn = freeLimit ? 0.0F : LIMIT_HEALTH[live.limit] * ZFighterLineage.limitFactor(player);
 			if (burn > 0.0F && player.getHealth() - burn <= 2.0F) {
 				endLimit(player, live);
@@ -1321,19 +1321,16 @@ public final class ZFighterPower implements Power {
 		// (no chat with Kingdoms: the shout is a bubble over them)
 		com.jaymospowers.core.InWorld.say(player, Component.translatable("message.jaymospowers.zfighter_shout." + Math.clamp(form, 1, 3) + "." + random.nextInt(SHOUT_LINES)),
 			0xFFD966, SHOUT_RANGE, said);
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** Down one form (to base from Super). */
 	static void descend(ServerPlayer player, Live live) {
 		// (0.17.50) out of a branch form first
 		if (ZFighterBranchForms.descend(player, live)) {
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		if (live.form <= 1) {
 			endSuper(player, live);
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		// (0.15.148) from Super 4 back to the highest form he bought
@@ -1341,12 +1338,10 @@ public final class ZFighterPower implements Power {
 		live.form = live.form == ApeRage.SUPER_4 || live.form == ApeRage.PRIMAL_SUPER ? ApeRage.below(player, live.form) : live.form - 1;
 		if (live.form <= 0) {
 			endSuper(player, live);
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 		refresh(player, live);
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/**
@@ -1382,16 +1377,13 @@ public final class ZFighterPower implements Power {
 		}
 		if (form == 0) {
 			endSuper(player, live);
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() && choices.indexOf(form) < choices.indexOf(live.form)) {
 			live.form = form;
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 			refresh(player, live);
-			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() || ready(player, ZFighterState.SUPER_SLOT)) {
 			if (form == ZFighterForms.GOD) {
 				ZFighterGod.enter(player, live);
-				com.jaymospowers.combat.SwapString.modeChanged(player);
 			} else {
 				boolean free = player.isCreative() || ZFighterTraining.of(player).mastery(ZFighterLegendary.chain(form)) >= ZFighterTraining.FREE_ENTRY_MASTERY;
 				if (!free && live.ki < FORM_ENTER_KI[form]) {
@@ -2014,7 +2006,6 @@ public final class ZFighterPower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		// (J4) a master's tricks take a little off the technique's own
 		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ZFighterTricks.cooldown(player, slot, ZFighterStyles.cooldown(player, ticks))));
 	}
@@ -2052,7 +2043,7 @@ public final class ZFighterPower implements Power {
 
 	/** Spends {@code cost} ki if he has it (Rage pays for everything); otherwise says so and spends nothing. */
 	static boolean spend(ServerPlayer player, Live live, float cost) {
-		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
+		cost = cost; // a linked ability costs less
 		if (player.isCreative() || live.raging()) {
 			return true;
 		}

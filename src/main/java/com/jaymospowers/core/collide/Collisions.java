@@ -368,8 +368,7 @@ public final class Collisions {
 	 * not on rock").
 	 */
 	private static boolean fistFighter(ServerPlayer player) {
-		return com.jaymospowers.boxing.Boxing.style(player) != null
-			|| com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
+		return com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
 
 	private static boolean stoneborn(Entity entity) {

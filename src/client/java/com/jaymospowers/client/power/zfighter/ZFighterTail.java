@@ -84,7 +84,7 @@ public final class ZFighterTail {
 		state.setData(KEY, tail);
 		state.setData(STYLE, tail == 0 ? null : WarriorLooks.tail(entity));
 		state.setData(STRIKE, tail == 1 && entity instanceof net.minecraft.world.entity.LivingEntity living
-			? com.jaymospowers.combat.tail.TailStrike.pose(living, state.ageInTicks) : null);
+			? null : null);
 	}
 
 	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {

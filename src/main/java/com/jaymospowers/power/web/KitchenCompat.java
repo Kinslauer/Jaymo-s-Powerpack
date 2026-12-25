@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
  * classes. Every call still checks it's loaded, so a missing jar fails soft instead of crashing.
  */
 public final class KitchenCompat {
+	private static final org.slf4j.Logger GRAB_LOG = org.slf4j.LoggerFactory.getLogger("jaymospowers-grab");
+
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskitchen");
 	/** (0.20.56) A body blown apart: the shake it gives everyone this near (degrees at its peak, blocks). */
 	static final float GIB_SHAKE = 0.7F;
@@ -845,22 +847,15 @@ public final class KitchenCompat {
 		}
 		try {
 			// (0.20.111) and someone passed out from hunger or thirst lies where they fell till they come round
-			// and someone held in a grapple (combat.Seize) hangs limp from the hands (the grip, below)
-			java.util.function.Predicate<Player> adrift = player -> com.jaymospowers.core.wounds.Downed.isDowned(player)
+						java.util.function.Predicate<Player> adrift = player -> com.jaymospowers.core.wounds.Downed.isDowned(player)
 				&& com.jaymospowers.core.wounds.Downed.adrift(player) || com.jaymospowers.core.wounds.Fainting.heldDown(player)
-				|| com.jaymospowers.combat.Seize.holderOf(player) != null;
+				|| null != null;
 			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addHold", java.util.function.Predicate.class)
 				.invoke(null, adrift);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			// an older Kitchen without holds: the keys still stop the swimming (DownedKeysMixin)
 		}
-		try {
-			java.util.function.Function<Player, double[]> grip = com.jaymospowers.combat.Seize::gripOn;
-			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addGrip", java.util.function.Function.class)
-				.invoke(null, grip);
-		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			// an older Kitchen without grips: a grappled player lies limp where they were caught
-		}
+
 	}
 
 	/**
@@ -1081,7 +1076,7 @@ public final class KitchenCompat {
 		if (mobGrip == null) {
 			if (!gripMissingSaid) {
 				gripMissingSaid = true;
-				com.jaymospowers.combat.GrabLog.LOG.info("[grab] powers: Kitchen's MobRagdolls.grip wasn't found, so grabbed mobs are held upright");
+				GRAB_LOG.info("[grab] powers: Kitchen's MobRagdolls.grip wasn't found, so grabbed mobs are held upright");
 			}
 			return false;
 		}
@@ -1089,8 +1084,8 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(mobGrip.invoke(null, mob, both, right.x, right.y, right.z, left.x, left.y, left.z));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			Throwable cause = e instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null ? ite.getCause() : e;
-			com.jaymospowers.combat.GrabLog.LOG.warn("[grab] powers: Kitchen's grip failed for {}, so it's held upright",
-				com.jaymospowers.combat.GrabLog.who(mob), cause);
+			GRAB_LOG.warn("[grab] powers: Kitchen's grip failed for {}, so it's held upright",
+				net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()) + " #" + mob.getId(), cause);
 			return false;
 		}
 	}

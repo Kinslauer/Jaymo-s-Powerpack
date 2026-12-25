@@ -14,7 +14,6 @@ abstract class TendModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$tendLimbs(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		// a swing with the other foot leading: its legs swapped, before anything poses over them (see LeadFoot)
-		com.jaymospowers.client.combat.LeadFoot.applyModel(submit.model(), submit.state());
 		TendPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.wet.WashPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.CrouchPose.applyModel(submit.model(), submit.state());
@@ -46,11 +45,8 @@ abstract class TendModelFeatureRendererMixin {
 		// and a ladder climber's knees
 		com.jaymospowers.client.body.BodyAnim.bendLimbs(submit.model(), submit.state());
 		// and a boxer's elbows
-		com.jaymospowers.client.boxing.BoxingPoses.bendLimbs(submit.model(), submit.state());
 		// and the elbows of a Better Combat swing (the longsword trial's)
-		com.jaymospowers.client.combat.SwingElbows.bendLimbs(submit.model(), submit.state());
 		// and the dodge roll's tuck, knees to the chest (before the running knees: a roll's bends win)
-		com.jaymospowers.client.stamina.EvadePose.bendLimbs(submit.model(), submit.state());
 		// and a ledge hang's and climb's elbows and knees (the freerun clips)
 		com.jaymospowers.client.LedgePose.bendLimbs(submit.model(), submit.state());
 		// and a body hanging limp in the Octo arms (its knees and elbows give)

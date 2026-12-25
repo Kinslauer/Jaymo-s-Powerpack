@@ -81,11 +81,6 @@ public final class ZFighterCorruption {
 		});
 		// (0.15.5) the pack's own dodge: golden feathers in Corrupted mode, and every dodge a blink
 		com.jaymospowers.stamina.Feathers.addBonus(player -> mode(player) ? DODGE_BONUS : 0);
-		com.jaymospowers.stamina.Dodge.onDodge((player, direction) -> {
-			if (mode(player)) {
-				blink(player);
-			}
-		});
 	}
 
 	public static boolean corrupted(net.minecraft.world.entity.player.Player player) {

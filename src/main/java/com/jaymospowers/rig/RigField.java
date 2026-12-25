@@ -1,6 +1,5 @@
 package com.jaymospowers.rig;
 
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.PickKit;
 import com.jaymospowers.core.Shakes;
@@ -57,7 +56,6 @@ public final class RigField {
 	}
 
 	static void init() {
-		Guard.PARRIED.register((player, attacker, perfect) -> store(player, perfect));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			FIELDS.remove(handler.player.getUUID());
 			NOTED.remove(handler.player.getUUID());

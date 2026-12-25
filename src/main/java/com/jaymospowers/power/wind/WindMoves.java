@@ -320,7 +320,7 @@ public final class WindMoves {
 	/** C pressed: the wind-up (the caller has set the cooldown); the lance flies at the end of it. */
 	static void lanceWindup(ServerPlayer player, float weather) {
 		// straight out of a parry (the special cancel) the arm is already half drawn back: the pose starts further on
-		int skip = com.jaymospowers.combat.Tempo.skip(player, LANCE_WINDUP);
+		int skip = 0;
 		player.setAttached(MOVE, new Move(LANCE, player.level().getGameTime() - skip));
 		LANCES.put(player.getUUID(), new float[] {LANCE_WINDUP - skip, weather});
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 1.2F, 0.7F);

@@ -44,7 +44,7 @@ import net.minecraft.world.level.gamerules.GameRules;
  * <li><b>Beside</b>: a piece may be on one wrist and a Kingdoms hidden blade on the other. Gauntlets, gloves, claws and
  * web shooters cover both hands, so they still don't share the place with a piece.</li>
  * <li><b>Fighting</b>: each fist is its own piece's. The main hand's piece is the weapon of a left click while that hand
- * is empty ({@link HandPlace#fists}), the off hand's punches on a right click ({@link OffhandPunch}). Each wrist gets its
+ * is empty ({@link HandPlace#fists}), the off hand's punches on a right click ({@code OffhandPunch}, out while the fight is rebuilt). Each wrist gets its
  * own piece's armour, and a lone piece blocks halfway between a bare fist and a pair ({@link BoxingGear#wornBlockCostShare}).</li>
  * </ul>
  * Kept in a synced player attachment ({@link #WORN}, the main wrist then the off), saved, and left on the body or

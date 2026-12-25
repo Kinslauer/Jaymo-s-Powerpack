@@ -406,10 +406,9 @@ public final class ChronoCheatDeath {
 		}
 	}
 
-	/** Whether someone is coming to execute {@code player}, or doing it (before the killing blow). */
+	/** Whether someone is coming to execute {@code player}, or doing it: never, while executions are rebuilt (2026-12-25). */
 	static boolean executed(ServerPlayer player) {
-		return Downed.isDowned(player) && (com.jaymospowers.core.wounds.MobExecutions.doomed(player)
-			|| com.jaymospowers.core.finisher.Finishers.targeted(player) || com.jaymospowers.power.web.WebExecutions.targeted(player));
+		return false;
 	}
 
 	/**
@@ -434,7 +433,7 @@ public final class ChronoCheatDeath {
 		}
 		long now = player.level().getServer().overworld().getGameTime();
 		boolean execution = executed(player);
-		net.minecraft.world.entity.Mob mob = com.jaymospowers.core.wounds.MobExecutions.executioner(player);
+		net.minecraft.world.entity.Mob mob = null;
 		Vec3 was = player.position();
 		HELD.put(player.getUUID(), new Held(player, now, null, true));
 		rewind(player);
@@ -533,7 +532,7 @@ public final class ChronoCheatDeath {
 	 */
 	static @Nullable Vec3 away(ServerLevel level, Vec3 fell, ServerPlayer player) {
 		net.minecraft.util.RandomSource random = player.getRandom();
-		net.minecraft.world.entity.Mob mob = com.jaymospowers.core.wounds.MobExecutions.executioner(player);
+		net.minecraft.world.entity.Mob mob = null;
 		// (first facing away from the one on them, then anywhere)
 		double from = mob != null ? Math.atan2(fell.z - mob.getZ(), fell.x - mob.getX()) : random.nextDouble() * Math.PI * 2;
 		for (int i = 0; i < 48; i++) {

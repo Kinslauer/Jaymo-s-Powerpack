@@ -80,7 +80,6 @@ public final class GravityFallKick {
 		RUNS.put(player.getUUID(), new Run(foe.getId(), level.getGameTime() + MOST_TICKS));
 		READY_AT.put(player.getUUID(), level.getGameTime() + COOLDOWN);
 		player.setAttached(KICKING, true);
-		com.jaymospowers.combat.Fighting.giveWay(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.8F, 0.6F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.3F, 2.0F);
 		level.sendParticles(MagicFx.VOID, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.3, 0.5, 0.3, 0.1);
@@ -140,7 +139,6 @@ public final class GravityFallKick {
 		foe.hurtServer(level, player.damageSources().playerAttack(player), damage(run.fallen));
 		GravityPower.touch(foe, player);
 		if (foe.isAlive() && !Tripped.knockDown(foe, DOWN_TICKS)) {
-			com.jaymospowers.combat.Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 		}
 		Vec3 at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
 		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 24, 0.4, 0.4, 0.4, 0.12);

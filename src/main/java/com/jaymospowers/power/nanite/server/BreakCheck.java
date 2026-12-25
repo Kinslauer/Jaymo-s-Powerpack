@@ -1,6 +1,6 @@
 package com.jaymospowers.power.nanite.server;
 
-import com.jaymospowers.combat.CombatStance;
+import com.jaymospowers.fight.FightMode;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +18,6 @@ public final class BreakCheck {
 
 	public static boolean mayBreak(final ServerPlayer player, final ServerLevel level, final BlockPos pos, final BlockState state) {
 		return level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode())
-			&& CombatStance.byPower(() -> PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos)));
+			&& FightMode.byPower(() -> PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos)));
 	}
 }

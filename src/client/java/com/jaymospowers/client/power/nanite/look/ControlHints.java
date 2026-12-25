@@ -230,7 +230,7 @@ public final class ControlHints {
 						Txt.s("hint.does.let_go", "let go")));
 				}
 				if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player)) {
-					var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+					var guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 					if (state.feature(NanoFeatures.WALL)) lines.add(new Line(guard == null ? "F" : key(guard), Txt.s("hint.arm_shield", "arm shield")));
 					lines.add(new Line(key(keys.keyUse), Txt.s("hint.dart", "wrist dart")));
 				}

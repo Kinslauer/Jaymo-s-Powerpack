@@ -1,6 +1,5 @@
 package com.jaymospowers.power.darktide;
 
-import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.ZFighterKi;
@@ -81,10 +80,6 @@ final class DarktideMaelstrom {
 			return;
 		}
 		if (!DarktidePower.mastered(player) || !DarktidePower.ready(player, DarktideState.MAELSTROM)) {
-			return;
-		}
-		if (Flourish.points(player) <= Flourish.MAX * 90 / 100) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.maelstrom_flourish").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 			return;
 		}
 		ServerLevel level = player.level();

@@ -259,9 +259,8 @@ public final class BladeBlood {
 		}
 		ItemStack weapon = source.getWeaponItem();
 		boolean blade = weapon != null && Dismember.blade(weapon);
-		if (blade && com.jaymospowers.combat.FireSear.sears(target, source)) {
+		if (blade && false) {
 			// a hot blade's wound throws flames, not blood (FireSear), and the blade stays clean
-			com.jaymospowers.combat.FireSear.flare(target, damage);
 			return;
 		}
 		// (0.20.41) an arrow or bullet (not a fireball or a snowball)

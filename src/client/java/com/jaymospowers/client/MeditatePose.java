@@ -301,7 +301,7 @@ public final class MeditatePose {
 		if (!Float.isNaN(theirs)) {
 			return theirs;
 		}
-		if (!m.seated() && com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {
+		if (!m.seated() && com.jaymospowers.power.darktide.DarktideWeapons.isKatana(player.getMainHandItem())) {
 			return SEIZA_SINK;
 		}
 		int pose = m.kind() == Meditate.MEDITATING ? 0 : Math.floorMod(m.pose(), OWN_POSES);
@@ -322,7 +322,7 @@ public final class MeditatePose {
 		if (stack.getUseAnimation() == ItemUseAnimation.DRINK) {
 			return CUP;
 		}
-		if (com.jaymospowers.combat.KatanaForms.isKatana(stack)) {
+		if (com.jaymospowers.power.darktide.DarktideWeapons.isKatana(stack)) {
 			return KATANA;
 		}
 		return stack.is(ItemTags.SWORDS) ? BLADE : EMPTY;

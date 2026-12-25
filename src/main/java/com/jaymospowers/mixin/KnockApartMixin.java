@@ -16,7 +16,7 @@ abstract class KnockApartMixin {
 	private void jaymospowers$knockApart(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect,
 		CallbackInfo ci) {
 		if (Dismember.knockedApart((LivingEntity)(Object)this, power, xd, zd, source)
-			|| com.jaymospowers.combat.Fighting.steady((LivingEntity)(Object)this)) {
+			|| false) {
 			ci.cancel();
 		}
 	}
@@ -26,7 +26,6 @@ abstract class KnockApartMixin {
 	private void jaymospowers$wallBang(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect,
 		CallbackInfo ci) {
 		if (power > 0.0 && !((LivingEntity)(Object)this).level().isClientSide()) {
-			com.jaymospowers.combat.WallBang.knocked((LivingEntity)(Object)this, source == null ? null : source.getEntity());
 		}
 	}
 }

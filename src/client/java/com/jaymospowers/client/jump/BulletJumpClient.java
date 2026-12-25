@@ -56,7 +56,7 @@ public final class BulletJumpClient {
 	public static boolean takes(LocalPlayer player) {
 		if (!Minecraft.getInstance().options.keyShift.isDown() || player.isInWater() || player.isInLava()
 			|| player.getAbilities().flying || player.isPassenger() || player.onClimbable()
-			|| EnemyStepClient.takes(player) || CoyoteTimeClient.justTook(player)) {
+			|| false || CoyoteTimeClient.justTook(player)) {
 			return false;
 		}
 		if (FreerunClient.onLaunchWall()) {

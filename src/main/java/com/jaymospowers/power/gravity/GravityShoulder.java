@@ -1,6 +1,5 @@
 package com.jaymospowers.power.gravity;
 
-import com.jaymospowers.combat.Stagger;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
@@ -43,7 +42,7 @@ public final class GravityShoulder {
 		GravityPower.touch(foe, player);
 		boolean boss = foe.getType().builtInRegistryHolder().is(BodyPlan.BOSSES) || KingdomsCompat.boss(foe);
 		if (boss) {
-			if (!Stagger.stagger(level, foe, player, player.position(), 1.0F, 0)) {
+			if (!false) {
 				DarktideStatus.stun(foe, BOSS_TICKS);
 			}
 		} else {

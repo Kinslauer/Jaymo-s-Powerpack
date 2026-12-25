@@ -6,9 +6,6 @@ import com.jaymospowers.alchemy.Knowledge;
 import com.jaymospowers.alchemy.Research;
 import com.jaymospowers.api.Power;
 import com.jaymospowers.armory.Twinblade;
-import com.jaymospowers.boxing.Boxing;
-import com.jaymospowers.combat.Learning;
-import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.costume.CostumePatterns;
 import com.jaymospowers.costume.CostumeSets;
 import com.jaymospowers.enchanting.EnchantRecipes;
@@ -371,26 +368,6 @@ public final class TestUnlocks {
 			if (com.jaymospowers.power.xenoform.XenoformPower.has(player)) {
 				com.jaymospowers.power.xenoform.XenoForms.all().forEach(f -> com.jaymospowers.power.xenoform.XenoformPower.unlock(player, f));
 			}
-		}
-		// every swing a weapon offers past its own, learnt (Learning)
-		Set<String> swings = new LinkedHashSet<>(player.getAttachedOrElse(Learning.LEARNT, List.of()));
-		for (Item item : BuiltInRegistries.ITEM) {
-			ItemStack stack = new ItemStack(item);
-			List<String> attacks;
-			try {
-				attacks = BetterCombatClash.attacks(stack);
-			} catch (RuntimeException | LinkageError e) {
-				continue;
-			}
-			for (int i = Math.max(0, BetterCombatClash.own(stack)); i < attacks.size(); i++) {
-				swings.add(Learning.SWING + attacks.get(i));
-			}
-		}
-		player.setAttached(Learning.LEARNT, List.copyOf(swings));
-		player.removeAttached(Learning.PROGRESS);
-		// every boxing style, mastered
-		for (Boxing.Style style : Boxing.Style.values()) {
-			Boxing.setLevel(player, style, Boxing.MAX_LEVEL);
 		}
 		// every enchantment's every level
 		Map<String, Integer> enchants = new HashMap<>(player.getAttachedOrElse(Enchanting.LEARNED, Map.of()));

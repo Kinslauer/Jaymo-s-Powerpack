@@ -130,10 +130,8 @@ public final class LodgedHurts {
 	static void struck(ServerLevel level, LivingEntity body, int spot, @Nullable LivingEntity by) {
 		TRACKED.add(body);
 		if (Lodged.region(spot) == Lodged.HEAD) {
-			com.jaymospowers.combat.Tempo.daze(body, HEAD_DAZE);
 		}
 		if (body instanceof Mob mob && nerve(mob) == Nerve.RUNS && !Downed.isDowned(mob)) {
-			com.jaymospowers.combat.StaggerFlight.runOff(level, mob, by);
 		}
 	}
 
@@ -240,7 +238,7 @@ public final class LodgedHurts {
 
 	/** Whether nobody's on {@code mob}, so it may stop and wrench out what's stuck in it. */
 	private static boolean clear(Mob mob) {
-		if (!mob.isAlive() || Downed.isDowned(mob) || mob.isPassenger() || com.jaymospowers.combat.StaggerFlight.drives(mob)
+		if (!mob.isAlive() || Downed.isDowned(mob) || mob.isPassenger() || false
 			|| mob.tickCount - mob.getLastHurtByMobTimestamp() < QUIET_TICKS && mob.getLastHurtByMob() != null) {
 			return false;
 		}

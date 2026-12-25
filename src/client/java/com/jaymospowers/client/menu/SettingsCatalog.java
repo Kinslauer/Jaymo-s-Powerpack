@@ -12,8 +12,6 @@ import com.jaymospowers.client.ScreenShake;
 import com.jaymospowers.client.TextureLook;
 import com.jaymospowers.client.UiLook;
 import com.jaymospowers.client.blood.BloodSettings;
-import com.jaymospowers.client.boxing.BoxingClient;
-import com.jaymospowers.client.combat.CritPunchClient;
 import com.jaymospowers.client.compat.AutoHudToggle;
 import com.jaymospowers.client.hud.HudArrange;
 import com.jaymospowers.client.hud.TipCard;
@@ -121,7 +119,6 @@ final class SettingsCatalog {
 		shake("access");
 		toggle("access", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
 		colourBlind("access");
-		cueSize("access");
 		// wheels held or tapped open, and which films take the camera (Andy's accessibility picks, 2026-12-19)
 		choice("access", "wheels", new String[] {"hold", "tap"}, () -> com.jaymospowers.client.WheelMode.tap() ? 1 : 0,
 			i -> com.jaymospowers.client.WheelMode.setTap(i == 1), ALWAYS, false);
@@ -144,13 +141,10 @@ final class SettingsCatalog {
 		shake("motion");
 		choice("motion", "hit_reactions", new String[] {"none", "light", "normal", "strong"}, () -> nearest(REACTIONS, MotionSettings.reactionScale()),
 			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
-		toggle("motion", "crit_punch", CritPunchClient::on, CritPunchClient::set);
 		toggle("motion", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
 		// which films take the camera (Andy's accessibility picks, 2026-12-19); also in Options, Accessibility
 		choice("motion", "films", new String[] {"all", "own", "none"}, () -> com.jaymospowers.client.FilmPrefs.mode().ordinal(),
 			i -> com.jaymospowers.client.FilmPrefs.setMode(com.jaymospowers.client.FilmPrefs.Mode.values()[i]), ALWAYS, false);
-		choice("motion", "boxing_blur", new String[] {"blur", "vignette"}, () -> BoxingClient.vignette() ? 1 : 0, i -> BoxingClient.setVignette(i == 1),
-			ALWAYS, false);
 		toggle("motion", "helm_view", GreatHelmView::on, GreatHelmView::set);
 
 		// ---- blood ----
@@ -188,8 +182,6 @@ final class SettingsCatalog {
 
 		// ---- the HUD and hints ----
 		toggle("hud", "hints", TipCard::enabled, TipCard::setEnabled);
-		cueSize("hud");
-		toggle("hud", "foe_health", com.jaymospowers.client.combat.FoeHealth::on, com.jaymospowers.client.combat.FoeHealth::set);
 		toggle("hud", "auto_hud", AutoHudToggle::on, AutoHudToggle::set, AutoHudToggle::available, false);
 		String[] styles = new String[AimCrosshair.Style.values().length];
 		for (AimCrosshair.Style s : AimCrosshair.Style.values()) {
@@ -300,12 +292,6 @@ final class SettingsCatalog {
 				WoundColours.toggle();
 			}
 		});
-	}
-
-	/** The Blow warning size (Andy's pick i3, 2026-12-19): Normal, Large or Largest ({@link com.jaymospowers.client.combat.CueSize}). */
-	private static void cueSize(String section) {
-		choice(section, "cue_size", new String[] {"normal", "large", "largest"}, com.jaymospowers.client.combat.CueSize::size,
-			com.jaymospowers.client.combat.CueSize::setSize, ALWAYS, false);
 	}
 
 	/** The game's own Accessibility settings (subtitles, text backgrounds, the narrator), back to this page after. */

@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.ArrayList;
@@ -49,6 +48,8 @@ public final class WebHanging {
 	static final double REACH = 9.0, CEILING_SCAN = 10.0;
 	/** The least height above the ground-floor creature the slinger's anchor must be, and a cooldown (ticks). */
 	static final int COOLDOWN = 50;
+	/** How long one strung up from the ground is held stunned (ticks). */
+	static final int PIN_TICKS = 100;
 	/** Hauled up at this speed (blocks/tick); gives up after this many ticks. */
 	static final double HAUL_SPEED = 0.55;
 	static final int HAUL_GIVE_UP = 60;
@@ -115,7 +116,7 @@ public final class WebHanging {
 		if (target == null) {
 			return false;
 		}
-		boolean flat = !(target instanceof LivingEntity living) || Downed.isDowned(living) || Finishers.helpless(living);
+		boolean flat = !(target instanceof LivingEntity living) || Downed.isDowned(living) || false;
 		// the ceiling over it
 		double top = target.getBoundingBox().maxY;
 		BlockPos from = BlockPos.containing(target.getX(), top + 0.1, target.getZ());
@@ -295,7 +296,7 @@ public final class WebHanging {
 		} else if (target instanceof LivingEntity living) {
 			WebHitches.hitch(level, by, living, anchor, haul.ceiling(), Direction.DOWN);
 			WebTraps.ensnare(level, living, WebBall.SLOWNESS_AMPLIFIER, WebBall.SLOWNESS_MAX_TICKS, dark);
-			DarktideStatus.stun(living, WebTakedowns.PIN_TICKS);
+			DarktideStatus.stun(living, PIN_TICKS);
 			web(level, target, dark, WEB_TICKS);
 		}
 		WebFear.strungUp(level, target);

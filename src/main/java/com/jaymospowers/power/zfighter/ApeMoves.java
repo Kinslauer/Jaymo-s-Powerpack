@@ -148,7 +148,6 @@ public final class ApeMoves {
 
 	static void init() {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clear(handler.player));
-		ApeClash.init();
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			NEXT_LEFT.clear();
 			ROAR_READY.clear();
@@ -467,7 +466,7 @@ public final class ApeMoves {
 		Action action = player.getAttached(ACTION);
 		if (action != null && action.kind() != LEAP_AIR) {
 			int len = duration(action.kind());
-			if (now - action.start() - com.jaymospowers.combat.HeavyHold.delay(player, action.start(), 0.0F) >= len) {
+			if (now - action.start() - 0L >= len) {
 				player.removeAttached(ACTION);
 			}
 		}

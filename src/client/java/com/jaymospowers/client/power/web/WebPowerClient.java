@@ -62,7 +62,7 @@ public final class WebPowerClient implements PowerClient {
 		com.jaymospowers.client.power.zfighter.RaceHoldClient.powerWants(com.jaymospowers.power.web.WebMorph::usable);
 		// a chunk of wall in a tendril's grip: left click swings the main one's, right click the other's; with the
 		// tendrils full (two creatures, debris and a creature, two clumps), left click is a combo instead
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, (minecraft, player, clicks) -> {
 			if (WebSymbioteClient.inputLocked()) {
 				// the symbiote has the body: a click only struggles against it
 				if (clicks > 0) {
@@ -174,7 +174,7 @@ public final class WebPowerClient implements PowerClient {
 				|| !com.jaymospowers.power.web.WebCounter.ready(player)) {
 				return;
 			}
-			if (com.jaymospowers.client.combat.GuardKeyClient.pressed()) {
+			if (com.jaymospowers.client.fight.GuardKeyClient.pressed()) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebCounter.Strike());
 			}
 		});
@@ -340,7 +340,7 @@ public final class WebPowerClient implements PowerClient {
 				int move = com.jaymospowers.power.web.WebWheel.current(player);
 				if (com.jaymospowers.power.web.WebWheel.charged(move)) {
 					// out of a parry the server starts the charge half way (the special cancel): the bar does too
-					shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
+					shotChargeStart = now - 0L;
 				} else if (move == com.jaymospowers.power.web.WebWheel.DRESS) {
 					dressing = true;
 					shotChargeStart = now;
@@ -652,7 +652,7 @@ public final class WebPowerClient implements PowerClient {
 
 	/** Whether any of Web's marks can show: out of combat mode, and not downed, knocked out, fainted or carried. */
 	private static boolean reticleUp(LocalPlayer player) {
-		return !com.jaymospowers.client.combat.FightingClient.active() && !com.jaymospowers.core.wounds.Downed.isDowned(player)
+		return !com.jaymospowers.client.fight.FightModeClient.active() && !com.jaymospowers.core.wounds.Downed.isDowned(player)
 			&& com.jaymospowers.core.wounds.Downed.awake(player) && !com.jaymospowers.core.wounds.Fainting.is(player)
 			&& !com.jaymospowers.core.Carry.isCarried(player);
 	}

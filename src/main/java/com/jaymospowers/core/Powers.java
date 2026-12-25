@@ -348,7 +348,6 @@ public final class Powers {
 		if (power == null) {
 			if (down) {
 				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a string gives way
-				com.jaymospowers.combat.Fighting.giveWay(player);
 			}
 			if (com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
 				// (Andy's picks, 2026-12-24) the Solmeri blood: the Gravitas moves in their place
@@ -364,9 +363,6 @@ public final class Powers {
 			return;
 		}
 		if (down && power != null && silenced(player)) {
-			return;
-		}
-		if (down && power != null && com.jaymospowers.boxing.PressurePoints.keyShut(player, key)) {
 			return;
 		}
 		if (down && power != null) {
@@ -386,7 +382,6 @@ public final class Powers {
 		}
 		if (down && power != null) {
 			// a power's move cuts a string short, so it plays clean
-			com.jaymospowers.combat.Fighting.giveWay(player);
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
 			// a broken one throws the aim off

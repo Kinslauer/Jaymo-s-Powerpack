@@ -24,9 +24,7 @@ abstract class CrawlAvatarRendererMixin {
 		// (0.15.42) the freerun slide's own lie-back in place of the swimming tilt (see RunPose)
 		com.jaymospowers.client.freerun.RunPose.extractAvatar(entity, state, partialTicks);
 		// and the elbows a Better Combat animation folds (see SwingElbows)
-		com.jaymospowers.client.combat.SwingElbows.extract(entity, state);
 		// and which foot leads the swing (see LeadFoot)
-		com.jaymospowers.client.combat.LeadFoot.extract(entity, state);
 		// and the blade over to the off hand when only that hand holds it (see WeaponStabPose)
 		com.jaymospowers.client.freerun.WeaponStabPose.extractAvatar(entity, state, partialTicks);
 	}

@@ -534,7 +534,7 @@ public final class Breaks {
 			if (limb != 0 && plan == BodyPlan.HUMANOID) {
 				Fractures.crack(level, entity, limb);
 			} else {
-				com.jaymospowers.combat.HitSounds.broke(level, entity, entity.position());
+				com.jaymospowers.core.wounds.WoundSounds.broke(level, entity, entity.position());
 			}
 			if ((part == BodyPart.LEFT_ARM || part == BodyPart.RIGHT_ARM) && entity.getRandom().nextFloat() < ARM_DROP_CHANCE) {
 				// (Dismember's: the stack leaves the hand before it's dropped, so nothing is doubled)

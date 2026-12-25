@@ -1,8 +1,6 @@
 package com.jaymospowers.power.darktide;
 
-import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.fx.MagicFx;
-import com.jaymospowers.mortal.AirCombo;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -102,9 +100,8 @@ final class DarktideMarks {
 		}
 		if (DarktideWeapons.isKatana(player.getMainHandItem())) {
 			mark(player, entity, taken * SHARE);
-		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && Fighting.blowNumber(player) >= Fighting.FOURTH + 1
+		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && 0 >= 3 + 1
 			&& entity.isAlive()) {
-			AirCombo.launcher(player, entity);
 		}
 	}
 

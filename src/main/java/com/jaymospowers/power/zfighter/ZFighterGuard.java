@@ -1,7 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -78,10 +77,8 @@ public final class ZFighterGuard {
 				// (Awakening pick) raised with Sneak held: Full Counter
 				ZFighterFullCounter.open(player);
 			}
-			Guard.showPower(player, live.guardStart, PARRY_TICKS, live.parryReadyAt);
 		} else {
 			player.removeAttached(GUARD);
-			Guard.hidePower(player);
 			// what the guard soaked pays out as a boost
 			ZFighterBracers.released(player);
 		}
@@ -104,7 +101,6 @@ public final class ZFighterGuard {
 		if (!player.isCreative() && !live.raging()) {
 			live.ki = Math.max(0.0F, live.ki - FEINT_KI);
 		}
-		Guard.showPower(player, live.guardStart, PARRY_TICKS, live.parryReadyAt);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.7F);
 	}
 
@@ -112,7 +108,6 @@ public final class ZFighterGuard {
 	static void drop(ServerPlayer player, ZFighterPower.Live live) {
 		live.guarding = false;
 		player.removeAttached(GUARD);
-		Guard.hidePower(player);
 		ZFighterBracers.dropped(player);
 		ZFighterFullCounter.forget(player);
 	}
@@ -136,7 +131,7 @@ public final class ZFighterGuard {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		// (guard stances) a longer window on the line the stance covers, a shorter one on the line it leaves open
-		if (now - live.guardStart <= PARRY_TICKS + com.jaymospowers.combat.GuardStances.powerWindow(player, source) && now >= live.parryReadyAt) {
+		if (now - live.guardStart <= PARRY_TICKS + 0 && now >= live.parryReadyAt) {
 			parry(player, live, melee ? (LivingEntity)direct : null);
 			if (direct instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
 				// the arrow is struck back at whoever loosed it (with the ki weapon out, by the weapon)
@@ -155,7 +150,7 @@ public final class ZFighterGuard {
 			ZFighterGrowth.guarded(player, false);
 			return 0.0F;
 		}
-		float blocked = damage * com.jaymospowers.combat.GuardStances.powerShare(player, source, BLOCK_SHARE);
+		float blocked = damage * BLOCK_SHARE;
 		float cost = blocked * KI_PER_DAMAGE * ZFighterAndroid.costFactor(player);
 		if (!player.isCreative() && !live.raging()) {
 			if (live.ki < cost) {
@@ -179,11 +174,8 @@ public final class ZFighterGuard {
 		com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.parry", 1);
 		live.counterUntil = now + COUNTER_TICKS;
 		// the next blow is a riposte, and a technique started now keeps half its wind-up (the special cancel)
-		com.jaymospowers.combat.Tempo.riposteReady(player, Guard.PARRY_RIPOSTE_TICKS);
 		live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + PARRY_KI);
 		Mastery.used(player);
-		Guard.showPower(player, live.guardStart, PARRY_TICKS, live.parryReadyAt);
-		Guard.cue(player, attacker, false);
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.3, at.z, 14, 0.2, 0.2, 0.2, 0.4);
 		level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y - 0.3, at.z, 12, 0.25, 0.25, 0.25, 0.1);

@@ -1420,7 +1420,6 @@ public final class XenoformPower implements Power {
 		Mastery.used(player);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.slam", 1);
 		com.jaymospowers.core.trials.PowerTrials.reach(player, "xenoform.forms", XenoformState.band(player).unlocked().size());
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 		live.hudDirty = true;
 		return true;
 	}
@@ -1493,7 +1492,6 @@ public final class XenoformPower implements Power {
 		if (fx) {
 			XenoVoices.formEnded(player, form, knockout, live.ticksLeft <= 0, live.hurt);
 			if (!knockout) {
-				com.jaymospowers.combat.SwapString.modeChanged(player);
 			}
 		}
 		if (ult == null) {
@@ -1898,7 +1896,7 @@ public final class XenoformPower implements Power {
 
 	/** How much of a drain the band takes, by the Flourish tier ({@link #FLOURISH_DRAIN_PER_TIER}). */
 	public static float drainScale(Player player) {
-		return Math.max(FLOURISH_DRAIN_LEAST, 1.0F - FLOURISH_DRAIN_PER_TIER * com.jaymospowers.combat.Flourish.tier(player));
+		return Math.max(FLOURISH_DRAIN_LEAST, 1.0F - FLOURISH_DRAIN_PER_TIER * 0);
 	}
 
 	/** Whether a move put on cooldown now is the swap's free first move (and uses it up). */
@@ -1912,7 +1910,7 @@ public final class XenoformPower implements Power {
 
 	/** Sneak + Z tapped as an alien at a high Flourish: straight into the dialled alien (see {@link #SWAP_TIER}). */
 	private static boolean meterSwap(ServerPlayer player, Live live) {
-		if (live.form == null || !player.isShiftKeyDown() || com.jaymospowers.combat.Flourish.tier(player) < SWAP_TIER || wild(player)) {
+		if (live.form == null || !player.isShiftKeyDown() || 0 < SWAP_TIER || wild(player)) {
 			return false;
 		}
 		if (!player.isCreative() && BandUpgrades.rank(player, BandUpgrades.Skill.QUICK) == 0) {
@@ -1947,7 +1945,7 @@ public final class XenoformPower implements Power {
 
 	/** (0.19.85) Takes {@code amount} off a form's time as a move's own price (Fuse's Self-Destruct), charged or not. Never in creative. */
 	public static void spend(ServerPlayer player, Live live, int amount) {
-		amount = com.jaymospowers.combat.strings.AbilityLinks.cost(player, amount); // a linked ability costs less
+		amount = amount; // a linked ability costs less
 		if (live.form == null || amount <= 0 || player.isCreative()) {
 			return;
 		}

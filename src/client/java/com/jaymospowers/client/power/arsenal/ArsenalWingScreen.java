@@ -57,7 +57,7 @@ public final class ArsenalWingScreen extends Screen implements com.jaymospowers.
 		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
 		net.minecraft.client.player.LocalPlayer player = minecraft.player;
 		if (minecraft.gui.screen() == null && player != null && available(player)) {
-			KeyMapping guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+			KeyMapping guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 			minecraft.gui.setScreen(new ArsenalWingScreen(guard != null ? guard : minecraft.options.keyShift));
 		}
 	}

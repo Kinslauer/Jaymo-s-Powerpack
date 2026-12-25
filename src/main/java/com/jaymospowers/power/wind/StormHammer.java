@@ -2,7 +2,7 @@ package com.jaymospowers.power.wind;
 
 import com.jaymospowers.armory.HammerSlam;
 import com.jaymospowers.armory.ThrownWeapon;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.PickKit;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.Soundscape;

@@ -137,7 +137,7 @@ public final class PowerJumpClient {
 			return;
 		}
 		if (air < AIR_TICKS || BulletJumpClient.takes(player) || com.jaymospowers.client.freerun.FreerunClient.clinging()
-			|| busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player) || SteamThrustClient.took(player)
+			|| busy(player) || false || ArtifactBaublesClient.cloudJump(player) || SteamThrustClient.took(player)
 			|| com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			return;
 		}

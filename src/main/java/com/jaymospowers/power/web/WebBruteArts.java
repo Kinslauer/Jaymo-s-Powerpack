@@ -186,7 +186,7 @@ public final class WebBruteArts {
 		pose(player, art.pose, 1);
 		if (art == Art.CLAP) {
 			// straight out of a parry (the special cancel) the clap comes in half the wind-up: the run and its pose start further back
-			run.start -= Math.round(CLAP_WINDUP * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+			run.start -= Math.round(CLAP_WINDUP * (1.0F - 1.0F));
 			player.setAttached(WebPower.POSE, new WebPose(art.pose, run.start, 1));
 		}
 		if (art == Art.NOVA) {

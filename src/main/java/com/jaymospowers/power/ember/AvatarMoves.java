@@ -242,7 +242,6 @@ public final class AvatarMoves {
 	}
 
 	private static void cool(ServerPlayer player, int move, int ticks) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		long[] cd = player.getAttached(COOLDOWNS);
 		long[] next = cd == null ? new long[6] : cd.clone();
 		next[move] = player.level().getGameTime() + ticks;

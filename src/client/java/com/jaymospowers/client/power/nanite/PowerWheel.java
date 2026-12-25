@@ -1110,7 +1110,7 @@ public final class PowerWheel extends Screen implements com.jaymospowers.client.
 			}
 		}
 		if (form == NanoForm.HUMAN && state.feature(NanoFeatures.WALL)) {
-			var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+			var guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 			slots.add(new Slot(Txt.s("wheel.wall", "Arm shield"), Txt.s("wheel.wall.does", "Suit up and hold guard with both hands empty. Each block costs 2 energy."),
 				busy, icon(Items.SHIELD), () -> { if (!state.suited()) act(NanoPayloads.Action.SUIT); })
 				.quick(Txt.s("wheel.hold", "hold %s", guard == null ? "F" : key(guard))));

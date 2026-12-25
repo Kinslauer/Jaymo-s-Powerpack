@@ -230,7 +230,6 @@ public final class CryoPower implements Power {
 			.withStyle(ChatFormatting.AQUA));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.POWDER_SNOW_STEP, SoundSource.PLAYERS, 0.8F,
 			on ? 1.4F : 0.8F);
-		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** The Blizzard is one press: it can be held charged and loosed on release (UltimateHold). */
@@ -338,7 +337,6 @@ public final class CryoPower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ticks));
 	}
 
@@ -372,7 +370,7 @@ public final class CryoPower implements Power {
 
 	/** The Flourish meter's payout for Cryokinesis (either side: the meter is synced to its owner): 1 + a tenth a tier. */
 	public static float flourishScale(Player player) {
-		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+		return 1.0F + FLOURISH_PER_TIER * 0;
 	}
 
 	/** Too hungry to keep a held move up (creative never is). */

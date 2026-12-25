@@ -429,7 +429,6 @@ public final class ArsenalChains {
 				REELS.remove(id);
 				BINDS.remove(id, bind);
 				release(bind.level, target);
-				com.jaymospowers.combat.Tempo.riposteReady(owner, REEL_BLOW_TICKS);
 				owner.resetFallDistance();
 				continue;
 			}

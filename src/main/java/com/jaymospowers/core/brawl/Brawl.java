@@ -1,6 +1,5 @@
 package com.jaymospowers.core.brawl;
 
-import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.core.BeamClash;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.gifted.Gifted;
@@ -905,7 +904,6 @@ public final class Brawl {
 		Vec3 line = attacker == null ? null : mob.position().subtract(attacker.position());
 		if (now - s.guardStart <= PARRY_TICKS && now >= s.parryAt) {
 			s.parryAt = now + PARRY_GAP;
-			ClashFx.sparks(level, at, line, ClashFx.PARRY_SPARKS, ClashFx.PARRY_SCALE);
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.35F, 2.0F);
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, 1.4F);
 			if (attacker != null && attacker.isAlive()) {
@@ -926,7 +924,6 @@ public final class Brawl {
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.8F, 1.3F);
 		if (++s.blows >= GUARD_BREAK) {
 			// the guard breaks: sparks, a stumble, and no new guard for a while
-			ClashFx.sparks(level, at, line, ClashFx.CLASH_SPARKS, ClashFx.CLASH_SCALE);
 			mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2, false, false));
 			drop(mob, s, now, BREAK_GAP);
 		}
@@ -951,7 +948,6 @@ public final class Brawl {
 		foe.setInvulnerableTime(0);
 		if (foe.hurtServer(level, level.damageSources().mobAttack(mob), blow * COUNTER_SHARE)) {
 			Vec3 at = foe.getBoundingBox().getCenter();
-			ClashFx.sparks(level, at, at.subtract(mob.position()), ClashFx.BLOCK_SPARKS, ClashFx.BLOCK_SCALE);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.7F);
 		}
 	}

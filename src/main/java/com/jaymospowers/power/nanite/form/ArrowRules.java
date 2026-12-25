@@ -1,6 +1,5 @@
 package com.jaymospowers.power.nanite.form;
 
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.power.arsenal.entity.RiftBlade;
 import com.jaymospowers.power.nanite.gadget.NaniteArrow;
 import com.jaymospowers.power.nanite.gadget.TrackerArrow;
@@ -93,7 +92,7 @@ public final class ArrowRules {
 
 	/** Caught on a shield or a weapon held up toward it? */
 	public static boolean caught(final Player player, final Projectile projectile) {
-		if (!Guard.raised(player)) {
+		if (!player.isBlocking()) {
 			return false;
 		}
 		// (from where it comes: it may already be at you)

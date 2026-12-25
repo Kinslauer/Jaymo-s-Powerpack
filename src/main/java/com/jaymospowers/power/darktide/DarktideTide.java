@@ -238,13 +238,9 @@ final class DarktideTide {
 		DarktideMove.play(player, DarktideMove.CAST, HARVEST_TICKS, 1);
 	}
 
-	/** Drown (C, requires at least 70% Flourish). */
+	/** Drown (C). */
 	static void drownKey(ServerPlayer player, boolean down) {
 		if (!down || !DarktidePower.ready(player, DarktideState.DROWN)) {
-			return;
-		}
-		if (com.jaymospowers.combat.Flourish.points(player) < com.jaymospowers.combat.Flourish.MAX * 70 / 100) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_flourish").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 			return;
 		}
 		ServerLevel level = player.level();

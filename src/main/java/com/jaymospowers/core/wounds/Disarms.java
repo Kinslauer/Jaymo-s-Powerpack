@@ -1,7 +1,6 @@
 package com.jaymospowers.core.wounds;
 
 import com.jaymospowers.boxing.BoxingGear;
-import com.jaymospowers.combat.HitSounds;
 import com.jaymospowers.core.Dismember;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -62,7 +61,7 @@ public final class Disarms {
 		}
 		LAST.put(victim, now);
 		DroppedArms.knock(level, victim, hand, source.getSourcePosition());
-		level.playSound(null, victim.getX(), victim.getY(0.6), victim.getZ(), HitSounds.DISARM, victim.getSoundSource(), 0.8F, 1.0F);
+		level.playSound(null, victim.getX(), victim.getY(0.6), victim.getZ(), WoundSounds.DISARM, victim.getSoundSource(), 0.8F, 1.0F);
 		if (victim instanceof Player player) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.disarmed").withStyle(ChatFormatting.RED));
 		}

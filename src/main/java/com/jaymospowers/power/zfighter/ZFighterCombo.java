@@ -319,42 +319,6 @@ public final class ZFighterCombo {
 
 	private static final Map<UUID, Clash> CLASH = new HashMap<>();
 
-	/** His martial arts as a move set of the string ({@code Fighting}): bare-handed, not the Great Ape. */
-	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
-		@Override
-		public int swing(ServerPlayer player, Blow blow) {
-			return clashSwing(player, blow.variant(), blow.rate(), blow.outOfDash());
-		}
-
-		@Override
-		public void held(ServerPlayer player, int left) {
-			clashHeld(player, left);
-		}
-
-		@Override
-		public void cancelled(ServerPlayer player) {
-			Clash clash = CLASH.get(player.getUUID());
-			if (clash != null) {
-				clash.until = Long.MIN_VALUE;
-				clashTick(player);
-			}
-		}
-
-		@Override
-		public void reach(ServerPlayer player) {
-			clashReach(player);
-		}
-
-		@Override
-		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
-			return clashDamage(player, target, variant, damage, held);
-		}
-
-		@Override
-		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
-			clashLanded(player, target, variant, damage);
-		}
-	};
 	/** A blow is drawn this long, a fourth this long, at the string's own speed (its blow lands halfway, as ours do). */
 	static final int CLASH_BLOW_TICKS = 10, CLASH_FOURTH_TICKS = 12;
 	/**
@@ -445,18 +409,21 @@ public final class ZFighterCombo {
 	}
 
 	/**
-	 * From {@code Fighting#ownSwing}: The string is starting blow {@code variant} (3 the fourth) at {@code rate}
+	 * Once the new core's strings are in: the string is starting blow {@code variant} (3 the fourth) at {@code rate}
 	 * (its speed, 1 normal); {@code outOfDash}, he dashed forward a moment ago. True if he throws it as one of his moves
-	 * (drawn on everyone's client through {@link #MOVE}), so its own motion is left out: {@code Fighting.THROWN},
-	 * or {@code LUNGE} for the jump kick out of a dash; {@code NOT_OURS} if it isn't his.
+	 * (drawn on everyone's client through {@link #MOVE}), so its own motion is left out: {@link #THROWN},
+	 * or {@link #LUNGE} for the jump kick out of a dash; {@link #NOT_OURS} if it isn't his.
 	 */
+	/** What {@link #clashSwing} answers: not his, thrown as his move, or the jump kick out of a dash. */
+	public static final int NOT_OURS = 0, THROWN = 1, LUNGE = 2;
+
 	public static int clashSwing(ServerPlayer player, int variant, float rate, boolean outOfDash) {
 		if (!clashes(player)) {
-			return com.jaymospowers.combat.Fighting.NOT_OURS;
+			return NOT_OURS;
 		}
 		Clash clash = CLASH.computeIfAbsent(player.getUUID(), id -> new Clash());
 		int tier = tier(player);
-		boolean fourth = variant >= com.jaymospowers.combat.Fighting.FOURTH;
+		boolean fourth = variant >= 3;
 		int move;
 		boolean lunge = outOfDash && tier >= 1 && player.onGround();
 		ZFighterStretchCombo.clear(player);
@@ -491,23 +458,9 @@ public final class ZFighterCombo {
 			int[] moves = clashMoves(player, tier, fourth);
 			int at = fourth ? clash.finisher++ : clash.light++;
 			move = moves[Math.floorMod(at, moves.length)];
-			// (steered by a movement key, combat.strings.Steer: the blow of that key's shape he knows)
-			int keyed = fourth ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
-			if (keyed >= 0) {
-				move = steered(moves, keyed);
-			}
-			// (his string picked on the menu's page for his bare hands: combat.StringPicks; with no arms to strike with, kicks as ever)
-			if (!Breaks.armless(player) && !com.jaymospowers.core.ArmsFull.both(player)) {
-				Integer picked = com.jaymospowers.combat.StringPicks.zPicked(player, com.jaymospowers.combat.Fighting.blowNumber(player), fourth,
-					pickableMoves(player));
-				if (picked != null) {
-					move = picked;
-				}
-			}
 		}
 		int ticks = Math.max(MIN_STEP_TICKS, Math.round((fourth ? CLASH_FOURTH_TICKS : CLASH_BLOW_TICKS) / Math.max(0.1F, rate)));
 		// (the Within: his move by its number, combat.moves.MoveData)
-		com.jaymospowers.combat.moves.MoveData.thrown(player, "zfighter_bare", move);
 		clash.serial = clash.serial + 1 & 0x7FFF;
 		clash.move = move;
 		clash.fourth = fourth;
@@ -516,7 +469,7 @@ public final class ZFighterCombo {
 		if (!kick(move)) {
 			player.swing(move == JAB ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		}
-		return lunge ? com.jaymospowers.combat.Fighting.LUNGE : com.jaymospowers.combat.Fighting.THROWN;
+		return lunge ? LUNGE : THROWN;
 	}
 
 	/** His limb starts out toward {@code foe} over {@code ticks} (it's furthest out halfway, as the blow lands). */
@@ -592,9 +545,9 @@ public final class ZFighterCombo {
 		if (clash.fourth) {
 			// struck from afar: thrown along the line from him, as the string's finisher throws
 			Vec3 line = at.subtract(player.getEyePosition());
-			ZFighterKi.push(foe, line, com.jaymospowers.combat.Fighting.FINISHER_ALONG, com.jaymospowers.combat.Fighting.FINISHER_UP);
+			ZFighterKi.push(foe, line, 0.18, 0.0);
 		}
-		clashLanded(player, foe, clash.fourth ? com.jaymospowers.combat.Fighting.FOURTH : 0, damage);
+		clashLanded(player, foe, clash.fourth ? 3 : 0, damage);
 	}
 
 	/** the string's damage for his blow, from {@code Fighting}: a ki-charged held blow hits harder. */
@@ -606,7 +559,7 @@ public final class ZFighterCombo {
 	/** Every tick: a blow of the string that's done stops being drawn (the cycle keeps its place). */
 	private static void clashTick(ServerPlayer player) {
 		Clash clash = CLASH.get(player.getUUID());
-		if (clash != null && clash.move >= 0 && player.level().getGameTime() - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) > clash.until && !running(player)) {
+		if (clash != null && clash.move >= 0 && player.level().getGameTime() - 0L > clash.until && !running(player)) {
 			clash.move = -1;
 			clash.limb = -1;
 			player.removeAttached(MOVE);
@@ -648,9 +601,8 @@ public final class ZFighterCombo {
 			if (move == DRAGON_FIST) {
 				// (Andy, 2026-11-29: the 4th blow throws no one) only a held one lifts it, and the heavy's throw carries
 				// it back from there (Fighting#landed)
-				if (com.jaymospowers.combat.Fighting.held(player)) {
-					com.jaymospowers.combat.Fighting.knock(target,
-						v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				if (false) {
+					com.jaymospowers.fight.Knock.change(target, v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
 				}
 				level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.8, at.z, 20, 0.15, 1.0, 0.15, 0.05);
 			}
@@ -664,7 +616,7 @@ public final class ZFighterCombo {
 		}
 		if (move == LEG_SWEEP) {
 			// tripped: swept off its feet, its sliding stopped, slowed hard while it gets up
-			com.jaymospowers.combat.Fighting.knock(target, v -> new Vec3(v.x * REEL, SWEEP_POP, v.z * REEL));
+			com.jaymospowers.fight.Knock.change(target, v -> new Vec3(v.x * REEL, SWEEP_POP, v.z * REEL));
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SWEEP_TICKS, SWEEP_SLOW, false, false), player);
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
@@ -674,18 +626,18 @@ public final class ZFighterCombo {
 			// a heavy shove: back it goes
 			Vec3 flat = new Vec3(look.x, 0.0, look.z);
 			Vec3 shove = flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(PALM_SHOVE);
-			com.jaymospowers.combat.Fighting.knock(target, v -> new Vec3(v.x * REEL + shove.x, PALM_SHOVE_LIFT, v.z * REEL + shove.z));
+			com.jaymospowers.fight.Knock.change(target, v -> new Vec3(v.x * REEL + shove.x, PALM_SHOVE_LIFT, v.z * REEL + shove.z));
 			level.sendParticles(ParticleTypes.CLOUD, true, false, at.x, at.y, at.z, 6, 0.2, 0.2, 0.2, 0.08);
 		} else if (move == RISING_KNEE || move == FLYING_KNEE) {
 			double lift = move == RISING_KNEE ? KNEE_LIFT : FLYING_KNEE_LIFT;
-			com.jaymospowers.combat.Fighting.knock(target, v -> new Vec3(v.x, Math.max(v.y, lift), v.z));
+			com.jaymospowers.fight.Knock.change(target, v -> new Vec3(v.x, Math.max(v.y, lift), v.z));
 		}
 		double pull = move == CRESCENT_KICK ? PULL_CRESCENT : move == SPIN_HOOK_KICK ? PULL_HOOK : move == TORNADO_KICK ? PULL_TORNADO : 0.0;
 		Vec3 toward = player.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
 		if (pull > 0.0 && toward.length() > PULL_MIN_GAP) {
 			// a hooking kick drags the foe in toward him
 			Vec3 drag = toward.normalize().scale(pull);
-			com.jaymospowers.combat.Fighting.knock(target, v -> v.add(drag.x, 0.0, drag.z));
+			com.jaymospowers.fight.Knock.change(target, v -> v.add(drag.x, 0.0, drag.z));
 		}
 		if (move == TORNADO_KICK && clash.ringSerial != clash.serial) {
 			clash.ringSerial = clash.serial;

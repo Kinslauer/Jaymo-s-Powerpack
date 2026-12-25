@@ -125,7 +125,7 @@ public final class HitReactionsClient {
 	/** Whether {@code living} is in a fighting stance only (none of our other poses). */
 	private static boolean inStance(LivingEntityRenderState living) {
 		if (living instanceof AvatarRenderState avatar) {
-			return !PoseTakeover.posedOtherwise(avatar) && com.jaymospowers.client.combat.ArmedPose.on(avatar);
+			return !PoseTakeover.posedOtherwise(avatar) && false;
 		}
 		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.mobPosed(living);
 	}
@@ -151,9 +151,9 @@ public final class HitReactionsClient {
 		Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(id);
 		int hurt = overStance || entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
 		PoseBlend.Track track = overStance ? null : STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
-		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ReflexBlockPose.on(body);
+		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && false;
 		// (a shaky block: both arms up over the head, shaking, combat.Tempo)
-		boolean shaky = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ShakyPose.on(body);
+		boolean shaky = entity instanceof net.minecraft.world.entity.LivingEntity body && false;
 		if (hit == null && track == null && !block && !shaky) {
 			return;
 		}
@@ -162,11 +162,7 @@ public final class HitReactionsClient {
 			return;
 		}
 		if (shaky) {
-			com.jaymospowers.client.combat.ShakyPose.apply((net.minecraft.world.entity.LivingEntity)entity, rig.rightArm(), rig.leftArm(),
-				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		} else if (block) {
-			com.jaymospowers.client.combat.ReflexBlockPose.apply((net.minecraft.world.entity.LivingEntity)entity, rig.rightArm(), rig.leftArm(),
-				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		}
 		if (track != null && hurt != 0) {
 			stance(rig, hurt, track.weight() * STANCE, living.walkAnimationPos, living.walkAnimationSpeed, living.ageInTicks);

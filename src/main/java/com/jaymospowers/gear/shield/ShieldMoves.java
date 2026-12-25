@@ -1,7 +1,5 @@
 package com.jaymospowers.gear.shield;
 
-import com.jaymospowers.combat.ClashFx;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.gear.ThrownGear;
 import com.jaymospowers.power.darktide.DarktideStatus;
@@ -129,7 +127,7 @@ public final class ShieldMoves {
 
 	/** Whether a shield (not a weapon's guard) is up in {@code player}'s hands. */
 	public static boolean shieldUp(ServerPlayer player) {
-		return !player.isSpectator() && Guard.raised(player) && !Guard.weaponGuard(player.getUseItem());
+		return !player.isSpectator() && player.isBlocking() && !false;
 	}
 
 	/** Round shields throw best: the Armory's and any other mod's by name. */
@@ -299,14 +297,12 @@ public final class ShieldMoves {
 
 		private void strike(ThrownGear gear, ServerLevel level, ServerPlayer owner, LivingEntity hit) {
 			hit.hurtServer(level, level.damageSources().playerAttack(owner), this.damage);
-			com.jaymospowers.combat.StandDown.shieldBlow(owner, hit);
 			DarktideStatus.stun(hit, THROW_STUN);
 			this.shield.hurtWithoutBreaking(1, owner);
 			this.struck.add(hit.getUUID());
 			Vec3 at = hit.getBoundingBox().getCenter();
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 0.7F);
 			MagicFx.blast(level, at, 0.9F, 0xD8D0B0);
-			ClashFx.clang(level, at, gear.getDeltaMovement(), this.shield, hit.getMainHandItem());
 			LivingEntity next = this.struck.size() < this.hops ? nearest(level, owner, at, HOP_RANGE, null, this.struck) : null;
 			if (next != null) {
 				MagicFx.beam(level, at, next.getBoundingBox().getCenter(), 0.03F, 0xD8D0B0, 4);
@@ -368,7 +364,6 @@ public final class ShieldMoves {
 			}
 			flat = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : flat.normalize();
 			e.hurtServer(level, level.damageSources().playerAttack(player), SLAM_DAMAGE + extra);
-			com.jaymospowers.combat.StandDown.shieldBlow(player, e);
 			DarktideStatus.stun(e, SLAM_STUN);
 			e.setDeltaMovement(flat.x * SLAM_OUT, SLAM_UP, flat.z * SLAM_OUT);
 			e.syncVelocity = true;
@@ -394,7 +389,6 @@ public final class ShieldMoves {
 			boolean human = e instanceof ServerPlayer;
 			if (!human) {
 				e.hurtServer(level, level.damageSources().playerAttack(player), RISE_DAMAGE);
-				com.jaymospowers.combat.StandDown.shieldBlow(player, e);
 				DarktideStatus.stun(e, RISE_STUN);
 			}
 			e.setDeltaMovement(e.getDeltaMovement().x, human ? RISE_PLAYER_UP : RISE_FOE_UP, e.getDeltaMovement().z);
@@ -468,7 +462,6 @@ public final class ShieldMoves {
 			}
 			state.charged.add(e.getUUID());
 			e.hurtServer(level, level.damageSources().playerAttack(player), CHARGE_DAMAGE);
-			com.jaymospowers.combat.StandDown.shieldBlow(player, e);
 			DarktideStatus.stun(e, CHARGE_STUN);
 			e.setDeltaMovement(look.x * CHARGE_SHOVE, CHARGE_LIFT, look.z * CHARGE_SHOVE);
 			e.syncVelocity = true;
@@ -520,7 +513,6 @@ public final class ShieldMoves {
 			// turned aside and sent back the way it came
 			shot.setDeltaMovement(shot.getDeltaMovement().scale(-0.6));
 			shot.setOwner(player);
-			ClashFx.met(level, player, shield, null, from, ClashFx.BLOCK_SPARKS, ClashFx.BLOCK_SCALE, 2);
 			shield.hurtWithoutBreaking(1, player);
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 1.2F);
 			return false;

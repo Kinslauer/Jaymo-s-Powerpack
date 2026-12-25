@@ -1,6 +1,5 @@
 package com.jaymospowers.client;
 
-import com.jaymospowers.client.finisher.FinisherPose;
 import com.jaymospowers.client.power.chrono.ChronoFlowClient;
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -65,8 +64,8 @@ public final class FrontCamera {
 
 	/** Whether a film or a power holds the camera now. */
 	private static boolean held() {
-		return UltimateCinematic.filming() || BeamCinematic.running() || ChronoFlowClient.holdsView() || FinisherPose.holdsView()
-			|| com.jaymospowers.client.finisher.ExecutionCamera.running();
+		return UltimateCinematic.filming() || BeamCinematic.running() || ChronoFlowClient.holdsView() || false
+			|| false;
 	}
 
 	private static void toggle(Minecraft minecraft) {

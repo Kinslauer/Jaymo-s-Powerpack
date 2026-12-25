@@ -326,7 +326,7 @@ public final class Meditate {
 	public static boolean seiza(Player player) {
 		State state = of(player);
 		return state != null && state.sat() && !state.seated()
-			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem());
+			&& com.jaymospowers.power.darktide.DarktideWeapons.isKatana(player.getMainHandItem());
 	}
 
 	/** Breaks off {@code player}'s meditation as a hit would (a draw from seiza): up, and {@link #HURT_BREAK} before settling again. */

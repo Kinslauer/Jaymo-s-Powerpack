@@ -3,7 +3,6 @@ package com.jaymospowers.core;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.baubles.Baubles;
-import com.jaymospowers.combat.Armed;
 import com.jaymospowers.compat.ToolBeltCompat;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -308,7 +307,7 @@ public final class PackWeight {
 				default -> LOOSE_PLATE;
 			};
 		}
-		Armed.Kind armed = Armed.kind(stack);
+		com.jaymospowers.gear.WeaponKind.Carry armed = com.jaymospowers.gear.WeaponKind.carry(stack);
 		if (armed != null) {
 			return switch (armed) {
 				case TWO_HAND -> TWO_HAND_KG;
