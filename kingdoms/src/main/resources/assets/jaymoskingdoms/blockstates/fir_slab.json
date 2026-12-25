@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/fir_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/fir_planks"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/fir_slab_top"
+    }
+  }
+}

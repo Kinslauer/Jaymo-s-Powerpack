@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymoskingdoms:block/fir_log_top",
+    "side": "jaymoskingdoms:block/fir_log"
+  }
+}

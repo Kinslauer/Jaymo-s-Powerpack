@@ -372,8 +372,11 @@ public final class Equestrian {
 
 	/** The breed a wild horse born at {@code pos} is likely to be. */
 	public static Breed breedAt(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
-		Holder<Biome> biome = level.getBiome(pos);
 		float r = random.nextFloat();
+		if (com.jaymoskingdoms.seas.Mohknee.on(pos.getX(), pos.getZ())) {
+			return r < 0.65F ? Breed.CLAN_CHARGER : r < 0.85F ? Breed.DESTRIER : Breed.COURSER;
+		}
+		Holder<Biome> biome = level.getBiome(pos);
 		if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) {
 			return Breed.DESERT_HORSE;
 		} else if (biome.is(BiomeTags.IS_SAVANNA)) {

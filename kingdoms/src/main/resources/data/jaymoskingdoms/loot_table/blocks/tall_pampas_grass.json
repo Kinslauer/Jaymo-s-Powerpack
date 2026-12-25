@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:tall_pampas_grass",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "jaymoskingdoms:tall_pampas_grass",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/tall_pampas_grass"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "jaymoskingdoms:stripped_fir_log"
+  },
+  "result": {
+    "id": "jaymoskingdoms:stripped_fir_wood",
+    "count": 3
+  }
+}

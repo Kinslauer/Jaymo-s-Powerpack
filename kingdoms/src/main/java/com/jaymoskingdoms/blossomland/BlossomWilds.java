@@ -16,21 +16,31 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TallGrassBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -52,6 +62,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class BlossomWilds {
 	public static Block MAPLE_LEAVES, GINKGO_LEAVES, MAPLE_SAPLING, GINKGO_SAPLING, SPIDER_LILY, WISTERIA, PALE_WISTERIA;
+	public static Block FIR_LOG, FIR_WOOD, STRIPPED_FIR_LOG, STRIPPED_FIR_WOOD, FIR_PLANKS, FIR_SLAB, FIR_STAIRS, FIR_FENCE, FIR_FENCE_GATE, FIR_DOOR;
+	public static Block DARK_BAMBOO, PAMPAS_GRASS, TALL_PAMPAS_GRASS;
 
 	public static final ResourceKey<Feature> MAPLE = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("maple"));
 	public static final ResourceKey<Feature> GINKGO = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("ginkgo"));
@@ -87,7 +99,30 @@ public final class BlossomWilds {
 		PALE_WISTERIA = BlossomBlocks.block("pale_wisteria", new Wisteria(BlossomBlocks.props("pale_wisteria").mapColor(MapColor.TERRACOTTA_WHITE).noCollision().instabreak()
 			.sound(SoundType.CAVE_VINES).pushReaction(PushReaction.POPPED).noOcclusion().lightLevel(state -> PALE_LIGHT)), 0, 0);
 
+		// Fir wood set, dark bamboo and pampas grass (ck-4)
+		FIR_LOG = BlossomBlocks.block("fir_log", new RotatedPillarBlock(BlossomBlocks.copy("fir_log", Blocks.SPRUCE_LOG)), 5, 5);
+		FIR_WOOD = BlossomBlocks.block("fir_wood", new RotatedPillarBlock(BlossomBlocks.copy("fir_wood", Blocks.SPRUCE_WOOD)), 5, 5);
+		STRIPPED_FIR_LOG = BlossomBlocks.block("stripped_fir_log", new RotatedPillarBlock(BlossomBlocks.copy("stripped_fir_log", Blocks.STRIPPED_SPRUCE_LOG)), 5, 5);
+		STRIPPED_FIR_WOOD = BlossomBlocks.block("stripped_fir_wood", new RotatedPillarBlock(BlossomBlocks.copy("stripped_fir_wood", Blocks.STRIPPED_SPRUCE_WOOD)), 5, 5);
+		com.jaymoskingdoms.glowwood.GlowWoods.STRIPPABLES.put(FIR_LOG, STRIPPED_FIR_LOG);
+		com.jaymoskingdoms.glowwood.GlowWoods.STRIPPABLES.put(FIR_WOOD, STRIPPED_FIR_WOOD);
+		FIR_PLANKS = BlossomBlocks.block("fir_planks", new Block(BlossomBlocks.copy("fir_planks", Blocks.SPRUCE_PLANKS)), BlossomBlocks.PLANK_BURN, BlossomBlocks.PLANK_SPREAD);
+		FIR_SLAB = BlossomBlocks.block("fir_slab", new SlabBlock(BlossomBlocks.copy("fir_slab", Blocks.SPRUCE_SLAB)), BlossomBlocks.PLANK_BURN, BlossomBlocks.PLANK_SPREAD);
+		FIR_STAIRS = BlossomBlocks.block("fir_stairs", new BlossomBlocks.Stairs(FIR_PLANKS.defaultBlockState(), BlossomBlocks.copy("fir_stairs", Blocks.SPRUCE_STAIRS)),
+			BlossomBlocks.PLANK_BURN, BlossomBlocks.PLANK_SPREAD);
+		FIR_FENCE = BlossomBlocks.block("fir_fence", new FenceBlock(BlossomBlocks.copy("fir_fence", Blocks.SPRUCE_FENCE)), BlossomBlocks.PLANK_BURN, BlossomBlocks.PLANK_SPREAD);
+		FIR_FENCE_GATE = BlossomBlocks.block("fir_fence_gate", new FenceGateBlock(WoodType.SPRUCE, BlossomBlocks.copy("fir_fence_gate", Blocks.SPRUCE_FENCE_GATE)),
+			BlossomBlocks.PLANK_BURN, BlossomBlocks.PLANK_SPREAD);
+		FIR_DOOR = BlossomBlocks.block("fir_door", new DoorBlock(BlockSetType.SPRUCE, BlossomBlocks.copy("fir_door", Blocks.SPRUCE_DOOR)),
+			0, 0, DoubleHighBlockItem::new);
+		DARK_BAMBOO = BlossomBlocks.block("dark_bamboo", new DarkBambooBlock(BlossomBlocks.props("dark_bamboo").mapColor(MapColor.COLOR_BLACK)
+			.strength(1.0F).sound(SoundType.BAMBOO).noOcclusion().ignitedByLava()), 60, 60);
+		PAMPAS_GRASS = BlossomBlocks.block("pampas_grass", new TallGrassBlock(BlossomBlocks.copy("pampas_grass", Blocks.SHORT_GRASS)), 60, 100);
+		TALL_PAMPAS_GRASS = BlossomBlocks.block("tall_pampas_grass", new DoublePlantBlock(BlossomBlocks.copy("tall_pampas_grass", Blocks.TALL_GRASS)),
+			60, 100, DoubleHighBlockItem::new);
+
 		Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, JaymosKingdoms.id("on_mohknee"), OnMohknee.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("blossom_template"), BlossomTemplateFeature.CODEC);
 		for (String name : SCATTERED) {
 			BiomeModifications.addFeature(BiomeSelectors.includeByKey(Biomes.CHERRY_GROVE, Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST,
 					Biomes.MEADOW, Biomes.PLAINS), GenerationStep.Decoration.VEGETAL_DECORATION,

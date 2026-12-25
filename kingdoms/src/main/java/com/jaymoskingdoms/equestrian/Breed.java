@@ -48,10 +48,13 @@ public enum Breed {
 	 */
 	DONKEY(0.17, 0.21, 0.45, 0.55, 18, 24, 1.3, 0.7, 0.8, 1.0F, 1.0F, 1.0F, 1.0F, Gait.CANTER, "donkey"),
 	/** (0.7.445) The mule, a horse and a donkey's foal (and never a parent): hardier and surer than either, sure on stone; never gallops. */
-	MULE(0.20, 0.25, 0.45, 0.60, 22, 28, 1.4, 0.6, 0.9, 1.0F, 1.0F, 1.0F, 1.0F, Gait.CANTER, "mule");
+	MULE(0.20, 0.25, 0.45, 0.60, 22, 28, 1.4, 0.6, 0.9, 1.0F, 1.0F, 1.0F, 1.0F, Gait.CANTER, "mule"),
+	/** Mohknee's clan charger (ck-4): a stocky, fearless warhorse bred by the blossom clans for armoured riders and mountain roads. */
+	CLAN_CHARGER(0.26, 0.32, 0.62, 0.82, 32, 42, 1.2, 0.85, 0.95, 1.08F, 1.06F, 1.0F, 1.02F, Gait.GALLOP,
+		"obsidian", "dark_bay", "chestnut", "iron_grey", "blaze_black", "blood_roan");
 
 	/** The horse breeds (every breed but the elephant and the mammoth). */
-	public static final Breed[] HORSES = {DESTRIER, COURSER, PALFREY, DRAFT, STEPPE_PONY, DESERT_HORSE};
+	public static final Breed[] HORSES = {DESTRIER, COURSER, PALFREY, DRAFT, STEPPE_PONY, DESERT_HORSE, CLAN_CHARGER};
 
 	public final double speedMin, speedMax, jumpMin, jumpMax;
 	public final int healthMin, healthMax;

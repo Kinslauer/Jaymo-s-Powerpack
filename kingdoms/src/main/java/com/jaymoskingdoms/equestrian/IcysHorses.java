@@ -145,6 +145,7 @@ public final class IcysHorses {
 	static String icyBreed(Breed breed) {
 		return switch (breed) {
 			case DESTRIER -> "andalusian";
+			case CLAN_CHARGER -> "friesian";
 			case COURSER -> "thoroughbred";
 			case PALFREY -> "morgan";
 			case DRAFT -> "percheron";

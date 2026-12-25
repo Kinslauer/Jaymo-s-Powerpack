@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "jaymoskingdoms:block/tall_pampas_grass_lower"
+    },
+    "half=upper": {
+      "model": "jaymoskingdoms:block/tall_pampas_grass_upper"
+    }
+  }
+}

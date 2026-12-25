@@ -125,6 +125,8 @@ public final class BreedGifts {
 			// (0.7.445) the donkey keeps its pace under a pack; the mule is surest (and quicker) on bare stone and gravel
 			case DONKEY -> horse instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse c && c.hasChest() ? 1.0 + ROAD[tier] : 1.0;
 			case MULE -> stony(horse.level().getBlockState(horse.getBlockPosBelowThatAffectsMyMovement())) ? 1.0 + ROAD[tier] : 1.0;
+			case CLAN_CHARGER -> com.jaymoskingdoms.seas.Mohknee.on(horse.getBlockX(), horse.getBlockZ())
+				|| road(horse.level().getBlockState(horse.getBlockPosBelowThatAffectsMyMovement())) ? 1.0 + ROAD[tier] : 1.0;
 			default -> 1.0;
 		};
 	}

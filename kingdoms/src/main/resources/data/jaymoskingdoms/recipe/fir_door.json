@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "jaymoskingdoms:fir_planks"
+  },
+  "result": {
+    "id": "jaymoskingdoms:fir_door",
+    "count": 3
+  }
+}

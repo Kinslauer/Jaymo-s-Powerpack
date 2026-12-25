@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "leaves=none": {
+      "model": "jaymoskingdoms:block/dark_bamboo"
+    },
+    "leaves=small": {
+      "model": "jaymoskingdoms:block/dark_bamboo_small"
+    },
+    "leaves=large": {
+      "model": "jaymoskingdoms:block/dark_bamboo_large"
+    }
+  }
+}

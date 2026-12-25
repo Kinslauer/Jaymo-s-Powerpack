@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:blossom_template",
+  "templates": [
+    "jaymoskingdoms:ck4/rock1",
+    "jaymoskingdoms:ck4/rock2",
+    "jaymoskingdoms:ck4/rock3"
+  ],
+  "y_offset": -1,
+  "require_soil": true
+}

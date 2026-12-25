@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:blossom_template",
+  "templates": [
+    "jaymoskingdoms:ck4/fallen_log_small",
+    "jaymoskingdoms:ck4/fallen_log_medium",
+    "jaymoskingdoms:ck4/fallen_log_large"
+  ],
+  "y_offset": 0,
+  "require_soil": true
+}
