@@ -196,7 +196,7 @@ public final class Blows {
 			return moves.reach() * MobCombat.START_REACH_SHARE;
 		}
 		AttackRange range = held.get(DataComponents.ATTACK_RANGE);
-		return mob.getBbWidth() / 2.0 + (range != null ? range.effectiveMaxRange(mob) : GAME_REACH);
+		return mob.getBbWidth() / 2.0 + (range != null ? range.effectiveMaxRange(mob) : GAME_REACH) + RisenBodies.reach(mob);
 	}
 
 	/**
