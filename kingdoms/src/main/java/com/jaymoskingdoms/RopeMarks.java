@@ -58,6 +58,8 @@ final class RopeMarks {
 
 	static final AttachmentType<Marks> MARKS = AttachmentRegistry.create(JaymosKingdoms.id("rope_marks"),
 		builder -> builder.persistent(Marks.CODEC).copyOnDeath());
+	/** From this biome temperature up, covered wrists are odd (plains 0.8, jungle 0.95, savanna and desert 2). */
+	static final float HOT = 0.9F;
 	/** On a player: the camps they got away from. */
 	static final AttachmentType<List<Integer>> ESCAPED = AttachmentRegistry.create(JaymosKingdoms.id("escaped_camps"),
 		builder -> builder.persistent(Codec.INT.listOf()).copyOnDeath());
@@ -129,12 +131,25 @@ final class RopeMarks {
 	/** Every way {@code who} could speak of the marks they see on {@code player}, or none: nothing to see, or they've said it. */
 	static List<Component> remark(ServerPlayer player, LivingEntity who) {
 		Marks marks = player.getAttached(MARKS);
-		if (marks == null || covered(player, marks)) {
+		if (marks == null) {
+			return List.of();
+		}
+		boolean covered = covered(player, marks);
+		if (covered && !(who instanceof net.minecraft.world.entity.npc.villager.Villager && !who.isBaby() && nosy(who) && hot(player)
+			&& !Identities.hiddenFrom(player, who))) {
 			return List.of();
 		}
 		Long spoke = Recollections.bearingOf(who, player).talks().get(SPOKE);
 		if (spoke != null && spoke >= Math.floorDiv(marks.since(), PlayerStory.DAY)) {
 			return List.of();
+		}
+		if (covered) {
+			// (Andy's story picks: covering up works, but some notice that you never take them off)
+			List<Component> out = new ArrayList<>();
+			for (int n = 0; n < LINES; n++) {
+				out.add(Component.translatable("story.jaymoskingdoms.marks.covered." + (marks.ankle() ? "ankle." : "wrists.") + n));
+			}
+			return out;
 		}
 		String tone = who.isBaby() ? "child" : switch (Temperaments.of(who)) {
 			case KINDHEARTED, CHEERFUL, DEVOUT -> "kind";
@@ -147,6 +162,18 @@ final class RopeMarks {
 			out.add(Component.translatable("story.jaymoskingdoms.marks." + tone + "." + n, where));
 		}
 		return out;
+	}
+
+	private static boolean nosy(LivingEntity who) {
+		return switch (Temperaments.of(who)) {
+			case SUSPICIOUS, GREEDY, SPITEFUL -> true;
+			case null, default -> false;
+		};
+	}
+
+	/** Too warm where {@code player} stands for anyone to keep covered up without a reason. */
+	private static boolean hot(ServerPlayer player) {
+		return player.level().getBiome(player.blockPosition()).value().getBaseTemperature() >= HOT;
 	}
 
 	/** {@code who} has now spoken of them. */

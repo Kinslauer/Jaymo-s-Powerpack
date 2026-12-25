@@ -56,6 +56,17 @@ FAMILIES = [
 	('talk.jaymoskingdoms.camp_march.{0}.{1}', [['won', 'won.reply', 'lost', 'lost.reply'], ['0', '1']]),
 	('mourners.jaymoskingdoms.taken.{0}.{1}', [['shock', 'yes', 'hold', 'no', 'stare'], ['0', '1', '2']]),
 	('mourners.jaymoskingdoms.{0}', [['ask', 'taken.ask']]),
+	# OwnWord: what a player tells of themselves (LINES = 3); RopeMarks' covered marks
+	('story.jaymoskingdoms.own.true.{0}', [['city', 'banished', 'cave', 'shipwreck', 'sworn', 'village', 'monolith', 'wild', 'skyfall', 'timelost', 'burned', 'snowed', 'captive', 'whalers', 'unarmed', 'chained', 'rock_bottom', 'sentenced', 'evicted', 'hideout', 'cast_out', 'greenskin', 'heirloom', 'trader', 'pup', 'nobodies', 'lab', 'android', 'moon_cursed', 'bitten', 'moon', 'verdant', 'rustfall', 'maw', 'demon', 'afterlife', 'haven', 'honor_squire', 'other']]),
+	('story.jaymoskingdoms.own.{0}', [['none', 'fisherfolk', 'merchants', 'farmers', 'pilgrims']]),
+	('story.jaymoskingdoms.own.as.{0}', [['fisherfolk', 'merchants', 'farmers', 'pilgrims']]),
+	('story.jaymoskingdoms.own.reply.{0}.{1}', [['hurt', 'dark', 'dark_hard', 'story', 'none', 'made_up'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.heard.{0}.{1}', [['hurt', 'dark', 'story', 'made_up'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.caught.{0}.{1}', [['two', 'one', 'knew', 'why'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.{0}.{1}', [['go_on', 'table'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.price.{0}.{1}', [['ask', 'paid', 'refused'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.own.price.{0}', [['pay', 'refuse']]),
+	('story.jaymoskingdoms.marks.covered.{0}.{1}', [['wrists', 'ankle'], ['0', '1', '2']]),
 	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
 	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
 		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),
