@@ -1902,6 +1902,10 @@ dependencies {
 	gametestMods "maven.modrinth:tacz-refabricated-unofficial-port:3BP2Kc1r"
 	gametestMods "maven.modrinth:forge-config-api-port:JpKvrr9J"
 	gametestMods taczOverhaulJar
+	// (SwingShots films first person as the pack draws it, on the First-person Model's body)
+	if (System.getenv("SWING_SHOTS") != null) {
+		gametestMods "maven.modrinth:first-person-model:Z05WZTy2"
+	}
 	// (so a test run loads the YUNG's port: its mixins and worldgen data fail the start if 26.3 changed under them)
 	gametestMods yungsJar
 }

@@ -31,6 +31,7 @@
 			"com.jaymospowers.fight.AirFightTests"
 		],
 		"fabric-client-gametest": [
+			"com.jaymospowers.test.SwingShots",
 			"com.jaymospowers.test.WildNaniteShots",
 			"com.jaymospowers.test.NaniteColdShots",
 			"com.jaymospowers.test.NaniteCocoonShots",
