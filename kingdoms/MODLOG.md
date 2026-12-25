@@ -30871,3 +30871,13 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **"Did anything ever come to you?"**: the power page has one answer for a Solmeri, "Nothing came, and you never missed it", in place of the ten powers (which the blood refuses anyway). The roads that wake a power are left out for them: Lost in time (Chrono), Fresh off the bench (an android's ki) and the moon (ki to breathe by).
 - The Solmeri card's flaw says all this. New lang part `story-as-solmeri.json`.
 - Not built or played here: checked by the PR's compile and game tests only.
+
+## 0.25.71 (2026-12-25): The scourge: the plague that eats the Solmeri's strength, and bottling their blood (#4122)
+
+- Andy's picks (2026-12-24): "A plague that eats the Solmeri's strength" and "Bottle blood from a Solmeri's stain". Ported from baranhan's Viltrumite (its Scourge Virus, with their written leave; credits and `licenses/viltrumite/PERMISSION.md`).
+- **The blood**: when someone with Gravitas (a Solmeri, one of their blood, a throne winner) is hurt, they leave fresh blood where they stood. Use a glass bottle on it within five minutes to fill a **Solmeri Blood Sample**, named for whose it was.
+- **Scourge Concentrate**: six samples and three fermented spider eyes, shapeless. Brew it into an awkward potion for the **Potion of the Scourge** (30 s). Redstone makes it last 90 s, glowstone makes it stronger (15 s, level II). Splash, lingering and arrows work as for any potion.
+- **The plague** (`Scourge`, effect `jaymoskingdoms:scourge`): only those with Gravitas take it, and anyone else is rid of it at once. While it lasts they're 15% slower. A pulse every 3 s (1.5 s at level II) does a point of harm, never the last one. At each pulse their gold fails half the time until the next pulse: bare arms with no Gravitas strength, no Gravitas moves, and a flight brought down. Their view turns green, with a sick green at the edges, and stutters now and then (`ScourgeClient`, drawn on the HUD).
+- **Dying with it** takes the gold away for good (Andy's row): the plates, the flight and the moves, with a line saying so. A new life (a child lived on as) is born whole.
+- New: `Scourge`, `client/ScourgeClient`, lang part `scourge.json`, items `solmeri_blood_sample` and `scourge_concentrate`, three textures from Viltrumite, recipe `scourge_concentrate`. Changed: `Gravitas#left` (bare while failing), `GravitasPlayers` (`strip`, `failed`, no take-off while failing, no new gold once burnt).
+- Brewing is data: `recipe/brewing/` (potion, splash and lingering, with gunpowder and dragon's breath). Not played.

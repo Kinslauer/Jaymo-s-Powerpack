@@ -19119,3 +19119,8 @@ Not tested in game.
 
 - Andy: "scale these as they level as well". A Solmeri's Gravitas moves are now as strong as their landings make them (a tenth to full, as before) times what's left of the blood's early weakness: 60% at level 1, whole by level 20. Read off Kingdoms' `heritage_green` attack modifier (`GravitasKit#grown`), so a brand new move at level 1 lands at 6% of full. The Gravitas page on the powers screen still shows the landings' share alone (the modifier isn't sent to the client).
 - Not played.
+
+## 0.38.37 (2026-12-25): Gravitas moves fail with the scourge (#4122)
+
+- While Kingdoms' scourge makes a Solmeri's gold fail, and for good once it has taken it, their Gravitas moves don't go: a player is told "The gold won't come. Something in your blood is eating it.", and a Solmeri in a fight just doesn't throw it (`SolmereArms#failing`, checked in `GravitasActs#use`). Credits list the scourge under baranhan's Viltrumite.
+- Not played.
