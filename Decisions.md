@@ -1544,3 +1544,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-25 Andy: "his permission covers everything" (theblackchimera): the Bedrock Epic Knights medieval extras not in Magistu's Java mod join ck-2b.
 
 - 2026-12-25 (Andy, Combat rebuild / Cleave air moves): Rising (launch), aerial slash and plunge (slam) are open to everyone (no Wind Burst enchantment gating), "but you cannot followup until you have any kind of flight or double jump".
+- 2026-12-25 Andy (card): approved "The four lacquers" lore; merge ck-2b (#4162) once checks are green.
