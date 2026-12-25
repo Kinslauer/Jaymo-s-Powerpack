@@ -702,7 +702,7 @@ public final class CampRaids {
 			m.setShiftKeyDown(true);
 			Villager c = captives.stream().min(Comparator.comparingDouble(v -> v.distanceToSqr(m))).orElse(null);
 			if (c != null && c.distanceTo(m) <= FREE_REACH) {
-				Captives.free(level, leader, c);
+				freeOne(level, leader, c);
 				say(level, m, "slip.free", Speech.WHITE);
 				captives = captives.stream().filter(v -> v != c).toList();
 			} else if (led && m.distanceToSqr(leader) > 9.0) {
@@ -710,6 +710,15 @@ public final class CampRaids {
 			} else if (!led && c != null) {
 				walk(m, c.blockPosition(), WALK);
 			}
+		}
+	}
+
+	/** {@code c}'s chains off: they follow the leader home, or with no leader about, go their own way. */
+	private static void freeOne(ServerLevel level, @Nullable ServerPlayer leader, Villager c) {
+		if (leader != null) {
+			Captives.free(level, leader, c);
+		} else {
+			Captives.walkFree(c);
 		}
 	}
 
@@ -912,7 +921,7 @@ public final class CampRaids {
 			if (!captives.isEmpty() && r.slip.contains(m.getUUID())) {
 				Villager c = captives.stream().min(Comparator.comparingDouble(v -> v.distanceToSqr(m))).orElseThrow();
 				if (c.distanceTo(m) <= FREE_REACH) {
-					Captives.free(level, leader, c);
+					freeOne(level, leader, c);
 					captives = captives.stream().filter(v -> v != c).toList();
 				} else {
 					walk(m, c.blockPosition(), RUN);
@@ -936,12 +945,8 @@ public final class CampRaids {
 				StoryHard.rescued(p);
 			}
 		}
-		if (leader == null) {
-			return;
-		}
-		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(r.center).inflate(CAMP_REACH),
-			v -> v.isAlive() && Captives.bound(v) && PrisonTalk.campOf(level, v.blockPosition()) == r.camp)) {
-			Captives.free(level, leader, v);
+		for (Villager v : captives(level, r)) {
+			freeOne(level, leader, v);
 		}
 	}
 
