@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:30). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:32). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -42,6 +42,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · blocked
 
 
 ## Done
