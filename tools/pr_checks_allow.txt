@@ -98,3 +98,21 @@ ports/immersive-machinery/common/src/main/resources/assets/immersive_machinery/t
 tinkering/src/main/resources/assets/tconstruct/  # Tinkers' Construct's own art and models (MIT, mDiyo and SlimeKnights), shipped as they are: Andy, 2026-12-24
 tinkering/src/main/resources/assets/mantle/  # Mantle's own art and models (MIT, SlimeKnights), part of the same port: Andy, 2026-12-24
 kitchen/src/main/resources/assets/jaymoskitchen/textures/item/cold_sweat/soulspring_lamp/  # Mikul's Cold Sweat lamp art, unchanged: its glass is see-through on purpose, the soul flame shows through it (Cold Sweat picks, 2026-12-24)
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ashen_samurai_armour.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_blue.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_branch.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_crimson.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_cyan.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_dark_gray.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_gold.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_green.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_grey.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_pale.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_purple.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_red.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_white.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/ronin_attire_yellow.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_big_black.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_big_red.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_ruined_big_black.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
+kingdoms/src/main/resources/assets/jaymoskingdoms/textures/item/sashimono_ruined_big_red.png  # Chimera's Knights, theblackchimera's original palette retained with permission (Andy, k3).
