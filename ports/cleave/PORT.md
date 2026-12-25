@@ -1,8 +1,23 @@
 # Cleave for Powers
 
-Adapted from [DH1120 / zinkaive, Cleave](https://github.com/zinkaive/Cleave/tree/c2c819a642949bd5536ba8da5d5010b96f233a6f).
-Upstream declares MIT in gradle.properties. See licenses/cleave/LICENSE.
+Adapted from [DH1120 / zinkaive, Cleave](https://github.com/zinkaive/Cleave) at 38acb7a. Upstream declares MIT in
+gradle.properties. See licenses/cleave/LICENSE.
 
-The player shove uses GreatswordGuardBash timing and resistance. AirCombo adapts RisingMotion, AerialMotion and PlungeMotion to the shared weapon engine. Player input, guard stances, weapon selection, hit stop, sound, shake and effects stay in Powers. Heavy enemy steps still use the grab slam. The greatsword, its pickup and its enchantment gates are excluded.
+The first weapon of the rebuilt fight (Andy, 2026-12-25). No NeoForge dependency.
 
-CleaveMotion uses the right-hand trajectories from assets/cleave/animations/greatsword, reduced to nine samples per action. Each axis is centered on the first sample and divided by its largest absolute displacement with a 0.35 minimum divisor. The held weapon and arm renderers layer those curves over the equipped weapon. No NeoForge dependency.
+- `assets/jaymospowers/fight/clips/greatsword.json` is Cleave's `third_person.json`, unchanged: fourteen channels a clip
+  (the body's twist and lean, the hands' reach, the blade's yaw, lift and roll, the stride...). `fight/anim/BodyClips`
+  reads it, `fight/anim/BodyRig` is `GreatswordPlayerRenderer`'s maths on plain parts, so that the server can use it too.
+- `fight/Move` and `fight/Swing` keep GreatswordCombatController's first and second strokes: their length, peak,
+  recovery, damage, knockback, the press buffer, the chain window and the slowed walk.
+- `fight/Style` strings each weapon kind's strokes. Only the greatsword's are Cleave's; the other nine kinds' clips are ours in
+  the same format, written by `tools/gen_fight_clips.py`, and each weapon's length is measured off its model by
+  `tools/weapon_lengths.py`.
+- `fight/BladeSweep` isn't Cleave's: the server lays the same clip on the fighter's body and sweeps the drawn edge
+  through body-part boxes, walls and other blades. Cleave's hit box is what's left with `blade_hits` off.
+- `client/fight/SwingAnim` and `SwingPose` draw the clips on the player's body, `SwingTrails` the blade's trail; the camera
+  kick goes through our ScreenShake.
+- `gear/Greatsword`: the item, its models, textures, recipe (heavy core, breeze rod), and its drop and pick-up.
+
+Not taken yet: the first-person arms (the First-person Model body plays the third-person clips instead), the guard and
+guard bash, the rising, aerial and plunge strokes, and the enchantments that open them. They come with their own steps.

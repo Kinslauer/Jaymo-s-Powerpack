@@ -128,6 +128,8 @@ public class JaymosPowers implements ModInitializer {
 		// (2026-12-25) the old fight came out to be rebuilt from the ground up; what stays: combat mode, the fist gear and the
 		// Crushing enchantment, the netherite shield
 		com.jaymospowers.fight.FightMode.init();
+		com.jaymospowers.gear.Greatsword.init();
+		com.jaymospowers.fight.Swing.init();
 		com.jaymospowers.boxing.BoxingKit.init();
 		com.jaymospowers.gear.shield.NetheriteShield.init();
 		// what a blow sounds like by what it hit (bone, metal, slime, flesh), and a limb breaking
