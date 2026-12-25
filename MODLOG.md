@@ -18967,3 +18967,12 @@ Not tested in game.
 - **Every client crashed at start-up** with Immersive Aircraft in the pack: its camera hook asked for a timer that Minecraft 26.3 no longer passes there. It reads the game's own timer now, so the view still tips with the aircraft in first person.
 - `ports/immersive-aircraft` (`GameRendererMixin`), now 1.7.0-26.3-jaymo.2.
 - A test client started with both Immersive mods, applied every one of their hooks, and rode each aircraft and machine once on the ground in third person. Not flown, and not started with the rest of the pack.
+
+## 0.38.26 (2026-12-25): Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (#4112)
+
+- **Solmere whole**: worlds in deep space that only have a painted picture (Solmere, the Blue Giant, the Black Reef, a far world before its map comes) are drawn as whole balls, the picture on the face and mirrored round the back, turning with their day. The picture used to slide across a flat disc, and half way round its empty corners met in the middle, so Solmere showed cut in half (HighSkyClient.ball).
+- **Planets swell as you close on them**: the last stretch to a world is drawn shortened (off² / (off + 4 radii)), so Solmere 49 blocks off fills about 135° of view instead of 77°. Far off a world looks about as far as it is, and it touches you where you cross into its air. Home, its clouds, its air glow, its city lights and the HUD bracket all follow (HighSkyClient.seenTo, SpaceFlightClient).
+- **Higher atmosphere**: the high sky is 384 tall (was 192), with the Aether's sky and fog. Overhead darkens to space over the first 160 blocks while the stars come out. The planet below replaces the Aether's islands from 112 blocks up, over 80 more, and orbit starts at 256. Most likely needs a new world.
+- **No flicker at the planet's edge** under the high sky: tiles across its edge are cut to it, where before they were squashed onto it and overlapped (HighSkyClient.planet, clipToLimb).
+- **Nothing shows through home or the other worlds**: home seen from deep space flickered with stripes and squares, and the stars, the sun and the worlds behind it showed through. Everything was drawn see-through, and the game blends see-through layers by guessing from depth how much of each shows. Whole worlds (home's land, the far worlds, the painted balls, the planet below once it's fully there) are drawn solid now; the air, clouds, lights and a world still fading in stay see-through (HighSkyClient).
+- Built; not played.
