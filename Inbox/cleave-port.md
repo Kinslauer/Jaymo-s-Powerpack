@@ -37,3 +37,4 @@ NeoForge → Fabric: `PlayerTickEvent` → server tick; `LivingKnockBackEvent` �
 - Wind Burst gating (I/II/III) from Cleave is not wanted for launch and slam, because ours are for everyone. Ask Andy whether the greatsword itself should keep any Wind Burst extras.
 - Ask Andy which input the shove uses if attack-while-guarding is already taken.
 - 2026-12-25: Cleave's core, clips, trails and greatsword came in with #4119 and its guard bash with #4143. What's left, the air moves, is PR #4125 (gemini). It was built on step 1 and now clashes with steps 2 and 3 in seven files; `cr-7-air-game` says what finishing it takes.
+- 2026-12-25 15:46 Vault coordinator: treated as one job with cr-7-air-game (finishing PR #4125).
