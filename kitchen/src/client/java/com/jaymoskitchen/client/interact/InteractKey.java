@@ -117,6 +117,11 @@ public final class InteractKey {
 
 	/** What the key works now. */
 	record Target(@Nullable Entity entity, BlockPos pos, Direction face, Vec3 at, String label, boolean aimed) {
+		boolean inReach(LocalPlayer player) {
+			return entity != null ? entity.level() == player.level() && player.isWithinEntityInteractionRange(entity, 0.0)
+				: player.isWithinBlockInteractionRange(pos, 0.0);
+		}
+
 		boolean same(@Nullable Target other) {
 			return other != null && other.label.equals(label) && (entity != null ? other.entity == entity : other.entity == null && other.pos.equals(pos));
 		}
@@ -169,7 +174,10 @@ public final class InteractKey {
 			return net.minecraft.world.InteractionResult.PASS;
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(InteractKey::outline);
-		Supplier<Object[]> prompt = () -> shown == null ? null : new Object[] {shown.label, shown.entity, shown.aimed};
+		Supplier<Object[]> prompt = () -> {
+			Target now = visibleTarget(Minecraft.getInstance().player);
+			return now == null ? null : new Object[] {now.label, now.entity, now.aimed};
+		};
 		FabricLoader.getInstance().getObjectShare().put(PROMPT, prompt);
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosKitchen.id("interact_prompt"), InteractKey::draw);
@@ -188,7 +196,7 @@ public final class InteractKey {
 		while (key.consumeClick()) {
 			pressed = true;
 		}
-		if (player == null || minecraft.level == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
+		if (player == null || minecraft.level == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator() || player.isSleeping()
 			|| CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null) {
 			target = near = shown = null;
 			heldOn = null;
@@ -205,7 +213,7 @@ public final class InteractKey {
 		// (Andy, 2026-12-13: "Yes add a guard there") the key bound to right-click, as Use is: only what's aimed at, never the
 		// walk-up pick, and only what right-click doesn't already do ({@link #ON_USE})
 		boolean onUse = key.same(minecraft.options.keyUse);
-		if (onUse) {
+		if (onUse || onFoe) {
 			near = null;
 		} else if (aimed == null && ticks % LOOK_EVERY == 0) {
 			near = nearest(minecraft.level, player);
@@ -215,7 +223,8 @@ public final class InteractKey {
 			// (the crosshair just slid off what it was on: look now, not next look, so the key doesn't lose it for a tick)
 			near = nearest(minecraft.level, player);
 		}
-		if (onFoe) {
+		// The walk-up scan skips ticks. Don't keep a departing target for a press or a held action.
+		if (near != null && !near.inReach(player)) {
 			near = null;
 		}
 		Target now = aimed != null ? aimed : near;
@@ -260,11 +269,12 @@ public final class InteractKey {
 	/** The crosshair's own target, if the key does something to it. */
 	private static @Nullable Target aimed(Minecraft minecraft, LocalPlayer player) {
 		HitResult hit = minecraft.hitResult;
-		if (hit instanceof EntityHitResult on) {
+		if (hit instanceof EntityHitResult on && player.isWithinEntityInteractionRange(on.getEntity(), 0.0)) {
 			String label = Interact.label(player, on.getEntity());
 			return label == null ? null : new Target(on.getEntity(), on.getEntity().blockPosition(), Direction.UP, on.getLocation(), label, true);
 		}
-		if (hit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK) {
+		if (hit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
+			&& player.isWithinBlockInteractionRange(block.getBlockPos(), 0.0)) {
 			BlockPos pos = block.getBlockPos();
 			String label = blockLabel(player.level(), player, pos);
 			return label == null ? null : new Target(null, pos, block.getDirection(), block.getLocation(), label, true);
@@ -414,9 +424,14 @@ public final class InteractKey {
 
 	// ---- the outline -------------------------------------------------------------------------------------------------
 
+	/** Recheck the live hitbox at draw time, including while the gold outline is fading. */
+	private static @Nullable Target visibleTarget(@Nullable LocalPlayer player) {
+		return player != null && shown != null && shown.inReach(player) ? shown : null;
+	}
+
 	private static void outline(LevelRenderContext context) {
-		Target now = shown;
 		Minecraft minecraft = Minecraft.getInstance();
+		Target now = visibleTarget(minecraft.player);
 		if (now == null || now.aimed || minecraft.level == null || now.entity != null && fighting(now.entity)
 			|| now.entity instanceof net.minecraft.world.entity.LivingEntity && combatMode()) {
 			return;
@@ -554,13 +569,13 @@ public final class InteractKey {
 			return;
 		}
 		List<Component> lines = new ArrayList<>();
-		Target now = shown;
+		Target now = visibleTarget(player);
 		if (now != null) {
 			lines.add(line(keyName(), now.label));
 		}
 		// (Vanilla+) what right-click does to the body under the crosshair, as it now works
 		if (minecraft.hitResult instanceof EntityHitResult on && on.getEntity() instanceof CorpseEntity corpse && player.getMainHandItem().isEmpty()
-			&& corpse.carrier() == null && corpse.dragger() == null && !corpse.handSized() && !corpse.isHeavy()) {
+			&& player.isWithinEntityInteractionRange(corpse, 0.0) && corpse.carrier() == null && corpse.dragger() == null && !corpse.handSized() && !corpse.isHeavy()) {
 			Component use = minecraft.options.keyUse.getTranslatedKeyMessage();
 			lines.add(line(use, "interact.jaymoskitchen.drag"));
 			if (!corpse.tooBigToLift()) {
