@@ -3,7 +3,9 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -17,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What's left of a life (Andy's story picks, 2026-12-25: a new life's story starts clean, and the old one becomes a tale folk
- * tell of someone who died). As a character ends ({@link KeptLives#keep}), the best thing in their story ({@link PlayerStory})
+ * tell of someone who died). As a new life begins ({@link LifeStory#reincarnateAnew}), the best thing in their story ({@link PlayerStory})
  * is kept on the world with no name to it; where it happened, folk tell it in their gossip ({@link Approaches}) to anyone,
  * and to whoever that was. Nobody knows it was them.
  */
@@ -48,22 +50,44 @@ final class Echoes {
 	static final AttachmentType<List<Echo>> TALES = AttachmentRegistry.create(JaymosKingdoms.id("life_echoes"),
 		builder -> builder.persistent(Echo.CODEC.listOf()));
 
+	/**
+	 * On the overworld: the tale each life would leave, taken as its character is kept (account → tale). A character is kept as it
+	 * falls, before it's sure to be over; it's only told once a new life begins ({@link #lifeOver}). Saved.
+	 */
+	static final AttachmentType<Map<String, Echo>> ENDING = AttachmentRegistry.create(JaymosKingdoms.id("life_echo_ending"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Echo.CODEC)));
+
 	private Echoes() {
 	}
 
 	static void register() {
-		JaymosKingdoms.LOGGER.debug("life echoes attachment: {}", TALES);
+		JaymosKingdoms.LOGGER.debug("life echoes attachments: {} {}", TALES, ENDING);
 	}
 
-	/** {@code player}'s character is over: the best of their story becomes a tale. */
+	/** (From {@link KeptLives#keep}) {@code player}'s character may be over: the best of their story is put by. */
 	static void lifeEnds(ServerPlayer player) {
 		PlayerStory.Chapter best = best(PlayerStory.of(player));
+		ServerLevel over = player.level().getServer().overworld();
+		Map<String, Echo> next = new HashMap<>(over.getAttachedOrElse(ENDING, Map.of()));
 		if (best == null) {
+			next.remove(player.getUUID().toString());
+		} else {
+			next.put(player.getUUID().toString(), new Echo(player.getUUID(), best.kind(), best.town(), best.at(), best.dimension()));
+		}
+		over.setAttached(ENDING, Map.copyOf(next));
+	}
+
+	/** (From {@link LifeStory#reincarnateAnew}) It is over, and a new life begins: from now on it's a tale. */
+	static void lifeOver(ServerPlayer player) {
+		ServerLevel over = player.level().getServer().overworld();
+		Map<String, Echo> ending = new HashMap<>(over.getAttachedOrElse(ENDING, Map.of()));
+		Echo tale = ending.remove(player.getUUID().toString());
+		if (tale == null) {
 			return;
 		}
-		ServerLevel over = player.level().getServer().overworld();
+		over.setAttached(ENDING, Map.copyOf(ending));
 		List<Echo> next = new ArrayList<>(over.getAttachedOrElse(TALES, List.of()));
-		next.add(new Echo(player.getUUID(), best.kind(), best.town(), best.at(), best.dimension()));
+		next.add(tale);
 		while (next.size() > MOST) {
 			next.remove(0);
 		}

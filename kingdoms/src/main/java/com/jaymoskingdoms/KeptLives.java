@@ -62,7 +62,7 @@ public final class KeptLives {
 				JaymosKingdoms.LOGGER.warn("Couldn't keep {}'s MCA look for a restore", player.getScoreboardName(), e);
 			}
 		}
-		// (what they did is a tale from now on, with no name to it)
+		// (what they did will be a tale once the new life begins)
 		Echoes.lifeEnds(player);
 		out.putString("name", Identities.trueName(player).getString());
 		return out;
