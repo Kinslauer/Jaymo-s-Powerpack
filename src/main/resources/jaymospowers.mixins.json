@@ -175,6 +175,7 @@
 		"LivingEntityHitKindsMixin",
 		"PlayerArrowPickMixin",
 		"AbstractArrowTippedMixin",
+		"BrittleArrowMixin",
 		"NanRotationDiagnosticMixin",
 		"PenguinSwimPitchMixin",
 		"EntityTypeIndexMixin",
