@@ -1,5 +1,6 @@
 package com.jaymospowers.client.fight;
 
+import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.gear.Greatsword;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -34,6 +35,9 @@ public final class SwingPose {
 	/** The 32-pixel blade runs corner to corner; its grip is 11.5 pixels below and left of the middle. */
 	private static final float GRIP_TO_CENTER = 11.5F * Mth.SQRT_OF_TWO;
 	private static final Quaternionf ALIGN_TEXTURE = new Quaternionf().rotationX(-Mth.HALF_PI).rotateZ(Mth.PI / 4);
+
+	/** How much higher (degrees) and further out (pixels) your own hands are drawn in first person. */
+	private static final float VIEW_LIFT = 7.0F, VIEW_REACH = 1.0F;
 
 	public static final RenderStateDataKey<Posed> KEY = RenderStateDataKey.create(() -> "jaymospowers:swing_pose");
 
@@ -73,9 +77,15 @@ public final class SwingPose {
 		if (pose == null) {
 			return;
 		}
+		pose = pose.clone();
+		if (player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+			// your own hands carried a little higher, so the blade's path crosses the view
+			pose[BodyClips.REACH_LIFT] += VIEW_LIFT;
+			pose[BodyClips.REACH] += VIEW_REACH;
+		}
 		int hand = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
-		Posed posed = new Posed(pose.clone(), hand, slim, state.yRot, state.xRot);
+		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot);
 		ItemStack stack = player.getMainHandItem();
 		Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		state.setData(KEY, posed);
