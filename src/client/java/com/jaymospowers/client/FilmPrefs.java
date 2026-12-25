@@ -67,6 +67,11 @@ public final class FilmPrefs {
 		return any;
 	}
 
+	/** What the skip key is bound to, for a film to say. */
+	public static net.minecraft.network.chat.Component skipKey() {
+		return skipKey == null ? net.minecraft.network.chat.Component.empty() : skipKey.getTranslatedKeyMessage();
+	}
+
 	/** Forgets presses from before a film started, so they don't skip it. */
 	public static void drain() {
 		skipped();

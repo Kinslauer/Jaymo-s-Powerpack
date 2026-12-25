@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * <li>They sit beside the storm's lightning robes ({@code storm.StormGear}): those are a Mage's (lightning spell power, sewn by a
  * tailor), these a Sorcerer's, and their names keep apart (no Stormweave here).</li>
  * </ul>
- * Their pictures and worn layers are placeholders from {@code tools/gen_seven_arts.py}, until the models pass draws them.
+ * Their pictures, worn layers and raised pieces are {@code tools/rpg_art/robes.py}'s.
  */
 public final class SorcererRobes {
 	/** The elements with a robe: those with a staff ({@link ElementStaves#ELEMENTS}). */

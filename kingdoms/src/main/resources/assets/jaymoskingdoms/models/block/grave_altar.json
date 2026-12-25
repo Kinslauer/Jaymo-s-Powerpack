@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/polished_blackstone",
-    "side": "minecraft:block/polished_blackstone",
+    "particle": "jaymoskingdoms:block/grave_altar_side",
+    "side": "jaymoskingdoms:block/grave_altar_side",
     "top": "jaymoskingdoms:block/grave_altar_top",
-    "bottom": "minecraft:block/polished_blackstone"
+    "bottom": "jaymoskingdoms:block/grave_altar_side"
   },
   "elements": [
     {
@@ -15,10 +15,59 @@
       ],
       "to": [
         16,
-        12,
+        3,
         16
       ],
       "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
         "down": {
           "texture": "#bottom",
           "uv": [
@@ -28,6 +77,110 @@
             16
           ],
           "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            2,
+            3,
+            14,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            2,
+            3,
+            14,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            2,
+            3,
+            14,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            2,
+            3,
+            14,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "east"
         },
         "up": {
           "texture": "#top",
@@ -38,45 +191,14 @@
             16
           ]
         },
-        "north": {
-          "texture": "#side",
+        "down": {
+          "texture": "#bottom",
           "uv": [
             0,
-            4,
-            16,
-            16
-          ],
-          "cullface": "north"
-        },
-        "south": {
-          "texture": "#side",
-          "uv": [
             0,
-            4,
             16,
             16
-          ],
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "cullface": "west"
-        },
-        "east": {
-          "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "cullface": "east"
+          ]
         }
       }
     }

@@ -175,7 +175,7 @@ public final class Approaches {
 	static final String[] TOPICS = {"quest_offer", "quest_check", "accuse", "halt", "question", "hungry", "bargain", "gift", "war", "gossip",
 		"greet", "child", "warn", "search", "toll", "bout", "loyalty", "unmask"};
 	/** How many ways each topic has of opening (lang keys {@code talk.jaymoskingdoms.<topic>.<n>}); 0 for the guards' own, one per temper. */
-	static final int[] OPENINGS = {3, 3, 3, 3, 0, 3, 3, 3, 2, 10, 3, 3, 3, 0, 0, 0, 0, 3};
+	static final int[] OPENINGS = {3, 3, 3, 3, 0, 3, 3, 3, 2, 0, 3, 3, 3, 0, 0, 0, 0, 3};
 	/**
 	 * (0.6.2) Temper keys, in {@link Tempers.Temper} order ((0.7.130) a purist's guards to one of his own blood after his),
 	 * then a place with no ruler of its own, then (Andy, 2026-12-03) a noble tyrant's.
@@ -188,6 +188,8 @@ public final class Approaches {
 	static final double OVERHEARD_NEAR = 6.0;
 	/** Stranger's questions (each with a warm, a plain and a rude answer, and a reply to each). */
 	static final int QUESTIONS = 8;
+	/** The one that asks if you've come far. */
+	static final int COME_FAR = 4;
 	/** A child's: play tag, are you a knight (you're armoured), can I see your sword (you've one in hand). */
 	static final int CHILD_TAG = 0, CHILD_KNIGHT = 1, CHILD_SWORD = 2;
 
@@ -200,6 +202,8 @@ public final class Approaches {
 		boolean arrived, done;
 		/** (Something personal, with others about) gone aside with you for a private word first ({@link PrivateWords#begin}). */
 		boolean privately;
+		/** A question answered from the player's own story ({@link OwnWord}). */
+		boolean own;
 		/** Which opening (or question, or child's game) it is. */
 		int variant;
 		/** What they said on arriving (shown again on the answer screen); (0.6.2) what more they'd say if asked, and its colour. */
@@ -784,7 +788,8 @@ public final class Approaches {
 				// (0.6.2) the guards have had a word with you lately
 				return null;
 			}
-			if (night(level)) {
+			// (Andy's passing lines) nobody who has seen you hold a town tells you to be indoors by dark
+			if (night(level) && !PassingLines.sawFight(player, mob)) {
 				w[WARN] = 3;
 			}
 			if (suspected) {
@@ -987,7 +992,14 @@ public final class Approaches {
 	/** Fixes what this approach will be about in particular: which opening, question, bargain or enemy. */
 	private static void prepare(ServerLevel level, Approach a, ServerPlayer player, Faction f, RandomSource random) {
 		switch (a.topic) {
-			case QUESTION -> a.variant = random.nextInt(QUESTIONS);
+			case QUESTION -> {
+				a.variant = random.nextInt(QUESTIONS);
+				// (Andy's story picks, 2026-12-25) where you come from, asked till they've been told ({@link OwnWord})
+				a.own = OwnWord.canTell(player, a.mob) && (a.variant == COME_FAR || random.nextFloat() < OwnWord.ASK_CHANCE);
+				if (a.own) {
+					a.variant = COME_FAR;
+				}
+			}
 			case CHILD -> {
 				List<Integer> games = new ArrayList<>(List.of(CHILD_TAG));
 				// (0.7.20 a child who can't make you understand just plays tag)
@@ -1031,7 +1043,8 @@ public final class Approaches {
 					a.enemy = heard.key();
 					a.variant = random.nextInt(GOSSIP_ABOUT_YOU);
 				} else {
-					a.variant = random.nextInt(OPENINGS[GOSSIP]);
+					// (which stock line is true is settled as they arrive: PassingLines)
+					a.variant = 0;
 				}
 			}
 			case SEARCH, TOLL, BOUT, LOYALTY -> {
@@ -1096,6 +1109,7 @@ public final class Approaches {
 			default -> new Object[0];
 		};
 		Component said = null;
+		PassingLines.Talk instead = null;
 		if (a.topic == GREET && !a.foreign) {
 			// (0.7.109) what they remember of you, and haven't yet said
 			said = Recollections.remark(a.mob, player, level.getRandom());
@@ -1132,6 +1146,10 @@ public final class Approaches {
 				if (said == null) {
 					// (0.7.109) what they saw another player do
 					said = Recollections.gossip(a.mob, player, level.getRandom());
+				}
+				if (said == null) {
+					// someone who died, and what they did (PastLives)
+					said = PastLives.gossip(level, a.mob);
 				}
 				if (said == null) {
 					// the fairy people and the Rubber-folk, each on the other
@@ -1184,12 +1202,18 @@ public final class Approaches {
 				}
 				if (said != null) {
 					more = key(a) + ".more";
+				} else {
+					// (Andy's passing lines) a stock line, but only one that's so
+					instead = PassingLines.gossip(level, a.mob, player, f, ruler);
 				}
 			}
 		}
+		if (a.topic == WARN || a.topic == CHILD) {
+			instead = PassingLines.opening(player, a.mob, a.topic, a.variant, f, name);
+		}
 		// (0.7.171) a queen's guards and townsfolk speak of their queen
-		a.line = said != null ? said : Component.translatable(Rulers.her(line, f), args);
-		a.more = Component.translatable(Rulers.her(more, f), args);
+		a.line = instead != null ? instead.line() : said != null ? said : Component.translatable(Rulers.her(line, f), args);
+		a.more = instead != null ? instead.more() : Component.translatable(Rulers.her(more, f), args);
 		a.color = a.topic == ACCUSE ? Speech.RED : a.topic == HALT || a.topic == UNMASK || a.topic == WARN || a.topic == SEARCH || a.topic == TOLL || a.topic == LOYALTY ? Speech.YELLOW
 			: a.topic == QUEST_OFFER || a.topic == QUEST_CHECK || a.topic == GIFT ? Speech.GOLD : Speech.WHITE;
 		tell(level, a, a.line, a.color);
@@ -1348,7 +1372,8 @@ public final class Approaches {
 				}
 				yield halt;
 			}
-			case QUESTION -> List.of(new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".warm"), true),
+			case QUESTION -> a.own ? OwnWord.answers(player, a.mob).stream().map(s -> new Option(OwnWord.label(player, s), true)).toList()
+				: List.of(new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".warm"), true),
 				new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".plain"), true),
 				new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".rude"), true));
 			case HUNGRY -> List.of(new Option(Component.translatable(k + "give"), !food(player).isEmpty()), new Option(Component.translatable(k + "refuse"), true));
@@ -1531,6 +1556,12 @@ public final class Approaches {
 				}
 			}
 			case QUESTION -> {
+				if (a.own) {
+					List<String> own = OwnWord.answers(player, a.mob);
+					String said = own.get(Math.clamp(option, 0, own.size() - 1));
+					tell(level, a, OwnWord.told(player, a.mob, said), Speech.WHITE);
+					return;
+				}
 				String tone = option == 0 ? "warm" : option == 1 ? "plain" : "rude";
 				if (option == 0) {
 					McaCompat.hearts(a.mob, player, WARM_HEARTS);

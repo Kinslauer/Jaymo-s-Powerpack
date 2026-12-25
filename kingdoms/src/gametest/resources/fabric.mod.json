@@ -17,6 +17,7 @@
 			"com.jaymoskingdoms.HomeTrapTests",
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
+			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
 			"com.jaymoskingdoms.TemptRangeTests",
@@ -42,8 +43,12 @@
 			"com.jaymoskingdoms.primal.CassowaryTests",
 			"com.jaymoskingdoms.primal.LogSnakeTests",
 			"com.jaymoskingdoms.wild.BeastWaysTests",
+			"com.jaymoskingdoms.SkeletonArrowsTests",
+			"com.jaymoskingdoms.BoneBodiesTests",
 			"com.jaymoskingdoms.SnowPlayTests",
-			"com.jaymoskingdoms.SnowTownTests"
+			"com.jaymoskingdoms.SnowTownTests",
+			"com.jaymoskingdoms.RisenBodiesTests",
+			"com.jaymoskingdoms.TakenHomeTests"
 		]
 	},
 	"mixins": [

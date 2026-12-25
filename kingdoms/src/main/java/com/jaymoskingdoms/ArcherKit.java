@@ -68,8 +68,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link HeldFast}, a Grit save shakes it off) and frozen through.</li>
  * <li><b>Decoy</b> (A5, {@link Decoy}): the Ranger's vanish leaves two, cloaks on a stick. Not an item: nothing to pick up.</li>
  * </ul>
- * The arrows fly with the vanilla arrow's look; their item pictures are placeholders from {@code tools/gen_archer_art.py},
- * until the models pass draws them.
+ * The arrows fly with the vanilla arrow's look; their item pictures come from {@code tools/rpg_art/archers.py}.
  */
 public final class ArcherKit {
 	/** Crystal arrow: how long its foe is stunned (ticks). */

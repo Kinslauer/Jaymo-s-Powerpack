@@ -88,6 +88,7 @@ public final class Solmere {
 		ServerTickEvents.END_SERVER_TICK.register(Solmere::tick);
 		Solmeri.init();
 		SolmereVisitors.init();
+		SolmereReturn.init();
 		SolmereDuel.init();
 		SolmereThrone.init();
 		SolmereTesters.init();
@@ -96,6 +97,7 @@ public final class Solmere {
 		SolmereChild.init();
 		SolmereBell.init();
 		SolmereCampaign.init();
+		SolmereScouts.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 
@@ -112,7 +114,7 @@ public final class Solmere {
 			SolmereMap.begin(server, false);
 		}
 		for (ServerPlayer player : space.players()) {
-			if (!player.isSpectator() && player.position().distanceTo(centre()) - RADIUS < CHART_AT) {
+			if (!player.isSpectator() && !SolmereScouts.passenger(player) && player.position().distanceTo(centre()) - RADIUS < CHART_AT) {
 				chart(player);
 			}
 		}
@@ -237,6 +239,8 @@ public final class Solmere {
 					return 0;
 				})))
 			.then(Commands.literal("challenger").executes(c -> SolmereThrone.hasten(c.getSource().getServer()) ? 1 : 0))
+			.then(Commands.literal("scouts").executes(c ->
+				closed(c.getSource().getServer()) == null && SolmereScouts.come(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("tester").executes(c -> SolmereTesters.come(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("go").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();

@@ -19022,3 +19022,112 @@ Not tested in game.
   (step 10) steps hook them into the new core. Wheel slots for the grip switch, strings, saved stances, weapon inspect
   and execution camera are hidden; the Strings tab, crit punch, boxing blur, cue size and foe health settings are gone.
 - Built: Powers and Kingdoms build, all 187 required game tests pass; not played.
+
+## 0.38.30 (2026-12-25): combat rebuild, step 1 - one fight core, real blade hits and clashes, the greatsword (#4119)
+
+- Andy (2026-12-25): "the biggest emphasis i want in combat are those real hit box collisions and clashes" and "start with
+  the cleave additions for animations". The new core (`fight/Swing`) runs the **greatsword** only so far; every other weapon
+  is still vanilla's until step 2. Combat mode has to be on.
+- **The blade hits what it touches** (`fight/BladeSweep`): the server poses the body with the same clip that's drawn and
+  sweeps the edge between ticks through body-part boxes, so a cut lands on the arm, leg, head or body it passed, once a
+  stroke. Nothing behind you or beside the swing is hit.
+- **Clashes**: two blades that meet mid-stroke clash. The stronger blow (damage, move, weapon weight) goes on, 30% harder,
+  and the other is thrown back; within a tenth of each other both are.
+- **Walls**: a blade that meets a solid block glances off into a jolted recovery. Leaves and other soft blocks don't stop it.
+- **Cleave's animations** (DH1120, MIT) on the body in both views: two strokes that chain, their recoveries, the idle, walk
+  and run; a trail behind the edge and a camera kick when it lands.
+- **Greatsword**: a heavy core over a breeze rod. Thrown down it lands with a thud and stays till it's picked up by looking
+  at it and pressing use; walking over it doesn't take it.
+- Each part has its own switch in `config/jaymospowers/fight.properties`: `swings`, `blade_hits` (off = a box in front),
+  `clashes`.
+- Game tests: `fight/SwingTests`.
+
+## 0.38.31 (2026-12-25): combat rebuild, step 2 - every weapon kind on the new core (#4131)
+
+- Andy (2026-12-25, pick c2): "We make our own clips in Cleave's format, one weapon kind after another". Swords, daggers,
+  rapiers, axes, maces, hammers, staffs, spears and polearms now fight on the same core as the greatsword, in combat mode:
+  blade hits on body parts, clashes, walls, trails and the camera kick, with their own guard, walk, run and strokes.
+- **Strokes** (`fight/Style`): sword, dagger, axe, mace, staff and polearm cut, answer back and chop; the rapier thrusts, cuts
+  and lunges; the spear thrusts twice and sweeps; the hammer swings and slams. Light weapons are quick and barely slow your
+  walk, heavy ones are slow and do.
+- **Reach is the weapon's own length**: `tools/weapon_lengths.py` measures every weapon's model, so what cuts is what's drawn,
+  plus 0.4 blocks (`Style.REACH`); a spear's thrust carries 0.5 further and a rapier's half that (`Style.LUNGE`).
+- Clips are written by `tools/gen_fight_clips.py`. In first person your hands ride higher, so the strokes cross your view.
+- A quarterstaff blocks, so First-person Model hid it like a shield; it's drawn in your hands again.
+- Blunt weapons land on the part they strike but take nothing off.
+- Switch: `weapons` in `config/jaymospowers/fight.properties` (off = the greatsword only). Fists and claws' boxing come later.
+- Game tests: every style's clips match its strokes, and 11 weapons each land every stroke on what stands before them.
+
+## 0.38.32 (2026-12-25): combat rebuild, step 3 - guards, blocks, parries and the guard bash (#4143)
+
+- Andy (2026-12-25, pick h3): "A block happens only if the blade really hits the raised weapon or shield. A blow that comes
+  round the guard ... lands. A perfect parry is a clash at the start of your guard", and "our high mid and low guard, and
+  hanging and long guards should be adapted too. those are key to our defense and combat identity".
+- **Hold right click or F in combat mode** to guard. It comes up on the middle guard; the wheel steps low, middle, high, and
+  past them the long and hanging guards (swords, greatswords, daggers and rapiers only, as set on 12-21). Right click still
+  talks to folk, opens chests and doors, uses a weapon's own right click, and raises a shield in the off hand; Sneak with it
+  leaves all of it to vanilla.
+- **Each guard is where the weapon is** (`fight/GuardStance`, `fight/Guard`): the server poses the body and a stroke stops
+  only where its edge meets the guarding weapon. Measured over every weapon against every stroke: the middle guard stops
+  nearly everything, the high and hanging guards stop chops at the head and let low cuts by, the low guard stops low cuts and
+  lets chops by, the long guard stops what comes straight in.
+- **Plain mobs** have no drawn blade yet, so their blow comes at their own height: a zombie at the chest, a spider at the
+  legs (low guard), a golem at the head (high guard). Arrows are turned only if they'd hit the blade. Nothing is stopped from
+  behind.
+- **Block**: no damage, you're pushed back by the blow's weight, the weapon wears. The attacker's stroke ends there.
+- **Parry**: a blow met in the first 8 ticks of the raise throws the attacker back like a lost clash (a mob reels), and your
+  next stroke within 30 ticks hits 30% harder. Letting go and raising again within 12 ticks can't parry.
+- **Guard bash** (Cleave's): attack with the guard up shoves what's in front of you, no damage, every 40 ticks. While it's
+  spent, attack strikes out of the guard.
+- Your own guards are drawn clear of the crosshair in first person (`client/fight/GuardView`).
+- A quarterstaff's strokes reach a quarter of a block further.
+- Switches in `config/jaymospowers/fight.properties`: `guard`, `parry`, `guard_bash`. Vanilla shields are untouched (step 9).
+- Game tests: `fight/GuardTests`, 6 tests.
+
+## 0.38.33 (2026-12-25): the hunter lodges' medallions show at the neck (#4126)
+
+- The four hunter lodge medallions (Jaymo's Kingdoms) are drawn on whoever wears one, a silver disc with the lodge's sign
+  swinging on two cords over the chest (four looks in `worn_looks.json`, written by `tools/rpg_art/lodges.py`).
+- Built; not played.
+
+## 0.38.34 (2026-12-25): the Solmeri scouts - found after a fall, and flown home to Solmere (#4144)
+
+- **Found.** A player born Solmeri (city-born, island-born or the blood that stayed), left for dead in the Overworld or on a far
+  world with nobody within 64 blocks to carry them, has one chance in eight of being found by two Solmeri scouts. Rolled before
+  captors, cells and every other wakeup, never twice running, and not before the server has fetched Solmere's city. They wake in the
+  open where they fell, wounds dressed, everything still on them.
+- **The choice.** One scout goes down on a knee and talks (Kingdoms' scene; three sets of lines, one for each kind). No: they leave
+  bread and mutton and go. Walking away or not answering for a minute is a no.
+- **The flight.** Yes: over one's shoulder, about 45 seconds under black bars, really flown through the worlds: up through the clouds,
+  away from the planet, in to Solmere, down over the sea and the roofs to the city's square, with a few lines from the scouts on the
+  way. Nothing hurts them. Skip Film (Backspace) or Films set to None puts them down in the city at once; so does logging out on
+  the way and coming back.
+- **There.** On their feet in the square, Solmere on their star map, the scouts gone after a word. No way back is given.
+- For testing: an operator's `/solmere scouts` brings the two to whoever types it, with no fall needed.
+- `power.zfighter.solmere.SolmereScouts` (who, when, the flight), `ScoutFlight` (the legs' ways, and the packets), client
+  `HomeFlightClient` (the film) and `ScoutPose` (their bodies along the way). `BeamCinematic.running()` answers for this film too, so
+  all that waits for one waits for the other.
+- Cost: one look at the online players a second; a tick of the flight moves three bodies and keeps the way ahead loaded while it is
+  flown (about 500 of the city's blocks). On the client, one pass over the loaded entities a tick for the pose.
+- Built; not played.
+
+## 0.38.35 (2026-12-25): Rope and shackle marks on the skin (#4148)
+
+- Someone who got away from a camp has raw rings round both wrists, or one round the right ankle where the shackle was, painted on the skin like other wounds and seen on your own arms too. They hinder nothing, and they heal. Hidden with blood turned off or streamer safe on, like other wounds.
+
+## 0.38.36 (2026-12-25): Gravitas moves grow with the level too (#4120)
+
+- Andy: "scale these as they level as well". A Solmeri's Gravitas moves are now as strong as their landings make them (a tenth to full, as before) times what's left of the blood's early weakness: 60% at level 1, whole by level 20. Read off Kingdoms' `heritage_green` attack modifier (`GravitasKit#grown`), so a brand new move at level 1 lands at 6% of full. The Gravitas page on the powers screen still shows the landings' share alone (the modifier isn't sent to the client).
+- Not played.
+
+## 0.38.37 (2026-12-25): Gravitas moves fail with the scourge (#4122)
+
+- While Kingdoms' scourge makes a Solmeri's gold fail, and for good once it has taken it, their Gravitas moves don't go: a player is told "The gold won't come. Something in your blood is eating it.", and a Solmeri in a fight just doesn't throw it (`SolmereArms#failing`, checked in `GravitasActs#use`). Credits list the scourge under baranhan's Viltrumite.
+- Not played.
+
+## 0.38.38 (2026-12-25): Coming home to Solmere (#4151)
+
+- **They talk to you as one of theirs.** Born to the blood, you no longer hear about a duel you never fought, and their children stop asking if you can fly. They have things to say about who raised you and which of the blood you are.
+- **Win a duel anyway.** You can now ask a warrior for one. Beat them and you hear about that too, and it's true.
+- **The first day home.** The first time you stand among them the street stops, and someone comes over and turns your hands to the light.
+- **Someone lost a child.** One of them went down to light ground, and would be about your age. They ask, and come back another day for the answer. Say yes and their house is yours to use.

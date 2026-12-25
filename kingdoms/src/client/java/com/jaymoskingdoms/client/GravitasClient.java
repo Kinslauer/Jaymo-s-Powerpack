@@ -88,7 +88,7 @@ final class GravitasClient {
 		if (!locked) {
 			boolean opening = minecraft.options.keySprint.isDown() && !player.horizontalCollision;
 			float was = throttle;
-			throttle = opening ? Math.min(1.0F, throttle + SolmeriFlight.THROTTLE_UP) : Math.max(0.0F, throttle - SolmeriFlight.THROTTLE_DOWN);
+			throttle = opening ? Math.min(SolmeriFlight.most(player), throttle + SolmeriFlight.THROTTLE_UP) : Math.max(0.0F, throttle - SolmeriFlight.THROTTLE_DOWN);
 			if (was < SolmeriFlight.BOOM_AT && throttle >= SolmeriFlight.BOOM_AT) {
 				player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SolmeriFlight.BOOM, SoundSource.PLAYERS, 1.0F, 1.0F, false);
 				SolmeriView.kick(1.0F);

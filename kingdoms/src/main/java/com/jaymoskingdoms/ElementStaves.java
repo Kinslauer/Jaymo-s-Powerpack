@@ -39,8 +39,8 @@ import org.jspecify.annotations.Nullable;
  * lists ({@code Forging.PROVIDERS}, by reflection as {@link Knuckles} reaches it). Netherite ones are steel ones upgraded at a
  * smithing table. No gold or diamond: the pack has no diamond gear and steel stands in for it.</li>
  * </ul>
- * They are Spell Engine's magic weapons (made as the storm's are), so without Spell Engine there are none. Their pictures are
- * placeholders from {@code tools/gen_element_arts.py}, until the models pass draws them.
+ * They are Spell Engine's magic weapons (made as the storm's are), so without Spell Engine there are none. Their models and
+ * pictures are {@code tools/rpg_art/staves.py}'s: each element has its own head, and the shaft tells the make.
  */
 public final class ElementStaves {
 	/** The elements with a staff and a wand. */

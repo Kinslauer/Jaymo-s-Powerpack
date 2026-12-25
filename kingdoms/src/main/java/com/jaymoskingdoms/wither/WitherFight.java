@@ -414,7 +414,9 @@ public final class WitherFight {
 				}
 			} else if (mob instanceof Villager villager) {
 				// (the brave may stand)
-				if (Temperaments.of(villager) != Temperaments.Temperament.BRAVE) {
+				// (Andy, 2026-12-25) only those who see it or hear it through what's between
+				if (Temperaments.of(villager) != Temperaments.Temperament.BRAVE
+					&& com.jaymoskingdoms.Sightlines.notices(level, villager, wither, FLEE_RANGE)) {
 					com.jaymoskingdoms.Frights.scare(level, villager, wither.position());
 				}
 			} else if (mob instanceof Animal || mob instanceof Folk) {

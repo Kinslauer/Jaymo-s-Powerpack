@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/lightning_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/netherite_lightning_wand"
+  }
+}

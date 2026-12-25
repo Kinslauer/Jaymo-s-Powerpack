@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -53,6 +54,9 @@ public final class SolmeriKin {
 	static final long MINDS = 24000L;
 	static final int DEGREE = 2;
 	static final int LINES = 3;
+	/** One in this many townsfolk has half a story about gold hands; lines of each kind; the key in {@link Recollections.Bearing#talks} for having said it. */
+	static final int HALF_KNOWS = 6, GOLD_LINES = 4;
+	private static final String GOLD = "story/gold";
 	private static final ResourceKey<Level> SOLMERE = world("solmere"), RUSTFALL = world("rustfall");
 
 	/** On a player: whether they have leave to stay on Solmere (Powers says so every second; synced to them for MCA's screen). */
@@ -110,6 +114,18 @@ public final class SolmeriKin {
 	/** Called by Powers (reflection): whether {@code e} was born past the ring of sea ("ringward", in the city). */
 	public static boolean ringward(Entity e) {
 		return HeritageVariants.of(e) == HeritageVariants.Variant.ISLANDBORN;
+	}
+
+	/** Called by Powers (reflection): which of the blood {@code player} is, by its variant's key; empty for the first look, carried down from the city. */
+	public static String blood(ServerPlayer player) {
+		HeritageVariants.Variant v = HeritageVariants.of(player);
+		return Heritage.of(player) != Heritage.Kind.SOLMERI || v == null ? "" : v.key();
+	}
+
+	/** Called by Powers (reflection): who raised {@code player}, by the key of their answer; empty if they never said. */
+	public static String raisedBy(ServerPlayer player) {
+		LifeStory.Answer a = LifeStory.answer(player, LifeStory.Question.RAISED);
+		return a == null ? "" : a.key();
 	}
 
 	/** A ring held out to {@code e}, one of the Solmeri they may not court: turned down. */
@@ -224,11 +240,46 @@ public final class SolmeriKin {
 
 	/** Every second {@code player}'s gold shows: the townsfolk who can see it. */
 	static void seen(ServerPlayer player) {
+		if (covered(player)) {
+			return;
+		}
 		long until = player.level().getGameTime() + MINDS;
 		for (LivingEntity who : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SEES),
 			e -> e != player && VillagerHeritage.eligible(e) && !solmeri(e) && Gravitas.of(e) == null && e.hasLineOfSight(player))) {
 			SAW.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(who.getUUID(), until);
 		}
+	}
+
+	/** (Andy's story picks: "Covering up works") {@code player} wears something over all of the gold: gloves for the hands, and sleeves past the wrist. */
+	static boolean covered(ServerPlayer player) {
+		Gravitas.Data gold = Gravitas.of(player);
+		if (gold == null || Harness.get(player, Harness.Slot.HANDS).isEmpty()) {
+			return false;
+		}
+		net.minecraft.world.item.ItemStack chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+		return gold.reach() == 0 || !chest.isEmpty() && !chest.is(net.minecraft.world.item.Items.ELYTRA) || !Harness.get(player, Harness.Slot.ARMS).isEmpty()
+			|| !Harness.get(player, Harness.Slot.PADDING).isEmpty() || !Harness.get(player, Harness.Slot.MAIL).isEmpty();
+	}
+
+	/**
+	 * (Andy's story picks: "On the ground, the gold gets words") Every way {@code who} could speak of the gold they saw on
+	 * {@code player}, or none: they saw none, or have said it. Most don't know what it is; one in {@link #HALF_KNOWS} half does.
+	 */
+	static List<Component> remark(ServerPlayer player, LivingEntity who) {
+		if (minds(who, player) == 0 || Identities.hiddenFrom(player, who) || Recollections.bearingOf(who, player).talks().containsKey(GOLD)) {
+			return List.of();
+		}
+		String key = Math.floorMod(who.getUUID().hashCode(), HALF_KNOWS) == 0 ? "half" : "plain";
+		List<Component> out = new java.util.ArrayList<>();
+		for (int n = 0; n < GOLD_LINES; n++) {
+			out.add(Component.translatable("story.jaymoskingdoms.gold." + key + "." + n));
+		}
+		return out;
+	}
+
+	/** {@code who} has now spoken of it. */
+	static void spoke(ServerPlayer player, LivingEntity who) {
+		PlayerStory.tell(who, player, GOLD);
 	}
 
 	/** How much {@code who} minds the gold they saw on {@code whom}. */

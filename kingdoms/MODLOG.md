@@ -30681,3 +30681,352 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   carried `gear.WeaponKind.carry`. Everything it reached in the old fight (guards, strings, takedowns...) is looked up
   and found missing, as with an older Powers.
 - Built; not played.
+
+## 0.25.52 (2026-12-25): our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (#4129)
+
+- **Long hair is hair now, not a slab**: Andy: "what is this hairstyle? it clips through the body and looks bad", and his
+  pick: "separate locks that get longer with each length, no slabs". Immersive Hair Growth only had stand-ins for the
+  longest loose lengths (one flat board from the neck to the feet and two boards in front). These eight are our own
+  models: separate locks in two layers with ragged ends, two locks brought forward over each shoulder, and the same fringe
+  and fit on the head as the length before. Straight 7 ends just past the belt and 8 at the hips; wavy 6 at the small of the
+  back, 7 past the belt, 8 at the hips; an afro keeps its round crown and grows springy locks down the back to the same
+  places. Players and villagers both wear them.
+- **They sway**: every lock swings as you walk, turn and look up or down. Immersive Hair Growth never sways an afro, so the
+  three long ones get it here (`IhgLongAfroMixin`); shorter afros are as they were.
+- **No more spikes of hair off raised arms**: with the arms held out in front (a guard, a grab), hair before the shoulders was
+  pushed part of the way along the arm and stood out in a spike before the face, on the mod's own lengths too. It hangs
+  behind the arm now (`HairFit.pastArm`).
+- `tools/gen_long_hair.py` makes the models, in `assets/immersivehairgrowth/models/entity/hair/` under the mod's own names.
+  Ours are taken over the mod's: Fabric's resource loader puts Kingdoms after it (`fabric:resource_load_order`).
+- Built; not played. Drawn in every length by running the mod's own model code and `HairFit` on posed bodies (standing,
+  walking, running, a fight stance, looking up and down).
+
+## 0.25.53 (2026-12-25): Crude Log Hook gets its own texture (#4124)
+
+- **Crude Log Hook**: new 16x16 item art of its own, a knuckled bone hook bound across a stick with string, with a knapped flint point at its tip (its recipe's four parts), held like a pick. Replaces the bone-tinted copy of Sable Trees' log hook; the tint in its items file is gone. Drawn by `tools/crude_log_hook_art.py`.
+- Built; not played.
+
+## 0.25.54 (2026-12-25): our own tied 3D hair: long hair keeps its length in ponytails and buns (#4138)
+
+- **Long hair stays long when it's tied**: Andy, of the long loose hair: "can you tie them all up too? in the different
+  styles?" Immersive Hair Growth ties no hair longer than its length 5, so waist or hip length hair was drawn much shorter
+  the moment it was tied. Lengths 6 to 8 now have every tie at their own length: one or two ponytails or buns, worn at the
+  top, middle or bottom of the head, for straight, wavy and afro hair. A ponytail reaches about as far down as the same hair
+  worn loose, less what the tie takes up, and a bun is bigger the longer the hair. Players and villagers both wear them, and
+  the hair editor's preview shows them (`HairLooks.appearance`, `HairEditorScreen.picked`).
+- **No more stand-ins at lengths 4 and 5**: the ties the mod only had flat placeholders for are ours too, and two low
+  ponytails on straight length 5 hair are two (the mod's own model has one). Its other finished ties stay.
+- **They sway** as the mod's ponytails do, afros too; buns sit still. A comb's fringe on tied hair longer than 5 is the one
+  made for 5 (`IhgLongTieMixin`: the mod has none for longer hair).
+- `tools/gen_tied_hair.py` makes the 157 models, on `gen_long_hair.py`'s parts.
+- Not done here: the comb's styles on loose hair and the fringes the mod has only stand-ins for.
+- Built; not played. Drawn in every tie at length 8, and some at every length, by running the mod's own model code and
+  `HairFit` on posed bodies (standing, walking, running, a fight stance). With two tails, an arm swung far back at a run can
+  still pass through the tail on its side.
+
+## 0.25.55 (2026-12-25): our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (#4141)
+
+- **The comb's styles are hair now, not boards** (Andy: "Make them"). Immersive Hair Growth only had flat stand-ins for the
+  comb's styles on straight hair (all four at length 5, the first at 4), all of wavy hair (lengths 3 to 5) and most of afro
+  (all four at 4, the last at 5). On straight and wavy hair they are a full fringe, a side part swept over the brow, combed up
+  and back off the face, and a deep part with a long fringe over one eye. On an afro they are short sides under a round top,
+  picked out wide with coils over the brow, knots all over, and pushed back off the face.
+- **Fringes over tied hair** at straight 4, wavy 4 and 5 and afro 4 are ours too: parted in the middle, swept to one side, or
+  straight across with a lock by each ear; an afro's are piled up, to one side, or across. Longer tied hair wears the
+  length 5 ones.
+- Loose locks sway as the mod's do. The mod's own finished styles and fringes stay as they are.
+- `tools/gen_combed_hair.py` makes the 34 models, on `gen_long_hair.py`'s parts.
+- Left as stand-ins: curly hair, which the mod keeps locked.
+- Built; not played. Drawn in every style, and every fringe over a tie, by running the mod's own model code and `HairFit`
+  (standing for all, and walking, running and a fight stance for some).
+
+## 0.25.56 (2026-12-25): the conquest game test clears its roof away (#4137)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.57 (2026-12-25): the conquest game test clears its roof away (#4126)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.58 (2026-12-25): the four hunter lodges' own armour, medallions and glyph stones (#4126)
+
+- The hunter lodges' armour has its own art in place of the flat placeholders, icons and worn, with raised 3D pieces:
+  Glassmere's hooded robe and mantle, Redthorn's laced leathers with a face scarf, thorns and knives at the belt, Ironbarrow's
+  flat-topped great helm and heavy pauldrons, Greyfell's mail under a surcoat and a wolf's pelt. A journeyman's set is plain
+  and bound in hide, the adept's is edged in silver and gains a piece or two, the master's is edged in gold with the whole
+  harness.
+- New pictures for the four lodge manuals, the four medallions and the ten glyph stones.
+- Any armour piece can now wear raised pieces: `ArmoryLayer` reads `armory/worn_shapes.json` (item, shape, texture) beside
+  the Armory's sets, and bakes a shape for a renderer only when someone it draws first wears it. Per frame it costs one lookup
+  for each worn piece and one model for each piece that has a shape.
+- Drawn by `tools/rpg_art` (`lodges.py`, `kit.py`, `preview.py`); `tools/gen_hunter_lodges.py` is gone.
+- Built; not played.
+
+## 0.25.59 (2026-12-25): the Solmeri scouts' talk - three scenes for three kinds of the blood (#4144)
+
+- When Powers' Solmeri scouts find a player born Solmeri left for dead, the one on a knee speaks in a story scene: who they are, how
+  they found you and what Solmere is, as you ask, then whether you go with them (click, Y / N, or said aloud). The city-born, the
+  island-born and the blood that stayed each have their own (`story_scenes/solmeri_scouts_city`, `_isles`, `_stayed`).
+- `SolmeriScouts` starts the scene for Powers and tells it the answer.
+- Built; not played.
+
+## 0.25.60 (2026-12-25): Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (#4139)
+
+- **Gravebound**: a zombie in its winding sheet with its coffin's lid roped to its back. The lid stops blows and shots from behind; the third one breaks it off. About 1 zombie in 8, 1 in 3 in deserts and badlands (husks there too), twice as many under a blood moon.
+- **Starveling**: what a zombie is once the flesh has rotted off: open ribs, a hung jaw, long bare arms. Every zombie at the last of its three stages of rot is one now, and a dead zombie that rots or is eaten to the bone lies (and gets up) as one. Reaches half a block further, a fifth less health.
+- **Fallen Soldier**: rusted helm, torn tabard, half a shield and the spear that killed it. About half the zombies that rise with a weapon, and half the armed dead (weapon in hand or breastplate on, guards too, MCA's among them) that a necromancer raises or the blight gets up, with the weapon they died with. The half shield turns 1 frontal blow in 4. Who gets up by themselves is as it was: only the infected.
+- All five looks by where they rose (plain, dried, bloated, pale, frostbitten). They have their own names and spawn eggs. Still the game's zombie underneath, so hordes, bodies, lost limbs, Fresh Animations and quests work as before. Real armour hides the piece it would cover.
+- `RisenBodies` (main), `RisenBodyLayer` and the generated `RisenBodyShapes` (client), `kingdoms/tools/gen_risen_bodies.py` (art and shapes), `KitchenParts` reads Kitchen's rot for them.
+- Built; not played.
+
+## 0.25.61 (2026-12-25): the Brute's raiding axes, Northman furs and skill icons have their own art (#4127)
+
+- The raiding axes are drawn anew in the style of the Armory's war axes: a bit on each side of the haft, the front one bigger, and
+  a bound grip. Flint and stone heads are lashed on with rope, and iron and steel ones are forged. The three named axes keep that
+  shape with their own heads (the Ravenmaw's beak with a red eye, the Hearthsplitter split by embers, the Icewake's jagged ice).
+  They are held as the pack's other axes are.
+- The Northman furs (a deep fur hat, a coat with a pale ruff, belted) and bones (a beast's skull with horns, ribs across the
+  breast, spiked shoulder bones) have their own icons, worn layers and raised pieces.
+- New icons for Blood Price, Haul In, Reckoning and Headsman's Leap.
+- Drawn by `tools/rpg_art/berserker.py`; `tools/gen_berserker_art.py` is gone.
+- Built; not played.
+
+## 0.25.62 (2026-12-25): the Solmeri conquest game test clears away what its realm built over the plot (#4127)
+
+- The realm in that test is a real one, so it dug its cells and raised its storehouse on and under the test's roof. They stayed there,
+  and the Blizzard's drift test and the eagle's snatch failed when they had that plot next. The conquest test now clears all of it,
+  and those two clear what is over their plot before they start and log what it was. Its ruler can no longer be
+  killed by a stray blow before they kneel. Tests only; nothing in the game changes.
+- Built; not played.
+
+## 0.25.63 (2026-12-25): the Monk's knuckles, fighter's garb and Force icons have their own art (#4128)
+
+- The five fighting knuckles are drawn anew and sit on the fist: a plate and four rings over the knuckles, wrapped to the hand,
+  with studs on the iron ones and spikes on the steel and netherite ones. The flat picture stays in the inventory, on the
+  ground and in frames.
+- The fighter's wraps (bound cloth, bare upper arms, a cord across the chest), the wanderer's robe (a deep cowl, wide sleeves, a
+  rope belt, a straw hat on the back) and the sashed jacket (white cloth, a red sash and headband with loose ends) have their own
+  icons, worn layers and raised pieces.
+- New icons for Stone Fists, Rushing Fists, Great Palm, Binding Light and Force Sphere.
+- Drawn by `tools/rpg_art/force.py`; `tools/gen_force_art.py` keeps only what two older generators still borrow.
+- Built; not played.
+
+## 0.25.64 (2026-12-25): the archer crossroads' three sets, arrows and icons have their own art (#4130)
+
+- The bounty hunter's leathers (a wide-brimmed hat, a red bandana, a bandolier over a long coat), the frost tracker's furs (a
+  hood rimmed deep in white fur, bone snow-goggles, a toggled parka) and the war bowman's brigandine (a keeled sallet with a
+  visor and a long tail, riveted cloth over mail, a bracer and an arrow bag) have their own icons, worn layers and raised pieces.
+- New pictures for the gas arrow, the crystal arrow and the venom flask.
+- New icons for the ten archer skills.
+- Drawn by `tools/rpg_art/archers.py`; `tools/gen_archer_art.py` is gone.
+- Built; not played.
+
+## 0.25.65 (2026-12-25): First words for the five roads that had none (#4142)
+
+- Someone near where your life story set you down opens their talk with a word on how you came (`StoryTalk#opening`, `story.jaymoskingdoms.met.<road>.0-2`). Five roads had no lines, so the talk box showed the raw key: **Born in a haven**, **Of another blood**, the **Pale Moon**, **Rustfall** and the **Maw**. Each has its three now.
+- Lang only (`story-met.json`). Checked with `tools/check_lang_keys.py`; not played.
+
+## 0.25.66 (2026-12-25): Every player has a story, and folk know it as well as they could (#4147)
+
+- **Your story travels with you.** How your life started and the big things you've done since (a raid or siege you stood through, a captive brought home, a crime you're outlawed for, a break-out, a pit win, your aim finished or given up) are kept as your story. Folk who were there know at once. Word reaches other towns by distance, about a day for every 600 blocks. Nearby they know it was you. Far off they've only heard of someone.
+- **One remark at a time, the truest first.** Someone passing you speaks first of what's between you, then your story, then what their town heard, then what they can see. All of these share one limit now: about one every five minutes, and never the same line twice in a day. News nobody has mentioned to you yet can come sooner, once. Warnings and shouts in a fight aren't held back.
+- **The "someone taught all of us" lines are gone.** Fumble a skill you haven't learned and whoever sees it says what you got wrong, and puts it down to your past if they'd know it.
+- What you do under a mask isn't put down to you. A new life starts a clean story.
+
+## 0.25.67 (2026-12-25): Escaped prisoners carry it with them (#4148)
+
+- **The marks show.** Get away from a camp, or out of any shackle, and the rope or chain leaves a raw ring round your wrists or ankle for about ten days. People who see it say so once each, by their temper, and children ask. Sleeves, gauntlets, boots or leggings hide it.
+- **Word gets round that one got out.** It travels with the rest of your story: by name nearby, as "one of them" far off.
+- **The camp knows your face for good.** Its raiders call you out when they come at you. Raiders elsewhere do too, if they've heard you broke a raid or walked a captive home. The day's hunt still ends after a day, but a restart no longer calls it off.
+- **Go back for the others** and finish your aim as an escaped or chained captive, and that's what people bring up first from then on.
+- **Others who wore the rope know you.** Captives anyone has freed, and a few townsfolk who were taken years back, can tell. They say so once, and there's a bed at theirs for the night.
+- **Someone had given you up.** Start as an escaped or chained captive and a neighbour from before is in the town nearest the camp, sure you died in there. You choose whether you're who they think.
+- **Guards ask which camp.** Show one on the map and his realm marches on it within the day. Be there and you go in with them. If nobody's there to see it, it's settled without you, and the town talks of how it went.
+
+## 0.25.68 (2026-12-25): What you say of yourself counts (#4149)
+
+- **"Have you come far?" has real answers.** Tell the truth of how your life started, say you'd rather not, or make something up. They keep what you told them, and it's round their realm in half a day.
+- **Tell it yourself.** A friend can be told from "Ask them something". Sit in a tavern with folk about and somebody asks, and the whole table hears.
+- **Caught in a lie.** Tell two people two stories and let them meet, or lie to someone who knows better, and they'll say so. It costs hearts and trust, unless you had something to hide and they're the kind to understand.
+- **Someone wants paying.** A greedy or spiteful neighbour who knows something you'd sooner keep quiet names a price, once. Turn them down and the town hears.
+- **Covering up works, mostly.** Sleeves and boots hide rope marks. In a hot country a nosy one may wonder why you never take them off.
+
+## 0.25.69 (2026-12-25): How you started, wherever you go (#4150)
+
+- **Word of every start.** Someone a town or two over has heard how your life began, with your name on it. Further off they've only heard of somebody. 33 starts have their own lines at both steps.
+- **It fades.** After three weeks only your friends still bring up how you started. A town saved stays for good.
+- **Finish what you set out to do and that's the story.** 36 aims have a line of their own, and nobody goes on about how you started once they've heard how it ended.
+- **Who raised you shows in your hands.** Fish, forge, trade, plant or fight the way your family would have shown you, and someone looking on may ask who your people were.
+- **They know there were two of you.** Set out with a friend in your party, or do something big together, and people ask after the other one.
+- **What's left of a life.** A new life starts with a clean story. The best thing your last one did becomes a tale folk tell where it happened, about somebody who died. Nobody knows it was you.
+
+## 0.25.70 (2026-12-25): Solmeri blood: weak at first, held at the forearm till Solmere, their own life story (#4120)
+
+- **Weak at first, like the Warrior-born** (Andy: "all Solmeri start relatively weaker. like Warriorborn"): one born Solmeri hits 40% lighter and has 4 hearts fewer at level 1, both shrinking evenly to nothing by level 20 (`Heritage#green`, now on the Solmeri too, refreshed every second as their level climbs).
+- **Full potential only at home** (Andy: "they obviously still dont reach full potential until they reach their homeland"): until one born to the blood first stands on Solmere, their gold stops at the forearm and time away from heavy ground costs them nothing, since they've never known it. The first time they land there they're told the ground has been waiting, and whatever they've grown past the forearm comes at once (`GravitasPlayers.HOME_FOUND`, `#unhomed`, `#homecoming`). A city-born or island-born who wakes on Solmere gets it on the first second. A child lived on as (Lineage) starts without it. Throne winners of other bloods aren't affected.
+- **Flight that grows by flying** (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", picked "Keep short flights, slower", then "They should get stronger flight as they use it, independent of gravitas"): one born Solmeri learns to fly by time in the air, and their gold no longer changes their flight. Over an hour of flying, their top speed climbs from the slowest gold step to the fastest. For the first 15 minutes the throttle stops at 55%, so there's no sonic boom, sonic speed or smashing through walls. Until 30 minutes their flights are short, 8 seconds growing to 12, then free. A message tells them at each of these. Their level's early weakness still cuts the speed, to 60% at level 1 and whole by level 20. What they've flown stays through death and goes with a new life. Anyone else who has Gravitas flies by their gold as before (`SolmeriFlight.WINGS`, `#top`, `#most`, `#limit`, `#learn`; the server clamps the throttle too; `Heritage.GREEN` sends the weakness to their own client).
+- **The life story, told for a Solmeri**: "Who raised you on light ground?", with farmers who found you in their field, smiths who never asked, soldiers who stopped sparring with you, nobody (left where you landed), and two answers of their own: the Solmeri who carried you down and stayed (+Might) and old kin of the blood that stayed (+Wits). Their childhood fights and roofs, and the pits, are retold too.
+- **"Did anything ever come to you?"**: the power page has one answer for a Solmeri, "Nothing came, and you never missed it", in place of the ten powers (which the blood refuses anyway). The roads that wake a power are left out for them: Lost in time (Chrono), Fresh off the bench (an android's ki) and the moon (ki to breathe by).
+- The Solmeri card's flaw says all this. New lang part `story-as-solmeri.json`.
+- Not built or played here: checked by the PR's compile and game tests only.
+
+## 0.25.71 (2026-12-25): The scourge: the plague that eats the Solmeri's strength, and bottling their blood (#4122)
+
+- Andy's picks (2026-12-24): "A plague that eats the Solmeri's strength" and "Bottle blood from a Solmeri's stain". Ported from baranhan's Viltrumite (its Scourge Virus, with their written leave; credits and `licenses/viltrumite/PERMISSION.md`).
+- **The blood**: when someone with Gravitas (a Solmeri, one of their blood, a throne winner) is hurt, they leave fresh blood where they stood. Use a glass bottle on it within five minutes to fill a **Solmeri Blood Sample**, named for whose it was.
+- **Scourge Concentrate**: six samples and three fermented spider eyes, shapeless. Brew it into an awkward potion for the **Potion of the Scourge** (30 s). Redstone makes it last 90 s, glowstone makes it stronger (15 s, level II). Splash, lingering and arrows work as for any potion.
+- **The plague** (`Scourge`, effect `jaymoskingdoms:scourge`): only those with Gravitas take it, and anyone else is rid of it at once. While it lasts they're 15% slower. A pulse every 3 s (1.5 s at level II) does a point of harm, never the last one. At each pulse their gold fails half the time until the next pulse: bare arms with no Gravitas strength, no Gravitas moves, and a flight brought down. Their view turns green, with a sick green at the edges, and stutters now and then (`ScourgeClient`, drawn on the HUD).
+- **Dying with it** takes the gold away for good (Andy's row): the plates, the flight and the moves, with a line saying so. A new life (a child lived on as) is born whole.
+- New: `Scourge`, `client/ScourgeClient`, lang part `scourge.json`, items `solmeri_blood_sample` and `scourge_concentrate`, three textures from Viltrumite, recipe `scourge_concentrate`. Changed: `Gravitas#left` (bare while failing), `GravitasPlayers` (`strip`, `failed`, no take-off while failing, no new gold once burnt).
+- Brewing is data: `recipe/brewing/` (potion, splash and lingering, with gunpowder and dragon's breath). Not played.
+
+## 0.25.72 (2026-12-25): the grave knight's plate, altar and icons have their own art (#4133)
+
+- Grave plate is a harness of dark iron: a skull-faced helm under a crown of spikes, spiked pauldrons, a skull at the breast, a
+  ragged tabard and half cape. Its three finishes change more than the colour: blood grows blades along the shoulders and
+  forearms, frost a crown of ice and icicles, plague swellings, a mask and flasks at the belt. The eyes show in the finish's
+  colour. Icons, worn layers and raised pieces.
+- The grave altar is a slab on a pier on a plinth, with a violet sigil on top and a lit rune on each side; the carving stone
+  is a slab on a foot with a blade's groove, a mallet and a chisel on it. Their outlines to stand on and point at are unchanged.
+- New icons for the ten grave knight skills.
+- Drawn by `tools/rpg_art/grave.py`; `tools/gen_grave_knight_art.py` is gone.
+- Built; not played.
+
+## 0.25.73 (2026-12-25): the 72 element staves and wands have their own art (#4133)
+
+- Each of the nine elements has a head of its own on its staff: water a wave curled round a pearl, fire a flame in a brazier,
+  earth a mossy boulder held by roots, air a hoop hung with feathers, lightning a spark between copper prongs, ice a cluster of
+  crystals, restoration a small sun, death a crowned skull with lit eyes, blood a red stone between bat's wings.
+- Wands have a lesser one: a drop, an ember, a sprouting clod, a feather, a crooked bolt, an icicle, a star, a bone claw, a small
+  winged stone.
+- They are 3D in the hand and a picture everywhere else, and the stones, flames and sparks glow in the dark. The shaft tells the
+  make: wood bound in rope, iron in leather, steel in violet leather, netherite in gold; the metal ones have a collar and a shoe.
+- Drawn by `tools/rpg_art/staves.py`; `tools/gen_element_arts.py` keeps their recipes.
+- Built; not played.
+
+## 0.25.74 (2026-12-25): the nine element robes have their own art (#4134)
+
+- The hood, robe, trousers and shoes of each element are cut alike (a deep hood, wide sleeves, a shoulder cape, long skirts) and
+  told apart by cloth, trim and what they carry: water a fin and a pearl, earth moss and leaves, air a long scarf and feathers,
+  fire tongues of flame, ice icicles and fur, lightning pointed shoulders and rods, restoration a sun behind the head and a stole,
+  death a beast's skull, ribs and a ragged cape, blood a tall collar, horns and a cape cut like a wing.
+- Icons, worn layers and raised pieces, drawn by `tools/rpg_art/robes.py`; `tools/gen_seven_arts.py` keeps their recipes and
+  tags, and `tools/gen_force_art.py` is gone.
+- Built; not played.
+
+## 0.25.75 (2026-12-25): the element arts' icons and scrolls, the earth golem and the stone ring have their own art (#4135)
+
+- Every element art has its own skill bar icon that shows what it does: 63 of them, from the tidal wave to the vine hook. The
+  Hunter's four are redrawn to match.
+- Every art's scroll is an open sheet between two rods capped in the element's colour, with the art's sign inked on it, so no two
+  scrolls look alike.
+- The earth golem is packed earth and roots with amber light in its eyes and breast, with boulders for shoulders, fists and feet, a
+  hump of turf and a sapling on its head, in place of a tinted iron golem.
+- The stone ring's wall is rough stones bedded in earth, in place of packed mud.
+- Drawn by `tools/rpg_art/spells.py`, `golem.py` and `rig.py`; `gen_element_arts.py`, `gen_seven_arts.py` and
+  `gen_sorcery_picks.py` keep their data, and `gen_hunter_ways.py` is gone.
+- Built; not played.
+
+## 0.25.76 (2026-12-25): each summoned spirit has a body of its own (#4136)
+
+- The seven spirits a Sorcerer calls were all a tinted vex. Now the fire spirit is a flame with a coal in its breast, the frost
+  wraith a hooded robe with claws of ice, the storm hawk a hawk of cloud and spark, the dawn wisp a small sun in a turning ring, the
+  grave shade a ragged shadow with a lantern, the blood fiend a horned imp with a bat's wings, and the wild sprite a winged flower.
+- Each hovers in its own way and has a movement for its work: the hawk stoops, the fiend rakes, the wisp's ring flares.
+- How they fight, how long they stay and how big a target they are is unchanged.
+- Models, skins and movements by `tools/rpg_art/spirits.py`.
+- Built; not played.
+
+## 0.25.77 (2026-12-25): talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (#4152)
+
+- **Simple replies first**: on the root talk ring the first two rows are always a plain yes (Thank you, Yes, Nod)
+  and a plain no in red, worded for what the NPC just said (a gift, a warning, a question, a greeting, weather, a
+  rebuff, or anything else). Yes is +1 heart once a day unless they're cold to you; no is -1, or -2 from a proud or
+  hotheaded NPC. They answer in their own tone (gentle, sharp, timid, odd, child, cold). The root page shows 7 rows.
+- **Gifts**: a line handing you something ("Here, I knitted this", "take this", blanket notices) is read as a gift,
+  not as a remark about you, so you get "Thank them" instead of "What do you mean?".
+- **Say that again?**: last row of the Reply part and of NPC question screens. They repeat their last line; asked
+  again inside 30 s, a sharp or cold NPC sighs it ("*sighs* I said: ..."). Nothing is lost on the question screen.
+- **Refusals in red** on NPC question screens (refuse, decline, deny, reject, never).
+- **Talks not cut by fright**: an NPC hiding, wary or frightened no longer ends the talk (the tax collector's question
+  stays open), a question waiting holds the talk still, and danger that breaks talk must be in sight of you or them.
+- Classes: Replies (GIFT, YES/NO, AGAIN), TalkFirst, TalkList, TreeWheel, McaDialogueBoxMixin, TalkScreen,
+  RefusalHints, Conversations; lang parts/talk-simple-replies.json.
+- Built; not played.
+
+## 0.25.78 (2026-12-25): Townsfolk react only to danger they could see or hear (#4146)
+
+- Andy (12-25, a cellar of townsfolk "Running scared" and "busy (hiding)" with nothing in sight): "they need to keep a realistic sightline to react to". New `Sightlines`: seen = nothing solid between their eyes and it; heard = only as much as the walls and ground between let through (`SoundRay`, the walls monsters already hear by).
+- **Monsters**: one hunting someone near them no longer counts as seen through the ground; unseen, only if the fight is heard there (`Emergencies.dangerous`, so `Panics.watching`, talk refusals and approaches too).
+- **Loud noises** (Andy's pick: only noises they can also see the source of): blasts, gunshots, monster roars and crashes (`Frights.blast`, `Uproar`), door pounding, a camp's racket and a minotaur's roar send running only those who can see where the noise comes from (`Sightlines.seesSource`). Guards still come over to see by hearing.
+- **Word of an attack**: the passed-on cry and the town bell (`Frights.hear`) reach only those who hear them through what's between; a wither scatters only those who see or hear it.
+- **Bloodshed panic**: a zone sends into hiding only those within 24 who see the spot or hear it (`Panics.aware`, looked at again every 3 s); only people's bodies count, once one of the townsfolk has seen them (beasts' and monsters' carcasses never), and the downed once seen.
+- **Bell runner**: rings only for a monster he can see; folk who hear the bell go home or away from the monster (they were sent to the monster's spot).
+- **Swinging a weapon in town** scares only those who see it (`ArmedFright`).
+- Built; not played. Cause in the clip unproven (Deck server log not read).
+
+## 0.25.79 (2026-12-25): Telling home you were taken (camp raids, part 1) (#4153)
+
+- Andy (2026-12-25): "getting captured and escaping/ returning to your village or kingdom should allow you to tell them what happened and allow you the chance to lead a raid on the camp." All his picks on the suggestion; this is the telling, being believed and the answer. The muster, march and fight come next.
+- **What you saw**: getting loose of a camp's chains (picked, slipped, cut, broken, a key, the lead dropped or cut, a pearl out) remembers the camp, its chief or captain, how many of the band were about it, who was still in chains and their families. Broken out by others there's nothing to tell. Every kind of camp counts; cellars and crypts don't. Worth telling for ten days, or until the camp falls (`TakenHome`).
+- **Home** is the realm you're sworn to, anywhere friendly or better with you, and anywhere your MCA family lives. The first guard there who sees you hails you ("Where've you been?"). You can also tell any guard, ruler or lord yourself with the new hail **Tell what happened** (Know), or **I was taken** on the talk screen. In a village with no guards of its own, any grown villager hears you out.
+- **Your account** names the camp, which way and how far it lies, how many you counted and who's still in chains. Friendly or better believe you. Neutral want proof: **Look at me** (rope marks showing, or badly hurt), **Ask** one who got out with you standing by, or **Name their chief**. Hostile laugh you off. Not home: they believe you and send nobody, and point you to the notice board or a tavern.
+- **Believed**: a guard takes you to the ruler (as an audience does, by day). Standing before the ruler, they hear it and answer by temper: one man for every two of the band you counted (4 to 10, 6 with no count), a warlord 3 more, a paranoid ruler half, a realm at war half, old news (over 3 days) half, never more guards than are round the seat. A tyrant or reveller asks 3 silver a man or a favour owed. A purist won't send men for one not of his blood. A village raises a levy (half its grown people round its seat, up to 6) and sends word to its overlord.
+- What they'll send is kept for the muster (`TakenHome.OFFER`), and the camp shows on the journal's map with how the telling stands.
+- **Home again**: one of your MCA family comes to you, glad you're back, with hearts over them. Kin of those still in chains beg you when you pass. Someone near the telling talks of it.
+- While the escape is fresh (ten days, camp standing) a guard's "Which camp?" from the escaped-prisoner story picks stays quiet for that camp: the telling and the answer come through this instead. Older escapes still get the question and the march.
+- New: `TakenHome`, lang part `taken-home.json`, MCA main answer `jaymoskingdoms_taken_home`, `Hails.Act#TELL_TAKEN`. Changed: `StoryHard` (`free`, `vanish`), `Hails`, `Journal`, MCA answer/dialogue mixins, `WoreTheRope` (leaves a fresh escape to this). Not played.
+
+## 0.25.80 (2026-12-25): Fewer skeletons wear quivers; those that do never run out of arrows (#4155)
+
+- Andy (12-25): "less skeletons should spawn with quivers, those that do have unlimited arrows, all else keep up to 16 or whatever they pick up". Goes for skeletons, strays, bogged and parched.
+- **Quivers**: 1 bow skeleton in 4 wears one (`MobAmmo.QUIVER_ONE_IN`, was all of them), picked as it spawns and kept; one with no bow never does. Existing skeletons are picked as they load.
+- **With one**: it never runs out until the quiver is broken off its back or emptied by a player who has it down. What it shoots can't be picked up, so it isn't an arrow farm.
+- **Without**: it starts with 8 to 16 arrows (was 6 to 12), and takes every arrow it finds when short, whole stacks too. Out of arrows it still fights with what's in its hands and goes looking for more.
+- Only a skeleton wearing a quiver drops one, and only its back can be hit there.
+- Built; not played. Classes: MobAmmo, QuiverLayer; game tests: SkeletonArrowsTests.
+
+## 0.25.81 (2026-12-25): Leading a raid on the camp that held you (camp raids, part 2) (#4157)
+
+- Andy's camp raid picks (2026-12-25), the raid itself: what a realm says it will send (part 1) now comes out and goes (`CampRaids`).
+- **The muster**: the realm's men come out to its front gate over the hour, about one every 3 seconds, its captain first (32 blocks out from the seat, the way its front faces). A village's levy answers as a call to arms does (`CallToArms.raise`), its kit and orders included. A village's overlord sends 4 of its own. Up to 4 **volunteers** come forward from round you: kin of those still in that camp's chains, your MCA family, and friends at 50 hearts or more. Your company and hires come as always.
+- **The plan**: the captain asks how you'll go at them: **storm it at dawn**, **a quiet raid by night** (they hold low till your signal: a wave or a shout of Help), **free the captives first**, or **parley**. No plan picked: a dawn storm.
+- **Setting out**: the Go quick order, or walk off from the gate (40 blocks). They follow you and take your orders like the levy. With you gone or down, their captain takes them straight on to the camp.
+- **The march**: anyone of the camp who's awake and sees the column within 40 blocks (half that for a quiet raid at night) blows the horn. Set on by the camp, they go in whatever the plan.
+- **At the camp** (56 blocks out): a storm waits for first light, a quiet raid for your signal (or Go).
+- **Free the captives first**: two of the men (the nearest to you) slip in with you, crouched at your heels, and free each captive they get to; the rest wait till the camp's horn goes (or your signal, or Go). In the fight those two keep at the chains.
+- **Parley**: the captain walks up and offers coin for the captives, and the chief's temper decides. A hothead or a spiteful one won't sell; a proud one only if he's outnumbered two to one. The rest name a price: 4 emeralds' worth a head, twice that from a greedy one, half from a kindhearted or timid one, and half again when he's outnumbered. The captain calls it out; talk to him to pay it (from your purse, in the camp's coin) or to go in. Paid, the captives are let go and the camp is left standing. Waited on two minutes, the chief calls it off and it's a fight.
+- **The fight**: down yourself, they fight on if they're holding, or the captain carries you out and they fall back. Down to a third of those who set out (and fewer than the camp), they fall back. Won (nobody of the camp on their feet about it): every captive freed, any player in its chains loose.
+- **Without you**: not off by the next morning, the men go on their own (a levy of townsfolk stays home). If someone's near the camp when they arrive, they come in from the road and fight it there; if not, it's settled unseen, the odds their number to the camp's band (15% to 90%).
+- Raids aren't saved; what the realm said it would send is, so after a restart they muster again. Men brought for a raid go home and vanish out of sight.
+- New: `CampRaids`, lang part `camp-raids.json`. Changed: `TakenHome` (starts the muster), `CallToArms#raise`, `Followers#takesOrders`, `QuickOrders` (Go), `Hearing` (wave) and `Hails` (Help) as the quiet raid's signal. Not played.
+
+## 0.25.82 (2026-12-25): Gold hands get words (#4151)
+
+- **On the ground, people say something about the gold.** Most don't know what they saw. One in six has half a story about it.
+- **Covering up works.** Gloves hide golden hands, and gloves with sleeves or a chestplate hide more.
+- **The ones who come for a town know you.** If you're of the blood, one of them speaks to you first: stand aside, go in with them for a share, or stand with the town and fight them.
+
+## 0.25.83 (2026-12-25): Passing remarks that are true of you (#4154)
+
+- Guards and townsfolk only say an old passing line if it fits. A guard who's heard of you says so instead of calling you a stranger, folk who've seen you fly stop being surprised, and "thou art still a hero" is for people who've done something.
+- New lines for anyone raised by greenskins or a wizard, for mages they've heard of, and for getting up when nobody saw.
+- If you smell because you've been fishing, butchering or at the forge, they say which. If you still haven't washed a day later, the same person asks.
+- Stock gossip is only told when it's so: goblins and raiders' camps come with a direction, the smith has a name, the caravan really was lost, someone really is in the king's cells. If raiders once held you, they're careful how they tell you. News of the dragon's death gets round.
+- At dusk a friend uses your name, and a guard who saw you defend a town doesn't bother. Children ask about what they've heard you did.
+- Two lines about nothing in particular are gone, and the one about the lamp is now said between neighbours.
+
+## 0.25.84 (2026-12-25): Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (#4156)
+
+- Andy (12-25): "Can we give skeletons the same treatment?" (as the zombies' Gravebound, Starveling and Fallen Soldier); all four of the New skeleton picks page. Each is still the game's skeleton underneath, with its own name and a spawn egg.
+- **Where**: at home 1 skeleton in 3 has that place's body, anywhere else 1 in 12 has one or another, twice as many under a blood moon. Cavegrown: below y 0 with no sky. Bronze Guard: deserts, badlands, near a spawner and in old ruins (`bronze_guard_homes` structure tag). Stagbone: forests and taiga.
+- **Cavegrown**: its crust takes three blows or shots, a layer of stone breaking off at each; a pickaxe breaks it all at once and lands. Fire and blasts go through.
+- **Ragbones**: every zombie that rotted down to bone and got up (`jaymoskitchen.risen_bones`), and nothing else. 35% faster while its hands are empty.
+- **Bronze Guard**: a sword instead of a bow; its shield stops every arrow from the front, while it has its left arm and no other shield.
+- **Stagbone**: shoots from 24 blocks (the game's: 15), sees 10 further, and butts anyone who gets close (3 damage and a shove, every 3 s).
+- **Strays, bogged and parched** get them too, frosted, mossy or sun-dried. Wither skeletons don't.
+- Drawn as the risen dead's are (`BoneBodyLayer`, pieces that follow the bones like armour and give way to real armour); three looks of each. Art and shapes from `kingdoms/tools/gen_bone_bodies.py`.
+- **Fixed**: a Gravebound's coffin lid stopped an avalanche brought down by a power (and anything else thrown with nothing flying), when it stood with its back to whoever called it. That is also why the game test "cryo brings the slope above down" failed now and then.
+- Built; not played. Classes: BoneBodies, BoneBodyLayer, BoneBodyShapes, BoneSkinMixin, StagboneShotMixin; `PowersCompat.lostParts`; game tests: BoneBodiesTests.

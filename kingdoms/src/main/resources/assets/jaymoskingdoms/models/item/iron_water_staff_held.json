@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/water_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/iron_water_staff"
+  }
+}

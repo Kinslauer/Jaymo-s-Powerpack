@@ -70,7 +70,10 @@ import org.jspecify.annotations.Nullable;
  * whoever is drawing blood unless that's a guard about his work ({@link #help}); a healer comes out once the fighting has
  * stopped ({@link #HEALER_QUIET}) to tend the downed ({@link Downed}); a parent takes their child first.</li>
  * </ul>
- * Nothing is saved: a zone lasts only while its town is about a player.
+ * <b>Only what they could know</b> (Andy, 2026-12-25: "they need to keep a realistic sightline to react to"): a body counts
+ * once one of the people has seen it, and only a person's, not a beast's or a monster's carcass ({@link #bodies}); a panic
+ * sends into hiding only those who see where it is or hear it through the walls and ground between ({@link #aware}).
+ * <p>Nothing is saved: a zone lasts only while its town is about a player.
  */
 final class Panics {
 	/** How often the dread is weighed and the hiding looked after (ticks). */
@@ -110,6 +113,12 @@ final class Panics {
 	static final int HELP_TICKS = 25;
 	static final int LINES = 4;
 	static final double SAY_RANGE = 24.0;
+	/**
+	 * One near a panic who neither saw nor heard it is looked at again after this long (ticks); a body counts once one of the
+	 * people sees it this near (blocks).
+	 */
+	static final long AWARE_EVERY = 60L;
+	static final double BODY_SEEN = 24.0;
 
 	/** One thing seen: where, when, how much, and what it was (each victim, body or scream counts once). */
 	private record Mark(ResourceKey<Level> dimension, Vec3 at, long time, int weight, String key, boolean blood, @Nullable UUID by) {
@@ -151,6 +160,8 @@ final class Panics {
 		long blood;
 		@Nullable UUID attacker, victim;
 		final Map<UUID, Hide> hidden = new HashMap<>();
+		/** Those near who neither saw nor heard it, till when ({@link #aware}). */
+		final Map<UUID, Long> unaware = new HashMap<>();
 		@Nullable UUID peeker;
 		long peekFrom = -1L, cleared = -1L, said = Long.MIN_VALUE;
 
@@ -317,7 +328,7 @@ final class Panics {
 		}
 	}
 
-	/** Bodies (the downed, and the dead the Kitchen keeps) round the players, each counted once. */
+	/** Bodies (the downed, and the dead the Kitchen keeps) round the players that one of the people has seen, each counted once. */
 	private static void bodies(ServerLevel level, long now) {
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) {
@@ -330,14 +341,34 @@ final class Panics {
 					if (owner.isPresent() && PEACEFUL.containsKey(owner.get())) {
 						continue;
 					}
-					if (BODIES_SEEN.putIfAbsent(e.getUUID(), now + BODY_MEMORY) == null) {
+					// (Andy, 2026-12-25) one of the people's bodies (not a beast's or a monster's carcass), once one of them has
+					// seen it: a body under the ground or behind walls frightens nobody
+					if (!BODIES_SEEN.containsKey(e.getUUID()) && personBody(level, e) && seenByAnyone(level, e)) {
+						BODIES_SEEN.put(e.getUUID(), now + BODY_MEMORY);
 						mark(level, e.position(), now, BODY, "body/" + e.getUUID(), false, null);
 					}
-				} else if (!com.jaymoskingdoms.forms.FriendlyBouts.in(e.getUUID()) && !Arrests.sentenced(e)) {
+				} else if (!com.jaymoskingdoms.forms.FriendlyBouts.in(e.getUUID()) && !Arrests.sentenced(e) && !COUNTED.contains("hurt/" + e.getUUID())
+					&& seenByAnyone(level, e)) {
 					mark(level, e.position(), now, HURT, "hurt/" + e.getUUID(), true, ((LivingEntity) e).getLastHurtByMob());
 				}
 			}
 		}
+	}
+
+	/** {@code body} is a person's: a villager's, a folk's or a player's, not a beast's or a monster's. */
+	private static boolean personBody(ServerLevel level, Entity body) {
+		return DeadBodies.isPlayerBody(body) || DeadBodies.isVillagerBody(body) || Bearers.who(level, body).person();
+	}
+
+	/** One of the people awake within {@link #BODY_SEEN} sees {@code e} lying there ({@link BodySight}: the dark, cover and walls hide it). */
+	private static boolean seenByAnyone(ServerLevel level, Entity e) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, e.getBoundingBox().inflate(BODY_SEEN),
+			v -> v != e && v.isAlive() && !v.isSleeping() && !Downed.isDowned(v))) {
+			if (BodySight.sees(level, v, e, BODY_SEEN)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Where the dread is up to {@link #PANIC_AT}: a zone (or the one already there, grown). */
@@ -386,7 +417,7 @@ final class Panics {
 		int sent = 0;
 		// (who's there: those hiding already, and every non-fighter within reach of it)
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(BlockPos.containing(z.at)).inflate(REACH), Villager::isAlive)) {
-			if (IN.containsKey(v.getUUID()) || z.cleared >= 0) {
+			if (IN.containsKey(v.getUUID()) || z.cleared >= 0 || !aware(level, z, v, now)) {
 				continue;
 			}
 			if (helper(v)) {
@@ -507,6 +538,25 @@ final class Panics {
 		if (z.cleared >= 0 && z.hidden.isEmpty()) {
 			end(level, z);
 		}
+	}
+
+	/**
+	 * Andy (2026-12-25), a cellar of townsfolk hiding from nothing he could see: "they need to keep a realistic sightline to
+	 * react to". {@code v} knows of the bloodshed only if it sees where it was ({@link Sightlines#sees}) or hears it (the
+	 * screams and blows, {@link #REACH} in the open) through the walls and ground between ({@link Sightlines#hears}). One
+	 * that doesn't is looked at again after {@link #AWARE_EVERY}.
+	 */
+	private static boolean aware(ServerLevel level, Zone z, Villager v, long now) {
+		Long next = z.unaware.get(v.getUUID());
+		if (next != null && now < next) {
+			return false;
+		}
+		if (Sightlines.notices(level, v, z.at.add(0.0, 1.0, 0.0), REACH)) {
+			z.unaware.remove(v.getUUID());
+			return true;
+		}
+		z.unaware.put(v.getUUID(), now + AWARE_EVERY);
+		return false;
 	}
 
 	/** {@code v} goes to hide from the bloodshed at {@code from}. */
