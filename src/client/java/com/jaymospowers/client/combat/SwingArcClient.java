@@ -91,9 +91,23 @@ public final class SwingArcClient {
 	record Phase(SwingArc.Arc arc, float u, float blend) {
 	}
 
-	/** Whether the local player's blow is drawn across the view just now. */
+	private static boolean asking;
+
+	/**
+	 * Whether the local player's blow is drawn across the view just now. While First-person Model draws your body it answers
+	 * every read of your held items by asking this first (FirstPersonModelMountedHandsMixin), and this reads them itself: the
+	 * read inside it says no, so it gets the real item instead of asking for ever (the game crashed on a blow in first person).
+	 */
 	public static boolean active(@Nullable LocalPlayer player) {
-		return player != null && phase(player, partial()) != null;
+		if (player == null || asking) {
+			return false;
+		}
+		asking = true;
+		try {
+			return phase(player, partial()) != null;
+		} finally {
+			asking = false;
+		}
 	}
 
 	private static float partial() {
