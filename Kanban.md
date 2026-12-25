@@ -46,6 +46,7 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · for any · blocked
+- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 
 
 ## Done
