@@ -128,6 +128,8 @@ public final class HeraldryForging {
 
 	static void register() {
 		Forging.PROVIDERS.add(HeraldryForging::options);
+		Forging.CHECKS.add((smith, anvil, option) -> blossom(option) && anvil.work().is(Smithing.HOT_INGOT)
+			&& !FoldedSteel.folded(anvil.work()) ? Component.translatable("message.jaymospowers.smithing.blossom_steel") : null);
 		Forging.CHECKS.add((smith, anvil, option) -> furLined(option) && count(smith.getInventory(), s -> s.is(HIDES)) < FUR_HIDES
 			? Component.translatable("message.jaymospowers.smithing.fur_lining", FUR_HIDES) : null);
 		Forging.FINISHES.add((smith, anvil, option, result) -> {
@@ -218,6 +220,10 @@ public final class HeraldryForging {
 		return gilded(option);
 	}
 
+	public static boolean blossom(Forging.Option option) {
+		return option.id().startsWith("blossom/");
+	}
+
 	private static boolean furLined(Forging.Option option) {
 		return option.id().startsWith(PREFIX + FUR_LINED);
 	}
@@ -259,6 +265,19 @@ public final class HeraldryForging {
 			mail(out, MAIL[i], MAIL_INGOTS[i]);
 		}
 		MORE_MAIL.forEach((name, ingots) -> mail(out, name, ingots));
+		// Kingdoms' Blossom smiths use the same folded steel. Their crests and lacquer are already on the piece.
+		Identifier blossom = Identifier.fromNamespaceAndPath("jaymoskingdoms", "blossom_steel");
+		for (Item item : BuiltInRegistries.ITEM) {
+			var worn = item.components().get(DataComponents.EQUIPPABLE);
+			if (worn == null || worn.assetId().isEmpty() || !worn.assetId().get().identifier().equals(blossom)) continue;
+			int ingots = switch (worn.slot()) {
+				case CHEST -> 8;
+				case HEAD -> 5;
+				default -> 2;
+			};
+			String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+			out.add(new Forging.Option("blossom/" + name, new ItemStack(item), Molten.STEEL, ingots, Forging.hitsFor(ingots)));
+		}
 		return out;
 	}
 

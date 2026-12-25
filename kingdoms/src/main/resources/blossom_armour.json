@@ -1,0 +1,258 @@
+{
+  "ashen_kabuto": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto2": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto3": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto4": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto5": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto6": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_kabuto7": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "ashen_oni_mask": {
+    "model": "ashen_menpo",
+    "kind": "mask"
+  },
+  "ashen_samurai_armour": {
+    "model": "ashen_samurai_armour",
+    "kind": "suit"
+  },
+  "daimyo_samurai_armour_black": {
+    "model": "samurai_armour",
+    "kind": "suit"
+  },
+  "daimyo_samurai_armour_blue": {
+    "model": "samurai_armour",
+    "kind": "suit"
+  },
+  "daimyo_samurai_armour_red": {
+    "model": "samurai_armour",
+    "kind": "suit"
+  },
+  "daimyo_samurai_armour_white": {
+    "model": "samurai_armour",
+    "kind": "suit"
+  },
+  "samurai_armour_jinbaori": {
+    "model": "samurai_armour_jinbaori",
+    "kind": "suit"
+  },
+  "daimyo_kabuto_black_horned1": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned2": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned3": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned4": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned5": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned6": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_black_horned7": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned1": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned2": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned3": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned4": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned5": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned6": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "daimyo_kabuto_red_horned7": {
+    "model": "daimyo_kabuto",
+    "kind": "helm"
+  },
+  "eboshi_kabuto2_black": {
+    "model": "eboshi_kabuto",
+    "kind": "helm"
+  },
+  "eboshi_kabuto_black": {
+    "model": "eboshi_kabuto",
+    "kind": "helm"
+  },
+  "eboshi_kabuto": {
+    "model": "eboshi_kabuto",
+    "kind": "helm"
+  },
+  "eboshi_kabuto2": {
+    "model": "eboshi_kabuto",
+    "kind": "helm"
+  },
+  "crooked_mask_blue": {
+    "model": "crooked_mask",
+    "kind": "mask"
+  },
+  "crooked_mask_red": {
+    "model": "crooked_mask",
+    "kind": "mask"
+  },
+  "crooked_menpo_blue": {
+    "model": "crooked_mask",
+    "kind": "mask"
+  },
+  "crooked_menpo_red": {
+    "model": "crooked_mask",
+    "kind": "mask"
+  },
+  "gilded_oni_mask": {
+    "model": "mask_horned",
+    "kind": "mask"
+  },
+  "hannya_mask": {
+    "model": "mask_horned",
+    "kind": "mask"
+  },
+  "noh_mask": {
+    "model": "mask_smooth",
+    "kind": "mask"
+  },
+  "red_oni_mask": {
+    "model": "mask_oni",
+    "kind": "mask"
+  },
+  "tengai_mask": {
+    "model": "tengai_menpo",
+    "kind": "mask"
+  },
+  "tengai_menpo": {
+    "model": "tengai_menpo",
+    "kind": "mask"
+  },
+  "wolf_menpo": {
+    "model": "wolf_menpo",
+    "kind": "mask"
+  },
+  "ronin_attire_black": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_blue": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_branch": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_crimson": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_cyan": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_dark_gray": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_gold": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_green": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_grey": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_pale": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_purple": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_red": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_white": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_attire_yellow": {
+    "model": "ronin_attire",
+    "kind": "robes"
+  },
+  "ronin_mino": {
+    "model": "ronin_mino",
+    "kind": "mino"
+  },
+  "sashimono_ruined_big_red": {
+    "model": "big_sashimono_banner",
+    "kind": "banner"
+  },
+  "sashimono_ruined_big_black": {
+    "model": "big_sashimono_banner",
+    "kind": "banner"
+  },
+  "sashimono_big_red": {
+    "model": "big_sashimono_banner",
+    "kind": "banner"
+  },
+  "sashimono_red": {
+    "model": "equippable_clan_sashimono",
+    "kind": "banner"
+  },
+  "sashimono_big_black": {
+    "model": "big_sashimono_banner",
+    "kind": "banner"
+  },
+  "sashimono_black": {
+    "model": "equippable_clan_sashimono",
+    "kind": "banner"
+  }
+}

@@ -180,6 +180,178 @@
 		{
 			"id": "jaymoskingdoms:greyfell_master_boots",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto2",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto3",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto4",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto5",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto6",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_kabuto7",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_oni_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ashen_samurai_armour",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_samurai_armour_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_samurai_armour_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_samurai_armour_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_samurai_armour_white",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:samurai_armour_jinbaori",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned1",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned2",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned3",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned4",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned5",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned6",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_black_horned7",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned1",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned2",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned3",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned4",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned5",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned6",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:daimyo_kabuto_red_horned7",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:eboshi_kabuto2_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:eboshi_kabuto_black",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:eboshi_kabuto",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:eboshi_kabuto2",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crooked_mask_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crooked_mask_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crooked_menpo_blue",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crooked_menpo_red",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gilded_oni_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hannya_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:noh_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:red_oni_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tengai_mask",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tengai_menpo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wolf_menpo",
+			"required": false
 		}
 	]
 }
