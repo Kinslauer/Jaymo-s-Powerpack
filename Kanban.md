@@ -48,6 +48,7 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
+- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 
 
 ## Done
