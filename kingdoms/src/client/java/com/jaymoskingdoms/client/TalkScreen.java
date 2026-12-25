@@ -277,19 +277,35 @@ final class TalkScreen extends Screen {
 	 * theirs again, word for word; the answers come back once you've read them. Nothing goes to the server: the question
 	 * still waits on your answer.
 	 */
+	/** When Say that again was last picked on a question screen (game time), for the sigh on the next. */
+	private static long againAt = Long.MIN_VALUE;
+	private static int againId = -1;
+
 	private void sayAgain() {
+		// (Andy's pick r2) asked again within a short while, a sharp one sighs first ("I said...")
+		Minecraft mc = Minecraft.getInstance();
+		long now = mc.level == null ? 0L : mc.level.getGameTime();
+		boolean row = againId == this.ask.entityId() && now >= againAt && now - againAt <= com.jaymoskingdoms.Replies.AGAIN_ROW;
+		againAt = now;
+		againId = this.ask.entityId();
+		List<Component> lines = new ArrayList<>(this.ask.lines());
+		if (row && !lines.isEmpty() && mc.level != null && mc.level.getEntity(this.ask.entityId()) instanceof net.minecraft.world.entity.LivingEntity who
+			&& "sharp".equals(com.jaymoskingdoms.RefusalHints.toneOf(who))) {
+			lines.set(0, Component.translatable(com.jaymoskingdoms.Replies.AGAIN_SIGH + (int) Math.floorMod(now, 2L),
+				com.jaymoskingdoms.Replies.unwrapAgain(lines.get(0))));
+		}
 		if (MCA) {
-			Minecraft minecraft = Minecraft.getInstance();
+			Minecraft minecraft = mc;
 			Component mine = TalkWheel.line(com.jaymoskingdoms.Replies.answer(com.jaymoskingdoms.Replies.AGAIN));
 			DialogueCinematic.mine(mine != null ? mine : labelOf(again()));
 			DialogueCinematic.cue(minecraft, this.ask.entityId(), Speaker.PLAYER);
 			// (their turn once your line has had its moment)
 			DialogueCinematic.cue(minecraft, this.ask.entityId(), Speaker.VILLAGER);
-			DialogueCinematic.saidAll(this.ask.entityId(), this.ask.lines());
+			DialogueCinematic.saidAll(this.ask.entityId(), lines);
 		} else {
-			this.line.set(this.ask.words(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
+			this.line.set(lines.getFirst(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
 			this.rest.clear();
-			this.rest.addAll(this.ask.more());
+			this.rest.addAll(lines.subList(1, lines.size()));
 		}
 		this.from = 0;
 	}

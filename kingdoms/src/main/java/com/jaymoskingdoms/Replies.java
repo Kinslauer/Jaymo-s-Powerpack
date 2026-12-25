@@ -67,7 +67,7 @@ public final class Replies {
 	/** Their answer to the simple replies, by what was answered: a thank-you or a nod; hurt or a shrug. */
 	static final int SIMPLE_WAYS = 2;
 	/** Asked to say it again this soon after the last time (ticks), a sharp or cold one sighs first. */
-	static final long AGAIN_ROW = 20L * 30;
+	public static final long AGAIN_ROW = 20L * 30;
 	/** Hearts off for the negative simple reply; off a proud or hot-headed one. */
 	static final int NO_HEARTS = 1, NO_HEARTS_PROUD = 2;
 	/** How many ways each topic answered from {@code talk_reply.jaymoskingdoms.<topic>.<tone>.<n>} has (the rest have one, no number). */
