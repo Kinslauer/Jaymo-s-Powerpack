@@ -32,13 +32,18 @@ public final class SolmereTalk {
 			ask(player, mob, "talk.crossed", 2, List.of());
 			return true;
 		}
+		// (Andy's story picks, 2026-12-25) one who thinks you may be the child they lost
+		if (SolmereReturn.talk(player, mob)) {
+			return true;
+		}
+		SolmereReturn.Words kin = SolmereReturn.words(player, mob);
 		if (Solmeri.child(npc)) {
 			Component rang = SolmereBell.after(player, mob);
 			if (rang != null) {
 				ZFighterNpcs.ask(player, mob, rang, List.of(arms(player, mob, "hands", "child")));
 				return true;
 			}
-			ask(player, mob, "talk.child", 4, List.of(arms(player, mob, "hands", "child")));
+			ask(player, mob, kin != null ? kin.key() : "talk.child", 4, List.of(arms(player, mob, "hands", "child")));
 			return true;
 		}
 		int standing = Solmeri.standing(npc);
@@ -71,7 +76,7 @@ public final class SolmereTalk {
 				}));
 				options.add(arms(player, mob, "arms", null));
 			}
-			ask(player, mob, earned ? "talk.ruler" : "talk.ruler_stranger", 2, options);
+			ask(player, mob, kin != null ? kin.key() : earned ? "talk.ruler" : "talk.ruler_stranger", kin != null ? kin.ways() : 2, options);
 			return true;
 		}
 		options.add(answer(player, mob, "who"));
@@ -84,14 +89,15 @@ public final class SolmereTalk {
 		measure(player, mob, options);
 		if (!earned) {
 			options.add(answer(player, mob, "stay"));
-			if (standing == Solmeri.WARRIOR) {
-				options.add(Option.of("talk.jaymospowers.solmeri.ask.duel", SolmereDuel.mayAsk(player, npc), () -> {
-					if (SolmereDuel.mayAsk(player, npc)) {
-						SolmereDuel.begin(player, mob);
-						Solmeri.say(npc, Solmeri.line(npc, "duel.asked", 3));
-					}
-				}));
-			}
+		}
+		// (one born to the blood has leave to stay, and may still want to have won it)
+		if (standing == Solmeri.WARRIOR && !SolmereVisitors.of(player).earned()) {
+			options.add(Option.of("talk.jaymospowers.solmeri.ask.duel", SolmereDuel.mayAsk(player, npc), () -> {
+				if (SolmereDuel.mayAsk(player, npc)) {
+					SolmereDuel.begin(player, mob);
+					Solmeri.say(npc, Solmeri.line(npc, "duel.asked", 3));
+				}
+			}));
 		}
 		Component letter = SolmereHearing.after(player, mob);
 		if (letter == null) {
@@ -101,8 +107,12 @@ public final class SolmereTalk {
 			ZFighterNpcs.ask(player, mob, letter, options);
 			return true;
 		}
-		// (what is on everyone's mind: that you turned one of them away, or were born past the ring)
-		String said = SolmereTesters.refused(player) && npc.getRandom().nextBoolean() ? "talk.refused" : earned && SolmereArms.ringward(player) ? "talk.ringward" : null;
+		// (what is on everyone's mind: that you turned one of them away, or that you're one of theirs from elsewhere)
+		String said = SolmereTesters.refused(player) && npc.getRandom().nextBoolean() ? "talk.refused" : null;
+		if (said == null && kin != null) {
+			ask(player, mob, kin.key(), kin.ways(), options);
+			return true;
+		}
 		ask(player, mob, said != null ? said : earned ? "talk.earned" : standing == Solmeri.WARRIOR ? "talk.warrior" : "talk.stranger", 4, options);
 		return true;
 	}

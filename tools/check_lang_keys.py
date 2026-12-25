@@ -73,6 +73,15 @@ FAMILIES = [
 	('story.jaymoskingdoms.told.two.{0}.{1}', [['apart', 'both', 'ropes'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.raised.{0}.{1}', [['farmers', 'smiths', 'fisherfolk', 'hunters', 'merchants', 'soldiers', 'healers', 'wizard', 'outlaws', 'nobles', 'acrobats', 'wolves', 'chieftain', 'master'], ['0', '1']]),
 	('story.jaymoskingdoms.echo.{0}.{1}', [['rescuer', 'siege', 'raid', 'aim', 'rescue', 'escape', 'broke_out', 'pit', 'outlaw', 'start'], ['0', '1']]),
+	# SolmeriKin.remark (GOLD_LINES = 4), SolmereConquests.kin; Powers' SolmereReturn: what the Solmeri say to one of their own
+	('story.jaymoskingdoms.gold.{0}.{1}', [['plain', 'half'], ['0', '1', '2', '3']]),
+	('story.jaymoskingdoms.raid_kin.ask.{0}', [['0', '1']]),
+	('story.jaymoskingdoms.raid_kin.{0}', [['aside', 'with', 'against', 'aside.reply', 'with.reply', 'against.reply', 'share']]),
+	('talk.jaymospowers.solmeri.kin.{0}', [['child.0', 'child.1', 'child.2', 'child.3', 'ruler.0', 'ruler.1', 'ruler.2', 'city.0', 'city.1', 'city.2', 'city.3',
+		'city.4', 'warrior.0', 'warrior.1', 'warrior.2', 'stayed.0', 'stayed.1', 'stayed.2', 'ours.0', 'ours.1', 'ours.2', 'not_ours.0', 'not_ours.1', 'not_ours.2']]),
+	('talk.jaymospowers.solmeri.kin.raised.{0}.{1}', [['farmers', 'smiths', 'soldiers', 'foundling', 'carrier', 'sleeves'], ['0', '1']]),
+	('talk.jaymospowers.solmeri.home.{0}', [['first.0', 'first.1', 'first.2', 'city', 'islandborn', 'stayedblood', 'street.0', 'street.1', 'street.2', 'street.3']]),
+	('talk.jaymospowers.solmeri.family.{0}', [['today.0', 'today.1', 'yes', 'unsure', 'no', 'say.yes', 'say.unsure', 'say.no']]),
 	# TreeLocks.remark: every Fumble, nextInt(REMARK_LINES = 4); your past, nextInt(PAST_LINES = 2)
 	('talk.jaymoskingdoms.tree_lock.fumble.{0}.{1}', [['leap', 'swim', 'glide', 'shield', 'fists', 'blade', 'cry', 'carry', 'lock', 'spell', 'forbidden',
 		'sit', 'horse', 'night', 'forge', 'smelt', 'brew', 'saw', 'fish', 'alchemy', 'mill', 'gems', 'whale', 'rig'], ['0', '1', '2', '3']]),

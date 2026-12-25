@@ -127,4 +127,21 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void goldHandsGetWordsOnce(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		player.snapTo(v.getX() + 2.0, v.getY(), v.getZ(), 0.0F, 0.0F);
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(0, 0));
+		check(helper, SolmeriKin.remark(player, v).isEmpty(), "he has seen nothing yet");
+		SolmeriKin.seen(player);
+		check(helper, SolmeriKin.minds(v, player) > 0, "he saw it");
+		check(helper, SolmeriKin.remark(player, v).size() == SolmeriKin.GOLD_LINES, "and has something to say");
+		SolmeriKin.spoke(player, v);
+		check(helper, SolmeriKin.remark(player, v).isEmpty(), "once");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
 }
