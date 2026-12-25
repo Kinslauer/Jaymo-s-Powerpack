@@ -24,7 +24,7 @@ PR, like any reference note), and only from something Andy actually said or conf
 | Hephaestus | The fixer bot, `hermes-fixer` (takes sent-back tasks). |
 | Prometheus | The modeller bot, `hermes-modeller` (art through `tools/art-agent`). |
 | Quill | The writer bot, `hermes-writer` (text pass on every Hermes PR). |
-| YOUTH | The default Hermes bot on Discord: it only files tasks and starts jobs, it never builds. |
+| YOUTH | The default Hermes bot on Discord: it only files tasks and starts jobs, it never builds. It runs as a Hermes bot inside T3 Code on Andy's PC and can use any model T3 offers him; for now local models, Claude, Gemini (Antigravity) and GPT (Codex). Andy, 2026-12-25. |
 | "the Deck" | The Steam Deck that runs the server (`~/jaymos-server`). |
 | "the Testing profile" | `E:\CurseForge\Instances\Testing`. |
 | "tickable page", "pick list" | A claude.ai artifact page with one checkbox per idea; his ticks are what gets built. |
