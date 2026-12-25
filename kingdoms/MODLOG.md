@@ -31002,3 +31002,31 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **Without you**: not off by the next morning, the men go on their own (a levy of townsfolk stays home). If someone's near the camp when they arrive, they come in from the road and fight it there; if not, it's settled unseen, the odds their number to the camp's band (15% to 90%).
 - Raids aren't saved; what the realm said it would send is, so after a restart they muster again. Men brought for a raid go home and vanish out of sight.
 - New: `CampRaids`, lang part `camp-raids.json`. Changed: `TakenHome` (starts the muster), `CallToArms#raise`, `Followers#takesOrders`, `QuickOrders` (Go), `Hearing` (wave) and `Hails` (Help) as the quiet raid's signal. Not played.
+
+## 0.25.82 (2026-12-25): Gold hands get words (#4151)
+
+- **On the ground, people say something about the gold.** Most don't know what they saw. One in six has half a story about it.
+- **Covering up works.** Gloves hide golden hands, and gloves with sleeves or a chestplate hide more.
+- **The ones who come for a town know you.** If you're of the blood, one of them speaks to you first: stand aside, go in with them for a share, or stand with the town and fight them.
+
+## 0.25.83 (2026-12-25): Passing remarks that are true of you (#4154)
+
+- Guards and townsfolk only say an old passing line if it fits. A guard who's heard of you says so instead of calling you a stranger, folk who've seen you fly stop being surprised, and "thou art still a hero" is for people who've done something.
+- New lines for anyone raised by greenskins or a wizard, for mages they've heard of, and for getting up when nobody saw.
+- If you smell because you've been fishing, butchering or at the forge, they say which. If you still haven't washed a day later, the same person asks.
+- Stock gossip is only told when it's so: goblins and raiders' camps come with a direction, the smith has a name, the caravan really was lost, someone really is in the king's cells. If raiders once held you, they're careful how they tell you. News of the dragon's death gets round.
+- At dusk a friend uses your name, and a guard who saw you defend a town doesn't bother. Children ask about what they've heard you did.
+- Two lines about nothing in particular are gone, and the one about the lamp is now said between neighbours.
+
+## 0.25.84 (2026-12-25): Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (#4156)
+
+- Andy (12-25): "Can we give skeletons the same treatment?" (as the zombies' Gravebound, Starveling and Fallen Soldier); all four of the New skeleton picks page. Each is still the game's skeleton underneath, with its own name and a spawn egg.
+- **Where**: at home 1 skeleton in 3 has that place's body, anywhere else 1 in 12 has one or another, twice as many under a blood moon. Cavegrown: below y 0 with no sky. Bronze Guard: deserts, badlands, near a spawner and in old ruins (`bronze_guard_homes` structure tag). Stagbone: forests and taiga.
+- **Cavegrown**: its crust takes three blows or shots, a layer of stone breaking off at each; a pickaxe breaks it all at once and lands. Fire and blasts go through.
+- **Ragbones**: every zombie that rotted down to bone and got up (`jaymoskitchen.risen_bones`), and nothing else. 35% faster while its hands are empty.
+- **Bronze Guard**: a sword instead of a bow; its shield stops every arrow from the front, while it has its left arm and no other shield.
+- **Stagbone**: shoots from 24 blocks (the game's: 15), sees 10 further, and butts anyone who gets close (3 damage and a shove, every 3 s).
+- **Strays, bogged and parched** get them too, frosted, mossy or sun-dried. Wither skeletons don't.
+- Drawn as the risen dead's are (`BoneBodyLayer`, pieces that follow the bones like armour and give way to real armour); three looks of each. Art and shapes from `kingdoms/tools/gen_bone_bodies.py`.
+- **Fixed**: a Gravebound's coffin lid stopped an avalanche brought down by a power (and anything else thrown with nothing flying), when it stood with its back to whoever called it. That is also why the game test "cryo brings the slope above down" failed now and then.
+- Built; not played. Classes: BoneBodies, BoneBodyLayer, BoneBodyShapes, BoneSkinMixin, StagboneShotMixin; `PowersCompat.lostParts`; game tests: BoneBodiesTests.
