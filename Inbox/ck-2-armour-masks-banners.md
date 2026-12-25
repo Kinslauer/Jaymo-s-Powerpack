@@ -31,7 +31,7 @@ pr:
   `assets/jaymospowers/texts/credits.json` (`MapMakersCreditsMixin`), e.g. "Created by theblackchimera" with his
   CurseForge, MCPEDL and Discord links from his pages; a mention in `README`; a `licenses/` note with his terms (free,
   never sold, no reupload of his Bedrock files). Lore.md: the lord's armour and shadow suit, for Andy's OK.
-- **Not** the Bedrock Epic Knights' own eastern pieces (see plan: authorship unconfirmed).
+- **Not** the Bedrock Epic Knights' own eastern pieces: they're cleared (his 12-25 reply) and come next in ck-2b.
 
 ## For every ck task
 Plan: `Picklists/ChimerasKnights-Plan.md` (live vault). Read its "Permission and its terms" and "Rules for every task"
