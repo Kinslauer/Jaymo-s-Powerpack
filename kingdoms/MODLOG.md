@@ -30915,3 +30915,26 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Icons, worn layers and raised pieces, drawn by `tools/rpg_art/robes.py`; `tools/gen_seven_arts.py` keeps their recipes and
   tags, and `tools/gen_force_art.py` is gone.
 - Built; not played.
+
+## 0.25.75 (2026-12-25): the element arts' icons and scrolls, the earth golem and the stone ring have their own art (#4135)
+
+- Every element art has its own skill bar icon that shows what it does: 63 of them, from the tidal wave to the vine hook. The
+  Hunter's four are redrawn to match.
+- Every art's scroll is an open sheet between two rods capped in the element's colour, with the art's sign inked on it, so no two
+  scrolls look alike.
+- The earth golem is packed earth and roots with amber light in its eyes and breast, with boulders for shoulders, fists and feet, a
+  hump of turf and a sapling on its head, in place of a tinted iron golem.
+- The stone ring's wall is rough stones bedded in earth, in place of packed mud.
+- Drawn by `tools/rpg_art/spells.py`, `golem.py` and `rig.py`; `gen_element_arts.py`, `gen_seven_arts.py` and
+  `gen_sorcery_picks.py` keep their data, and `gen_hunter_ways.py` is gone.
+- Built; not played.
+
+## 0.25.76 (2026-12-25): each summoned spirit has a body of its own (#4136)
+
+- The seven spirits a Sorcerer calls were all a tinted vex. Now the fire spirit is a flame with a coal in its breast, the frost
+  wraith a hooded robe with claws of ice, the storm hawk a hawk of cloud and spark, the dawn wisp a small sun in a turning ring, the
+  grave shade a ragged shadow with a lantern, the blood fiend a horned imp with a bat's wings, and the wild sprite a winged flower.
+- Each hovers in its own way and has a movement for its work: the hawk stoops, the fiend rakes, the wisp's ring flares.
+- How they fight, how long they stay and how big a target they are is unchanged.
+- Models, skins and movements by `tools/rpg_art/spirits.py`.
+- Built; not played.
