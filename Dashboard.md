@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
 - [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
 - [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
 - [ ] #4159 A quiver skeleton's arrow always snaps when you pull it out of yourself (Powers, Kingdoms, 2026-12-25)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
 - [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
 - [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
-- [ ] #4074 the Judge's palace, and Rustfall's factory (Powers, Kingdoms, 2026-12-24)
-- …and 1651 older ones.
+- …and 1652 older ones.
 
 ## Health
 
